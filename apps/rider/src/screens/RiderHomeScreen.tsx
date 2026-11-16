@@ -6,10 +6,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  StatusBar,
   Switch,
   Alert,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { RiderProfile, BroadcastOffer, ActiveDeliveryTrip } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
@@ -99,7 +99,7 @@ export const RiderHomeScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
 
       {/* Top HUD Bar */}
       <View style={styles.topBar}>

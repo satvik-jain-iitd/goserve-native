@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, StyleSheet, StatusBar } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { MenuItem, CustomizerOption } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
@@ -29,7 +30,7 @@ const CustomerAppContent: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
 
       {/* Screen Router */}
       {currentScreen === "home" && (

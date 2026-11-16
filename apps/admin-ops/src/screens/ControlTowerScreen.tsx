@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  StatusBar,
   Alert,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { HubMetrics, SLABreachAlert, Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
@@ -48,7 +48,7 @@ export const ControlTowerScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
 
       {/* Top Header */}
       <View style={styles.header}>

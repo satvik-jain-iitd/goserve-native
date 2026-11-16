@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  StatusBar,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import {
   GoButton,
@@ -62,7 +62,7 @@ export const StorybookUI: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
 
       {/* Top Header */}
       <View style={styles.header}>

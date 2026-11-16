@@ -1,12 +1,13 @@
 import React from "react";
-import { View, StyleSheet, StatusBar } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { ControlTowerScreen } from "./screens/ControlTowerScreen";
 
 export const App: React.FC = () => {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
       <ControlTowerScreen />
     </View>
   );

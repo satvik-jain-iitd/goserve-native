@@ -1,12 +1,13 @@
 import React from "react";
-import { View, StyleSheet, StatusBar } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { KDSQueueScreen } from "./screens/KDSQueueScreen";
 
 export const App: React.FC = () => {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Palette.night.background} />
+      <StatusBar style="light" />
       <KDSQueueScreen />
     </View>
   );

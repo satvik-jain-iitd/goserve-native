@@ -42,98 +42,51 @@ export const GoButton: React.FC<GoButtonProps> = ({
   testID,
 }) => {
   const getContainerStyle = (): ViewStyle => {
-    const base: ViewStyle = {
+    const sizeStyle: ViewStyle =
+      size === "sm"
+        ? { paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, minHeight: 36 }
+        : size === "lg"
+        ? { paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, minHeight: 52 }
+        : { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, minHeight: 44 };
+
+    const variantStyle: ViewStyle =
+      variant === "secondary"
+        ? { backgroundColor: Palette.sage }
+        : variant === "outline"
+        ? { backgroundColor: "transparent", borderWidth: 1.5, borderColor: Palette.deepGreen }
+        : variant === "ghost"
+        ? { backgroundColor: "transparent" }
+        : variant === "danger"
+        ? { backgroundColor: Palette.error }
+        : { backgroundColor: Palette.deepGreen };
+
+    return {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       borderRadius: Radius.lg,
+      ...sizeStyle,
+      ...variantStyle,
+      ...(disabled || loading ? { opacity: 0.55 } : {}),
     };
-
-    // Size
-    switch (size) {
-      case "sm":
-        base.paddingVertical = Spacing.xs;
-        base.paddingHorizontal = Spacing.sm;
-        base.minHeight = 36;
-        break;
-      case "lg":
-        base.paddingVertical = Spacing.md;
-        base.paddingHorizontal = Spacing.lg;
-        base.minHeight = 52;
-        break;
-      case "md":
-      default:
-        base.paddingVertical = Spacing.sm;
-        base.paddingHorizontal = Spacing.md;
-        base.minHeight = 44; // WCAG 44px minimum touch target
-        break;
-    }
-
-    // Variant
-    switch (variant) {
-      case "secondary":
-        base.backgroundColor = Palette.sage;
-        break;
-      case "outline":
-        base.backgroundColor = "transparent";
-        base.borderWidth = 1.5;
-        base.borderColor = Palette.deepGreen;
-        break;
-      case "ghost":
-        base.backgroundColor = "transparent";
-        break;
-      case "danger":
-        base.backgroundColor = Palette.error;
-        break;
-      case "primary":
-      default:
-        base.backgroundColor = Palette.deepGreen;
-        break;
-    }
-
-    if (disabled || loading) {
-      base.opacity = 0.55;
-    }
-
-    return base;
   };
 
   const getTextStyle = (): TextStyle => {
-    const base: TextStyle = {
+    const fontSize = size === "sm" ? 13 : size === "lg" ? 17 : 15;
+    const color =
+      variant === "secondary"
+        ? Palette.ink
+        : variant === "outline" || variant === "ghost"
+        ? Palette.deepGreen
+        : Palette.white;
+
+    return {
       ...Typography.bodyMedium,
       fontWeight: "700",
       textAlign: "center",
+      fontSize,
+      color,
     };
-
-    switch (size) {
-      case "sm":
-        base.fontSize = 13;
-        break;
-      case "lg":
-        base.fontSize = 17;
-        break;
-      case "md":
-      default:
-        base.fontSize = 15;
-        break;
-    }
-
-    switch (variant) {
-      case "secondary":
-        base.color = Palette.ink;
-        break;
-      case "outline":
-      case "ghost":
-        base.color = Palette.deepGreen;
-        break;
-      case "danger":
-      case "primary":
-      default:
-        base.color = Palette.white;
-        break;
-    }
-
-    return base;
   };
 
   return (

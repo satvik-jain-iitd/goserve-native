@@ -188,7 +188,11 @@ const styles = StyleSheet.create({
     color: Palette.muted,
   },
   soldOutOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: "rgba(38, 53, 40, 0.65)",
     alignItems: "center",
     justifyContent: "center",

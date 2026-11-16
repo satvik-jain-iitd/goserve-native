@@ -8,8 +8,8 @@ import {
   Dimensions,
   SafeAreaView,
   Platform,
-  StatusBar,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { MenuItem, MENU_CATEGORIES, MenuCategory } from "@goserve/domain-models";
 import { apiClient } from "@goserve/api-client";
@@ -89,7 +89,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={Palette.cream} />
+      <StatusBar style="dark" />
 
       {/* Top Location Bar */}
       <View style={styles.topBar}>
