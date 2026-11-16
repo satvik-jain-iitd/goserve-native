@@ -1,7 +1,7 @@
 {
   "name": "@goserve/storybook",
   "version": "1.0.0",
-  "main": "src/index.ts",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit"

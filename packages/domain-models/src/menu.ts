@@ -50,3 +50,4 @@ export const MENU_CATEGORIES = [
 ] as const;
 
 export type MenuCategory = (typeof MENU_CATEGORIES)[number];
+

@@ -60,3 +60,4 @@ In accordance with GoServe's Product Vision (Section 8: Simplicity, Warmth, Rest
 2. **No Gamified Gimmicks:** No "Spin the Wheel" or flashing scratch cards inside commerce flows.
 3. **No 3-Column Image Squeeze:** Zomato and Swiggy sometimes squeeze items into 3 columns, clipping food names. GoServe maintains a spacious 2-column grid.
 4. **No Hidden Fees:** Billing receipts use the `GoPaperSlip` format with transparent breakdown of taxes and packaging fees.
+

@@ -55,7 +55,7 @@ test("e2e: complete cross-app multi-role journey simulation", async () => {
   // 5. Kitchen marks ready for pickup -> triggers rider broadcast
   await apiClient.updateTicketStatus(newOrder.id, "ready_for_pickup");
   assert.ok(riderOfferReceived, "Rider should receive broadcast offer");
-  assert.strictEqual(riderOfferReceived?.orderId, newOrder.id);
+  assert.strictEqual((riderOfferReceived as unknown as BroadcastOffer).orderId, newOrder.id);
 
   // 6. Rider delivers order
   await apiClient.updateTripStatus(newOrder.id, "delivered");
