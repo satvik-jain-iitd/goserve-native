@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "lib": ["DOM", "ES2022"],
     "jsx": "react-jsx",
     "strict": true,
@@ -12,6 +12,14 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@goserve/design-system": ["./packages/design-system/src/index.ts"],
+      "@goserve/domain-models": ["./packages/domain-models/src/index.ts"],
+      "@goserve/shared-utils": ["./packages/shared-utils/src/index.ts"],
+      "@goserve/validation": ["./packages/validation/src/index.ts"],
+      "@goserve/ui-components": ["./packages/ui-components/src/index.ts"],
+      "@goserve/api-client": ["./packages/api-client/src/index.ts"]
+    }
   }
 }

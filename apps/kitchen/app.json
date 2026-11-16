@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "GoServe Kitchen KDS",
+    "slug": "goserve-kitchen",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#141C2E"
+    },
+    "android": {
+      "package": "com.goserve.kitchen",
+      "adaptiveIcon": {
+        "backgroundColor": "#45654E"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.goserve.kitchen",
+      "supportsTablet": true
+    }
+  }
+}

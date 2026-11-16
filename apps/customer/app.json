@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "GoServe",
+    "slug": "goserve-customer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#E4E6D9"
+    },
+    "android": {
+      "package": "com.goserve.customer",
+      "adaptiveIcon": {
+        "backgroundColor": "#45654E"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.goserve.customer",
+      "supportsTablet": false
+    }
+  }
+}

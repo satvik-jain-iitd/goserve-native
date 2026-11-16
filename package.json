@@ -5,14 +5,16 @@
   "description": "GoServe Native Mobile Monorepo — Customer, Kitchen, Rider, and Admin-Ops",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "services/*"
   ],
   "scripts": {
     "customer": "npm run start --workspace=apps/customer",
     "kitchen": "npm run start --workspace=apps/kitchen",
     "rider": "npm run start --workspace=apps/rider",
     "admin-ops": "npm run start --workspace=apps/admin-ops",
-    "test": "npm run test --workspaces --if-present",
+    "storybook": "npm run start --workspace=services/storybook",
+    "test": "tsx --test packages/shared-utils/src/geo.test.ts packages/validation/src/cart.test.ts packages/api-client/src/e2e.test.ts",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "keywords": [
@@ -30,6 +32,7 @@
     "@types/react-native": "^0.73.0",
     "react": "^18.3.1",
     "react-native": "^0.76.3",
-    "typescript": "^7.0.2"
+    "tsx": "^4.23.15",
+    "typescript": "^5.3.3"
   }
 }

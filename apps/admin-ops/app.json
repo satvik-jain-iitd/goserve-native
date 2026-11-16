@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "GoServe Control Tower",
+    "slug": "goserve-admin",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#263528"
+    },
+    "android": {
+      "package": "com.goserve.admin",
+      "adaptiveIcon": {
+        "backgroundColor": "#263528"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.goserve.admin",
+      "supportsTablet": true
+    }
+  }
+}

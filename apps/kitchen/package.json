@@ -1,0 +1,27 @@
+{
+  "name": "@goserve/app-kitchen",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@goserve/api-client": "*",
+    "@goserve/design-system": "*",
+    "@goserve/domain-models": "*",
+    "@goserve/shared-utils": "*",
+    "@goserve/ui-components": "*",
+    "@goserve/validation": "*",
+    "expo": "~52.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.3"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.12",
+    "@types/react-native": "~0.73.0",
+    "typescript": "^5.3.3"
+  }
+}

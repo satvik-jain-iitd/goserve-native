@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "GoServe Rider OS",
+    "slug": "goserve-rider",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#45654E"
+    },
+    "android": {
+      "package": "com.goserve.rider",
+      "adaptiveIcon": {
+        "backgroundColor": "#45654E"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.goserve.rider",
+      "supportsTablet": false
+    }
+  }
+}
