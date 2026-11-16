@@ -49,3 +49,9 @@ Thumbs.db
 coverage/
 *.tsbuildinfo
 
+
+# Large video recordings
+*.mp4
+*.MP4
+*.mov
+
