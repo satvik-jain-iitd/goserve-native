@@ -5,9 +5,9 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { HubMetrics, SLABreachAlert, Order } from "@goserve/domain-models";

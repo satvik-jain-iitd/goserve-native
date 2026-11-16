@@ -6,10 +6,10 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  SafeAreaView,
   Platform,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { PaymentMethod } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";

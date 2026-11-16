@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  SafeAreaView,
   Platform,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { MenuItem, MENU_CATEGORIES, MenuCategory } from "@goserve/domain-models";

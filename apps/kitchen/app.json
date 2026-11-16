@@ -18,6 +18,11 @@
     "ios": {
       "bundleIdentifier": "com.goserve.kitchen",
       "supportsTablet": true
-    }
+    },
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ]
   }
 }

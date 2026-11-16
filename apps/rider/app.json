@@ -18,6 +18,11 @@
     "ios": {
       "bundleIdentifier": "com.goserve.rider",
       "supportsTablet": false
-    }
+    },
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ]
   }
 }

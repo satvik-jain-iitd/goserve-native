@@ -10,8 +10,5 @@
     "@goserve/domain-models": "*",
     "@goserve/shared-utils": "*",
     "@goserve/validation": "*"
-  },
-  "devDependencies": {
-    "typescript": "^5.3.3"
   }
 }

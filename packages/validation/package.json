@@ -9,8 +9,5 @@
   "dependencies": {
     "@goserve/domain-models": "*",
     "@goserve/shared-utils": "*"
-  },
-  "devDependencies": {
-    "typescript": "^5.3.3"
   }
 }
