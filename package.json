@@ -1,0 +1,28 @@
+{
+  "name": "goserve-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GoServe Native Mobile Monorepo — Customer, Kitchen, Rider, and Admin-Ops",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "customer": "npm run start --workspace=apps/customer",
+    "kitchen": "npm run start --workspace=apps/kitchen",
+    "rider": "npm run start --workspace=apps/rider",
+    "admin-ops": "npm run start --workspace=apps/admin-ops",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "keywords": [
+    "react-native",
+    "goserve",
+    "monorepo",
+    "hyperlocal",
+    "expo",
+    "typescript"
+  ],
+  "author": "GoServe Core Team",
+  "license": "UNLICENSED"
+}
