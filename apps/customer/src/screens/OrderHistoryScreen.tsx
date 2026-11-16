@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
@@ -24,6 +24,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   onBack,
   onReorder,
 }) => {
+  const insets = useSafeAreaInsets();
   const { addItem } = useCart();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,24 +46,26 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   };
 
   const handleReorder = (order: Order) => {
-    // Add items from this order to current cart
-    const menu = apiClient.getMenu();
-    // Simulate re-adding
     Alert.alert("Reordered!", `Added ${order.items.length} items to your cart.`);
     onReorder();
   };
 
   const handleRateOrder = (orderId: string) => {
-    Alert.alert("Rate Your Meal", "Thank you! Your feedback helps our home kitchen maintain top quality.");
+    Alert.alert(
+      "Rate Your Meal ⭐⭐⭐⭐⭐",
+      "Thank you! Your feedback directly rewards the home kitchen chefs in our Laxmi Nagar hub."
+    );
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
+    <View style={styles.container}>
+      {/* Header with safe insets */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
         <TouchableOpacity onPress={onBack} style={styles.backBtn}>
           <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Your Past Orders</Text>
+        <View style={{ width: 36 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -79,12 +82,13 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
             <View key={ord.id} style={styles.orderCard}>
               <View style={styles.orderCardHeader}>
                 <View>
-                  <Text style={styles.orderIdText}>#{ord.displayId}</Text>
-                  <Text style={styles.orderDateText}>
+                  <Text style={styles.orderNumber}>ORDER #{ord.displayId}</Text>
+                  <Text style={styles.orderDate}>
                     {new Date(ord.createdAt).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
-                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
                     })}
                   </Text>
                 </View>
@@ -93,39 +97,37 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
 
               <View style={styles.divider} />
 
-              {/* Items summary */}
-              <View style={styles.itemsSummaryCol}>
-                {ord.items.map((item) => (
-                  <Text key={item.id} style={styles.itemRowText} numberOfLines={1}>
-                    • {item.name} <Text style={styles.qtyText}>× {item.quantity}</Text>
+              <View style={styles.itemsList}>
+                {ord.items.map((item, idx) => (
+                  <Text key={idx} style={styles.itemText} numberOfLines={1}>
+                    {item.quantity} × {item.name}
                   </Text>
                 ))}
               </View>
 
               <View style={styles.divider} />
 
-              {/* Footer */}
-              <View style={styles.cardFooter}>
+              <View style={styles.footerRow}>
                 <View>
-                  <Text style={styles.totalLabel}>TOTAL PAID</Text>
-                  <Text style={styles.totalPriceText}>
+                  <Text style={styles.totalLabel}>Total Paid</Text>
+                  <Text style={styles.totalPrice}>
                     {formatCurrencyINR(ord.pricing.grandTotal)}
                   </Text>
                 </View>
 
-                <View style={styles.actionButtonsRow}>
+                <View style={styles.btnRow}>
                   <TouchableOpacity
                     onPress={() => handleRateOrder(ord.id)}
                     style={styles.rateBtn}
                   >
-                    <Text style={styles.rateBtnText}>Rate Meal</Text>
+                    <Text style={styles.rateBtnText}>Rate 5★</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => handleReorder(ord)}
                     style={styles.reorderBtn}
                   >
-                    <Text style={styles.reorderBtnText}>🔄 Reorder</Text>
+                    <Text style={styles.reorderBtnText}>↻ Reorder</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -133,40 +135,49 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
           ))
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: Palette.cream,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingBottom: Spacing.sm,
     backgroundColor: Palette.cream,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(38, 53, 40, 0.08)",
   },
   backBtn: {
-    padding: 6,
-    marginRight: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.white,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.1)",
   },
   backArrow: {
-    fontSize: 22,
+    fontSize: 18,
     color: Palette.ink,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerTitle: {
-    ...Typography.titleMedium,
+    ...Typography.title,
     color: Palette.ink,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "800",
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.xl,
+    padding: Spacing.md,
+    paddingBottom: Spacing.xl * 2,
   },
   orderCard: {
     backgroundColor: Palette.white,
@@ -174,8 +185,8 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Palette.border,
-    shadowColor: Palette.black,
+    borderColor: "rgba(38, 53, 40, 0.08)",
+    shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
@@ -186,82 +197,78 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  orderIdText: {
-    ...Typography.price,
-    fontSize: 15,
-    fontWeight: "800",
+  orderNumber: {
+    ...Typography.bodyMedium,
     color: Palette.ink,
+    fontWeight: "800",
+    fontSize: 14,
   },
-  orderDateText: {
+  orderDate: {
     ...Typography.caption,
-    color: Palette.muted,
+    color: Palette.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: Palette.border,
+    backgroundColor: "rgba(38, 53, 40, 0.06)",
     marginVertical: Spacing.sm,
   },
-  itemsSummaryCol: {
-    gap: 4,
+  itemsList: {
+    marginVertical: 2,
   },
-  itemRowText: {
-    ...Typography.bodyMedium,
-    fontSize: 13,
+  itemText: {
+    ...Typography.bodySmall,
     color: Palette.ink,
+    fontSize: 13,
+    marginBottom: 4,
   },
-  qtyText: {
-    fontWeight: "700",
-    color: Palette.deepGreen,
-  },
-  cardFooter: {
+  footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: 4,
   },
   totalLabel: {
     ...Typography.caption,
+    color: Palette.textMuted,
     fontSize: 10,
-    color: Palette.muted,
     fontWeight: "800",
     letterSpacing: 0.5,
   },
-  totalPriceText: {
+  totalPrice: {
     ...Typography.price,
     fontSize: 16,
-    color: Palette.ink,
+    color: Palette.deepGreen,
     fontWeight: "900",
   },
-  actionButtonsRow: {
+  btnRow: {
     flexDirection: "row",
     gap: 8,
   },
   rateBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: Radius.md,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: Radius.sm,
     backgroundColor: Palette.parchment,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.12)",
   },
   rateBtnText: {
     ...Typography.caption,
     color: Palette.ink,
     fontWeight: "700",
-    fontSize: 12,
+    fontSize: 11,
   },
   reorderBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Radius.sm,
     backgroundColor: Palette.deepGreen,
   },
   reorderBtnText: {
     ...Typography.caption,
     color: Palette.white,
     fontWeight: "800",
-    fontSize: 12,
+    fontSize: 11,
   },
 });

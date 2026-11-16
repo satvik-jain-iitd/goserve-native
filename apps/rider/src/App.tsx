@@ -1,15 +1,18 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { RiderHomeScreen } from "./screens/RiderHomeScreen";
 
 export const App: React.FC = () => {
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <RiderHomeScreen />
-    </View>
+    <SafeAreaProvider>
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <RiderHomeScreen />
+      </View>
+    </SafeAreaProvider>
   );
 };
 

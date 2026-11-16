@@ -33,10 +33,11 @@ export const GoDishCard: React.FC<GoDishCardProps> = ({
   testID,
 }) => {
   const isSoldOut = item.stockStatus === "sold_out";
+  const primaryTag = item.tags && item.tags.length > 0 ? item.tags[0] : null;
 
   return (
     <TouchableOpacity
-      activeOpacity={0.9}
+      activeOpacity={0.92}
       onPress={onPressCard}
       disabled={isSoldOut && !onPressCard}
       style={[styles.card, isSoldOut && styles.cardSoldOut, style]}
@@ -68,6 +69,13 @@ export const GoDishCard: React.FC<GoDishCardProps> = ({
             />
           </View>
         </View>
+
+        {/* Tag Pill (e.g. Bestseller / Chef Special) */}
+        {primaryTag && (
+          <View style={styles.tagBadge}>
+            <Text style={styles.tagBadgeText}>{primaryTag.toUpperCase()}</Text>
+          </View>
+        )}
 
         {/* Customizable Badge */}
         {item.isCustomizable && !isSoldOut && (
@@ -123,15 +131,15 @@ export const GoDishCard: React.FC<GoDishCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
+    borderRadius: 16,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: Palette.border,
-    shadowColor: Palette.black,
+    borderColor: "rgba(38, 53, 40, 0.08)",
+    shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowRadius: 6,
+    elevation: 3,
     marginBottom: Spacing.md,
   },
   cardSoldOut: {
@@ -139,8 +147,8 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: "100%",
-    aspectRatio: 1.15,
-    backgroundColor: Palette.border,
+    aspectRatio: 1.25,
+    backgroundColor: "rgba(38, 53, 40, 0.05)",
     position: "relative",
   },
   image: {
@@ -156,13 +164,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     shadowColor: Palette.black,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 2,
     elevation: 2,
   },
   vegIndicatorOuter: {
-    width: 13,
-    height: 13,
+    width: 14,
+    height: 14,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
@@ -172,11 +180,32 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
   },
+  tagBadge: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    backgroundColor: Palette.accentYellow,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radius.sm,
+    shadowColor: Palette.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  tagBadgeText: {
+    ...Typography.caption,
+    fontSize: 9,
+    fontWeight: "900",
+    color: Palette.ink,
+    letterSpacing: 0.4,
+  },
   customizableBadge: {
     position: "absolute",
-    bottom: 8,
+    bottom: 6,
     left: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.92)",
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: Radius.sm,
@@ -184,8 +213,8 @@ const styles = StyleSheet.create({
   customizableText: {
     ...Typography.caption,
     fontSize: 9,
-    fontWeight: "700",
-    color: Palette.muted,
+    fontWeight: "800",
+    color: Palette.textMuted,
   },
   soldOutOverlay: {
     position: "absolute",
@@ -193,7 +222,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(38, 53, 40, 0.65)",
+    backgroundColor: "rgba(38, 53, 40, 0.7)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -205,21 +234,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   content: {
-    padding: Spacing.sm,
+    padding: Spacing.sm + 2,
   },
   title: {
     ...Typography.bodyMedium,
     color: Palette.ink,
-    fontWeight: "700",
+    fontWeight: "800",
     fontSize: 14,
     lineHeight: 18,
     minHeight: 36,
   },
   portionText: {
     ...Typography.caption,
-    color: Palette.muted,
+    color: Palette.textMuted,
     marginTop: 2,
-    marginBottom: 8,
+    marginBottom: 6,
     fontSize: 11,
   },
   footerRow: {

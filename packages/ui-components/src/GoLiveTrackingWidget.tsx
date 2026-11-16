@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { OrderStatus } from "@goserve/domain-models";
 
@@ -7,6 +7,9 @@ export interface GoLiveTrackingWidgetProps {
   status: OrderStatus;
   etaMinutes: number;
   riderName?: string;
+  riderPhone?: string;
+  riderVehicle?: string;
+  onCallRider?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -15,6 +18,9 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
   status,
   etaMinutes,
   riderName,
+  riderPhone,
+  riderVehicle,
+  onCallRider,
   style,
   testID,
 }) => {
@@ -102,6 +108,25 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
           Enjoy
         </Text>
       </View>
+
+      {/* Rider Info Card if assigned */}
+      {riderName && (
+        <View style={styles.riderRow}>
+          <View style={styles.riderLeft}>
+            <Text style={styles.riderIcon}>🛵</Text>
+            <View>
+              <Text style={styles.riderNameText}>{riderName}</Text>
+              <Text style={styles.riderVehicleText}>{riderVehicle || "Electric Bike"}</Text>
+            </View>
+          </View>
+
+          {onCallRider && (
+            <TouchableOpacity onPress={onCallRider} style={styles.callBtn}>
+              <Text style={styles.callBtnText}>📞 Call Partner</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </View>
   );
 };
@@ -184,5 +209,46 @@ const styles = StyleSheet.create({
   stepLabelActive: {
     color: Palette.lime,
     fontWeight: "800",
+  },
+  riderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: Spacing.md,
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  riderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  riderIcon: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  riderNameText: {
+    ...Typography.bodyMedium,
+    color: Palette.white,
+    fontWeight: "800",
+    fontSize: 13,
+  },
+  riderVehicleText: {
+    ...Typography.caption,
+    color: Palette.sage,
+    fontSize: 10,
+    marginTop: 1,
+  },
+  callBtn: {
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.sm,
+  },
+  callBtnText: {
+    ...Typography.caption,
+    color: Palette.white,
+    fontWeight: "800",
+    fontSize: 11,
   },
 });

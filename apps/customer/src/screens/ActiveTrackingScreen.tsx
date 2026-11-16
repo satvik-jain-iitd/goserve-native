@@ -5,10 +5,9 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Platform,
   Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { Order, OrderStatus } from "@goserve/domain-models";
 import {
@@ -28,6 +27,7 @@ export const ActiveTrackingScreen: React.FC<ActiveTrackingScreenProps> = ({
   onBackToHome,
   onOpenSupport,
 }) => {
+  const insets = useSafeAreaInsets();
   const { activeOrder } = useCart();
   const [showSlip, setShowSlip] = useState(false);
 
@@ -91,13 +91,16 @@ export const ActiveTrackingScreen: React.FC<ActiveTrackingScreenProps> = ({
   };
 
   const handleCallRider = () => {
-    Alert.alert("Calling Delivery Partner", `Connecting you to ${order.riderName || "Ramesh Singh"} (${order.riderPhone || "+91 98123 45678"}). Your number remains masked.`);
+    Alert.alert(
+      "Calling Delivery Partner",
+      `Connecting you to ${order.riderName || "Ramesh Singh"} (${order.riderPhone || "+91 98123 45678"}). Your number remains masked.`
+    );
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      {/* Header */}
-      <View style={styles.header}>
+    <View style={styles.container}>
+      {/* Header with dynamic island clearance */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
         <TouchableOpacity onPress={onBackToHome} style={styles.backBtn}>
           <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
@@ -130,73 +133,65 @@ export const ActiveTrackingScreen: React.FC<ActiveTrackingScreenProps> = ({
               <Text style={styles.mapPinLabel}>Your Home</Text>
             </View>
           </View>
-        </View>
-
-        {/* Live Tracking Progress Widget */}
-        <GoLiveTrackingWidget
-          status={order.status}
-          etaMinutes={11}
-          riderName={order.riderName}
-          style={styles.trackingWidget}
-        />
-
-        {/* Delivery Partner Card */}
-        <View style={styles.riderCard}>
-          <View style={styles.riderAvatar}>
-            <Text style={styles.riderAvatarEmoji}>👨‍✈️</Text>
-          </View>
-          <View style={styles.riderInfoCol}>
-            <View style={styles.riderNameRow}>
-              <Text style={styles.riderName}>{order.riderName || "Ramesh Singh"}</Text>
-              <View style={styles.ratingBadge}>
-                <Text style={styles.ratingText}>★ 4.9</Text>
-              </View>
-            </View>
-            <Text style={styles.riderVehicle}>Hero Electric Nyx · DL 5S AB 1234</Text>
-          </View>
-          <TouchableOpacity onPress={handleCallRider} style={styles.callBtn}>
-            <Text style={styles.callBtnIcon}>📞</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Delivery Address Details */}
-        <View style={styles.addressCard}>
-          <Text style={styles.cardHeaderLabel}>DELIVERING TO</Text>
-          <Text style={styles.addressText}>{order.address.streetName}, {order.address.pincode}</Text>
-          {order.address.deliveryInstructions ? (
-            <Text style={styles.instructionsText}>
-              Note: {order.address.deliveryInstructions}
+          <View style={styles.mapFooter}>
+            <Text style={styles.mapAddress} numberOfLines={1}>
+              {order.address.houseNumber}, {order.address.streetName}
             </Text>
-          ) : null}
+          </View>
         </View>
 
-        {/* Toggleable Order Bill Slip */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => setShowSlip(!showSlip)}
-          style={styles.billToggleBtn}
-        >
-          <Text style={styles.billToggleText}>
-            {showSlip ? "Hide Order Bill Slip ▲" : "View Order Bill Slip ▼"}
-          </Text>
-        </TouchableOpacity>
-
-        {showSlip && (
-          <GoPaperSlip
-            items={order.items}
-            pricing={order.pricing}
-            orderNumber={order.displayId}
-            orderTimestamp={new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            style={styles.paperSlip}
+        {/* Live Tracking Widget & Stage Stepper */}
+        <View style={styles.widgetWrapper}>
+          <GoLiveTrackingWidget
+            status={order.status}
+            etaMinutes={11}
+            riderName={order.riderName}
+            riderPhone={order.riderPhone}
+            riderVehicle="Electric Bike DL 5S AB 1234"
+            onCallRider={handleCallRider}
           />
-        )}
+        </View>
+
+        {/* Paper Slip Bill Toggle */}
+        <View style={styles.billToggleContainer}>
+          <TouchableOpacity
+            style={styles.toggleBillBtn}
+            onPress={() => setShowSlip(!showSlip)}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.toggleBillText}>
+              {showSlip ? "▲ Hide Paper Meal Slip" : "▼ View Itemized Paper Slip"}
+            </Text>
+          </TouchableOpacity>
+
+          {showSlip && (
+            <View style={styles.slipWrapper}>
+              <GoPaperSlip
+                items={order.items}
+                pricing={order.pricing}
+                orderNumber={`ORDER #${order.displayId}`}
+                orderTimestamp="Just now · Paid via UPI"
+              />
+            </View>
+          )}
+        </View>
+
+        {/* Back to Home CTA */}
+        <View style={styles.actionRow}>
+          <GoButton
+            title="Return to Menu"
+            variant="outline"
+            onPress={onBackToHome}
+            style={{ width: "100%" }}
+          />
+        </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: Palette.cream,
   },
@@ -205,32 +200,41 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingBottom: Spacing.sm,
     backgroundColor: Palette.cream,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(38, 53, 40, 0.08)",
   },
   backBtn: {
-    padding: 6,
-    marginRight: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.white,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.1)",
   },
   backArrow: {
-    fontSize: 22,
+    fontSize: 18,
     color: Palette.ink,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerTitleCol: {
-    flex: 1,
+    alignItems: "center",
   },
   headerTitle: {
-    ...Typography.titleMedium,
+    ...Typography.title,
     color: Palette.ink,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "800",
   },
   headerSub: {
     ...Typography.caption,
     color: Palette.deepGreen,
-    fontWeight: "700",
+    fontWeight: "800",
     fontSize: 11,
+    marginTop: 2,
   },
   helpBtn: {
     paddingHorizontal: 12,
@@ -238,33 +242,40 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: Palette.white,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.15)",
   },
   helpText: {
     ...Typography.caption,
-    fontSize: 11,
-    fontWeight: "800",
     color: Palette.ink,
+    fontWeight: "800",
+    fontSize: 11,
+    letterSpacing: 0.5,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.xl,
+    padding: Spacing.md,
+    paddingBottom: Spacing.xl * 2,
   },
   mapContainer: {
-    height: 180,
-    backgroundColor: "#D9E3D8",
+    backgroundColor: Palette.white,
     borderRadius: Radius.lg,
     overflow: "hidden",
-    marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Palette.border,
-    justifyContent: "center",
-    padding: Spacing.md,
+    borderColor: "rgba(38, 53, 40, 0.08)",
+    shadowColor: Palette.ink,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 3,
+    marginBottom: Spacing.md,
   },
   mapSimulationOverlay: {
+    height: 140,
+    backgroundColor: "#F5F8F4",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: Spacing.lg,
+    position: "relative",
   },
   mapHubPin: {
     alignItems: "center",
@@ -273,149 +284,76 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   mapPinEmoji: {
-    fontSize: 26,
+    fontSize: 28,
   },
   mapPinLabel: {
     ...Typography.caption,
     fontSize: 10,
+    color: Palette.textMuted,
     fontWeight: "800",
-    color: Palette.ink,
-    marginTop: 2,
+    marginTop: 4,
   },
   routeDottedLine: {
     flex: 1,
-    height: 4,
-    borderWidth: 1.5,
+    height: 2,
+    borderWidth: 1,
     borderColor: Palette.deepGreen,
     borderStyle: "dashed",
     marginHorizontal: Spacing.sm,
     position: "relative",
     justifyContent: "center",
+    alignItems: "center",
   },
   riderPinMoving: {
-    position: "absolute",
-    left: "55%",
-    top: -16,
     backgroundColor: Palette.white,
-    padding: 4,
-    borderRadius: 14,
+    padding: 6,
+    borderRadius: 20,
     shadowColor: Palette.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 4,
   },
   riderBikeEmoji: {
     fontSize: 18,
   },
-  trackingWidget: {
-    marginBottom: Spacing.md,
-  },
-  riderCard: {
-    flexDirection: "row",
-    alignItems: "center",
+  mapFooter: {
+    padding: Spacing.sm,
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-    borderWidth: 1,
-    borderColor: Palette.border,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(38, 53, 40, 0.05)",
   },
-  riderAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.sage,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  riderAvatarEmoji: {
-    fontSize: 22,
-  },
-  riderInfoCol: {
-    flex: 1,
-    marginLeft: Spacing.md,
-  },
-  riderNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  riderName: {
-    ...Typography.bodyMedium,
-    fontSize: 15,
-    fontWeight: "800",
+  mapAddress: {
+    ...Typography.caption,
     color: Palette.ink,
-  },
-  ratingBadge: {
-    backgroundColor: Palette.lime,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-    marginLeft: 6,
-  },
-  ratingText: {
-    ...Typography.caption,
-    fontSize: 10,
-    fontWeight: "900",
-    color: Palette.deepGreen,
-  },
-  riderVehicle: {
-    ...Typography.caption,
-    color: Palette.muted,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  callBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.deepGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  callBtnIcon: {
-    fontSize: 18,
-  },
-  addressCard: {
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
-    borderWidth: 1,
-    borderColor: Palette.border,
-  },
-  cardHeaderLabel: {
-    ...Typography.caption,
-    color: Palette.textMuted,
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.8,
-    marginBottom: 4,
-  },
-  addressText: {
-    ...Typography.bodyMedium,
-    color: Palette.ink,
+    fontSize: 12,
     fontWeight: "700",
-    fontSize: 13,
+    textAlign: "center",
   },
-  instructionsText: {
-    ...Typography.caption,
-    color: Palette.muted,
-    fontSize: 11,
-    marginTop: 4,
+  widgetWrapper: {
+    marginBottom: Spacing.md,
   },
-  billToggleBtn: {
-    paddingVertical: 10,
+  billToggleContainer: {
+    marginVertical: Spacing.sm,
+  },
+  toggleBillBtn: {
+    backgroundColor: Palette.white,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
     alignItems: "center",
-    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.08)",
   },
-  billToggleText: {
+  toggleBillText: {
     ...Typography.bodyMedium,
     color: Palette.deepGreen,
     fontWeight: "800",
     fontSize: 13,
   },
-  paperSlip: {
-    marginTop: Spacing.xs,
+  slipWrapper: {
+    marginTop: Spacing.sm,
+  },
+  actionRow: {
+    marginTop: Spacing.md,
   },
 });

@@ -9,7 +9,7 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { PaymentMethod } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
@@ -24,6 +24,7 @@ export interface CartScreenProps {
 }
 
 export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced }) => {
+  const insets = useSafeAreaInsets();
   const {
     items,
     pricing,
@@ -45,9 +46,9 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
   const handleApplyCoupon = () => {
     if (couponInput.trim().toUpperCase() === "WELCOME50") {
       setCouponCode("WELCOME50");
-      Alert.alert("Coupon Applied!", "You saved ₹50 on this order.");
+      Alert.alert("Coupon Applied! 🎉", "You saved ₹50 on this order.");
     } else {
-      Alert.alert("Invalid Coupon", "Try code WELCOME50 for ₹50 off.");
+      Alert.alert("Invalid Coupon", "Try code WELCOME50 for ₹50 off your first home meal.");
     }
   };
 
@@ -57,9 +58,9 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
       setShowFailureModal(false);
 
       // Simulate network interaction
-      await new Promise((res) => setTimeout(res, 900));
+      await new Promise((res) => setTimeout(res, 800));
 
-      // Test payment failure trigger (e.g. if user specifically tests payment recovery)
+      // Test payment failure trigger (e.g. if card is chosen and not retry)
       if (paymentMethod === "card" && !isRetry) {
         setShowFailureModal(true);
         setIsSubmitting(false);
@@ -88,14 +89,18 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
     }
   };
 
+  const topPadding = Math.max(insets.top, 16) + 8;
+  const bottomPadding = Math.max(insets.bottom, 16) + 8;
+
   if (items.length === 0) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
+      <View style={styles.container}>
+        <View style={[styles.header, { paddingTop: topPadding }]}>
           <TouchableOpacity onPress={onBack} style={styles.backBtn}>
             <Text style={styles.backArrow}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Your Cart</Text>
+          <View style={{ width: 36 }} />
         </View>
         <GoEmptyState
           emoji="🍲"
@@ -104,14 +109,14 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           actionTitle="Browse Menu"
           onAction={onBack}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      {/* Header */}
-      <View style={styles.header}>
+    <View style={styles.container}>
+      {/* Header with dynamic island safe clearance */}
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity onPress={onBack} style={styles.backBtn}>
           <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
@@ -119,6 +124,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           <Text style={styles.headerTitle}>Order Checkout</Text>
           <Text style={styles.headerSub}>⚡ 14 Mins Delivery</Text>
         </View>
+        <View style={{ width: 36 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -140,7 +146,6 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
               return (
                 <TouchableOpacity
                   key={inst}
-                  activeOpacity={0.8}
                   onPress={() => setDeliveryInstruction(inst)}
                   style={[styles.instPill, isSelected && styles.instPillSelected]}
                 >
@@ -153,48 +158,21 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           </View>
         </View>
 
-        {/* GoServe Paper Bill Slip */}
-        <GoPaperSlip
-          items={items}
-          pricing={pricing}
-          orderTimestamp="Just now"
-          style={styles.paperSlip}
-        />
-
-        {/* Coupon Code Section */}
+        {/* Tip Rider Section */}
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>OFFERS & COUPONS</Text>
-          <View style={styles.couponRow}>
-            <TextInput
-              value={couponInput}
-              onChangeText={setCouponInput}
-              placeholder="Enter coupon code (e.g. WELCOME50)"
-              placeholderTextColor={Palette.muted}
-              style={styles.couponInput}
-              autoCapitalize="characters"
-            />
-            <TouchableOpacity onPress={handleApplyCoupon} style={styles.applyBtn}>
-              <Text style={styles.applyBtnText}>APPLY</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Rider Tip Section */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>ADD TIP FOR YOUR RIDER</Text>
-          <Text style={styles.tipSub}>100% of the tip goes directly to your delivery partner.</Text>
+          <Text style={styles.sectionTitle}>RIDER APPRECIATION TIP</Text>
+          <Text style={styles.tipSubtext}>100% of this tip goes to your delivery partner</Text>
           <View style={styles.tipRow}>
-            {[0, 10, 20, 30].map((amount) => {
-              const isSelected = tipAmount === amount;
+            {[0, 20, 30, 50].map((amt) => {
+              const isSelected = tipAmount === amt;
               return (
                 <TouchableOpacity
-                  key={amount}
-                  activeOpacity={0.8}
-                  onPress={() => setTipAmount(amount)}
+                  key={amt}
+                  onPress={() => setTipAmount(amt)}
                   style={[styles.tipPill, isSelected && styles.tipPillSelected]}
                 >
                   <Text style={[styles.tipText, isSelected && styles.tipTextSelected]}>
-                    {amount === 0 ? "No Tip" : `₹${amount}`}
+                    {amt === 0 ? "No Tip" : `₹${amt}`}
                   </Text>
                 </TouchableOpacity>
               );
@@ -202,26 +180,60 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           </View>
         </View>
 
+        {/* Promo Coupon Code Section */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>OFFERS & PROMO CODES</Text>
+          <View style={styles.couponInputRow}>
+            <TextInput
+              style={styles.couponInput}
+              value={couponInput}
+              onChangeText={setCouponInput}
+              placeholder="Enter coupon (e.g. WELCOME50)"
+              autoCapitalize="characters"
+              placeholderTextColor={Palette.textMuted}
+            />
+            <TouchableOpacity onPress={handleApplyCoupon} style={styles.applyCouponBtn}>
+              <Text style={styles.applyCouponText}>APPLY</Text>
+            </TouchableOpacity>
+          </View>
+          {couponCode && (
+            <View style={styles.appliedBanner}>
+              <Text style={styles.appliedText}>✓ WELCOME50 applied: ₹50 discount</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Signature Torn-Top Paper Bill Slip */}
+        <View style={styles.slipWrapper}>
+          <GoPaperSlip
+            items={items}
+            pricing={pricing}
+            orderNumber="NEW ORDER DRAFT"
+            orderTimestamp="Ready for payment"
+          />
+        </View>
+
         {/* Payment Method Selector */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>PAYMENT METHOD</Text>
           {[
-            { id: "upi_intent", label: "Google Pay / PhonePe UPI", icon: "⚡" },
-            { id: "cod", label: "Cash on Delivery", icon: "💵" },
-            { id: "card", label: "Credit or Debit Card", icon: "💳" },
-          ].map((method) => {
-            const isSelected = paymentMethod === method.id;
+            { id: "upi_intent", label: "Google Pay / PhonePe / UPI", badge: "⚡ Fastest" },
+            { id: "cod", label: "Cash on Delivery", badge: "💵 Pay at Door" },
+            { id: "card", label: "Credit / Debit Card", badge: "Simulate Drop" },
+          ].map((pm) => {
+            const isSelected = paymentMethod === pm.id;
             return (
               <TouchableOpacity
-                key={method.id}
-                activeOpacity={0.8}
-                onPress={() => setPaymentMethod(method.id as PaymentMethod)}
+                key={pm.id}
+                onPress={() => setPaymentMethod(pm.id as PaymentMethod)}
                 style={[styles.paymentRow, isSelected && styles.paymentRowSelected]}
               >
-                <Text style={styles.paymentIcon}>{method.icon}</Text>
-                <Text style={[styles.paymentLabel, isSelected && styles.paymentLabelSelected]}>
-                  {method.label}
-                </Text>
+                <View style={styles.paymentLeft}>
+                  <Text style={[styles.paymentLabel, isSelected && styles.paymentLabelSelected]}>
+                    {pm.label}
+                  </Text>
+                  {pm.badge && <Text style={styles.paymentBadge}>{pm.badge}</Text>}
+                </View>
                 <View style={styles.radioOuter}>
                   {isSelected && <View style={styles.radioInner} />}
                 </View>
@@ -229,76 +241,88 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
             );
           })}
         </View>
+
+        <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Sticky Bottom Bar */}
-      <View style={styles.bottomBar}>
+      {/* Sticky Bottom Checkout Bar */}
+      <View style={[styles.bottomBar, { paddingBottom: bottomPadding }]}>
         <View style={styles.bottomPriceCol}>
-          <Text style={styles.bottomTotalLabel}>TOTAL TO PAY</Text>
+          <Text style={styles.bottomTotalLabel}>TOTAL AMOUNT</Text>
           <Text style={styles.bottomTotalPrice}>{formatCurrencyINR(pricing.grandTotal)}</Text>
         </View>
         <GoButton
-          title={isSubmitting ? "Placing Order..." : `Pay ${formatCurrencyINR(pricing.grandTotal)}`}
-          onPress={() => handlePlaceOrder(false)}
+          title={isSubmitting ? "Placing..." : "Place Order →"}
+          variant="primary"
           loading={isSubmitting}
-          size="lg"
+          onPress={() => handlePlaceOrder(false)}
           style={styles.payBtn}
         />
       </View>
 
-      {/* Payment Failure Modal Recovery */}
+      {/* Payment Failure Recovery Modal */}
       <PaymentFailureModal
         visible={showFailureModal}
-        onClose={() => setShowFailureModal(false)}
         onRetry={() => handlePlaceOrder(true)}
         onSelectCod={() => {
           setPaymentMethod("cod");
           handlePlaceOrder(true);
         }}
+        onClose={() => setShowFailureModal(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: Palette.cream,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingBottom: Spacing.sm,
     backgroundColor: Palette.cream,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(38, 53, 40, 0.08)",
   },
   backBtn: {
-    padding: 6,
-    marginRight: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.white,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.1)",
   },
   backArrow: {
-    fontSize: 22,
+    fontSize: 18,
     color: Palette.ink,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerTitleCol: {
-    flex: 1,
+    alignItems: "center",
   },
   headerTitle: {
-    ...Typography.titleMedium,
+    ...Typography.title,
     color: Palette.ink,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "800",
   },
   headerSub: {
     ...Typography.caption,
     color: Palette.deepGreen,
-    fontWeight: "700",
+    fontWeight: "800",
     fontSize: 11,
+    marginTop: 2,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: 110,
+    padding: Spacing.md,
+    paddingBottom: Spacing.xxl * 2,
   },
   sectionCard: {
     backgroundColor: Palette.white,
@@ -306,30 +330,31 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.08)",
+    shadowColor: Palette.ink,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
   },
   sectionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 4,
+    marginBottom: 6,
   },
   sectionTitle: {
     ...Typography.caption,
     color: Palette.textMuted,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.8,
   },
   addressTag: {
     ...Typography.caption,
     color: Palette.deepGreen,
-    backgroundColor: Palette.sage,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: Radius.sm,
-    fontSize: 10,
     fontWeight: "800",
+    fontSize: 10,
   },
   addressName: {
     ...Typography.bodyMedium,
@@ -338,16 +363,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   addressDetails: {
-    ...Typography.bodySmall,
-    color: Palette.muted,
+    ...Typography.caption,
+    color: Palette.textMuted,
     fontSize: 12,
     marginTop: 2,
   },
   instructionsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    marginTop: 10,
+    gap: 6,
+    marginTop: Spacing.sm,
   },
   instPill: {
     paddingHorizontal: 10,
@@ -355,60 +380,28 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: Palette.parchment,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.1)",
   },
   instPillSelected: {
-    backgroundColor: "rgba(69, 101, 78, 0.1)",
+    backgroundColor: Palette.deepGreen,
     borderColor: Palette.deepGreen,
   },
   instText: {
     ...Typography.caption,
-    fontSize: 11,
     color: Palette.ink,
+    fontSize: 11,
+    fontWeight: "600",
   },
   instTextSelected: {
-    color: Palette.deepGreen,
+    color: Palette.white,
     fontWeight: "700",
   },
-  paperSlip: {
-    marginBottom: Spacing.md,
-  },
-  couponRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: Spacing.xs,
-  },
-  couponInput: {
-    flex: 1,
-    height: 42,
-    borderWidth: 1,
-    borderColor: Palette.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.sm,
-    ...Typography.bodyMedium,
-    fontSize: 13,
-  },
-  applyBtn: {
-    backgroundColor: Palette.deepGreen,
-    paddingHorizontal: Spacing.md,
-    height: 42,
-    borderRadius: Radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
-  },
-  applyBtnText: {
-    color: Palette.white,
-    fontWeight: "800",
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  tipSub: {
+  tipSubtext: {
     ...Typography.caption,
-    color: Palette.muted,
+    color: Palette.textMuted,
     fontSize: 11,
     marginTop: 2,
-    marginBottom: Spacing.xs,
+    marginBottom: 8,
   },
   tipRow: {
     flexDirection: "row",
@@ -417,51 +410,107 @@ const styles = StyleSheet.create({
   tipPill: {
     flex: 1,
     paddingVertical: 8,
-    alignItems: "center",
-    justifyContent: "center",
     borderRadius: Radius.md,
     backgroundColor: Palette.parchment,
+    alignItems: "center",
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.1)",
   },
   tipPillSelected: {
     backgroundColor: Palette.deepGreen,
     borderColor: Palette.deepGreen,
   },
   tipText: {
-    ...Typography.bodyMedium,
-    fontSize: 13,
-    fontWeight: "700",
+    ...Typography.caption,
     color: Palette.ink,
+    fontWeight: "700",
+    fontSize: 12,
   },
   tipTextSelected: {
     color: Palette.white,
+    fontWeight: "800",
+  },
+  couponInputRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 8,
+  },
+  couponInput: {
+    ...Typography.bodyMedium,
+    flex: 1,
+    backgroundColor: Palette.parchment,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.1)",
+    fontSize: 13,
+    color: Palette.ink,
+  },
+  applyCouponBtn: {
+    backgroundColor: Palette.deepGreen,
+    borderRadius: Radius.md,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  applyCouponText: {
+    ...Typography.caption,
+    color: Palette.white,
+    fontWeight: "800",
+    fontSize: 11,
+    letterSpacing: 0.5,
+  },
+  appliedBanner: {
+    marginTop: 8,
+    padding: 6,
+    borderRadius: Radius.sm,
+    backgroundColor: "#DCFCE7",
+  },
+  appliedText: {
+    ...Typography.caption,
+    color: Palette.deepGreen,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  slipWrapper: {
+    marginBottom: Spacing.md,
   },
   paymentRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.md,
-    marginTop: 6,
-    borderWidth: 1,
-    borderColor: Palette.border,
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderColor: "rgba(38, 53, 40, 0.05)",
   },
   paymentRowSelected: {
-    borderColor: Palette.deepGreen,
-    backgroundColor: "rgba(69, 101, 78, 0.04)",
+    backgroundColor: "#F5F8F4",
+    marginHorizontal: -Spacing.md,
+    paddingHorizontal: Spacing.md,
   },
-  paymentIcon: {
-    fontSize: 18,
-    marginRight: 10,
+  paymentLeft: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   paymentLabel: {
     ...Typography.bodyMedium,
-    fontSize: 14,
     color: Palette.ink,
-    flex: 1,
+    fontSize: 13,
   },
   paymentLabelSelected: {
+    fontWeight: "800",
+    color: Palette.deepGreen,
+  },
+  paymentBadge: {
+    ...Typography.caption,
+    fontSize: 9,
+    color: Palette.textMuted,
+    backgroundColor: Palette.parchment,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radius.xs,
+    marginLeft: 8,
     fontWeight: "700",
   },
   radioOuter: {
@@ -490,10 +539,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.sm,
-    paddingBottom: Platform.OS === "ios" ? 34 : Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Palette.border,
-    shadowColor: Palette.black,
+    borderTopColor: "rgba(38, 53, 40, 0.08)",
+    shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -505,17 +553,17 @@ const styles = StyleSheet.create({
   bottomTotalLabel: {
     ...Typography.caption,
     fontSize: 10,
-    color: Palette.muted,
+    color: Palette.textMuted,
     fontWeight: "800",
     letterSpacing: 0.5,
   },
   bottomTotalPrice: {
     ...Typography.price,
     fontSize: 20,
-    color: Palette.ink,
+    color: Palette.deepGreen,
     fontWeight: "900",
   },
   payBtn: {
-    minWidth: 180,
+    minWidth: 170,
   },
 });

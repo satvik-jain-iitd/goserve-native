@@ -6,9 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { MenuItem, MENU_CATEGORIES, MenuCategory } from "@goserve/domain-models";
@@ -30,6 +29,8 @@ export interface HomeScreenProps {
   onNavigateToCart: () => void;
   onNavigateToTracking: () => void;
   onNavigateToHistory: () => void;
+  onNavigateToAccount: () => void;
+  onOpenAreaModal: () => void;
   onSelectCustomizableItem: (item: MenuItem) => void;
 }
 
@@ -37,9 +38,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateToCart,
   onNavigateToTracking,
   onNavigateToHistory,
+  onNavigateToAccount,
+  onOpenAreaModal,
   onSelectCustomizableItem,
 }) => {
-  const { items: cartItems, addItem, updateQuantity, itemCount, pricing, address, activeOrder } = useCart();
+  const insets = useSafeAreaInsets();
+  const {
+    items: cartItems,
+    addItem,
+    updateQuantity,
+    itemCount,
+    pricing,
+    address,
+    activeOrder,
+  } = useCart();
+
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,37 +98,46 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return found ? found.quantity : 0;
   };
 
-  const cartThumbnails = cartItems.map((i) => i.imageUrl).filter(Boolean) as string[];
+  const cartThumbnails = cartItems
+    .map((i) => i.imageUrl)
+    .filter(Boolean) as string[];
+
+  // Dynamic Island-safe top padding
+  const topPadding = Math.max(insets.top, 16) + 8;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.container}>
       <StatusBar style="dark" />
 
-      {/* Top Location Bar */}
-      <View style={styles.topBar}>
-        <View style={styles.locationContainer}>
+      {/* Top Location Bar with Dynamic Island Clearance */}
+      <View style={[styles.topBar, { paddingTop: topPadding }]}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={styles.locationContainer}
+          onPress={onOpenAreaModal}
+        >
           <View style={styles.deliverySlaPill}>
             <Text style={styles.slaEmoji}>⚡</Text>
             <Text style={styles.slaText}>14 MINS</Text>
           </View>
           <View style={styles.addressWrapper}>
             <Text style={styles.deliverToLabel}>DELIVERING TO</Text>
-            <TouchableOpacity activeOpacity={0.8} style={styles.addressRow}>
+            <View style={styles.addressRow}>
               <Text style={styles.addressTitle} numberOfLines={1}>
                 {address.streetName || "Laxmi Nagar, 110092"}
               </Text>
               <Text style={styles.addressChevron}>▾</Text>
-            </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={onNavigateToHistory}
+          onPress={onNavigateToAccount}
           style={styles.profileBtn}
           accessibilityRole="button"
-          accessibilityLabel="Orders history"
+          accessibilityLabel="Account and profile"
         >
-          <Text style={styles.profileIcon}>📋</Text>
+          <Text style={styles.profileIcon}>👤</Text>
         </TouchableOpacity>
       </View>
 
@@ -131,7 +153,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         />
       </View>
 
-      {/* Horizontal Category Jump Pills */}
+      {/* Category Pills */}
       <View style={styles.categoryBarWrapper}>
         <ScrollView
           horizontal
@@ -145,7 +167,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 key={cat}
                 activeOpacity={0.8}
                 onPress={() => setSelectedCategory(cat)}
-                style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
+                style={[
+                  styles.categoryPill,
+                  isSelected && styles.categoryPillSelected,
+                ]}
               >
                 <Text
                   style={[
@@ -161,14 +186,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </ScrollView>
       </View>
 
-      {/* Active Order Live Tracker Pill if an order is in progress */}
-      {activeOrder && activeOrder.status !== "delivered" && activeOrder.status !== "cancelled" && (
+      {/* Active Order Banner (if an order is currently running) */}
+      {activeOrder && (
         <View style={styles.activeOrderBannerWrapper}>
           <GoActiveOrderPill
-            orderId={activeOrder.id}
             status={activeOrder.status}
-            etaMinutes={12}
-            itemSummary={`${activeOrder.items[0]?.name || "Meal"} + ${activeOrder.items.length - 1} more`}
+            orderId={activeOrder.displayId}
+            etaMinutes={11}
+            itemSummary={`${activeOrder.items[0]?.name || "Warm meal"} + ${activeOrder.items.length - 1} more`}
             onPress={onNavigateToTracking}
           />
         </View>
@@ -178,7 +203,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <ScrollView
         contentContainerStyle={[
           styles.menuScrollContent,
-          itemCount > 0 && { paddingBottom: 110 },
+          { paddingBottom: itemCount > 0 ? 140 : 90 },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -224,21 +249,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         )}
       </ScrollView>
 
-      {/* Floating Bottom Cart Pill */}
+      {/* Floating Bottom Cart Pill (floats right above bottom navigation bar) */}
       {itemCount > 0 && (
-        <GoFloatingCartPill
-          itemCount={itemCount}
-          totalAmount={pricing.grandTotal}
-          thumbnailUrls={cartThumbnails}
-          onPress={onNavigateToCart}
-        />
+        <View
+          style={[
+            styles.floatingCartWrapper,
+            { bottom: Math.max(insets.bottom, 12) + 62 },
+          ]}
+        >
+          <GoFloatingCartPill
+            itemCount={itemCount}
+            totalAmount={pricing.grandTotal}
+            thumbnailUrls={cartThumbnails}
+            onPress={onNavigateToCart}
+          />
+        </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: Palette.cream,
   },
@@ -247,8 +279,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: Spacing.md,
-    paddingTop: Platform.OS === "android" ? Spacing.sm : 0,
     paddingBottom: Spacing.xs,
+    backgroundColor: Palette.cream,
   },
   locationContainer: {
     flex: 1,
@@ -308,7 +340,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.12)",
+    shadowColor: Palette.ink,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
   },
   profileIcon: {
     fontSize: 18,
@@ -330,7 +367,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: Palette.white,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: "rgba(38, 53, 40, 0.12)",
     marginRight: 8,
   },
   categoryPillSelected: {
@@ -353,11 +390,15 @@ const styles = StyleSheet.create({
   menuScrollContent: {
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.xs,
-    paddingBottom: Spacing.xl,
   },
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
+  },
+  floatingCartWrapper: {
+    position: "absolute",
+    left: 0,
+    right: 0,
   },
 });
