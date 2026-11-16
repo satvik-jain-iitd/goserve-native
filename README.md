@@ -54,3 +54,4 @@ Each application is **independently buildable and installable** with its own app
 2. **Independent Git History:** `goserve-native` has its own completely independent Git tree starting from commit `0` with its own origin remote.
 3. **Staging Environment Integration:** All backend communications target the **GoServe Staging Backend**. Zero development transactions, real payments, or push notifications ever touch the production environment.
 4. **Zero Production Secrets:** Secrets live in `.env` (git-ignored). No keys or service-role credentials are committed to version control.
+

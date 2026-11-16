@@ -117,3 +117,4 @@ With repository isolation verified and approved:
    * Implement typed client in `packages/api-client/`.
 3. **Scaffold the Four Applications:**
    * Initialize Expo SDK 58 containers in `apps/customer/`, `apps/kitchen/`, `apps/rider/`, and `apps/admin-ops/`.
+
