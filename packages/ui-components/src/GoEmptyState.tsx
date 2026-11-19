@@ -2,9 +2,11 @@ import React from "react";
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { GoButton } from "./GoButton";
+import { GoIcon } from "./GoIcon";
 
 export interface GoEmptyStateProps {
   emoji?: string;
+  icon?: React.ReactNode;
   title: string;
   description: string;
   actionTitle?: string;
@@ -14,7 +16,8 @@ export interface GoEmptyStateProps {
 }
 
 export const GoEmptyState: React.FC<GoEmptyStateProps> = ({
-  emoji = "🍽️",
+  emoji,
+  icon,
   title,
   description,
   actionTitle,
@@ -25,7 +28,13 @@ export const GoEmptyState: React.FC<GoEmptyStateProps> = ({
   return (
     <View style={[styles.container, style]} testID={testID}>
       <View style={styles.iconCircle}>
-        <Text style={styles.emoji}>{emoji}</Text>
+        {icon ? (
+          icon
+        ) : emoji ? (
+          <Text style={styles.emoji}>{emoji}</Text>
+        ) : (
+          <GoIcon.CurryBowl size={36} color={Palette.forestGreen} />
+        )}
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>

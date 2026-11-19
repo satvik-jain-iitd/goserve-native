@@ -10,6 +10,7 @@ import {
   Alert,
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { GoIcon } from "@goserve/ui-components";
 import { DeliveryAddress } from "@goserve/domain-models";
 import { useCart } from "../state/CartContext";
 
@@ -28,46 +29,46 @@ interface ServiceArea {
 
 const SERVICE_AREAS: ServiceArea[] = [
   {
-    pincode: "110092",
-    name: "Laxmi Nagar & Vikas Marg",
+    pincode: "800001",
+    name: "Boring Road & Fraser Road, Patna",
     eta: "14 MINS",
     isServiced: true,
-    landmark: "Hub #1 (Near Laxmi Nagar Metro Gate 2)",
+    landmark: "Central Patna Kitchen #1 (Near AN College)",
   },
   {
-    pincode: "110051",
-    name: "Preet Vihar & Nirman Vihar",
+    pincode: "800020",
+    name: "Kankarbagh & Rajendra Nagar, Patna",
+    eta: "15 MINS",
+    isServiced: true,
+    landmark: "Patna South Hub (Near Tempo Stand)",
+  },
+  {
+    pincode: "800013",
+    name: "Digha & Kurji, Patna",
     eta: "16 MINS",
     isServiced: true,
-    landmark: "Hub #1 Satellite (Near Swasthya Vihar)",
+    landmark: "Digha Satellite Hub (Near St. Michael's)",
   },
   {
-    pincode: "110031",
-    name: "Shakarpur & Mother Dairy Road",
+    pincode: "800003",
+    name: "Patna City & Ashok Rajpath",
     eta: "18 MINS",
     isServiced: true,
-    landmark: "Hub #1 East (Near School Block)",
+    landmark: "East Patna Hub",
+  },
+  {
+    pincode: "110092",
+    name: "Laxmi Nagar, Delhi",
+    eta: "Coming Soon",
+    isServiced: false,
+    landmark: "Outside Patna Launch Radius",
   },
   {
     pincode: "122002",
-    name: "DLF Cyber City, Gurgaon",
+    name: "Cyber City, Gurgaon",
     eta: "Coming Soon",
     isServiced: false,
-    landmark: "Outside 2.5km Delivery Radius",
-  },
-  {
-    pincode: "201301",
-    name: "Sector 18, Noida",
-    eta: "Coming Soon",
-    isServiced: false,
-    landmark: "Outside 2.5km Delivery Radius",
-  },
-  {
-    pincode: "110016",
-    name: "Hauz Khas, South Delhi",
-    eta: "Coming Soon",
-    isServiced: false,
-    landmark: "Outside 2.5km Delivery Radius",
+    landmark: "Outside Patna Launch Radius",
   },
 ];
 
@@ -111,13 +112,13 @@ export const AreaModal: React.FC<AreaModalProps> = ({ visible, onClose }) => {
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Text style={styles.closeText}>✕</Text>
+              <GoIcon.Close size={18} color={Palette.ink} />
             </TouchableOpacity>
           </View>
 
           {/* Search Box */}
           <View style={styles.searchBox}>
-            <Text style={styles.searchIcon}>📍</Text>
+            <GoIcon.Pin size={16} color={Palette.forestGreen} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search area or 6-digit pincode (e.g. 110092)"
@@ -130,9 +131,12 @@ export const AreaModal: React.FC<AreaModalProps> = ({ visible, onClose }) => {
           {/* Unserviceable Warning Notice (if user tapped an out of area location) */}
           {selectedArea && !selectedArea.isServiced && (
             <View style={styles.unserviceableCard}>
-              <Text style={styles.unserviceableTitle}>
-                📍 Outside 2.5km Delivery Radius
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+                <GoIcon.Pin size={16} color={Palette.error} style={{ marginRight: 6 }} />
+                <Text style={styles.unserviceableTitle}>
+                  Outside 2.5km Delivery Radius
+                </Text>
+              </View>
               <Text style={styles.unserviceableBody}>
                 {selectedArea.name} ({selectedArea.pincode}) is not currently within our 15-minute delivery radius. We strictly deliver within 2.5km to guarantee piping-hot food.
               </Text>
@@ -140,7 +144,7 @@ export const AreaModal: React.FC<AreaModalProps> = ({ visible, onClose }) => {
                 style={styles.notifyBtn}
                 onPress={() => {
                   Alert.alert(
-                    "Notification Set! 🔔",
+                    "Notification Set!",
                     `We will alert you on WhatsApp when GoServe opens a dark kitchen near ${selectedArea.name}!`
                   );
                   setSelectedArea(null);
@@ -174,9 +178,11 @@ export const AreaModal: React.FC<AreaModalProps> = ({ visible, onClose }) => {
                         area.isServiced ? styles.pinBadgeActive : styles.pinBadgeInactive,
                       ]}
                     >
-                      <Text style={styles.pinBadgeText}>
-                        {area.isServiced ? "⚡" : "⏳"}
-                      </Text>
+                      {area.isServiced ? (
+                        <GoIcon.Lightning size={14} color={Palette.forestGreen} />
+                      ) : (
+                        <GoIcon.History size={14} color={Palette.textMuted} />
+                      )}
                     </View>
                     <View style={styles.areaInfo}>
                       <View style={styles.areaNameRow}>
@@ -266,7 +272,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     marginHorizontal: Spacing.md,
     marginTop: Spacing.md,
     paddingHorizontal: Spacing.sm,
@@ -286,7 +292,7 @@ const styles = StyleSheet.create({
   },
   unserviceableCard: {
     backgroundColor: "#FEF2F2",
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     borderWidth: 1,
     borderColor: "#F87171",
     padding: Spacing.md,
@@ -400,7 +406,7 @@ const styles = StyleSheet.create({
   etaBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.xs, // Owner mandate: square 4px
   },
   etaBadgeActive: {
     backgroundColor: Palette.deepGreen,

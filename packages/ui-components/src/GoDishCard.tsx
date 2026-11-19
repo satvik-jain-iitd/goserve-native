@@ -131,7 +131,7 @@ export const GoDishCard: React.FC<GoDishCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Palette.white,
-    borderRadius: 16,
+    borderRadius: Radius.sm, // Owner rule: square-shaped with small radius (6px), no circular pill
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(38, 53, 40, 0.08)",

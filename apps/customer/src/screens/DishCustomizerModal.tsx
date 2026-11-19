@@ -10,7 +10,7 @@ import {
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { MenuItem, CustomizerOption } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
-import { GoBottomSheet, GoButton, GoPriceDisplay, GoQuantityStepper } from "@goserve/ui-components";
+import { GoBottomSheet, GoButton, GoPriceDisplay, GoQuantityStepper, GoIcon } from "@goserve/ui-components";
 
 export interface DishCustomizerModalProps {
   item: MenuItem | null;
@@ -167,7 +167,7 @@ export const DishCustomizerModal: React.FC<DishCustomizerModalProps> = ({
                       style={[styles.optionRow, isSelected && styles.optionRowSelected]}
                     >
                       <View style={[styles.checkboxOuter, isSelected && styles.checkboxSelected]}>
-                        {isSelected && <Text style={styles.checkMark}>✓</Text>}
+                        {isSelected && <GoIcon.Check size={12} color="#FFFFFF" strokeWidth={3} />}
                       </View>
                       <Text style={[styles.optionName, isSelected && styles.optionNameSelected]}>
                         {opt.name}
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   itemImage: {
     width: 64,
     height: 64,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square with small 6px radius
     backgroundColor: Palette.border,
   },
   itemHeaderText: {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: Spacing.sm,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square with small 6px radius
     borderWidth: 1,
     borderColor: "transparent",
   },
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   radioOuter: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: Radius.xs, // Square with small 4px radius
     borderWidth: 2,
     borderColor: Palette.deepGreen,
     alignItems: "center",
@@ -277,9 +277,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   radioInner: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
+    width: 8,
+    height: 8,
+    borderRadius: 2,
     backgroundColor: Palette.deepGreen,
   },
   checkboxOuter: {

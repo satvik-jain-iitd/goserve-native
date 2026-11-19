@@ -64,7 +64,7 @@ export const GoButton: React.FC<GoButtonProps> = ({
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: Radius.lg,
+      borderRadius: Radius.sm, // Owner rule: square-shaped with small radius (6px), no circular pills
       ...sizeStyle,
       ...variantStyle,
       ...(disabled || loading ? { opacity: 0.55 } : {}),

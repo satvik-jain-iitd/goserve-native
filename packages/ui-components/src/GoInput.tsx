@@ -10,6 +10,7 @@ import {
   Switch,
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { GoIcon } from "./GoIcon";
 
 export interface GoInputProps {
   value: string;
@@ -37,7 +38,7 @@ export const GoInput: React.FC<GoInputProps> = ({
   return (
     <View style={[styles.container, style]}>
       <View style={styles.inputWrapper}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <GoIcon.Search size={18} color={Palette.forestGreen} style={{ marginLeft: Spacing.sm }} />
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -56,7 +57,7 @@ export const GoInput: React.FC<GoInputProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Clear search"
           >
-            <Text style={styles.clearText}>✕</Text>
+            <GoIcon.Close size={16} color={Palette.muted} />
           </TouchableOpacity>
         )}
       </View>
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     borderWidth: 1,
     borderColor: Palette.border,
     paddingHorizontal: Spacing.sm,
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
     borderWidth: 1,
     borderColor: Palette.border,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: 10,
     height: 44,
     marginLeft: Spacing.xs,

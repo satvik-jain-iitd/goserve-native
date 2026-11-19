@@ -141,6 +141,7 @@ export const Palette = {
   black: "#000000",
   muted: themeDay.textMuted,
   border: "rgba(38, 53, 40, 0.12)",
+  hairline: "rgba(38, 53, 40, 0.12)",
   lime: themeDay.accentLime,
   warmYellow: themeDay.accentYellow,
   vegGreen: themeDay.veg,

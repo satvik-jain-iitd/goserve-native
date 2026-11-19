@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
-import { GoBottomSheet, GoButton } from "@goserve/ui-components";
+import { GoBottomSheet, GoButton, GoIcon } from "@goserve/ui-components";
 
 export interface HelpSupportModalProps {
   visible: boolean;
@@ -64,7 +64,10 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({
             onPress={() => Alert.alert("Calling Kitchen Hub", "Dialing GoServe Central Kitchen: 011-45678900")}
             style={styles.callHubBtn}
           >
-            <Text style={styles.callHubText}>📞 Call Hub Manager</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+              <GoIcon.Phone size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+              <Text style={styles.callHubText}>Call Hub Manager</Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 14,
     paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     backgroundColor: Palette.parchment,
     marginBottom: 8,
     borderWidth: 1,
@@ -118,7 +121,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     backgroundColor: Palette.sage,
   },
   callHubText: {

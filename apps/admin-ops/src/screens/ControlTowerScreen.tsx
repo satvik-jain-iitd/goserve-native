@@ -12,8 +12,8 @@ import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { HubMetrics, SLABreachAlert, Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
-import { apiClient } from "@goserve/api-client";
-import { GoStatusStamp } from "@goserve/ui-components";
+import { apiClient, realtimeBus } from "@goserve/api-client";
+import { GoStatusStamp, GoIcon } from "@goserve/ui-components";
 import { SLARadarCard } from "../components/SLARadarCard";
 import { PincodeManagerModal } from "../components/PincodeManagerModal";
 
@@ -37,6 +37,22 @@ export const ControlTowerScreen: React.FC = () => {
 
   useEffect(() => {
     loadData();
+
+    const unsubOps = realtimeBus.subscribe("ops:refresh", () => {
+      loadData();
+    });
+    const unsubNew = realtimeBus.subscribe("kitchen:new_order", () => {
+      loadData();
+    });
+    const unsubQueue = realtimeBus.subscribe("kitchen:queue_changed", () => {
+      loadData();
+    });
+
+    return () => {
+      unsubOps();
+      unsubNew();
+      unsubQueue();
+    };
   }, []);
 
   const loadData = async () => {
@@ -61,7 +77,8 @@ export const ControlTowerScreen: React.FC = () => {
           onPress={() => setShowPincodeModal(true)}
           style={styles.pincodeBtn}
         >
-          <Text style={styles.pincodeBtnText}>📍 Geofence</Text>
+          <GoIcon.Pin size={14} color={Palette.forestGreen} />
+          <Text style={styles.pincodeBtnText}> Geofence</Text>
         </TouchableOpacity>
       </View>
 

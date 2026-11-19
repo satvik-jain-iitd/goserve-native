@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { formatCurrencyINR } from "@goserve/shared-utils";
+import { GoIcon } from "./GoIcon";
 
 export interface GoFloatingCartPillProps {
   itemCount: number;
@@ -57,7 +58,7 @@ export const GoFloatingCartPill: React.FC<GoFloatingCartPillProps> = ({
           </View>
         ) : (
           <View style={styles.fallbackBagIcon}>
-            <Text style={styles.bagEmoji}>🛍️</Text>
+            <GoIcon.Briefcase size={18} color="#FFFFFF" />
           </View>
         )}
 
@@ -99,7 +100,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: Palette.deepGreen,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.sm, // Owner rule: square-shaped with small radius (6px), no circular pills
     paddingVertical: 12,
     paddingHorizontal: Spacing.md,
     shadowColor: Palette.black,
@@ -117,8 +118,8 @@ const styles = StyleSheet.create({
   thumbnail: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    borderWidth: 2,
+    borderRadius: Radius.xs, // Small corner radius for square thumbnail
+    borderWidth: 1.5,
     borderColor: Palette.white,
     position: "absolute",
     backgroundColor: Palette.border,
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   fallbackBagIcon: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: Radius.xs,
     backgroundColor: "rgba(255, 255, 255, 0.15)",
     alignItems: "center",
     justifyContent: "center",
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.15)",
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.xs, // Square with small radius
   },
   viewCartText: {
     ...Typography.bodyMedium,

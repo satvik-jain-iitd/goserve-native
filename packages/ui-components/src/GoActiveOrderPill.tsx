@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: Palette.ink,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     paddingVertical: 10,
     paddingHorizontal: Spacing.md,
     shadowColor: Palette.black,

@@ -12,7 +12,7 @@ import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient } from "@goserve/api-client";
-import { GoStatusStamp, GoButton, GoEmptyState } from "@goserve/ui-components";
+import { GoStatusStamp, GoButton, GoEmptyState, GoIcon } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
 
 export interface OrderHistoryScreenProps {
@@ -53,7 +53,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   const handleRateOrder = (orderId: string) => {
     Alert.alert(
       "Rate Your Meal ⭐⭐⭐⭐⭐",
-      "Thank you! Your feedback directly rewards the home kitchen chefs in our Laxmi Nagar hub."
+      "Thank you! Your feedback directly rewards the home kitchen chefs in our Patna hub."
     );
   };
 
@@ -61,8 +61,8 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
     <View style={styles.container}>
       {/* Header with safe insets */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
-          <Text style={styles.backArrow}>←</Text>
+        <TouchableOpacity onPress={onBack} style={styles.backBtn} accessibilityLabel="Back">
+          <GoIcon.Back size={20} color={Palette.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Your Past Orders</Text>
         <View style={{ width: 36 }} />
@@ -71,7 +71,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {orders.length === 0 ? (
           <GoEmptyState
-            emoji="📜"
+            icon={<GoIcon.History size={40} color={Palette.forestGreen} />}
             title="No past orders yet"
             description="When you order our comforting home-style meals, they will appear here for 1-tap reordering."
             actionTitle="Order Food Now"
@@ -120,14 +120,20 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
                     onPress={() => handleRateOrder(ord.id)}
                     style={styles.rateBtn}
                   >
-                    <Text style={styles.rateBtnText}>Rate 5★</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                      <GoIcon.Sparkle size={12} color={Palette.forestGreen} style={{ marginRight: 4 }} />
+                      <Text style={styles.rateBtnText}>Rate Order</Text>
+                    </View>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => handleReorder(ord)}
                     style={styles.reorderBtn}
                   >
-                    <Text style={styles.reorderBtnText}>↻ Reorder</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                      <GoIcon.History size={12} color="#FFFFFF" style={{ marginRight: 4 }} />
+                      <Text style={styles.reorderBtnText}>Reorder</Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -181,7 +187,7 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     padding: Spacing.md,
     marginBottom: Spacing.md,
     borderWidth: 1,

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { KDSTicket, OrderStatus } from "@goserve/domain-models";
-import { GoButton, GoStatusStamp } from "@goserve/ui-components";
+import { GoButton, GoStatusStamp, GoIcon } from "@goserve/ui-components";
 
 export interface KDSOrderTicketProps {
   ticket: KDSTicket;
@@ -57,7 +57,7 @@ export const KDSOrderTicket: React.FC<KDSOrderTicketProps> = ({
               style={[styles.itemRow, isDone && styles.itemRowDone]}
             >
               <View style={[styles.checkbox, isDone && styles.checkboxDone]}>
-                {isDone && <Text style={styles.checkMark}>✓</Text>}
+                {isDone && <GoIcon.Check size={14} color={Palette.forestGreen} strokeWidth={2.8} />}
               </View>
 
               <View style={styles.itemContent}>

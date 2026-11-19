@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
-import { GoBottomSheet, GoButton } from "@goserve/ui-components";
+import { GoBottomSheet, GoButton, GoIcon } from "@goserve/ui-components";
 
 export interface PaymentFailureModalProps {
   visible: boolean;
@@ -43,7 +43,7 @@ export const PaymentFailureModal: React.FC<PaymentFailureModalProps> = ({
     >
       <View style={styles.content}>
         <View style={styles.alertBox}>
-          <Text style={styles.alertIcon}>🛡️</Text>
+          <GoIcon.ShieldCheck size={24} color={Palette.forestGreen} style={{ marginRight: Spacing.sm }} />
           <View style={styles.alertTextWrapper}>
             <Text style={styles.alertTitle}>Your funds are safe</Text>
             <Text style={styles.alertDesc}>
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   alertBox: {
     flexDirection: "row",
     backgroundColor: "rgba(69, 101, 78, 0.08)",
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     padding: Spacing.md,
     marginBottom: Spacing.md,
   },

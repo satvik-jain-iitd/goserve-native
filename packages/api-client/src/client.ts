@@ -31,6 +31,13 @@ export class GoServeApiClient {
 
   constructor() {
     this.seedInitialOrders();
+
+    // Cross-app state synchronization across tabs & runtimes
+    realtimeBus.subscribe<Order>("ops:refresh", (order) => {
+      if (order && order.id) {
+        this.orders.set(order.id, order);
+      }
+    });
   }
 
   private seedInitialOrders() {
@@ -144,8 +151,9 @@ export class GoServeApiClient {
     // Broadcast event across monorepo apps
     realtimeBus.publish(`order:${orderId}`, newOrder);
     realtimeBus.publish("kitchen:new_order", newOrder);
+    realtimeBus.publish("ops:refresh", newOrder);
 
-    // Simulate Kitchen auto-progression in Mock Mode if not handled by another app
+    // Track Kitchen auto-progression in Mock Mode if not cancelled by active apps
     this.scheduleMockProgression(orderId);
 
     return newOrder;
@@ -187,6 +195,7 @@ export class GoServeApiClient {
   }
 
   async updateTicketStatus(orderId: string, status: OrderStatus): Promise<void> {
+    this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
     if (!order) return;
 
@@ -199,6 +208,7 @@ export class GoServeApiClient {
     this.orders.set(orderId, order);
     realtimeBus.publish(`order:${orderId}`, order);
     realtimeBus.publish("kitchen:queue_changed", null);
+    realtimeBus.publish("ops:refresh", order);
 
     if (status === "ready_for_pickup") {
       // Trigger rider broadcast
@@ -241,6 +251,7 @@ export class GoServeApiClient {
   }
 
   async updateTripStatus(orderId: string, status: OrderStatus): Promise<void> {
+    this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
     if (!order) return;
 
@@ -253,6 +264,7 @@ export class GoServeApiClient {
 
     this.orders.set(orderId, order);
     realtimeBus.publish(`order:${orderId}`, order);
+    realtimeBus.publish("ops:refresh", order);
   }
 
   // --- Admin APIs ---
@@ -264,39 +276,64 @@ export class GoServeApiClient {
     };
   }
 
+  private pendingMockTimers: Map<string, any[]> = new Map();
+
+  private cancelMockProgression(orderId: string) {
+    const timers = this.pendingMockTimers.get(orderId);
+    if (timers) {
+      timers.forEach((t) => clearTimeout(t));
+      this.pendingMockTimers.delete(orderId);
+    }
+  }
+
   // --- Simulated progression helper ---
   private scheduleMockProgression(orderId: string) {
+    this.cancelMockProgression(orderId);
+    const timers: any[] = [];
+
     // 4 seconds: Kitchen preparing
-    setTimeout(() => {
-      const order = this.orders.get(orderId);
-      if (order && order.status === "confirmed") {
-        order.status = "preparing";
-        this.orders.set(orderId, order);
-        realtimeBus.publish(`order:${orderId}`, order);
-      }
-    }, 4000);
+    timers.push(
+      setTimeout(() => {
+        const order = this.orders.get(orderId);
+        if (order && order.status === "confirmed") {
+          order.status = "preparing";
+          this.orders.set(orderId, order);
+          realtimeBus.publish(`order:${orderId}`, order);
+          realtimeBus.publish("kitchen:queue_changed", null);
+          realtimeBus.publish("ops:refresh", order);
+        }
+      }, 4000)
+    );
 
     // 9 seconds: Rider assigned & out for delivery
-    setTimeout(() => {
-      const order = this.orders.get(orderId);
-      if (order && order.status === "preparing") {
-        order.status = "out_for_delivery";
-        order.riderName = this.rider.name;
-        order.riderPhone = this.rider.phone;
-        this.orders.set(orderId, order);
-        realtimeBus.publish(`order:${orderId}`, order);
-      }
-    }, 9000);
+    timers.push(
+      setTimeout(() => {
+        const order = this.orders.get(orderId);
+        if (order && order.status === "preparing") {
+          order.status = "out_for_delivery";
+          order.riderName = this.rider.name;
+          order.riderPhone = this.rider.phone;
+          this.orders.set(orderId, order);
+          realtimeBus.publish(`order:${orderId}`, order);
+          realtimeBus.publish("ops:refresh", order);
+        }
+      }, 9000)
+    );
 
     // 16 seconds: Arriving
-    setTimeout(() => {
-      const order = this.orders.get(orderId);
-      if (order && order.status === "out_for_delivery") {
-        order.status = "arriving";
-        this.orders.set(orderId, order);
-        realtimeBus.publish(`order:${orderId}`, order);
-      }
-    }, 16000);
+    timers.push(
+      setTimeout(() => {
+        const order = this.orders.get(orderId);
+        if (order && order.status === "out_for_delivery") {
+          order.status = "arriving";
+          this.orders.set(orderId, order);
+          realtimeBus.publish(`order:${orderId}`, order);
+          realtimeBus.publish("ops:refresh", order);
+        }
+      }, 16000)
+    );
+
+    this.pendingMockTimers.set(orderId, timers);
   }
 }
 

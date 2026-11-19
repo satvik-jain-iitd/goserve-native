@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: Spacing.sm,
     paddingVertical: 5,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.xs, // Square rubber stamp (4px)
     alignSelf: "flex-start",
   },
   pulseDot: {

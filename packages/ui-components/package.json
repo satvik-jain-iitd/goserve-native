@@ -9,7 +9,8 @@
   "dependencies": {
     "@goserve/design-system": "*",
     "@goserve/domain-models": "*",
-    "@goserve/shared-utils": "*"
+    "@goserve/shared-utils": "*",
+    "react-native-svg": "15.16.0"
   },
   "peerDependencies": {
     "react": "*",

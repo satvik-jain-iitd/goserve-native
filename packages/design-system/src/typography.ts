@@ -1,9 +1,11 @@
 export const FontFamilies = {
   display: "BricolageGrotesque_700Bold",
   displayMedium: "BricolageGrotesque_600SemiBold",
+  serif: "BricolageGrotesque_700Bold",
   body: "AnekLatin_400Regular",
   bodyMedium: "AnekLatin_500Medium",
   bodyBold: "AnekLatin_700Bold",
+  sans: "AnekLatin_400Regular",
   mono: "DMMono_500Medium"
 } as const;
 

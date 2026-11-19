@@ -12,7 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { KDSTicket, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoEmptyState } from "@goserve/ui-components";
+import { GoEmptyState, GoIcon } from "@goserve/ui-components";
 import { KDSOrderTicket } from "../components/KDSOrderTicket";
 import { Inventory86Modal } from "../components/Inventory86Modal";
 import { KDSColumn } from "../types";
@@ -81,7 +81,8 @@ export const KDSQueueScreen: React.FC = () => {
             onPress={() => setShow86Modal(true)}
             style={styles.inventoryBtn}
           >
-            <Text style={styles.inventoryBtnText}>📦 86 Items</Text>
+            <GoIcon.Briefcase size={14} color={Palette.forestGreen} />
+            <Text style={styles.inventoryBtnText}> 86 Items</Text>
           </TouchableOpacity>
 
           <View style={styles.kitchenSwitchRow}>
@@ -128,7 +129,7 @@ export const KDSQueueScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {currentTickets.length === 0 ? (
           <GoEmptyState
-            emoji="🍳"
+            icon={<GoIcon.Kitchen size={36} color={Palette.night.accentLime} />}
             title={`No ${activeTab} orders`}
             description="Incoming orders placed by customers in Laxmi Nagar will appear here in real time."
           />

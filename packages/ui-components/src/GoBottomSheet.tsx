@@ -11,6 +11,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { GoIcon } from "./GoIcon";
 
 export interface GoBottomSheetProps {
   visible: boolean;
@@ -63,7 +64,7 @@ export const GoBottomSheet: React.FC<GoBottomSheetProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel="Close bottom sheet"
                   >
-                    <Text style={styles.closeBtnText}>✕</Text>
+                    <GoIcon.Close size={16} color={Palette.ink} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -89,8 +90,8 @@ const styles = StyleSheet.create({
   },
   sheetContainer: {
     backgroundColor: Palette.white,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
+    borderTopLeftRadius: Radius.sm,
+    borderTopRightRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.xs,
     paddingBottom: Platform.OS === "ios" ? 34 : Spacing.md,

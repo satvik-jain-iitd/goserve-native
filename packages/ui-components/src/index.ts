@@ -10,3 +10,5 @@ export * from "./GoActiveOrderPill";
 export * from "./GoLiveTrackingWidget";
 export * from "./GoBottomSheet";
 export * from "./GoEmptyState";
+export * from "./GoIcon";
+export * from "./TornTop";

@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
     borderColor: Palette.deepGreen,
     borderWidth: 1.5,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square-shaped with small radius (6px)
     paddingVertical: 6,
     paddingHorizontal: Spacing.sm,
     alignItems: "center",
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Palette.deepGreen,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square-shaped with small radius (6px)
     overflow: "hidden",
     minWidth: 84,
     minHeight: 34,

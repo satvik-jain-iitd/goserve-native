@@ -11,6 +11,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { GoIcon } from "@goserve/ui-components";
 
 export interface SignInModalProps {
   visible: boolean;
@@ -68,7 +69,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Text style={styles.closeText}>✕</Text>
+              <GoIcon.Close size={18} color={Palette.ink} />
             </TouchableOpacity>
           </View>
 
@@ -87,7 +88,6 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                 <Text style={styles.inputLabel}>PHONE NUMBER</Text>
                 <View style={styles.phoneInputRow}>
                   <View style={styles.countryCodeBadge}>
-                    <Text style={styles.flag}>🇮🇳</Text>
                     <Text style={styles.countryCode}>+91</Text>
                   </View>
                   <TextInput
@@ -139,7 +139,10 @@ export const SignInModal: React.FC<SignInModalProps> = ({
                   {loading ? (
                     <ActivityIndicator color={Palette.white} />
                   ) : (
-                    <Text style={styles.primaryBtnText}>Verify & Sign In ✓</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+                      <GoIcon.Check size={16} color={Palette.white} style={{ marginRight: 6 }} />
+                      <Text style={styles.primaryBtnText}>Verify & Sign In</Text>
+                    </View>
                   )}
                 </TouchableOpacity>
 
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
   textInput: {
     ...Typography.bodyMedium,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
     color: Palette.ink,
@@ -236,7 +239,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: 10,
     paddingVertical: 12,
     marginRight: 8,
@@ -257,7 +260,7 @@ const styles = StyleSheet.create({
     ...Typography.bodyMedium,
     flex: 1,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
     color: Palette.ink,
@@ -270,7 +273,7 @@ const styles = StyleSheet.create({
   otpInput: {
     ...Typography.title,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingVertical: 14,
     textAlign: "center",
     fontSize: 24,
@@ -282,7 +285,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: Palette.deepGreen,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingVertical: 14,
     alignItems: "center",
     justifyContent: "center",

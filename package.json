@@ -13,8 +13,9 @@
     "kitchen": "npm run start --workspace=apps/kitchen",
     "rider": "npm run start --workspace=apps/rider",
     "admin-ops": "npm run start --workspace=apps/admin-ops",
+    "relay": "node services/local-development-tools/realtime-relay.js",
     "storybook": "npm run start --workspace=services/storybook",
-    "test": "tsx --test packages/shared-utils/src/geo.test.ts packages/validation/src/cart.test.ts packages/api-client/src/e2e.test.ts",
+    "test": "tsx --test packages/shared-utils/src/geo.test.ts packages/validation/src/cart.test.ts packages/api-client/src/e2e.test.ts packages/ui-components/src/GoIcon.test.tsx apps/customer/src/screens/WelcomeScreen.test.tsx apps/customer/src/screens/OtpSheet.test.tsx apps/customer/src/components/BellBadge.test.tsx apps/customer/src/components/PinBadge.test.tsx apps/customer/src/components/AlertSampleDrop.test.tsx apps/customer/src/screens/AlertsAskScreen.test.tsx apps/customer/src/screens/DeliverToScreen.test.tsx apps/customer/src/components/SavedAddressesList.test.tsx apps/customer/src/components/RecentSearchesList.test.tsx apps/customer/src/components/CenterPinDropper.test.tsx apps/customer/src/components/MapAddressSheet.test.tsx apps/customer/src/screens/PinMapScreen.test.tsx apps/customer/src/screens/NoKitchen.test.tsx apps/customer/src/components/MenuTopHeader.test.tsx apps/customer/src/screens/HomeScreen.test.tsx apps/customer/src/screens/DishCustomizerModal.test.tsx apps/customer/src/components/TornTop.test.tsx apps/customer/src/components/PaperBillDocket.test.tsx apps/customer/src/components/DeliveryDetailsCard.test.tsx apps/customer/src/components/DoorPaymentMethod.test.tsx apps/customer/src/screens/BillScreen.test.tsx apps/customer/src/screens/RiderProgressAnimation.test.tsx apps/customer/src/screens/LocationMapScreen.test.tsx apps/customer/src/screens/AccountScreen.test.tsx apps/customer/src/components/ThaliVisualizer.test.tsx apps/customer/src/components/BottomNav.test.tsx apps/customer/src/screens/PlacedScreen.test.tsx apps/kitchen/src/screens/KDSQueueScreen.test.tsx apps/kitchen/src/components/KDSOrderTicket.test.tsx apps/rider/src/screens/RiderHomeScreen.test.tsx apps/rider/src/components/SlideToDeliver.test.tsx apps/admin-ops/src/screens/ControlTowerScreen.test.tsx apps/admin-ops/src/components/SLARadarCard.test.tsx",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "keywords": [
@@ -44,6 +45,7 @@
     "react-dom": "19.3.0",
     "react-native-safe-area-context": "^5.11.1",
     "react-native-screens": "^4.30.1",
+    "react-native-svg": "15.16.0",
     "react-native-web": "0.21.4"
   },
   "overrides": {

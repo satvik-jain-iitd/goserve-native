@@ -1,13 +1,18 @@
 import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { MenuItem, CustomizerOption, DeliveryAddress } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
+import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { AlertsAskScreen } from "./screens/AlertsAskScreen";
+import { LocationMapScreen } from "./screens/LocationMapScreen";
+import { DeliverToScreen } from "./screens/DeliverToScreen";
+import { PinMapScreen } from "./screens/PinMapScreen";
 import { AreaScreen } from "./screens/AreaScreen";
 import { HomeScreen } from "./screens/HomeScreen";
-import { CartScreen } from "./screens/CartScreen";
+import { BillScreen } from "./screens/BillScreen";
 import { ActiveTrackingScreen } from "./screens/ActiveTrackingScreen";
 import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
 import { AccountScreen } from "./screens/AccountScreen";
@@ -19,7 +24,17 @@ import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
 
 const CustomerAppContent: React.FC = () => {
-  // First-time onboarding: starts at null until customer chooses delivery pin
+  // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
+  // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
+  // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
+  // Step 3: "location"-> LocationMapScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
+  // Step 4: "done"    -> HomeScreen (Final live pure veg menu)
+  const [onboardingStep, setOnboardingStep] = useState<
+    "welcome" | "alerts" | "location" | "pin_map" | "done"
+  >("welcome");
+  const [customerPhone, setCustomerPhone] = useState<string>("");
+  const [customerName, setCustomerName] = useState<string>("Priya");
+
   const [pin, setPin] = useState<string | null>(null);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>("home");
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
@@ -55,20 +70,69 @@ const CustomerAppContent: React.FC = () => {
     }
   };
 
-  // 1. First Time Onboarding Gate: If no pin code is selected, show AreaScreen (Ink Board 01)
-  if (!pin) {
+  // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)
+  if (onboardingStep === "welcome") {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
-        <AreaScreen
-          initialPin="110092"
-          onSelectPin={handleSelectOnboardingPin}
+        <WelcomeScreen
+          onVerified={(verifiedPhone, verifiedName) => {
+            setCustomerPhone(verifiedPhone);
+            if (verifiedName) setCustomerName(verifiedName);
+            setOnboardingStep("alerts");
+          }}
         />
       </View>
     );
   }
 
-  // 2. Main App Experience once delivery area is confirmed
+  // 2. Step 2 of 4: Order Alerts Permission (Board N0)
+  if (onboardingStep === "alerts") {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <AlertsAskScreen
+          onTurnOn={() => setOnboardingStep("location")}
+          onNotNow={() => setOnboardingStep("location")}
+        />
+      </View>
+    );
+  }
+
+  // 3. Step 3 of 4: Delivery Location & Rider Animation Sequence (Board C6)
+  if (onboardingStep === "location") {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <LocationMapScreen
+          onBack={() => setOnboardingStep("alerts")}
+          onConfirmLocation={(loc) => {
+            handleSelectOnboardingPin(loc.pin, loc.locality, loc.landmark);
+            setOnboardingStep("done");
+          }}
+        />
+      </View>
+    );
+  }
+
+  // 3b. Interactive Pin Map Screen (.ui-pinmap)
+  if (onboardingStep === "pin_map" || !pin) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <PinMapScreen
+          onBack={() => setOnboardingStep("location")}
+          onSearch={() => setOnboardingStep("location")}
+          onConfirmLocation={(loc) => {
+            handleSelectOnboardingPin(loc.pin, loc.area, loc.street);
+            setOnboardingStep("done");
+          }}
+        />
+      </View>
+    );
+  }
+
+  // 4. Step 4 of 4: Main Menu App Experience once location is confirmed
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
@@ -87,9 +151,10 @@ const CustomerAppContent: React.FC = () => {
         )}
 
         {currentScreen === "cart" && (
-          <CartScreen
+          <BillScreen
             onBack={() => setCurrentScreen("home")}
             onOrderPlaced={() => setCurrentScreen("tracking")}
+            onChangeAddress={() => setOnboardingStep("pin_map")}
           />
         )}
 
@@ -163,7 +228,11 @@ export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <CartProvider>
-        <CustomerAppContent />
+        <View style={styles.webBackdrop}>
+          <View style={styles.mobileShell}>
+            <CustomerAppContent />
+          </View>
+        </View>
       </CartProvider>
     </SafeAreaProvider>
   );
@@ -172,8 +241,34 @@ export const App: React.FC = () => {
 export default App;
 
 const styles = StyleSheet.create({
+  webBackdrop: {
+    flex: 1,
+    backgroundColor: Platform.OS === "web" ? "#1E2420" : Palette.cream,
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    height: "100%",
+  },
+  mobileShell: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 440,
+    height: "100%",
+    backgroundColor: Palette.cream,
+    position: "relative",
+    ...Platform.select({
+      web: {
+        boxShadow: "0 12px 48px rgba(0, 0, 0, 0.45)",
+        minHeight: "100vh",
+        maxHeight: "100vh",
+        overflow: "hidden",
+      },
+      default: {},
+    }),
+  },
   container: {
     flex: 1,
+    width: "100%",
     backgroundColor: Palette.cream,
   },
   screenWrapper: {

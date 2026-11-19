@@ -7,35 +7,71 @@ import {
   StyleSheet,
   Switch,
   Alert,
+  StyleProp,
+  ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { GoIcon } from "@goserve/ui-components";
+import { MOCK_DELIVERY_ADDRESS } from "@goserve/api-client";
 import { useCart } from "../state/CartContext";
 
 export interface AccountScreenProps {
-  onBackToHome: () => void;
-  onOpenSignIn: () => void;
-  onOpenAreaModal: () => void;
-  onOpenOrders: () => void;
+  onBackToHome?: () => void;
+  onBack?: () => void;
+  onOpenSignIn?: () => void;
+  onEditProfile?: () => void;
+  onOpenAreaModal?: () => void;
+  onOpenOrders?: () => void;
+  onSignOut?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({
   onBackToHome,
+  onBack,
   onOpenSignIn,
+  onEditProfile,
   onOpenAreaModal,
   onOpenOrders,
+  onSignOut,
+  style,
+  testID = "account-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const { address } = useCart();
+  let address = MOCK_DELIVERY_ADDRESS;
+  try {
+    const cart = useCart();
+    if (cart?.address) address = cart.address;
+  } catch {
+    // Graceful fallback when rendered in isolated test runner
+  }
   const [pureVegOnly, setPureVegOnly] = useState(true);
   const [allowNotifications, setAllowNotifications] = useState(true);
 
+  const handleBack = () => {
+    (onBackToHome || onBack)?.();
+  };
+
+  const handleEditProfile = () => {
+    (onOpenSignIn || onEditProfile)?.();
+  };
+
+  const handleSignOut = () => {
+    if (onSignOut) {
+      onSignOut();
+    } else {
+      Alert.alert("Sign Out", "Are you sure?");
+    }
+  };
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]} testID={testID}>
       {/* Header with safe area insets */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 10 }]}>
-        <TouchableOpacity onPress={onBackToHome} style={styles.backBtn}>
-          <Text style={styles.backBtnText}>←</Text>
+        <TouchableOpacity onPress={handleBack} style={styles.backBtn} accessibilityLabel="Back">
+          <GoIcon.Back size={20} color={Palette.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Account & Profile</Text>
         <View style={{ width: 36 }} />
@@ -55,7 +91,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             <Text style={styles.userPhone}>+91 98765 43210</Text>
             <Text style={styles.userEmail}>satvik@goserve.in</Text>
           </View>
-          <TouchableOpacity onPress={onOpenSignIn} style={styles.editProfileBtn}>
+          <TouchableOpacity onPress={handleEditProfile} style={styles.editProfileBtn}>
             <Text style={styles.editProfileText}>Edit</Text>
           </TouchableOpacity>
         </View>
@@ -72,9 +108,18 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             GoServe runs dedicated pure vegetarian dark kitchens. No eggs, no meat, no shared cooking utensils ever.
           </Text>
           <View style={styles.vegTrustMetrics}>
-            <Text style={styles.trustMetric}>🌱 Pure Desi Ghee</Text>
-            <Text style={styles.trustMetric}>🥣 Freshly Ground Spices</Text>
-            <Text style={styles.trustMetric}>✨ FSSAI Certified</Text>
+            <View style={styles.trustMetricChip}>
+              <GoIcon.Leaf size={14} color={Palette.forestGreen} style={{ marginRight: 6 }} />
+              <Text style={styles.trustMetricText}>Pure Desi Ghee</Text>
+            </View>
+            <View style={styles.trustMetricChip}>
+              <GoIcon.Spices size={14} color={Palette.forestGreen} style={{ marginRight: 6 }} />
+              <Text style={styles.trustMetricText}>Freshly Ground Spices</Text>
+            </View>
+            <View style={styles.trustMetricChip}>
+              <GoIcon.ShieldCheck size={14} color={Palette.forestGreen} style={{ marginRight: 6 }} />
+              <Text style={styles.trustMetricText}>FSSAI Certified</Text>
+            </View>
           </View>
         </View>
 
@@ -89,7 +134,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
 
           <View style={styles.addressCard}>
             <View style={styles.addressLeft}>
-              <Text style={styles.addressIcon}>📍</Text>
+              <GoIcon.Pin size={18} color={Palette.forestGreen} style={{ marginRight: Spacing.sm, marginTop: 2 }} />
               <View style={styles.addressDetails}>
                 <View style={styles.addressLabelRow}>
                   <Text style={styles.addressLabel}>{address.label || "Home"}</Text>
@@ -117,7 +162,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             activeOpacity={0.7}
           >
             <View style={styles.actionLeft}>
-              <Text style={styles.actionEmoji}>📋</Text>
+              <GoIcon.History size={18} color={Palette.forestGreen} style={{ marginRight: Spacing.sm }} />
               <Text style={styles.actionLabel}>Past Orders & Reorder</Text>
             </View>
             <Text style={styles.actionArrow}>›</Text>
@@ -127,14 +172,14 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             style={styles.actionRow}
             onPress={() =>
               Alert.alert(
-                "GoServe Dark Kitchen Tour 👨‍🍳",
+                "GoServe Dark Kitchen Tour",
                 "Our Laxmi Nagar Dark Kitchen operates within 2.5km of your address. Meals are cooked fresh in small batches by master chefs and delivered via electric bikes within 15 minutes."
               )
             }
             activeOpacity={0.7}
           >
             <View style={styles.actionLeft}>
-              <Text style={styles.actionEmoji}>⚡</Text>
+              <GoIcon.Lightning size={16} color={Palette.forestGreen} style={{ marginRight: Spacing.sm }} />
               <Text style={styles.actionLabel}>Why GoServe Delivers in 14 Mins</Text>
             </View>
             <Text style={styles.actionArrow}>›</Text>
@@ -144,6 +189,18 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
         {/* Dietary & Notification Preferences */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>PREFERENCES</Text>
+
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleInfo}>
+              <Text style={styles.toggleTitle}>Theme: System</Text>
+              <Text style={styles.toggleDesc}>
+                Switch between Light and Dark mode
+              </Text>
+            </View>
+            <TouchableOpacity style={styles.btnSmall}>
+                <Text style={styles.btnSmallText}>Change</Text>
+            </TouchableOpacity>
+          </View>
 
           <View style={styles.toggleRow}>
             <View style={styles.toggleInfo}>
@@ -174,8 +231,14 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
           </View>
         </View>
 
+        {/* Sign Out */}
+        <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut}>
+            <Text style={styles.signOutText}>Sign Out</Text>
+        </TouchableOpacity>
+
         {/* App Version & Help */}
         <View style={styles.footerSection}>
+
           <Text style={styles.versionText}>GoServe Mobile v1.0.0 (Native Expo SDK 58)</Text>
           <Text style={styles.taglineText}>
             Ghar jaisa swad, 14 minute mein aapke dwaar.
@@ -204,7 +267,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 18, // Circular back button for profile header
     backgroundColor: Palette.white,
     alignItems: "center",
     justifyContent: "center",
@@ -231,7 +294,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: "rgba(38, 53, 40, 0.08)",
@@ -278,9 +341,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   editProfileBtn: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.pill, // Profile circular/pill styling allowed per user exception
     backgroundColor: Palette.parchment,
     borderWidth: 1,
     borderColor: "rgba(38, 53, 40, 0.15)",
@@ -293,7 +356,7 @@ const styles = StyleSheet.create({
   },
   vegPledgeCard: {
     backgroundColor: "#F0F5ED",
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: "rgba(46, 125, 50, 0.2)",
@@ -347,7 +410,21 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.sm, // Clean square 6px corner tags (no side-by-side pill clutter)
+  },
+  trustMetricChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: Palette.white,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: Radius.sm, // Clean square 6px corner tags
+  },
+  trustMetricText: {
+    ...Typography.caption,
+    fontSize: 10,
+    fontWeight: "700",
+    color: Palette.deepGreen,
   },
   section: {
     marginBottom: Spacing.md,
@@ -374,7 +451,7 @@ const styles = StyleSheet.create({
   },
   addressCard: {
     backgroundColor: Palette.white,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: "rgba(38, 53, 40, 0.08)",
@@ -405,7 +482,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#DCFCE7",
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.xs, // Clean square 4px badge
     marginLeft: 8,
   },
   activePillText: {
@@ -431,7 +508,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: Palette.white,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     padding: Spacing.md,
     marginBottom: 8,
     borderWidth: 1,
@@ -461,7 +538,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: Palette.white,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     padding: Spacing.md,
     marginBottom: 8,
     borderWidth: 1,
@@ -499,5 +576,29 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 3,
     fontStyle: "italic",
+  },
+  btnSmall: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    backgroundColor: Palette.parchment,
+    borderRadius: Radius.sm, // Clean square 6px
+  },
+  btnSmallText: {
+    ...Typography.caption,
+    color: Palette.ink,
+    fontWeight: "700",
+  },
+  signOutBtn: {
+    padding: Spacing.md,
+    backgroundColor: Palette.white,
+    borderWidth: 1,
+    borderColor: Palette.error,
+    borderRadius: Radius.sm, // Clean square 6px
+    marginBottom: Spacing.lg,
+  },
+  signOutText: {
+    color: Palette.error,
+    textAlign: "center",
+    fontWeight: "800",
   },
 });

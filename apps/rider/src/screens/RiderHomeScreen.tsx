@@ -14,7 +14,7 @@ import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { RiderProfile, BroadcastOffer, ActiveDeliveryTrip } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoButton, GoEmptyState } from "@goserve/ui-components";
+import { GoButton, GoEmptyState, GoIcon } from "@goserve/ui-components";
 import { BroadcastOfferModal } from "../components/BroadcastOfferModal";
 import { SlideToDeliver } from "../components/SlideToDeliver";
 
@@ -90,7 +90,7 @@ export const RiderHomeScreen: React.FC = () => {
   const handleCompleteDelivery = async () => {
     if (!activeTrip) return;
     await apiClient.updateTripStatus(activeTrip.orderId, "delivered");
-    Alert.alert("Trip Completed! 🎉", "Earned ₹45.00 for this delivery.");
+    Alert.alert("Trip Completed", "Earned ₹45.00 for this delivery.");
     setActiveTrip(null);
     loadProfile();
   };
@@ -105,7 +105,7 @@ export const RiderHomeScreen: React.FC = () => {
       <View style={styles.topBar}>
         <View style={styles.riderAvatarRow}>
           <View style={styles.avatarCircle}>
-            <Text style={styles.avatarEmoji}>🛵</Text>
+            <GoIcon.Scooter size={22} color={Palette.forestGreen} />
           </View>
           <View style={styles.riderDetails}>
             <Text style={styles.riderName}>{profile?.name || "Ramesh Singh"}</Text>
@@ -189,7 +189,8 @@ export const RiderHomeScreen: React.FC = () => {
                   onPress={() => Alert.alert("Calling Customer", `Connecting you to ${activeTrip.customerName} (${activeTrip.customerPhone})`)}
                   style={styles.callCustomerBtn}
                 >
-                  <Text style={styles.callCustomerText}>📞 Call Customer</Text>
+                  <GoIcon.Phone size={15} color={Palette.forestGreen} />
+                  <Text style={styles.callCustomerText}>Call Customer</Text>
                 </TouchableOpacity>
 
                 <View style={styles.sliderWrapper}>
@@ -201,7 +202,7 @@ export const RiderHomeScreen: React.FC = () => {
         ) : (
           <View>
             <GoEmptyState
-              emoji="⚡"
+              icon={<GoIcon.Scooter size={36} color={Palette.forestGreen} />}
               title={isOnline ? "Waiting for nearby orders" : "You are currently offline"}
               description={
                 isOnline

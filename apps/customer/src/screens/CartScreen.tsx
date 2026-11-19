@@ -14,7 +14,7 @@ import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { PaymentMethod } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient } from "@goserve/api-client";
-import { GoButton, GoPaperSlip, GoEmptyState } from "@goserve/ui-components";
+import { GoButton, GoPaperSlip, GoEmptyState, GoIcon } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
 import { PaymentFailureModal } from "./PaymentFailureModal";
 
@@ -46,7 +46,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
   const handleApplyCoupon = () => {
     if (couponInput.trim().toUpperCase() === "WELCOME50") {
       setCouponCode("WELCOME50");
-      Alert.alert("Coupon Applied! 🎉", "You saved ₹50 on this order.");
+      Alert.alert("Coupon Applied!", "You saved ₹50 on this order.");
     } else {
       Alert.alert("Invalid Coupon", "Try code WELCOME50 for ₹50 off your first home meal.");
     }
@@ -103,7 +103,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           <View style={{ width: 36 }} />
         </View>
         <GoEmptyState
-          emoji="🍲"
+          icon={<GoIcon.CurryBowl size={40} color={Palette.forestGreen} />}
           title="Your plate is empty"
           description="Explore our home-style thalis, rajma chawal bowls and ghee rotis."
           actionTitle="Browse Menu"
@@ -122,7 +122,10 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
         </TouchableOpacity>
         <View style={styles.headerTitleCol}>
           <Text style={styles.headerTitle}>Order Checkout</Text>
-          <Text style={styles.headerSub}>⚡ 14 Mins Delivery</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 2 }}>
+            <GoIcon.Lightning size={12} color={Palette.forestGreen} style={{ marginRight: 3 }} />
+            <Text style={styles.headerSub}>14 Mins Delivery</Text>
+          </View>
         </View>
         <View style={{ width: 36 }} />
       </View>
@@ -198,7 +201,10 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
           </View>
           {couponCode && (
             <View style={styles.appliedBanner}>
-              <Text style={styles.appliedText}>✓ WELCOME50 applied: ₹50 discount</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <GoIcon.Check size={14} color={Palette.forestGreen} style={{ marginRight: 4 }} />
+                <Text style={styles.appliedText}>WELCOME50 applied: ₹50 discount</Text>
+              </View>
             </View>
           )}
         </View>
@@ -217,8 +223,8 @@ export const CartScreen: React.FC<CartScreenProps> = ({ onBack, onOrderPlaced })
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>PAYMENT METHOD</Text>
           {[
-            { id: "upi_intent", label: "Google Pay / PhonePe / UPI", badge: "⚡ Fastest" },
-            { id: "cod", label: "Cash on Delivery", badge: "💵 Pay at Door" },
+            { id: "upi_intent", label: "Google Pay / PhonePe / UPI", badge: "Fastest" },
+            { id: "cod", label: "Cash on Delivery", badge: "Pay at Door" },
             { id: "card", label: "Credit / Debit Card", badge: "Simulate Drop" },
           ].map((pm) => {
             const isSelected = paymentMethod === pm.id;
@@ -326,7 +332,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     padding: Spacing.md,
     marginBottom: Spacing.md,
     borderWidth: 1,
@@ -377,7 +383,7 @@ const styles = StyleSheet.create({
   instPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.sm, // Owner mandate: square 6px
     backgroundColor: Palette.parchment,
     borderWidth: 1,
     borderColor: "rgba(38, 53, 40, 0.1)",
@@ -410,7 +416,7 @@ const styles = StyleSheet.create({
   tipPill: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     backgroundColor: Palette.parchment,
     alignItems: "center",
     borderWidth: 1,
@@ -439,7 +445,7 @@ const styles = StyleSheet.create({
     ...Typography.bodyMedium,
     flex: 1,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: Spacing.sm,
     paddingVertical: 8,
     borderWidth: 1,
@@ -449,7 +455,7 @@ const styles = StyleSheet.create({
   },
   applyCouponBtn: {
     backgroundColor: Palette.deepGreen,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",

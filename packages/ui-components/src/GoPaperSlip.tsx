@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from "react-native";
+import { View, Text, StyleSheet, ViewStyle, StyleProp, Platform } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { OrderItem, PricingBreakdown } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
+import { TornTop } from "./TornTop";
 
 export interface GoPaperSlipProps {
   items: OrderItem[];
@@ -23,12 +24,8 @@ export const GoPaperSlip: React.FC<GoPaperSlipProps> = ({
 }) => {
   return (
     <View style={[styles.slipContainer, style]} testID={testID}>
-      {/* Torn Top Perforation Teeth Simulation */}
-      <View style={styles.perforationRow}>
-        {Array.from({ length: 18 }).map((_, i) => (
-          <View key={i} style={styles.perforationTooth} />
-        ))}
-      </View>
+      {/* Signature Torn Top Perforated Sawtooth (origin/main:app/src/ui/index.tsx) */}
+      <TornTop style={styles.tornTop} fillColor={Palette.surface} strokeColor="rgba(38, 53, 40, 0.15)" />
 
       <View style={styles.slipBody}>
         {/* Header */}
@@ -130,30 +127,29 @@ export const GoPaperSlip: React.FC<GoPaperSlipProps> = ({
 
 const styles = StyleSheet.create({
   slipContainer: {
-    backgroundColor: Palette.cream,
-    borderRadius: Radius.md,
-    overflow: "hidden",
+    position: "relative",
+    backgroundColor: Palette.surface,
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: "rgba(38, 53, 40, 0.12)",
+    borderBottomLeftRadius: Radius.sm,
+    borderBottomRightRadius: Radius.sm,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    marginTop: 18,
     shadowColor: Palette.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 3,
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.08)",
   },
-  perforationRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: Palette.parchment,
-    height: 8,
-    overflow: "hidden",
-  },
-  perforationTooth: {
-    width: 10,
+  tornTop: {
+    position: "absolute",
+    top: -9.5,
+    left: -1,
+    right: -1,
     height: 10,
-    borderRadius: 5,
-    backgroundColor: Palette.backgroundLight,
-    marginTop: -5,
+    ...(Platform.OS === "web" ? ({ width: "calc(100% + 2px)" } as any) : { width: undefined }),
   },
   slipBody: {
     padding: Spacing.md,

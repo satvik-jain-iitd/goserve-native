@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -10,11 +10,14 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Animated,
+  Easing,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
-import { GoButton } from "@goserve/ui-components";
+import { GoButton, GoIcon } from "@goserve/ui-components";
+import { TornTop } from "../components/TornTop";
 
 export interface AreaScreenProps {
   initialPin?: string | null;
@@ -65,34 +68,173 @@ const GoZigZagDivider: React.FC = () => {
 };
 
 export const AreaScreen: React.FC<AreaScreenProps> = ({
-  initialPin,
+  initialPin = "110092",
   onSelectPin,
 }) => {
   const insets = useSafeAreaInsets();
   const [pinText, setPinText] = useState(initialPin || "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notified, setNotified] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+
+  const inputRef = useRef<any>(null);
+
+  // Motion Graphics & Animation Values
+  const headerAnim = useRef(new Animated.Value(0)).current; // 0 -> 1 fade + slide down
+  const slipRiseAnim = useRef(new Animated.Value(40)).current; // 40 -> 0 slide up (ui-rise)
+  const slipOpacityAnim = useRef(new Animated.Value(0)).current; // 0 -> 1 fade
+  const footerAnim = useRef(new Animated.Value(0)).current; // 0 -> 1 fade
+  const pulseAnim = useRef(new Animated.Value(0.45)).current; // 0.45 -> 1.0 live indicator pulse (ui-pulse)
+  const shakeAnim = useRef(new Animated.Value(0)).current; // horizontal shake on error
+  const stampAnim = useRef(new Animated.Value(0)).current; // stamp pop for hub card
+  const radarAnim = useRef(new Animated.Value(0)).current; // radar wave expanding
+
+  // 6 separate animated scale values for each pin digit box
+  const digitScales = useRef([
+    new Animated.Value(1),
+    new Animated.Value(1),
+    new Animated.Value(1),
+    new Animated.Value(1),
+    new Animated.Value(1),
+    new Animated.Value(1),
+  ]).current;
+
+  // Staggered Entrance Animation on Mount
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerAnim, {
+        toValue: 1,
+        duration: 450,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+      Animated.spring(slipRiseAnim, {
+        toValue: 0,
+        tension: 40,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slipOpacityAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(footerAnim, {
+        toValue: 1,
+        duration: 500,
+        delay: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Looping Live Pulse Animation for 14-min SLA pill (GoServe ui-pulse)
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.0,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0.4,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+
+    // Looping Radar Wave animation
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(radarAnim, {
+          toValue: 1,
+          duration: 1600,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(radarAnim, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, []);
 
   const matchedHub = SUPPORTED_HUBS.find((h) => h.pincode === pinText);
   const isSixDigits = /^\d{6}$/.test(pinText);
   const isOutOfArea = isSixDigits && !matchedHub;
 
+  // Trigger stamp animation when a matched hub is confirmed
+  useEffect(() => {
+    if (matchedHub) {
+      stampAnim.setValue(0);
+      Animated.spring(stampAnim, {
+        toValue: 1,
+        tension: 55,
+        friction: 6,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [matchedHub?.pincode]);
+
+  // Animate specific digit box on type
+  const triggerDigitPop = (index: number) => {
+    if (index >= 0 && index < 6) {
+      digitScales[index].setValue(1.28);
+      Animated.spring(digitScales[index], {
+        toValue: 1,
+        friction: 4,
+        tension: 50,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  const handleTextChange = (val: string) => {
+    const cleaned = val.replace(/\D/g, "").slice(0, 6);
+    if (cleaned.length > pinText.length) {
+      triggerDigitPop(cleaned.length - 1);
+    }
+    setPinText(cleaned);
+    setErrorMessage(null);
+    setNotified(false);
+  };
+
+  const triggerErrorShake = (msg: string) => {
+    setErrorMessage(msg);
+    shakeAnim.setValue(0);
+    Animated.sequence([
+      Animated.timing(shakeAnim, { toValue: -8, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 8, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 6, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -3, duration: 50, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+    ]).start();
+  };
+
   const handleSelectHub = (hub: HubInfo) => {
     setPinText(hub.pincode);
     setErrorMessage(null);
-    onSelectPin(hub.pincode, hub.name, hub.landmark);
+    // Cascade pop animation through the 6 digit boxes
+    hub.pincode.split("").forEach((_, i) => {
+      setTimeout(() => triggerDigitPop(i), i * 40);
+    });
   };
 
   const handleConfirmPin = () => {
     if (!isSixDigits) {
-      setErrorMessage("A pin code is six digits.");
+      triggerErrorShake("A pin code is six digits.");
       return;
     }
 
     if (isOutOfArea) {
-      setErrorMessage(null);
+      triggerErrorShake("Outside GoServe 2.5km delivery radius.");
       Alert.alert(
-        "📍 Outside 2.5km Delivery Radius",
+        "Outside 2.5km Delivery Radius",
         `Pincode ${pinText} is outside our current 15-minute dark kitchen coverage. Tap 'Notify Me' below to be alerted when GoServe expands to your area!`,
         [{ text: "OK" }]
       );
@@ -100,17 +242,43 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
     }
 
     if (matchedHub) {
-      onSelectPin(matchedHub.pincode, matchedHub.name, matchedHub.landmark);
+      setIsConnecting(true);
+      // Brief animated landing transition (ui-mark-land)
+      setTimeout(() => {
+        setIsConnecting(false);
+        onSelectPin(matchedHub.pincode, matchedHub.name, matchedHub.landmark);
+      }, 350);
     }
   };
 
   const handleNotifyMe = () => {
     setNotified(true);
     Alert.alert(
-      "Notification Registered! 🔔",
-      `We saved pincode ${pinText}. You will receive a WhatsApp message when GoServe opens a dark kitchen near your locality!`
+      "Notification Registered!",
+      `We saved pincode ${pinText}. You will receive a WhatsApp update when GoServe opens a dark kitchen near your locality!`
     );
   };
+
+  // Interpolated animations
+  const headerTranslateY = headerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-24, 0],
+  });
+
+  const radarScale = radarAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 2.1],
+  });
+
+  const radarOpacity = radarAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0.7, 0.3, 0],
+  });
+
+  const stampScale = stampAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.85, 1],
+  });
 
   return (
     <KeyboardAvoidingView
@@ -129,10 +297,20 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Landing Header */}
-        <View style={styles.landingHeader}>
+        {/* Animated Landing Header */}
+        <Animated.View
+          style={[
+            styles.landingHeader,
+            {
+              opacity: headerAnim,
+              transform: [{ translateY: headerTranslateY }],
+            },
+          ]}
+        >
           <Image
-            source={require("../../assets/brand/lockup-day.png")}
+            source={{
+              uri: "https://raw.githubusercontent.com/satvik-jain-iitd/GoServe/dev/app/public/brand/lockup-day.png",
+            }}
             style={styles.logoImage}
             resizeMode="contain"
           />
@@ -143,79 +321,152 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
           <Text style={styles.kickerText}>
             HOT MEALS FROM OUR DARK KITCHEN · 14-MIN DELIVERY
           </Text>
-        </View>
+        </Animated.View>
 
-        {/* Tactile Paper Slip Card */}
-        <View style={styles.paperSlip}>
-          {/* Perforated Top Teeth */}
-          <View style={styles.perforationRow}>
-            {Array.from({ length: 18 }).map((_, i) => (
-              <View key={i} style={styles.perforationTooth} />
-            ))}
-          </View>
+        {/* Animated Tactile Paper Slip Card (ui-rise) */}
+        <Animated.View
+          style={[
+            styles.paperSlip,
+            {
+              opacity: slipOpacityAnim,
+              transform: [{ translateY: slipRiseAnim }],
+            },
+          ]}
+        >
+          {/* Signature Torn Top Perforated Sawtooth (origin/main:app/src/ui/index.tsx) */}
+          <TornTop style={styles.tornTop} fillColor={Palette.white} strokeColor="rgba(38, 53, 40, 0.1)" />
 
           <View style={styles.slipBody}>
-            {/* Tag row */}
+            {/* Tag row with Live Pulse SLA Indicator */}
             <View style={styles.slipHeadRow}>
               <View style={styles.tagBadge}>
                 <Text style={styles.tagBadgeText}>PIN CODE</Text>
               </View>
-              <Text style={styles.darkKitchenTag}>EAST DELHI HUB #1</Text>
+
+              <View style={styles.liveIndicatorBadge}>
+                <Animated.View style={[styles.liveDot, { opacity: pulseAnim }]} />
+                <Text style={styles.darkKitchenTag}>EAST DELHI HUB #1</Text>
+              </View>
             </View>
 
             {/* Slip Title */}
             <Text style={styles.slipTitle}>Where do we deliver?</Text>
 
-            {/* Field */}
-            <View style={styles.fieldContainer}>
+            {/* Field: Interactive 6-Digit Segmented PIN Visualizer */}
+            <Animated.View
+              style={[
+                styles.fieldContainer,
+                { transform: [{ translateX: shakeAnim }] },
+              ]}
+            >
               <Text style={styles.fieldLabel}>YOUR 6-DIGIT PIN CODE</Text>
+
+              {/* Hidden Actual Input */}
               <TextInput
-                style={[
-                  styles.pinInput,
-                  errorMessage && styles.pinInputError,
-                  matchedHub && styles.pinInputSuccess,
-                ]}
+                ref={inputRef}
+                style={styles.hiddenInput}
                 keyboardType="number-pad"
                 maxLength={6}
-                placeholder="110092"
-                placeholderTextColor={Palette.textMuted}
                 value={pinText}
-                onChangeText={(val) => {
-                  setPinText(val.trim());
-                  setErrorMessage(null);
-                  setNotified(false);
-                }}
+                onChangeText={handleTextChange}
+                autoFocus
               />
-            </View>
 
-            {/* Error Message */}
+              {/* Segmented 6-Box Animated Digit Display */}
+              <TouchableOpacity
+                activeOpacity={1}
+                onPress={() => inputRef.current?.focus()}
+                style={styles.digitBoxesRow}
+              >
+                {Array.from({ length: 6 }).map((_, index) => {
+                  const digit = pinText[index] || "";
+                  const isCurrent = index === pinText.length;
+                  const isFilled = !!digit;
+                  const scale = digitScales[index];
+
+                  return (
+                    <Animated.View
+                      key={index}
+                      style={[
+                        styles.digitBox,
+                        isFilled && styles.digitBoxFilled,
+                        isCurrent && styles.digitBoxCurrent,
+                        errorMessage && styles.digitBoxError,
+                        { transform: [{ scale }] },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.digitText,
+                          isFilled && styles.digitTextFilled,
+                          errorMessage && styles.digitTextError,
+                        ]}
+                      >
+                        {digit || (isCurrent ? "|" : "•")}
+                      </Text>
+                    </Animated.View>
+                  );
+                })}
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* Error Message with Fade */}
             {errorMessage && (
-              <Text style={styles.fieldErrorText}>⚠ {errorMessage}</Text>
+              <Text style={styles.fieldErrorText}>{errorMessage}</Text>
             )}
 
-            {/* Serviced Hub Confirmation */}
+            {/* Animated Serviced Hub Confirmation Card */}
             {matchedHub && (
-              <View style={styles.servicedHubCard}>
-                <Text style={styles.servicedHubIcon}>⚡</Text>
+              <Animated.View
+                style={[
+                  styles.servicedHubCard,
+                  {
+                    transform: [{ scale: stampScale }],
+                  },
+                ]}
+              >
+                <View style={styles.radarWrapper}>
+                  <Animated.View
+                    style={[
+                      styles.radarPulse,
+                      {
+                        transform: [{ scale: radarScale }],
+                        opacity: radarOpacity,
+                      },
+                    ]}
+                  />
+                  <View style={{ alignItems: "center", justifyContent: "center" }}>
+                    <GoIcon.Lightning size={16} color={Palette.forestGreen} />
+                  </View>
+                </View>
+
                 <View style={styles.servicedHubDetails}>
-                  <Text style={styles.servicedHubTitle}>
-                    {matchedHub.name} · {matchedHub.eta}
-                  </Text>
+                  <View style={styles.hubTitleRow}>
+                    <Text style={styles.servicedHubTitle}>
+                      {matchedHub.name}
+                    </Text>
+                    <View style={styles.slaBadge}>
+                      <Text style={styles.slaBadgeText}>{matchedHub.eta}</Text>
+                    </View>
+                  </View>
                   <Text style={styles.servicedHubSub}>
                     {matchedHub.landmark}
                   </Text>
                 </View>
-              </View>
+              </Animated.View>
             )}
 
             {/* Unserviceable Warning Notice */}
             {isOutOfArea && (
               <View style={styles.outOfAreaCard}>
-                <Text style={styles.outOfAreaTitle}>
-                  📍 Outside 2.5km Delivery Radius
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+                  <GoIcon.Pin size={16} color={Palette.error} style={{ marginRight: 6 }} />
+                  <Text style={styles.outOfAreaTitle}>
+                    Outside 2.5km Delivery Radius
+                  </Text>
+                </View>
                 <Text style={styles.outOfAreaDesc}>
-                  Not in {pinText} yet. We strictly deliver within 2.5km to guarantee piping-hot food in under 15 minutes. We add new hubs regularly.
+                  Not in {pinText} yet. We strictly deliver within 2.5km of our dark kitchens to guarantee piping-hot food in under 15 minutes. We add new hubs regularly.
                 </Text>
                 <TouchableOpacity
                   style={[styles.notifyBtn, notified && styles.notifyBtnDone]}
@@ -223,7 +474,7 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
                   disabled={notified}
                 >
                   <Text style={styles.notifyBtnText}>
-                    {notified ? "✓ We will notify you!" : "Notify Me When Available"}
+                    {notified ? "Saved! We will notify you" : "Notify Me When Available"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -240,21 +491,28 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
                   return (
                     <TouchableOpacity
                       key={hub.pincode}
-                      activeOpacity={0.8}
+                      activeOpacity={0.7}
                       onPress={() => handleSelectHub(hub)}
                       style={[
                         styles.hubChip,
                         isSelected && styles.hubChipSelected,
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.hubChipPin,
-                          isSelected && styles.hubChipPinSelected,
-                        ]}
-                      >
-                        ⚡ {hub.pincode}
-                      </Text>
+                      <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <GoIcon.Lightning
+                          size={12}
+                          color={isSelected ? Palette.forestGreen : Palette.textMuted}
+                          style={{ marginRight: 3 }}
+                        />
+                        <Text
+                          style={[
+                            styles.hubChipPin,
+                            isSelected && styles.hubChipPinSelected,
+                          ]}
+                        >
+                          {hub.pincode}
+                        </Text>
+                      </View>
                       <Text
                         style={[
                           styles.hubChipName,
@@ -269,26 +527,30 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({
               </View>
             </View>
 
-            {/* Action CTA */}
+            {/* Action CTA with Loading & Touch Spring Feedback */}
             <GoButton
-              title="See the menu →"
+              title={isConnecting ? "Connecting to Kitchen Hub..." : "See the menu →"}
               size="lg"
               variant="primary"
+              loading={isConnecting}
               onPress={handleConfirmPin}
               style={styles.ctaButton}
             />
           </View>
-        </View>
+        </Animated.View>
 
-        {/* Landing Footer */}
-        <View style={styles.landingFooter}>
-          <Text style={styles.footerKicker}>
-            ⚡ 14-MIN GUARANTEE · 100% PURE VEG · CASH & UPI AT DOOR
-          </Text>
+        {/* Animated Landing Footer */}
+        <Animated.View style={[styles.landingFooter, { opacity: footerAnim }]}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+            <GoIcon.Lightning size={12} color={Palette.forestGreen} style={{ marginRight: 4 }} />
+            <Text style={styles.footerKicker}>
+              14-MIN GUARANTEE · 100% PURE VEG · CASH & UPI AT DOOR
+            </Text>
+          </View>
           <Text style={styles.footerSubText}>
             Fresh homestyle food cooked in hyper-local kitchens
           </Text>
-        </View>
+        </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -306,11 +568,11 @@ const styles = StyleSheet.create({
   },
   landingHeader: {
     alignItems: "center",
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   logoImage: {
-    width: 220,
-    height: 48,
+    width: 260,
+    height: 42,
     marginBottom: 4,
   },
   zigzagContainer: {
@@ -339,31 +601,30 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   paperSlip: {
+    position: "relative",
     backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    overflow: "hidden",
     borderWidth: 1,
+    borderTopWidth: 0,
     borderColor: "rgba(38, 53, 40, 0.1)",
+    borderBottomLeftRadius: Radius.sm,
+    borderBottomRightRadius: Radius.sm,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    marginTop: 18,
     shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 4,
-    marginVertical: Spacing.md,
+    marginBottom: Spacing.sm,
   },
-  perforationRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: Palette.parchment,
+  tornTop: {
+    position: "absolute",
+    top: -9.5,
+    left: -1,
+    right: -1,
     height: 10,
-    overflow: "hidden",
-  },
-  perforationTooth: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: Palette.cream,
-    marginTop: -6,
+    ...(Platform.OS === "web" ? ({ width: "calc(100% + 2px)" } as any) : { width: undefined }),
   },
   slipBody: {
     padding: Spacing.lg,
@@ -386,6 +647,17 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     fontSize: 10,
     letterSpacing: 1,
+  },
+  liveIndicatorBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: Palette.vegGreen,
+    marginRight: 6,
   },
   darkKitchenTag: {
     ...Typography.caption,
@@ -411,29 +683,61 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 0.8,
-    marginBottom: 6,
+    marginBottom: 8,
   },
-  pinInput: {
-    ...Typography.price,
+  hiddenInput: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    opacity: 0,
+  },
+  digitBoxesRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+    marginVertical: 4,
+  },
+  digitBox: {
+    flex: 1,
+    height: 52,
+    borderRadius: Radius.sm, // Square 6px
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
-    height: 56,
-    paddingHorizontal: Spacing.md,
-    fontSize: 26,
-    fontWeight: "800",
-    letterSpacing: 6,
-    color: Palette.ink,
     borderWidth: 1.5,
-    borderColor: "rgba(38, 53, 40, 0.15)",
-    textAlign: "center",
+    borderColor: "rgba(38, 53, 40, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: Palette.ink,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  pinInputError: {
+  digitBoxFilled: {
+    borderColor: Palette.deepGreen,
+    backgroundColor: "#F4F7F2",
+  },
+  digitBoxCurrent: {
+    borderColor: Palette.deepGreen,
+    backgroundColor: Palette.white,
+    shadowOpacity: 0.12,
+    elevation: 2,
+  },
+  digitBoxError: {
     borderColor: "#DC2626",
     backgroundColor: "#FEF2F2",
   },
-  pinInputSuccess: {
-    borderColor: Palette.deepGreen,
-    backgroundColor: "#F0F5ED",
+  digitText: {
+    ...Typography.price,
+    fontSize: 22,
+    fontWeight: "800",
+    color: "rgba(38, 53, 40, 0.3)",
+  },
+  digitTextFilled: {
+    color: Palette.ink,
+    fontWeight: "900",
+  },
+  digitTextError: {
+    color: "#DC2626",
   },
   fieldErrorText: {
     ...Typography.caption,
@@ -446,31 +750,68 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#DCFCE7",
-    borderRadius: Radius.md,
-    padding: Spacing.sm + 2,
+    borderRadius: Radius.sm, // Square 6px
+    padding: Spacing.sm + 4,
     marginBottom: Spacing.sm,
+    borderWidth: 1,
+    borderColor: "rgba(22, 101, 52, 0.2)",
+  },
+  radarWrapper: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    marginRight: 10,
+  },
+  radarPulse: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(22, 163, 74, 0.4)",
   },
   servicedHubIcon: {
-    fontSize: 18,
-    marginRight: 8,
+    fontSize: 20,
   },
   servicedHubDetails: {
     flex: 1,
+  },
+  hubTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   servicedHubTitle: {
     ...Typography.bodyMedium,
     color: Palette.deepGreen,
     fontWeight: "800",
     fontSize: 13,
+    flex: 1,
+  },
+  slaBadge: {
+    backgroundColor: Palette.deepGreen,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radius.xs, // Owner mandate: square 4px
+    marginLeft: 6,
+  },
+  slaBadgeText: {
+    ...Typography.caption,
+    color: Palette.white,
+    fontWeight: "900",
+    fontSize: 9,
+    letterSpacing: 0.5,
   },
   servicedHubSub: {
     ...Typography.caption,
     color: "#166534",
     fontSize: 11,
+    marginTop: 2,
   },
   outOfAreaCard: {
     backgroundColor: "#FEF2F2",
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     borderWidth: 1,
     borderColor: "#FCA5A5",
     padding: Spacing.md,
@@ -506,7 +847,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   quickHubsSection: {
-    marginVertical: Spacing.md,
+    marginVertical: Spacing.sm,
   },
   quickHubsLabel: {
     ...Typography.caption,
@@ -523,7 +864,7 @@ const styles = StyleSheet.create({
   hubChip: {
     flex: 1,
     backgroundColor: Palette.parchment,
-    borderRadius: Radius.md,
+    borderRadius: Radius.sm, // Square 6px
     paddingVertical: 8,
     paddingHorizontal: 6,
     alignItems: "center",

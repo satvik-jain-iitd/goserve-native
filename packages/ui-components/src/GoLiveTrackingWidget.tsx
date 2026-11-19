@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { OrderStatus } from "@goserve/domain-models";
+import { GoIcon } from "./GoIcon";
 
 export interface GoLiveTrackingWidgetProps {
   status: OrderStatus;
@@ -84,7 +85,7 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
         </View>
 
         <View style={styles.badgeWrapper}>
-          <Text style={styles.badgeEmoji}>🍲</Text>
+          <GoIcon.CurryBowl size={20} color={Palette.forestGreen} />
         </View>
       </View>
 
@@ -113,7 +114,7 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
       {riderName && (
         <View style={styles.riderRow}>
           <View style={styles.riderLeft}>
-            <Text style={styles.riderIcon}>🛵</Text>
+            <GoIcon.Scooter size={22} color={Palette.forestGreen} style={{ marginRight: Spacing.sm }} />
             <View>
               <Text style={styles.riderNameText}>{riderName}</Text>
               <Text style={styles.riderVehicleText}>{riderVehicle || "Electric Bike"}</Text>
@@ -122,7 +123,8 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
 
           {onCallRider && (
             <TouchableOpacity onPress={onCallRider} style={styles.callBtn}>
-              <Text style={styles.callBtnText}>📞 Call Partner</Text>
+              <GoIcon.Phone size={14} color={Palette.forestGreen} style={{ marginRight: 4 }} />
+              <Text style={styles.callBtnText}>Call Partner</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -134,7 +136,7 @@ export const GoLiveTrackingWidget: React.FC<GoLiveTrackingWidgetProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     backgroundColor: Palette.ink,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.sm, // Square 6px
     padding: Spacing.md,
     shadowColor: Palette.black,
     shadowOffset: { width: 0, height: 4 },
