@@ -231,6 +231,19 @@ export class GoServeApiClient {
     }
   }
 
+  async cancelOrder(orderId: string, reason?: string): Promise<void> {
+    this.cancelMockProgression(orderId);
+    const order = this.orders.get(orderId);
+    if (!order) return;
+
+    order.status = "cancelled";
+    order.cancellationReason = reason;
+    this.orders.set(orderId, order);
+    realtimeBus.publish(`order:${orderId}`, order);
+    realtimeBus.publish("kitchen:queue_changed", null);
+    realtimeBus.publish("ops:refresh", order);
+  }
+
   async setDishStock(dishId: string, stockStatus: StockStatus): Promise<void> {
     const item = this.menu.find((m) => m.id === dishId);
     if (item) {

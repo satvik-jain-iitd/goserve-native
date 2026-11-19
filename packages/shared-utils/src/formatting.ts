@@ -1,4 +1,25 @@
 /**
+ * Formats paise into Indian Rupees matching canonical GoServe money.ts
+ * Example: 16500 -> "₹165", 149950 -> "₹1499.50"
+ */
+export const formatRupees = (paise: number): string => {
+  const rupees = paise / 100;
+  return "₹" + (Number.isInteger(rupees) ? String(rupees) : rupees.toFixed(2));
+};
+
+/**
+ * Formats ISO timestamp or Date into HH:MM (24-hour) string
+ * Example: "2026-11-20T14:30:00Z" -> "14:30"
+ */
+export const hhmm = (iso: string | Date): string => {
+  const d = typeof iso === "string" ? new Date(iso) : iso;
+  if (isNaN(d.getTime())) return "--:--";
+  return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+};
+
+export const formatTime = hhmm;
+
+/**
  * Formats an amount in Indian Rupees (INR)
  * Example: 165 -> "₹165", 1499.50 -> "₹1,499.50"
  */

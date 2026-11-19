@@ -36,9 +36,11 @@ test("GoIcon: exports all 27 canonical custom SVG icon components", () => {
     "Sparkle",
     "Trash",
     "Filter",
+    "Clock",
+    "Chef",
   ] as const;
 
-  assert.equal(Object.keys(GoIcon).length, 28, "GoIcon must define exactly 28 branded SVG icons");
+  assert.equal(Object.keys(GoIcon).length, 30, "GoIcon must define exactly 30 branded SVG icon properties");
 
   for (const name of iconNames) {
     const Component = GoIcon[name];

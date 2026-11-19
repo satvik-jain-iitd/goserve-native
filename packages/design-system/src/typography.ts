@@ -6,6 +6,9 @@ export const FontFamilies = {
   bodyMedium: "AnekLatin_500Medium",
   bodyBold: "AnekLatin_700Bold",
   sans: "AnekLatin_400Regular",
+  sansMedium: "AnekLatin_500Medium",
+  sansBold: "AnekLatin_700Bold",
+  sansSemiBold: "BricolageGrotesque_600SemiBold",
   mono: "DMMono_500Medium"
 } as const;
 

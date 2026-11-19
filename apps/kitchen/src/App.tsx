@@ -3,14 +3,17 @@ import { View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
-import { KDSQueueScreen } from "./screens/KDSQueueScreen";
+import { KitchenGate } from "./screens/KitchenGate";
+import { KitchenScreen } from "./screens/KitchenScreen";
 
 export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <View style={styles.container}>
         <StatusBar style="light" />
-        <KDSQueueScreen />
+        <KitchenGate>
+          {(gate) => <KitchenScreen gate={gate} />}
+        </KitchenGate>
       </View>
     </SafeAreaProvider>
   );
@@ -24,3 +27,4 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.night.background,
   },
 });
+

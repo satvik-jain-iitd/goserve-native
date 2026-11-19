@@ -282,4 +282,20 @@ export const GoIcon = {
       <Path d="M3 5h18l-7 8v6l-4-2v-4z" />
     </SvgIconWrapper>
   ),
+
+  // 28. Clock / SLA Timer
+  Clock: (props: GoIconProps) => (
+    <SvgIconWrapper {...props}>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M12 7v5l3 3" />
+    </SvgIconWrapper>
+  ),
+
+  // 29. Chef Hat / Kitchen Station
+  Chef: (props: GoIconProps) => (
+    <SvgIconWrapper {...props}>
+      <Path d="M6 18h12v3H6v-3z" />
+      <Path d="M6 18c-2 0-3-2-3-4 0-2.5 2-4 4-4 .3-3 3-5 5-5s4.7 2 5 5c2 0 4 1.5 4 4 0 2-1 4-3 4" />
+    </SvgIconWrapper>
+  ),
 };

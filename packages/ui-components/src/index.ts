@@ -12,3 +12,5 @@ export * from "./GoBottomSheet";
 export * from "./GoEmptyState";
 export * from "./GoIcon";
 export * from "./TornTop";
+export * from "./StaffLanding";
+export * from "./NoteBand";
