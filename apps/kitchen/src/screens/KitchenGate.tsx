@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { StaffLanding } from "@goserve/ui-components";
@@ -50,6 +51,15 @@ const GoogleIcon: React.FC = () => (
  * Ensures only authorized kitchen staff access live ticket queues.
  * Controls master kitchen open/closed hours & status.
  */
+const getInitialSignedIn = (): boolean => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signedIn") === "false") return false;
+    if (params.get("signedIn") === "true") return true;
+  }
+  return true;
+};
+
 export const KitchenGate: React.FC<KitchenGateProps> = ({
   children,
   initialKitchenId = "kit-patna-1",
@@ -57,7 +67,7 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
   initialOpen = true,
   testID = "kitchen-gate",
 }) => {
-  const [signedIn, setSignedIn] = useState(true); // Default active in local dev
+  const [signedIn, setSignedIn] = useState(getInitialSignedIn()); // Default active in local dev
   const [isOpen, setIsOpen] = useState<boolean>(initialOpen);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

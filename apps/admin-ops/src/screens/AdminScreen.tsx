@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -31,12 +32,21 @@ export interface AdminScreenProps {
  * - Numbers: Daily financials, GMV, cash at door, swap discount setting
  * - Simulator: Synthetic city simulator
  */
+const getInitialAdminTab = (): AdminTab => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    if (t === "orders" || t === "city" || t === "numbers" || t === "sim") return t;
+  }
+  return "orders";
+};
+
 export const AdminScreen: React.FC<AdminScreenProps> = ({
   gate,
   testID = "admin-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<AdminTab>("orders");
+  const [tab, setTab] = useState<AdminTab>(getInitialAdminTab());
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   const [orderCount, setOrderCount] = useState({ live: 0, total: 0 });
 
@@ -63,7 +73,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Top Header */}
       {!openOrder ? (
@@ -161,7 +171,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.night.background,
+    backgroundColor: Palette.cream,
   },
   header: {
     flexDirection: "row",

@@ -10,7 +10,7 @@ export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <View style={styles.container}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <AdminGate>
           {(gate) => <AdminScreen gate={gate} />}
         </AdminGate>
@@ -24,6 +24,6 @@ export default App;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.night.background,
+    backgroundColor: Palette.cream,
   },
 });

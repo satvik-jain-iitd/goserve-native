@@ -50,12 +50,21 @@ const NavArrowIcon: React.FC<{ size?: number; color?: string }> = ({
  * - Tab 2: Today (Cash in hand, handed over, older due ledger, trip count)
  * - Tab 3: Me (Profile, duty toggle, hours today)
  */
+const getInitialRiderTab = (): RiderTab => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    if (t === "job" || t === "today" || t === "me") return t;
+  }
+  return "job";
+};
+
 export const RiderScreen: React.FC<RiderScreenProps> = ({
   gate,
   testID = "rider-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<RiderTab>("job");
+  const [tab, setTab] = useState<RiderTab>(getInitialRiderTab());
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -192,7 +201,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Sticky Header with Clock, Status Dot, and Rider Name */}
       <View style={styles.header}>
@@ -513,7 +522,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.night.background,
+    backgroundColor: Palette.cream,
   },
   header: {
     flexDirection: "row",
@@ -747,7 +756,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamilies.serif,
     fontSize: 20,
     fontWeight: "700",
-    color: Palette.cream,
+    color: Palette.ink,
     marginTop: Spacing.lg,
     marginBottom: 6,
   },

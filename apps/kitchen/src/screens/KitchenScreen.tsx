@@ -34,12 +34,21 @@ export interface KitchenScreenProps {
  * - Tab 2: Cooking (active orders with Start & Ready buttons + rider proximity)
  * - Tab 3: Today (daily revenue, 86 dish toggles, rider cash handover ledger)
  */
+const getInitialKitchenTab = (): KitchenTab => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    if (t === "new" || t === "cooking" || t === "kitchen") return t;
+  }
+  return "new";
+};
+
 export const KitchenScreen: React.FC<KitchenScreenProps> = ({
   gate,
   testID = "kitchen-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<KitchenTab>("new");
+  const [tab, setTab] = useState<KitchenTab>(getInitialKitchenTab());
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);

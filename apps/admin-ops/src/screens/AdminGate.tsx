@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { StaffLanding } from "@goserve/ui-components";
@@ -42,6 +43,15 @@ const GoogleIcon: React.FC = () => (
  * Source: origin/main:app/src/screens/AdminGate.tsx (Boards A1, A2)
  * Ensures only verified city founders & managers access operations control.
  */
+const getInitialAdminAuthorized = (): boolean => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signedIn") === "false") return false;
+    if (params.get("signedIn") === "true") return true;
+  }
+  return true;
+};
+
 export const AdminGate: React.FC<AdminGateProps> = ({
   children,
   initialAdminId = "admin-seed-1",
@@ -49,7 +59,7 @@ export const AdminGate: React.FC<AdminGateProps> = ({
   initialEmail = "satvik@goserve.in",
   testID = "admin-gate",
 }) => {
-  const [authorized, setAuthorized] = useState<boolean>(true);
+  const [authorized, setAuthorized] = useState<boolean>(getInitialAdminAuthorized());
   const [error, setError] = useState<string | null>(null);
 
   const signOut = () => {

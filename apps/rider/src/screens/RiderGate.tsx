@@ -46,6 +46,15 @@ const GoogleIcon: React.FC = () => (
  * Source: origin/main:app/src/screens/RiderGate.tsx (Boards R1, R2)
  * Ensures only active riders access live delivery queue and streams 30s GPS location.
  */
+const getInitialRiderAuthorized = (): boolean => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signedIn") === "false") return false;
+    if (params.get("signedIn") === "true") return true;
+  }
+  return true;
+};
+
 export const RiderGate: React.FC<RiderGateProps> = ({
   children,
   initialRiderId = "rider-seed-1",
@@ -53,7 +62,7 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   initialOnline = true,
   testID = "rider-gate",
 }) => {
-  const [authorized, setAuthorized] = useState<boolean>(true);
+  const [authorized, setAuthorized] = useState<boolean>(getInitialRiderAuthorized());
   const [online, setOnline] = useState<boolean>(initialOnline);
   const [error, setError] = useState<string | null>(null);
   const [noLocation, setNoLocation] = useState<boolean>(false);
@@ -156,7 +165,7 @@ export const RiderGate: React.FC<RiderGateProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.night.background,
+    backgroundColor: Palette.cream,
   },
   card: {
     backgroundColor: Palette.cream,

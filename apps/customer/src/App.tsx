@@ -23,6 +23,28 @@ import { HelpSupportModal } from "./screens/HelpSupportModal";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
 
+const getInitialOnboardingStep = (): "welcome" | "alerts" | "location" | "pin_map" | "done" => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const step = params.get("step");
+    if (step === "welcome" || step === "alerts" || step === "location" || step === "pin_map" || step === "done") {
+      return step;
+    }
+  }
+  return "welcome";
+};
+
+const getInitialCurrentScreen = (): CustomerScreen => {
+  if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const screen = params.get("screen");
+    if (screen === "home" || screen === "cart" || screen === "tracking" || screen === "history" || screen === "account") {
+      return screen as CustomerScreen;
+    }
+  }
+  return "home";
+};
+
 const CustomerAppContent: React.FC = () => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
@@ -31,12 +53,12 @@ const CustomerAppContent: React.FC = () => {
   // Step 4: "done"    -> HomeScreen (Final live pure veg menu)
   const [onboardingStep, setOnboardingStep] = useState<
     "welcome" | "alerts" | "location" | "pin_map" | "done"
-  >("welcome");
+  >(getInitialOnboardingStep());
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerName, setCustomerName] = useState<string>("Priya");
 
-  const [pin, setPin] = useState<string | null>(null);
-  const [currentScreen, setCurrentScreen] = useState<CustomerScreen>("home");
+  const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
+  const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showAreaModal, setShowAreaModal] = useState(false);
