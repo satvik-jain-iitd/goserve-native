@@ -87,3 +87,11 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: search bars (the magnifier and "Search ..." are the name, M167); a code row of boxes (M164).
 - Enforce: AUTO (lint: a placeholder must start with "e.g."; a text field must have a label above it or be the only field under a sheet title).
 - Picture: img/M159.png
+
+## M161 A one-line field keeps its height (13 Nov 2026)
+- A one-line field never grows and never wraps. A long line slides left, and the typing point stays in view.
+- Reason (owner agreed, 1 Dec 2026): a field that grows pushes the buttons and everything under it. That breaks "no layout shift".
+- Applies to: every one-line field (name, phone, flat number, search).
+- Does not apply to: a field made for long text (cancel reason, feedback). That one is a big box from the start.
+- Enforce: AUTO (component test: type 200 characters in a one-line field; its height is the same before and after).
+- Picture: none yet.
