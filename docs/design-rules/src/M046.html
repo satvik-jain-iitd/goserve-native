@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M46</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="kit.css">
+<style></style></head><body>
+<div class="panel good"><div class="label">GOOD: closed only after prod looks right</div>
+<div class="flow"><div class="step">#1402 PR merged → label prod-check</div><div class="step">Release goes out when he says</div><div class="step">Opened on prod: <span class='ok'>looks right ✓</span></div><div class="step">Then closed</div></div>
+<div class="cap">Until prod is checked, the issue stays open.</div></div>
+<div class="panel bad"><div class="label">BAD: closed when the PR merged</div>
+<div class="flow"><div class="step">#1402 PR merged → closed</div><div class="step"><span class='no'>Prod still shows the old bug</span></div></div>
+<div class="cap">A closed issue that is still broken is forgotten.</div></div>
+</body></html>

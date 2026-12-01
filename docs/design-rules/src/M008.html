@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M8</title><link rel="stylesheet" href="base.css">
+<style>.pr{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;font:13px/1.6 ui-monospace,Menlo,monospace}
+.rv{background:#fff;border:1.5px solid var(--good);border-radius:6px;padding:8px 12px;font-size:13px}
+.rvb{background:#fff;border:1.5px solid var(--bad);border-radius:6px;padding:8px 12px;font-size:13px}</style></head><body>
+<div class="panel good"><div class="label">GOOD: the PR proves it matches</div>
+<div class="pr">Design board: 05 Bill<br>Approved: owner, 28 Nov<br>Board image: bill.png<br>Render: app-bill.png<br>Measurements: button 56, gap 24</div>
+<div class="rv">Reviewer: "Render: 05 Bill -- matches" ✓ merge</div>
+<div class="cap">Anyone can check the app against the board.</div></div>
+<div class="panel bad"><div class="label">BAD: "looks fine", merged anyway</div>
+<div class="pr">Fixed the bill screen.</div>
+<div class="rvb">Reviewer: "LGTM" → merged</div>
+<div class="cap">Nobody compared the app with the board.</div></div>
+</body></html>

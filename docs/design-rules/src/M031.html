@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M31</title><link rel="stylesheet" href="base.css">
+<style>.flow{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#263528}
+.step{border:2px solid #46524a;border-radius:6px;padding:7px 10px;background:#fff}
+.ok{color:#1b5e20;font-weight:700}.no{color:#8a1c14;font-weight:700}</style></head><body>
+<div class="panel good"><div class="label">GOOD: publish from the canvas, then check</div>
+<div class="flow"><div class="step">1. Read the live canvas</div>
+<div class="step">2. Run the layout tool</div>
+<div class="step">3. Publish canvas.json + every tile + every changed board</div>
+<div class="step">4. List the files: <span class="ok">12 of 12 boards found ✓</span></div></div>
+<div class="cap">Every board named is really there.</div></div>
+<div class="panel bad"><div class="label">BAD: publish a list typed from memory</div>
+<div class="flow"><div class="step">1. Type the file list by hand</div>
+<div class="step">2. Publish</div>
+<div class="step">No check: <span class="no">new tile missing, 3 screens float</span></div></div>
+<div class="cap">This really happened on 9 Nov.</div></div>
+</body></html>

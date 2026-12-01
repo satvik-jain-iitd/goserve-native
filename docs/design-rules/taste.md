@@ -1,0 +1,79 @@
+# Owner taste rules: reason and when they apply
+
+Each row: rule, his words, his reason, applies to, does not apply to, enforcement.
+
+## M117 No pills (16 Nov 2026)
+- His words: "I don't like the pills anywhere. I want square or rectangular buttons with small radii at the corners."
+- His reason (confirmed 1 Dec 2026): a pill looks cheap, like a template, like every other app. A rectangle looks serious and trustworthy.
+- Applies to: every button with words (filled, outline, ghost), the cart bar, filter chips. Radius comes from tokens.json (GoServe: 6 px), set once in the shared Button and Chip components.
+- Does not apply to: the on-off switch, a photo circle, a count dot. They are not buttons and stay round.
+- Enforce: AUTO (lint fails any button or chip radius not taken from the radius token; a computed-style test reads border-radius on Button and Chip).
+- Picture: img/M117.png
+
+## M119 Icon-only buttons are 6 px squares too (owner pick, 1 Dec 2026)
+- Before: the rider's two 48 px icon buttons (Call, Map) were round "until he picks".
+- His pick: B. Icon buttons use the same 6 px rectangle as every button. Inside is only an icon, no text. Each has a spoken label for screen readers ("Call customer", "Open map").
+- His reason: same as M117. One button shape keeps the app serious and not template-like.
+- Applies to: every icon-only tap target (call, map, share, back if boxed).
+- Does not apply to: the on-off switch, a photo circle, a count dot, a map pin.
+- Enforce: AUTO (same radius lint and computed-style test as M117; a test fails an icon button with no accessibility label).
+- Picture: img/M119.png (B is the pick)
+
+## M131 to M135 Two answers: side by side or stacked (20 Nov 2026)
+- His words: side by side "positions both the buttons as equal choices".
+- Rule: two answers that are truly equal for the business sit side by side, each half the width, the same size. The main (filled) one is on the RIGHT (forward), the other on the LEFT (back).
+- When the business clearly wants one answer and it is good for the user too (allow alerts, allow location), the buttons stack full width; the main one is last, at the bottom.
+- Different options that are not opposites (Google or phone sign-in) stack full width. Onboarding screens always stack; they have room.
+- Never a small pair hanging at one side that does not fill the width.
+- Test case settled 1 Dec 2026: kitchen new order "Reject / Accept" is side by side (Reject left, Accept right). For the cook both are fair answers.
+- How to decide: ask "would we be happy with either answer?" Yes = side by side. No, we want one = stack.
+- Enforce: GATE (reviewer names which case each pair is, on the board note); AUTO (component test: a ButtonPair is two equal halves; a Button never sits alone at less than full width in the bottom area).
+- Picture: img/M131.png
+
+## M142, M143 A risky button is red (20 Nov 2026)
+- His words: an action that destroys or cannot be undone has a red button, "so the user sees clearly what the tap will do". The red is checked for contrast like any colour.
+- In a pair, the safe button ("Keep order") is on the RIGHT and the red risky one on the LEFT, both half width.
+- Test case settled 1 Dec 2026: kitchen "Reject order" is red. It cannot be undone, so the cook must see it clearly. It still sits side by side with Accept (M131).
+- How to decide: "can this tap be undone in one step?" No = red.
+- Does not apply to: Close, Back, Not now, Skip. They undo nothing.
+- Enforce: AUTO (Button has a `danger` kind from tokens; a lint fails a destructive action id (cancel, delete, remove, reject, sign out of all) rendered without it; contrast check on the red).
+- Picture: img/M142.png
+
+## M144, M145 Asking before a destroying tap (settled 1 Dec 2026)
+- Typing a word (REMOVE) to wake the red button is only for deletes that can never come back: a saved place, the account, a dish, a staff member.
+- Cancel order and Reject order use one confirm sheet: red on the left, safe on the right (M143). No typing; people are in a hurry.
+- Never one tap for any of them.
+- How to decide: "does data disappear forever?" Yes = type the word. No, but hard to undo = confirm sheet.
+- Enforce: AUTO (the one DangerSheet component; a test fails a destroying action that opens no sheet, and a permanent delete whose sheet has no typed word).
+- Picture: img/M144.png
+
+## M146 No changing number inside an action button (20 Nov 2026)
+- Trigger: "Add to bill · Rs 320" and "Took cash Rs 640".
+- Rule: a number that can change (price, total, count) is shown on the screen near the button, never inside it. The button says only the action, in one short line ("Add", "Took cash", "Place order").
+- His reason: the button never grows or breaks onto two lines, and the same number is not printed twice.
+- Test case settled 1 Dec 2026: the menu cart bar. "3 items · Rs 640" sits on a thin line just above the bar; the bar says only "View bill".
+- Enforce: AUTO (lint fails a Button label that contains a digit from a variable; a fixed word like "Step 2" is not a variable).
+- Picture: img/M146.png
+
+## M136 to M139 Stacked buttons (9 to 16 Nov 2026)
+- Main filled button is LAST, at the bottom, in the same place on every step. The other choice sits above it.
+- The other choice is a real outline button, never a small link. Both share height and width; only the fill tells them apart. Every full-width button has one height (56 px token).
+- On working screens, the most-tapped button sits lowest (thumb reach).
+- Settled 1 Dec 2026 (M137 vs M138): in first set-up, a second button appears only on steps the user may truly refuse (alerts, location). Forcing those feels like a trick, and the phone lets them refuse anyway. Every other set-up step has one button.
+- Reason: a hidden "maybe later" link feels like a trick; a fixed spot builds thumb memory.
+- Enforce: AUTO (component test: stacked buttons share size; primary is last child; no text-link sibling to a primary in the bottom area). GATE (reviewer checks set-up steps for a second button only on refusable steps).
+- Picture: img/M137.png
+
+## M148, M149 Disabled main button (settled 1 Dec 2026)
+- While a needed field is empty, the main button is grey (disabled). One line just above it says why, in full ink, never small grey text (M243).
+- Owner pick B (1 Dec 2026, replaces M149 "no feedback on touch"): a tap on the grey button turns the empty field's border red and scrolls it into view.
+- Reason: "an answer must be seen, not found". A tap that does nothing leaves people stuck.
+- Enforce: AUTO (component test: a disabled primary has a visible reason line; tapping it marks and scrolls to the first empty required field).
+- Picture: img/M148.png (B is the pick)
+
+## M156, M158 Tapped and wrong fields (13 Nov 2026; error case settled 1 Dec 2026)
+- His words: a tapped field's own border turns the brand colour; no thick ring that stands away from the field. The field keeps its size and its text does not move. A field has the colour of the sheet it sits on.
+- Settled 1 Dec 2026: a wrongly filled field gets a red border (same thin line) and one line right under it in full ink ("Phone needs 10 digits"). The size still does not change.
+- Enforce: AUTO (computed-style test: focus changes only border colour; field size equal in idle, focus and error; field background equals its sheet).
+- Picture: img/M156.png
+

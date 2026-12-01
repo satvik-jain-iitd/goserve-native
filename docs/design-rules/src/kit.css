@@ -1,0 +1,28 @@
+/* shared parts for rule pictures M034+ */
+.ph{background:#fff;border:2px solid #46524a;border-radius:16px;padding:10px;font-size:13px;color:#263528;display:flex;flex-direction:column;gap:6px;width:180px;height:236px;margin:0 auto;position:relative;overflow:hidden}
+.ph.sm{width:168px;height:212px;margin:0}
+.pair{display:flex;gap:12px;justify-content:center}
+.row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #d6d8cc;padding:5px 0}
+.btn{background:#45654e;color:#fff;border-radius:6px;padding:8px 10px;text-align:center;font-weight:700;white-space:nowrap;font-size:13px}
+.btn.out{background:#fff;color:#263528;border:1.5px solid #263528}
+.btn.red{background:#b3261e;color:#fff}
+.chip{display:inline-block;border:1px solid #46524a;border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap;color:#263528;background:#fff}
+.note{background:#fff7c2;border:1px solid #a08a2a;border-radius:4px;padding:5px 7px;font-size:12px;color:#263528}
+.box{background:#fff;border:2px solid #46524a;border-radius:6px;padding:10px;font-size:13px;color:#263528;display:flex;flex-direction:column;gap:6px}
+.step{border:2px solid #46524a;border-radius:6px;padding:6px 10px;background:#fff;font-size:13px;color:#263528}
+.flow{display:flex;flex-direction:column;gap:7px}
+.msg{background:#fff;border:1px solid #7d8a76;border-radius:6px;padding:6px 9px;font-size:13px;color:#263528;max-width:88%}
+.msg.him{background:#e3ecdc;align-self:flex-end}
+.chat{display:flex;flex-direction:column;gap:6px}
+.code{background:#fff;border:1px solid #7d8a76;border-radius:6px;padding:8px 10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#263528;white-space:pre}
+.ok{color:#1b5e20;font-weight:700}.no{color:#8a1c14;font-weight:700}
+.tag{font-size:12px;font-weight:700;white-space:nowrap}
+.tag.no{color:#8a1c14}.tag.ok{color:#1b5e20}
+.bar{height:9px;border-radius:2px;background:#d9ddd3}
+.mut{color:#46524a}
+.night{background:#1c2420;color:#eef0e8;border-color:#7d8a76}
+.mark{outline:2px solid #b3261e;outline-offset:2px}
+.sp{flex:1}
+.home{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;width:60px;height:4px;border-radius:2px;background:#263528}
+.tbl{border-collapse:collapse;font-size:12.5px;color:#263528;background:#fff;width:100%}
+.tbl td,.tbl th{border:1px solid #b9bfb1;padding:3px 6px;text-align:left}

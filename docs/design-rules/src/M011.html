@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M11</title><link rel="stylesheet" href="base.css">
+<style>.pr{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;font:13px/1.6 ui-monospace,Menlo,monospace}
+.cv{display:flex;gap:8px;align-items:center;font-size:13px}.col{border:1.5px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;min-width:110px}
+.q{background:#fff;border:1.5px solid var(--bad);border-radius:6px;padding:8px 12px;font-size:13px}</style></head><body>
+<div class="panel good"><div class="label">GOOD: release names the boards going live</div>
+<div class="pr">Release 1.0.9<br>Boards to Production:<br>- 05 Bill (rule 33 fix)<br>- 12 Tracker (minutes, not clock)</div>
+<div class="cv"><div class="col">On dev: 05, 12</div>→<div class="col">Production: 05, 12</div></div>
+<div class="cap">The canvas shows exactly what users now see.</div></div>
+<div class="panel bad"><div class="label">BAD: release with no board list</div>
+<div class="pr">Release 1.0.9<br>Various fixes.</div>
+<div class="q">Which screens are live now? The canvas still says "On dev" for both.</div>
+<div class="cap">The canvas and the live app drift apart.</div></div>
+</body></html>
