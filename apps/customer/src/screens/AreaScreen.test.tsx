@@ -3,25 +3,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LocationMapScreen } from "./LocationMapScreen";
+import { AreaScreen } from "./AreaScreen";
 
-test("LocationMapScreen: component instantiates cleanly as React component function with default props", () => {
+test("AreaScreen: component instantiates cleanly as React component function with default props", () => {
   assert.strictEqual(
-    typeof LocationMapScreen,
+    typeof AreaScreen,
     "function",
-    "LocationMapScreen should be a function component"
+    "AreaScreen should be a function component"
   );
 
-  const element = React.createElement(LocationMapScreen, {
+  const element = React.createElement(AreaScreen, {
     onConfirmLocation: () => {},
   });
 
-  assert.ok(element, "LocationMapScreen React element created successfully");
-  assert.equal(element.type, LocationMapScreen);
+  assert.ok(element, "AreaScreen React element created successfully");
+  assert.equal(element.type, AreaScreen);
 });
 
-test("LocationMapScreen: renders canonical GoServe header, 'Where does the food go?' kicker, and action buttons", () => {
-  const element = React.createElement(LocationMapScreen, {
+test("AreaScreen: renders canonical GoServe header, 'Where does the food go?' kicker, and action buttons", () => {
+  const element = React.createElement(AreaScreen, {
     onConfirmLocation: () => {},
   });
 
@@ -35,7 +35,7 @@ test("LocationMapScreen: renders canonical GoServe header, 'Where does the food 
   assert.ok(html.includes("Use my current location"), "Must render primary GPS button");
 });
 
-test("LocationMapScreen: contracts for onSelectAddress and onConfirmLocation callbacks", () => {
+test("AreaScreen: contracts for onSelectAddress and onConfirmLocation callbacks", () => {
   let addressSelected = false;
   let confirmedLocation: any = null;
 
@@ -46,7 +46,7 @@ test("LocationMapScreen: contracts for onSelectAddress and onConfirmLocation cal
     confirmedLocation = loc;
   };
 
-  const element = React.createElement(LocationMapScreen, {
+  const element = React.createElement(AreaScreen, {
     onSelectAddress,
     onConfirmLocation,
   });
@@ -66,11 +66,11 @@ test("LocationMapScreen: contracts for onSelectAddress and onConfirmLocation cal
   assert.equal(confirmedLocation?.pin, "110092");
 });
 
-test("LocationMapScreen: custom style and testID props pass through cleanly", () => {
+test("AreaScreen: custom style and testID props pass through cleanly", () => {
   const customStyle = { backgroundColor: "#FAF9F5" };
   const customTestID = "custom-location-map-screen";
 
-  const element = React.createElement(LocationMapScreen, {
+  const element = React.createElement(AreaScreen, {
     onConfirmLocation: () => {},
     style: customStyle,
     testID: customTestID,

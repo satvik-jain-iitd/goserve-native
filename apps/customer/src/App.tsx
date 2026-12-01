@@ -7,10 +7,9 @@ import { MenuItem, CustomizerOption, DeliveryAddress, Order } from "@goserve/dom
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
-import { LocationMapScreen } from "./screens/LocationMapScreen";
+import { AreaScreen } from "./screens/AreaScreen";
 import { DeliverToScreen } from "./screens/DeliverToScreen";
 import { PinMapScreen } from "./screens/PinMapScreen";
-import { AreaScreen } from "./screens/AreaScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
@@ -62,7 +61,7 @@ const CustomerAppContent: React.FC = () => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
   // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
-  // Step 3: "location"-> LocationMapScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
+  // Step 3: "location"-> AreaScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
   // Step 4: "done"    -> HomeScreen (Final live pure veg menu)
   const [onboardingStep, setOnboardingStep] = useState<
     "welcome" | "alerts" | "location" | "pin_map" | "done"
@@ -178,7 +177,7 @@ const CustomerAppContent: React.FC = () => {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
-        <LocationMapScreen
+        <AreaScreen
           onBack={() => setOnboardingStep("alerts")}
           onConfirmLocation={(loc) => {
             handleSelectOnboardingPin(loc.pin, loc.locality, loc.landmark);
