@@ -171,3 +171,14 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: a pick between 2 or 3 things (joined bar, M168); many picks at once (checkboxes, M170).
 - Enforce: AUTO (computed-style test: off track is the grey token, on track is the brand green token, knob is white; lint: a switch has no Save button in the same form).
 - Picture: none yet.
+
+## M177, M178 Veg and non-veg control (27 Oct to 6 Nov 2026; clash settled 1 Dec 2026)
+- The two rules clashed: "active half cream with a 2 px ring" (27 Oct) and "chosen half filled, veg light green, non-veg light red, no ring" (28 Oct to 6 Nov).
+- Settled 1 Dec 2026: the later one wins. Two equal 44 px halves, marks only. The chosen half is filled: veg light green, non-veg light red. No ring. The fill follows the swipe.
+- Settled 1 Dec 2026: the shape is a rectangle with 6 px corners. The old words "D-shaped" and "pill" are dropped, because pills were banned on 16 Nov.
+- Reason (owner agreed, 1 Dec 2026): a filled half reads from far. A ring looks like the thick ring he refused on a tapped field.
+- Applies to: the veg and non-veg thali switch on the GoServe menu (web MenuScreen Hero).
+- Does not apply to: the "Veg" only filter (a switch, M175); any other pick of two things (joined bar, M168).
+- Enforce: AUTO (computed-style test: chosen half has the veg or non-veg soft fill, no box-shadow ring, corner radius 6 px, halves equal and 44 px tall).
+- Picture: img/M177.png (B is the pick)
+- Gap found: web has a veg and a non-veg thali with this control. The native customer app says "pure veg" and has no such control.
