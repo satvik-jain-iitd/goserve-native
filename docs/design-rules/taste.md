@@ -191,3 +191,12 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: the address (it has its own screen); the first sign-in.
 - Enforce: AUTO (component test: with a saved phone the bill shows a line and "Change", no input; tapping "Change" shows the input in the same place and opens no sheet).
 - Picture: none yet.
+
+## M180 No name field on the bill (13 Nov 2026; reason settled 1 Dec 2026)
+- The bill has no name field.
+- Reason (owner agreed, 1 Dec 2026; no reason was on record before): a name is not needed to bring the food; the phone and the address are enough, and each extra field loses some orders. A Google sign-in already gives the name, so asking again breaks "never ask twice".
+- Settled 1 Dec 2026: the rider and the kitchen see the Google name when there is one, else the last digits of the phone.
+- Applies to: the GoServe bill and any step before an order is placed.
+- Does not apply to: the Account screen, where a person may set a name by choice.
+- Enforce: AUTO (component test: the bill renders no name input; an order with no name shows the phone's last digits on rider and kitchen rows).
+- Picture: none yet.

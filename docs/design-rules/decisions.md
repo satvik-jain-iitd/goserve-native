@@ -185,3 +185,4 @@ Claude read it the wrong way at first. All 19 are now Change, with Claude's sugg
 | M177 | Reject | Replaced by M178 (the later rule). The cream half with a 2 px ring is dropped. | 1 Dec 2026 |
 | M178 | Change | Veg/non-veg control: two equal 44 px halves, marks only; chosen half filled (veg light green, non-veg light red), no ring, fill follows the swipe. Shape is a rectangle with 6 px corners, not D-shaped or a pill. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
 | M179 | Approve | The bill asks for the phone once. Later it is a saved line with Change, which turns into the field in place, no sheet. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
+| M180 | Change | No name field on the bill. Reason now on record: a name is not needed to deliver, and Google sign-in gives it. Rider and kitchen see the Google name, else the last digits of the phone. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
