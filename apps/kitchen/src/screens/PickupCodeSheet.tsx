@@ -1,8 +1,9 @@
-// Port of origin/main:app/src/screens/PickupCodeSheet.tsx. The cook types the rider's 4 digit code; the fourth digit checks it.
-// Data via props: the parent runs the check and passes back the result kind and line.
+// Port of web origin/main (ac13c7ab):app/src/screens/PickupCodeSheet.tsx, board k3code. The cook types the rider's 4 digit code.
+// The fourth digit checks it; there is no button. Right: a tick, "Given to the rider", the sheet closes by itself. Wrong: boxes empty and red, one red line.
+// Web runs the check inside the sheet (kitchenHandover). Here the parent runs it and passes the result kind and line, so each state can be drawn and tested.
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 
 export const LINES = {
   wrong: "That code does not match this order. Ask the rider to read it again.",
@@ -12,6 +13,8 @@ export const LINES = {
 } as const;
 
 export type PickupKind = "idle" | "checking" | "wrong" | "locked" | "other" | "done";
+/** What a check answers, as web's kitchenHandover does. */
+export type PickupAnswer = { kind: "ok" } | { kind: keyof typeof LINES } | { kind: "other"; message: string };
 
 export interface PickupCodeSheetProps {
   ticket: string;
@@ -23,30 +26,29 @@ export interface PickupCodeSheetProps {
   onClose: () => void;
 }
 
-export default function PickupCodeSheet({ ticket, short, kind, line, resetKey = 0, onFull, onClose }: PickupCodeSheetProps) {
+export function PickupCodeSheet({ ticket, short, kind, line, resetKey = 0, onFull, onClose }: PickupCodeSheetProps) {
   const [code, setCode] = useState("");
-  const input = useRef<any>(null);
-  useEffect(() => { setCode(""); }, [resetKey]);
+  const input = useRef<React.ElementRef<typeof TextInput>>(null);
+  useEffect(() => { setCode(""); }, [resetKey]);   // empty boxes to type again
   useEffect(() => { if (kind !== "done") return; const t = setTimeout(onClose, 1500); return () => clearTimeout(t); }, [kind, onClose]);
 
   const invalid = kind === "wrong" || kind === "locked";
   const disabled = kind === "locked" || kind === "checking";
-  const P = Palette as any, R = Radius as any, S = Spacing as any, T = Typography as any;
 
   const header = (title: string) => (
     <View style={s.head}>
-      <Text style={[s.title, { fontFamily: T?.fontFamily?.bold }]}>{title}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[s.close, { borderRadius: R?.sm ?? 6 }]}>
+      <Text style={s.title}>{title}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.close}>
         <Text style={s.closeX}>×</Text>
       </Pressable>
     </View>
   );
 
   if (kind === "done") return (
-    <View style={[s.sheet, { padding: S?.lg ?? 16 }]}>
+    <View style={s.sheet}>
       {header("Handed over")}
       <View accessibilityRole="summary" style={s.doneRow}>
-        <View style={[s.tick, { backgroundColor: P?.success ?? "#16a34a" }]}><Text style={s.tickTxt}>✓</Text></View>
+        <View style={s.tick}><Text style={s.tickTxt}>✓</Text></View>
         <View>
           <Text style={s.b}>Given to the rider</Text>
           <Text style={s.p}>Order {short} is on the way.</Text>
@@ -55,14 +57,13 @@ export default function PickupCodeSheet({ ticket, short, kind, line, resetKey = 
     </View>
   );
 
-  const red = P?.danger ?? P?.error ?? "#dc2626";
   return (
-    <View style={[s.sheet, { padding: S?.lg ?? 16 }]}>
+    <View style={s.sheet}>
       {header("Rider's code")}
       <Text style={s.lead}>Ask the rider for the 4 digit code. Order {short} · {ticket}</Text>
       <Pressable onPress={() => input.current?.focus()} style={s.boxes} disabled={disabled}>
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[s.box, { borderRadius: R?.sm ?? 6, borderColor: invalid ? red : code.length === i ? (P?.brand ?? P?.primary ?? "#111") : "#d4d4d4" }, disabled && { opacity: 0.5 }]}>
+          <View key={i} style={[s.box, code.length === i && s.boxOn, invalid && s.boxBad, disabled && s.off]}>
             <Text style={s.digit}>{code[i] ?? ""}</Text>
           </View>
         ))}
@@ -72,26 +73,29 @@ export default function PickupCodeSheet({ ticket, short, kind, line, resetKey = 
         style={s.hidden} accessibilityLabel="Rider's code"
         onChangeText={(t) => { const c = t.replace(/\D/g, "").slice(0, 4); setCode(c); if (c.length === 4) onFull(c); }}
       />
-      <Text accessibilityRole={line ? "alert" : undefined} style={[s.err, { color: red }]}>{line ?? ""}</Text>
+      <Text accessibilityRole={line ? "alert" : undefined} style={s.err}>{line ?? ""}</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: "700", color: "#111" },
-  close: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  closeX: { fontSize: 24, color: "#444" },
-  lead: { fontSize: 15, color: "#444", marginBottom: 16 },
-  boxes: { flexDirection: "row", gap: 12, justifyContent: "center" },
-  box: { width: 56, height: 64, borderWidth: 2, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
-  digit: { fontSize: 28, fontWeight: "700", color: "#111" },
+  sheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.base },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: Spacing.md },
+  title: { fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
+  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: Radius.sm },
+  closeX: { fontSize: 24, color: Palette.textMuted },
+  lead: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.ink, marginBottom: Spacing.base },
+  boxes: { flexDirection: "row", gap: Spacing.md, justifyContent: "center" },
+  box: { width: 56, height: 64, borderWidth: 1.5, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: Palette.paper },
+  boxOn: { borderColor: Palette.primary },   // the box that takes the next digit: its own border turns the brand colour
+  boxBad: { borderColor: Palette.error },
+  off: { opacity: 0.5 },
+  digit: { fontFamily: FontFamilies.mono, fontSize: 28, color: Palette.ink },
   hidden: { position: "absolute", opacity: 0, width: 1, height: 1 },
-  err: { minHeight: 40, marginTop: 12, fontSize: 14 },
-  doneRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  tick: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  tickTxt: { color: "#fff", fontSize: 20, fontWeight: "700" },
-  b: { fontSize: 16, fontWeight: "700", color: "#111" },
-  p: { fontSize: 14, color: "#444" },
+  err: { fontFamily: FontFamilies.bodyMedium, minHeight: 40, marginTop: Spacing.md, fontSize: 14, color: Palette.error },
+  doneRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingBottom: Spacing.md },
+  tick: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: Palette.veg },
+  tickTxt: { color: Palette.onPrimary, fontSize: 20 },
+  b: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.ink },
+  p: { fontFamily: FontFamilies.body, fontSize: 14, color: Palette.textMuted },
 });

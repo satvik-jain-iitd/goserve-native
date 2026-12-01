@@ -1,4 +1,4 @@
-// The kitchen app, section for section from web origin/main:app/src/screens/KitchenScreen.tsx (boards K3 to K6):
+// The kitchen app, section for section from web origin/main (ac13c7ab):app/src/screens/KitchenScreen.tsx (boards K3 to K6):
 // New tickets, Cooking, the Today tab, and one ticket (K4) over the tabs.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Modal, Platform } from "react-native";
@@ -11,6 +11,7 @@ import { apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
 import { OrderSheet } from "./OrderSheet";
 import { KitchenTools } from "./KitchenTools";
+import { PickupCodeSheet, LINES, PickupAnswer, PickupKind } from "./PickupCodeSheet";
 import { KitchenGateState } from "./KitchenGate";
 
 export type KitchenTab = "new" | "cooking" | "kitchen";
@@ -126,8 +127,20 @@ export interface KitchenScreenProps {
   initialOrders?: Order[];
   initialTab?: KitchenTab;
   onFeedback?: () => void;
+  /** Web's `pickup_code_on` switch: "Enter code" shows on a Ready ticket with a rider only while it is on. Off by default, as on web. */
+  pickupCodeOn?: boolean;
+  /** Checks the rider's code and, when right, moves the order On the way (web: kitchenHandover). */
+  onCheckCode?: (order: Order, code: string) => Promise<PickupAnswer>;
+  /** The ticket whose code sheet is open at the start (tests). */
+  initialCodingId?: string;
+  /** The ticket that is open at the start (tests). */
+  initialOpenId?: string;
   testID?: string;
 }
+
+// ponytail: the mock client has no hand-over code (no kitchen_handover, no code on the Order). Until the app passes onCheckCode,
+// every code gets web's honest "switched off" line; nothing is marked handed over. Upgrade: an api-client call, passed in from App.
+const noCodeCheck = async (): Promise<PickupAnswer> => ({ kind: "off" });
 
 const getInitialKitchenTab = (): KitchenTab => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
@@ -137,17 +150,19 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, onFeedback, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, onFeedback, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, testID = "kitchen-screen" }) => {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<KitchenTab>(() => initialTab ?? getInitialKitchenTab());
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [loading, setLoading] = useState(!initialOrders);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null);
   const [minute, setMinute] = useState(() => hhmm(new Date()));
   const [handed, setHanded] = useState<Set<string>>(() => new Set());
   const [asking, setAsking] = useState<RiderCash | null>(null);
+  const [coding, setCoding] = useState<{ id: string; kind: PickupKind; line: string | null; reset: number } | null>(() => (initialCodingId ? { id: initialCodingId, kind: "idle", line: null, reset: 0 } : null));
+  const closeCoding = useCallback(() => setCoding(null), []);
   const seen = useRef(new Set<string>());   // tickets the cook had on Cooking
   const goneAt = useRef<Record<string, number>>({});   // when each of them turned cancelled
 
@@ -178,6 +193,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   const cash = cashByRider(done, orders, handed);
   const gone = justCancelled(orders, goneAt.current, Date.now());
   const opened = openId ? orders.find((o) => o.id === openId) ?? null : null;
+  const coded = coding ? orders.find((o) => o.id === coding.id) ?? null : null;
 
   const step = async (o: Order) => {
     const next = nextStep(o.status);
@@ -213,6 +229,17 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
     const theirs = orders.filter((o) => o.status === "delivered" && riderKey(o) === asking.rider && isCash(o)).map((o) => o.id);
     setHanded((old) => new Set([...old, ...theirs]));
     setAsking(null);
+  };
+
+  const checkCode = async (o: Order, code: string) => {
+    const still = (c: typeof coding) => c?.id === o.id;   // the sheet may have closed, or moved to another ticket, while the check ran
+    setCoding((c) => (still(c) ? { ...c!, kind: "checking", line: null } : c));
+    let a: PickupAnswer;
+    try { a = await onCheckCode(o, code); } catch { a = { kind: "net" }; }
+    if (a.kind === "ok") { setCoding((c) => (still(c) ? { ...c!, kind: "done", line: null } : c)); await load(); return; }
+    const kind: PickupKind = a.kind === "locked" ? "locked" : a.kind === "wrong" ? "wrong" : "other";
+    const line = a.kind === "other" ? a.message : LINES[a.kind];
+    setCoding((c) => (still(c) ? { ...c!, kind, line, reset: c!.reset + (kind === "locked" ? 0 : 1) } : c));   // empty boxes to type again
   };
 
   const lines = (o: Order) => (   // the dishes and counts only; the cook needs no prices
@@ -254,9 +281,13 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
           {lines(o)}
           {note(o)}
         </TouchableOpacity>
-        {/* ponytail: web's "Enter code" button (pickup_code_on switch + PickupCodeSheet) is not wired; the kitchen app has no code sheet yet. */}
         {placed ? null   // a new order is a tap target; Accept and Decline are on its sheet
           : next ? stepButton(o, next)
+          : webStatus(o.status) === "ready" && o.riderId && pickupCodeOn ? (   // board k3code
+            <TouchableOpacity style={styles.btn} onPress={() => setCoding({ id: o.id, kind: "idle", line: null, reset: 0 })} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Enter code ${ticketNo(o)}`}>
+              <Text style={styles.btnText}>Enter code</Text>
+            </TouchableOpacity>
+          )
           : <Text style={[styles.mono, styles.wait]}>{riderLine(o)}</Text>}
       </View>
     );
@@ -447,6 +478,18 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         onClose={() => setOpenId(null)}
       />
 
+      <Modal visible={!!coding && !!coded} transparent animationType="slide" onRequestClose={closeCoding}>
+        <View style={styles.backdrop}>
+          <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={closeCoding} accessibilityLabel="Close" />
+          {coding && coded && (
+            <View style={[styles.codeSheet, bottom]}>
+              <PickupCodeSheet short={ticketNo(coded)} ticket={coded.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}
+                kind={coding.kind} line={coding.line} resetKey={coding.reset} onFull={(code) => void checkCode(coded, code)} onClose={closeCoding} />
+            </View>
+          )}
+        </View>
+      </Modal>
+
       <Modal visible={!!asking} transparent animationType="slide" onRequestClose={() => setAsking(null)}>
         <View style={styles.backdrop}>
           <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={() => setAsking(null)} accessibilityLabel="Close" />
@@ -532,6 +575,7 @@ const styles = StyleSheet.create({
   badgeText: { fontFamily: FontFamilies.mono, fontSize: 10, color: Palette.onPrimary },
   backdrop: { flex: 1, backgroundColor: "rgba(38, 53, 40, 0.45)" },
   sheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.base, gap: Spacing.md },
+  codeSheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md },
   sheetLead: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.ink },
   pair: { flexDirection: "row", gap: Spacing.md },
 });

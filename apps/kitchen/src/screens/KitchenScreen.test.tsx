@@ -4,10 +4,15 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Order, OrderStatus } from "@goserve/domain-models";
-import {
+// react-native-web draws a Modal in a portal, which a static render cannot see. Show its children in place.
+const modalPath = require.resolve("react-native-web/dist/cjs/exports/Modal");
+require(modalPath);
+require.cache[modalPath]!.exports = { __esModule: true, default: ({ visible, children }: { visible?: boolean; children?: React.ReactNode }) => (visible ? React.createElement(React.Fragment, null, children) : null) };
+// A require, not an import: imports run first, before the Modal stub above is in place.
+const {
   KitchenScreen, webStatus, nextStep, staffLabel, newTickets, cookingTickets, readyTickets,
   cancelLine, justCancelled, to24h, outsideHours, deliveredToday, cashByRider, ticketTime,
-} from "./KitchenScreen";
+} = require("./KitchenScreen") as typeof import("./KitchenScreen");
 import { KitchenGateState } from "./KitchenGate";
 
 const NOW = new Date();
@@ -29,7 +34,7 @@ const all: Order[] = [
   order("N1", "confirmed", { createdAt: ago(8) }),
   order("A1", "kitchen_accepted", { kitchenNotes: "Less oil, make spicy" }),
   order("P1", "preparing"),
-  order("R1", "ready_for_pickup", { riderName: "Rahul" }),
+  order("R1", "ready_for_pickup", { riderId: "r1", riderName: "Rahul" }),
   order("R2", "rider_assigned"),
   order("O1", "out_for_delivery"),
   order("D1", "delivered", { riderId: "r1", riderName: "Rahul", actualDeliveryTime: ago(1) }),
@@ -168,4 +173,41 @@ test("Today tab: the closed, unknown and no-gate states", () => {
   assert.match(unknown, /Could not read the kitchen\./);
   assert.match(unknown, />Try again</);
   assert.match(html({ initialTab: "kitchen", gate: null }), /The open switch and the dishes are on the kitchen app, after a Google sign-in\./);
+});
+
+test("Enter code: only while the switch is on, only on a Ready ticket that has a rider", () => {
+  const off = html({ initialTab: "cooking" });
+  assert.doesNotMatch(off, /Enter code/, "web's switch is off by default");
+  assert.match(off, />Rahul</);
+  const on = html({ initialTab: "cooking", pickupCodeOn: true });
+  assert.match(on, /aria-label="Enter code GS-R1"[^>]*>.*?>Enter code</);
+  assert.doesNotMatch(on, /Enter code GS-(R2|A1|P1)/, "no rider yet, or not ready: no code");
+  assert.match(on, /Rider on the way/, "a ready ticket with no rider keeps its waiting line");
+  assert.doesNotMatch(on, /4 digit code/, "the sheet is closed until the tap");
+});
+
+test("Enter code: the sheet opens over Cooking with the ticket's number and dishes", () => {
+  const out = html({ initialTab: "cooking", pickupCodeOn: true, initialCodingId: "R1" });
+  assert.match(out, />Rider&#x27;s code</);
+  assert.match(out, /Ask the rider for the 4 digit code\. Order GS-R1 · 2 × Ghar Ki Veg Thali/);
+});
+
+test("K4: one ticket over the tabs, with web's words and its one button", () => {
+  const out = html({ initialTab: "cooking", initialOpenId: "A1" });
+  assert.match(out, />Ticket</);
+  assert.match(out, />No\. GS-A1</);
+  assert.match(out, /aria-label="Back to cooking tickets"/);
+  assert.match(out, /Placed \d\d:\d\d/);
+  assert.match(out, />Accepted</);
+  assert.match(out, /2 × Ghar Ki Veg Thali/);
+  assert.match(out, /Less oil, make spicy/);
+  assert.match(out, /aria-label="Start GS-A1"/);
+  assert.doesNotMatch(out, /role="tab"|GS-P1|₹/, "the tabs and the other tickets are under it; no prices");
+  assert.doesNotMatch(html({ initialTab: "cooking", initialOpenId: "R1" }), /aria-label="(Start|Ready|Accept) /, "a ready ticket has no step left");
+});
+
+test("a New ticket opens its sheet over the tab, not the K4 view", () => {
+  const out = html({ initialOpenId: "N1" });
+  assert.match(out, /role="tab"/);
+  assert.doesNotMatch(out, />Ticket</);
 });

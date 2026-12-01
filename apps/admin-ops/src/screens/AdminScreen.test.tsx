@@ -33,12 +33,12 @@ test("AdminScreen: renders canonical 4 tabs (Orders, City, Numbers, Settings) as
   assert.ok(html.includes("Settings"), "Must render Settings tab");
 });
 
-test("AdminScreen: settingsInner opens Decisions, Ops and Health; unported rows say so", async () => {
+test("AdminScreen: settingsInner opens Decisions, Ops, Health and the Payment methods block", async () => {
   const { settingsInner } = await import("./AdminScreen");
   const html = (v: Parameters<typeof settingsInner>[0]) =>
     renderToStaticMarkup(React.createElement(React.Fragment, null, settingsInner(v)));
   assert.ok(html("rules").includes("admin-decisions"));
   assert.ok(html("ops").includes("ops-screen"));
   assert.ok(html("health").includes("health-screen"));
-  assert.ok(html("pay").includes("Not in the native app yet."));
+  assert.ok(html("pay").includes("Cash at the door") && !html("pay").includes("Not in the native app yet."));
 });

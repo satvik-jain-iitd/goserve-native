@@ -25,8 +25,13 @@ export type KitchenGateState = {
   signOut: () => void;
 };
 
+/** Web's four doors: still reading, no Google sign-in yet (K1), signed in but not on the staff list (K2), kitchen staff. */
+export type KitchenGateStatus = "loading" | "signed_out" | "not_staff" | "staff";
+
 export interface KitchenGateProps {
   children: (gate: KitchenGateState) => React.ReactNode;
+  /** The door to start on. Default: staff (signed_out with ?signedIn=false on web). */
+  initialStatus?: KitchenGateStatus;
   initialKitchenId?: string;
   initialName?: string;
   initialOpen?: boolean;
@@ -46,28 +51,28 @@ const GoogleIcon: React.FC = () => (
 );
 
 /**
- * KitchenGate: 1:1 Canonical Kitchen Staff Door & Open Switch
- * Source: origin/main:app/src/screens/KitchenGate.tsx (Boards K1, K2)
- * Ensures only authorized kitchen staff access live ticket queues.
- * Controls master kitchen open/closed hours & status.
+ * KitchenGate: the kitchen app's door and its open switch.
+ * Source: web origin/main (ac13c7ab):app/src/screens/KitchenGate.tsx (boards K1, K2). States and words are web's.
  */
-const getInitialSignedIn = (): boolean => {
+// ponytail: there is no real sign-in in native. The door is a mock: it starts on `initialStatus` (default staff), "Continue with Google"
+// always lets you in, and nothing reads a staff list. The loading and not-staff doors are built and tested, but only a prop reaches them.
+// Upgrade: a session + my-kitchen read in api-client that sets the status.
+const getInitialStatus = (): KitchenGateStatus => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("signedIn") === "false") return false;
-    if (params.get("signedIn") === "true") return true;
+    if (new URLSearchParams(window.location.search).get("signedIn") === "false") return "signed_out";
   }
-  return true;
+  return "staff";
 };
 
 export const KitchenGate: React.FC<KitchenGateProps> = ({
   children,
+  initialStatus,
   initialKitchenId = "kit-patna-1",
   initialName = "Hub #1 — Boring Road, Patna",
   initialOpen = true,
   testID = "kitchen-gate",
 }) => {
-  const [signedIn, setSignedIn] = useState(getInitialSignedIn()); // Default active in local dev
+  const [status, setStatus] = useState<KitchenGateStatus>(() => initialStatus ?? getInitialStatus());
   const [isOpen, setIsOpen] = useState<boolean>(initialOpen);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,16 +86,48 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
     setBusy(true);
     setTimeout(() => {
       setBusy(false);
-      setSignedIn(true);
+      setStatus("staff");
     }, 400);
   };
 
   const handleSignOut = () => {
-    setSignedIn(false);
+    setStatus("signed_out");
   };
 
-  // State 1: Unauthenticated Guest (Board K1)
-  if (!signedIn) {
+  if (status === "loading") {
+    return (
+      <View style={styles.gateWrapper} testID={testID}>
+        <View style={styles.head}>
+          <Text style={styles.h1}>Your kitchen</Text>
+          <Text style={styles.meta}>Loading…</Text>
+        </View>
+        <ActivityIndicator style={styles.loading} color={Palette.primary} />
+      </View>
+    );
+  }
+
+  // K2: signed in, but the account is not on the staff list
+  if (status === "not_staff") {
+    return (
+      <StaffLanding kicker="Kitchen app · tickets in, food out" app="Kitchen" right="Signed in" label="Not kitchen staff" error={error} testID={testID}>
+        <Text style={styles.title}>Not kitchen staff yet</Text>
+        <Text style={styles.subtitle} accessibilityRole="summary">
+          This account is not kitchen staff. Ask the admin to add it to your kitchen, then open this page again.
+        </Text>
+        {/* Owner rule over web: two different options stack full width with the main (filled) one last. Web has Check again first. */}
+        <TouchableOpacity style={[styles.btn, styles.btnGhost]} onPress={handleSignOut} activeOpacity={0.8} accessibilityRole="button">
+          <Text style={[styles.btnText, styles.btnGhostText]}>Sign out</Text>
+        </TouchableOpacity>
+        {/* ponytail: Check again reads nothing (web reloads the page and reads the staff list again); the mock answer cannot change. */}
+        <TouchableOpacity style={styles.btn} onPress={() => setStatus(initialStatus ?? "not_staff")} activeOpacity={0.8} accessibilityRole="button">
+          <Text style={styles.btnText}>Check again</Text>
+        </TouchableOpacity>
+      </StaffLanding>
+    );
+  }
+
+  // K1: no Google sign-in yet
+  if (status === "signed_out") {
     return (
       <StaffLanding
         kicker="Kitchen app · tickets in, food out"
@@ -102,7 +139,7 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
       >
         <Text style={styles.title}>Sign in to cook</Text>
         <Text style={styles.subtitle}>
-          Only verified staff of this kitchen can view tickets and mark food ready.
+          Then: new orders ring on this phone.
         </Text>
 
         <TouchableOpacity
@@ -125,7 +162,7 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
     );
   }
 
-  // State 2: Authenticated Staff Member (Board K2)
+  // Kitchen staff
   const gateState: KitchenGateState = {
     kitchenId: initialKitchenId,
     name: initialName,
@@ -147,6 +184,14 @@ const styles = StyleSheet.create({
   gateWrapper: {
     flex: 1,
   },
+  head: { paddingHorizontal: Spacing.base, paddingTop: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline, gap: 2, backgroundColor: Palette.cream },
+  h1: { fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
+  meta: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
+  loading: { marginTop: Spacing.lg },
+  btn: { width: "100%", minHeight: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center", marginTop: Spacing.md },
+  btnGhost: { backgroundColor: "transparent" },
+  btnText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.onPrimary },
+  btnGhostText: { color: Palette.primary },
   title: {
     fontFamily: FontFamilies.display,
     fontSize: 22,
