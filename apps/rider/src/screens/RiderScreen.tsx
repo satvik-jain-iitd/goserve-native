@@ -19,6 +19,7 @@ import { formatRupees, formatTime } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import PickupCodeSheet from "./PickupCodeSheet";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
+import DoorCodeSheet from "./DoorCodeSheet";
 import Svg, { Path } from "react-native-svg";
 
 export type RiderTab = "job" | "today" | "me";
@@ -74,7 +75,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [doorTapped, setDoorTapped] = useState(false);
   const [arrivedSent, setArrivedSent] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);   // web RiderScreen: hand-over code on a Ready order
-  const [moneyOpen, setMoneyOpen] = useState(false);   // web RiderScreen story 1319: Money not collected
+  const [moneyOpen, setMoneyOpen] = useState(false);
+  const [doorOpen, setDoorOpen] = useState(false);   // web RiderScreen story 1669: the customer's code at the door   // web RiderScreen story 1319: Money not collected
   const [currentTime, setCurrentTime] = useState("");
 
   const refreshOrders = async () => {
@@ -359,7 +361,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
                     )}
                     <TouchableOpacity
                       style={styles.actionBtn}
-                      onPress={() => handleCompleteDelivery(currentJob)}
+                      onPress={() => setDoorOpen(true)}
                       disabled={busy}
                       accessibilityRole="button"
                       accessibilityLabel="Collect cash and complete delivery"
@@ -533,6 +535,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       {moneyOpen && currentJob && (
         <MoneyNotCollectedSheet short={currentJob.id.slice(-4).toUpperCase()} amount={formatRupees((currentJob.pricing?.grandTotal || 0) * 100)} busy={busy}
           onSubmit={() => setMoneyOpen(false)} onClose={() => setMoneyOpen(false)} />
+      )}
+      {doorOpen && currentJob && (
+        <DoorCodeSheet orderId={currentJob.id} short={currentJob.id.slice(-4).toUpperCase()} onClose={() => setDoorOpen(false)}
+          // ponytail: no server code check in native yet; any 4 digits mark Delivered. Swap for the web verify RPC when api-client has it.
+          verify={async () => { try { await handleCompleteDelivery(currentJob); return { kind: "ok" }; } catch { return { kind: "net" }; } }}
+          onDelivered={() => setDoorOpen(false)} />
       )}
     </View>
   );

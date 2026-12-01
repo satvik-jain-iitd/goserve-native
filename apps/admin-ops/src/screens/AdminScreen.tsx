@@ -15,8 +15,34 @@ import { AdminCity } from "./AdminCity";
 import { AdminNumbers } from "./AdminNumbers";
 import { AdminSim } from "./AdminSim";
 import { AdminGateState } from "./AdminGate";
+import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings";
+import { AdminDecisions } from "./AdminDecisions";
+import { AdminMenu, type DishRow } from "./AdminMenu";
+import { OpsScreen } from "./OpsScreen";
+import { HealthScreen } from "./HealthScreen";
 
-export type AdminTab = "orders" | "city" | "numbers" | "sim";
+export type AdminTab = "orders" | "city" | "numbers" | "settings";
+
+// ponytail: sample data until these screens read the server (web reads Supabase).
+const SAMPLE_DISHES: DishRow[] = [
+  { id: "d1", name: "Veg Thali", price_paise: 12000, category: "Thali", veg: true, available: true },
+  { id: "d2", name: "Chicken Biryani", price_paise: 18000, category: "Rice", veg: false, available: false },
+];
+const SAMPLE_CHECKS = [
+  { name: "Supabase", ok: true, ms: 120, note: "Sample (offline)" },
+  { name: "Order API", ok: true, ms: 340, note: "Sample (offline)" },
+];
+
+/** The inner Settings screen, as web SettingsInner; Ops and Health added here so the native app reaches them. */
+export function settingsInner(view: SettingsView): React.ReactNode {
+  switch (view) {
+    case "rules": return <AdminDecisions />;
+    case "sim": return <AdminSim />;
+    case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
+    case "health": return <HealthScreen checks={SAMPLE_CHECKS} />;
+    default: return <Text style={styles.headerMeta}>Not in the native app yet.</Text>;
+  }
+}
 
 export interface AdminScreenProps {
   gate?: AdminGateState | null;
@@ -36,7 +62,7 @@ const getInitialAdminTab = (): AdminTab => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    if (t === "orders" || t === "city" || t === "numbers" || t === "sim") return t;
+    if (t === "orders" || t === "city" || t === "numbers" || t === "settings") return t;
   }
   return "orders";
 };
@@ -49,6 +75,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [tab, setTab] = useState<AdminTab>(getInitialAdminTab());
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   const [orderCount, setOrderCount] = useState({ live: 0, total: 0 });
+  const [setView, setSetView] = useState<SettingsView | null>(null);
+  const [menuOf, setMenuOf] = useState<string | null>(null);
+  const [dishes, setDishes] = useState<DishRow[]>(SAMPLE_DISHES);
 
   const getHeaderInfo = () => {
     switch (tab) {
@@ -64,12 +93,44 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             month: "short",
           })}`,
         };
-      case "sim":
-        return { title: "Simulator", meta: "Synthetic city" };
+      case "settings":
+        return { title: "Settings", meta: "" };
     }
   };
 
   const headerInfo = getHeaderInfo();
+
+  // An inner screen (a Settings row, a kitchen's menu) sits over the tabs with a Back button, as on web.
+  const inner = tab === "settings" && setView
+    ? { title: settingsTitle(setView), body: settingsInner(setView), back: () => setSetView(null) }
+    : tab === "city" && menuOf
+      ? {
+          title: menuOf,
+          body: (
+            <AdminMenu
+              dishes={dishes}
+              kitchenName={menuOf}
+              onSave={(id, change) => setDishes((ds) => ds.map((d) => (d.id === id ? { ...d, ...change } : d)))}
+              onDelete={(id) => setDishes((ds) => ds.filter((d) => d.id !== id))}
+            />
+          ),
+          back: () => setMenuOf(null),
+        }
+      : null;
+  if (inner) {
+    return (
+      <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
+        <StatusBar style="dark" />
+        <View style={styles.header}>
+          <TouchableOpacity onPress={inner.back} accessibilityRole="button" accessibilityLabel="Back" testID="inner-back">
+            <Text style={styles.headerMeta}>‹ Back</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{inner.title}</Text>
+        </View>
+        <View style={styles.body}>{inner.body}</View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
@@ -92,11 +153,15 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             onCount={(live, total) => setOrderCount({ live, total })}
           />
         ) : tab === "city" ? (
-          <AdminCity />
+          <AdminCity onOpenKitchen={(k) => setMenuOf(k.name)} />
         ) : tab === "numbers" ? (
           <AdminNumbers />
         ) : (
-          <AdminSim />
+          <AdminSettings
+            onOpen={setSetView}
+            onSignOut={gate?.signOut}
+            me={gate ? { first: gate.name.split(" ")[0], email: gate.email } : null}
+          />
         )}
       </View>
 
@@ -149,17 +214,17 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tabItem, tab === "sim" && styles.tabItemActive]}
-            onPress={() => setTab("sim")}
+            style={[styles.tabItem, tab === "settings" && styles.tabItemActive]}
+            onPress={() => setTab("settings")}
             accessibilityRole="tab"
-            accessibilityLabel="Simulator Tab"
+            accessibilityLabel="Settings Tab"
           >
             <GoIcon.Sparkle
               size={18}
-              color={tab === "sim" ? Palette.forestGreen : Palette.textMuted}
+              color={tab === "settings" ? Palette.forestGreen : Palette.textMuted}
             />
-            <Text style={[styles.tabLabel, tab === "sim" && styles.tabLabelActive]}>
-              Simulator
+            <Text style={[styles.tabLabel, tab === "settings" && styles.tabLabelActive]}>
+              Settings
             </Text>
           </TouchableOpacity>
         </View>

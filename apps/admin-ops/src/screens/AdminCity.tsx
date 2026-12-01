@@ -10,10 +10,12 @@ import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
 
 export interface AdminCityProps {
+  onOpenKitchen?: (k: { id: string; name: string }) => void;
   testID?: string;
 }
 
 export const AdminCity: React.FC<AdminCityProps> = ({
+  onOpenKitchen,
   testID = "admin-city",
 }) => {
   const [kitchens] = useState([
@@ -65,7 +67,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({
 
       {/* Kitchen Hubs Cards */}
       {kitchens.map((k) => (
-        <View key={k.id} style={styles.card}>
+        <TouchableOpacity key={k.id} style={styles.card} testID={`kitchen-${k.id}`} accessibilityRole="button" accessibilityLabel={`Open menu of ${k.name}`} onPress={() => onOpenKitchen?.(k)}>
           <View style={styles.cardHeader}>
             <View>
               <Text style={styles.cardName}>{k.name}</Text>
@@ -77,7 +79,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({
             <Text style={styles.cardHours}>Hours: {k.opensAt} - {k.closesAt}</Text>
             <Text style={styles.cardPhone}>{k.phone}</Text>
           </View>
-        </View>
+        </TouchableOpacity>
       ))}
 
       {/* Fleet Riders */}

@@ -3,11 +3,11 @@ import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
 import { Palette, Spacing, FontFamilies } from "@goserve/design-system";
 
-export type SettingsView = "pay" | "offers" | "fees" | "rider" | "login" | "handover" | "support" | "rules" | "sim";
+export type SettingsView = "pay" | "offers" | "fees" | "rider" | "login" | "handover" | "support" | "rules" | "sim" | "ops" | "health";
 const ROWS: { key: SettingsView | "feedback"; title: string }[] = [
   { key: "pay", title: "Payment methods" }, { key: "offers", title: "Offers" }, { key: "fees", title: "Fees and discounts" }, { key: "rider", title: "Rider app" },
   { key: "login", title: "Login" }, { key: "handover", title: "Hand-over codes" }, { key: "support", title: "Support" }, { key: "rules", title: "Rider rules" },
-  { key: "sim", title: "Simulator" }, { key: "feedback", title: "Send feedback" },
+  { key: "sim", title: "Simulator" }, { key: "ops", title: "Ops" }, { key: "health", title: "Health" }, { key: "feedback", title: "Send feedback" },
 ];
 export const settingsTitle = (v: SettingsView) => ROWS.find((r) => r.key === v)!.title;
 

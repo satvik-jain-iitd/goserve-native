@@ -20,7 +20,6 @@ import { AreaModal } from "./screens/AreaModal";
 import { SignInModal } from "./screens/SignInModal";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
 import { HelpSupportModal } from "./screens/HelpSupportModal";
-import DoorCodeSheet from "./screens/DoorCodeSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import OfflineEmpty from "./screens/OfflineEmpty";
@@ -51,7 +50,7 @@ const getInitialCurrentScreen = (): CustomerScreen => {
   return "home";
 };
 
-// ?sheet=feedback|doorcode deep-links the two sheets that no screen has a button for yet.
+// ?sheet=feedback deep-links the sheet that no screen has a button for yet.
 const getInitialSheet = (): string | null =>
   Platform.OS === "web" && typeof window !== "undefined" && window.location?.search
     ? new URLSearchParams(window.location.search).get("sheet")
@@ -81,7 +80,6 @@ const CustomerAppContent: React.FC = () => {
   const [showWhereModal, setShowWhereModal] = useState(false);
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
-  const [showDoorCodeModal, setShowDoorCodeModal] = useState(getInitialSheet() === "doorcode");
   const [online, setOnline] = useState(isOnline());
 
   // ponytail: web online/offline events only; native needs @react-native-community/netinfo (not installed).
@@ -301,17 +299,6 @@ const CustomerAppContent: React.FC = () => {
         order={activeOrder ? { id: activeOrder.displayId, status: String(activeOrder.status) } : null}
         send={async () => undefined /* ponytail: no feedback API wired in native yet */}
       />
-
-      {/* Door code (deep link ?sheet=doorcode; opens over tracking) */}
-      {showDoorCodeModal && (
-        <DoorCodeSheet
-          orderId={activeOrder?.displayId ?? ""}
-          short={activeOrder?.displayId ?? ""}
-          verify={async () => ({ kind: "net" })}
-          onDelivered={() => setShowDoorCodeModal(false)}
-          onClose={() => setShowDoorCodeModal(false)}
-        />
-      )}
 
       {/* Sign In & Mobile OTP Modal */}
       <SignInModal
