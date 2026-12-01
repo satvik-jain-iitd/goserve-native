@@ -95,13 +95,6 @@ export const SavedAddressesList: React.FC<SavedAddressesListProps> = ({
                 <View style={styles.contentColumn}>
                   <View style={styles.labelRow}>
                     <Text style={styles.labelText}>{item.label}</Text>
-                    {item.distanceKm !== undefined && (
-                      <View style={styles.distanceBadge}>
-                        <Text style={styles.distanceText}>
-                          {item.distanceKm.toFixed(1)} km away
-                        </Text>
-                      </View>
-                    )}
                     {isSelected && (
                       <View style={styles.selectedBadge}>
                         <Text style={styles.selectedBadgeText}>Selected</Text>
@@ -211,18 +204,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
     color: Palette.ink,
-  },
-  distanceBadge: {
-    backgroundColor: "#EDF5DF",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  distanceText: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 10,
-    color: Palette.forestGreen,
-    fontWeight: "600",
   },
   selectedBadge: {
     backgroundColor: Palette.forestGreen,

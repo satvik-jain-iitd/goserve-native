@@ -46,7 +46,8 @@ test("PlacedScreen: renders RiderRow, 3-step timeline, and address block", () =>
 
   // Rider Row
   assert.ok(html.includes("Ramesh Kumar"), "Renders assigned rider name");
-  assert.ok(html.includes("1.2 km away"), "Renders rider distance away");
+  assert.ok(html.includes("is on the way"), "Rider line states the step");
+  assert.ok(!/\bkm\b/.test(html), "No km for the customer (owner rule, 30 Nov 2026)");
 
   // Timeline
   assert.ok(html.includes("Order progress"), "Renders timeline header");

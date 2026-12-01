@@ -56,3 +56,8 @@ test("SavedAddressesList: instantiates cleanly and invokes onSelect callback", (
   element.props.onEdit?.(MOCK_ADDRESSES[1]);
   assert.strictEqual((editedItem as any)?.id, "addr-2");
 });
+
+test("SavedAddressesList: never shows km to the customer (owner rule, 30 Nov 2026)", () => {
+  const out = JSON.stringify(SavedAddressesList({ addresses: MOCK_ADDRESSES, onSelect: () => {} }));
+  assert.ok(!/\bkm\b/.test(out), "no distance in km on the customer's saved places");
+});

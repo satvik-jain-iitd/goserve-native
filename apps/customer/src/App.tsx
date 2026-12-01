@@ -13,7 +13,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { AreaScreen } from "./screens/AreaScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
-import { ActiveTrackingScreen } from "./screens/ActiveTrackingScreen";
+import { PlacedScreen } from "./screens/PlacedScreen";
 import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
 import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
@@ -216,10 +216,7 @@ const CustomerAppContent: React.FC = () => {
         )}
 
         {currentScreen === "tracking" && (
-          <ActiveTrackingScreen
-            onBackToHome={() => setCurrentScreen("home")}
-            onOpenSupport={() => setShowSupportModal(true)}
-          />
+          <PlacedScreen onBackToHome={() => setCurrentScreen("home")} />
         )}
 
         {currentScreen === "history" && (

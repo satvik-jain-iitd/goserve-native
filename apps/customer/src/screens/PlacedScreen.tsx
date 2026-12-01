@@ -35,10 +35,10 @@ export interface PlacedScreenProps {
  */
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   onBackToHome,
-  orderId = "GS-4829",
+  orderId: orderIdProp,
 }) => {
   const insets = useSafeAreaInsets();
-  let activeOrder = null;
+  let activeOrder: ReturnType<typeof useCart>["activeOrder"] = null;
   let cartItems: any[] = [];
   let pricing = { grandTotal: 0 };
   try {
@@ -51,6 +51,9 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   } catch {
     // Graceful fallback for test runners rendered outside CartProvider
   }
+  // The real order first; the sample number only when no order exists (tests, demo).
+  const orderId: string = orderIdProp ?? activeOrder?.id ?? "GS-4829";
+  const orderNo: string = activeOrder?.displayId ?? orderId;
   const [secondsRemaining, setSecondsRemaining] = useState(840); // 14 mins
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [status, setStatus] = useState<"placed" | "preparing" | "out_for_delivery" | "delivered">("preparing");
@@ -158,7 +161,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     setShowCancelModal(false);
     Alert.alert(
       "Order Cancelled",
-      `Your order #${orderId} was cancelled. Reason: ${reason}`,
+      `Your order #${orderNo} was cancelled. Reason: ${reason}`,
       [{ text: "OK", onPress: () => onBackToHome?.() }]
     );
   };
@@ -202,7 +205,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
             {/* Slip Head */}
             <View style={styles.slipHeadRow}>
               <Text style={styles.kitchenHeadText}>GoServe Central Patna · 800001</Text>
-              <Text style={styles.orderIdText}>No. {orderId}</Text>
+              <Text style={styles.orderIdText}>No. {orderNo}</Text>
             </View>
 
             {/* Status Rubber Stamp */}
@@ -273,7 +276,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
               <Text style={{ fontWeight: "700" }}>{riderDisplayName}</Text>{" "}
               {currentStatus === "delivered"
                 ? "has completed delivery"
-                : "is 1.2 km away"}
+                : "is on the way"}
             </Text>
             <Text style={styles.riderSub}>
               {currentStatus === "delivered"
