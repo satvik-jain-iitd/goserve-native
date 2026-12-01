@@ -17,7 +17,7 @@ import { ActiveTrackingScreen } from "./screens/ActiveTrackingScreen";
 import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
 import { AccountScreen } from "./screens/AccountScreen";
 import { AreaModal } from "./screens/AreaModal";
-import { SignInModal } from "./screens/SignInModal";
+import { OtpSheet } from "./screens/OtpSheet";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
 import { HelpSupportModal } from "./screens/HelpSupportModal";
 import FeedbackSheet from "./screens/FeedbackSheet";
@@ -75,7 +75,7 @@ const CustomerAppContent: React.FC = () => {
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showAreaModal, setShowAreaModal] = useState(false);
-  const [showSignInModal, setShowSignInModal] = useState(false);
+  const [showOtpSheet, setShowOtpSheet] = useState(false);
   const [showSignInSheet, setShowSignInSheet] = useState(false);
   const [showWhereModal, setShowWhereModal] = useState(false);
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
@@ -279,12 +279,12 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Sign in card: Account -> Sign in; Google continues into the existing SignInModal */}
+      {/* Sign in card: Account -> Sign in; Google continues into OtpSheet */}
       <Modal transparent animationType="slide" visible={showSignInSheet} onRequestClose={() => setShowSignInSheet(false)}>
         <View style={styles.sheetBack}>
           <View style={styles.sheet}>
             <SignIn
-              onContinueWithGoogle={() => { setShowSignInSheet(false); setShowSignInModal(true); }}
+              onContinueWithGoogle={() => { setShowSignInSheet(false); setShowOtpSheet(true); }}
               onSignOut={() => setShowSignInSheet(false)}
             />
           </View>
@@ -300,13 +300,11 @@ const CustomerAppContent: React.FC = () => {
         send={async () => undefined /* ponytail: no feedback API wired in native yet */}
       />
 
-      {/* Sign In & Mobile OTP Modal */}
-      <SignInModal
-        visible={showSignInModal}
-        onClose={() => setShowSignInModal(false)}
-        onSuccess={(phone, name) => {
-          // Profile hydrated
-        }}
+      {/* Sign-in sheet: the web OtpSheet (Google or phone code) */}
+      <OtpSheet
+        visible={showOtpSheet}
+        onClose={() => setShowOtpSheet(false)}
+        onVerified={() => setShowOtpSheet(false)}
       />
 
       {/* Dish Customizer Bottom Sheet */}
