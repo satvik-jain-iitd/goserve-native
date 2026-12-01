@@ -208,6 +208,7 @@ export class GoServeApiClient {
 
     order.status = status;
     if (status === "ready_for_pickup") {
+      order.riderId = this.rider.id;
       order.riderName = this.rider.name;
       order.riderPhone = this.rider.phone;
     }
@@ -345,6 +346,7 @@ export class GoServeApiClient {
         const order = this.orders.get(orderId);
         if (order && order.status === "preparing") {
           order.status = "out_for_delivery";
+          order.riderId = this.rider.id;
           order.riderName = this.rider.name;
           order.riderPhone = this.rider.phone;
           this.orders.set(orderId, order);

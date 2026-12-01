@@ -67,6 +67,7 @@ test("e2e: complete cross-app multi-role journey simulation (Customer -> Kitchen
   await apiClient.updateTicketStatus(newOrder.id, "ready_for_pickup");
   assert.ok(riderOfferReceived, "Rider app should receive live broadcast offer modal");
   assert.strictEqual((riderOfferReceived as unknown as BroadcastOffer).orderId, newOrder.id);
+  assert.ok((await apiClient.getOrderById(newOrder.id))?.riderId, "A ready order carries its rider id, so the kitchen can ask for the code");
 
   // Step 5: Rider accepts delivery order and picks up at kitchen -> out for delivery
   await apiClient.updateTripStatus(newOrder.id, "rider_assigned");
