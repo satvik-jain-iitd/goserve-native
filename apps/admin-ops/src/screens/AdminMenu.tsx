@@ -29,7 +29,7 @@ export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd
           <TouchableOpacity key={d.id} style={s.row} accessibilityRole="button" accessibilityLabel={`Edit ${d.name}${off ? " Sold out" : ""} ${rupees(d.price_paise)}`} onPress={() => setEditing(d)}>
             <View style={[s.main, off && s.off]}>
               {d.image_url ? <Image source={{ uri: d.image_url }} style={{ width: 40, height: 40, borderRadius: Radius.sm }} /> : <View style={[s.thumb, s.ph]} />}
-              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : Palette.error }]} />
+              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : Palette.error }]}><View style={[s.vegDot, { backgroundColor: d.veg !== false ? Palette.forestGreen : Palette.error }]} /></View>
               <Text style={s.name}>{d.name}</Text>
               {off && <Text style={s.tag}>Sold out</Text>}
             </View>
@@ -87,13 +87,13 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
         <TouchableOpacity accessibilityLabel="Close" onPress={onClose}><Text style={s.go}>✕</Text></TouchableOpacity>
       </View>
       <Text style={s.label}>Dish name</Text>
-      <TextInput style={s.input} value={name} onChangeText={setName} />
+      <TextInput style={s.input} value={name} onChangeText={setName} accessibilityLabel="Dish name" />
       <Text style={s.label}>Price (₹)</Text>
-      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} accessibilityLabel="Price (₹)" />
       <Text style={s.label}>Category</Text>
-      <TextInput style={s.input} value={category} onChangeText={setCategory} />
-      <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={veg} onValueChange={setVeg} /></View>
-      <View style={s.switchRow}><Text style={s.body}>In stock</Text><Switch accessibilityLabel="In stock" value={inStock} onValueChange={setInStock} /></View>
+      <TextInput style={s.input} value={category} onChangeText={setCategory} accessibilityLabel="Category" />
+      <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={veg} onValueChange={setVeg} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
+      <View style={s.switchRow}><Text style={s.body}>In stock</Text><Switch accessibilityLabel="In stock" value={inStock} onValueChange={setInStock} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
       {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
       <TouchableOpacity style={s.btn} onPress={save}><Text style={s.btnText}>Save</Text></TouchableOpacity>
       <TouchableOpacity style={s.row} onPress={() => setDeleting(true)}><Text style={[s.body, { color: Palette.error, flex: 1 }]}>Delete this dish</Text><Text style={s.go}>›</Text></TouchableOpacity>
@@ -137,7 +137,7 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
         <TextInput style={s.input} value={f.category} placeholder="Thali, Mains, Breads" placeholderTextColor={Palette.textMuted} onChangeText={(category) => setF({ ...f, category })} accessibilityLabel="Category" />
         <Text style={s.label}>Short line (optional)</Text>
         <TextInput style={s.input} value={f.description} placeholder="Slow cooked overnight, butter on top" placeholderTextColor={Palette.textMuted} onChangeText={(description) => setF({ ...f, description })} accessibilityLabel="Short line (optional)" />
-        <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={f.veg} onValueChange={(veg) => setF({ ...f, veg })} /></View>
+        <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={f.veg} onValueChange={(veg) => setF({ ...f, veg })} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
         {/* ponytail: no photo here; native has no image picker yet (web uploads a file). */}
         {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
       </View>
@@ -154,7 +154,7 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: Palette.cream },
   form: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
   bottom: { flexDirection: "row", gap: Spacing.sm, padding: Spacing.lg, borderTopWidth: 1, borderTopColor: (Palette.borderMuted as string) },
-  group: { padding: Spacing.lg, backgroundColor: Palette.cream },
+  group: { paddingTop: Spacing.lg, backgroundColor: Palette.cream },   // the page gives the side padding
   h2: { fontFamily: FontFamilies.sansBold, fontSize: 18, color: Palette.ink, marginBottom: Spacing.sm },
   mono: { fontFamily: FontFamilies.mono, color: Palette.ink },
   row: { flexDirection: "row", alignItems: "center", paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: (Palette.borderMuted as string), gap: Spacing.sm },
@@ -162,7 +162,8 @@ const s = StyleSheet.create({
   off: { opacity: 0.5 },
   thumb: { width: 40, height: 40, borderRadius: Radius.sm },
   ph: { backgroundColor: (Palette.borderMuted as string) },
-  veg: { width: 12, height: 12, borderWidth: 2, borderRadius: 2 },
+  veg: { width: 14, height: 14, borderWidth: 1.5, borderRadius: 2, alignItems: "center", justifyContent: "center" },
+  vegDot: { width: 6, height: 6, borderRadius: 3 },
   name: { fontFamily: FontFamilies.sansMedium, color: Palette.ink, flexShrink: 1 },
   tag: { fontFamily: FontFamilies.sansMedium, fontSize: 12, color: Palette.error },
   go: { color: Palette.textMuted, fontSize: 18 },

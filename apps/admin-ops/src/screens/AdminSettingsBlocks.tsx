@@ -21,7 +21,7 @@ const Row: React.FC<{ title: string; sub?: string; mono?: boolean; children?: Re
   </View>
 );
 const Sw: React.FC<{ id: string; label: string; value: boolean; disabled?: boolean; onChange: (v: boolean) => void }> = ({ id, label, value, disabled, onChange }) => (
-  <Switch testID={id} accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ false: Palette.border, true: Palette.forestGreen }} thumbColor={Palette.white} />
+  <Switch testID={id} accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ false: Palette.border, true: Palette.forestGreen }} thumbColor={Palette.white} {...({ activeThumbColor: Palette.white } as object)} />
 );
 const Btn: React.FC<{ label: string; a11y?: string; ghost?: boolean; disabled?: boolean; onPress: () => void }> = ({ label, a11y, ghost, disabled, onPress }) => (
   <TouchableOpacity style={[s.btn, ghost ? s.ghost : s.fill, disabled && s.off]} disabled={disabled} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ disabled: !!disabled }}>
