@@ -276,7 +276,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
         )}
 
         {!delivered && !cancelled && order.address ? (
-          <Text style={s.addr}>{[order.address.houseNumber, order.address.streetName, order.address.city].filter(Boolean).join(", ")}</Text>
+          <Text style={s.addr}>{[order.address.houseNumber, order.address.streetName, order.address.city].filter((part, i, all) => part && !all.slice(0, i).some((x) => x?.includes(part))).join(", ")}</Text>
         ) : null}
 
         {order.riderName && status !== "placed" && status !== "accepted" && status !== "preparing" && !cancelled && !delivered && !mapUrl ? (

@@ -397,7 +397,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
       </ScrollView>
 
       {(empty || showBar) && (
-        <View style={[styles.foot, { bottom: Math.max(insets.bottom, 12) + 62 }]}>
+        <View style={[styles.foot, { bottom: 0, paddingBottom: Math.max(insets.bottom, 12) + 62 + Spacing.sm }]}>   {/* runs down behind the tabs, so the list never shows between the two */}
           {empty && <GoButton title="Try another pin code" variant="outline" size="lg" onPress={p.onOpenAreaModal} />}
           {showBar && (
             // The count and the total sit beside the button, never inside its label.

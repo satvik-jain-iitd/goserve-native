@@ -263,8 +263,8 @@ export const MOCK_DELIVERY_ADDRESS: DeliveryAddress = {
     longitude: 85.1215,
   },
   contactName: "Satvik Jain",
-  contactPhone: "+91 98765 43210",
-  deliveryInstructions: "Ring bell twice, leave with security guard if unavailable.",
+  contactPhone: "",   // the customer types the number on the bill; a sample number would send the rider's call to a stranger
+  deliveryInstructions: "",
 };
 
 export const MOCK_USER: UserProfile = {

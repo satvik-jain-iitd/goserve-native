@@ -374,7 +374,8 @@ const CustomerAppContent: React.FC = () => {
       </View>
 
       {/* Persistent Bottom Tab Navigation (visible on main customer screens) */}
-      {currentScreen !== "cart" && (
+      {/* The bill and the order screen have their own bottom bar with the action buttons; tabs on top of it hid "Cancel order". */}
+      {currentScreen !== "cart" && currentScreen !== "tracking" && (
         <BottomNav
           currentScreen={currentScreen}
           onNavigate={(screen) => setCurrentScreen(screen)}

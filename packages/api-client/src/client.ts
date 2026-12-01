@@ -134,7 +134,7 @@ export class GoServeApiClient {
       displayId,
       customerId: MOCK_USER.id,
       customerName: payload.address.contactName || MOCK_USER.name,
-      customerPhone: payload.address.contactPhone || MOCK_USER.phone,
+      customerPhone: payload.address.contactPhone,
       address: payload.address,
       items: payload.items,
       pricing,
