@@ -200,3 +200,14 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: the Account screen, where a person may set a name by choice.
 - Enforce: AUTO (component test: the bill renders no name input; an order with no name shows the phone's last digits on rider and kitchen rows).
 - Picture: none yet.
+
+## M181 Ordering for a place you are not at (8 Nov 2026; settled 1 Dec 2026)
+- When the phone is far from the delivery place, the bill's place line says so: "Not where you are now", with the same "Change".
+- No km on that line. No extra Yes or Change address question.
+- Reason (1 Dec 2026): the aim is to stop food going to an old address by mistake (home is still picked, the person sits at the office). The customer never sees km (owner, 30 Nov). An extra question is one more step.
+- Owner's answer was "continue" to this suggestion, taken as yes. To confirm with him if he reads it differently.
+- Applies to: the place line on the GoServe bill.
+- Does not apply to: the rider's screens, which may show km.
+- Enforce: AUTO (component test: with a far phone the place line shows the words and "Change", and the bill text has no "km").
+- Picture: none yet.
+- To fix: web BillScreen prints "N km from your current location" (origin/main ac13c7ab, BillScreen.tsx line 34).
