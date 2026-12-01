@@ -14,7 +14,7 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
 import { apiClient } from "@goserve/api-client";
-import { OrdersScreen } from "./screens/OrdersScreen";
+import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { AccountScreen } from "./screens/AccountScreen";
@@ -24,7 +24,6 @@ import { HelpSupportModal } from "./screens/HelpSupportModal";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import OfflineEmpty from "./screens/OfflineEmpty";
-import SignIn from "./screens/SignIn";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
@@ -77,7 +76,6 @@ const CustomerAppContent: React.FC = () => {
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
-  const [showSignInSheet, setShowSignInSheet] = useState(false);
   const [showWhereModal, setShowWhereModal] = useState(false);
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
@@ -278,10 +276,27 @@ const CustomerAppContent: React.FC = () => {
 
         {currentScreen === "account" && (
           <AccountScreen
-            onBackToHome={() => setCurrentScreen("home")}
-            onOpenSignIn={() => setShowSignInSheet(true)}
-            onOpenAreaModal={() => setShowDeliverTo(true)}
-            onOpenOrders={() => setCurrentScreen("history")}
+            name={customerName}
+            phone={customerPhone}
+            address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}
+            photo={null /* ponytail: no Google profile in native yet, so no photo */}
+            email={null /* ponytail: no signed-in user in native yet, so no email */}
+            onName={setCustomerName}
+            onPhone={setCustomerPhone}
+            alerts="ask" /* ponytail: the phone's alert permission is not read; the switch stays off */
+            onAlerts={() => {} /* ponytail: no push permission ask wired */}
+            live={activeOrder ? { label: orderWord(activeOrder) || String(activeOrder.status), no: activeOrder.displayId, onOpen: () => setCurrentScreen("tracking") } : null}
+            onForget={() => { setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome"); } /* ponytail: no real sign-out; clears the name and phone in memory and shows Welcome */}
+            onDeleteAccount={async () => "We could not delete your account. Try again." /* ponytail: no delete-account API in the mock client; always refused */}
+            onMenu={() => setCurrentScreen("home")}
+            onAddresses={() => setShowDeliverTo(true)}
+            onOrders={() => setCurrentScreen("history")}
+            signedInName={null /* ponytail: no auth session; always shows "Continue with Google" */}
+            onContinueWithGoogle={() => setShowOtpSheet(true) /* ponytail: no Google link; opens the OtpSheet like the old sign-in card */}
+            onSignOut={() => {} /* ponytail: never shown while signedInName is null */}
+            onFeedback={() => setShowFeedbackModal(true)}
+            onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
+            onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}
           />
         )}
       </View>
@@ -333,17 +348,6 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Sign in card: Account -> Sign in; Google continues into OtpSheet */}
-      <Modal transparent animationType="slide" visible={showSignInSheet} onRequestClose={() => setShowSignInSheet(false)}>
-        <View style={styles.sheetBack}>
-          <View style={styles.sheet}>
-            <SignIn
-              onContinueWithGoogle={() => { setShowSignInSheet(false); setShowOtpSheet(true); }}
-              onSignOut={() => setShowSignInSheet(false)}
-            />
-          </View>
-        </View>
-      </Modal>
 
       {/* Feedback (deep link ?sheet=feedback until a screen gets a button) */}
       <FeedbackSheet
@@ -429,6 +433,4 @@ const styles = StyleSheet.create({
   screenWrapper: {
     flex: 1,
   },
-  sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { backgroundColor: Palette.surface, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
 });

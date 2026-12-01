@@ -3,97 +3,102 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AccountScreen } from "./AccountScreen";
-import { Radius } from "@goserve/design-system";
+import { AccountScreen, buildLabel, type AccountScreenProps } from "./AccountScreen";
 
-test("AccountScreen: component instantiates cleanly as React component function with default props", () => {
-  assert.strictEqual(
-    typeof AccountScreen,
-    "function",
-    "AccountScreen should be a function component"
-  );
+// Static markup cannot tap. Every tappable has a testID, so we catch its handler as the element is made.
+const taps = new Map<string, (...a: any[]) => any>();
+const spy = (holder: any, key: string) => {
+  const real = holder[key];
+  if (typeof real !== "function") return;
+  holder[key] = (type: any, p: any, ...rest: any[]) => {
+    const h = p?.onPress ?? p?.onValueChange;
+    if (p?.testID && h) taps.set(p.testID, h);
+    return real(type, p, ...rest);
+  };
+};
+spy(React, "createElement");
+for (const k of ["jsx", "jsxs"]) spy(require("react/jsx-runtime"), k);
+spy(require("react/jsx-dev-runtime"), "jsxDEV");
 
-  const element = React.createElement(AccountScreen, {
-    onBackToHome: () => {},
-    onOpenSignIn: () => {},
-    onOpenAreaModal: () => {},
-    onOpenOrders: () => {},
-  });
+const calls: string[] = [];
+const say = (w: string) => () => { calls.push(w); };
+const props: AccountScreenProps = {
+  name: "Priya", phone: "9876543210", address: "12, Boring Road, Patna", photo: null, email: "priya@example.com",
+  onName: (v) => { calls.push(`name:${v}`); }, onPhone: (v) => { calls.push(`phone:${v}`); },
+  alerts: "on", onAlerts: say("alerts"), live: null,
+  onForget: say("forget"), onDeleteAccount: async () => { calls.push("delete"); return null; },
+  onMenu: say("menu"), onAddresses: say("addresses"), onOrders: say("orders"),
+  onContinueWithGoogle: say("google"), onSignOut: say("signout"), onFeedback: say("feedback"), onPrivacy: say("privacy"), onTerms: say("terms"),
+};
+const html = (extra: Partial<AccountScreenProps> = {}) => { taps.clear(); return renderToStaticMarkup(React.createElement(AccountScreen, { ...props, ...extra })); };
+const tap = (id: string, ...a: any[]) => { const h = taps.get(id); assert.ok(h, `no handler for ${id}`); calls.length = 0; return h(...a); };
 
-  assert.ok(element, "AccountScreen React element created successfully");
-  assert.equal(element.type, AccountScreen);
+test("AccountScreen: every web section and string, in web's order", () => {
+  const out = html();
+  const inOrder = ["You", "Priya", "9876543210 · priya@example.com", "Edit", "Serving at", "12, Boring Road, Patna", "Change", "Continue with Google",
+    "Saved addresses", "Your orders", "Order alerts", "On for this phone", "Look", "Day", "Night",
+    "Send feedback", "Two lines is enough. We read every note.", "Sign out of this phone", "Delete my account", "Privacy", "Terms", "Build dev"];
+  let at = -1;
+  for (const s of inOrder) { const i = out.indexOf(s, at + 1); assert.ok(i > at, `"${s}" is missing or out of order`); at = i; }
 });
 
-test("AccountScreen: renders profile avatar with circular style (borderRadius: 26), user name ('Satvik Jain'), and phone", () => {
-  const element = React.createElement(AccountScreen, {
-    onBackToHome: () => {},
-    onOpenSignIn: () => {},
-    onOpenAreaModal: () => {},
-    onOpenOrders: () => {},
-  });
-
-  const html = renderToStaticMarkup(element);
-  assert.ok(html.includes("Satvik Jain"), "Must render user full name");
-  assert.ok(html.includes("+91 98765 43210"), "Must render user contact phone");
-  assert.ok(html.includes("SJ"), "Must render initials avatar");
-  assert.ok(
-    html.includes("border-radius:26px") ||
-      html.includes("border-radius: 26px") ||
-      html.includes("26"),
-    "Avatar has circular border-radius 26"
-  );
+test("AccountScreen: the native-only content is gone", () => {
+  const out = html();
+  for (const s of ["Strict Pure Veg Mode", "FSSAI", "Pure Desi Ghee", "Freshly Ground Spices", "100% PURE VEGETARIAN", "Why GoServe Delivers in 14 Mins", "Theme: System",
+    "+91 98765 43210", "Satvik Jain", "satvik@goserve.in", "Laxmi Nagar", "Account &amp; Profile", "DELIVERY ADDRESS", "QUICK ACTIONS", "PREFERENCES", "Past Orders",
+    "Live Order Tracking Alerts", "GoServe Mobile v1.0.0", "Ghar jaisa swad", "DEFAULT", "Pincode", " km"]) assert.ok(!out.includes(s), `"${s}" must not be there`);
 });
 
-test("AccountScreen: contracts for trust metric chips, addresses, and sign-out buttons enforcing crisp 6px square corners (Radius.sm, no pill styling)", () => {
-  assert.equal(Radius.sm, 6, "Design system Radius.sm must be 6px");
-
-  const element = React.createElement(AccountScreen, {
-    onBackToHome: () => {},
-    onOpenSignIn: () => {},
-    onOpenAreaModal: () => {},
-    onOpenOrders: () => {},
-  });
-
-  const html = renderToStaticMarkup(element);
-  assert.ok(html.includes("Pure Desi Ghee"), "Renders trust metric 1");
-  assert.ok(html.includes("Freshly Ground Spices"), "Renders trust metric 2");
-  assert.ok(html.includes("FSSAI Certified"), "Renders trust metric 3");
-  assert.ok(html.includes("<svg"), "Renders custom SVG icons");
-  assert.ok(html.includes("Sign Out"), "Renders Sign Out button");
-  assert.ok(
-    html.includes("border-radius:6px") ||
-      html.includes("border-radius: 6px") ||
-      html.includes("6"),
-    "UI enforces crisp 6px square corners"
-  );
+test("AccountScreen: empty details use web's fallback words", () => {
+  const out = html({ name: " ", phone: "", email: null, address: "" });
+  assert.ok(out.includes("No details saved yet"));
+  assert.ok(out.includes("Not set yet"));
+  assert.ok(out.includes("·"), "the photo circle shows a dot when there is no name");
 });
 
-test("AccountScreen: contracts for onBack, onEditProfile, and onSignOut callbacks", () => {
-  let backInvoked = false;
-  let editInvoked = false;
-  let signOutInvoked = false;
+test("AccountScreen: the alerts line follows the state", () => {
+  assert.ok(html({ alerts: "off" }).includes("Off for this phone"));
+  assert.ok(html({ alerts: "none" }).includes("Blocked in your phone settings. Settings › Notifications › GoServe, then come back."));
+  const ask = html({ alerts: "ask" });
+  assert.ok(!ask.includes("for this phone") && !ask.includes("Blocked"));
+  assert.ok(html({ alertsError: "Alerts could not be turned on." }).includes("Alerts could not be turned on."));
+});
 
-  const element = React.createElement(AccountScreen, {
-    onBack: () => {
-      backInvoked = true;
-    },
-    onEditProfile: () => {
-      editInvoked = true;
-    },
-    onSignOut: () => {
-      signOutInvoked = true;
-    },
-  });
+test("AccountScreen: a live order shows its row and opens it", () => {
+  assert.ok(!html().includes("No. "));
+  const out = html({ live: { label: "Cooking", no: "GS-41", onOpen: say("live") } });
+  assert.ok(out.includes("Cooking") && out.includes("No. GS-41"));
+  tap("live"); assert.deepEqual(calls, ["live"]);
+});
 
-  assert.equal(typeof element.props.onBack, "function");
-  assert.equal(typeof element.props.onEditProfile, "function");
-  assert.equal(typeof element.props.onSignOut, "function");
+test("AccountScreen: signed in shows the name, not the Google button", () => {
+  const out = html({ signedInName: "Priya S" });
+  assert.ok(out.includes("Signed in as Priya S"));
+  assert.ok(!out.includes("Continue with Google"));
+});
 
-  element.props.onBack();
-  element.props.onEditProfile();
-  element.props.onSignOut();
+test("AccountScreen: the rows call their callbacks", async () => {
+  html();
+  tap("back"); assert.deepEqual(calls, ["menu"]);
+  tap("change-address"); assert.deepEqual(calls, ["addresses"]);
+  tap("saved-addresses"); assert.deepEqual(calls, ["addresses"]);
+  tap("your-orders"); assert.deepEqual(calls, ["orders"]);
+  tap("alerts", false); assert.deepEqual(calls, ["alerts"]);
+  tap("google-signin"); assert.deepEqual(calls, ["google"]);
+  tap("feedback"); assert.deepEqual(calls, ["menu", "feedback"]);   // web leaves You, then opens the feedback sheet
+  tap("privacy"); assert.deepEqual(calls, ["privacy"]);
+  tap("terms"); assert.deepEqual(calls, ["terms"]);
+  let picked = ""; html({ onLook: (t) => { picked = t; } });
+  tap("look-night"); assert.equal(picked, "night");
+  // The two sheets are Modals (nothing in static markup); their buttons are still made, so the wiring is checked here.
+  html();
+  tap("sign-out-confirm"); assert.deepEqual(calls, ["forget"]);
+  await tap("delete-confirm"); assert.deepEqual(calls, ["delete"]);
+  for (const id of ["sign-out", "delete-account", "stay-signed-in", "keep-it", "edit"]) assert.ok(taps.has(id), `${id} has a handler`);
+});
 
-  assert.equal(backInvoked, true, "onBack should be invocable");
-  assert.equal(editInvoked, true, "onEditProfile should be invocable");
-  assert.equal(signOutInvoked, true, "onSignOut should be invocable");
+test("AccountScreen helper: buildLabel", () => {
+  assert.equal(buildLabel(undefined), "Build dev");
+  assert.equal(buildLabel("dev"), "Build dev");
+  assert.equal(buildLabel("ac13c7ab99"), "Build ac13c7a");
 });
