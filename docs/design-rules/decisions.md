@@ -181,3 +181,4 @@ Claude read it the wrong way at first. All 19 are now Change, with Claude's sugg
 | M172 | Change | A fixed, small chip set that fits in two lines wraps and hides nothing. Clash with M173 settled: each rule keeps its own case. Enforce: AUTO and GATE. Full entry in taste.md. | 1 Dec 2026 |
 | M173 | Change | A growing list (the admin adds to it) is one sliding chip row with the next chip half seen; section heads show counts. Merged into the M172 entry in taste.md. | 1 Dec 2026 |
 | M174 | Change | One boxed stepper for every dish, thali too: 44 px tall, minus and plus 44 px wide (40 px today, to fix), 0 to 20; end buttons disable, never hide; no shape change at 0. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
+| M175 | Change | Switch: light grey track when off, brand green when on, white knob; stays round. Used only where the change takes effect at once; a change that waits for Save uses a checkbox. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |

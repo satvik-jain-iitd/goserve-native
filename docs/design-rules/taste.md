@@ -161,3 +161,13 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Enforce: AUTO (component test: every part of the stepper is at least 44 by 44 px; at 0 and at 20 the end button is disabled and still on screen; lint: dish rows use only the one shared stepper).
 - Picture: img/M174.png
 - To fix: stepper minus and plus are 40 px wide in the app (web and native).
+
+## M175 On-off switch (9 Nov 2026; when to use settled 1 Dec 2026)
+- Off: light grey track. On: brand green track. The knob is white in both.
+- The switch stays round. It is not a button, so "no pills" does not apply (his words, 16 Nov).
+- Settled 1 Dec 2026: a switch is used only where the change takes effect at once (alerts on or off). Where a change waits for "Save", use a checkbox.
+- Reason (owner agreed, 1 Dec 2026): a pale grey "off" reads as "nothing is happening" and the green "on" is seen at once. Two strong colours make it hard to tell which one is on.
+- Applies to: every on-off setting in every app.
+- Does not apply to: a pick between 2 or 3 things (joined bar, M168); many picks at once (checkboxes, M170).
+- Enforce: AUTO (computed-style test: off track is the grey token, on track is the brand green token, knob is white; lint: a switch has no Save button in the same form).
+- Picture: none yet.
