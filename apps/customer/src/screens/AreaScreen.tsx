@@ -1,322 +1,118 @@
+// The first question of the customer app: port of web origin/main:app/src/screens/AreaScreen.tsx (ac13c7ab). Where does the food go?
+// Ask: "Use my current location" opens the pin map at the phone; the phone not giving its place says why in a true line, then asking
+// again is the outline button and search is the filled one. When the kitchen of a place could not be read, the same box says so and
+// the filled button is "Try again". Finding: the first Save address; the rider rides out, then onLeft.
+// Native keeps its own place for the two buttons: a bar at the bottom of the screen, the main one last (owner rule 8); web has them inside the slip.
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Image,
-  StyleSheet,
-  Animated,
-  Dimensions,
-  Platform,
-  StyleProp,
-  ViewStyle,
-} from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Animated, Platform, StyleProp, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
-import { RiderProgressAnimation } from "./RiderProgressAnimation";
-import { PinMapScreen, PinLocation } from "./PinMapScreen";
-import { TornTop } from "@goserve/ui-components";
-import { PinBadge } from "../components/PinBadge";
+import { GoIcon, TornTop } from "@goserve/ui-components";
 import { apiClient } from "@goserve/api-client";
-
-const { width } = Dimensions.get("window");
+import { RiderProgressAnimation } from "./RiderProgressAnimation";
+import { PinBadge } from "../components/PinBadge";
+import { currentPlace, locLine, locWhy, type LocWhy, type Place } from "../lib/addresses";
 
 export interface AreaScreenProps {
-  initialPin?: string;
-  onConfirmLocation: (location: {
-    pin: string;
-    locality: string;
-    address: string;
-    landmark: string;
-  }) => void;
-  onBack?: () => void;
-  onSelectAddress?: () => void;
+  error?: string | null;      // the kitchen of the place could not be read
+  busy?: boolean;             // that read is running again
+  onRetry?: () => void;
+  onMap: (at: Place) => void; // the pin map at the phone
+  onSearch: () => void;
+  finding?: { onLeft: () => void };   // the first Save address: the kitchen is being found; the rider rides out, then onLeft
+  locate?: () => Promise<Place>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-// Flat full-width hairline divider replacing bumpy sawtooth
-const FlatDivider: React.FC = () => {
-  return <View style={styles.flatDivider} />;
+export type AreaBtn = { label: string; act: "search" | "locate" | "retry"; disabled: boolean };
+/** The line and the two buttons of the ask, for each state. `top` is the outline button, `main` the filled one, last. */
+export const areaAsk = (o: { error?: string | null; why: LocWhy | null; locating: boolean; busy?: boolean }): { line: string | null; alert: boolean; top: AreaBtn; main: AreaBtn } => {
+  const search: AreaBtn = { label: "Search for my address", act: "search", disabled: false };
+  if (o.error) return { line: o.error, alert: true, top: search, main: { label: "Try again", act: "retry", disabled: !!o.busy } };
+  if (o.why) return { line: locLine(o.why, "search for your address"), alert: false, top: { label: o.locating ? "Finding you…" : "Try location again", act: "locate", disabled: o.locating }, main: search };
+  return { line: null, alert: false, top: search, main: { label: o.locating ? "Finding you…" : "Use my current location", act: "locate", disabled: o.locating } };
 };
 
-/**
- * Story S2 (XS/S): Location Screen with 1:1 Canonical Rider Motion Graphic & Interactive Pin Map
- * Reference: origin/main:app/src/screens/AreaScreen.tsx & PinMapScreen.tsx & ui.css:1029-1049
- *
- * Sequence of Events:
- * 1. Screen opens -> Rider rides in from left (-220px) to center in 1.2s.
- * 2. Buttons are hidden (ui-await) during the 1.2s motion.
- * 3. Rider halts at center -> Buttons fade in smoothly (ui-arrive):
- *    - "Use my current location" (Primary green button, square 6px)
- *    - "Search for my address" (Ghost outline button, square 6px)
- * 4. User taps location -> Interactive Map opens (`PinMapScreen`):
- *    - Map surface is draggable/panning to set exact pin (fixing GPS 25-50m inaccuracy).
- *    - User confirms pin location.
- * 5. Screen transitions to "finding" phase:
- *    - Title: "Finding your kitchen"
- *    - Subtitle: "Your address is saved. The menu opens in a moment."
- *    - Rider rides OUT from center to right (+240px) in 800ms.
- *    - Menu data is preloaded in background during the 800ms ride out.
- * 6. Exactly on 800ms exit, transitions instantly to HomeScreen with ZERO waiting screen.
- */
-export const AreaScreen: React.FC<AreaScreenProps> = ({
-  initialPin = "800001",
-  onConfirmLocation,
-  onBack,
-  onSelectAddress,
-  style,
-  testID = "location-map-screen",
-}) => {
+export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = false, onRetry, onMap, onSearch, finding, locate = currentPlace, style, testID = "location-map-screen" }) => {
   const insets = useSafeAreaInsets();
-
-  // Lifecycle states: "ask" | "map" | "finding"
-  const [viewMode, setViewMode] = useState<"ask" | "map" | "finding">("ask");
-
-  // Rider Motion Stage: "in" (1.2s ride in) | "wait" (halted at center) | "out" (800ms ride out)
-  const [riderPhase, setRiderPhase] = useState<"in" | "wait" | "out">("in");
-  const [buttonsVisible, setButtonsVisible] = useState(false);
-  const [findingKitchen, setFindingKitchen] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [why, setWhy] = useState<LocWhy | null>(null);   // why the phone did not give its place
+  const ask = areaAsk({ error, why, locating, busy });
 
-  // Selected Location (default calibrated for Patna cloud kitchen launch)
-  const [selectedLocation, setSelectedLocation] = useState({
-    pin: initialPin || "800001",
-    locality: "Boring Road, Patna",
-    address: "Boring Road Crossing, Near AN College, Patna, Bihar 800001",
-    landmark: "Hub #1 (Central Patna)",
-  });
-
-  // Motion Animations
   const riseAnim = useRef(new Animated.Value(24)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const buttonFadeAnim = useRef(new Animated.Value(0)).current;
-
+  const buttonFadeAnim = useRef(new Animated.Value(0)).current;   // the two buttons show when the rider has stopped; their space is kept
+  const showButtons = () => Animated.timing(buttonFadeAnim, { toValue: 1, duration: 250, useNativeDriver: true }).start();
   useEffect(() => {
-    // Slip entrance transition
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 350,
-        useNativeDriver: true,
-      }),
-      Animated.spring(riseAnim, {
-        toValue: 0,
-        tension: 50,
-        friction: 8,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }),
+      Animated.spring(riseAnim, { toValue: 0, tension: 50, friction: 8, useNativeDriver: true }),
     ]).start();
-
-    // Start background preload of menu immediately so 0 latency exists on exit
-    apiClient.getMenu().catch(() => {});
-
-    // Safety fallback: guarantee buttons appear even if animation was interrupted or backgrounded
-    const safetyTimer = setTimeout(() => {
-      setButtonsVisible(true);
-      Animated.timing(buttonFadeAnim, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
-    }, 1400);
-
-    return () => clearTimeout(safetyTimer);
+    apiClient.getMenu().catch(() => {});   // the menu is read early so it is there when the rider has left
+    const safety = setTimeout(showButtons, 1400);   // the buttons show even when the ride was cut short
+    return () => clearTimeout(safety);
   }, []);
 
-  // Called when 1.2s ride in finishes and rider halts at center
-  const handleReachedCenter = () => {
-    setRiderPhase("wait");
-    setButtonsVisible(true);
-    Animated.timing(buttonFadeAnim, {
-      toValue: 1,
-      duration: 250,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  // Called when user taps "Use my current location" or "Search for my address"
-  const handleProceedLocation = (isSearch = false) => {
-    if (isSearch && onSelectAddress) {
-      onSelectAddress();
-      return;
+  async function useLocation() {
+    setLocating(true);
+    try {
+      onMap(await locate());   // the map opens at the phone; the words come from the pin there
+    } catch (e) {
+      setWhy(locWhy(e, why));   // the true line; search is then the filled button
+    } finally {
+      setLocating(false);
     }
-    // Open interactive map so user can set/verify exact pin
-    setViewMode("map");
-  };
-
-  // Called when user confirms their exact pin on the interactive map
-  const handleMapConfirm = (loc: PinLocation) => {
-    setSelectedLocation({
-      pin: loc.pin,
-      locality: loc.area,
-      address: loc.street,
-      landmark: "Central Patna Hub",
-    });
-
-    // Start background preload of menu
-    apiClient.getMenu().catch(() => {});
-
-    // Transition to ride-out phase
-    setViewMode("finding");
-    setFindingKitchen(true);
-    setRiderPhase("out");
-  };
-
-  // Called when 800ms ride out finishes
-  const handleReachedRight = () => {
-    onConfirmLocation(selectedLocation);
-  };
-
-  // If interactive map is active, display PinMapScreen with exact pin adjustment
-  if (viewMode === "map") {
-    return (
-      <View style={[styles.screenContainer, style]} testID={testID}>
-        <StatusBar style="dark" />
-        <PinMapScreen
-          initialLocation={{
-            pin: selectedLocation.pin,
-            area: selectedLocation.locality,
-            street: selectedLocation.address,
-            latitude: 25.6120,
-            longitude: 85.1215,
-          }}
-          onBack={() => setViewMode("ask")}
-          onSearch={() => {
-            if (onSelectAddress) onSelectAddress();
-          }}
-          onConfirmLocation={handleMapConfirm}
-        />
-      </View>
-    );
   }
+  const act = { search: onSearch, locate: () => void useLocation(), retry: () => onRetry?.() };
 
   return (
     <View style={[styles.screenContainer, style]} testID={testID}>
       <StatusBar style="dark" />
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContainer,
-          {
-            paddingTop: Math.max(insets.top, 20) + 12,
-            paddingBottom: viewMode === "ask" ? 160 : Math.max(insets.bottom, 20) + 24,
-          },
-        ]}
+        contentContainerStyle={[styles.scrollContainer, { paddingTop: Math.max(insets.top, 20) + 12, paddingBottom: finding ? Math.max(insets.bottom, 20) + 24 : 160 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Brand Header */}
         <View style={styles.header}>
-          <Image
-            source={{
-              uri: "https://raw.githubusercontent.com/satvik-jain-iitd/GoServe/dev/app/public/brand/lockup-day.png",
-            }}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-          <FlatDivider />
-          <Text style={styles.kicker}>
-            Hot meals from our kitchen for you in 20 mins
-          </Text>
+          <Image source={{ uri: "https://raw.githubusercontent.com/satvik-jain-iitd/GoServe/dev/app/public/brand/lockup-day.png" }} style={styles.logo} resizeMode="contain" accessibilityLabel="GoServe" />
+          <View style={styles.flatDivider} />
+          <Text style={styles.kicker}>Hot meals from our kitchen for you in 20 mins</Text>
         </View>
 
-        {/* Paper Slip Card */}
-        <Animated.View
-          style={[
-            styles.slipCard,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: riseAnim }],
-            },
-          ]}
-        >
-          {/* Signature Torn Top Perforated Sawtooth (origin/main:app/src/ui/index.tsx) */}
-          <TornTop style={styles.tornTop} fillColor="#FDFCFA" strokeColor="#D2D6CC" />
-
-          {viewMode === "finding" || findingKitchen ? (
-            /* Finding Kitchen Phase (Ride Out) */
-            <View style={styles.slipContent}>
-              <Text style={styles.title}>Finding your kitchen</Text>
-              <Text style={styles.subtitle}>
-                Your address is saved. {"\n"}The menu opens in a moment.
-              </Text>
-
-              {/* Centered Hero Pin Badge (96x96 square lime badge matching BellBadge) */}
-              <View style={styles.badgeSection}>
-                <PinBadge size={96} />
-              </View>
-
-              {/* Canonical Rider Lane in Ride-Out Mode */}
-              <RiderProgressAnimation
-                how="out"
-                onReachedRight={handleReachedRight}
-              />
+        <Animated.View style={[styles.slipCard, { opacity: fadeAnim, transform: [{ translateY: riseAnim }] }]} accessibilityLabel="Your address">
+          <TornTop style={styles.tornTop} fillColor={Palette.parchment} strokeColor={Palette.outlineVariant} />
+          <View style={styles.slipContent}>
+            <Text style={styles.title}>{finding ? "Finding your kitchen" : "Where does the food go?"}</Text>
+            <Text style={styles.subtitle}>
+              {finding ? "Your address is saved. \nThe menu opens in a moment." : "We use it only to find your address \nand the kitchen near you."}
+            </Text>
+            <View style={styles.badgeSection}><PinBadge size={96} /></View>
+            {/* The rider's lane and the note share one box, so the slip keeps its height in every state. With a note the rider is left out. */}
+            <View style={styles.laneBox}>
+              {finding ? (
+                <RiderProgressAnimation how="out" onReachedRight={finding.onLeft} />
+              ) : ask.line ? (
+                <View style={styles.note} accessibilityRole={ask.alert ? "alert" : undefined} accessibilityLiveRegion="polite">
+                  {ask.alert ? <GoIcon.Clock size={20} color={Palette.error} /> : <GoIcon.Pin size={20} color={Palette.textMuted} />}
+                  <Text style={styles.noteText}>{ask.line}</Text>
+                </View>
+              ) : (
+                <RiderProgressAnimation how="in" onReachedCenter={showButtons} />
+              )}
             </View>
-          ) : (
-            /* Ask Phase: Where does the food go? (Ride In -> Center Halt) */
-            <View style={styles.slipContent}>
-              <Text style={styles.title}>Where does the food go?</Text>
-              <Text style={styles.subtitle}>
-                We use it only to find your address {"\n"}and the kitchen near you.
-              </Text>
-
-              {/* Centered Hero Pin Badge (96x96 square lime badge matching BellBadge) */}
-              <View style={styles.badgeSection}>
-                <PinBadge size={96} />
-              </View>
-
-              {/* Canonical Rider Lane: Rides in 1.2s then waits at center (same height as alert card) */}
-              <RiderProgressAnimation
-                how={riderPhase === "out" ? "out" : riderPhase}
-                onReachedCenter={handleReachedCenter}
-                onReachedRight={handleReachedRight}
-              />
-            </View>
-          )}
+          </View>
         </Animated.View>
-
-        {/* Clean Paper Slip Bottom Accent */}
         <View style={styles.slipFooterDecor} />
       </ScrollView>
 
-      {/* Bottom Docked CTA Bar: Primary CTA at bottom (closest to thumb), Alternative on top */}
-      {viewMode === "ask" && (
-        <Animated.View
-          style={[
-            styles.bottomCtaContainer,
-            {
-              paddingBottom: Math.max(insets.bottom, 16) + 4,
-              opacity: buttonFadeAnim,
-            },
-          ]}
-        >
-          {/* Alternative Option ON TOP: Search for my address (Square 6px) */}
-          <TouchableOpacity
-            style={styles.ghostButton}
-            onPress={() => handleProceedLocation(true)}
-            activeOpacity={0.75}
-            testID="search-address-button"
-            accessibilityRole="button"
-            accessibilityLabel="Search for my address"
-          >
-            <Text style={styles.ghostButtonText}>Search for my address</Text>
+      {!finding && (
+        <Animated.View style={[styles.bottomCtaContainer, { paddingBottom: Math.max(insets.bottom, 16) + 4, opacity: buttonFadeAnim }]}>
+          <TouchableOpacity style={[styles.ghostButton, ask.top.disabled && styles.disabledButton]} onPress={act[ask.top.act]} disabled={ask.top.disabled} activeOpacity={0.75} accessibilityRole="button" testID="area-top-button">
+            <Text style={styles.ghostButtonText}>{ask.top.label}</Text>
           </TouchableOpacity>
-
-          {/* Primary Action AT BOTTOM: Use my current location (Square 6px, closest to thumb) */}
-          <TouchableOpacity
-            style={[styles.primaryButton, locating && styles.disabledButton]}
-            onPress={() => handleProceedLocation(false)}
-            disabled={locating}
-            activeOpacity={0.88}
-            testID="use-location-button"
-            accessibilityRole="button"
-            accessibilityLabel="Use my current location"
-          >
-            <Text style={styles.primaryButtonText}>
-              {locating ? "Finding your kitchen…" : "Use my current location"}
-            </Text>
+          <TouchableOpacity style={[styles.primaryButton, ask.main.disabled && styles.disabledButton]} onPress={act[ask.main.act]} disabled={ask.main.disabled} activeOpacity={0.88} accessibilityRole="button" testID="area-main-button">
+            <Text style={styles.primaryButtonText}>{ask.main.label}</Text>
           </TouchableOpacity>
         </Animated.View>
       )}
@@ -346,7 +142,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 320,
     height: 1,
-    backgroundColor: "rgba(38, 53, 40, 0.15)",
+    backgroundColor: Palette.hairline,
     marginVertical: 10,
   },
   kicker: {
@@ -362,15 +158,15 @@ const styles = StyleSheet.create({
     maxWidth: 390,
     alignSelf: "center",
     marginHorizontal: "auto",
-    backgroundColor: "#FDFCFA",
+    backgroundColor: Palette.parchment,
     borderWidth: 1.5,
     borderTopWidth: 0,
-    borderColor: "#D2D6CC",
+    borderColor: Palette.outlineVariant,
     borderBottomLeftRadius: Radius.sm,
     borderBottomRightRadius: Radius.sm,
     borderTopLeftRadius: 0,
     borderTopRightRadius: 0,
-    shadowColor: "#263528",
+    shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.14,
     shadowRadius: 12,
@@ -427,7 +223,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "rgba(38, 53, 40, 0.08)",
+    borderTopColor: Palette.hairline,
     shadowColor: Palette.ink,
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.05,
@@ -461,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
     borderRadius: Radius.sm, // Strict 6px square corners (Radius.sm)
     borderWidth: 1.5,
-    borderColor: "rgba(38, 53, 40, 0.22)",
+    borderColor: Palette.forestGreen,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -473,6 +269,26 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.7,
+  },
+  laneBox: {
+    width: "100%",
+    minHeight: 72,
+    justifyContent: "center",
+  },
+  note: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: Radius.sm,
+    backgroundColor: Palette.surfaceVariant,
+  },
+  noteText: {
+    flex: 1,
+    fontFamily: FontFamilies.body,
+    fontSize: 14,
+    lineHeight: 19,
+    color: Palette.ink,
   },
   slipFooterDecor: {
     height: 16,

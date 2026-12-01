@@ -3,86 +3,38 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AreaScreen } from "./AreaScreen";
+import { AreaScreen, areaAsk } from "./AreaScreen";
 
-test("AreaScreen: component instantiates cleanly as React component function with default props", () => {
-  assert.strictEqual(
-    typeof AreaScreen,
-    "function",
-    "AreaScreen should be a function component"
-  );
+const noop = () => {};
+const html = (props: Partial<React.ComponentProps<typeof AreaScreen>> = {}) =>
+  renderToStaticMarkup(React.createElement(AreaScreen, { onMap: noop, onSearch: noop, ...props }));
 
-  const element = React.createElement(AreaScreen, {
-    onConfirmLocation: () => {},
-  });
-
-  assert.ok(element, "AreaScreen React element created successfully");
-  assert.equal(element.type, AreaScreen);
+test("the ask: web's words; search is the outline button, the phone's place is the filled one, last", () => {
+  const h = html();
+  for (const w of ["Hot meals from our kitchen for you in 20 mins", "Where does the food go?", "We use it only to find your address", "and the kitchen near you.", "Search for my address", "Use my current location"]) assert.ok(h.includes(w), w);
+  assert.ok(h.indexOf("Search for my address") < h.indexOf("Use my current location"));
+  assert.ok(!h.includes("Finding your kitchen"));
 });
 
-test("AreaScreen: renders canonical GoServe header, 'Where does the food go?' kicker, and action buttons", () => {
-  const element = React.createElement(AreaScreen, {
-    onConfirmLocation: () => {},
-  });
-
-  const html = renderToStaticMarkup(element);
-  assert.ok(
-    html.includes("Hot meals from our kitchen for you in 20 mins"),
-    "Must render canonical brand kicker"
-  );
-  assert.ok(html.includes("Where does the food go?"), "Must render canonical title");
-  assert.ok(html.includes("Search for my address"), "Must render ghost search button");
-  assert.ok(html.includes("Use my current location"), "Must render primary GPS button");
+test("the kitchen could not be read: the line, Search, then Try again", () => {
+  const h = html({ error: "We could not read the kitchen. Check your internet." });
+  assert.ok(h.includes("We could not read the kitchen. Check your internet."));
+  assert.ok(h.indexOf("Search for my address") < h.indexOf("Try again"));
+  assert.ok(!h.includes("Use my current location"));
 });
 
-test("AreaScreen: contracts for onSelectAddress and onConfirmLocation callbacks", () => {
-  let addressSelected = false;
-  let confirmedLocation: any = null;
-
-  const onSelectAddress = () => {
-    addressSelected = true;
-  };
-  const onConfirmLocation = (loc: any) => {
-    confirmedLocation = loc;
-  };
-
-  const element = React.createElement(AreaScreen, {
-    onSelectAddress,
-    onConfirmLocation,
-  });
-
-  assert.equal(typeof element.props.onSelectAddress, "function");
-  assert.equal(typeof element.props.onConfirmLocation, "function");
-
-  element.props.onSelectAddress();
-  assert.equal(addressSelected, true, "onSelectAddress should be invocable");
-
-  element.props.onConfirmLocation({
-    pin: "110092",
-    locality: "Laxmi Nagar",
-    address: "Main Vikas Marg",
-    landmark: "Metro Station",
-  });
-  assert.equal(confirmedLocation?.pin, "110092");
+test("finding: the saved line, and no buttons", () => {
+  const h = html({ finding: { onLeft: noop } });
+  for (const w of ["Finding your kitchen", "Your address is saved.", "The menu opens in a moment."]) assert.ok(h.includes(w), w);
+  assert.ok(!h.includes("Search for my address") && !h.includes("Use my current location"));
 });
 
-test("AreaScreen: custom style and testID props pass through cleanly", () => {
-  const customStyle = { backgroundColor: "#FAF9F5" };
-  const customTestID = "custom-location-map-screen";
-
-  const element = React.createElement(AreaScreen, {
-    onConfirmLocation: () => {},
-    style: customStyle,
-    testID: customTestID,
-  });
-
-  assert.deepEqual(element.props.style, customStyle);
-  assert.equal(element.props.testID, customTestID);
-
-  const html = renderToStaticMarkup(element);
-  assert.ok(
-    html.includes('data-testid="custom-location-map-screen"') ||
-      html.includes("custom-location-map-screen"),
-    "testID passes through to rendered output"
-  );
+test("areaAsk: every state's line and buttons", () => {
+  const search = { label: "Search for my address", act: "search", disabled: false };
+  assert.deepEqual(areaAsk({ why: null, locating: false }), { line: null, alert: false, top: search, main: { label: "Use my current location", act: "locate", disabled: false } });
+  assert.deepEqual(areaAsk({ why: null, locating: true }).main, { label: "Finding you…", act: "locate", disabled: true });
+  assert.deepEqual(areaAsk({ why: "denied", locating: false }), { line: "Location is off or blocked. Turn on location in your phone settings, or search for your address.", alert: false, top: { label: "Try location again", act: "locate", disabled: false }, main: search });
+  assert.deepEqual(areaAsk({ why: "slow", locating: true }).top, { label: "Finding you…", act: "locate", disabled: true });
+  assert.equal(areaAsk({ why: "none", locating: false }).line, "We could not find where you are. Try again, or search for your address.");
+  assert.deepEqual(areaAsk({ error: "No internet.", why: "off", locating: false, busy: true }), { line: "No internet.", alert: true, top: search, main: { label: "Try again", act: "retry", disabled: true } });
 });

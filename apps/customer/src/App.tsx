@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Platform, Modal } from "react-native";
+import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
@@ -23,6 +23,7 @@ import { DishCustomizerModal } from "./screens/DishCustomizerModal";
 import { HelpSupportModal } from "./screens/HelpSupportModal";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
+import { HUB, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress } from "./lib/addresses";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -81,6 +82,14 @@ const CustomerAppContent: React.FC = () => {
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
   const [online, setOnline] = useState(isOnline());
   // No kitchen serves the picked place: its words, and whether "Tell me when you come here" was tapped.
+  // The address flow (web App: saved, selectedId, pinMap, why, finding, settingUp). The saved rows live in memory only.
+  // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
+  const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
+  const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
+  const [finding, setFinding] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);   // the first Save address: "Finding your kitchen", then the menu
   const [noKitchenAt, setNoKitchenAt] = useState<string | null>(null);
   const [areaAsk, setAreaAsk] = useState<"idle" | "done">("idle");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -120,20 +129,59 @@ const CustomerAppContent: React.FC = () => {
 
   const { addItem, activeOrder, setAddress, address } = useCart();
 
-  const handleSelectOnboardingPin = (
-    chosenPin: string,
-    areaName: string,
-    landmark: string
-  ) => {
-    setPin(chosenPin);
+  // The place the order goes to: a saved row becomes the cart's address.
+  const usePlace = (a: SavedAddress) => {
+    setPin(a.pin);
+    setSelectedId(a.id);
     const updatedAddress: DeliveryAddress = {
       ...address,
-      pincode: chosenPin,
-      streetName: `${areaName}, ${chosenPin}`,
-      landmark: landmark,
+      label: a.label === "Home" ? "Home" : a.label === "Office" ? "Work" : "Other",
+      houseNumber: "",
+      streetName: a.address,   // the whole line the rider reads: house, landmark, the words of the pin
+      landmark: a.landmark ?? undefined,
+      pincode: a.pin,
+      location: a.lat !== null && a.lng !== null ? { latitude: a.lat, longitude: a.lng } : address.location,
     };
     setAddress(updatedAddress);
-    setCurrentScreen("home");
+  };
+  // A tap on a saved row. A row with no pin cannot be picked: the tap sets its pin.
+  const pickRow = (a: Pick<SavedAddress, "id">) => {
+    const row = saved.find((x) => x.id === a.id);
+    if (!row) return;
+    setShowLocationOffModal(false);
+    if (!hasPoint(row)) { setShowDeliverTo(false); setPinMap({ center: HUB, edit: row }); return; }
+    const used = { ...row, last_used_at: new Date().toISOString() };
+    setSaved((list) => list.map((x) => (x.id === used.id ? used : x)));
+    setShowDeliverTo(false);
+    setPinMap(null);
+    usePlace(used);
+  };
+  // A tap asks the phone for its place. No place: the cause is kept and the screens say the true line.
+  const find = async (): Promise<Place | null> => {
+    setFinding(true);
+    try { const at = await currentPlace(); setWhy(null); return at; }
+    catch (e) { setWhy(locWhy(e, why)); return null; }
+    finally { setFinding(false); }
+  };
+  const mapStart = (): Place => {
+    const r = saved.find((x) => x.id === selectedId);
+    return r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : HUB;
+  };
+  // The details sheet's save: a new row, or the edited one. The first address of all rides to the menu through "Finding your kitchen".
+  const saveAddress = (a: Saved) => {
+    const e = pinMap?.edit;
+    const row: SavedAddress = { id: e?.id ?? `addr-${Date.now()}`, label: a.label, address: a.address, pin: a.pin, lat: a.from.lat, lng: a.from.lng, last_used_at: new Date().toISOString(), house: a.house, landmark: a.landmark };
+    setSaved((list) => (e ? list.map((x) => (x.id === e.id ? row : x)) : [row, ...list]));
+    setPinMap(null);
+    if (e && e.id !== selectedId) { setShowDeliverTo(true); return; }   // an edit of a row that is not the place: back to the list
+    setShowDeliverTo(false);
+    usePlace(row);
+    if (onboardingStep !== "done") setSettingUp(true);
+  };
+  const dropSaved = (id: string) => {
+    const rest = saved.filter((x) => x.id !== id);
+    setSaved(rest);
+    if (id === selectedId) { const next = lastUsed(rest.filter(hasPoint)); if (next) usePlace(next); else setSelectedId(null); }
   };
 
   const handleAddToCartCustomized = (
@@ -175,22 +223,6 @@ const CustomerAppContent: React.FC = () => {
     );
   }
 
-  // 3. Step 3 of 4: Delivery Location & Rider Animation Sequence (Board C6)
-  if (onboardingStep === "location") {
-    return (
-      <View style={styles.container}>
-        <StatusBar style="dark" />
-        <AreaScreen
-          onBack={() => setOnboardingStep("alerts")}
-          onConfirmLocation={(loc) => {
-            handleSelectOnboardingPin(loc.pin, loc.locality, loc.landmark);
-            setOnboardingStep("done");
-          }}
-        />
-      </View>
-    );
-  }
-
   // 3a. No kitchen serves the picked place (web NoKitchen): change the place, or ask to be told.
   if (noKitchenAt) {
     return (
@@ -199,26 +231,64 @@ const CustomerAppContent: React.FC = () => {
         <NoKitchen
           address={noKitchenAt}
           ask={areaAsk}
-          onChange={() => { setNoKitchenAt(null); setOnboardingStep("pin_map"); }}
+          onChange={() => { setNoKitchenAt(null); if (!pinMap) setPinMap({ center: mapStart() }); }}
           onTell={() => setAreaAsk("done") /* ponytail: no "tell me" API in native yet; the ask is not stored */}
         />
       </View>
     );
   }
 
-  // 3b. Interactive Pin Map Screen (.ui-pinmap)
-  if (onboardingStep === "pin_map" || !pin) {
+  // 3b. The pin map and its address details (web PinMapScreen). The search bar opens "Serving at" over it; Back there shows the map again.
+  if (pinMap && !showDeliverTo) {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
         <PinMapScreen
-          onBack={() => setOnboardingStep("location")}
-          onSearch={() => setOnboardingStep("location")}
-          onConfirmLocation={(loc) => {
-            if (!placeIsServed(loc)) { setAreaAsk("idle"); setNoKitchenAt(loc.street || loc.area); return; }
-            handleSelectOnboardingPin(loc.pin, loc.area, loc.street);
-            setOnboardingStep("done");
-          }}
+          key={`${pinMap.center.lat},${pinMap.center.lng},${pinMap.edit?.id ?? ""}`}
+          center={pinMap.center}
+          edit={pinMap.edit}
+          kicker={pinMap.edit ? `Editing ${pinMap.edit.label}` : undefined}
+          confirmLabel={pinMap.edit ? "Save changes" : "Confirm & proceed"}
+          onBack={() => setPinMap(null)}
+          onSearch={(at) => { setPinMap({ ...pinMap, center: at }); setShowDeliverTo(true); }}
+          onUnserved={(words) => { setAreaAsk("idle"); setNoKitchenAt(words); }}
+          onSave={saveAddress}
+        />
+      </View>
+    );
+  }
+
+  // 3c. "Serving at" (web DeliverToScreen): the saved addresses, the search, two ways to add one.
+  if (showDeliverTo) {
+    return (
+      <View style={styles.container}>
+        <DeliverToScreen
+          focusSearch={!!pinMap}
+          list={saved}
+          selectedId={selectedId}
+          current={null /* ponytail: the place is never "Where you are now" in native; a place is always a saved row. Upgrade with the location library */}
+          why={why}
+          finding={finding}
+          onBack={pinMap || pin ? () => setShowDeliverTo(false) : undefined}
+          onSelect={(id) => pickRow({ id })}
+          onUseLocation={() => { void find().then((at) => { if (at) { setShowDeliverTo(false); setPinMap({ center: at }); } }); }}
+          onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
+          onEditOnMap={(a) => { setShowDeliverTo(false); setPinMap({ center: a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : HUB, edit: a }); }}
+          onRemove={dropSaved}
+        />
+      </View>
+    );
+  }
+
+  // 3d. Step 3 of 4: Where does the food go? (web AreaScreen). After the first Save address the rider rides out, then the menu.
+  if (settingUp || onboardingStep === "location" || !pin) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <AreaScreen
+          onMap={(at) => setPinMap({ center: at })}
+          onSearch={() => { setPinMap({ center: HUB }); setShowDeliverTo(true); }}
+          finding={settingUp ? { onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); } } : undefined}
         />
       </View>
     );
@@ -255,7 +325,7 @@ const CustomerAppContent: React.FC = () => {
           <BillScreen
             onBack={() => setCurrentScreen("home")}
             onOrderPlaced={() => setCurrentScreen("tracking")}
-            onChangeAddress={() => setOnboardingStep("pin_map")}
+            onChangeAddress={() => setPinMap({ center: mapStart() })}
           />
         )}
 
@@ -317,20 +387,6 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Deliver to: saved places, recents and "use my location" (web DeliverTo) */}
-      <Modal animationType="slide" visible={showDeliverTo} onRequestClose={() => setShowDeliverTo(false)}>
-        <DeliverToScreen
-          onBack={() => setShowDeliverTo(false)}
-          onUseLocation={() => { setShowDeliverTo(false); setShowLocationOffModal(true); }}
-          onSelectSavedAddress={(a) => {
-            setShowDeliverTo(false);
-            if (a.pincode) setPin(a.pincode);
-            setAddress({ ...address, pincode: a.pincode ?? address.pincode, streetName: a.address });
-          }}
-          onSelectRecent={(r) => { setShowDeliverTo(false); setAddress({ ...address, streetName: r.address }); }}
-        />
-      </Modal>
-
       {/* Where to deliver: Home top bar -> other place (DeliverToScreen) or current location */}
       {showWhereModal && (
         <WhereToDeliver
@@ -343,12 +399,12 @@ const CustomerAppContent: React.FC = () => {
       {/* Location off: from "Use current location" */}
       {showLocationOffModal && (
         <LocationOffSheet
-          list={[]}
-          selectedId={null}
-          why="ask"
-          busy={false}
-          onFind={() => { setShowLocationOffModal(false); setOnboardingStep("location"); }}
-          onPick={(a) => { setShowLocationOffModal(false); setPin(a.pin); setAddress({ ...address, pincode: a.pin, streetName: a.address }); }}
+          list={saved}
+          selectedId={selectedId}
+          why={why ?? "ask"}
+          busy={finding}
+          onFind={() => { void find().then((at) => { if (at) { setShowLocationOffModal(false); setPinMap({ center: at }); } }); }}
+          onPick={pickRow}
           onViewAll={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
           onSearch={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
           onClose={() => setShowLocationOffModal(false)}

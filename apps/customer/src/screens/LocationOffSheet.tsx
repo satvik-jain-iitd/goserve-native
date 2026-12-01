@@ -4,25 +4,17 @@ import React from "react";
 import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
 import { Palette, Radius, Typography } from "@goserve/design-system";
 
-export type LocWhy = "ask" | "denied" | "still" | "off" | "slow" | "none";
-export type SavedAddress = { id: string; label: string; address: string; pin: string; lat: number | null; lng: number | null };
+import { locWords, type LocWhy, type SavedAddress as Row } from "../lib/addresses";
 
-// Copied from web lib/locate.ts WORDS.
-const WORDS: Record<LocWhy, [string, string]> = {
-  ask: ["We can't see where you are right now", "Tap Use current location"],
-  denied: ["Location is off or blocked", "Turn on location in your phone settings"],
-  still: ["Still off or blocked", "Turn on location in your phone's settings"],
-  off: ["Your phone's location is off", "Turn it on"],
-  slow: ["Finding you is taking too long", "Try again"],
-  none: ["We could not find where you are", "Try again"],
-};
+export type { LocWhy };
+export type SavedAddress = Pick<Row, "id" | "label" | "address" | "pin" | "lat" | "lng">;
 
 type Props = { list: SavedAddress[]; selectedId: string | null; why: LocWhy; busy: boolean; onFind: () => void; onPick: (a: SavedAddress) => void; onViewAll: () => void; onSearch: () => void; onClose: () => void };
 
 export default function LocationOffSheet({ list, selectedId, why, busy, onFind, onPick, onViewAll, onSearch, onClose }: Props) {
   const failed = why !== "ask";
-  const [title, sub] = WORDS[why];
-  const line = `${title}. ${why === "still" ? `${sub}, or pick a place.` : "Pick a place."}`;
+  const words = locWords(why, "pick a place");
+  const line = `${words.title}. ${why === "still" ? words.sub : "Pick a place."}`;
 
   const btn = (ghost: boolean, label: string, onPress: () => void, disabled = false) => (
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}

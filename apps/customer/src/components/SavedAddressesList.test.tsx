@@ -1,63 +1,34 @@
 import "../../../../test-setup";
-import assert from "node:assert";
 import test from "node:test";
+import assert from "node:assert/strict";
 import React from "react";
-import { SavedAddressesList, SavedAddressItem } from "./SavedAddressesList";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SavedAddressesList } from "./SavedAddressesList";
+import type { SavedAddress } from "../lib/addresses";
 
-const MOCK_ADDRESSES: SavedAddressItem[] = [
-  {
-    id: "addr-1",
-    label: "Home",
-    address: "Flat 402, Royal Palms, Laxmi Nagar, Delhi",
-    pincode: "110092",
-    distanceKm: 0.8,
-  },
-  {
-    id: "addr-2",
-    label: "Office",
-    address: "Tower B, Cyber City, Phase 2, Gurugram",
-    pincode: "122002",
-    distanceKm: 28.5,
-  },
+const rows: SavedAddress[] = [
+  { id: "a1", label: "Home", address: "Flat 302, Boring Road, Patna", pin: "800001", lat: 25.612, lng: 85.1215, last_used_at: "2026-12-01T10:00:00Z" },
+  { id: "a2", label: "Shop", address: "Fraser Road, Patna", pin: "800001", lat: null, lng: null, last_used_at: "2026-12-01T09:00:00Z" },
 ];
+const html = (props: Partial<React.ComponentProps<typeof SavedAddressesList>> = {}) =>
+  renderToStaticMarkup(React.createElement(SavedAddressesList, { rows, pickedId: "a1", onSelect: () => {}, onMenu: () => {}, ...props }));
 
-test("SavedAddressesList: returns null when empty array provided", () => {
-  const element = React.createElement(SavedAddressesList, {
-    addresses: [],
-    onSelect: () => {},
-  });
-
-  const rendered = SavedAddressesList({ addresses: [], onSelect: () => {} });
-  assert.strictEqual(rendered, null, "Empty address list returns null");
+test("SavedAddressesList: head, rows, Selected, the menu label", () => {
+  const h = html();
+  assert.ok(h.includes("Saved addresses"));
+  assert.ok(h.includes("Serve at Home") && h.includes("Flat 302, Boring Road, Patna"));
+  assert.equal(h.split("Selected").length - 1, 1);
+  assert.ok(h.includes("Edit or remove Home") && h.includes("Edit or remove Shop"));
+  assert.ok(!h.includes("View all"));
 });
 
-test("SavedAddressesList: instantiates cleanly and invokes onSelect callback", () => {
-  let selectedItem: SavedAddressItem | null = null;
-  let editedItem: SavedAddressItem | null = null;
-
-  const element = React.createElement(SavedAddressesList, {
-    addresses: MOCK_ADDRESSES,
-    selectedId: "addr-1",
-    onSelect: (item) => {
-      selectedItem = item;
-    },
-    onEdit: (item) => {
-      editedItem = item;
-    },
-  });
-
-  assert.ok(element, "SavedAddressesList element created successfully");
-  assert.strictEqual(element.type, SavedAddressesList);
-
-  // Invoke callbacks
-  element.props.onSelect(MOCK_ADDRESSES[0]);
-  assert.strictEqual((selectedItem as any)?.id, "addr-1");
-
-  element.props.onEdit?.(MOCK_ADDRESSES[1]);
-  assert.strictEqual((editedItem as any)?.id, "addr-2");
+test("SavedAddressesList: a row with no pin says Set the pin, not its address", () => {
+  const h = html();
+  assert.ok(h.includes("Shop has no pin. Set the pin"));
+  assert.ok(!h.includes("Fraser Road"));
 });
 
-test("SavedAddressesList: never shows km to the customer (owner rule, 30 Nov 2026)", () => {
-  const out = JSON.stringify(SavedAddressesList({ addresses: MOCK_ADDRESSES, onSelect: () => {} }));
-  assert.ok(!/\bkm\b/.test(out), "no distance in km on the customer's saved places");
+test("SavedAddressesList: the search head and View all", () => {
+  const h = html({ head: "Saved · 2 match", onViewAll: () => {} });
+  assert.ok(h.includes("Saved · 2 match") && h.includes("View all"));
 });
