@@ -17,6 +17,8 @@ import { Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, formatTime } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
+import PickupCodeSheet from "./PickupCodeSheet";
+import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
 import Svg, { Path } from "react-native-svg";
 
 export type RiderTab = "job" | "today" | "me";
@@ -71,6 +73,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [doneId, setDoneId] = useState<string | null>(null);
   const [doorTapped, setDoorTapped] = useState(false);
   const [arrivedSent, setArrivedSent] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);   // web RiderScreen: hand-over code on a Ready order
+  const [moneyOpen, setMoneyOpen] = useState(false);   // web RiderScreen story 1319: Money not collected
   const [currentTime, setCurrentTime] = useState("");
 
   const refreshOrders = async () => {
@@ -305,7 +309,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
                 {currentJob.status === "ready_for_pickup" ? (
                   <TouchableOpacity
                     style={styles.actionBtn}
-                    onPress={() => handlePickUp(currentJob)}
+                    onPress={() => setCodeOpen(true)}
                     disabled={busy}
                     accessibilityRole="button"
                     accessibilityLabel="Pick up from kitchen"
@@ -347,6 +351,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
                     </TouchableOpacity>
                   ) : (
                     /* Board RY3: Collect cash / Complete delivery */
+                    <View style={styles.doorStack}>
+                    {currentJob.paymentMethod === "cod" && (
+                      <TouchableOpacity style={styles.outlineBtn} onPress={() => setMoneyOpen(true)} accessibilityRole="button" accessibilityLabel="Money not collected?">
+                        <Text style={styles.outlineBtnText}>Money not collected?</Text>
+                      </TouchableOpacity>
+                    )}
                     <TouchableOpacity
                       style={styles.actionBtn}
                       onPress={() => handleCompleteDelivery(currentJob)}
@@ -364,6 +374,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
                         </Text>
                       )}
                     </TouchableOpacity>
+                    </View>
                   )
                 ) : (
                   <View style={styles.waitingNotice}>
@@ -515,6 +526,14 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
           </Text>
         </TouchableOpacity>
       </View>
+      {codeOpen && currentJob && (
+        <PickupCodeSheet ticket={currentJob.id} short={currentJob.id.slice(-4).toUpperCase()} kind={busy ? "checking" : "idle"}
+          onFull={() => { setCodeOpen(false); handlePickUp(currentJob); }} onClose={() => setCodeOpen(false)} />
+      )}
+      {moneyOpen && currentJob && (
+        <MoneyNotCollectedSheet short={currentJob.id.slice(-4).toUpperCase()} amount={formatRupees((currentJob.pricing?.grandTotal || 0) * 100)} busy={busy}
+          onSubmit={() => setMoneyOpen(false)} onClose={() => setMoneyOpen(false)} />
+      )}
     </View>
   );
 };

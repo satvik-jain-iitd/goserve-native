@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, StyleSheet, Platform, Modal } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
@@ -20,6 +20,12 @@ import { AreaModal } from "./screens/AreaModal";
 import { SignInModal } from "./screens/SignInModal";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
 import { HelpSupportModal } from "./screens/HelpSupportModal";
+import DoorCodeSheet from "./screens/DoorCodeSheet";
+import FeedbackSheet from "./screens/FeedbackSheet";
+import LocationOffSheet from "./screens/LocationOffSheet";
+import OfflineEmpty from "./screens/OfflineEmpty";
+import SignIn from "./screens/SignIn";
+import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
 
@@ -45,6 +51,14 @@ const getInitialCurrentScreen = (): CustomerScreen => {
   return "home";
 };
 
+// ?sheet=feedback|doorcode deep-links the two sheets that no screen has a button for yet.
+const getInitialSheet = (): string | null =>
+  Platform.OS === "web" && typeof window !== "undefined" && window.location?.search
+    ? new URLSearchParams(window.location.search).get("sheet")
+    : null;
+
+const isOnline = () => !(Platform.OS === "web" && typeof navigator !== "undefined" && navigator.onLine === false);
+
 const CustomerAppContent: React.FC = () => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
@@ -63,6 +77,21 @@ const CustomerAppContent: React.FC = () => {
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showAreaModal, setShowAreaModal] = useState(false);
   const [showSignInModal, setShowSignInModal] = useState(false);
+  const [showSignInSheet, setShowSignInSheet] = useState(false);
+  const [showWhereModal, setShowWhereModal] = useState(false);
+  const [showLocationOffModal, setShowLocationOffModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
+  const [showDoorCodeModal, setShowDoorCodeModal] = useState(getInitialSheet() === "doorcode");
+  const [online, setOnline] = useState(isOnline());
+
+  // ponytail: web online/offline events only; native needs @react-native-community/netinfo (not installed).
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const sync = () => setOnline(isOnline());
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => { window.removeEventListener("online", sync); window.removeEventListener("offline", sync); };
+  }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
 
@@ -154,6 +183,15 @@ const CustomerAppContent: React.FC = () => {
     );
   }
 
+  if (!online) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <OfflineEmpty onRetry={() => setOnline(isOnline())} />
+      </View>
+    );
+  }
+
   // 4. Step 4 of 4: Main Menu App Experience once location is confirmed
   return (
     <View style={styles.container}>
@@ -167,7 +205,7 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToTracking={() => setCurrentScreen("tracking")}
             onNavigateToHistory={() => setCurrentScreen("history")}
             onNavigateToAccount={() => setCurrentScreen("account")}
-            onOpenAreaModal={() => setShowAreaModal(true)}
+            onOpenAreaModal={() => setShowWhereModal(true)}
             onSelectCustomizableItem={(item) => setCustomizingItem(item)}
           />
         )}
@@ -197,7 +235,7 @@ const CustomerAppContent: React.FC = () => {
         {currentScreen === "account" && (
           <AccountScreen
             onBackToHome={() => setCurrentScreen("home")}
-            onOpenSignIn={() => setShowSignInModal(true)}
+            onOpenSignIn={() => setShowSignInSheet(true)}
             onOpenAreaModal={() => setShowAreaModal(true)}
             onOpenOrders={() => setCurrentScreen("history")}
           />
@@ -218,6 +256,62 @@ const CustomerAppContent: React.FC = () => {
         visible={showAreaModal}
         onClose={() => setShowAreaModal(false)}
       />
+
+      {/* Where to deliver: Home top bar -> other place (AreaModal) or current location */}
+      {showWhereModal && (
+        <WhereToDeliver
+          served={!!pin}
+          onOther={() => { setShowWhereModal(false); setShowAreaModal(true); }}
+          onCurrent={() => { setShowWhereModal(false); setShowLocationOffModal(true); }}
+        />
+      )}
+
+      {/* Location off: from "Use current location" */}
+      {showLocationOffModal && (
+        <LocationOffSheet
+          list={[]}
+          selectedId={null}
+          why="ask"
+          busy={false}
+          onFind={() => { setShowLocationOffModal(false); setOnboardingStep("location"); }}
+          onPick={(a) => { setShowLocationOffModal(false); setPin(a.pin); setAddress({ ...address, pincode: a.pin, streetName: a.address }); }}
+          onViewAll={() => { setShowLocationOffModal(false); setShowAreaModal(true); }}
+          onSearch={() => { setShowLocationOffModal(false); setShowAreaModal(true); }}
+          onClose={() => setShowLocationOffModal(false)}
+        />
+      )}
+
+      {/* Sign in card: Account -> Sign in; Google continues into the existing SignInModal */}
+      <Modal transparent animationType="slide" visible={showSignInSheet} onRequestClose={() => setShowSignInSheet(false)}>
+        <View style={styles.sheetBack}>
+          <View style={styles.sheet}>
+            <SignIn
+              onContinueWithGoogle={() => { setShowSignInSheet(false); setShowSignInModal(true); }}
+              onSignOut={() => setShowSignInSheet(false)}
+            />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Feedback (deep link ?sheet=feedback until a screen gets a button) */}
+      <FeedbackSheet
+        open={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+        screen={currentScreen}
+        order={activeOrder ? { id: activeOrder.displayId, status: String(activeOrder.status) } : null}
+        send={async () => undefined /* ponytail: no feedback API wired in native yet */}
+      />
+
+      {/* Door code (deep link ?sheet=doorcode; opens over tracking) */}
+      {showDoorCodeModal && (
+        <DoorCodeSheet
+          orderId={activeOrder?.displayId ?? ""}
+          short={activeOrder?.displayId ?? ""}
+          verify={async () => ({ kind: "net" })}
+          onDelivered={() => setShowDoorCodeModal(false)}
+          onClose={() => setShowDoorCodeModal(false)}
+        />
+      )}
 
       {/* Sign In & Mobile OTP Modal */}
       <SignInModal
@@ -296,4 +390,6 @@ const styles = StyleSheet.create({
   screenWrapper: {
     flex: 1,
   },
+  sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
+  sheet: { backgroundColor: Palette.surface, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
 });

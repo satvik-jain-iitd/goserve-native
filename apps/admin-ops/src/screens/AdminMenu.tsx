@@ -1,0 +1,140 @@
+// Port of web AdminMenu (GoServe origin/main app/src/screens/AdminMenu.tsx): the dish list of one kitchen and the Edit sheet. Data via props, no network.
+import React, { useState } from "react";
+import { View, Text, TouchableOpacity, TextInput, Switch, Image, StyleSheet } from "react-native";
+import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
+
+export interface DishRow { id: string; name: string; price_paise: number; category?: string | null; veg?: boolean; available?: boolean; image_url?: string | null }
+export interface DishChange { name?: string; price_paise?: number; category?: string | null; veg?: boolean; available?: boolean }
+export interface AdminMenuProps {
+  dishes: DishRow[];
+  kitchenName?: string;
+  onAdd?: () => void;
+  onSave?: (id: string, change: DishChange) => string | null | void;
+  onDelete?: (id: string) => string | null | void;
+  testID?: string;
+}
+
+const rupees = (p: number) => `₹${(p / 100).toFixed(p % 100 ? 2 : 0)}`;
+const toPaise = (s: string) => (/^\d+(\.\d{1,2})?$/.test(s.trim()) ? Math.round(parseFloat(s) * 100) : null);
+
+export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, testID = "admin-menu" }) => {
+  const [editing, setEditing] = useState<DishRow | null>(null);
+  return (
+    <View testID={testID} accessibilityLabel="Menu" style={s.group}>
+      <Text style={s.h2}>Menu <Text style={s.mono}>{dishes.length} {dishes.length === 1 ? "dish" : "dishes"}</Text></Text>
+      {dishes.map((d) => {
+        const off = d.available === false;
+        return (
+          <TouchableOpacity key={d.id} style={s.row} accessibilityRole="button" accessibilityLabel={`Edit ${d.name}${off ? " Sold out" : ""} ${rupees(d.price_paise)}`} onPress={() => setEditing(d)}>
+            <View style={[s.main, off && s.off]}>
+              {d.image_url ? <Image source={{ uri: d.image_url }} style={{ width: 40, height: 40, borderRadius: Radius.sm }} /> : <View style={[s.thumb, s.ph]} />}
+              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : "#B3261E" }]} />
+              <Text style={s.name}>{d.name}</Text>
+              {off && <Text style={s.tag}>Sold out</Text>}
+            </View>
+            <Text style={[s.mono, off && s.off]}>{rupees(d.price_paise)}</Text>
+            <Text style={s.go}>›</Text>
+          </TouchableOpacity>
+        );
+      })}
+      <TouchableOpacity style={s.ghost} onPress={onAdd}><Text style={s.ghostText}>+ Add a dish</Text></TouchableOpacity>
+      {editing && <DishSheet dish={editing} kitchenName={kitchenName} onClose={() => setEditing(null)} onSave={onSave} onDelete={onDelete} />}
+    </View>
+  );
+};
+
+function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: DishRow; kitchenName?: string; onClose: () => void; onSave?: AdminMenuProps["onSave"]; onDelete?: AdminMenuProps["onDelete"] }) {
+  const [name, setName] = useState(dish.name);
+  const [price, setPrice] = useState(String(dish.price_paise / 100));
+  const [category, setCategory] = useState(dish.category ?? "");
+  const [veg, setVeg] = useState(dish.veg !== false);
+  const [inStock, setInStock] = useState(dish.available !== false);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [word, setWord] = useState("");
+
+  const save = () => {
+    const paise = toPaise(price);
+    if (!name.trim()) return setError("Type the dish name.");
+    if (paise === null) return setError("Type the price in rupees, for example 220 or 220.50.");
+    const c: DishChange = {};
+    if (name.trim() !== dish.name) c.name = name.trim();
+    if (paise !== dish.price_paise) c.price_paise = paise;
+    if (category.trim() !== (dish.category ?? "")) c.category = category.trim() || null;
+    if (veg !== (dish.veg !== false)) c.veg = veg;
+    if (inStock !== (dish.available !== false)) c.available = inStock;
+    const failed = Object.keys(c).length ? onSave?.(dish.id, c) : null;
+    if (failed) return setError(failed);
+    onClose();
+  };
+
+  if (deleting) {
+    return (
+      <View style={s.sheet} accessibilityLabel={`Delete ${dish.name}?`}>
+        <Text style={s.h2}>Delete {dish.name}?</Text>
+        <Text style={s.kicker}>Asks once · the dish, not the orders</Text>
+        <Text style={s.body}>The dish leaves the menu now. Past orders keep its name and price.</Text>
+        <Text style={s.body}>Goes: The dish, its photo and its place on the menu.</Text>
+        <Text style={s.body}>Stays: Past orders and bills that name it.</Text>
+        <Text style={s.label}>Type DELETE</Text>
+        <TextInput style={s.input} value={word} onChangeText={setWord} autoCapitalize="characters" />
+        <View style={s.pair}>
+          <TouchableOpacity style={[s.btn, s.danger, word !== "DELETE" && s.off]} disabled={word !== "DELETE"} onPress={() => { const f = onDelete?.(dish.id); if (f) { setDeleting(false); setError(f); } else onClose(); }}><Text style={s.btnText}>Delete</Text></TouchableOpacity>
+          <TouchableOpacity style={[s.btn, s.ghostBtn]} onPress={() => { setDeleting(false); setWord(""); }}><Text style={s.ghostText}>Keep the dish</Text></TouchableOpacity>
+        </View>
+        <Text style={s.kicker}>Sold out keeps a dish; delete does not.</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={`Edit ${dish.name}`}>
+      <View style={s.head}>
+        <View><Text style={s.h2}>{dish.name}</Text><Text style={s.kicker}>{kitchenName ? `Edit dish · ${kitchenName}` : "Edit dish"}</Text></View>
+        <TouchableOpacity accessibilityLabel="Close" onPress={onClose}><Text style={s.go}>✕</Text></TouchableOpacity>
+      </View>
+      <Text style={s.label}>Dish name</Text>
+      <TextInput style={s.input} value={name} onChangeText={setName} />
+      <Text style={s.label}>Price (₹)</Text>
+      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+      <Text style={s.label}>Category</Text>
+      <TextInput style={s.input} value={category} onChangeText={setCategory} />
+      <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={veg} onValueChange={setVeg} /></View>
+      <View style={s.switchRow}><Text style={s.body}>In stock</Text><Switch accessibilityLabel="In stock" value={inStock} onValueChange={setInStock} /></View>
+      {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+      <TouchableOpacity style={s.btn} onPress={save}><Text style={s.btnText}>Save</Text></TouchableOpacity>
+      <TouchableOpacity style={s.row} onPress={() => setDeleting(true)}><Text style={[s.body, { color: "#B3261E", flex: 1 }]}>Delete this dish</Text><Text style={s.go}>›</Text></TouchableOpacity>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  group: { padding: Spacing.lg, backgroundColor: Palette.cream },
+  h2: { fontFamily: FontFamilies.sansBold, fontSize: 18, color: Palette.ink, marginBottom: Spacing.sm },
+  mono: { fontFamily: FontFamilies.mono, color: Palette.ink },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: (Palette.borderMuted as string), gap: Spacing.sm },
+  main: { flex: 1, flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  off: { opacity: 0.5 },
+  thumb: { width: 40, height: 40, borderRadius: Radius.sm },
+  ph: { backgroundColor: (Palette.borderMuted as string) },
+  veg: { width: 12, height: 12, borderWidth: 2, borderRadius: 2 },
+  name: { fontFamily: FontFamilies.sansMedium, color: Palette.ink, flexShrink: 1 },
+  tag: { fontFamily: FontFamilies.sansMedium, fontSize: 12, color: "#B3261E" },
+  go: { color: Palette.textMuted, fontSize: 18 },
+  ghost: { marginTop: Spacing.md, paddingVertical: Spacing.md, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: 6, alignItems: "center" },
+  ghostText: { fontFamily: FontFamilies.sansBold, color: Palette.forestGreen },
+  sheet: { marginTop: Spacing.lg, padding: Spacing.lg, backgroundColor: "#FFFFFF", borderRadius: Radius.sm, gap: Spacing.sm },
+  head: { flexDirection: "row", justifyContent: "space-between" },
+  kicker: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
+  label: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
+  input: { borderWidth: 1, borderColor: (Palette.borderMuted as string), borderRadius: 6, padding: Spacing.sm, backgroundColor: "#FFFFFF" },
+  switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  body: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
+  error: { color: "#B3261E", fontFamily: FontFamilies.sansMedium },
+  btn: { backgroundColor: Palette.forestGreen, borderRadius: 6, paddingVertical: Spacing.md, alignItems: "center", flex: 1 },
+  btnText: { fontFamily: FontFamilies.sansBold, color: "#FFFFFF" },
+  danger: { backgroundColor: "#B3261E" },
+  ghostBtn: { backgroundColor: "transparent", borderWidth: 1, borderColor: Palette.forestGreen },
+  pair: { flexDirection: "row", gap: Spacing.sm },
+});
+
+export default AdminMenu;
