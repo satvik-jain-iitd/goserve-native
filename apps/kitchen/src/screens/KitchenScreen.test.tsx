@@ -1,0 +1,171 @@
+import "../../../../test-setup";
+import test from "node:test";
+import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Order, OrderStatus } from "@goserve/domain-models";
+import {
+  KitchenScreen, webStatus, nextStep, staffLabel, newTickets, cookingTickets, readyTickets,
+  cancelLine, justCancelled, to24h, outsideHours, deliveredToday, cashByRider, ticketTime,
+} from "./KitchenScreen";
+import { KitchenGateState } from "./KitchenGate";
+
+const NOW = new Date();
+const ago = (min: number) => new Date(NOW.getTime() - min * 60_000).toISOString();
+const order = (id: string, status: OrderStatus, more: Partial<Order> = {}): Order => ({
+  id, displayId: `GS-${id}`, customerId: "c", customerName: "Satvik", customerPhone: "+91 98110 12345",
+  address: { id: "a", label: "Home", houseNumber: "402", streetName: "Boring Road", landmark: "Near the temple", city: "Patna", state: "Bihar", pincode: "800001", contactName: "Satvik", contactPhone: "+91 98110 12345", location: { latitude: 25.612, longitude: 85.123 } },
+  items: [{ id: "l1", menuItemId: "item-1", name: "Ghar Ki Veg Thali", price: 119, quantity: 2, isVeg: true, totalItemPrice: 238 }],
+  pricing: { itemTotal: 238, deliveryFee: 0, packagingFee: 0, platformFee: 0, gstAmount: 12, tipAmount: 0, discountAmount: 0, grandTotal: 250 },
+  status, paymentMethod: "cod", paymentStatus: "pending", createdAt: ago(10), estimatedDeliveryTime: "14 mins", ...more,
+} as Order);
+
+const gate: KitchenGateState = {
+  kitchenId: "kit-patna-1", name: "Patna Central Kitchen", open: true, opensAt: "00:00", closesAt: "23:59",
+  lat: 25.612, lng: 85.1215, email: "chef@goserve.in", flipOpen: async () => {}, retry: () => {}, signOut: () => {},
+};
+const all: Order[] = [
+  order("N2", "confirmed", { createdAt: ago(3) }),
+  order("N1", "confirmed", { createdAt: ago(8) }),
+  order("A1", "kitchen_accepted", { kitchenNotes: "Less oil, make spicy" }),
+  order("P1", "preparing"),
+  order("R1", "ready_for_pickup", { riderName: "Rahul" }),
+  order("R2", "rider_assigned"),
+  order("O1", "out_for_delivery"),
+  order("D1", "delivered", { riderId: "r1", riderName: "Rahul", actualDeliveryTime: ago(1) }),
+  order("D0", "delivered", { riderId: "r1", riderName: "Rahul", createdAt: ago(60 * 48) }),
+  order("X1", "cancelled", { cancellationReason: "We are closing early today." }),
+  order("U1", "payment_pending"),
+];
+const html = (props: Partial<React.ComponentProps<typeof KitchenScreen>> = {}) =>
+  renderToStaticMarkup(<KitchenScreen gate={gate} initialOrders={all} {...props} />);
+
+test("status map: each native status stands for one web status", () => {
+  assert.equal(webStatus("confirmed"), "placed");
+  assert.equal(webStatus("kitchen_accepted"), "accepted");
+  assert.equal(webStatus("preparing"), "preparing");
+  assert.equal(webStatus("ready_for_pickup"), "ready");
+  assert.equal(webStatus("rider_assigned"), "ready");
+  assert.equal(webStatus("arriving"), "out_for_delivery");
+  assert.equal(webStatus("payment_pending"), null);
+});
+
+test("split: New, Cooking and Ready hold the right tickets, oldest first", () => {
+  assert.deepEqual(newTickets(all).map((o) => o.id), ["N1", "N2"]);
+  assert.deepEqual(cookingTickets(all).map((o) => o.id).sort(), ["A1", "P1"]);
+  assert.deepEqual(readyTickets(all).map((o) => o.id).sort(), ["R1", "R2"]);
+});
+
+test("words: web's step labels and status words", () => {
+  assert.deepEqual(nextStep("confirmed"), { to: "kitchen_accepted", label: "Accept" });
+  assert.deepEqual(nextStep("kitchen_accepted"), { to: "preparing", label: "Start" });
+  assert.deepEqual(nextStep("preparing"), { to: "ready_for_pickup", label: "Ready" });
+  assert.equal(nextStep("ready_for_pickup"), null);
+  assert.deepEqual((["confirmed", "kitchen_accepted", "preparing", "ready_for_pickup"] as OrderStatus[]).map(staffLabel), ["New", "Accepted", "Cooking", "Ready"]);
+});
+
+test("cancelLine: says who cancelled, once", () => {
+  assert.equal(cancelLine({}), "Cancelled by the customer · stop cooking");
+  assert.equal(cancelLine({ cancellationReason: "cancelled by customer" }), "Cancelled by the customer · stop cooking");
+  assert.equal(cancelLine({ cancellationReason: "refused_at_door" }), "Cancelled · refused at the door · stop cooking");
+  assert.equal(cancelLine({ cancellationReason: "Cancelled: out of paneer" }), "Cancelled · out of paneer · stop cooking");
+});
+
+test("justCancelled: a ticket the cook had stays one minute, then leaves", () => {
+  const t = NOW.getTime();
+  assert.deepEqual(justCancelled(all, { X1: t - 30_000 }, t).map((o) => o.id), ["X1"]);
+  assert.deepEqual(justCancelled(all, { X1: t - 61_000 }, t), []);
+  assert.deepEqual(justCancelled(all, {}, t), [], "a ticket the cook never had is not shown");
+});
+
+test("hours: 12-hour and 24-hour times, and a kitchen that closes past midnight", () => {
+  assert.equal(to24h("11:00 PM"), "23:00");
+  assert.equal(to24h("12:15 AM"), "00:15");
+  assert.equal(to24h("12:00 PM"), "12:00");
+  assert.equal(to24h("22:00:00"), "22:00");
+  assert.equal(to24h(null), null);
+  assert.equal(outsideHours("11:00 AM", "11:00 PM", "23:30"), true);
+  assert.equal(outsideHours("11:00 AM", "11:00 PM", "12:00"), false);
+  assert.equal(outsideHours("18:00", "02:00", "01:00"), false);
+  assert.equal(outsideHours("18:00", "02:00", "03:00"), true);
+  assert.equal(outsideHours(null, "23:00", "23:30"), false);
+});
+
+test("today and cash: only today's delivered orders count; older cash is its own number; a hand-over moves it", () => {
+  const done = deliveredToday(all, NOW);
+  assert.deepEqual(done.map((o) => o.id), ["D1"]);
+  assert.deepEqual(cashByRider(done, all, new Set()), [{ rider: "r1", name: "Rahul", inHand: 250, handed: 0, older: 250 }]);
+  assert.deepEqual(cashByRider(done, all, new Set(["D1", "D0"])), [{ rider: "r1", name: "Rahul", inHand: 0, handed: 250, older: 0 }]);
+  assert.deepEqual(cashByRider([], [order("D2", "delivered", { riderId: "r2", paymentMethod: "card", actualDeliveryTime: ago(1) })], new Set()), [], "a paid-online order is not cash");
+});
+
+test("ticketTime: another day shows the date too", () => {
+  const t = Date.parse("2026-12-01T10:00:00");
+  assert.match(ticketTime("2026-12-01T09:05:00", t), /^09:05$/);
+  assert.match(ticketTime("2026-11-29T19:00:00", t), /^29 Nov 19:00$/);
+});
+
+test("New tab: web's header, tickets without a button, and the three tabs", () => {
+  const out = html();
+  assert.match(out, />New</);
+  assert.match(out, /Open · 2 new/);
+  assert.match(out, /No\. GS-N1 · /);
+  assert.match(out, /2 × Ghar Ki Veg Thali/);
+  assert.doesNotMatch(out, /₹/, "no price on a ticket");
+  assert.doesNotMatch(out, /aria-label="(Accept|Start|Ready) /, "Accept is on the sheet, not on the row");
+  assert.doesNotMatch(out, /GS-A1/, "a cooking ticket is not on New");
+  for (const word of ["Cooking", "Today"]) assert.match(out, new RegExp(`>${word}<`));
+  assert.doesNotMatch(out, /See tickets|Near the temple/);
+});
+
+test("New tab, empty: web's words", () => {
+  const out = html({ initialOrders: all.filter((o) => o.status !== "confirmed") });
+  assert.match(out, /Open · quiet/);
+  assert.match(out, /No new tickets/);
+  assert.match(out, /No new orders\. Keep this page open\./);
+  assert.match(out, /Today · 1 done/);
+});
+
+test("Cooking tab: Start and Ready, the ready group, the rider, and the new-order bar", () => {
+  const out = html({ initialTab: "cooking" });
+  assert.match(out, /Open · 2 on the stove/);
+  assert.match(out, /aria-label="Start GS-A1"[^>]*>.*?>Start</);
+  assert.match(out, /aria-label="Ready GS-P1"[^>]*>.*?>Ready</);
+  assert.match(out, /Less oil, make spicy/);
+  assert.match(out, /Ready · give to the rider/);
+  assert.match(out, />Rahul</);
+  assert.match(out, /Rider on the way/);
+  assert.match(out, /2 new orders/);
+  assert.match(out, /Oldest 8 min · See/);
+  assert.doesNotMatch(out, /Start cooking|Ready \/ Pack|min away|GS-O1|GS-X1/);
+});
+
+test("Cooking tab, empty: web's words", () => {
+  const out = html({ initialTab: "cooking", initialOrders: [] });
+  assert.match(out, /Nothing on the stove/);
+  assert.match(out, /Accepted tickets come here\. Start when the pan is on, Ready when it is packed\./);
+});
+
+test("Today tab: web's sections and words", () => {
+  const out = html({ initialTab: "kitchen" });
+  assert.match(out, /Patna Central Kitchen/);
+  assert.match(out, /Today · 1 done · ₹250 cash today/);
+  assert.match(out, /Open for orders/);
+  assert.match(out, /Till 23:59 · off shows &quot;closed&quot; at once/);
+  assert.match(out, /Cash from riders/);
+  assert.match(out, /₹250 in hand · older: ₹250/);
+  assert.match(out, />Confirm hand-over</);
+  assert.match(out, /Signed in as/);
+  assert.match(out, /chef@goserve\.in/);
+  assert.match(out, />Sign out</);
+  assert.match(out, /Send feedback/);
+  assert.doesNotMatch(out, /Dishes &amp; Stock|revenue|completed|Rider Rahul/);
+});
+
+test("Today tab: the closed, unknown and no-gate states", () => {
+  assert.match(html({ initialTab: "kitchen", gate: { ...gate, open: false } }), /Closed · customers see it now/);
+  const unknown = html({ initialTab: "kitchen", gate: { ...gate, open: null } });
+  assert.match(unknown, /Could not read the kitchen\./);
+  assert.match(unknown, />Try again</);
+  assert.match(html({ initialTab: "kitchen", gate: null }), /The open switch and the dishes are on the kitchen app, after a Google sign-in\./);
+});

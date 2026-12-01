@@ -133,3 +133,25 @@ test("e2e: Rider duty toggle updates dutyStatus across active dispatch engine", 
   const profileOnline = await apiClient.setRiderDuty("online");
   assert.strictEqual(profileOnline.dutyStatus, "online");
 });
+
+test("e2e: getKitchenOrders keeps an order the kitchen made ready, declined or that was delivered", async () => {
+  const mk = () =>
+    apiClient.createOrder({
+      items: [{ id: "k-1", menuItemId: "item-1", name: "Classic Rajma Chawal Bowl", price: 139, quantity: 1, isVeg: true, totalItemPrice: 139 }],
+      address: MOCK_DELIVERY_ADDRESS,
+      paymentMethod: "cod",
+    });
+  const ready = await mk();
+  const declined = await mk();
+  await apiClient.updateTicketStatus(ready.id, "ready_for_pickup");
+  await apiClient.cancelOrder(declined.id, "We are out of an ingredient tonight.");
+
+  const all = await apiClient.getKitchenOrders();
+  const status = (id: string) => all.find((o) => o.id === id)?.status;
+  assert.strictEqual(status(ready.id), "ready_for_pickup");
+  assert.strictEqual(status(declined.id), "cancelled");
+  assert.ok(all.some((o) => o.status === "delivered"), "the seeded delivered order is in the kitchen's list");
+  // getKitchenTickets drops all three, which is why the screen cannot use it.
+  const tickets = await apiClient.getKitchenTickets();
+  assert.ok(!tickets.some((t) => t.orderId === ready.id || t.orderId === declined.id));
+});

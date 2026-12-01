@@ -175,6 +175,12 @@ export class GoServeApiClient {
 
   // --- Kitchen APIs ---
 
+  /** Every order of the kitchen, in any status (the kitchen screen needs Ready, Delivered and Cancelled too). */
+  // ponytail: the mock has one kitchen, so this is every order; filter by kitchen id when there is a second one.
+  async getKitchenOrders(): Promise<Order[]> {
+    return Array.from(this.orders.values());
+  }
+
   async getKitchenTickets(): Promise<KDSTicket[]> {
     const active = Array.from(this.orders.values()).filter(
       (o) => o.status === "confirmed" || o.status === "kitchen_accepted" || o.status === "preparing"
