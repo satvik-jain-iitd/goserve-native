@@ -77,3 +77,13 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Enforce: AUTO (computed-style test: focus changes only border colour; field size equal in idle, focus and error; field background equals its sheet).
 - Picture: img/M156.png
 
+
+## M159 Example text in a field (8 to 9 Nov 2026; label part settled 1 Dec 2026)
+- Example text sits inside the field, starts with "e.g.", in the same font as typed text, in a muted colour ("e.g. 123456", never "000000").
+- Settled 1 Dec 2026: the field's name sits above the field, always. The example is only a hint and goes away on the first key.
+- Settled 1 Dec 2026: a sheet with one field uses its title as the name. No second label.
+- Reason (owner agreed, 1 Dec 2026): an example must never look like real data already filled in. A name inside the field is lost on the first key, so the person forgets what to type.
+- Applies to: every text field in every app.
+- Does not apply to: search bars (the magnifier and "Search ..." are the name, M167); a code row of boxes (M164).
+- Enforce: AUTO (lint: a placeholder must start with "e.g."; a text field must have a label above it or be the only field under a sheet title).
+- Picture: img/M159.png
