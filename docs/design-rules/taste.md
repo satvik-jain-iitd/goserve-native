@@ -139,3 +139,14 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: an exclusive pick of 2 or 3 things (joined bar, M168); search (M167).
 - Enforce: AUTO (component test: filters render as checkboxes inside a sheet; the filter button has a mark when any filter is on). GATE (reviewer checks no filter chip row sits above a list).
 - Picture: none yet.
+
+## M172, M173 Chip rows (24 Oct 2026; clash settled 1 Dec 2026)
+- The two rules clashed: "a chip row wraps, never scrolls, never hides a chip" and "a growing list is a sideways row with the next chip half visible".
+- Settled 1 Dec 2026, both stay, each for its own case:
+  - A fixed, small set that fits in two lines (for example 4 or 5 reasons): the row wraps. Every chip shows.
+  - A list that grows, where the admin adds to it (for example menu categories): one row that slides, with the next chip half seen. Section heads show counts.
+- Reason (owner agreed, 1 Dec 2026): a wrapped row hides nothing, but each new chip pushes the list down. A growing list must not move the screen each time the admin adds one. The half chip says "more this way".
+- Applies to: every chip row in every app.
+- Does not apply to: an exclusive pick of 2 or 3 things (joined bar, M168); filters (checkboxes in a sheet, M170).
+- Enforce: AUTO (component test: a sliding row ends with a chip cut by the edge when it overflows; a wrapping row is at most two lines at 360 px width). GATE (reviewer checks which case the row is: fixed set or growing list).
+- Picture: img/M172.png (A and B are both right, each for its case)
