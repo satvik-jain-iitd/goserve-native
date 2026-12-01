@@ -282,3 +282,9 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
 - The trip code mode, "Pichhle din", the incentive row and "Purana cash baaki" on the rider are not ported; the sample data has nothing to show there.
 - "1 orders" on the admin Numbers row is the same on web (a web fault, kept for parity).
 - `realtimeBus` calls `localhost:4001` on web builds. It is a dev bridge between tabs and fails quietly when the bridge is not running.
+
+### Owner's verdict and pause (1 Dec 2026, evening)
+- The owner ran the customer app in Expo Go on his phone and the full order flow in four browser tabs. His words: the flow "is looking fine", but "the native app is not matching the web app pixel by pixel", "proportions have gone wrong".
+- So "ported" in the table above means the screens, the words and the flow. It does not mean the same look. No side-by-side pixel compare against web was made in this sprint. That is the open gap.
+- Development is paused by the owner. Next, when he says so: a pixel compare of each native screen against web, the fixes, a real backend, then four APKs (or four iOS apps).
+- A cloud build of the customer app finished (Expo project `goserve-customer`, build `0f8136d2`). It was made before the real map was added.
