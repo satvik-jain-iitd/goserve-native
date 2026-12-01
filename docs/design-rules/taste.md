@@ -211,3 +211,11 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Enforce: AUTO (component test: with a far phone the place line shows the words and "Change", and the bill text has no "km").
 - Picture: none yet.
 - To fix: web BillScreen prints "N km from your current location" (origin/main ac13c7ab, BillScreen.tsx line 34).
+
+## M182 When an address is saved (15 Nov 2026)
+- An address is saved only from "Add new". A place picked from search goes only to recents.
+- Reason (owner agreed, 1 Dec 2026): saved places are the person's own picks (home, office). If every search were saved, the list would fill with noise and home would be hard to find. Recents fill and age out by themselves, so a searched place belongs there.
+- Applies to: the GoServe "Deliver to" screen and the address flow.
+- Does not apply to: the place of the order being placed now (it is used for that order either way).
+- Enforce: AUTO (logic test: picking a search result adds a recent and no saved address; "Add new" adds a saved address).
+- Picture: none yet.

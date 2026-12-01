@@ -187,3 +187,4 @@ Claude read it the wrong way at first. All 19 are now Change, with Claude's sugg
 | M179 | Approve | The bill asks for the phone once. Later it is a saved line with Change, which turns into the field in place, no sheet. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
 | M180 | Change | No name field on the bill. Reason now on record: a name is not needed to deliver, and Google sign-in gives it. Rider and kitchen see the Google name, else the last digits of the phone. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
 | M181 | Change | Far from the delivery place: the bill place line says "Not where you are now" with Change. No km, no extra Yes or Change question. Web prints km today, to fix. Owner said "continue", taken as yes. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
+| M182 | Approve | An address is saved only from Add new; a searched place goes only to recents. Enforce: AUTO (logic test). Full entry in taste.md. | 1 Dec 2026 |
