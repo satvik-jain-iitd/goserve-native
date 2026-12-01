@@ -8,14 +8,18 @@ import {
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
+import { KitchenLocation, type Loc } from "./KitchenLocation";
 
 export interface AdminCityProps {
   onOpenKitchen?: (k: { id: string; name: string }) => void;
+  /** A tap on a kitchen's Location row (web opens the pin map there). */
+  onOpenLocation?: (k: { id: string; name: string }) => void;
   testID?: string;
 }
 
 export const AdminCity: React.FC<AdminCityProps> = ({
   onOpenKitchen,
+  onOpenLocation,
   testID = "admin-city",
 }) => {
   const [kitchens] = useState([
@@ -27,6 +31,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({
       open: true,
       opensAt: "11:00 AM",
       closesAt: "11:00 PM",
+      loc: { lat: 25.612, lng: 85.1215, at: "2026-11-20T06:30:00Z" } as Loc | null,
     },
     {
       id: "kitchen-2",
@@ -36,6 +41,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({
       open: false,
       opensAt: "11:00 AM",
       closesAt: "11:00 PM",
+      loc: null as Loc | null,
     },
   ]);
 
@@ -67,7 +73,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({
 
       {/* Kitchen Hubs Cards */}
       {kitchens.map((k) => (
-        <TouchableOpacity key={k.id} style={styles.card} testID={`kitchen-${k.id}`} accessibilityRole="button" accessibilityLabel={`Open menu of ${k.name}`} onPress={() => onOpenKitchen?.(k)}>
+        <View key={k.id} style={styles.card}>
+        <TouchableOpacity testID={`kitchen-${k.id}`} accessibilityRole="button" accessibilityLabel={`Open menu of ${k.name}`} onPress={() => onOpenKitchen?.(k)}>
           <View style={styles.cardHeader}>
             <View>
               <Text style={styles.cardName}>{k.name}</Text>
@@ -80,6 +87,11 @@ export const AdminCity: React.FC<AdminCityProps> = ({
             <Text style={styles.cardPhone}>{k.phone}</Text>
           </View>
         </TouchableOpacity>
+          {/* Web AdminCity: each kitchen carries its Location row. */}
+          <View style={styles.cardLocation}>
+            <KitchenLocation loc={k.loc} address={k.loc ? k.address : null} onOpen={() => onOpenLocation?.(k)} />
+          </View>
+        </View>
       ))}
 
       {/* Fleet Riders */}
@@ -112,6 +124,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({
 };
 
 const styles = StyleSheet.create({
+  cardLocation: { marginTop: Spacing.md },
   container: {
     flex: 1,
     backgroundColor: Palette.night.background,
