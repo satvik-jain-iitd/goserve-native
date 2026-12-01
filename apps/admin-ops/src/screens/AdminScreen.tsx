@@ -155,7 +155,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         ) : tab === "city" ? (
           <AdminCity onOpenKitchen={(k) => setMenuOf(k.name)} />
         ) : tab === "numbers" ? (
-          <AdminNumbers />
+          <AdminNumbers live={orderCount.live} />
         ) : (
           <AdminSettings
             onOpen={setSetView}
