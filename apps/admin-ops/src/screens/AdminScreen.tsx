@@ -16,6 +16,8 @@ import { AdminNumbers } from "./AdminNumbers";
 import { AdminSim } from "./AdminSim";
 import { AdminGateState } from "./AdminGate";
 import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings";
+import { SwapSettings, PaymentSettings, EarlyFriendSettings, RiderAppSettings, PhoneCodeSetting, HandoverCodesSetting, SupportSettings } from "./AdminSettingsBlocks";
+import { readSettings, settingsLines } from "../lib/settings";
 import { AdminDecisions } from "./AdminDecisions";
 import { AdminMenu, type DishRow } from "./AdminMenu";
 import { OpsScreen } from "./OpsScreen";
@@ -40,7 +42,14 @@ export function settingsInner(view: SettingsView): React.ReactNode {
     case "sim": return <AdminSim />;
     case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
     case "health": return <HealthScreen checks={SAMPLE_CHECKS} />;
-    default: return <Text style={styles.headerMeta}>Not in the native app yet.</Text>;
+    case "pay": return <PaymentSettings />;
+    case "offers": return <EarlyFriendSettings />;
+    case "fees": return <SwapSettings />;
+    case "rider": return <RiderAppSettings />;
+    case "login": return <PhoneCodeSetting />;
+    case "handover": return <HandoverCodesSetting />;
+    case "support": return <SupportSettings />;
+    default: return null;
   }
 }
 
@@ -159,6 +168,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         ) : (
           <AdminSettings
             onOpen={setSetView}
+            lines={settingsLines(readSettings())}
             onSignOut={gate?.signOut}
             me={gate ? { first: gate.name.split(" ")[0], email: gate.email } : null}
           />
