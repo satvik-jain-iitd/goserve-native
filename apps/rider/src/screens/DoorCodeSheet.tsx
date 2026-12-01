@@ -1,7 +1,8 @@
-// Port of origin/main:app/src/screens/DoorCodeSheet.tsx (story 1669). The rider types the customer's 4 digit code; the fourth digit checks it.
+// Port of GoServe web origin/main (ac13c7ab):app/src/screens/DoorCodeSheet.tsx (story 1669). The rider types the customer's 4 digit code; the fourth digit checks it.
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, View, Text, TextInput, Pressable, StyleSheet, Linking } from "react-native";
-import { Palette, Radius } from "@goserve/design-system";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 
 export type CodeAnswer = { kind: "ok" } | { kind: "wrong" } | { kind: "locked" } | { kind: "net" } | { kind: "off" } | { kind: "other"; message: string };
 
@@ -27,6 +28,7 @@ export default function DoorCodeSheet({ short, verify, notice, supportPhone, onD
   const [code, setCode] = useState("");
   const [line, setLine] = useState<string | null>(null);
   const [kind, setKind] = useState<"idle" | "checking" | "wrong" | "locked" | "other">("idle");
+  const insets = useSafeAreaInsets();
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
@@ -50,11 +52,11 @@ export default function DoorCodeSheet({ short, verify, notice, supportPhone, onD
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} />
-      <View style={s.sheet}>
+      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
+      <View style={[s.sheet, { paddingBottom: Spacing.base + insets.bottom }]}>
         <View style={s.head}>
           <Text style={s.title}>Customer's code</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}><Text style={s.close}>✕</Text></Pressable>
+          <Pressable onPress={onClose} accessibilityRole="button" hitSlop={12}><Text style={s.close}>Close</Text></Pressable>
         </View>
         <Text style={s.lead}>Ask the customer for the 4 digit code on their order screen. Order {short}</Text>
         <View style={s.boxes}>
@@ -73,21 +75,21 @@ export default function DoorCodeSheet({ short, verify, notice, supportPhone, onD
 }
 
 const s = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { backgroundColor: Palette.surface, padding: 20, paddingBottom: 36, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  title: { fontSize: 20, fontWeight: "700", color: Palette.ink },
-  close: { fontSize: 18, color: Palette.muted },
-  lead: { fontSize: 15, color: Palette.muted, marginBottom: 16 },
-  boxes: { flexDirection: "row", gap: 12, justifyContent: "center", position: "relative" },
-  box: { width: 56, height: 64, borderWidth: 1.5, borderColor: Palette.muted, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: Palette.surface },
+  scrim: { flex: 1, backgroundColor: Palette.ink, opacity: 0.45 },
+  sheet: { backgroundColor: Palette.paper, padding: Spacing.base, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md },
+  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: Spacing.md, marginBottom: Spacing.sm },
+  title: { flex: 1, fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
+  close: { fontFamily: FontFamilies.bodyMedium, fontSize: 15, color: Palette.primary },
+  lead: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.textMuted, marginBottom: Spacing.base },
+  boxes: { flexDirection: "row", gap: Spacing.md, justifyContent: "center", position: "relative" },
+  box: { width: 56, height: 64, borderWidth: 1.5, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: Palette.paper },
   boxBad: { borderColor: Palette.error },
   boxOff: { opacity: 0.5 },
-  digit: { fontSize: 26, fontWeight: "700", color: Palette.ink },
-  hidden: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.01, color: "transparent" },
-  line: { minHeight: 40, marginTop: 12, fontSize: 14 },
+  digit: { fontFamily: FontFamilies.mono, fontSize: 26, color: Palette.ink },
+  hidden: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.01 },
+  line: { minHeight: 40, marginTop: Spacing.md, fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 20 },
   err: { color: Palette.error },
-  meta: { color: Palette.muted },
-  btn: { marginTop: 12, height: 48, borderRadius: Radius.sm, borderWidth: 1, borderColor: Palette.primary, alignItems: "center", justifyContent: "center" },
-  btnText: { color: Palette.primary, fontWeight: "600", fontSize: 16 },
+  meta: { color: Palette.textMuted },
+  btn: { marginTop: Spacing.md, minHeight: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, alignItems: "center", justifyContent: "center" },
+  btnText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.primary },
 });

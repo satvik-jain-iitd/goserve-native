@@ -16,6 +16,8 @@ test("DoorCodeSheet: renders title, lead and order short id", () => {
   assert.ok(html.includes("Customer"));
   assert.ok(html.includes("4 digit code"));
   assert.ok(html.includes("#A12"));
+  assert.ok(html.includes(">Close<") && !html.includes("✕"), "web's sheet head says Close");
+  assert.ok(html.includes("Ask the customer for the 4 digit code on their order screen. Order "));
 });
 
 test("DoorCodeSheet: shows switched-on notice only when notice is set", () => {
