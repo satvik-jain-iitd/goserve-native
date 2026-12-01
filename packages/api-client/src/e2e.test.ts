@@ -155,3 +155,31 @@ test("e2e: getKitchenOrders keeps an order the kitchen made ready, declined or t
   const tickets = await apiClient.getKitchenTickets();
   assert.ok(!tickets.some((t) => t.orderId === ready.id || t.orderId === declined.id));
 });
+
+test("e2e: getRiderJobs holds ready, with-the-rider and delivered-today orders, and nothing else", async () => {
+  const mk = () =>
+    apiClient.createOrder({
+      items: [{ id: "r-1", menuItemId: "item-1", name: "Classic Rajma Chawal Bowl", price: 139, quantity: 1, isVeg: true, totalItemPrice: 139 }],
+      address: MOCK_DELIVERY_ADDRESS,
+      paymentMethod: "cod",
+    });
+  const [fresh, ready, out, arriving, done, refused] = [await mk(), await mk(), await mk(), await mk(), await mk(), await mk()];
+  await apiClient.updateTicketStatus(fresh.id, "preparing");   // still the kitchen's
+  await apiClient.updateTicketStatus(ready.id, "ready_for_pickup");
+  await apiClient.updateTripStatus(out.id, "out_for_delivery");
+  await apiClient.updateTripStatus(arriving.id, "arriving");
+  await apiClient.updateTripStatus(done.id, "delivered");
+  await apiClient.cancelOrder(refused.id, "refused_at_door");
+
+  const jobs = await apiClient.getRiderJobs();
+  const status = (id: string) => jobs.find((o) => o.id === id)?.status;
+  assert.strictEqual(status(ready.id), "ready_for_pickup");
+  assert.strictEqual(status(out.id), "out_for_delivery");
+  assert.strictEqual(status(arriving.id), "arriving");
+  assert.strictEqual(status(done.id), "delivered");
+  assert.strictEqual(status(fresh.id), undefined, "an order still cooking is not the rider's");
+  assert.strictEqual(status(refused.id), undefined, "a cancelled order is not a job");
+  assert.ok(!jobs.some((o) => o.id === "ord-seed-1"), "an order delivered yesterday is not in today's list");
+  const saved = jobs.find((o) => o.id === done.id)!;
+  assert.ok(!isNaN(Date.parse(saved.actualDeliveryTime ?? "")), "the delivery time is a real time");
+});

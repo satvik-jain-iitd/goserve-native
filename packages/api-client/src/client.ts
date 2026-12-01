@@ -269,6 +269,18 @@ export class GoServeApiClient {
     return { ...this.rider };
   }
 
+  /** The rider's jobs: orders ready for pick up or with the rider, plus those delivered today. */
+  // ponytail: the mock has one rider, so this is every such order; filter by rider id when there is a second one.
+  async getRiderJobs(): Promise<Order[]> {
+    const live: OrderStatus[] = ["ready_for_pickup", "rider_assigned", "out_for_delivery", "arriving"];
+    const today = new Date().toDateString();
+    const day = (o: Order) => {
+      const at = new Date(o.actualDeliveryTime ?? "");   // an old row may hold words ("12 mins"), not a time
+      return (isNaN(at.getTime()) ? new Date(o.createdAt) : at).toDateString();
+    };
+    return Array.from(this.orders.values()).filter((o) => live.includes(o.status) || (o.status === "delivered" && day(o) === today));
+  }
+
   async updateTripStatus(orderId: string, status: OrderStatus): Promise<void> {
     this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
@@ -276,7 +288,7 @@ export class GoServeApiClient {
 
     order.status = status;
     if (status === "delivered") {
-      order.actualDeliveryTime = "13 mins";
+      order.actualDeliveryTime = new Date().toISOString();   // a time, as the kitchen and rider screens read it (was the words "13 mins")
       this.rider.completedTripsToday += 1;
       this.rider.totalEarningsToday += 45;
     }

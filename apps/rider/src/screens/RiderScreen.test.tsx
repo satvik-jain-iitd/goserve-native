@@ -3,34 +3,156 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { RiderScreen } from "./RiderScreen";
+import { Order, OrderStatus } from "@goserve/domain-models";
+import {
+  RiderScreen, webStatus, riderJobs, deliveredToday, cashInHand, paidLabel, paidShort, firstName, addressLine, orderNo, metres, distanceText,
+} from "./RiderScreen";
+import { RiderGateState } from "./RiderGate";
 
-test("RiderScreen: component instantiates cleanly as React component", () => {
-  const element = React.createElement(RiderScreen, {
-    testID: "test-rider-screen",
-  });
-  assert.ok(element);
-  assert.equal(element.type, RiderScreen);
+const NOW = new Date();
+const ago = (min: number) => new Date(NOW.getTime() - min * 60_000).toISOString();
+const order = (id: string, status: OrderStatus, more: Partial<Order> = {}): Order => ({
+  id, displayId: `GS-${id}`, customerId: "c", customerName: "Satvik Jain", customerPhone: "+91 98110 12345",
+  address: { id: "a", label: "Home", houseNumber: "402", streetName: "Boring Road", landmark: "Near the temple", city: "Patna", state: "Bihar", pincode: "800001", contactName: "Satvik", contactPhone: "+91 98110 12345", location: { latitude: 25.612, longitude: 85.123 } },
+  items: [{ id: "l1", menuItemId: "item-1", name: "Ghar Ki Veg Thali", price: 119, quantity: 2, isVeg: true, totalItemPrice: 238 }],
+  pricing: { itemTotal: 238, deliveryFee: 0, packagingFee: 0, platformFee: 0, gstAmount: 12, tipAmount: 0, discountAmount: 0, grandTotal: 250 },
+  status, paymentMethod: "cod", paymentStatus: "pending", createdAt: ago(10), estimatedDeliveryTime: "14 mins", ...more,
+} as Order);
+
+const gate: RiderGateState = { riderId: "rider-1", name: "Raju Kumar", phone: "+91 98110 99887", online: true, flipOnline: async () => {}, signOut: () => {} };
+const html = (orders: Order[], props: Partial<React.ComponentProps<typeof RiderScreen>> = {}) =>
+  renderToStaticMarkup(<RiderScreen gate={gate} initialOrders={orders} {...props} />);
+const has = (page: string, ...words: string[]) => words.forEach((w) => assert.ok(page.includes(w), `must show "${w}"`));
+const hasNot = (page: string, ...words: string[]) => words.forEach((w) => assert.ok(!page.includes(w), `must not show "${w}"`));
+
+test("status map: each native status stands for one web status", () => {
+  assert.equal(webStatus("ready_for_pickup"), "ready");
+  assert.equal(webStatus("rider_assigned"), "ready");
+  assert.equal(webStatus("out_for_delivery"), "out_for_delivery");
+  assert.equal(webStatus("arriving"), "out_for_delivery");
+  assert.equal(webStatus("delivered"), "delivered");
+  assert.equal(webStatus("cancelled"), "cancelled");
+  assert.equal(webStatus("preparing"), null);
+  assert.equal(webStatus("confirmed"), null);
 });
 
-test("RiderScreen: contracts for 3 tabs (Delivery, Today, Me) matching origin/main", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(RiderScreen, {
-      testID: "test-rider-screen",
-      gate: {
-        riderId: "rider-1",
-        name: "Raju Kumar",
-        phone: "+91 98110 99887",
-        online: true,
-        flipOnline: async () => {},
-        signOut: () => {},
-      },
-    })
-  );
+test("jobs: Ready and On the way only, oldest first, a stuck order last", () => {
+  const all = [order("P", "preparing"), order("B", "out_for_delivery", { createdAt: ago(5) }), order("A", "ready_for_pickup", { createdAt: ago(9) }),
+    order("OLD", "ready_for_pickup", { createdAt: ago(60 * 13) }), order("D", "delivered"), order("X", "cancelled")];
+  assert.deepEqual(riderJobs(all).map((o) => o.id), ["A", "B", "OLD"]);
+});
 
-  assert.ok(html.includes("test-rider-screen"), "Must render testID");
-  assert.ok(html.includes("Delivery"), "Must render Delivery tab");
-  assert.ok(html.includes("Today"), "Must render Today tab");
-  assert.ok(html.includes("Me"), "Must render Me tab");
-  assert.ok(html.includes("Raju Kumar"), "Must render rider name");
+test("today and cash: only today's deliveries; cash is pay-at-door not marked UPI", () => {
+  const d1 = order("D1", "delivered", { actualDeliveryTime: ago(1) });
+  const d2 = order("D2", "delivered", { actualDeliveryTime: ago(3) });
+  const d3 = order("D3", "delivered", { actualDeliveryTime: ago(2), paymentMethod: "upi_intent" });
+  const old = order("D0", "delivered", { createdAt: ago(60 * 48), actualDeliveryTime: "12 mins" });
+  const today = deliveredToday([d2, old, d1, d3, order("R", "ready_for_pickup")]);
+  assert.deepEqual(today.map((o) => o.id), ["D1", "D3", "D2"], "newest first");
+  assert.equal(cashInHand(today), 500);
+  assert.equal(cashInHand(today, { D1: "upi_door", D2: "cash" }), 250);
+});
+
+test("words: web's helpers", () => {
+  assert.equal(paidLabel("cash"), "Cash collected");
+  assert.equal(paidLabel("upi_door"), "Paid by UPI");
+  assert.equal(paidLabel(undefined), "Collected");
+  assert.deepEqual([paidShort("cash"), paidShort("upi_door"), paidShort(null)], ["Cash", "UPI", "Collected"]);
+  assert.equal(firstName("Satvik Jain"), "Satvik");
+  assert.equal(firstName(""), "customer");
+  assert.equal(orderNo(order("7", "delivered")), "GS-7");
+  assert.equal(addressLine(order("7", "delivered")), "402, Boring Road, Near the temple");
+  assert.equal(distanceText(144), "140 m");
+  assert.equal(distanceText(1540), "1.5 km");
+  assert.ok(Math.abs(metres(25.612, 85.123, 25.612, 85.133) - 1003) < 10);
+});
+
+test("tabs: Delivery, Today and Me, with no count in a label", () => {
+  const page = html([order("R1", "ready_for_pickup")]);
+  has(page, ">Delivery<", ">Today<", ">Me<");
+  hasNot(page, "Delivery (");
+});
+
+test("Delivery, no job: Waiting for a delivery online, You are offline offline", () => {
+  const on = html([]);
+  has(on, "Deliveries", "Online", "Waiting for a delivery", "No deliveries yet. Keep this page open.", "Today · 0 delivered", "Go offline");
+  const off = renderToStaticMarkup(<RiderScreen gate={{ ...gate, online: false }} initialOrders={[]} />);
+  has(off, "Offline", "You are offline", "While online, this phone shares your location.", "Go online");
+  hasNot(off, "Go offline");
+  hasNot(on, "No deliveries right now", "Duty Status");
+});
+
+test("Pick up, one order: the slip, Picked up, and no code to type", () => {
+  const page = html([order("R1", "ready_for_pickup"), order("O1", "out_for_delivery", { createdAt: ago(2) })]);
+  has(page, "Pick up", "Ready", "Order number", "GS-R1", "2 × Ghar Ki Veg Thali", "Deliver to", "402, Boring Road, Near the temple", "To collect at door", "₹250", "Picked up", "1 more waiting");
+  hasNot(page, "Rider&#x27;s code", "Pick up from kitchen", "Code for the kitchen");
+});
+
+test("Pick up with the hand-over code on: the code shows, no button", () => {
+  const page = html([order("R1", "ready_for_pickup")], { pickupCode: "4821" });
+  has(page, "Code for the kitchen", "4821", "Tell this code to the kitchen.", "The order goes On the way by itself.");
+  hasNot(page, ">Picked up<");
+});
+
+test("Pick up, a trip: every ready packet is ticked, then Picked up all", () => {
+  const page = html([order("R1", "ready_for_pickup"), order("R2", "rider_assigned", { createdAt: ago(4) })]);
+  has(page, "This trip · 2 packets", "GS-R1", "GS-R2", "To collect, 2 doors", "₹500", "2 packet baaki · thaile me rakh kar tick karein", "Picked up all");
+});
+
+test("On the way: who, the total, Could not deliver, then the door steps", () => {
+  const way = html([order("O1", "out_for_delivery", { deliveryNotes: "Ring the bell twice" })], { supportPhone: "+911234567890" });
+  has(way, "On the way", "No. GS-O1", "Satvik Jain", "402, Boring Road", "Call Satvik", "Navigate", "Note ·", "Ring the bell twice", "To collect at door", "Could not deliver?", "Call GoServe", "I am at the door");
+  hasNot(way, "Say at the door", ">Collect<", "km away · on the way");
+
+  const noPin = order("O2", "out_for_delivery");
+  (noPin.address as any).location = undefined;
+  const near = html([noPin]);
+  has(near, "Arriving · tell Satvik");
+  hasNot(near, "Navigate", "I am at the door");
+
+  const door = html([order("A1", "arriving")], { supportPhone: "+911234567890" });
+  has(door, "Say at the door", "Namaste sir, main Raju, GoServe kitchen team se. Thank you for ordering.", "Call support", ">Collect<");
+  hasNot(door, "Call GoServe", "Arriving · tell", "&amp; Complete");
+
+  const online = html([order("A2", "arriving", { paymentMethod: "upi_intent" })]);
+  has(online, "Paid online", ">Delivered<");
+  hasNot(online, ">Collect<", "To collect at door");
+});
+
+test("Collect payment: the amount is on the slip, never in a button", () => {
+  const job = order("A1", "arriving");
+  const page = html([job], { initialView: { collectId: "A1" } });
+  has(page, "Collect payment", "Satvik Jain", "To collect", "₹250", "Money not collected?", ">Took cash<", "Back");
+  hasNot(page, "Paid by UPI", "Took cash ₹");
+  const upi = html([job], { initialView: { collectId: "A1" }, methods: ["cash", "upi_door"], qrUrl: "https://example.com/qr.png" });
+  has(upi, "Pehle paisa, phir button.", ">Took cash<", ">Paid by UPI<");
+  const noQr = html([job], { initialView: { collectId: "A1" }, methods: ["cash", "upi_door"] });
+  has(noQr, "UPI at the door has no QR yet. Take cash, or ask the admin to upload the QR.");
+  hasNot(noQr, ">Paid by UPI<");
+});
+
+test("Delivered slip: the stamp, the time, the cash he holds and a true next step", () => {
+  const d = order("D1", "delivered", { actualDeliveryTime: ago(1) });
+  const last = html([d], { initialView: { doneId: "D1" } });
+  has(last, "Delivery", "No. GS-D1", "Delivered", "At the door", "Collected", "₹250", "Cash aapke paas ₹250", "Koi order nahin · kitchen par lautein", ">Done<");
+  const more = html([d, order("R1", "ready_for_pickup")], { initialView: { doneId: "D1" } });
+  has(more, ">Next delivery<");
+  hasNot(more, "Koi order nahin", "Next delivery ›");
+});
+
+test("Today: the cash row, then one row per delivery; empty says so", () => {
+  const page = html([order("D1", "delivered", { actualDeliveryTime: ago(1) }), order("R1", "ready_for_pickup")], { initialTab: "today" });
+  has(page, "1 delivered", "Cash aapke paas", "Aaj raat kitchen me jama karein", "₹250", "No. GS-D1 · ", "Satvik Jain · 402, Boring Road, Near the temple", "Collected");
+  hasNot(page, "Cash in hand", "in hand", "Older due", "No deliveries yet today");
+  const closes = html([], { initialTab: "today", kitchen: { closes: "23:00" } });
+  has(closes, "Aaj raat kitchen me jama karein · 23:00 tak", "No deliveries yet today", "Each delivery lands here with its cash.");
+});
+
+test("Me: rows only, no duty switch", () => {
+  const page = html([], { initialTab: "me", kitchen: { lat: 25.612, lng: 85.1215, phone: "+911234567890" } });
+  has(page, "Raju Kumar", "Phone", "+91 98110 99887", "Kitchen ka raasta", "Kitchen ko call", "Send feedback", "Sign out");
+  hasNot(page, "Duty Status", "ONLINE", "OFFLINE");
+  const bare = renderToStaticMarkup(<RiderScreen gate={{ ...gate, phone: null }} initialOrders={[]} initialTab="me" kitchen={null} />);
+  has(bare, "Not saved yet");
+  hasNot(bare, "Kitchen ka raasta", "Kitchen ko call");
 });
