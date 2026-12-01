@@ -1,424 +1,213 @@
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-  Platform,
-  Alert,
-} from "react-native";
+// "Your bill": port of web origin/main:app/src/screens/BillScreen.tsx (ac13c7ab).
+// The slip, the Offers, who and where, how you pay, and a bottom bar that says what is missing: phone first, then the map, then Place order.
+// Owner rules over web: no km for the customer (web prints it on the place row), and the bar is cut from the page by one flat line, with no shadow.
+// BillView is the screen as props (the web shape); BillScreen fills it from the cart.
+import React, { useRef, useState } from "react";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
+import type { PricingBreakdown } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
+import { calculateCartPricing } from "@goserve/validation";
 import { apiClient } from "@goserve/api-client";
-import { GoEmptyState, GoIcon } from "@goserve/ui-components";
+import { GoIcon } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
 import { PaperBillDocket, BillLineItem } from "../components/PaperBillDocket";
-import { DeliveryDetailsCard } from "../components/DeliveryDetailsCard";
-import {
-  DoorPaymentMethod,
-  DoorPaymentType,
-} from "../components/DoorPaymentMethod";
+import { DeliveryDetailsCard, isPhone } from "../components/DeliveryDetailsCard";
+import { DoorPaymentMethod, DoorPaymentType } from "../components/DoorPaymentMethod";
+
+// Web lib/errorLines.ts: the server's words never reach the screen.
+export const TRY_LATER = "We could not place your order. Nothing was charged. Try again in a minute.";
+export const CODE_INVALID = "That code is not valid.";
+
+export interface BillViewProps {
+  lines: BillLineItem[];
+  pricing: PricingBreakdown;
+  kitchenName: string;
+  pin?: string | null;
+  address: string;
+  confirmed: boolean; // the place has a point the customer set
+  onChangePlace: () => void;
+  onConfirmPlace: () => void;
+  note: string;
+  onNote: (v: string) => void;
+  phone: string;
+  savedPhone?: string | null;
+  onPhone: (v: string) => void;
+  codeError: string | null;
+  onApply: (code: string) => void;
+  onRemove: () => void;
+  door: DoorPaymentType | null;
+  onDoor: (v: DoorPaymentType) => void;
+  sending: boolean;
+  error: string | null;
+  onBack: () => void;
+  onPlace: () => void;
+  testID?: string;
+}
+
+export const BillView: React.FC<BillViewProps> = ({
+  lines, pricing, kitchenName, pin, address, confirmed, onChangePlace, onConfirmPlace, note, onNote, phone, savedPhone, onPhone,
+  codeError, onApply, onRemove, door, onDoor, sending, error, onBack, onPlace, testID = "bill-screen",
+}) => {
+  const insets = useSafeAreaInsets();
+  const [typed, setTyped] = useState("");
+  const phoneRef = useRef<React.ElementRef<typeof TextInput>>(null);
+  const empty = lines.length === 0;
+  const phoneOk = isPhone(phone);
+  const needPhone = !empty && !phoneOk;
+  const needMap = !empty && phoneOk && !confirmed;
+  const total = formatCurrencyINR(pricing.grandTotal);
+  const coupon = pricing.appliedCoupon;
+  // ponytail: web also has "Fix the bill first" (a sold-out dish, with the swap sheet), "Try again" / "No price yet" (the quote failed),
+  // grey loading bars, the whole-screen OfflineEmpty, the "kitchen changed" line under the title and a "Sign in" way out.
+  // The mock client has no quote, no sold-out answer and no sign-in refusal, so none of them can happen here. Port them with the real quote call.
+  return (
+    <View style={s.screen} testID={testID}>
+      <View style={[s.head, { paddingTop: Math.max(insets.top, Spacing.base) + Spacing.sm }]}>
+        <TouchableOpacity style={s.back} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to menu"><Text style={s.backMark}>‹</Text></TouchableOpacity>
+        <Text style={s.h1} accessibilityRole="header">Your bill</Text>
+      </View>
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <PaperBillDocket kitchenName={kitchenName} pin={pin} items={lines} deliveryFee={pricing.deliveryFee} packagingFee={pricing.packagingFee} platformFee={pricing.platformFee}
+          taxAmount={pricing.gstAmount} discount={pricing.discountAmount} couponCode={coupon} total={pricing.grandTotal} onBack={onBack} />
+        {!empty && (
+          <>
+            {/* ponytail: web lists the quote's offers here and hides the block when there are none. The mock client has no offers list, so only the code box and the applied code show. */}
+            <View style={s.offers} accessibilityLabel="Offers">
+              <Text style={s.small}>Offers</Text>
+              {!!coupon && (
+                <View style={s.offer}>
+                  <View style={s.tick}><GoIcon.Check size={12} color={Palette.onPrimary} /></View>
+                  <Text style={[s.code, s.mono]}>{coupon}</Text>
+                  <Text style={s.save}>Save {formatCurrencyINR(pricing.discountAmount)}</Text>
+                  <TouchableOpacity style={s.link} onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${coupon}`}><Text style={s.linkText}>Remove</Text></TouchableOpacity>
+                </View>
+              )}
+              <View style={s.codeRow}>
+                <TextInput style={[s.input, s.mono, !!codeError && s.inputBad]} placeholder="Have a code?" placeholderTextColor={Palette.muted} autoCapitalize="characters" maxLength={40}
+                  value={typed} onChangeText={(t) => setTyped(t.toUpperCase())} onSubmitEditing={() => typed.trim() && onApply(typed)} accessibilityLabel="Have a code?" />
+                <TouchableOpacity style={s.ghost} onPress={() => typed.trim() && onApply(typed)} accessibilityRole="button" accessibilityLabel="Apply code"><Text style={s.linkText}>Apply</Text></TouchableOpacity>
+              </View>
+              {!!codeError && <Text style={s.error} accessibilityRole="alert">{codeError}</Text>}
+            </View>
+            <DeliveryDetailsCard phone={phone} savedPhone={savedPhone} onPhone={onPhone} phoneRef={phoneRef} addressText={address} onChangeAddress={onChangePlace} note={note} onChangeNote={onNote} />
+            <DoorPaymentMethod selectedMethod={door} onSelectMethod={onDoor} />
+            {!!error && <Text style={[s.error, s.placeError]} accessibilityRole="alert">{error}</Text>}
+          </>
+        )}
+      </ScrollView>
+      {!empty && (
+        <View style={[s.foot, { paddingBottom: Math.max(insets.bottom, Spacing.md) }]}>
+          {/* The total sits near the button; the button says only the action. */}
+          <View style={s.footRow}><Text style={s.footLabel}>To pay at the door</Text><Text style={[s.footTotal, s.mono]} testID="bill-foot-total">{total}</Text></View>
+          <TouchableOpacity style={[s.bar, sending && s.off]} disabled={sending} activeOpacity={0.85} accessibilityRole="button" testID="bill-place"
+            onPress={needPhone ? () => phoneRef.current?.focus() : needMap ? onConfirmPlace : onPlace}>
+            <Text style={s.barText}>{sending ? "Placing…" : needPhone ? (phone.trim() ? "Check your phone number ›" : "Add your phone number ›") : needMap ? "Confirm on the map ›" : "Place order ›"}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+};
 
 export interface BillScreenProps {
   onBack: () => void;
   onOrderPlaced: () => void;
   onChangeAddress?: () => void;
+  kitchenName?: string;
   testID?: string;
 }
 
-/**
- * BillScreen — Canonical GoServe Bill matching origin/main:app/src/screens/BillScreen.tsx
- * Features the signature torn-top paper slip (.ui-slip), who and where, door payment, and Place order.
- */
-export const BillScreen: React.FC<BillScreenProps> = ({
-  onBack,
-  onOrderPlaced,
-  onChangeAddress,
-  testID = "bill-screen",
-}) => {
-  const insets = useSafeAreaInsets();
-  const {
-    items,
-    pricing,
-    clearCart,
-    address,
-    setAddress,
-    couponCode,
-    setCouponCode,
-    setActiveOrder,
-  } = useCart();
+export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", testID }) => {
+  const { items, pricing, clearCart, address, couponCode, setCouponCode, setActiveOrder } = useCart();
+  const saved = (address.contactPhone ?? "").replace(/\D/g, "").slice(-10); // "+91 98765 43210" -> the ten digits
+  const [phone, setPhone] = useState(saved);
+  const [door, setDoor] = useState<DoorPaymentType | null>("cash"); // ponytail: web reads the methods Admin has on (payment_methods_on) and picks from them; the mock client has no such read, so both show and cash, the first, is picked
+  const [note, setNote] = useState("");
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const [doorPayment, setDoorPayment] = useState<DoorPaymentType>("upi_door");
-  const [kitchenNote, setKitchenNote] = useState<string>("");
-  const [typedCoupon, setTypedCoupon] = useState<string>("");
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const topPadding = Math.max(insets.top, 16) + 8;
-  const bottomPadding = Math.max(insets.bottom, 16) + 16;
-
-  const handleApplyCoupon = () => {
-    const code = typedCoupon.trim().toUpperCase();
-    if (!code) return;
-    if (code === "WELCOME50") {
-      setCouponCode("WELCOME50");
-      setCouponError(null);
-      Alert.alert("Coupon Applied!", "You saved ₹50 on this order.");
-    } else {
-      setCouponError("Invalid coupon code. Try WELCOME50");
-    }
+  const apply = (raw: string) => {
+    const code = raw.trim().toUpperCase();
+    // ponytail: web asks the server (the quote) if a code is good; here the local price maker is asked, so only the codes it knows pass.
+    const ok = calculateCartPricing(items, 0, code).discountAmount > 0;
+    setCodeError(ok ? null : CODE_INVALID);
+    if (ok) setCouponCode(code);
   };
 
-  const handlePlaceOrder = async () => {
+  const place = async () => {
+    setSending(true);
+    setError(null);
     try {
-      setIsSubmitting(true);
-
-      const createdOrder = await apiClient.createOrder({
+      const order = await apiClient.createOrder({
         items,
-        address: {
-          ...address,
-          deliveryInstructions: kitchenNote,
-        },
-        paymentMethod: doorPayment === "cash" ? "cod" : "upi_intent",
+        address: { ...address, contactPhone: phone, deliveryInstructions: note },
+        paymentMethod: door === "upi_door" ? "upi_intent" : "cod",
         tipAmount: 0,
         couponCode,
       });
-
-      setActiveOrder(createdOrder);
+      setActiveOrder(order);
       clearCart();
-      setIsSubmitting(false);
       onOrderPlaced();
-    } catch (err) {
-      console.error("Order creation failed", err);
-      setIsSubmitting(false);
-      Alert.alert("Order Failed", "Unable to place order. Please try again.");
+    } catch {
+      setError(TRY_LATER); // ponytail: web has one line per refusal code (customerLine); the mock client throws no codes
+    } finally {
+      setSending(false);
     }
   };
 
-  if (items.length === 0) {
-    return (
-      <View style={styles.container} testID={testID}>
-        <View style={[styles.header, { paddingTop: topPadding }]}>
-          <TouchableOpacity
-            onPress={onBack}
-            style={styles.backBtn}
-            accessibilityLabel="Back to menu"
-          >
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Your bill</Text>
-          <View style={{ width: 40 }} />
-        </View>
-        <GoEmptyState
-          icon={<GoIcon.CurryBowl size={40} color={Palette.forestGreen} />}
-          title="Your plate is empty"
-          description="Explore our home-style thalis, rajma chawal bowls and ghee rotis."
-          actionTitle="Browse Menu"
-          onAction={onBack}
-        />
-      </View>
-    );
-  }
-
-  const billLines: BillLineItem[] = items.map((i) => ({
-    id: i.id,
-    name: i.name,
-    quantity: i.quantity,
-    price: i.price,
-    isVeg: i.isVeg,
-  }));
-
-  const fullAddress = `${address.houseNumber ? address.houseNumber + ", " : ""}${
-    address.streetName || "Near Boring Road Crossing, Patna 800001"
-  }`;
-
+  const point = address.location;
   return (
-    <View style={styles.container} testID={testID}>
-      {/* 1. Header */}
-      <View style={[styles.header, { paddingTop: topPadding }]}>
-        <TouchableOpacity
-          onPress={onBack}
-          style={styles.backBtn}
-          accessibilityLabel="Back to menu"
-        >
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
-        <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>Your bill</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
-            <GoIcon.Lightning size={12} color={Palette.forestGreen} style={{ marginRight: 3 }} />
-            <Text style={styles.headerSub}>14 mins</Text>
-          </View>
-        </View>
-        <View style={{ width: 40 }} />
-      </View>
-
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomPadding + 80 },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* 2. Paper Bill Docket (.ui-slip) with TornTop */}
-        <PaperBillDocket
-          kitchenName="GoServe Central Patna"
-          pin={address.pincode || "800001"}
-          items={billLines}
-          itemTotal={pricing.itemTotal}
-          deliveryFee={pricing.deliveryFee}
-          packagingFee={pricing.packagingFee}
-          discount={pricing.discountAmount}
-          taxAmount={pricing.gstAmount}
-          total={pricing.grandTotal}
-          onAddMore={onBack}
-        />
-
-        {/* 3. Offers / Coupon Section */}
-        <View style={styles.couponCard}>
-          <Text style={styles.couponLegend}>OFFERS & PROMOS</Text>
-          <View style={styles.couponInputRow}>
-            <TextInput
-              style={styles.couponInput}
-              placeholder="Have a code?"
-              placeholderTextColor={Palette.muted}
-              autoCapitalize="characters"
-              value={typedCoupon}
-              onChangeText={(text) => {
-                setTypedCoupon(text.toUpperCase());
-                setCouponError(null);
-              }}
-            />
-            <TouchableOpacity
-              onPress={handleApplyCoupon}
-              style={styles.applyBtn}
-              accessibilityLabel="Apply code"
-            >
-              <Text style={styles.applyBtnText}>Apply</Text>
-            </TouchableOpacity>
-          </View>
-          {couponError && (
-            <Text style={styles.couponErrorText}>{couponError}</Text>
-          )}
-          {couponCode && (
-            <View style={styles.appliedTagRow}>
-              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-                <GoIcon.Check size={14} color={Palette.forestGreen} style={{ marginRight: 4 }} />
-                <Text style={styles.appliedTagText}>
-                  Code <Text style={{ fontWeight: "700" }}>{couponCode}</Text> applied (Saved {formatCurrencyINR(pricing.discountAmount)})
-                </Text>
-              </View>
-              <TouchableOpacity onPress={() => setCouponCode(undefined)}>
-                <Text style={styles.removeTagText}>Remove</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-
-        {/* 4. Contact Phone, Delivery Address & Kitchen Note */}
-        <DeliveryDetailsCard
-          phone={address.contactPhone || "9876543210"}
-          onUpdatePhone={(phone) => setAddress({ ...address, contactPhone: phone })}
-          addressText={fullAddress}
-          onChangeAddress={onChangeAddress || onBack}
-          note={kitchenNote}
-          onChangeNote={setKitchenNote}
-        />
-
-        {/* 5. Door Payment Radiogroup */}
-        <DoorPaymentMethod
-          selectedMethod={doorPayment}
-          onSelectMethod={setDoorPayment}
-        />
-      </ScrollView>
-
-      {/* 6. Sticky Floating Bottom Bar (.ui-sticky.float.bill-foot) */}
-      <View style={[styles.bottomBarWrapper, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <TouchableOpacity
-          onPress={handlePlaceOrder}
-          disabled={isSubmitting}
-          style={[styles.placeOrderBtn, isSubmitting && styles.placeOrderBtnDisabled]}
-          activeOpacity={0.85}
-          accessibilityLabel="Place order"
-        >
-          <Text style={styles.placeOrderLeft}>
-            {doorPayment === "upi_door" ? "UPI" : "Cash"} · {formatCurrencyINR(pricing.grandTotal)}
-          </Text>
-          <Text style={styles.placeOrderRight}>
-            {isSubmitting ? "Placing…" : "Place order ›"}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    <BillView
+      testID={testID}
+      lines={items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price }))}
+      pricing={pricing}
+      kitchenName={kitchenName}
+      pin={address.pincode}
+      address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}
+      confirmed={!!point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude)}
+      onChangePlace={onChangeAddress ?? onBack}
+      onConfirmPlace={onChangeAddress ?? onBack}
+      note={note} onNote={setNote}
+      phone={phone} savedPhone={saved} onPhone={setPhone}
+      codeError={codeError} onApply={apply} onRemove={() => { setCodeError(null); setCouponCode(undefined); }}
+      door={door} onDoor={setDoor}
+      sending={sending} error={error}
+      onBack={onBack} onPlace={place}
+    />
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Palette.cream,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(38, 53, 40, 0.08)",
-    backgroundColor: Palette.cream,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: Radius.sm, // Square with small radius (6px)
-    backgroundColor: "rgba(38, 53, 40, 0.06)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backArrow: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: Palette.deepGreen,
-  },
-  headerTitleCol: {
-    alignItems: "center",
-  },
-  headerTitle: {
-    ...Typography.title,
-    fontSize: 18,
-    fontWeight: "800",
-    color: Palette.ink,
-  },
-  headerSub: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 12,
-    fontWeight: "600",
-    color: Palette.deepGreen,
-    marginTop: 2,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  couponCard: {
-    backgroundColor: Palette.surface,
-    borderRadius: Radius.sm, // Square with small radius (6px)
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.12)",
-    padding: 16,
-    marginTop: 10,
-  },
-  couponLegend: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 11,
-    fontWeight: "700",
-    color: Palette.muted,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  couponInputRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  couponInput: {
-    flex: 1,
-    height: 42,
-    backgroundColor: Palette.cream,
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.18)",
-    borderRadius: Radius.sm,
-    paddingHorizontal: 12,
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 14,
-    color: Palette.ink,
-  },
-  applyBtn: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: Palette.deepGreen,
-    borderRadius: Radius.sm,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  applyBtnText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Palette.deepGreen,
-  },
-  couponErrorText: {
-    fontSize: 12,
-    color: Palette.error,
-    marginTop: 4,
-  },
-  appliedTagRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(38, 53, 40, 0.08)",
-  },
-  appliedTagText: {
-    fontSize: 12,
-    color: Palette.primary,
-  },
-  removeTagText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Palette.error,
-  },
-  bottomBarWrapper: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: Palette.surface,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(38, 53, 40, 0.1)",
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    ...Platform.select({
-      web: {
-        boxShadow: "0 -4px 16px rgba(0, 0, 0, 0.06)",
-      },
-      default: {
-        shadowColor: Palette.black,
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-        elevation: 6,
-      },
-    }),
-  },
-  placeOrderBtn: {
-    backgroundColor: Palette.deepGreen,
-    borderRadius: Radius.sm, // Owner rule: square-shaped with small radius (6px), no circular pill
-    height: 52,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  placeOrderBtnDisabled: {
-    opacity: 0.6,
-  },
-  placeOrderLeft: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 15,
-    fontWeight: "700",
-    color: Palette.cream,
-  },
-  placeOrderRight: {
-    ...Typography.headline,
-    fontSize: 15,
-    fontWeight: "700",
-    color: Palette.cream,
-  },
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: Palette.cream },
+  head: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md },
+  back: { width: 44, height: 44, justifyContent: "center" },
+  backMark: { fontSize: 32, lineHeight: 36, color: Palette.ink },
+  h1: { ...Typography.title, color: Palette.ink },
+  scroll: { paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg },
+  mono: { fontFamily: FontFamilies.mono },
+  small: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.muted },
+  offers: { marginTop: Spacing.base, gap: Spacing.sm },
+  offer: { flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 48, paddingHorizontal: Spacing.md, borderWidth: 2, borderColor: Palette.primary, borderRadius: Radius.sm, backgroundColor: Palette.surface },
+  tick: { width: 20, height: 20, borderRadius: 10, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
+  code: { flex: 1, fontSize: 13, color: Palette.ink },
+  save: { ...Typography.bodySmall, color: Palette.ink },
+  link: { minHeight: 44, justifyContent: "center" },
+  linkText: { ...Typography.bodyMedium, color: Palette.primary },
+  codeRow: { flexDirection: "row", gap: Spacing.sm },
+  input: { flex: 1, height: 44, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surface, fontSize: 14, color: Palette.ink },
+  inputBad: { borderColor: Palette.error },
+  ghost: { height: 44, paddingHorizontal: Spacing.base, borderWidth: 1, borderColor: Palette.primary, borderRadius: Radius.sm, justifyContent: "center" },
+  error: { ...Typography.bodySmall, color: Palette.error },
+  placeError: { marginTop: Spacing.md },
+  // One flat line across the full width cuts the bar from the page.
+  foot: { borderTopWidth: 1, borderTopColor: Palette.hairline, backgroundColor: Palette.surface, paddingHorizontal: Spacing.base, paddingTop: Spacing.md, gap: Spacing.sm },
+  footRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  footLabel: { ...Typography.bodySmall, color: Palette.muted },
+  footTotal: { ...Typography.titleMedium, color: Palette.ink },
+  bar: { height: 52, borderRadius: Radius.sm, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
+  barText: { ...Typography.bodyMedium, color: Palette.onPrimary },
+  off: { opacity: 0.6 },
 });

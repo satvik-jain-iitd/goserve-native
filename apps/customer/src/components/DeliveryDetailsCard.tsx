@@ -1,24 +1,19 @@
+// Who and where on the Bill: port of the .ui-form rows of web origin/main:app/src/screens/BillScreen.tsx (ac13c7ab).
+// The phone (a saved row with Change, or the field), the place as words with Change, and one note for the kitchen.
+// Owner rule over web: no km for the customer, so the place row is always named "Serving at" (web prints "N km from your current location" when far).
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-  Platform,
-} from "react-native";
-import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from "react-native";
+import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 
 export const NOTE_MAX = 200;
+export const isPhone = (text: string): boolean => /^[6-9]\d{9}$/.test(text); // web lib/profile.ts
 
 export interface DeliveryDetailsCardProps {
   phone: string;
-  onChangePhone?: () => void;
-  onUpdatePhone?: (phone: string) => void;
+  savedPhone?: string | null; // the phone kept on the account
+  onPhone: (phone: string) => void;
+  phoneRef?: React.ComponentProps<typeof TextInput>["ref"];
   addressText: string;
-  farKm?: number | null;
   onChangeAddress: () => void;
   note: string;
   onChangeNote: (note: string) => void;
@@ -26,245 +21,55 @@ export interface DeliveryDetailsCardProps {
   testID?: string;
 }
 
-/**
- * DeliveryDetailsCard — Contact Phone, Delivery Address, and Kitchen Note
- * Matches origin/main:app/src/screens/BillScreen.tsx (.ui-phone-row, PlaceRow, and .ui-field note)
- */
 export const DeliveryDetailsCard: React.FC<DeliveryDetailsCardProps> = ({
-  phone,
-  onChangePhone,
-  onUpdatePhone,
-  addressText,
-  farKm = null,
-  onChangeAddress,
-  note,
-  onChangeNote,
-  style,
-  testID = "delivery-details-card",
+  phone, savedPhone = null, onPhone, phoneRef, addressText, onChangeAddress, note, onChangeNote, style, testID = "delivery-details-card",
 }) => {
-  const [isEditingPhone, setIsEditingPhone] = useState(false);
-
+  const [changing, setChanging] = useState(false); // Change turns the saved row into the field, in place
+  const savedRow = !!savedPhone && isPhone(savedPhone) && phone === savedPhone && !changing;
   return (
-    <View style={[styles.container, style]} testID={testID}>
-      {/* 1. Rider Phone Row */}
-      {isEditingPhone ? (
-        <View style={styles.fieldBlock}>
-          <Text style={styles.fieldLabel}>Phone number · the rider calls you on it</Text>
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.phoneInput}
-              keyboardType="number-pad"
-              maxLength={10}
-              placeholder="10 digit number"
-              placeholderTextColor={Palette.muted}
-              value={phone}
-              onChangeText={(text) => onUpdatePhone?.(text.replace(/\D/g, ""))}
-              autoFocus
-            />
-            <TouchableOpacity
-              onPress={() => setIsEditingPhone(false)}
-              style={styles.doneBtn}
-            >
-              <Text style={styles.doneBtnText}>Done</Text>
-            </TouchableOpacity>
-          </View>
+    <View style={[s.card, style]} testID={testID}>
+      {savedRow ? (
+        <View style={s.row}>
+          <View style={s.rowMain}><Text style={s.small}>The rider calls you on</Text><Text style={[s.value, s.mono]}>{phone}</Text></View>
+          <TouchableOpacity style={s.change} onPress={() => setChanging(true)} accessibilityRole="button" accessibilityLabel="Change phone number"><Text style={s.changeText}>Change</Text></TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.row}>
-          <View style={styles.rowLeft}>
-            <Text style={styles.rowLabel}>The rider calls you on</Text>
-            <Text style={styles.monoValue}>{phone || "Add phone"}</Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => {
-              if (onChangePhone) {
-                onChangePhone();
-              } else {
-                setIsEditingPhone(true);
-              }
-            }}
-            style={styles.changeBtn}
-            accessibilityLabel="Change phone number"
-          >
-            <Text style={styles.changeText}>Change</Text>
-          </TouchableOpacity>
+        <View style={s.field}>
+          <Text style={s.label}>Phone number · the rider calls you on it</Text>
+          <TextInput ref={phoneRef} style={[s.input, s.mono]} keyboardType="number-pad" maxLength={10} placeholder="10 digit number" placeholderTextColor={Palette.muted}
+            value={phone} onChangeText={(t) => onPhone(t.replace(/\D/g, ""))} autoFocus={changing} autoComplete="tel" accessibilityLabel="Phone number" testID="bill-phone" />
         </View>
       )}
-
-      <View style={styles.solidDivider} />
-
-      {/* 2. Deliver To Address Row (PlaceRow) */}
-      <View style={styles.row}>
-        <View style={styles.rowLeft}>
-          <Text style={styles.rowLabel}>
-            {farKm != null
-              ? `${farKm} km from your current location`
-              : "Deliver to"}
-          </Text>
-          <Text style={styles.addressValue} numberOfLines={2}>
-            {addressText.trim() || "Not set yet"}
-          </Text>
-        </View>
-        <TouchableOpacity
-          onPress={onChangeAddress}
-          style={styles.changeBtn}
-          accessibilityLabel="Change address"
-        >
-          <Text style={styles.changeText}>Change</Text>
-        </TouchableOpacity>
+      <View style={s.line} />
+      <View style={s.row} accessibilityLabel="Serving at">
+        <View style={s.rowMain}><Text style={s.small}>Serving at</Text><Text style={s.value}>{addressText.trim() || "Not set yet"}</Text></View>
+        <TouchableOpacity style={s.change} onPress={onChangeAddress} accessibilityRole="button" accessibilityLabel="Change address"><Text style={s.changeText}>Change</Text></TouchableOpacity>
       </View>
-
-      <View style={styles.solidDivider} />
-
-      {/* 3. Note for the Kitchen */}
-      <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>Note for the kitchen (optional)</Text>
-        <TextInput
-          style={styles.noteInput}
-          multiline
-          numberOfLines={2}
-          maxLength={NOTE_MAX}
-          placeholder="e.g. less spicy, no onion"
-          placeholderTextColor={Palette.muted}
-          value={note}
-          onChangeText={onChangeNote}
-        />
-        <View style={styles.counterRow}>
-          <Text style={styles.counterText}>
-            {note.length} / {NOTE_MAX}
-          </Text>
-        </View>
+      <View style={s.line} />
+      <View style={s.field}>
+        <Text style={s.label}>Note for the kitchen (optional)</Text>
+        <TextInput style={[s.input, s.note]} multiline numberOfLines={2} maxLength={NOTE_MAX} placeholder="e.g. less spicy, no onion" placeholderTextColor={Palette.muted}
+          value={note} onChangeText={onChangeNote} accessibilityLabel="Note for the kitchen" />
+        <Text style={[s.small, s.count]}>{note.length} / {NOTE_MAX}</Text>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: Palette.surface,
-    borderRadius: Radius.sm, // Square with small radius (6px)
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.12)",
-    padding: 16,
-    marginVertical: 10,
-    ...Platform.select({
-      web: {
-        boxShadow: "0 2px 8px rgba(38, 53, 40, 0.04)",
-      },
-      default: {
-        shadowColor: Palette.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.04,
-        shadowRadius: 4,
-        elevation: 1,
-      },
-    }),
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 4,
-  },
-  rowLeft: {
-    flex: 1,
-    marginRight: 12,
-  },
-  rowLabel: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 11,
-    fontWeight: "700",
-    color: Palette.muted,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 3,
-  },
-  monoValue: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 15,
-    fontWeight: "700",
-    color: Palette.ink,
-  },
-  addressValue: {
-    ...Typography.body,
-    fontSize: 14,
-    color: Palette.ink,
-    lineHeight: 18,
-    fontWeight: "500",
-  },
-  changeBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: Radius.sm, // Owner rule: square with small radius (6px), no circular pill
-    backgroundColor: "rgba(38, 53, 40, 0.06)",
-  },
-  changeText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Palette.deepGreen,
-  },
-  solidDivider: {
-    height: 1,
-    backgroundColor: "rgba(38, 53, 40, 0.08)",
-    marginVertical: 12,
-  },
-  fieldBlock: {
-    gap: 6,
-  },
-  fieldLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Palette.muted,
-  },
-  inputRow: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "center",
-  },
-  phoneInput: {
-    flex: 1,
-    height: 42,
-    backgroundColor: Palette.cream,
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.18)",
-    borderRadius: Radius.sm,
-    paddingHorizontal: 12,
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 15,
-    fontWeight: "600",
-    color: Palette.ink,
-  },
-  doneBtn: {
-    backgroundColor: Palette.deepGreen,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: Radius.sm,
-  },
-  doneBtnText: {
-    color: Palette.cream,
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  noteInput: {
-    backgroundColor: Palette.cream,
-    borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.18)",
-    borderRadius: Radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: Palette.ink,
-    minHeight: 52,
-    textAlignVertical: "top",
-  },
-  counterRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    marginTop: 2,
-  },
-  counterText: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 11,
-    color: Palette.muted,
-  },
+const s = StyleSheet.create({
+  card: { backgroundColor: Palette.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: Palette.border, padding: Spacing.base, marginTop: Spacing.base },
+  row: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+  rowMain: { flex: 1 },
+  small: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.muted },
+  value: { ...Typography.body, color: Palette.ink, marginTop: 2 },
+  mono: { fontFamily: FontFamilies.mono },
+  change: { minHeight: 44, justifyContent: "center", paddingHorizontal: Spacing.sm },
+  changeText: { ...Typography.bodyMedium, color: Palette.forestGreen },
+  line: { height: 1, backgroundColor: Palette.border, marginVertical: Spacing.md },
+  field: { gap: Spacing.xs },
+  label: { ...Typography.bodySmall, color: Palette.muted },
+  // A field has the colour of the sheet it sits on (white card, white field).
+  input: { minHeight: 44, backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontSize: 15, color: Palette.ink },
+  note: { minHeight: 56, paddingVertical: Spacing.sm, textAlignVertical: "top" },
+  count: { textAlign: "right" },
 });
