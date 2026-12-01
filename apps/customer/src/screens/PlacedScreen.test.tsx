@@ -3,77 +3,153 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PlacedScreen } from "./PlacedScreen";
+import type { Order } from "@goserve/domain-models";
+import { PlacedScreen, dueAt, etaView, declinedReason, riderShortName, webStatus } from "./PlacedScreen";
 
-test("PlacedScreen: component instantiates cleanly as React component function", () => {
-  assert.strictEqual(
-    typeof PlacedScreen,
-    "function",
-    "PlacedScreen should be a functional component"
-  );
+const T0 = Date.parse("2026-12-01T20:00:00");
+const order = (over: Partial<Order> = {}): Order => ({
+  id: "ord-1",
+  displayId: "GS-4829",
+  customerId: "c1",
+  customerName: "Satvik",
+  customerPhone: "+91 98110 12345",
+  address: { id: "a1", label: "Home", houseNumber: "Flat 402", streetName: "Boring Road", pincode: "800001", city: "Patna", state: "Bihar", location: { latitude: 25.61, longitude: 85.12 }, contactName: "Satvik", contactPhone: "+91 98110 12345" },
+  items: [{ id: "l1", menuItemId: "m1", name: "Ghar Ki Veg Thali", price: 119, quantity: 2, isVeg: true, totalItemPrice: 238 }],
+  pricing: { itemTotal: 238, deliveryFee: 0, packagingFee: 10, platformFee: 0, gstAmount: 0, tipAmount: 0, discountAmount: 20, grandTotal: 228 },
+  status: "confirmed",
+  paymentMethod: "cod",
+  paymentStatus: "pending",
+  createdAt: new Date(T0).toISOString(),
+  estimatedDeliveryTime: new Date(Date.now() + 14 * 60_000 - 5_000).toISOString(),
+  ...over,
+});
+const html = (over: Partial<Order> = {}, props: Partial<React.ComponentProps<typeof PlacedScreen>> = {}) =>
+  renderToStaticMarkup(React.createElement(PlacedScreen, { order: order(over), kitchenName: "GoServe Central Patna", ...props }));
+const text = (h: string) => h.replace(/<[^>]+>/g, "|");
 
-  const element = React.createElement(PlacedScreen, {
-    orderId: "GS-4829",
-    onBackToHome: () => {},
-  });
-
-  assert.ok(element, "PlacedScreen React element created successfully");
-  assert.equal(element.type, PlacedScreen);
+test("native status maps to the web status", () => {
+  assert.equal(webStatus("confirmed"), "placed");
+  assert.equal(webStatus("kitchen_accepted"), "accepted");
+  assert.equal(webStatus("rider_assigned"), "ready");
+  assert.equal(webStatus("arriving"), "out_for_delivery");
 });
 
-test("PlacedScreen: renders 1:1 paper docket with kitchen head, status stamp, and ETA", () => {
-  const element = React.createElement(PlacedScreen, {
-    orderId: "GS-4829",
-  });
-
-  const html = renderToStaticMarkup(element);
-
-  // Header & docket
-  assert.ok(html.includes("Order placed"), "Renders 'Order placed' title");
-  assert.ok(html.includes("Live"), "Renders 'Live' indicator");
-  assert.ok(html.includes("GoServe Central Patna"), "Renders kitchen name");
-  assert.ok(html.includes("No. GS-4829"), "Renders order ID");
-  assert.ok(html.includes("COOKING IN KITCHEN"), "Renders rubber status stamp");
-  assert.ok(html.includes("min"), "Renders ETA minutes");
+test("etaView: counts down, never under 1, never goes up, names the wait when held", () => {
+  const due = new Date(T0 + 14 * 60_000).toISOString();
+  assert.deepEqual(etaView(due, T0, "placed"), { kind: "time", min: 14, line: "On time" });
+  assert.deepEqual(etaView(due, T0 + 20 * 60_000, "preparing"), { kind: "time", min: 1, line: "Waiting on the kitchen" });
+  // The server moved the time out: the number the customer saw (9) holds.
+  assert.deepEqual(etaView(due, T0, "out_for_delivery", 9), { kind: "time", min: 9, line: "Waiting on the rider" });
+  assert.deepEqual(etaView(due, T0, "placed", 20), { kind: "time", min: 14, line: "On time" });
+  assert.deepEqual(etaView("14 mins", T0, "placed"), { kind: "working" });
+  assert.deepEqual(etaView(undefined, T0, "placed"), { kind: "working" });
 });
 
-test("PlacedScreen: renders RiderRow, 3-step timeline, and address block", () => {
-  const element = React.createElement(PlacedScreen, {
-    orderId: "GS-4829",
-  });
-
-  const html = renderToStaticMarkup(element);
-
-  // Rider Row
-  assert.ok(html.includes("Ramesh Kumar"), "Renders assigned rider name");
-  assert.ok(html.includes("is on the way"), "Rider line states the step");
-  assert.ok(!/\bkm\b/.test(html), "No km for the customer (owner rule, 30 Nov 2026)");
-
-  // Timeline
-  assert.ok(html.includes("Order progress"), "Renders timeline header");
-  assert.ok(html.includes("Cooking in kitchen"), "Renders active step");
-
-  // Address
-  assert.ok(html.includes("Patna"), "Renders delivery address with city");
+test("declinedReason: words are the kitchen's, a code is the rider's, none is the customer's", () => {
+  assert.equal(declinedReason({ status: "cancelled", cancellationReason: "We ran out of paneer" }), "We ran out of paneer");
+  assert.equal(declinedReason({ status: "cancelled", cancellationReason: "refused_at_door" }), null);
+  assert.equal(declinedReason({ status: "cancelled" }), null);
+  assert.equal(declinedReason({ status: "preparing", cancellationReason: "x y" }), null);
 });
 
-test("PlacedScreen: contracts for full-width stacked action buttons and onBackToHome callback", () => {
-  let backedToHome = false;
-  const onBackToHome = () => {
-    backedToHome = true;
-  };
+test("riderShortName: first name, initials for a long one, a default for none", () => {
+  assert.equal(riderShortName("Ramesh Kumar"), "Ramesh");
+  assert.equal(riderShortName("Venkatanarasimha Raju"), "V.R.");
+  assert.equal(riderShortName(""), "Your rider");
+});
 
-  const element = React.createElement(PlacedScreen, {
-    orderId: "GS-4829",
-    onBackToHome,
-  });
+test("placed: title, slip, minutes with no clock time, tracker, cancel button", () => {
+  const h = html();
+  const t = text(h);
+  assert.ok(t.includes("|Order placed|"));
+  assert.ok(!t.includes("|Live|"), "no Live mark on a placed order");
+  assert.ok(t.includes("GoServe Central Patna · 800001"));
+  assert.ok(t.includes("No. GS-4829"));
+  assert.ok(t.includes("|Placed|"), "the stamp");
+  assert.ok(t.includes("|14 min|") && t.includes("|On time|"));
+  assert.ok(!/\bBy \d/.test(t) && !/\d:\d\d [ap]m/.test(t), "a promise is minutes, never a clock time");
+  assert.ok(!/\bkm\b/.test(t), "no km for the customer");
+  assert.ok(t.includes("2 × Ghar Ki Veg Thali") && t.includes("|238|"));
+  assert.ok(t.includes("|Delivery|") && t.includes("|Free|"));
+  assert.ok(t.includes("|Packaging|") && t.includes("|10|") && t.includes("|Discount|") && t.includes("−20"));
+  assert.ok(t.includes("|To pay at door|") && t.includes("|₹228|"));
+  assert.ok(h.includes('aria-label="Order progress"'));
+  assert.ok(t.includes("|Placed|") && t.includes("|Accepted|") && t.includes("|Cooking|") && t.includes("|Now|"));
+  assert.ok(!t.includes("Ready, rider picks up"), "only three rows show");
+  assert.ok(t.includes("Flat 402, Boring Road, Patna"));
+  assert.ok(t.includes("|Cancel order|"));
+  assert.ok(!t.includes("Back to menu|") && !t.includes("Ping me"), "no extra button, no second ask for alerts");
+});
 
-  assert.equal(typeof element.props.onBackToHome, "function");
-  element.props.onBackToHome();
-  assert.equal(backedToHome, true);
+test("an estimate that is not a time says so; the mock's words count from the order's start", () => {
+  assert.ok(text(html({ estimatedDeliveryTime: "soon" })).includes("|Working out the time|"));
+  assert.equal(dueAt({ createdAt: new Date(T0).toISOString(), estimatedDeliveryTime: "14 mins" }), new Date(T0 + 14 * 60_000).toISOString());
+  assert.ok(text(html({ createdAt: new Date().toISOString(), estimatedDeliveryTime: "14 mins" })).includes("|14 min|"));
+});
 
-  const html = renderToStaticMarkup(element);
-  assert.ok(html.includes("Cancel order"), "Renders 'Cancel order' button");
-  assert.ok(html.includes("Call the rider"), "Renders 'Call the rider' button");
-  assert.ok(html.includes("Back to menu"), "Renders 'Back to menu' button");
+test("cooking: Your order, Live, no cancel; Call the kitchen only with a number", () => {
+  const t = text(html({ status: "preparing" }));
+  assert.ok(t.includes("|Your order|") && t.includes("|Live|") && t.includes("|Cooking|"));
+  assert.ok(!t.includes("Cancel order") && !t.includes("Call the kitchen"));
+  assert.ok(text(html({ status: "preparing" }, { kitchenPhone: "+911234" })).includes("|Call the kitchen|"));
+  assert.ok(text(html({ status: "preparing" }, { online: false })).includes("|Offline|"));
+  assert.ok(text(html({ status: "preparing" }, { online: false })).includes("No connection. This page shows your last update"));
+});
+
+test("ready: the rider line and Call the rider, done steps show their time", () => {
+  const t = text(html({ status: "rider_assigned", riderName: "Ramesh Kumar", riderPhone: "+919812345678" }, { kitchenPhone: "+911234", times: { preparing: "2026-12-01T20:05:00" } }));
+  assert.ok(t.includes("|Ramesh|") && t.includes("is bringing your order."));
+  assert.ok(t.includes("|Ready, rider picks up|") && t.includes("|8:05 pm|"));
+  assert.ok(t.includes("|Call the rider|") && !t.includes("Call the kitchen"));
+});
+
+test("on the way: map row in place of the rider line, delivery code, at the door", () => {
+  const base = { status: "out_for_delivery" as const, riderName: "Ramesh Kumar", riderPhone: "+919812345678" };
+  const h = html({ ...base, riderLocation: { latitude: 25.6, longitude: 85.1 } }, { dropCode: "4821" });
+  const t = text(h);
+  assert.ok(h.includes('aria-label="See the rider on Google Maps"') && t.includes("|See your rider on the map|"));
+  assert.ok(!t.includes("is bringing your order."));
+  assert.ok(t.includes("|Delivery code|") && t.includes("|4821|") && t.includes("Tell it to the rider when the food is in your hands."));
+  assert.ok(!text(html(base, { dropCode: "abc" })).includes("Delivery code"), "only digits are a code");
+  assert.ok(!text(html({ status: "preparing" }, { dropCode: "4821" })).includes("Delivery code"), "only on the way");
+  const door = text(html({ ...base, status: "arriving" }));
+  assert.ok(door.includes("|Rider at your door|") && door.includes("is at your door."));
+});
+
+test("delivered: no minutes, no tracker, the door time, feedback last", () => {
+  const h = html({ status: "delivered", actualDeliveryTime: "2026-12-01T20:31:00" }, { supportPhone: "+911800" });
+  const t = text(h);
+  assert.ok(h.includes('aria-label="Order, delivered"') && t.includes("|Delivered|"));
+  assert.ok(t.includes("At your door ") && t.includes("|8:31 pm|"));
+  assert.ok(t.includes("1 Dec 8:00 pm · "), "a finished slip says when it was ordered");
+  assert.ok(!t.includes(" min|") && !h.includes("Order progress") && !t.includes("|Live|") && !t.includes("Flat 402"));
+  assert.ok(t.includes("|Cash paid|") && t.includes("|₹228|"));
+  assert.ok(text(html({ status: "delivered", paymentMethod: "upi_intent" })).includes("|Paid by UPI at the door|"));
+  assert.ok(t.includes("|Help|") && t.indexOf("|Call support|") < t.indexOf("|Share feedback|"));
+  assert.ok(!t.includes("Cancel order"));
+});
+
+test("cancelled by the customer: stamp, nothing to pay, no tracker, no cancel button", () => {
+  const h = html({ status: "cancelled" }, { times: { cancelled: "2026-12-01T20:03:00" } });
+  const t = text(h);
+  assert.ok(t.includes("|Your order|") && t.includes("|Cancelled|"));
+  assert.ok(t.includes("Cancelled at ") && t.includes("|8:03 pm|"));
+  assert.ok(t.includes("|Nothing to pay|") && t.includes("|₹0|"));
+  assert.ok(!t.includes(" min|") && !h.includes("Order progress") && !t.includes("Cancel order") && !t.includes("could not take"));
+  assert.ok(t.includes("|Share feedback|"));
+});
+
+test("declined by the kitchen: its words, nothing charged, Order something else last", () => {
+  const t = text(html({ status: "cancelled", cancellationReason: "We ran out of paneer" }, { kitchenPhone: "+911234", times: { cancelled: "2026-12-01T20:04:00" } }));
+  assert.ok(t.includes("|Declined|"));
+  assert.ok(t.includes("GoServe Central Patna could not take this order.") && t.includes("“We ran out of paneer”"));
+  assert.ok(t.includes("Declined 8:04 pm · 4 min after you ordered"));
+  assert.ok(t.includes("|Nothing was charged.|") && t.includes("|Nothing to pay|"));
+  assert.ok(t.indexOf("|Call the kitchen|") < t.indexOf("|Order something else|"));
+  assert.ok(!t.includes("Share feedback") && !t.includes("Cancelled at"));
+});
+
+test("no order: only the header", () => {
+  const t = text(renderToStaticMarkup(React.createElement(PlacedScreen, {})));
+  assert.ok(t.includes("|Your order|") && !t.includes("No."));
 });

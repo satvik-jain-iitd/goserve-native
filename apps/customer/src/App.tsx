@@ -260,7 +260,14 @@ const CustomerAppContent: React.FC = () => {
         )}
 
         {currentScreen === "tracking" && (
-          <PlacedScreen orderId={openOrderId} onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }} />
+          <PlacedScreen
+            order={orders.find((o) => o.id === openOrderId) ?? activeOrder}
+            kitchenName="GoServe Central Patna"
+            online={online}
+            onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
+            onFeedback={() => setShowFeedbackModal(true)}
+            /* ponytail: no kitchen phone, support phone, step times or delivery code in the native API yet, so those parts stay hidden */
+          />
         )}
 
         {currentScreen === "history" && (
