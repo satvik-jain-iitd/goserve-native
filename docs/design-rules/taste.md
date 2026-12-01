@@ -150,3 +150,14 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: an exclusive pick of 2 or 3 things (joined bar, M168); filters (checkboxes in a sheet, M170).
 - Enforce: AUTO (component test: a sliding row ends with a chip cut by the edge when it overflows; a wrapping row is at most two lines at 360 px width). GATE (reviewer checks which case the row is: fixed set or growing list).
 - Picture: img/M172.png (A and B are both right, each for its case)
+
+## M174 Dish count stepper (28 Oct 2026; width settled 1 Dec 2026)
+- One stepper (minus, count, plus) for every dish, a thali too. Boxed, 44 px tall, from 0 to 20.
+- At 0 the minus goes grey; at 20 the plus goes grey. An end button is disabled, never hidden. The control never changes shape (no "ADD" pill at 0).
+- Settled 1 Dec 2026: the minus and plus parts are 44 px wide. The app has them at 40 px today; that is a fix to make.
+- Reason (owner agreed, 1 Dec 2026): learn one control and it works on the whole menu. A part that never leaves never moves the row ("no layout shift"). A touch target under 44 px gets missed.
+- Applies to: every place a dish count changes (menu, dish sheet, bill).
+- Does not apply to: a number the user types (phone, flat); a count that is only shown.
+- Enforce: AUTO (component test: every part of the stepper is at least 44 by 44 px; at 0 and at 20 the end button is disabled and still on screen; lint: dish rows use only the one shared stepper).
+- Picture: img/M174.png
+- To fix: stepper minus and plus are 40 px wide in the app (web and native).
