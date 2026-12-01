@@ -18,18 +18,8 @@ export type KitchenTab = "new" | "cooking" | "kitchen";
 
 // ---- The pure part, a port of web origin/main:app/src/lib/kitchen.ts on the native Order ----
 
-/** The web status a native status stands for; null = not the kitchen's yet (web shows an order only once it is placed and paid). */
-const WEB: Record<OrderStatus, string | null> = {
-  created: null, payment_pending: null, payment_failed: null,
-  confirmed: "placed",
-  kitchen_accepted: "accepted",
-  preparing: "preparing",
-  ready_for_pickup: "ready", rider_assigned: "ready",   // a rider is named, the food is still on the counter
-  out_for_delivery: "out_for_delivery", arriving: "out_for_delivery",
-  delivered: "delivered",
-  cancelled: "cancelled",
-};
-export const webStatus = (status: OrderStatus): string | null => WEB[status] ?? null;
+import { webStatus } from "@goserve/domain-models";
+export { webStatus };
 
 const STEPS: Record<string, { to: OrderStatus; label: string }> = {
   placed: { to: "kitchen_accepted", label: "Accept" },

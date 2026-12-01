@@ -1,5 +1,6 @@
 // The rider app, section for section from web origin/main:app/src/screens/RiderScreen.tsx (boards R3 to R9):
 // one delivery in hand (Delivery), today's cash (Today), and Me.
+import { webStatus as sharedWebStatus } from "@goserve/domain-models";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Modal, Linking, Image, BackHandler, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,13 +22,10 @@ export type KitchenCard = { lat?: number | null; lng?: number | null; phone?: st
 // ---- The pure part, a port of web origin/main:app/src/lib/kitchen.ts, rider.ts and riderMap.ts on the native Order ----
 
 /** The web status a native status stands for; null = not the rider's (web's rider sees Ready, On the way and Delivered only). */
-const WEB: Partial<Record<OrderStatus, "ready" | "out_for_delivery" | "delivered" | "cancelled">> = {
-  ready_for_pickup: "ready", rider_assigned: "ready",   // a rider is named, the food is still on the counter
-  out_for_delivery: "out_for_delivery", arriving: "out_for_delivery",   // native "arriving" = web's order.arriving event on an On the way order
-  delivered: "delivered",
-  cancelled: "cancelled",
+export const webStatus = (status: OrderStatus): "ready" | "out_for_delivery" | "delivered" | "cancelled" | null => {
+  const w = sharedWebStatus(status);
+  return w === "placed" || w === "accepted" || w === "preparing" ? null : w;
 };
-export const webStatus = (status: OrderStatus) => WEB[status] ?? null;
 
 export const orderNo = (o: Pick<Order, "id" | "displayId">): string => o.displayId || o.id.slice(0, 8);
 export const firstName = (name: string | null | undefined): string => (name ?? "").trim().split(/\s+/)[0] || "customer";

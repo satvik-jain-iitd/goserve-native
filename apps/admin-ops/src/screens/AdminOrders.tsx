@@ -7,18 +7,8 @@ import type { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 
-export type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
-
-/** Native order steps in web's words. An order not yet confirmed (unpaid, failed) is not shown to the admin. */
-export const webStatus = (s: Order["status"]): WebStatus | null =>
-  s === "confirmed" ? "placed"
-    : s === "kitchen_accepted" ? "accepted"
-    : s === "preparing" ? "preparing"
-    : s === "ready_for_pickup" || s === "rider_assigned" ? "ready"
-    : s === "out_for_delivery" || s === "arriving" ? "out_for_delivery"
-    : s === "delivered" ? "delivered"
-    : s === "cancelled" ? "cancelled"
-    : null;
+import { webStatus, type WebStatus } from "@goserve/domain-models";
+export { webStatus, type WebStatus };
 
 const LABELS: Record<WebStatus, string> = { placed: "Placed", accepted: "Accepted", preparing: "Cooking", ready: "Ready", out_for_delivery: "On the way", delivered: "Delivered", cancelled: "Cancelled" };
 /** The staff apps say "New" for a placed order; the customer sees "Placed". */
