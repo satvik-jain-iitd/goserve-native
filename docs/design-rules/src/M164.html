@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M164</title><link rel="stylesheet" href="base.css">
+<style>.sh{background:#fff;border:1px solid #c9ccbd;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#263528;align-items:center}
+.t{font-size:15px;font-weight:700}.row{display:flex;gap:8px;justify-content:center}
+.b{width:40px;height:48px;border:1.5px solid #7d8a76;border-radius:6px;display:flex;align-items:center;justify-content:center;font:500 20px "DM Mono",monospace;background:#fff}
+.on{border:2px solid #45654e}</style></head><body>
+<div class="panel good"><div class="label">GOOD: one row of equal boxes, in the middle</div>
+<div class="sh"><span class="t">Hand-over code</span><div class="row"><div class="b">4</div><div class="b">8</div><div class="b on">|</div><div class="b"></div></div></div>
+<div class="cap">One control. Every box has one width, one height, one gap.</div></div>
+<div class="panel bad"><div class="label">BAD: boxes sized one by one</div>
+<div class="sh" style="align-items:flex-start"><span class="t">Hand-over code</span><div class="row" style="gap:3px"><div class="b" style="width:52px">4</div><div class="b" style="width:30px;height:40px;margin-left:9px">8</div><div class="b on" style="width:44px;height:54px">|</div><div class="b" style="width:34px;margin-left:14px"></div></div></div>
+<div class="cap">Each box got its own size and gap. The row hangs at the left.</div></div>
+</body></html>

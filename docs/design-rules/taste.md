@@ -95,3 +95,13 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: a field made for long text (cancel reason, feedback). That one is a big box from the start.
 - Enforce: AUTO (component test: type 200 characters in a one-line field; its height is the same before and after).
 - Picture: none yet.
+
+## M164, M166 Code and PIN boxes (8 and 24 Nov 2026)
+- A code or PIN is one control: one row of equal boxes. One width, one height, one gap, set in one place. Never sized box by box.
+- The row sits in the middle of the sheet. The hand-over code is four boxes.
+- The count of boxes comes from the code's length (hand-over 4, phone code 6). The size stays the same.
+- Reason (owner agreed, 1 Dec 2026): uneven boxes look like rushed work. On a screen where money or an order changes hands, that breaks trust.
+- Applies to: every code or PIN entry in every app (phone code, hand-over code, door code, pickup code).
+- Does not apply to: a normal text field that takes digits (phone number, flat number).
+- Enforce: AUTO (component test: every box in a code row has the same width and height, gaps are equal, the row is centred; lint: code rows come only from the one shared component).
+- Picture: img/M164.png
