@@ -3,7 +3,7 @@ import { View, StyleSheet, Platform, Modal } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
-import { MenuItem, CustomizerOption, DeliveryAddress } from "@goserve/domain-models";
+import { MenuItem, CustomizerOption, DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
@@ -14,7 +14,8 @@ import { AreaScreen } from "./screens/AreaScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
+import { apiClient } from "@goserve/api-client";
+import { OrdersScreen } from "./screens/OrdersScreen";
 import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
@@ -80,6 +81,31 @@ const CustomerAppContent: React.FC = () => {
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
   const [online, setOnline] = useState(isOnline());
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [openOrderId, setOpenOrderId] = useState<string | undefined>(undefined);
+
+  // History reads the orders each time it opens.
+  useEffect(() => {
+    if (currentScreen !== "history") return;
+    let alive = true;
+    setOrdersLoading(true);
+    apiClient.getCustomerOrders()
+      .then((list) => { if (alive) setOrders(list); })
+      .catch(() => {})
+      .finally(() => { if (alive) setOrdersLoading(false); });
+    return () => { alive = false; };
+  }, [currentScreen]);
+
+  // Order again: the same dishes go into the bill. A dish that left the menu is skipped.
+  const handleOrderAgain = async (o: Order) => {
+    const menu = await apiClient.getMenu();
+    for (const line of o.items) {
+      const dish = menu.find((m) => m.id === line.menuItemId);
+      if (dish) for (let n = 0; n < line.quantity; n++) addItem(dish);
+    }
+    setCurrentScreen("cart");
+  };
 
   // ponytail: web online/offline events only; native needs @react-native-community/netinfo (not installed).
   useEffect(() => {
@@ -216,13 +242,17 @@ const CustomerAppContent: React.FC = () => {
         )}
 
         {currentScreen === "tracking" && (
-          <PlacedScreen onBackToHome={() => setCurrentScreen("home")} />
+          <PlacedScreen orderId={openOrderId} onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }} />
         )}
 
         {currentScreen === "history" && (
-          <OrderHistoryScreen
-            onBack={() => setCurrentScreen("home")}
-            onReorder={() => setCurrentScreen("cart")}
+          <OrdersScreen
+            orders={orders}
+            loading={ordersLoading}
+            kitchenName="GoServe Central Patna"
+            onOpen={(o) => { setOpenOrderId(o.id); setCurrentScreen("tracking"); }}
+            onAgain={handleOrderAgain}
+            onMenu={() => setCurrentScreen("home")}
           />
         )}
 
