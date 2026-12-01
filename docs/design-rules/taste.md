@@ -130,3 +130,12 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: 4 or more options; options that need a line of help; filters where many can be picked (M170); action buttons.
 - Enforce: AUTO (lint: no pill-shaped or chip group used for an exclusive pick; component test: bar parts are equal width and 44 px tall). GATE (reviewer checks the three cases above on a new screen).
 - Picture: img/M168.png
+
+## M170 Filters (7 Nov 2026; mark on the button settled 1 Dec 2026)
+- Filters open in a sheet. Each filter is a checkbox, and many can be picked at once.
+- Settled 1 Dec 2026: when a filter is on, the filter button shows a small mark, so nobody wonders where the dishes went.
+- Reason (owner agreed, 1 Dec 2026): a checkbox says "pick many" at a glance. A sheet keeps the space above the list free, so a filter row never pushes the list down.
+- Applies to: every list that can be filtered, in every app.
+- Does not apply to: an exclusive pick of 2 or 3 things (joined bar, M168); search (M167).
+- Enforce: AUTO (component test: filters render as checkboxes inside a sheet; the filter button has a mark when any filter is on). GATE (reviewer checks no filter chip row sits above a list).
+- Picture: none yet.
