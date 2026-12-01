@@ -116,3 +116,17 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: a form field that is not a search (it has a name above it, M159).
 - Enforce: AUTO (component test: search has a left magnifier; the clear control has no text, a 44 px hit area and the "Clear search" label; lint: no filled primary button inside a search bar).
 - Picture: img/M167.png
+
+## M168, M169 A pick between two or three things (13 to 16 Nov 2026; how to tell settled 1 Dec 2026)
+- His words (16 Nov): the same joined rectangular bar as the address type pick (Home, Office, Other), "not chips, not a pill switch".
+- The bar: full width, equal parts, 44 px tall, 6 px corners, the chosen part lime-soft.
+- Do not spread the bar to screens he did not name. Full-width stacked option boxes ("How you pay") are good and stay.
+- How to tell which one to use (owner agreed, 1 Dec 2026):
+  - Joined bar: a small pick of 2 or 3 things, each one or two words, and picking only sets a value (address type).
+  - Full-width boxes, one above the other: a big pick, or each option needs a line that explains it ("How you pay").
+  - Two buttons side by side: two opposite answers that do the action (yes or no). That is its own rule (opposite pairs).
+- Reason (owner agreed, 1 Dec 2026): a joined bar shows at a glance that only one of these can be picked, and it fills the width. Pills hang at the left and read as tags.
+- Applies to: every exclusive pick of 2 or 3 short options in every app.
+- Does not apply to: 4 or more options; options that need a line of help; filters where many can be picked (M170); action buttons.
+- Enforce: AUTO (lint: no pill-shaped or chip group used for an exclusive pick; component test: bar parts are equal width and 44 px tall). GATE (reviewer checks the three cases above on a new screen).
+- Picture: img/M168.png

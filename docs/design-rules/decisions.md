@@ -175,3 +175,5 @@ Claude read it the wrong way at first. All 19 are now Change, with Claude's sugg
 | M164 | Approve | A code or PIN is one control: one row of equal boxes, sized in one place, centred. Enforce: AUTO (equal boxes and gaps; one shared component). Full entry in taste.md. | 1 Dec 2026 |
 | M166 | Approve | The hand-over code is four boxes in the middle of the sheet. Merged into the M164 entry in taste.md. | 1 Dec 2026 |
 | M167 | Approve | Search: magnifier left; one small grey cross on a soft round spot (44 px hit, "Clear search" label), shown only when text is typed; never the word "Clear"; no full green arrow. Enforce: AUTO. Full entry in taste.md. | 1 Dec 2026 |
+| M168 | Approve | A pick between 2 or 3 short exclusive things is one joined rectangular bar: full width, equal 44 px parts, 6 px corners, chosen part lime-soft. No chips or pills. Enforce: AUTO and GATE. Full entry in taste.md. | 1 Dec 2026 |
+| M169 | Approve | The joined bar is not spread to other screens. Full-width stacked option boxes stay for big picks or options with a help line. Merged into the M168 entry in taste.md. | 1 Dec 2026 |
