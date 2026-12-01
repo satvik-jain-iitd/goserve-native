@@ -102,6 +102,6 @@ test("OrderSheet: contracts for order details, line items, and decision callback
   assert.equal(closed, true);
 });
 
-test("OrderSheet: enforces MIN_REASON of 10 characters", () => {
-  assert.equal(MIN_REASON, 10);
+test("OrderSheet: enforces MIN_REASON of 20 characters (web)", () => {
+  assert.equal(MIN_REASON, 20);
 });

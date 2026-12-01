@@ -14,7 +14,7 @@ import { NoteBand } from "@goserve/ui-components";
 import { Order } from "@goserve/domain-models";
 import { formatTime } from "@goserve/shared-utils";
 
-export const MIN_REASON = 10;
+export const MIN_REASON = 20; // web app/src/lib/orders.ts
 
 const DECLINE_CHIPS: [string, string][] = [
   ["Out of an ingredient", "We are out of an ingredient tonight, so this dish cannot be made."],
