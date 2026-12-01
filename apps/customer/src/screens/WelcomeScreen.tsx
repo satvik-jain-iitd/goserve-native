@@ -17,7 +17,7 @@ import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/des
 import { GoIcon } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 import { ThaliVisualizer } from "../components/ThaliVisualizer";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 import { OtpSheet } from "./OtpSheet";
 
 export interface WelcomeScreenProps {

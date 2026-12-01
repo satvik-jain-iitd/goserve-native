@@ -15,7 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { BellBadge } from "../components/BellBadge";
 import { AlertSampleDrop } from "../components/AlertSampleDrop";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 
 export interface AlertsAskScreenProps {
   busy?: boolean;

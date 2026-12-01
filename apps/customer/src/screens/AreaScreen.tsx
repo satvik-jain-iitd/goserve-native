@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { GoButton, GoIcon } from "@goserve/ui-components";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 
 export interface AreaScreenProps {
   initialPin?: string | null;

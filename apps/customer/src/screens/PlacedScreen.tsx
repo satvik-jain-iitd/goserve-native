@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { GoIcon, GoStatusStamp } from "@goserve/ui-components";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 import { CancelSheet } from "./CancelSheet";
 import { useCart } from "../state/CartContext";
 import { apiClient } from "@goserve/api-client";

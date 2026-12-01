@@ -18,7 +18,7 @@ import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
 import { RiderProgressAnimation } from "./RiderProgressAnimation";
 import { PinMapScreen, PinLocation } from "./PinMapScreen";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 import { PinBadge } from "../components/PinBadge";
 import { apiClient } from "@goserve/api-client";
 

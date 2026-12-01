@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 
 export interface OtpSheetProps {
   visible: boolean;

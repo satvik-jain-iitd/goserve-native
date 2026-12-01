@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { formatCurrencyINR } from "@goserve/shared-utils";
-import { TornTop } from "./TornTop";
+import { TornTop } from "@goserve/ui-components";
 
 export interface BillLineItem {
   id: string;
