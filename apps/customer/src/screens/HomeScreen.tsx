@@ -62,7 +62,6 @@ export interface HomeScreenProps {
   // Kept so App.tsx compiles as it is. Web's menu has no live-order pill, no history link of its own and no customizer.
   onNavigateToTracking?: () => void;
   onNavigateToHistory?: () => void;
-  onSelectCustomizableItem?: (item: MenuItem) => void;   // ponytail: never called; a dish with options is added plain, web's menu has no options step
   /** Tests: effects do not run in a static render, so the menu can be handed in. */
   initialMenu?: MenuItem[];
   name?: string;          // ponytail: App.tsx does not pass the customer's name yet, so the circle shows the person mark

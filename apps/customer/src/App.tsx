@@ -3,7 +3,7 @@ import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
-import { MenuItem, CustomizerOption, DeliveryAddress, Order } from "@goserve/domain-models";
+import { DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
@@ -19,8 +19,6 @@ import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
-import { DishCustomizerModal } from "./screens/DishCustomizerModal";
-import { HelpSupportModal } from "./screens/HelpSupportModal";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress } from "./lib/addresses";
@@ -51,11 +49,16 @@ const getInitialCurrentScreen = (): CustomerScreen => {
   return "home";
 };
 
-// ?sheet=feedback deep-links the sheet that no screen has a button for yet.
+// ?sheet=feedback opens the feedback sheet at once (the You page and a finished order have the button).
 const getInitialSheet = (): string | null =>
   Platform.OS === "web" && typeof window !== "undefined" && window.location?.search
     ? new URLSearchParams(window.location.search).get("sheet")
     : null;
+
+// Web lib/otpGate: the phone code login is OFF by default; a phone can switch it on for itself (web: localStorage gs-otp-gate=1; here: ?otp=1).
+// ponytail: the admin's settings row (otp_login_on) is not read in native yet. Upgrade: web lib/otpSwitch watchOtpSwitch.
+const otpLoginOn = (): boolean =>
+  Platform.OS === "web" && typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("otp") === "1";
 
 const isOnline = () => !(Platform.OS === "web" && typeof navigator !== "undefined" && navigator.onLine === false);
 
@@ -73,8 +76,9 @@ const CustomerAppContent: React.FC = () => {
 
   const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
-  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
-  const [showSupportModal, setShowSupportModal] = useState(false);
+  // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
+  // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
+  const [alertsAsked, setAlertsAsked] = useState(false);
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
   const [showWhereModal, setShowWhereModal] = useState(false);
@@ -184,26 +188,17 @@ const CustomerAppContent: React.FC = () => {
     if (id === selectedId) { const next = lastUsed(rest.filter(hasPoint)); if (next) usePlace(next); else setSelectedId(null); }
   };
 
-  const handleAddToCartCustomized = (
-    item: MenuItem,
-    selectedOptions: CustomizerOption[],
-    quantity: number
-  ) => {
-    for (let i = 0; i < quantity; i++) {
-      addItem(item, selectedOptions);
-    }
-  };
-
   // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)
   if (onboardingStep === "welcome") {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
         <WelcomeScreen
+          otpLoginOn={otpLoginOn()}
           onVerified={(verifiedPhone, verifiedName) => {
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);
-            setOnboardingStep("alerts");
+            setOnboardingStep(alertsAsked ? "location" : "alerts");
           }}
         />
       </View>
@@ -211,13 +206,14 @@ const CustomerAppContent: React.FC = () => {
   }
 
   // 2. Step 2 of 4: Order Alerts Permission (Board N0)
-  if (onboardingStep === "alerts") {
+  const answerAlerts = () => { setAlertsAsked(true); setOnboardingStep("location"); };
+  if (onboardingStep === "alerts" && !alertsAsked) {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
         <AlertsAskScreen
-          onTurnOn={() => setOnboardingStep("location")}
-          onNotNow={() => setOnboardingStep("location")}
+          onTurnOn={answerAlerts /* ponytail: the phone's alert permission is not asked; the answer only moves on */}
+          onNotNow={answerAlerts}
         />
       </View>
     );
@@ -317,7 +313,6 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToHistory={() => setCurrentScreen("history")}
             onNavigateToAccount={() => setCurrentScreen("account")}
             onOpenAreaModal={() => setShowWhereModal(true)}
-            onSelectCustomizableItem={(item) => setCustomizingItem(item)}
           />
         )}
 
@@ -412,7 +407,7 @@ const CustomerAppContent: React.FC = () => {
       )}
 
 
-      {/* Feedback (deep link ?sheet=feedback until a screen gets a button) */}
+      {/* Feedback: "Send feedback" on the You page, "Share feedback" on a finished order, or ?sheet=feedback */}
       <FeedbackSheet
         open={showFeedbackModal}
         onClose={() => setShowFeedbackModal(false)}
@@ -426,21 +421,6 @@ const CustomerAppContent: React.FC = () => {
         visible={showOtpSheet}
         onClose={() => setShowOtpSheet(false)}
         onVerified={() => setShowOtpSheet(false)}
-      />
-
-      {/* Dish Customizer Bottom Sheet */}
-      <DishCustomizerModal
-        item={customizingItem}
-        visible={!!customizingItem}
-        onClose={() => setCustomizingItem(null)}
-        onAddToCart={handleAddToCartCustomized}
-      />
-
-      {/* Help & Support Bottom Sheet */}
-      <HelpSupportModal
-        visible={showSupportModal}
-        onClose={() => setShowSupportModal(false)}
-        orderId={activeOrder?.displayId}
       />
     </View>
   );
