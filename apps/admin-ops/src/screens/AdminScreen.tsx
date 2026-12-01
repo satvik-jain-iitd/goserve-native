@@ -11,7 +11,8 @@ import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
 import { AdminOrders } from "./AdminOrders";
-import { AdminCity } from "./AdminCity";
+import { AdminCity, cityTitle, cityBack, type CityView } from "./AdminCity";
+import { readCity, cityCount } from "../lib/city";
 import { AdminNumbers } from "./AdminNumbers";
 import { AdminSim } from "./AdminSim";
 import { AdminGateState } from "./AdminGate";
@@ -19,17 +20,12 @@ import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings
 import { SwapSettings, PaymentSettings, EarlyFriendSettings, RiderAppSettings, PhoneCodeSetting, HandoverCodesSetting, SupportSettings } from "./AdminSettingsBlocks";
 import { readSettings, settingsLines } from "../lib/settings";
 import { AdminDecisions } from "./AdminDecisions";
-import { AdminMenu, type DishRow } from "./AdminMenu";
 import { OpsScreen } from "./OpsScreen";
 import { HealthScreen } from "./HealthScreen";
 
 export type AdminTab = "orders" | "city" | "numbers" | "settings";
 
 // ponytail: sample data until these screens read the server (web reads Supabase).
-const SAMPLE_DISHES: DishRow[] = [
-  { id: "d1", name: "Veg Thali", price_paise: 12000, category: "Thali", veg: true, available: true },
-  { id: "d2", name: "Chicken Biryani", price_paise: 18000, category: "Rice", veg: false, available: false },
-];
 const SAMPLE_CHECKS = [
   { name: "Supabase", ok: true, ms: 120, note: "Sample (offline)" },
   { name: "Order API", ok: true, ms: 340, note: "Sample (offline)" },
@@ -85,15 +81,14 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   const [orderCount, setOrderCount] = useState({ live: 0, total: 0 });
   const [setView, setSetView] = useState<SettingsView | null>(null);
-  const [menuOf, setMenuOf] = useState<string | null>(null);
-  const [dishes, setDishes] = useState<DishRow[]>(SAMPLE_DISHES);
+  const [cityView, setCityView] = useState<CityView>({ kind: "list" });
 
   const getHeaderInfo = () => {
     switch (tab) {
       case "orders":
         return { title: "Orders", meta: `Today · ${orderCount.total}` };
       case "city":
-        return { title: "City", meta: "Patna" };
+        { const n = cityCount(readCity().kitchens); return { title: "City", meta: `${n} ${n === 1 ? "city" : "cities"}` }; }
       case "numbers":
         return {
           title: "Numbers",
@@ -112,18 +107,11 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   // An inner screen (a Settings row, a kitchen's menu) sits over the tabs with a Back button, as on web.
   const inner = tab === "settings" && setView
     ? { title: settingsTitle(setView), body: settingsInner(setView), back: () => setSetView(null) }
-    : tab === "city" && menuOf
+    : tab === "city" && cityView.kind !== "list"
       ? {
-          title: menuOf,
-          body: (
-            <AdminMenu
-              dishes={dishes}
-              kitchenName={menuOf}
-              onSave={(id, change) => setDishes((ds) => ds.map((d) => (d.id === id ? { ...d, ...change } : d)))}
-              onDelete={(id) => setDishes((ds) => ds.filter((d) => d.id !== id))}
-            />
-          ),
-          back: () => setMenuOf(null),
+          title: cityTitle(cityView),
+          body: <AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} />,
+          back: () => setCityView(cityBack(cityView)),
         }
       : null;
   if (inner) {
@@ -162,7 +150,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             onCount={(live, total) => setOrderCount({ live, total })}
           />
         ) : tab === "city" ? (
-          <AdminCity onOpenKitchen={(k) => setMenuOf(k.name)} />
+          <AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} />
         ) : tab === "numbers" ? (
           <AdminNumbers live={orderCount.live} />
         ) : (

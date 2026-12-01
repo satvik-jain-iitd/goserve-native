@@ -107,7 +107,56 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
   );
 }
 
+/** Web validate.ts dishProblem: the same limits and words. */
+export function dishProblem(f: { name: string; price: string; category: string; description?: string }): string | null {
+  const n = f.name.trim().length;
+  if (n < 2 || n > 60) return "The dish name must be 2 to 60 characters.";
+  const paise = toPaise(f.price);
+  if (paise === null || paise <= 0) return "Type the price in rupees, for example 220 or 220.50. It must be more than zero.";
+  if (paise > 500000) return "The price can be ₹5,000 at most.";
+  if (f.category.trim().length > 30) return "The category can be 30 characters at most.";
+  if ((f.description ?? "").trim().length > 60) return "The short line can be 60 characters at most.";
+  return null;
+}
+
+/** Port of web AddDish: its own screen, "Not now" left and "Add dish" right. */
+export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => string | null | void; onBack: () => void }) {
+  const [f, setF] = useState({ name: "", price: "", category: "", description: "", veg: true });
+  const [error, setError] = useState<string | null>(null);
+  const submit = () => {
+    const rule = dishProblem(f);
+    if (rule) return setError(rule);
+    const failed = onAdd({ name: f.name.trim(), price_paise: toPaise(f.price)!, category: f.category.trim() || null, veg: f.veg, available: true });
+    if (failed) return setError(failed);
+    onBack();
+  };
+  return (
+    <View style={s.page} accessibilityLabel="Add a dish">
+      <View style={s.form}>
+        <Text style={s.label}>Dish name</Text>
+        <TextInput style={s.input} value={f.name} onChangeText={(name) => setF({ ...f, name })} accessibilityLabel="Dish name" />
+        <Text style={s.label}>Price (₹)</Text>
+        <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={f.price} onChangeText={(price) => setF({ ...f, price })} accessibilityLabel="Price (₹)" />
+        <Text style={s.label}>Category</Text>
+        <TextInput style={s.input} value={f.category} placeholder="Thali, Mains, Breads" placeholderTextColor={Palette.textMuted} onChangeText={(category) => setF({ ...f, category })} accessibilityLabel="Category" />
+        <Text style={s.label}>Short line (optional)</Text>
+        <TextInput style={s.input} value={f.description} placeholder="Slow cooked overnight, butter on top" placeholderTextColor={Palette.textMuted} onChangeText={(description) => setF({ ...f, description })} accessibilityLabel="Short line (optional)" />
+        <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={f.veg} onValueChange={(veg) => setF({ ...f, veg })} /></View>
+        {/* ponytail: no photo here; native has no image picker yet (web uploads a file). */}
+        {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+      </View>
+      <View style={s.bottom}>
+        <TouchableOpacity style={[s.btn, s.ghostBtn]} onPress={onBack} accessibilityRole="button"><Text style={s.ghostText}>Not now</Text></TouchableOpacity>
+        <TouchableOpacity style={s.btn} onPress={submit} accessibilityRole="button"><Text style={s.btnText}>Add dish</Text></TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: Palette.cream },
+  form: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
+  bottom: { flexDirection: "row", gap: Spacing.sm, padding: Spacing.lg, borderTopWidth: 1, borderTopColor: (Palette.borderMuted as string) },
   group: { padding: Spacing.lg, backgroundColor: Palette.cream },
   h2: { fontFamily: FontFamilies.sansBold, fontSize: 18, color: Palette.ink, marginBottom: Spacing.sm },
   mono: { fontFamily: FontFamilies.mono, color: Palette.ink },
