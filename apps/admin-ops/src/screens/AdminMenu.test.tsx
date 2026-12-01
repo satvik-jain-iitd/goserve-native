@@ -30,3 +30,13 @@ test("AdminMenu: shows the Add a dish button", () => {
   assert.ok(html.includes("+ Add a dish"));
   assert.ok(html.includes("0 dishes"));
 });
+
+test("dishProblem: web's limits and words", async () => {
+  const { dishProblem } = await import("./AdminMenu");
+  const ok = { name: "Dal Tadka", price: "90", category: "Mains" };
+  assert.equal(dishProblem(ok), null);
+  assert.equal(dishProblem({ ...ok, name: "D" }), "The dish name must be 2 to 60 characters.");
+  assert.equal(dishProblem({ ...ok, price: "0" }), "Type the price in rupees, for example 220 or 220.50. It must be more than zero.");
+  assert.equal(dishProblem({ ...ok, price: "5000.01" }), "The price can be ₹5,000 at most.");
+  assert.equal(dishProblem({ ...ok, category: "x".repeat(31) }), "The category can be 30 characters at most.");
+});

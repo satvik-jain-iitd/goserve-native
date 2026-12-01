@@ -1,7 +1,8 @@
 // Port of web AdminMenu (GoServe origin/main app/src/screens/AdminMenu.tsx): the dish list of one kitchen and the Edit sheet. Data via props, no network.
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, Switch, Image, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, Switch, Image, Modal, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
+import { DangerSheet } from "@goserve/ui-components";
 
 export interface DishRow { id: string; name: string; price_paise: number; category?: string | null; veg?: boolean; available?: boolean; image_url?: string | null }
 export interface DishChange { name?: string; price_paise?: number; category?: string | null; veg?: boolean; available?: boolean }
@@ -28,7 +29,7 @@ export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd
           <TouchableOpacity key={d.id} style={s.row} accessibilityRole="button" accessibilityLabel={`Edit ${d.name}${off ? " Sold out" : ""} ${rupees(d.price_paise)}`} onPress={() => setEditing(d)}>
             <View style={[s.main, off && s.off]}>
               {d.image_url ? <Image source={{ uri: d.image_url }} style={{ width: 40, height: 40, borderRadius: Radius.sm }} /> : <View style={[s.thumb, s.ph]} />}
-              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : "#B3261E" }]} />
+              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : Palette.error }]} />
               <Text style={s.name}>{d.name}</Text>
               {off && <Text style={s.tag}>Sold out</Text>}
             </View>
@@ -55,8 +56,8 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
 
   const save = () => {
     const paise = toPaise(price);
-    if (!name.trim()) return setError("Type the dish name.");
-    if (paise === null) return setError("Type the price in rupees, for example 220 or 220.50.");
+    const rule = dishProblem({ name, price, category });
+    if (rule || paise === null) return setError(rule ?? "Type the price in rupees, for example 220 or 220.50.");
     const c: DishChange = {};
     if (name.trim() !== dish.name) c.name = name.trim();
     if (paise !== dish.price_paise) c.price_paise = paise;
@@ -70,23 +71,16 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
 
   if (deleting) {
     return (
-      <View style={s.sheet} accessibilityLabel={`Delete ${dish.name}?`}>
-        <Text style={s.h2}>Delete {dish.name}?</Text>
-        <Text style={s.kicker}>Asks once · the dish, not the orders</Text>
-        <Text style={s.body}>The dish leaves the menu now. Past orders keep its name and price.</Text>
-        <Text style={s.body}>Goes: The dish, its photo and its place on the menu.</Text>
-        <Text style={s.body}>Stays: Past orders and bills that name it.</Text>
-        <Text style={s.label}>Type DELETE</Text>
-        <TextInput style={s.input} value={word} onChangeText={setWord} autoCapitalize="characters" />
-        <View style={s.pair}>
-          <TouchableOpacity style={[s.btn, s.danger, word !== "DELETE" && s.off]} disabled={word !== "DELETE"} onPress={() => { const f = onDelete?.(dish.id); if (f) { setDeleting(false); setError(f); } else onClose(); }}><Text style={s.btnText}>Delete</Text></TouchableOpacity>
-          <TouchableOpacity style={[s.btn, s.ghostBtn]} onPress={() => { setDeleting(false); setWord(""); }}><Text style={s.ghostText}>Keep the dish</Text></TouchableOpacity>
-        </View>
-        <Text style={s.kicker}>Sold out keeps a dish; delete does not.</Text>
-      </View>
+      <DangerSheet title={`Delete ${dish.name}?`} kicker="Asks once · the dish, not the orders" sentence="The dish leaves the menu now. Past orders keep its name and price."
+        facts={[["Goes", "The dish, its photo and its place on the menu."], ["Stays", "Past orders and bills that name it."]]}
+        word="DELETE" value={word} onValue={setWord} confirmLabel="Delete" leaveLabel="Keep the dish" after="Sold out keeps a dish; delete does not."
+        onConfirm={() => { const f = onDelete?.(dish.id); if (f) { setDeleting(false); setError(f); } else onClose(); }} onClose={() => { setDeleting(false); setWord(""); }} />
     );
   }
   return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <View style={s.back}>
+    <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="Close" />
     <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={`Edit ${dish.name}`}>
       <View style={s.head}>
         <View><Text style={s.h2}>{dish.name}</Text><Text style={s.kicker}>{kitchenName ? `Edit dish · ${kitchenName}` : "Edit dish"}</Text></View>
@@ -102,8 +96,10 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
       <View style={s.switchRow}><Text style={s.body}>In stock</Text><Switch accessibilityLabel="In stock" value={inStock} onValueChange={setInStock} /></View>
       {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
       <TouchableOpacity style={s.btn} onPress={save}><Text style={s.btnText}>Save</Text></TouchableOpacity>
-      <TouchableOpacity style={s.row} onPress={() => setDeleting(true)}><Text style={[s.body, { color: "#B3261E", flex: 1 }]}>Delete this dish</Text><Text style={s.go}>›</Text></TouchableOpacity>
+      <TouchableOpacity style={s.row} onPress={() => setDeleting(true)}><Text style={[s.body, { color: Palette.error, flex: 1 }]}>Delete this dish</Text><Text style={s.go}>›</Text></TouchableOpacity>
     </View>
+    </View>
+    </Modal>
   );
 }
 
@@ -154,6 +150,7 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
 }
 
 const s = StyleSheet.create({
+  back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },
   page: { flex: 1, backgroundColor: Palette.cream },
   form: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
   bottom: { flexDirection: "row", gap: Spacing.sm, padding: Spacing.lg, borderTopWidth: 1, borderTopColor: (Palette.borderMuted as string) },
@@ -167,21 +164,21 @@ const s = StyleSheet.create({
   ph: { backgroundColor: (Palette.borderMuted as string) },
   veg: { width: 12, height: 12, borderWidth: 2, borderRadius: 2 },
   name: { fontFamily: FontFamilies.sansMedium, color: Palette.ink, flexShrink: 1 },
-  tag: { fontFamily: FontFamilies.sansMedium, fontSize: 12, color: "#B3261E" },
+  tag: { fontFamily: FontFamilies.sansMedium, fontSize: 12, color: Palette.error },
   go: { color: Palette.textMuted, fontSize: 18 },
   ghost: { marginTop: Spacing.md, paddingVertical: Spacing.md, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: 6, alignItems: "center" },
   ghostText: { fontFamily: FontFamilies.sansBold, color: Palette.forestGreen },
-  sheet: { marginTop: Spacing.lg, padding: Spacing.lg, backgroundColor: "#FFFFFF", borderRadius: Radius.sm, gap: Spacing.sm },
+  sheet: { padding: Spacing.lg, paddingBottom: Spacing.lg + 24, backgroundColor: Palette.surface, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, gap: Spacing.sm },
   head: { flexDirection: "row", justifyContent: "space-between" },
   kicker: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
   label: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
-  input: { borderWidth: 1, borderColor: (Palette.borderMuted as string), borderRadius: 6, padding: Spacing.sm, backgroundColor: "#FFFFFF" },
+  input: { borderWidth: 1, borderColor: (Palette.borderMuted as string), borderRadius: 6, padding: Spacing.sm, backgroundColor: Palette.surface },
   switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   body: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
-  error: { color: "#B3261E", fontFamily: FontFamilies.sansMedium },
+  error: { color: Palette.error, fontFamily: FontFamilies.sansMedium },
   btn: { backgroundColor: Palette.forestGreen, borderRadius: 6, paddingVertical: Spacing.md, alignItems: "center", flex: 1 },
-  btnText: { fontFamily: FontFamilies.sansBold, color: "#FFFFFF" },
-  danger: { backgroundColor: "#B3261E" },
+  btnText: { fontFamily: FontFamilies.sansBold, color: Palette.surface },
+  danger: { backgroundColor: Palette.error },
   ghostBtn: { backgroundColor: "transparent", borderWidth: 1, borderColor: Palette.forestGreen },
   pair: { flexDirection: "row", gap: Spacing.sm },
 });
