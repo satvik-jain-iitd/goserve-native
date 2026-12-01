@@ -27,7 +27,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [tipAmount, setTipAmount] = useState<number>(0);
-  const [couponCode, setCouponCode] = useState<string | undefined>("WELCOME50");
+  const [couponCode, setCouponCode] = useState<string | undefined>(undefined)   // no code is on the bill until the customer types one (web);
   const [address, setAddress] = useState<DeliveryAddress>(MOCK_DELIVERY_ADDRESS);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
 
