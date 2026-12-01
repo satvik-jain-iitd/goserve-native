@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem, MENU_CATEGORIES, MenuCategory } from "@goserve/domain-models";
-import { apiClient } from "@goserve/api-client";
+import { apiClient, realtimeBus } from "@goserve/api-client";
 import {
   GoDishCard,
   GoInput,
@@ -112,6 +112,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   useEffect(() => {
     loadMenu();
+    // The kitchen marks a dish sold out: the open menu shows it at once.
+    return realtimeBus.subscribe<MenuItem[]>("menu:updated", (items) => setMenu([...items]));
   }, []);
 
   const loadMenu = async () => {

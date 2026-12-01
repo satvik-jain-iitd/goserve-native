@@ -156,14 +156,12 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     );
   };
 
-  const handleConfirmCancel = (reason: string) => {
-    setStatus("delivered"); // Closes active state
+  const handleConfirmCancel = () => {
     setShowCancelModal(false);
-    Alert.alert(
-      "Order Cancelled",
-      `Your order #${orderNo} was cancelled. Reason: ${reason}`,
-      [{ text: "OK", onPress: () => onBackToHome?.() }]
-    );
+    // The order is really cancelled, so the kitchen and the rider stop too.
+    apiClient.cancelOrder(orderId).catch(() => {});
+    setStatus("delivered"); // ponytail: this screen has no "cancelled" state yet; it only leaves the live state
+    onBackToHome?.();
   };
 
   return (
@@ -402,8 +400,11 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
       {/* Cancel Order Sheet Modal */}
       <CancelSheet
         visible={showCancelModal}
-        onClose={() => setShowCancelModal(false)}
-        onConfirmCancel={handleConfirmCancel}
+        lines={(activeOrder?.items ?? cartItems).map((i: { name: string; quantity: number }) => ({ name: i.name, qty: i.quantity }))}
+        kitchenName="GoServe Central Patna"
+        paidOnline={false /* ponytail: cash at the door only; no online pay in native yet */}
+        onKeep={() => setShowCancelModal(false)}
+        onYes={handleConfirmCancel}
       />
     </View>
   );
