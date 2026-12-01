@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   tickNo: { fontFamily: FontFamilies.display, fontSize: 18, color: Palette.ink },
   who: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
   whoName: { fontFamily: FontFamilies.display, fontSize: 18, color: Palette.ink },
-  round: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
   roundGhost: { backgroundColor: "transparent" },
   cantRow: { flexDirection: "row", justifyContent: "space-between", gap: Spacing.md },
   say: { backgroundColor: Palette.paper, borderLeftWidth: 3, borderLeftColor: Palette.primary, borderRadius: Radius.sm, padding: Spacing.base, gap: Spacing.xs },

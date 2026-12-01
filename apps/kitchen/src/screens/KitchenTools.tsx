@@ -10,11 +10,11 @@ import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { MenuItem, StockStatus } from "@goserve/domain-models";
 import { apiClient } from "@goserve/api-client";
 
-// Canonical Green VegMark dot icon (origin/main:app/src/ui/index.tsx)
-const VegMark: React.FC = () => (
-  <View style={styles.vegMarkContainer}>
-    <View style={styles.vegMarkSquare}>
-      <View style={styles.vegMarkCircle} />
+// Web VegMark: a green mark for veg, a red one for non-veg. Every mark was green before, also on chicken.
+const VegMark: React.FC<{ veg: boolean }> = ({ veg }) => (
+  <View style={styles.vegMarkContainer} accessibilityLabel={veg ? "Veg" : "Non-veg"}>
+    <View style={[styles.vegMarkSquare, !veg && { borderColor: Palette.error }]}>
+      <View style={[styles.vegMarkCircle, !veg && { backgroundColor: Palette.error }]} />
     </View>
   </View>
 );
@@ -101,7 +101,7 @@ export const KitchenTools: React.FC<KitchenToolsProps> = ({
             return (
               <View key={d.id} style={styles.dishRow}>
                 <View style={styles.dishInfo}>
-                  <VegMark />
+                  <VegMark veg={d.isVeg !== false} />
                   <Text style={styles.dishName}>{d.name}</Text>
                   {isSoldOut ? (
                     <View style={styles.soldOutTag}>

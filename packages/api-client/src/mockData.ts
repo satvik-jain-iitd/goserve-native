@@ -262,14 +262,14 @@ export const MOCK_DELIVERY_ADDRESS: DeliveryAddress = {
     latitude: 25.6120,
     longitude: 85.1215,
   },
-  contactName: "Satvik Jain",
+  contactName: "Priya",
   contactPhone: "",   // the customer types the number on the bill; a sample number would send the rider's call to a stranger
   deliveryInstructions: "",
 };
 
 export const MOCK_USER: UserProfile = {
   id: "usr-satvik",
-  name: "Satvik Jain",
+  name: "Priya",
   phone: "9876543210",
   email: "satvik@goserve.in",
   role: "customer",
@@ -279,8 +279,8 @@ export const MOCK_USER: UserProfile = {
 
 export const MOCK_ACTIVE_RIDER: RiderProfile = {
   id: "rider-101",
-  name: "Ramesh Kumar",
-  phone: "9812345678",
+  name: "Raju Kumar",   // the same rider the rider app signs in as
+  phone: "9811099887",
   vehicleType: "e_bike",
   vehicleNumber: "BR 01 AB 1234",
   dutyStatus: "online",

@@ -154,7 +154,8 @@ export class GoServeApiClient {
     realtimeBus.publish("ops:refresh", newOrder);
 
     // Track Kitchen auto-progression in Mock Mode if not cancelled by active apps
-    this.scheduleMockProgression(orderId);
+    // An order moves only when the kitchen and the rider move it, as on web. The self-moving demo is opt-in (?demo=1 on a web build).
+    if (this.demoAutopilot) this.scheduleMockProgression(orderId);
 
     return newOrder;
   }
@@ -307,6 +308,8 @@ export class GoServeApiClient {
     };
   }
 
+  /** Off: the kitchen and rider apps move an order. On: one app alone shows the whole trip by itself (a demo, like web's DemoBar). */
+  demoAutopilot: boolean = typeof window !== "undefined" && !!(window as any).location?.search && new URLSearchParams((window as any).location.search).get("demo") === "1";
   private pendingMockTimers: Map<string, any[]> = new Map();
 
   private cancelMockProgression(orderId: string) {
