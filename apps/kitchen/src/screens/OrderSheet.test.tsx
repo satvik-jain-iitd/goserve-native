@@ -3,7 +3,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { OrderSheet, MIN_REASON } from "./OrderSheet";
+
+// react-native-web draws a Modal in a portal, which a static render cannot see. Show its children in place.
+const modalPath = require.resolve("react-native-web/dist/cjs/exports/Modal");
+require(modalPath);
+require.cache[modalPath]!.exports = { __esModule: true, default: ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children) };
+const { OrderSheet, MIN_REASON } = require("./OrderSheet") as typeof import("./OrderSheet");
 import { Order } from "@goserve/domain-models";
 
 const mockOrder: Order = {
@@ -17,7 +22,7 @@ const mockOrder: Order = {
     label: "Home",
     houseNumber: "Flat 402",
     streetName: "Boring Road",
-    landmark: "Less oil, make spicy",
+    landmark: "Near the temple",
     city: "Patna",
     state: "Bihar",
     pincode: "800001",
@@ -104,4 +109,13 @@ test("OrderSheet: contracts for order details, line items, and decision callback
 
 test("OrderSheet: enforces MIN_REASON of 20 characters (web)", () => {
   assert.equal(MIN_REASON, 20);
+});
+
+test("OrderSheet: Decline on the left, Accept last; the customer's note shows, the landmark does not", () => {
+  const html = renderToStaticMarkup(React.createElement(OrderSheet, { order: { ...mockOrder, kitchenNotes: "Less oil, make spicy" }, visible: true, onAccept: () => {}, onDecline: async () => null, onClose: () => {} }));
+  assert.ok(html.includes("2 ×") && html.includes("Ghar Ki Veg Thali"));
+  assert.ok(html.includes("Less oil, make spicy"), "the customer's note");
+  assert.ok(!html.includes("Near the temple"), "the landmark is not a note");
+  assert.ok(html.indexOf(">Decline<") < html.indexOf(">Accept<"), "Decline left, Accept right");
+  for (const gone of ["Decline, with a reason", "Out of an ingredient", "₹", "250"]) assert.ok(!html.includes(gone), gone);
 });
