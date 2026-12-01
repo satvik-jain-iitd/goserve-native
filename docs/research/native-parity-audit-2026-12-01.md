@@ -232,8 +232,12 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
 - `npm test`: 280 of 280 pass.
 - `npx tsc --noEmit`: clean in all four apps.
 - `expo export --platform android`: all four apps build.
-- Opened in a real browser at phone size (Playwright, 390 x 844): the customer flow (menu, add a dish, bill, type a phone, place the order, live steps, cancel) works end to end. The kitchen, rider and admin first screens, and the admin City and Settings tabs, were looked at.
-- Not done: no app was opened on a phone or an emulator. The kitchen, rider and admin flows were not clicked through; only their first screens were seen.
+- Clicked through in a real browser at phone size (Playwright, 390 x 844), with the four web builds joined by the local relay (`services/local-development-tools/realtime-relay.js`):
+  - One order through all four apps: the customer adds a dish, types a phone and places the order; the kitchen sees the ticket, accepts, starts and marks it ready; the rider picks up, tells the customer, collects cash; the customer sees Delivered; the admin sees it under Done; the kitchen's Today shows the cash.
+  - Customer: cancel an order while it is Placed.
+  - Admin: open a kitchen, edit its details (a wrong phone is refused), edit a dish, add a dish, remove the kitchen with REMOVE, turn it back on, invite a person, save a delivery fee (500 is refused, 25 is saved), open the Simulator and Numbers.
+- Not done: no app was opened on a phone or an emulator. The Mac has 8 GB of RAM with about 100 MB free, and the owner's rule keeps heavy work (an emulator plus an Android build) off this laptop. It needs a cloud build (EAS) or a real phone with a development build.
+- Not clicked: kitchen decline, rider "Could not deliver" and "Money not collected", the door code and pick-up code sheets, the address search and pin step, the welcome and phone code sheets. These have render tests only.
 
 ### Ported from web in this sprint
 | App | Screen | State |
@@ -250,6 +254,10 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
 - The tabs covered the "Cancel order" button on the order screen.
 - The menu list showed through a gap under the "View bill" bar.
 - The address line said the city twice.
+- An order moved by itself (placed, cooking, on the way) with no kitchen or rider. It now moves only when they move it; `?demo=1` turns the self-moving demo on.
+- The kitchen showed a green veg mark on chicken dishes.
+- The customer was told "Ramesh" while the rider app said "Raju".
+- The admin's dish sheet had unnamed fields and off-brand switches.
 
 ### What still cannot work, and why (each is marked `// ponytail:` in the code)
 | Gap | Needs |
@@ -267,4 +275,5 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
 - Native adds a "Platform fee" row; web has no such fee. The fee lives in `packages/validation`.
 - An admin's cancel reads as "Declined" for the customer; the native Order has no `cancelled_by`.
 - The trip code mode, "Pichhle din", the incentive row and "Purana cash baaki" on the rider are not ported; the sample data has nothing to show there.
+- "1 orders" on the admin Numbers row is the same on web (a web fault, kept for parity).
 - `realtimeBus` calls `localhost:4001` on web builds. It is a dev bridge between tabs and fails quietly when the bridge is not running.
