@@ -58,7 +58,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({
 
         <View style={styles.supportFooter}>
           <Text style={styles.footerNote}>
-            Need immediate kitchen intervention? Call our Laxmi Nagar Hub manager directly:
+            Need immediate kitchen intervention? Call our Patna kitchen manager directly:
           </Text>
           <TouchableOpacity
             onPress={() => Alert.alert("Calling Kitchen Hub", "Dialing GoServe Central Kitchen: 011-45678900")}

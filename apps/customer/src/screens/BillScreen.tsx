@@ -132,7 +132,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({
   }));
 
   const fullAddress = `${address.houseNumber ? address.houseNumber + ", " : ""}${
-    address.streetName || "Near Metro Pillar 42, Vikas Marg, Laxmi Nagar 110092"
+    address.streetName || "Near Boring Road Crossing, Patna 800001"
   }`;
 
   return (
@@ -165,8 +165,8 @@ export const BillScreen: React.FC<BillScreenProps> = ({
       >
         {/* 2. Paper Bill Docket (.ui-slip) with TornTop */}
         <PaperBillDocket
-          kitchenName="GoServe Laxmi Nagar Kitchen"
-          pin={address.pincode || "110092"}
+          kitchenName="GoServe Central Patna"
+          pin={address.pincode || "800001"}
           items={billLines}
           itemTotal={pricing.itemTotal}
           deliveryFee={pricing.deliveryFee}

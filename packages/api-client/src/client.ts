@@ -216,7 +216,7 @@ export class GoServeApiClient {
         tripId: `trip-${orderId}`,
         orderId: order.id,
         displayId: order.displayId,
-        hubName: "GoServe Laxmi Nagar Kitchen",
+        hubName: "GoServe Central Patna",
         hubAddress: "Plot 12, Main Vikas Marg",
         hubLocation: { latitude: 28.6304, longitude: 77.2777 },
         customerName: order.customerName,

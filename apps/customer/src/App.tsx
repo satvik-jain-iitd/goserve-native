@@ -15,6 +15,8 @@ import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
 import { apiClient } from "@goserve/api-client";
 import { OrdersScreen } from "./screens/OrdersScreen";
+import { NoKitchen } from "./screens/NoKitchen";
+import { placeIsServed } from "@goserve/shared-utils";
 import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
@@ -80,6 +82,9 @@ const CustomerAppContent: React.FC = () => {
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
   const [online, setOnline] = useState(isOnline());
+  // No kitchen serves the picked place: its words, and whether "Tell me when you come here" was tapped.
+  const [noKitchenAt, setNoKitchenAt] = useState<string | null>(null);
+  const [areaAsk, setAreaAsk] = useState<"idle" | "done">("idle");
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [openOrderId, setOpenOrderId] = useState<string | undefined>(undefined);
@@ -188,6 +193,21 @@ const CustomerAppContent: React.FC = () => {
     );
   }
 
+  // 3a. No kitchen serves the picked place (web NoKitchen): change the place, or ask to be told.
+  if (noKitchenAt) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <NoKitchen
+          address={noKitchenAt}
+          ask={areaAsk}
+          onChange={() => { setNoKitchenAt(null); setOnboardingStep("pin_map"); }}
+          onTell={() => setAreaAsk("done") /* ponytail: no "tell me" API in native yet; the ask is not stored */}
+        />
+      </View>
+    );
+  }
+
   // 3b. Interactive Pin Map Screen (.ui-pinmap)
   if (onboardingStep === "pin_map" || !pin) {
     return (
@@ -197,6 +217,7 @@ const CustomerAppContent: React.FC = () => {
           onBack={() => setOnboardingStep("location")}
           onSearch={() => setOnboardingStep("location")}
           onConfirmLocation={(loc) => {
+            if (!placeIsServed(loc)) { setAreaAsk("idle"); setNoKitchenAt(loc.street || loc.area); return; }
             handleSelectOnboardingPin(loc.pin, loc.area, loc.street);
             setOnboardingStep("done");
           }}

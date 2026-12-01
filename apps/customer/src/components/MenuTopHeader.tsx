@@ -30,8 +30,8 @@ export interface MenuTopHeaderProps {
 }
 
 export function MenuTopHeader({
-  label = "Laxmi Nagar",
-  address = "Near Metro Pillar 42, Vikas Marg, New Delhi 110092",
+  label = "Boring Road",
+  address = "Near Boring Road Crossing, Patna 800001",
   userInitial = "P",
   userPhoto = null,
   searchQuery = "",

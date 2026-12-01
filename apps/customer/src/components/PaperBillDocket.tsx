@@ -40,8 +40,8 @@ export interface PaperBillDocketProps {
  * Features the signature 25-teeth TornTop, header, itemized receipt, dashed rules, and total.
  */
 export const PaperBillDocket: React.FC<PaperBillDocketProps> = ({
-  kitchenName = "GoServe Laxmi Nagar Kitchen",
-  pin = "110092",
+  kitchenName = "GoServe Central Patna",
+  pin = "800001",
   items = [],
   itemTotal,
   deliveryFee,

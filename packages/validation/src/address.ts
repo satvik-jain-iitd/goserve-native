@@ -1,4 +1,4 @@
-export const SERVICEABLE_PINCODES = ["110092", "110051", "110031"] as const;
+export const SERVICEABLE_PINCODES = ["800001"] as const;
 
 export interface ValidationResult {
   isValid: boolean;

@@ -173,7 +173,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             onPress={() =>
               Alert.alert(
                 "GoServe Dark Kitchen Tour",
-                "Our Laxmi Nagar Dark Kitchen operates within 2.5km of your address. Meals are cooked fresh in small batches by master chefs and delivered via electric bikes within 15 minutes."
+                "Our Patna kitchen operates within 2.5km of your address. Meals are cooked fresh in small batches by master chefs and delivered via electric bikes within 15 minutes."
               )
             }
             activeOpacity={0.7}
