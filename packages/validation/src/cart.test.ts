@@ -60,3 +60,7 @@ test("cart: coupon WELCOME50 deducts ₹50 on eligible order", () => {
   assert.strictEqual(pricing.discountAmount, 50);
   assert.strictEqual(pricing.appliedCoupon, "WELCOME50");
 });
+
+test("calculateCartPricing: an empty cart owes nothing", () => {
+  assert.equal(calculateCartPricing([]).grandTotal, 0);
+});
