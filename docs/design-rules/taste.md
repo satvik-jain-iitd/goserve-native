@@ -182,3 +182,12 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Enforce: AUTO (computed-style test: chosen half has the veg or non-veg soft fill, no box-shadow ring, corner radius 6 px, halves equal and 44 px tall).
 - Picture: img/M177.png (B is the pick)
 - Gap found: web has a veg and a non-veg thali with this control. The native customer app says "pure veg" and has no such control.
+
+## M179 Phone number on the bill (13 Nov 2026)
+- The bill asks for the phone once. After that it is a saved line with "Change".
+- "Change" turns that same line into the field, in place. No sheet opens.
+- Reason (owner agreed, 1 Dec 2026): a thing already given is never asked again ("never ask twice"). A sheet is too heavy for one number; changing it in place keeps the bill where it is.
+- Applies to: the phone line on the GoServe bill.
+- Does not apply to: the address (it has its own screen); the first sign-in.
+- Enforce: AUTO (component test: with a saved phone the bill shows a line and "Change", no input; tapping "Change" shows the input in the same place and opens no sheet).
+- Picture: none yet.
