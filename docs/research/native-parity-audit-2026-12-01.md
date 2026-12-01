@@ -237,7 +237,9 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
   - Customer: cancel an order while it is Placed.
   - Admin: open a kitchen, edit its details (a wrong phone is refused), edit a dish, add a dish, remove the kitchen with REMOVE, turn it back on, invite a person, save a delivery fee (500 is refused, 25 is saved), open the Simulator and Numbers.
 - Not done: no app was opened on a phone or an emulator. The Mac has 8 GB of RAM with about 100 MB free, and the owner's rule keeps heavy work (an emulator plus an Android build) off this laptop. It needs a cloud build (EAS) or a real phone with a development build.
-- Not clicked: kitchen decline, rider "Could not deliver" and "Money not collected", the door code and pick-up code sheets, the address search and pin step, the welcome and phone code sheets. These have render tests only.
+- Also clicked through: the kitchen declines with a reason (under 20 letters keeps the button asleep) and the customer reads the reason; the rider marks "Could not deliver" and the customer sees Cancelled; the rider marks "Money not collected" with a reason; the customer's first run (welcome, Google, alerts, area, address search, add a new address, pin, address details with an empty house refused, save, menu); the phone code sheet with `?otp=1` (number, code, verify).
+- Not clicked: the rider's door code and the kitchen's pick-up code sheets (both switches are off, as on web), remove a saved address, the filter sheet and the dish sheet on the menu. These have render tests only.
+- All four Android bundles were built again after the last fix.
 
 ### Ported from web in this sprint
 | App | Screen | State |
@@ -258,6 +260,7 @@ Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `fea
 - The kitchen showed a green veg mark on chicken dishes.
 - The customer was told "Ramesh" while the rider app said "Raju".
 - The admin's dish sheet had unnamed fields and off-brand switches.
+- Web builds showed the browser's blue ring on a tapped field; the field's own border now turns the brand colour.
 
 ### What still cannot work, and why (each is marked `// ponytail:` in the code)
 | Gap | Needs |
