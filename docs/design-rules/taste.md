@@ -105,3 +105,14 @@ Each row: rule, his words, his reason, applies to, does not apply to, enforcemen
 - Does not apply to: a normal text field that takes digits (phone number, flat number).
 - Enforce: AUTO (component test: every box in a code row has the same width and height, gaps are equal, the row is centred; lint: code rows come only from the one shared component).
 - Picture: img/M164.png
+
+## M167 Search bar (13 to 15 Nov 2026; cross shape settled 1 Dec 2026)
+- A magnifier sits at the left. The typed text gets the room.
+- One small grey clear cross sits inside, at the right, only when something is typed. It is small to see and 44 px to tap, with the label "Clear search".
+- Never the word "Clear". No full green arrow.
+- Settled 1 Dec 2026: the cross sits on a soft grey round spot. It is an icon, not a button, so "no pills" does not apply to it.
+- Reason (owner agreed, 1 Dec 2026): the person's own typed text is the main thing in a search bar. A word and an arrow cut it short. A green arrow is the main button's colour, so it reads as a second main button.
+- Applies to: every search bar in every app.
+- Does not apply to: a form field that is not a search (it has a name above it, M159).
+- Enforce: AUTO (component test: search has a left magnifier; the clear control has no text, a 44 px hit area and the "Clear search" label; lint: no filled primary button inside a search bar).
+- Picture: img/M167.png
