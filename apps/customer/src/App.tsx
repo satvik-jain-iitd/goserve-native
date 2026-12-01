@@ -16,7 +16,6 @@ import { BillScreen } from "./screens/BillScreen";
 import { ActiveTrackingScreen } from "./screens/ActiveTrackingScreen";
 import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
 import { AccountScreen } from "./screens/AccountScreen";
-import { AreaModal } from "./screens/AreaModal";
 import { OtpSheet } from "./screens/OtpSheet";
 import { DishCustomizerModal } from "./screens/DishCustomizerModal";
 import { HelpSupportModal } from "./screens/HelpSupportModal";
@@ -74,7 +73,7 @@ const CustomerAppContent: React.FC = () => {
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
-  const [showAreaModal, setShowAreaModal] = useState(false);
+  const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
   const [showSignInSheet, setShowSignInSheet] = useState(false);
   const [showWhereModal, setShowWhereModal] = useState(false);
@@ -234,7 +233,7 @@ const CustomerAppContent: React.FC = () => {
           <AccountScreen
             onBackToHome={() => setCurrentScreen("home")}
             onOpenSignIn={() => setShowSignInSheet(true)}
-            onOpenAreaModal={() => setShowAreaModal(true)}
+            onOpenAreaModal={() => setShowDeliverTo(true)}
             onOpenOrders={() => setCurrentScreen("history")}
           />
         )}
@@ -249,17 +248,25 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Area & Geofence Selection Modal (for changing area from top bar) */}
-      <AreaModal
-        visible={showAreaModal}
-        onClose={() => setShowAreaModal(false)}
-      />
+      {/* Deliver to: saved places, recents and "use my location" (web DeliverTo) */}
+      <Modal animationType="slide" visible={showDeliverTo} onRequestClose={() => setShowDeliverTo(false)}>
+        <DeliverToScreen
+          onBack={() => setShowDeliverTo(false)}
+          onUseLocation={() => { setShowDeliverTo(false); setShowLocationOffModal(true); }}
+          onSelectSavedAddress={(a) => {
+            setShowDeliverTo(false);
+            if (a.pincode) setPin(a.pincode);
+            setAddress({ ...address, pincode: a.pincode ?? address.pincode, streetName: a.address });
+          }}
+          onSelectRecent={(r) => { setShowDeliverTo(false); setAddress({ ...address, streetName: r.address }); }}
+        />
+      </Modal>
 
-      {/* Where to deliver: Home top bar -> other place (AreaModal) or current location */}
+      {/* Where to deliver: Home top bar -> other place (DeliverToScreen) or current location */}
       {showWhereModal && (
         <WhereToDeliver
           served={!!pin}
-          onOther={() => { setShowWhereModal(false); setShowAreaModal(true); }}
+          onOther={() => { setShowWhereModal(false); setShowDeliverTo(true); }}
           onCurrent={() => { setShowWhereModal(false); setShowLocationOffModal(true); }}
         />
       )}
@@ -273,8 +280,8 @@ const CustomerAppContent: React.FC = () => {
           busy={false}
           onFind={() => { setShowLocationOffModal(false); setOnboardingStep("location"); }}
           onPick={(a) => { setShowLocationOffModal(false); setPin(a.pin); setAddress({ ...address, pincode: a.pin, streetName: a.address }); }}
-          onViewAll={() => { setShowLocationOffModal(false); setShowAreaModal(true); }}
-          onSearch={() => { setShowLocationOffModal(false); setShowAreaModal(true); }}
+          onViewAll={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
+          onSearch={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
           onClose={() => setShowLocationOffModal(false)}
         />
       )}
