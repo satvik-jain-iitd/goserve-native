@@ -11,18 +11,21 @@ export interface RecentSearchesListProps {
   selectedId: string | null;
   onSelect: (r: Recent) => void;
   onViewAll?: () => void;
+  head?: string;
+  place?: boolean;   // rows are found places (a pin), not past searches (a clock)
+  testID?: string;
 }
 
-export function RecentSearchesList({ rows, selectedId, onSelect, onViewAll }: RecentSearchesListProps) {
+export function RecentSearchesList({ rows, selectedId, onSelect, onViewAll, head = "Recently searched", place = false, testID = "recent-searches-list" }: RecentSearchesListProps) {
   if (rows.length === 0) return null;
   return (
     <AddressCard
-      testID="recent-searches-list"
-      head="Recently searched"
+      testID={testID}
+      head={head}
       onViewAll={onViewAll}
       viewAllLabel="View all recent searches"
       rows={rows.map((r) => ({
-        id: r.id, icon: <GoIcon.History size={20} color={Palette.forestGreen} />, title: r.name, sub: r.address,
+        id: r.id, icon: place ? <GoIcon.Pin size={20} color={Palette.forestGreen} /> : <GoIcon.History size={20} color={Palette.forestGreen} />, title: r.name, sub: r.address,
         selected: r.id === selectedId, label: `Serve at ${r.name}`, onPress: () => onSelect(r),
       }))}
     />

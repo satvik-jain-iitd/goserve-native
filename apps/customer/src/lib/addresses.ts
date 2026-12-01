@@ -32,13 +32,16 @@ export const locWhy = (e: unknown, before?: LocWhy | null): LocWhy => {
 };
 
 type Geo = { getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void, no: (e: unknown) => void, o?: object) => void };
-// ponytail: no location library in native (no new dependency). This works where the runtime has navigator.geolocation (the web build);
-// on a phone it fails with no code, so the screens say "We could not find where you are". Upgrade: expo-location.
-export const currentPlace = (): Promise<Place> => new Promise((ok, no) => {
+// The phone's place, once. The web build asks the browser; a phone asks expo-location. A "no" to the permission reads as cause 1 (blocked),
+// any other failure as cause 2 (off, or no fix), the same causes the browser gives.
+export const currentPlace = async (): Promise<Place> => {
   const geo = (globalThis as { navigator?: { geolocation?: Geo } }).navigator?.geolocation;
-  if (!geo) return no({});
-  geo.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), no, { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 });
-});
+  if (geo) return new Promise((ok, no) => geo.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), no, { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }));
+  let Loc: typeof import("expo-location");
+  try { Loc = await import("expo-location"); } catch { throw {}; }
+  if (!(await Loc.requestForegroundPermissionsAsync()).granted) throw { code: 1 };
+  try { const p = await Loc.getCurrentPositionAsync({ accuracy: Loc.Accuracy.Balanced }); return { lat: p.coords.latitude, lng: p.coords.longitude }; } catch { throw { code: 2 }; }
+};
 
 export const HUB: Place = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_HUB.longitude };
 // ponytail: no geocoder in native. Only the kitchen's own point (Boring Road, Patna 800001) has known words; any other point

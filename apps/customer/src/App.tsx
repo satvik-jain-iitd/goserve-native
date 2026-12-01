@@ -17,6 +17,7 @@ import { apiClient } from "@goserve/api-client";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
+import { searchPlaces } from "./lib/geo";
 import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
@@ -271,6 +272,8 @@ const CustomerAppContent: React.FC = () => {
           onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
           onEditOnMap={(a) => { setShowDeliverTo(false); setPinMap({ center: a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : HUB, edit: a }); }}
           onRemove={dropSaved}
+          search={(q) => searchPlaces(q, pinMap?.center)}
+          onPlace={(r) => { setShowDeliverTo(false); setPinMap({ center: { lat: r.lat, lng: r.lng } }); }}
         />
       </View>
     );

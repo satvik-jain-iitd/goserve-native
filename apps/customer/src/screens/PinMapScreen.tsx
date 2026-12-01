@@ -5,14 +5,16 @@
 // Not ported: the kitchen plates on the map, the kitchen admin's own pin mode, the brown dot of the phone, the "Invite the founders here" button
 // (a place no kitchen serves goes to the caller's onUnserved, which shows NoKitchen), the busy and "We could not check this place" states
 // (the served check is local here, it cannot fail or wait).
-import React, { useRef, useState } from "react";
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, PanResponder, KeyboardAvoidingView, ScrollView, Platform, type TextInputProps } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, ScrollView, Platform, type TextInputProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, FontFamilies, Elevation, Typography } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
 import { placeIsServed } from "@goserve/shared-utils";
 import { CenterPinDropper } from "../components/CenterPinDropper";
 import { MapAddressSheet } from "../components/MapAddressSheet";
+import { LeafletMap } from "../components/LeafletMap";
+import { reverseAddress } from "../lib/geo";
 import { HUB, addressText, boxOf, cardWords, currentPlace, detailsReason, isPin, locLine, locWhy, lookAt, type Looked, type Place, type Saved, type SavedAddress } from "../lib/addresses";
 
 export type PinPick = { at: Place; words: Looked | null };
@@ -26,37 +28,38 @@ export interface PinMapScreenProps {
   onSearch: (at: Place) => void;
   onSave: (a: Saved) => void;
   onUnserved?: (words: string, at: Place) => void;   // no kitchen serves the pin; not used when editing
-  lookup?: (p: Place) => Looked | null;
+  lookup?: (p: Place) => Looked | null;                // words known with no call (the kitchen's own point)
+  reverse?: (p: Place) => Promise<Looked | null>;     // the map service's words for a point
   locate?: () => Promise<Place>;
 }
 
-export function PinMapScreen({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, onBack, onSearch, onSave, onUnserved, lookup = lookAt, locate = currentPlace }: PinMapScreenProps) {
+export function PinMapScreen({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, onBack, onSearch, onSave, onUnserved, lookup = lookAt, reverse = reverseAddress, locate = currentPlace }: PinMapScreenProps) {
   const insets = useSafeAreaInsets();
   const [point, setPoint] = useState<Place>(center);
   const [isDragging, setIsDragging] = useState(false);
   const [moved, setMoved] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const words = lookup(point);
   const [pick, setPick] = useState<PinPick | null>(edit ? { at: center, words: lookup(center) } : null);   // Edit opens the filled sheet; the map's own step shows only on Change
   const draft = useRef<Draft | null>(null);   // what was typed on the sheet, kept across Change and back
   const served = placeIsServed({ latitude: point.lat, longitude: point.lng });
 
-  // ponytail: a drawn map stand-in, no map library (no new dependency). A drag lifts the pin and hides the hint, but the place under
-  // the pin does not change: the point moves only by Current Location or the caller's `center`. Upgrade: a real map (react-native-maps
-  // or MapLibre), then read the map's centre when it rests and call setPoint.
-  const pan = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { setIsDragging(true); setMoved(true); },
-    onPanResponderRelease: () => setIsDragging(false),
-    onPanResponderTerminate: () => setIsDragging(false),
-  })).current;
+  // The words under the pin come from the map service after the map rests. Until they come the card keeps the last words and Confirm waits.
+  const [found, setFound] = useState<{ at: Place; words: Looked } | null>(null);
+  const [reading, setReading] = useState(false);
+  const words = found?.words ?? lookup(point);
+  useEffect(() => {
+    let live = true;
+    setReading(true);
+    void reverse(point).then((w) => { if (!live) return; setReading(false); setFound(w ? { at: point, words: w } : null); });
+    return () => { live = false; };
+  }, [point.lat, point.lng]);
 
   const toPhone = async () => {
     setNote(null);
     try { setPoint(await locate()); } catch (e) { setNote(locLine(locWhy(e), "move the map to your place")); }
   };
   const confirm = () => {
+    if (reading) return;   // the words of this pin are still on their way
     if (!served && !edit && onUnserved) return onUnserved(words?.address ?? "Pin on the map", point);
     setPick({ at: point, words });
   };
@@ -68,12 +71,10 @@ export function PinMapScreen({ center = HUB, kicker, confirmLabel = "Confirm & p
 
   return (
     <View style={s.root} testID="pin-map-screen" accessibilityLabel="Pin map">
-      <View style={s.map} testID="map-surface" accessibilityLabel="Map" {...(pick ? {} : pan.panHandlers)}>
-        <View style={[s.road, { top: "35%", height: 18 }]} />
-        <View style={[s.road, { top: "60%", height: 26 }]} />
-        <View style={[s.roadUp, { left: "42%", width: 22 }]} />
-        <View style={[s.roadUp, { left: "70%", width: 14 }]} />
+      <View style={s.map} testID="map-surface" accessibilityLabel="Map" pointerEvents={pick ? "none" : "auto"}>
+        <LeafletMap center={point} onStart={() => { setIsDragging(true); setMoved(true); }} onMove={(at) => { setIsDragging(false); setPoint(at); }} />
       </View>
+      <Text style={[s.credit, { top: insets.top + Spacing.md + 48 }]} pointerEvents="none">© OpenStreetMap</Text>
       <CenterPinDropper isDragging={isDragging} style={pick ? s.pinUp : undefined} />
       {!moved && !pick && (
         <View style={s.hint} pointerEvents="none" accessibilityLiveRegion="polite">
@@ -182,9 +183,8 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: Palette.cream },
+  credit: { position: "absolute", right: Spacing.md, fontSize: 10, color: Palette.ink, backgroundColor: Palette.surface, paddingHorizontal: 4, borderRadius: 2, overflow: "hidden" },
   map: { ...StyleSheet.absoluteFill, backgroundColor: Palette.cream, overflow: "hidden" },
-  road: { position: "absolute", left: 0, right: 0, backgroundColor: Palette.parchment, borderTopWidth: 1, borderBottomWidth: 1, borderColor: Palette.sage },
-  roadUp: { position: "absolute", top: 0, bottom: 0, backgroundColor: Palette.parchment, borderLeftWidth: 1, borderRightWidth: 1, borderColor: Palette.sage },
   pinUp: { top: "18%" },   // the sheet covers the lower part; the pin stays in view above it
   hint: { position: "absolute", top: "36%", left: 0, right: 0, alignItems: "center", zIndex: 10 },
   hintText: { backgroundColor: Palette.ink, color: Palette.white, fontFamily: FontFamilies.bodyBold, fontSize: 13, paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: Radius.xs, overflow: "hidden" },

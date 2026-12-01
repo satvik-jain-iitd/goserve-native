@@ -2,8 +2,8 @@
 // The saved addresses, a search that filters them, two ways to add one, the recents, and a small sheet to edit or remove (with Undo).
 // Owner rules over web: no distance on any row; the two add buttons are different options, so they stack full width (web: two cards side by side);
 // Remove is a risky action, so its words are red.
-// ponytail: no place search in native (web asks Ola through the geocode function). Typing filters the saved rows and the recents only,
-// and a word with no saved match offers "Add new address" with it. Upgrade: port lib/placeSearch and the "Places" section.
+// Typing filters the saved rows and the recents, and asks the map service for real places (lib/geo searchPlaces; web asks Ola first).
+// A word with no saved match also offers "Add new address" with it.
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Pressable, ScrollView, Modal, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +26,8 @@ export interface DeliverToScreenProps {
   onBack?: () => void;       // none when there is no place at all; the arrow's space is kept
   onSelect: (id: string) => void;
   onRecent?: (r: Recent) => void;
+  search?: (q: string) => Promise<Recent[] | null>;   // real places for the typed words; null: could not search
+  onPlace?: (r: Recent) => void;                      // a found place was tapped
   onUseLocation: () => void;
   onAddNew: (words?: string) => void;
   onEditOnMap: (a: SavedAddress) => void;
@@ -35,7 +37,7 @@ export interface DeliverToScreenProps {
 const UNDO_S = 6;
 const SHORT = 2;   // two rows, then View all
 
-export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
+export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -65,6 +67,17 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
   const recentHits = matchRows(recents, q, (r) => `${r.name} ${r.address}`);
   const recentShown = !q && !allRecent && recentHits.length > SHORT ? recentHits.slice(0, SHORT) : recentHits;
   const going = goingBox(why, current);
+  // Real places: three letters and a short pause ask the map service. An older answer never replaces a newer one.
+  const [places, setPlaces] = useState<{ q: string; rows: Recent[] | null } | null>(null);
+  const searchRef = useRef(search);
+  searchRef.current = search;   // the caller may pass a new function each time; only new words ask again
+  useEffect(() => {
+    if (!searchRef.current || q.length < 3) return setPlaces(null);
+    let live = true;
+    const t = setTimeout(() => { void searchRef.current?.(q).then((rows) => { if (live) setPlaces({ q, rows }); }); }, 400);
+    return () => { live = false; clearTimeout(t); };
+  }, [q]);
+  const placeLine = !search || q.length < 3 ? null : !places || places.q !== q ? "Searching…" : places.rows === null ? "Could not search. Check your internet and try again." : places.rows.length === 0 ? "No place found for these words." : null;
 
   return (
     <View style={s.screen}>
@@ -127,12 +140,12 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
           </View>
         ) : (
           <>
-            <SavedAddressesList
+            {(!q || matches.length > 0) && <SavedAddressesList
               head={q ? `Saved · ${matches.length} match` : "Saved addresses"}
               rows={shown} pickedId={going?.here ? null : picked}
               onSelect={onSelect} onMenu={setMenuFor}
               onViewAll={!q && !all && matches.length > SHORT ? () => setAll(true) : undefined}
-            />
+            />}
             {!!q && matches.length === 0 && (
               <TouchableOpacity style={s.addRow} onPress={() => onAddNew(q)} activeOpacity={0.8} accessibilityRole="button" testID="add-typed-address-row">
                 <View style={s.goingWords}>
@@ -145,6 +158,8 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
           </>
         )}
 
+        {!!places?.rows?.length && <RecentSearchesList place head="Places" testID="place-hits-list" rows={places.rows} selectedId={null} onSelect={(r) => onPlace?.(r)} />}
+        {placeLine && <Text style={s.placeLine} accessibilityLiveRegion="polite">{placeLine}</Text>}
         <RecentSearchesList
           rows={recentShown} selectedId={going?.here ? null : recentId} onSelect={(r) => onRecent?.(r)}
           onViewAll={!q && !allRecent && recentHits.length > SHORT ? () => setAllRecent(true) : undefined}
@@ -179,6 +194,7 @@ export function MenuSheet({ a, onClose, onEdit, onRemove }: { a: SavedAddress; o
 }
 
 const s = StyleSheet.create({
+  placeLine: { ...Typography.body, color: Palette.ink, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   screen: { flex: 1, backgroundColor: Palette.cream },
   header: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline },
   back: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
