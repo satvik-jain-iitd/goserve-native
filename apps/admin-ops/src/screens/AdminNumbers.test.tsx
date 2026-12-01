@@ -1,0 +1,34 @@
+import "../../../../test-setup";
+import test from "node:test";
+import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { Order } from "@goserve/domain-models";
+import { AdminNumbers, dayNumbers, sumNumbers } from "./AdminNumbers";
+
+const order = (status: Order["status"], grandTotal: number, paymentMethod: Order["paymentMethod"] = "cod") =>
+  ({ id: `${status}-${grandTotal}`, status, paymentMethod, pricing: { grandTotal } } as unknown as Order);
+
+const orders = [order("delivered", 320), order("delivered", 180), order("delivered", 500, "upi_qr"), order("cancelled", 999), order("preparing", 250)];
+
+test("dayNumbers: counts come from the orders; cash is only delivered cash orders", () => {
+  const [row] = dayNumbers(orders);
+  assert.deepEqual({ orders: row.orders, delivered: row.delivered, cancelled: row.cancelled, cash: row.cash }, { orders: 5, delivered: 3, cancelled: 1, cash: 500 });
+  assert.deepEqual(sumNumbers([row, row]), { orders: 10, delivered: 6, cancelled: 2, cash: 1000 });
+  assert.equal(dayNumbers([])[0].orders, 0);
+});
+
+test("AdminNumbers: web tiles and one row per kitchen", () => {
+  const html = renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers(orders), live: 1, kitchens: [{ open: true, active: true }, { open: false, active: true }] }));
+  for (const w of ["Orders", "1 live", "Delivered", "1 cancelled", "Cash today", "₹500", "Kitchens open", "1 of 2", "Per kitchen", "GoServe Central Patna", "5 orders · 3 delivered · 1 cancelled"]) assert.ok(html.includes(w), w);
+});
+
+test("AdminNumbers: no made-up numbers or tiles that web does not have", () => {
+  const html = renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers([]) }));
+  for (const gone of ["Avg SLA", "Success Rate", "Total GMV", "9,680", "Sold-out swap"]) assert.ok(!html.includes(gone), gone);
+});
+
+test("AdminNumbers: error and loading states", () => {
+  assert.ok(renderToStaticMarkup(React.createElement(AdminNumbers, { rows: null, error: true })).includes("Could not load the numbers. Try again."));
+  assert.ok(renderToStaticMarkup(React.createElement(AdminNumbers, { rows: null })).includes("Loading the numbers"));
+});

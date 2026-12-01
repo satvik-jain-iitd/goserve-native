@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M32</title><link rel="stylesheet" href="base.css">
+<style>.flow{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#263528}
+.step{border:2px solid #46524a;border-radius:6px;padding:7px 10px;background:#fff}
+.sticky{background:#fde2df;border:1px solid #b3261e;border-radius:4px;padding:7px 10px;font-size:13px;color:#5c1410}
+.no{color:#8a1c14;font-weight:700}</style></head><body>
+<div class="panel good"><div class="label">GOOD: one change, shown, approved, then made</div>
+<div class="flow"><div class="sticky">Proposed: move "ON DEV · Bill" to Production. Why: live on prod 30 Nov.</div>
+<div class="step">Owner: "yes"</div>
+<div class="step">Reviewer moves it. Next change after that.</div></div>
+<div class="cap">The owner sees every change before it happens.</div></div>
+<div class="panel bad"><div class="label">BAD: many changes made silently</div>
+<div class="flow"><div class="step">Reviewer moves 6 boards, deletes 2</div>
+<div class="step">Owner opens the canvas: <span class="no">"Where did my screen go?"</span></div></div>
+<div class="cap">Lost screens, and no one asked.</div></div>
+</body></html>

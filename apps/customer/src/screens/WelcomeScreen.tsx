@@ -1,3 +1,7 @@
+// The customer's first screen. Port of GoServe web origin/main:app/src/screens/OtpSheet.tsx (GoogleWelcome, the `googleOnly` switch)
+// and lib/otpGate.ts at commit ac13c7ab16b43ae69542c8d3cab35767f6763acb.
+// Web: the phone code login is OFF by default, so the welcome is one tap: Continue with Google, nothing else.
+// Owner rules that win over web: with the switch on, the two ways stack full width with Google (the main one) last, no "Or" line.
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -17,12 +21,16 @@ import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/des
 import { GoIcon } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 import { ThaliVisualizer } from "../components/ThaliVisualizer";
-import { TornTop } from "../components/TornTop";
+import { TornTop } from "@goserve/ui-components";
 import { OtpSheet } from "./OtpSheet";
 
 export interface WelcomeScreenProps {
   onVerified: (phone: string, name?: string) => void;
   onOpenPhoneAuth?: () => void;
+  /** Web's otp_login_on switch. Off (the default): only Google shows. */
+  otpLoginOn?: boolean;
+  /** A sign-in that failed: one line over the buttons. */
+  error?: string | null;
 }
 
 // Flat full-width hairline divider replacing bumpy sawtooth
@@ -56,6 +64,8 @@ const PhoneDialerIcon: React.FC = () => {
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onVerified,
   onOpenPhoneAuth,
+  otpLoginOn = false,   // ponytail: no settings row read in native yet, so the caller's value (default off, as on web) stands. Upgrade: web lib/otpSwitch watchOtpSwitch.
+  error = null,
 }) => {
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
@@ -109,7 +119,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
   const handleGoogleSignIn = () => {
     setBusy(true);
-    // Simulating instant Google OAuth flow
+    // ponytail: no Google sign-in in native yet; the tap always passes with a sample customer. Upgrade: web lib/auth linkGoogle.
     setTimeout(() => {
       setBusy(false);
       onVerified("+91 98110 12345", "Satvik");
@@ -187,6 +197,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             Then: order alerts and your address.
           </Text>
 
+          {error ? <Text accessibilityRole="alert" style={styles.errorText}>{error}</Text> : null}
+
           {/* Terms and Privacy Notice */}
           <Text style={styles.termsText}>
             By continuing you agree to our{" "}
@@ -195,6 +207,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           </Text>
 
           {/* Option 1: Mobile Phone Auth (Square 6px with Phone Dialer Icon, NO 'Or') */}
+          {otpLoginOn && (
           <TouchableOpacity
             style={styles.phoneButton}
             onPress={handleTriggerPhoneAuth}
@@ -206,6 +219,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             <PhoneDialerIcon />
             <Text style={styles.phoneButtonText}>Sign in with mobile number</Text>
           </TouchableOpacity>
+          )}
 
           {/* Option 2 (Primary Thumb Zone): Google Blue Button with 4-color G chip */}
           <TouchableOpacity
@@ -337,6 +351,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: Palette.forestGreen,
     textDecorationLine: "underline",
+  },
+  errorText: {
+    fontFamily: FontFamilies.body,
+    fontSize: 13,
+    color: Palette.error,
+    textAlign: "center",
+    marginBottom: Spacing.sm,
   },
   phoneButton: {
     width: "100%",

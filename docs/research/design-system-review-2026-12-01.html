@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoServe design system review, 1 Dec 2026</title>
+<style>
+  :root { --page:#e4e6d9; --slip:#f7f3ef; --ink:#263528; --muted:#46524a; --line:#7d8a76; --action:#45654e; --bad:#b3261e; --head:#dfe3d4; --code-bg:#eef0e6; --pre-bg:#1d2a20; }
+  html, body { overflow-x:clip; }
+  summary:focus-visible, a:focus-visible { outline:3px solid var(--action); outline-offset:2px; }
+  summary:active { color:var(--action); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:30px; line-height:1.1; margin:0 0 8px; }
+  h2 { font-size:22px; margin:40px 0 12px; padding-top:16px; border-top:1px solid var(--line); }
+  h3 { font-size:18px; margin:24px 0 8px; }
+  p, li { max-width:72ch; }
+  .meta { color:var(--muted); font-size:14px; }
+  .box { background:var(--slip); border:1px solid var(--line); border-radius:6px; padding:16px 20px; margin:16px 0; }
+  table { border-collapse:collapse; width:100%; background:var(--slip); font-size:14px; margin:12px 0; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--head); }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:13px; background:var(--code-bg); padding:1px 4px; border-radius:4px; }
+  pre { background:var(--pre-bg); color:var(--code-bg); padding:14px; border-radius:6px; overflow:auto; font-size:13px; line-height:1.45; }
+  pre code { background:none; color:inherit; padding:0; }
+  .bad { color:var(--bad); font-weight:600; }
+  .tag { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:4px; padding:0 6px; margin-right:4px; }
+  details { background:var(--slip); border:1px solid var(--line); border-radius:6px; padding:10px 16px; margin:10px 0; }
+  summary { cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>GoServe design system: what to change so it works on web, Android, iOS and React Native</h1>
+<p class="meta">1 Dec 2026. Read-only review of the design system artifact (version 3, last change 27 Oct 2026). Three helper agents and Claude checked it against the GoServe web code (<code>origin/main ec84673</code>), the native app (<code>goserve-native dc0a94a</code>), ShipQuick (<code>origin/dev 16d3ec2</code>) and the owner's design rules 1 to 34. Nothing was changed anywhere.</p>
+
+<div class="box">
+<h2 style="margin-top:0;border:0;padding:0">The short answer</h2>
+<ol>
+  <li><b>The artifact is out of date.</b> It was last changed on 27 Oct. More than 15 of the owner's rules came after that. It still has pill buttons, a green zigzag band, a total inside the cart button and a shadow on the bottom bar. The web code already fixed several of these. The artifact did not.</li>
+  <li><b>There are many copies of the colours and sizes, and they do not match.</b> The artifact has one copy. The web repo has five copies that people keep by hand. The native app has one more, which is the most wrong. Nothing generates them from one place.</li>
+  <li><b>The fix is one source file for every value.</b> A tool (Style Dictionary) reads it and writes the file each platform needs: CSS for web, Kotlin for Android, Swift for iPhone, TypeScript for React Native, and the list the artifact page reads.</li>
+  <li><b>Every component page must speak to four coders, not one.</b> Today each page only talks about web CSS. Each page needs a states table, a props list, how it is built on each platform, accessibility on each platform, motion and haptics.</li>
+  <li><b>The native app has three silent bugs.</b> The brand fonts never load, so the system font shows. There is no Night switch. There is no vector logo, so app icons cannot be made well.</li>
+</ol>
+</div>
+
+<h2>1. Decisions only you can make</h2>
+<p>These change what gets built. Each one needs one answer from you.</p>
+<table>
+<tr><th>#</th><th>Question</th><th>What we found</th><th>Our suggestion</th></tr>
+<tr><td>D1</td><td>React Native, or Kotlin plus Swift?</td><td>ShipQuick says native apps use Kotlin (Compose) and Swift (SwiftUI). goserve-native uses React Native. ShipQuick has no React Native lane.</td><td>Stay on React Native now. Write the design system so Kotlin and Swift can use it later.</td></tr>
+<tr><td>D2</td><td>Day and Night: by the clock, or Day by default?</td><td>The artifact says the clock picks (Night 18:00 to 06:00). The web code says Day at any hour, Night only if you pick it (#225). Native has no switch. Kitchen is always Night.</td><td>Your call. We need one rule for every app.</td></tr>
+<tr><td>D3</td><td>Tap size on Android: 44 or 48?</td><td>Apple says 44 pt. Google says 48 dp. The artifact says 44 everywhere. ShipQuick already splits it: 48 Android, 44 iPhone.</td><td>48 on Android, 44 on iPhone, 44 on web.</td></tr>
+<tr><td>D4</td><td>Does "no motion over 200 ms" still hold?</td><td>The web code has 14 durations, from 90 ms to 1.2 s. The artifact's own stylesheet has a 500 ms and a 1.2 s motion.</td><td>Keep 200 ms for taps and sheets. Name the few longer ones (the logo landing, the rider ride-in) as tokens.</td></tr>
+<tr><td>D5</td><td>The "accepted" colour.</td><td>Three values exist. The artifact's olive is 2.59:1 on the cream page, too faint to read. The web uses <code>#6b7f2e</code> (3.54:1).</td><td>A darker olive that reaches 4.5:1. Show before and after.</td></tr>
+<tr><td>D6</td><td>The green zigzag band.</td><td>The artifact calls it "the one shape we own". Your rule 11 (10 Nov) says the green band stays out, only the torn top of white paper stays.</td><td>Remove the band from the artifact. Keep the torn top on slips.</td></tr>
+<tr><td>D7</td><td>Logo redraw.</td><td>No vector logo exists. The pin exists as a vector inside a script. The wordmark is only a PNG.</td><td>Make a vector of the pin from that script. Ask the founder before the wordmark is redrawn.</td></tr>
+</table>
+
+<h2>2. Where the artifact breaks your later rules</h2>
+<table>
+<tr><th>Rule</th><th>The rule says</th><th>The artifact says</th><th>Change</th></tr>
+<tr><td>25</td><td>No pills. Every button is a rectangle with 6 px corners.</td><td>Primary button and back button are pills (<code>gs-radius-pill</code>). Hero "pill Add". StickyBar "one pill Button".</td><td>Remove the pill radius from buttons. The web code already did this (story 1592).</td></tr>
+<tr><td>11</td><td>Green triangle band stays out. Torn top only, whole teeth, a fixed count that stretches.</td><td>Zigzag is a green band under the logo and the greeting. "Never scaled", so edge teeth get cut.</td><td>Zigzag lives only as the slip's torn top, with a fixed tooth count.</td></tr>
+<tr><td>33</td><td>No changing number inside an action button.</td><td>StickyBar puts items and total inside the button.</td><td>Total sits beside the button. The button says only the verb.</td></tr>
+<tr><td>34</td><td>A flat line above the bottom action area.</td><td>StickyBar has the one blur shadow (<code>gs-shadow-m</code>).</td><td>A hairline. Drop the shadow token.</td></tr>
+<tr><td>15</td><td>A tapped field: its own border turns brand colour, with no ring around it.</td><td><code>gs-ring</code>, a 3 px ring on inputs and buttons.</td><td>Border colour for fields. The system focus ring only where the phone needs it for keyboards.</td></tr>
+<tr><td>31</td><td>A risky button is red.</td><td>Button has only primary and ghost.</td><td>Add a <code>danger</code> variant.</td></tr>
+<tr><td>29</td><td>Two opposite answers sit side by side, forward on the right.</td><td>"In a stack the primary and the ghost share one height."</td><td>Add the pair rule: side by side for equal opposites, stacked for a preferred answer and on onboarding.</td></tr>
+<tr><td>26</td><td>Two or three options use one joined bar.</td><td>No joined bar component. The web already has <code>JoinedBar</code>.</td><td>Add JoinedBar.</td></tr>
+<tr><td>30</td><td>A promise is minutes, never a clock time.</td><td>"READY IN 32:00" looks like a time of day.</td><td>"32 min".</td></tr>
+<tr><td>32</td><td>A waiting number never goes up and never vanishes.</td><td>Not covered.</td><td>Add the hold rule to LiveStrip and the slip clock.</td></tr>
+<tr><td>14</td><td>No step counts in a short flow.</td><td>AppBar's right slot can show "a step".</td><td>Remove "a step" from the slot.</td></tr>
+<tr><td>8, 23, 28</td><td>The main button sits last and rides on the keyboard (8), a new state keeps every part in place (23), and the answer to a tap shows where the eye is (28).</td><td>Only partly covered.</td><td>Add as system-wide screen rules.</td></tr>
+<tr><td>1</td><td>Text 4.5:1. Control borders 3:1.</td><td>See section 3.</td><td>Fix the failing colours.</td></tr>
+</table>
+<p>The artifact also contradicts itself. Chips "wrap, never scroll", but lesson 5 asks for "a sideways chip row". NotHere has a food drawing, but the rules say "no illustrations of food". <code>gs-ink-muted</code> is used but does not exist. The stepper buttons are 40 px wide, the segmented control is 40 px tall and the switch is 32 px tall, all under its own 44 px rule. The "Not synced" section says the code is still on version 1. That is false: the web code moved to version 3 on 24 and 25 Oct.</p>
+
+<h2>3. Colours that fail contrast (measured)</h2>
+<table>
+<tr><th>Pair</th><th>Theme</th><th>Ratio</th><th>Needed</th></tr>
+<tr><td>Accepted olive <code>#7f9743</code> on page</td><td>Day</td><td class="bad">2.59</td><td>4.5 small text, 3 large</td></tr>
+<tr><td>Accepted olive on slip</td><td>Day</td><td class="bad">2.97</td><td>3 even for large text</td></tr>
+<tr><td>On-the-way <code>#966e3a</code> on page</td><td>Day</td><td class="bad">3.62</td><td>4.5 for a small stamp in a row</td></tr>
+<tr><td>Placed grey <code>#706f70</code> on page</td><td>Day</td><td class="bad">3.96</td><td>4.5 for a small stamp</td></tr>
+<tr><td>Sage hairline as an input border</td><td>Day</td><td class="bad">1.30</td><td>3 for a field edge</td></tr>
+<tr><td>White text on the error button</td><td>Night</td><td class="bad">2.28</td><td>4.5 (navy text gives 8.2)</td></tr>
+<tr><td>Text on yellow (<code>md-on-tertiary</code>)</td><td>Night</td><td class="bad">1.12</td><td>4.5 (the web code already uses ink)</td></tr>
+</table>
+<p>Everything else passes. The Night theme is strong: text 15.8:1, the lime action 12.2:1.</p>
+
+<h2>4. One source for every value (the token pipeline)</h2>
+<p>A <b>token</b> is a named value, like "the page colour is cream". Today each app types these values by hand, so they drift. In the native app alone there are 271 colour codes typed into 42 screen files.</p>
+<div class="box">
+<pre><code>design/tokens/  (in the GoServe repo, the one place you edit)
+  primitives.tokens.json     raw colours, fonts, sizes
+  theme.day.tokens.json      what each name means by Day
+  theme.night.tokens.json    the same names by Night
+  build.mjs                  Style Dictionary 5 runs this
+
+        |  one command writes all of these  |
+        v                                   v
+  web:      app/src/styles/tokens.css      (same names as today, zero change to screens)
+  Android:  GsTheme.kt                     (Material 3 colours, type, sizes)
+  iPhone:   GsTokens.swift                 (colours, fonts that grow with the phone's text size)
+  RN:       tokens.ts                      (Day and Night objects plus a useTokens() hook)
+  artifact: tokens.json                    (the list the design system page reads)</code></pre>
+</div>
+<ul>
+  <li><b>Tool: Style Dictionary 5.8.0</b> (3 Nov 2026, about 12 million downloads a month, the only maintained builder that the radar search found). It already writes CSS, Compose Kotlin and Swift. We add about four small output formats: React Native, the Material 3 colour set, a SwiftUI theme and the artifact list. <span class="tag">A, 0.9</span></li>
+  <li><b>File format: the W3C design token format (DTCG).</b> Its first stable version came out on 28 Oct 2025. It is a community report, not a full web standard. <span class="tag">A, 0.95</span></li>
+  <li><b>Not chosen yet:</b> Terrazzo reads the new format fully, but its Android output is one week old and handles colour only. Look again when it grows.</li>
+  <li><b>Not chosen:</b> extending ShipQuick's <code>emit_tokens.py</code>. It allows only 9 colours and the system font, and it follows the phone's dark mode. GoServe needs the opposite of each. Borrow its good parts: the <code>--check</code> gate and the golden test files.</li>
+  <li><b>The repo owns every value.</b> The artifact becomes the brand book: the words, the previews and the logos. Its <code>tokens.json</code> is published from the repo and never edited in the page.</li>
+</ul>
+
+<h3>Token families to add</h3>
+<table>
+<tr><th>Family</th><th>Why native needs it</th></tr>
+<tr><td>Primitives layer (<code>palette.navy-900</code> and so on)</td><td>Today <code>gs-cream</code> holds navy by Night. A raw layer under the themed names stops that confusion.</td></tr>
+<tr><td>All 35 Material 3 colour roles</td><td>Android Compose asks for every role. Missing: inverse surface (for snackbars), scrim, error container, the five surface containers, on-surface-variant and more.</td></tr>
+<tr><td>Motion: durations and easings</td><td>Today these live only in sentences. Android, iPhone and RN need numbers.</td></tr>
+<tr><td>Haptics: press, success, error, stamp</td><td>None exist. ShipQuick already has press, success and error mapped for Android and iPhone.</td></tr>
+<tr><td>State: disabled, pressed (0.97), scrim</td><td>Two different disabled styles exist today.</td></tr>
+<tr><td>Borders: hairline 1, strong 2, stamp 3; focus width</td><td>Four border widths are typed by hand today.</td></tr>
+<tr><td>Tap size per platform</td><td>44 iPhone, 48 Android (decision D3).</td></tr>
+<tr><td>Icon sizes and stroke</td><td>Only in prose today. Native uses 36.</td></tr>
+<tr><td>Max text scale per style</td><td>Big headings may grow to 1.3 times, body text to 2 times. Then a screen that fits still fits when someone sets large text.</td></tr>
+<tr><td>Layers (z-index)</td><td>Eight values are typed by hand today.</td></tr>
+</table>
+
+<h3>How each platform reads the same token</h3>
+<details><summary>Example: the action colour and the screen title style</summary>
+<pre><code>// Android (Kotlin, generated)
+val DayColors = lightColorScheme(primary = Color(0xFF45654E), onPrimary = Color(0xFFFFFFFF), ...)
+val NightColors = darkColorScheme(primary = Color(0xFFC8D888), onPrimary = Color(0xFF263528), ...)
+val displayL = TextStyle(fontFamily = Bricolage, fontWeight = FontWeight(800), fontSize = 24.sp,
+                         lineHeight = 1.0.em, letterSpacing = (-0.02).em)
+
+// iPhone (Swift, generated)
+static let action = Color(day: 0x45654E, night: 0xC8D888)
+static let displayL = Font.custom("BricolageGrotesque-ExtraBold", size: 24, relativeTo: .title)
+
+// React Native (TypeScript, generated)
+export const colors = { day: { action: "#45654e" }, night: { action: "#c8d888" } } as const;
+export const type = { displayL: { fontFamily: "BricolageGrotesque_800ExtraBold", fontSize: 24,
+                                  lineHeight: 24, letterSpacing: -0.48, textTransform: "uppercase" } };
+
+/* Web (CSS, generated, same names as today) */
+:root, [data-theme="day"] { --gs-action: #45654e; }
+[data-theme="night"]      { --gs-action: #c8d888; }</code></pre>
+<p>Units: 1 px on web is 1 dp on Android, 1 pt on iPhone and 1 unit in RN. Font sizes use sp on Android and <code>relativeTo:</code> on iPhone, so they grow with the phone's text setting. Letter spacing in em must be turned into a fixed number for iPhone and RN.</p>
+</details>
+
+<h3>Theme switch on each platform</h3>
+<p>Whatever you decide in D2, the app code decides Day or Night. Each platform then sets its own override: web <code>data-theme</code>, RN <code>Appearance.setColorScheme</code>, Android an explicit <code>night</code> value passed to the theme, iPhone <code>.preferredColorScheme</code>. The status bar and navigation bar icons must flip too.</p>
+
+<h2>5. Components</h2>
+<h3>5.1 How each component is built on each platform</h3>
+<p>Kind: <b>L</b> = a ready part from the platform, styled by tokens. <b>C</b> = a few ready parts put together. <b>X</b> = hand-drawn (ShipQuick asks for your yes on each one).</p>
+<table>
+<tr><th>Component</th><th>Android (Compose)</th><th>iPhone (SwiftUI)</th><th>React Native</th><th>Kind</th></tr>
+<tr><td>Button</td><td><code>Button</code>, <code>OutlinedButton</code></td><td><code>.borderedProminent</code>, <code>.bordered</code>, <code>role: .destructive</code></td><td><code>Pressable</code></td><td>L</td></tr>
+<tr><td>AppBar</td><td><code>TopAppBar</code></td><td><code>NavigationStack</code> + <code>.toolbar</code></td><td>stack header or View + safe area</td><td>L</td></tr>
+<tr><td>Chip</td><td><code>FilterChip</code> in <code>FlowRow</code></td><td>no chip: <code>Toggle(.button)</code></td><td>Pressable in a wrapping View</td><td>L</td></tr>
+<tr><td>Sheet</td><td><code>ModalBottomSheet</code></td><td><code>.sheet</code> + <code>.presentationDetents</code></td><td><code>@gorhom/bottom-sheet</code> 5.2.14</td><td>L</td></tr>
+<tr><td>TabBar</td><td><code>NavigationBar</code> + <code>BadgedBox</code></td><td><code>TabView</code> + <code>.badge</code></td><td>native tabs</td><td>L</td></tr>
+<tr><td>StickyBar</td><td><code>Scaffold(bottomBar)</code></td><td><code>.safeAreaInset(edge: .bottom)</code></td><td>View + safe area</td><td>L</td></tr>
+<tr><td>Stepper</td><td>Row of <code>IconButton</code>s</td><td><code>Stepper</code> or HStack + adjustable action</td><td>Pressables</td><td>C</td></tr>
+<tr><td>Tile</td><td><code>ListItem</code> + divider</td><td>HStack + <code>AsyncImage</code></td><td>Image + Pressable</td><td>C</td></tr>
+<tr><td>Hero (thali pager)</td><td><code>HorizontalPager</code> + segmented row</td><td><code>TabView(.page)</code> + <code>Picker(.segmented)</code></td><td>paged ScrollView</td><td>C</td></tr>
+<tr><td>Empty</td><td>Column + Text + Button</td><td><code>ContentUnavailableView</code></td><td>View</td><td>C</td></tr>
+<tr><td>Skeleton</td><td>Box + step animation</td><td><code>.redacted(.placeholder)</code></td><td>View + Animated</td><td>C</td></tr>
+<tr><td>Timeline, LiveStrip</td><td>Column rows / Surface</td><td>VStack / NavigationLink</td><td>Views</td><td>C</td></tr>
+<tr><td>Stamp</td><td>Text + border + rotate</td><td>Text + overlay + <code>.rotationEffect</code></td><td>View transform</td><td>C (custom by rule)</td></tr>
+<tr><td>Slip (torn top)</td><td>needs drawing</td><td>needs drawing</td><td><code>react-native-svg</code></td><td>X</td></tr>
+<tr><td>Zigzag</td><td>needs drawing</td><td>needs drawing</td><td><code>react-native-svg</code></td><td>X (D6 may remove it)</td></tr>
+</table>
+<p>Cover and Night are not components. Cover is the deck card. Night is a theme. PinScreen and NotHere are screens, not parts.</p>
+
+<h3>5.2 What every component page is missing today</h3>
+<ul>
+  <li>A states table: normal, pressed, disabled, busy, error, empty.</li>
+  <li>A props list with types (what the coder passes in).</li>
+  <li>How a screen reader says it: TalkBack on Android, VoiceOver on iPhone, <code>role</code> and <code>aria-*</code> in RN 0.88.</li>
+  <li>What happens at 200% text size. How uppercase is done on each platform (Compose has no text-transform).</li>
+  <li>Haptics: which tap buzzes and how.</li>
+  <li>Back: Android's system back and the new back animation (on by default in Android 16), iPhone's swipe back.</li>
+  <li>Safe areas and edge-to-edge (Android 16 and Expo 54+ always draw under the bars).</li>
+  <li>Reduce motion on each platform.</li>
+  <li>The tap size split and the Night values.</li>
+</ul>
+
+<h3>5.3 A template for every component page (14 parts)</h3>
+<ol>
+  <li>Job: what it is for, in one line.</li>
+  <li>Anatomy: each part and its token.</li>
+  <li>Tokens, with Day and Night values and their contrast.</li>
+  <li>Size on each platform and the tap size.</li>
+  <li>States table.</li>
+  <li>Props contract, in ShipQuick's JSON shape, plus a new <code>reactNative</code> key.</li>
+  <li>Platform map: the exact Compose, SwiftUI, RN and web part.</li>
+  <li>Accessibility on each platform.</li>
+  <li>Motion, haptics and the reduce-motion fallback.</li>
+  <li>Platform habits: back, safe area, keyboard.</li>
+  <li>Copy rules.</li>
+  <li>Do and don't, each with your rule number.</li>
+  <li>Test checklist.</li>
+  <li>Open questions for the owner.</li>
+</ol>
+<p>A small, fast AI model only needs parts 3 to 9 to build the part. That keeps each story small.</p>
+
+<details><summary>Worked example: Button on all four platforms</summary>
+<table>
+<tr><th>Part</th><th>Value</th></tr>
+<tr><td>Variants</td><td>primary (<code>gs-action</code>), ghost (1 px <code>md-outline</code>), danger (<code>gs-error</code>, new for rule 31)</td></tr>
+<tr><td>Shape</td><td><code>gs-radius-s</code>, 6 px (rule 25). Compose's default button is a pill, so the shape must be passed every time.</td></tr>
+<tr><td>Size</td><td>Minimum 44 web, 48 dp Android, 44 pt iPhone. Big = 56, full width. Height is a minimum, never fixed, so large text still fits.</td></tr>
+<tr><td>Pressed</td><td>Scale to 0.97 in 120 ms on web and RN. Android uses its ripple. iPhone uses its system highlight.</td></tr>
+<tr><td>Busy</td><td>The label changes ("Finding you"), the button is disabled, no spinner.</td></tr>
+<tr><td>Haptic</td><td>A light buzz on big staff buttons. Success or error when the server answers about money or a status, and none on a disabled tap.</td></tr>
+<tr><td>Don't</td><td>Avoid a pill shape, a number in the label (rule 33) and a disabled state that gives no reason (rule 28).</td></tr>
+</table>
+<pre><code>// Android
+Button(onClick = { haptic.performHapticFeedback(HapticFeedbackType.VirtualKey); onPress() },
+       enabled = !disabled && !busy, shape = MaterialTheme.shapes.small,
+       modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(if (busy) busyLabel else label) }
+
+// iPhone
+Button(role: danger ? .destructive : nil, action: onPress) { Text(busy ? busyLabel : label) }
+  .buttonStyle(.borderedProminent).buttonBorderShape(.roundedRectangle(radius: Tokens.radiusS))
+  .disabled(disabled || busy)
+
+// React Native
+&lt;Pressable role="button" aria-busy={busy} disabled={disabled || busy}
+  onPress={() =&gt; { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }}
+  style={({ pressed }) =&gt; [s.base, pressed &amp;&amp; !reduceMotion &amp;&amp; { transform: [{ scale: 0.97 }] }]}&gt;
+  &lt;Text&gt;{busy ? busyLabel : label}&lt;/Text&gt;&lt;/Pressable&gt;
+
+// Web
+&lt;button className="ui-btn danger big" disabled={busy} aria-busy={busy}&gt;{label}&lt;/button&gt;</code></pre>
+</details>
+
+<h3>5.4 Components the four apps need that the artifact does not have</h3>
+<p>The web or the native app already built many of these. The artifact has none of them.</p>
+<table>
+<tr><th>Missing part</th><th>Web today</th><th>Native today</th></tr>
+<tr><td>Text field with error</td><td><code>.ui-field</code></td><td><code>GoInput</code> (used once)</td></tr>
+<tr><td>OTP field</td><td>in screens</td><td>6 boxes, no SMS autofill</td></tr>
+<tr><td>JoinedBar (rule 26)</td><td><code>JoinedBar</code></td><td>in screens</td></tr>
+<tr><td>Danger sheet / dialog</td><td><code>DangerSheet</code></td><td>three one-off modals</td></tr>
+<tr><td>Snackbar / note</td><td><code>.ui-note</code></td><td><code>AlertSampleDrop</code></td></tr>
+<tr><td>Switch</td><td><code>.ui-switch</code> (32 px, too small)</td><td>RN <code>Switch</code></td></tr>
+<tr><td>Search with clear</td><td><code>ClearCross</code></td><td>in screens</td></tr>
+<tr><td>Badge, list row, section head, small tag, table, ticket lines, price</td><td>CSS without a page</td><td>several</td></tr>
+<tr><td>Veg mark</td><td><code>VegMark</code></td><td>inline</td></tr>
+<tr><td>Offline banner</td><td>none</td><td>none</td></tr>
+<tr><td>Map pin, countdown, confirm delivery</td><td>in screens</td><td><code>CenterPinDropper</code>, <code>SlideToDeliver</code> (a plain tap)</td></tr>
+</table>
+
+<h3>5.5 Hand-made kit, or platform parts styled by tokens?</h3>
+<p><b>Suggestion: a split kit.</b> Buttons, sheets, tabs, fields and lists come from each platform's own parts, styled by tokens. The phone then gives accessibility, back, Dynamic Type and sheets for free. Only the brand marks are hand-made: the slip with its torn top, the stamp, the veg mark (and the zigzag, if D6 keeps it). This is the same path Zomato took with Sushi and Swiggy with its design system.</p>
+<p>For React Native: try <code>@expo/ui</code> (version 58.0.30) for one or two days. It puts real Android and iPhone parts inside a React Native app. Expo calls it production-ready. That is the seller's own claim <span class="tag">0.6</span>, so test it. Keep it if TalkBack and VoiceOver read it right, the Ink colours apply, and Android back closes the sheet. If not, use React Native's own parts.</p>
+
+<h2>6. Logo, app icons and fonts</h2>
+<h3>Logo and icons</h3>
+<ul>
+  <li><b>No vector logo exists.</b> All logos are PNG files. The pin does exist as a vector, drawn by <code>design/brand/icons/build.mjs</code>.</li>
+  <li><b>Why a vector is needed:</b> Android's adaptive icon layers and the Android 12+ splash icon want vector files. Night, tinted and one-colour versions cannot be made cleanly from flat PNGs.</li>
+  <li><b>Each native app has one 512 px PNG icon.</b> Missing in all four: a 1024 px master; an Android foreground layer inside the 66/108 dp safe zone; a monochrome layer for Android 13+ themed icons (Android 16 QPR2 auto-themes apps without one); iPhone dark and tinted icons; a splash image with a Night version; a web favicon and maskable icon.</li>
+  <li><b>Fix:</b> extend <code>build.mjs</code> to write the foreground, background and monochrome SVGs plus 1024 px PNGs. Keep the wordmark as PNG until the founder approves a redraw.</li>
+  <li><b>Icon set:</b> the artifact says "almost no icons". Native <code>GoIcon</code> has 30, including food drawings. First cut the set. Then keep one folder of SVG masters (24 grid, 2 px stroke, round caps). Generate RN components with SVGR, Android ImageVectors, and iPhone template images. Keep GoServe's own chevron, search, minus, plus and veg marks on every platform so all apps look like one brand.</li>
+</ul>
+<h3>Fonts</h3>
+<ul>
+  <li><b>The native app never loads the brand fonts.</b> <code>expo-font</code> is installed but never used. The names in <code>typography.ts</code> point at weights (700) the brand does not use. Every text quietly falls back to the system font. There are also 15 hard-coded <code>Courier</code> uses. Anek Devanagari is not used at all.</li>
+  <li><b>Licence:</b> all four families are SIL Open Font Licence 1.1, free to bundle in apps. <span class="tag">A, 0.95</span></li>
+  <li><b>Files to bundle:</b> Bricolage Grotesque 600 and 800, Anek Latin 400, 500 and 600, Anek Devanagari 400, 500 and 600, DM Mono 400 and 500. Use static files, not variable ones. React Native's Android has been unreliable with variable font weights <span class="tag">0.6</span>.</li>
+  <li><b>How each platform loads them:</b> RN through the <code>expo-font</code> config plugin (built into the app). Android through <code>res/font/</code> with one <code>Font</code> per weight. iPhone through <code>UIAppFonts</code> in Info.plist and <code>Font.custom(..., relativeTo:)</code> so text grows with the phone's text setting.</li>
+  <li><b>Hindi:</b> Devanagari needs more line height than English, about 1.4 to 1.5 times the size. A fixed line height clips the vowel marks. Set the line height per script.</li>
+  <li><b>Web:</b> loads only the Latin part of the fonts, so Hindi falls back to the system font. It also loads Caveat, which breaks "no other family".</li>
+  <li><b>App size:</b> about 2 to 3 MB per app, mostly Anek Devanagari. Bundle Devanagari only in apps that show Hindi.</li>
+</ul>
+
+<h2>7. Native app bugs found along the way</h2>
+<ul>
+  <li>Colours: Day surface is white (should be <code>#f7f3ef</code>). Night action is pale green (should be lime). All seven status colours are generic web colours. The gutter is 16 (should be 20).</li>
+  <li>No Night switch. The kitchen is always Night. The other apps are always Day.</li>
+  <li>No haptics, no reduce-motion, no Android back handling, no text-size caps.</li>
+  <li>140 raw <code>TouchableOpacity</code> taps that skip the shared Button.</li>
+  <li>The status stamp has 4 px corners, no turn and an 800 ms pulse (the brand says 0 px, 6 degrees, 90 ms).</li>
+  <li>Two copies of the torn top and two copies of the slip.</li>
+  <li>The OTP field cannot autofill from SMS.</li>
+  <li>SlideToDeliver is a plain tap with no screen-reader role.</li>
+</ul>
+
+<h2>8. Suggested order of work</h2>
+<p>Each step is small (XS or S). Times are ranges and depend on your answers to section 1.</p>
+<table>
+<tr><th>Step</th><th>What</th><th>Size</th><th>Depends on</th></tr>
+<tr><td>0</td><td>You answer D1 to D7.</td><td>-</td><td>you</td></tr>
+<tr><td>1</td><td>Spike: Style Dictionary on 8 sample tokens, 4 outputs. Pass: Kotlin and Swift compile, RN typechecks, the CSS diff is zero.</td><td>half a day to 1 day</td><td>D1</td></tr>
+<tr><td>2</td><td>Move all values into the one source. Generate web CSS with zero change on screen.</td><td>2 to 3 days</td><td>step 1</td></tr>
+<tr><td>3</td><td>Publish the generated list into the artifact. This fixes the two Night contrast bugs and adds the 11 names the repo has.</td><td>half a day</td><td>step 2</td></tr>
+<tr><td>4</td><td>Update the artifact's words for rules 8 to 34, one change at a time, each shown to you (rule 22).</td><td>3 to 5 days</td><td>D2 to D6</td></tr>
+<tr><td>5</td><td>Rewrite each component page in the 14-part template. About 30 small stories.</td><td>2 to 3 weeks</td><td>step 4</td></tr>
+<tr><td>6</td><td>Native base: generated tokens, a theme hook, fonts loaded, haptics, reduce motion, Android back.</td><td>1 to 2 weeks (3 to 6 stories)</td><td>step 2</td></tr>
+<tr><td>7</td><td>Vector pin and app icons for all four apps.</td><td>2 to 4 days</td><td>D7</td></tr>
+<tr><td>8</td><td>The <code>@expo/ui</code> test, then replacing the 140 raw taps (15 to 30 stories).</td><td>3 to 6 weeks</td><td>step 6</td></tr>
+</table>
+<p>One ShipQuick feedback issue should ask for a React Native lane and brand-aware token output. It has not been filed yet.</p>
+
+<h2>9. Sources</h2>
+<p>Tiers: A = official docs, spec or the repo itself; C = blog. Each number is our confidence from 0 to 1.</p>
+<ul>
+  <li>DTCG format 2025.10, first stable version (A, 0.95): designtokens.org/TR/2025.10 and w3.org/community/design-tokens</li>
+  <li>Style Dictionary 5.8.0, formats and DTCG support issue #1590 (A, 0.9): styledictionary.com, github.com/style-dictionary/style-dictionary</li>
+  <li>Terrazzo 2.11.0 and its Android and Swift plugins (A, 0.9): github.com/terrazzoapp/terrazzo</li>
+  <li>Material 3 48 dp tap size (A, 0.95): developer.android.com, minimumInteractiveComponentSize</li>
+  <li>Apple 44 pt tap size (A, 0.95): developer.apple.com/design/human-interface-guidelines/buttons</li>
+  <li>Android 16 edge-to-edge and back animation (A, 0.9): developer.android.com/about/versions/16/behavior-changes-16</li>
+  <li>Expo edge-to-edge, app icons, expo-font, splash (A, 0.85 to 0.9): docs.expo.dev</li>
+  <li>Compose haptic types Confirm and Reject (A, 0.95): developer.android.com HapticFeedbackType</li>
+  <li>React Native accessibility <code>role</code> and <code>aria-*</code> (A, 0.9): reactnative.dev/docs/accessibility</li>
+  <li><code>@expo/ui</code> "production-ready" (vendor claim, 0.6): docs.expo.dev/versions/latest/sdk/ui</li>
+  <li>Google Fonts licences OFL 1.1 (A, 0.95): github.com/google/fonts</li>
+  <li>Android adaptive icons and splash (A, 0.95): developer.android.com</li>
+</ul>
+
+</main>
+</body>
+</html>

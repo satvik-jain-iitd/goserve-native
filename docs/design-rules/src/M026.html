@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M26</title><link rel="stylesheet" href="base.css">
+<style>.cv{background:#46524a;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#f7f3ef;font-size:12px}
+.row{display:flex;gap:5px;align-items:center}.b{background:#e4e6d9;color:#263528;border-radius:4px;padding:3px 5px;font-weight:600;font-size:12px}
+.t{font-size:12px;font-weight:700;color:#fff7c2}.sp{width:var(--w)}</style></head><body>
+<div class="panel good"><div class="label">GOOD: each branch sits under its step</div>
+<div class="cv"><div class="t">HAPPY PATH</div><div class="row"><span class="b">Pin</span>→<span class="b">Menu</span>→<span class="b">Bill</span>→<span class="b">Placed</span></div>
+<div class="t">SAD · pin not served (from Pin)</div><div class="row"><span class="b">Not here yet</span></div>
+<div class="t" style="padding-left:150px">ERROR · no network (from Bill)</div><div class="row" style="padding-left:150px"><span class="b">Try again</span></div></div>
+<div class="cap">You see exactly where each problem starts.</div></div>
+<div class="panel bad"><div class="label">BAD: all cases dumped at the end</div>
+<div class="cv"><div class="row"><span class="b">Pin</span>→<span class="b">Menu</span>→<span class="b">Bill</span>→<span class="b">Placed</span></div>
+<div class="row"><span class="b">Not here yet</span><span class="b">Try again</span><span class="b">Empty bill</span><span class="b">Denied</span></div></div>
+<div class="cap">Which step leads to "Try again"? You have to guess.</div></div>
+</body></html>

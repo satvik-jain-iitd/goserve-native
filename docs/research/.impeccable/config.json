@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "aphoristic-cadence",
+        "value": "*",
+        "files": [
+          "docs/research/design-rules-merged-2026-12-01.html"
+        ],
+        "createdAt": "2026-12-01T05:11:24.717Z",
+        "reason": "Claude: page quotes the owner's own rule wording verbatim for review; rewording would change the rules under review"
+      }
+    ]
+  }
+}

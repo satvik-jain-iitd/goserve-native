@@ -96,3 +96,17 @@ export interface Order {
   rating?: number;
   feedbackComment?: string;
 }
+
+/** The GoServe web app's seven order steps. */
+export type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
+const WEB_STATUS: Partial<Record<OrderStatus, WebStatus>> = {
+  confirmed: "placed",
+  kitchen_accepted: "accepted",
+  preparing: "preparing",
+  ready_for_pickup: "ready", rider_assigned: "ready",   // a rider is named, the food is still on the counter
+  out_for_delivery: "out_for_delivery", arriving: "out_for_delivery",   // native "arriving" = web's arriving event on an On the way order
+  delivered: "delivered",
+  cancelled: "cancelled",
+};
+/** The web step a native status stands for. null = not confirmed yet (unpaid, failed), so staff never see it. One copy for every app. */
+export const webStatus = (status: OrderStatus): WebStatus | null => WEB_STATUS[status] ?? null;

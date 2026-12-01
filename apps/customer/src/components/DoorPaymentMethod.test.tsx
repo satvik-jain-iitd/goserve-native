@@ -27,3 +27,10 @@ test("DoorPaymentMethod: renders legend and payment options", () => {
   assert.ok(html.includes("Scan the rider"), "Must render UPI subtext");
   assert.ok(html.includes("Cash at the door"), "Must render Cash option");
 });
+
+test("DoorPaymentMethod: cash first, as on web; no method on says only that you pay at the door", () => {
+  const html = renderToStaticMarkup(React.createElement(DoorPaymentMethod, { selectedMethod: null, onSelectMethod: () => {} }));
+  assert.ok(html.indexOf("Cash at the door") < html.indexOf("UPI at the door"));
+  const none = renderToStaticMarkup(React.createElement(DoorPaymentMethod, { selectedMethod: null, onSelectMethod: () => {}, availableMethods: [] }));
+  assert.ok(none.includes("You pay at the door.") && !none.includes("Cash at the door"));
+});

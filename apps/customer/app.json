@@ -23,6 +23,12 @@
       "ios",
       "android",
       "web"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "debbd82c-6faa-4745-baa8-e4cd019b4c34"
+      }
+    },
+    "owner": "goserve"
   }
 }

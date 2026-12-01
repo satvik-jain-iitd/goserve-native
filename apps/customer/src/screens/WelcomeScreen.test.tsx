@@ -1,34 +1,27 @@
 import "../../../../test-setup";
-import assert from "node:assert";
+import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { WelcomeScreen } from "./WelcomeScreen";
 
-test("WelcomeScreen: component instantiates cleanly as React component", () => {
-  assert.strictEqual(typeof WelcomeScreen, "function", "WelcomeScreen should be a function component");
+const html = (p: Partial<React.ComponentProps<typeof WelcomeScreen>> = {}) => renderToStaticMarkup(React.createElement(WelcomeScreen, { onVerified: () => {}, ...p }));
 
-  let verifiedPhone = "";
-  let verifiedName: string | undefined = "";
-
-  const element = React.createElement(WelcomeScreen, {
-    onVerified: (phone: string, name?: string) => {
-      verifiedPhone = phone;
-      verifiedName = name;
-    },
-  });
-
-  assert.ok(element, "WelcomeScreen React element created successfully");
-  assert.strictEqual(element.type, WelcomeScreen);
+test("WelcomeScreen: the phone code login is off by default, so only Google shows (web googleOnly)", () => {
+  const h = html();
+  for (const w of ["Sign in to start", "Then: order alerts and your address.", "By continuing you agree to our", "Terms", "Privacy", "Continue with Google", "Hot meals from our kitchen for you in 20 mins"]) assert.ok(h.includes(w), `missing: ${w}`);
+  assert.ok(!h.includes("Sign in with mobile number"));
 });
 
-test("WelcomeScreen: contracts enforce Google-first paint and +91 verification callback", () => {
-  let invoked = false;
-  const mockOnVerified = (phone: string, name?: string) => {
-    invoked = true;
-    assert.ok(phone.startsWith("+91"), "Verified phone must follow E.164 +91 format");
-    assert.strictEqual(name, "Satvik");
-  };
+test("WelcomeScreen: with the switch on both ways stack, Google (the main one) last", () => {
+  const h = html({ otpLoginOn: true });
+  assert.ok(h.includes("Sign in with mobile number"));
+  assert.ok(h.indexOf("Sign in with mobile number") < h.indexOf("Continue with Google"));
+  assert.ok(!h.includes(">Or<"));
+});
 
-  mockOnVerified("+91 98110 12345", "Satvik");
-  assert.strictEqual(invoked, true);
+test("WelcomeScreen: a failed sign-in shows its line", () => {
+  const h = html({ error: "No internet. Connect and tap again." });
+  assert.ok(h.includes("No internet. Connect and tap again."));
+  assert.ok(h.includes('role="alert"'));
 });

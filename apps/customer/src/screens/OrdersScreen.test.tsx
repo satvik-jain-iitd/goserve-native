@@ -1,0 +1,64 @@
+import "../../../../test-setup";
+import test from "node:test";
+import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { Order } from "@goserve/domain-models";
+import { OrdersScreen, when, dishes, word } from "./OrdersScreen";
+
+const order = (id: string, status: Order["status"], createdAt: string, grandTotal = 320): Order =>
+  ({ id, displayId: `GS-${id}`, status, createdAt, items: [{ id: "i1", menuItemId: "m1", name: "Thali", quantity: 2, price: 100, isVeg: true, totalItemPrice: 200 }, { id: "i2", menuItemId: "m2", name: "Roti", quantity: 1, price: 20, isVeg: true, totalItemPrice: 20 }], pricing: { grandTotal } } as unknown as Order);
+
+const props = { kitchenName: "GoServe Central Patna", onOpen: () => {}, onAgain: () => {}, onMenu: () => {} };
+const html = (orders: Order[], extra = {}) => renderToStaticMarkup(React.createElement(OrdersScreen, { ...props, orders, ...extra }));
+
+test("OrdersScreen: no orders shows the empty state and the menu button", () => {
+  const out = html([]);
+  assert.ok(out.includes("History"));
+  assert.ok(out.includes("No orders yet"));
+  assert.ok(out.includes("See the menu"));
+});
+
+test("OrdersScreen: loading shows no empty state", () => {
+  assert.ok(!html([], { loading: true }).includes("No orders yet"));
+});
+
+test("OrdersScreen: a row shows dishes, time and price under the kitchen name", () => {
+  const out = html([order("1", "preparing", new Date().toISOString())]);
+  assert.ok(out.includes("GoServe Central Patna"));
+  assert.ok(out.includes("2 × Thali, Roti"));
+  assert.ok(out.includes("today "));
+  assert.ok(out.includes("Cooking"));
+  assert.ok(out.includes("₹320"));
+});
+
+test("OrdersScreen: only a delivered row has Order again; it has no status word", () => {
+  const delivered = html([order("1", "delivered", "2026-11-01T10:00:00Z")]);
+  assert.ok(delivered.includes("Order again"));
+  assert.ok(!delivered.includes("Delivered"));
+  assert.ok(!html([order("2", "preparing", "2026-11-01T10:00:00Z")]).includes("Order again"));
+});
+
+test("OrdersScreen: a cancelled order says Cancelled and shows no price", () => {
+  const out = html([order("1", "cancelled", "2026-11-01T10:00:00Z", 999)]);
+  assert.ok(out.includes("Cancelled"));
+  assert.ok(!out.includes("₹999"));
+});
+
+test("OrdersScreen: more than three orders shows the newest three and View all", () => {
+  const four = [1, 2, 3, 4].map((n) => order(String(n), "delivered", `2026-11-0${n}T10:00:00Z`, 100 + n));
+  const out = html(four);
+  assert.ok(out.includes("View all"));
+  assert.ok(!out.includes("₹101"), "the oldest order is hidden");
+  assert.ok(out.includes("₹104"));
+  assert.ok(!html(four.slice(0, 3)).includes("View all"));
+});
+
+test("OrdersScreen helpers: when, dishes, word", () => {
+  const now = new Date(2026, 10, 20, 12, 0);
+  assert.equal(when(new Date(2026, 10, 20, 20, 5).toISOString(), now), "today 8:05 pm");
+  assert.equal(when(new Date(2026, 10, 19, 9, 30).toISOString(), now), "yesterday 9:30 am");
+  assert.equal(dishes(order("1", "delivered", "")), "2 × Thali, Roti");
+  assert.equal(word(order("1", "delivered", "")), "");
+  assert.equal(word(order("1", "out_for_delivery", "")), "On the way");
+});

@@ -1,0 +1,4271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoServe design rules, merged list</title><style>:root{--page:#e4e6d9;--slip:#f7f3ef;--ink:#263528;--line:#7d8a76;--head:#dfe3d4;--action:#45654e}
+html,body{overflow-x:clip}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:24px 16px}table{border-collapse:collapse;width:100%;background:var(--slip)}
+th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}th{background:var(--head);position:sticky;top:0}h1{font-size:28px;line-height:1.15}h2{font-size:21px;margin-top:32px}
+a:focus-visible{outline:3px solid var(--action)}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body><main><h1>GoServe design rules: merged master list (draft for one-by-one review)</h1>
+<p>Inputs: rules-S.md (S1–S374) and rules-G.md (G1–G362). All 736 ids are placed: in a main rule, as "old:" (a superseded row folded into the rule that replaced it), or in Engineering notes. Dates are 2026. "old:" ids are kept so nothing is silently dropped.</p>
+<table>
+<thead>
+<tr>
+<th>M#</th>
+<th>rule</th>
+<th>from</th>
+<th>date</th>
+<th>kind</th>
+<th>scope</th>
+<th>status</th>
+<th>clarity</th>
+<th>picture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Process</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M1</td>
+<td>Never make screens before the direction is final. Show 2–3 frames (or 1–2 variations) first; then at most 2–3 screens at a time, with feedback each round.</td>
+<td>S1,S2,S3,S99,G261</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Brainstorm the direction in words when he asks; nothing is built before he picks.</td>
+<td>S4,G262</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Show motion as frames plus a note, never a finished animatic. A final design screen carries no motion notes.</td>
+<td>S5,G260</td>
+<td>27–29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Design first: no UI code without an approved board, for every story type, fixes too. The board changes first, in the same story; the code then matches it.</td>
+<td>S101,S103,G13,G263,G293</td>
+<td>27 Oct–14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>At Definition of Ready, each story answers on the issue: does it touch the frontend, yes or no.</td>
+<td>S100</td>
+<td>30 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>The frame is the contract: its words go into code word for word. A line removed on the board stays removed everywhere.</td>
+<td>S102,G17</td>
+<td>30 Oct–7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Board words vs app with one extra line circled</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>Before code, read the board's sizes into a table and port its markup; never rebuild from the story's words.</td>
+<td>S107,S108</td>
+<td>undated (#161)</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>A frontend PR names <code>Design board:</code>, <code>Approved:</code>, <code>Board image:</code>, <code>Render:</code>, <code>Measurements:</code>. The reviewer writes "Render: <board> -- matches", or the merge is refused.</td>
+<td>S105,S110,S111</td>
+<td>30 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M9</td>
+<td>A changed picture baseline needs a "Screen changed: png | board | story" line.</td>
+<td>G20</td>
+<td>Nov</td>
+<td>PROCESS</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M10</td>
+<td>Read UI_MISTAKES before any UI PR and say so in the PR. A new mistake he finds is added in the fixing PR.</td>
+<td>G26,G27</td>
+<td>8 Nov</td>
+<td>PROCESS</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M11</td>
+<td>Release PRs list the boards that move to Production.</td>
+<td>G264</td>
+<td>10 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M12</td>
+<td>Fix the shared component or rule, never one screen. Then sweep every sibling screen and role without being asked.</td>
+<td>S69,G1,G3</td>
+<td>8–16 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M13</td>
+<td>Check the sister role screens before drawing a frame.</td>
+<td>G285</td>
+<td>1 Dec</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M14</td>
+<td>Big project: six canvases, one per stage, made from one master manifest, never by hand.</td>
+<td>S58,S59,G266; old: S11,S112,S113,G265 (stage columns)</td>
+<td>29 Oct–14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: small projects may still use one canvas with columns</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M15</td>
+<td>Every frame goes on the one design canvas, never a second page.</td>
+<td>G283</td>
+<td>8 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>OUTDATED in part (by M14)</td>
+<td>MISREAD-RISK: "one canvas" now means the six-canvas set</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M16</td>
+<td>Nothing sits outside its background board. The board is a real artboard, sized from its content with padding, and it grows.</td>
+<td>S8,S9,S119,G268</td>
+<td>29 Oct–9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Note poking past its board vs inside with padding</td>
+</tr>
+<tr>
+<td>M17</td>
+<td>On a canvas two boxes never meet and text never sits on text; notes and labels keep generous space.</td>
+<td>S10,S120,S148,G269</td>
+<td>29 Oct–9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Label overlapping a screen vs clear gap</td>
+</tr>
+<tr>
+<td>M18</td>
+<td>A big board behind screens keeps enough contrast that each screen's edge is clear.</td>
+<td>S140</td>
+<td>24–29 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Cream screen lost on cream board vs clear edge</td>
+</tr>
+<tr>
+<td>M19</td>
+<td>Canvas sizes: one screen = one 390×844 board; 80 px between boards, ≥120 px between rows, title ≥223 px above its row.</td>
+<td>S146,S147</td>
+<td>24–29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M20</td>
+<td>Boards are placed only by the manifest and layout tool, never dragged. A forgotten board lands in Unsorted; a column over 8000 px splits into tiles.</td>
+<td>S16,S114,S118,S124,G286</td>
+<td>29 Oct–9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M21</td>
+<td>Every board name starts with its state (IN TALK, DESIGN, ON DEV, ON STAGING, LIVE, OLD, REJECTED, LEARNINGS, UNSORTED). Titles are short and whole.</td>
+<td>S14,S113,S122,G288</td>
+<td>29 Oct–9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M22</td>
+<td>A "start here" note sits above the first section; section titles say their purpose; section notes say when a board moves.</td>
+<td>S15,S123</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M23</td>
+<td>Production holds only the latest live version. A corrected live screen goes there; an off-switch variant sits beside it; a flag-only feature is "on staging".</td>
+<td>S12,S104,S127,S130,G289</td>
+<td>29 Oct–8 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M24</td>
+<td>Production rows follow the user's journey left to right, then other roles (staff, admin).</td>
+<td>S13,S121</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M25</td>
+<td>The mistakes section holds the old wrong version with the fix named. A fix on the base board leaves no old board. A redesign is not a mistake.</td>
+<td>S128,S129,S131</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M26</td>
+<td>A journey runs left to right as the happy path. Each edge, sad or error case is a sister row right under its parent step, titled with its kind.</td>
+<td>S32,S33,S34,G267</td>
+<td>10 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Sister row under its step vs loose row at the end</td>
+</tr>
+<tr>
+<td>M27</td>
+<td>A new frame starts from the latest approved board. When options exist, the chosen one is the base; say which won and when.</td>
+<td>S17,S18,S132,S133,G284</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M28</td>
+<td>Two "approved" boards for the same thing is a bug; a note says which stands.</td>
+<td>S134</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M29</td>
+<td>Chat never cites a canvas version number; the link always opens the latest.</td>
+<td>S19,S125</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M30</td>
+<td>One canvas owner per project: the reviewer, who reads the live canvas before every change. The coder never edits it and asks in a teammate block.</td>
+<td>S20,S149,S150,G287</td>
+<td>29 Oct–9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M31</td>
+<td>Publish from the canvas: run the tool, publish canvas.json, every tile and every changed board, then check the file list until every board is there.</td>
+<td>S21,S22,S126,G287</td>
+<td>9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M32</td>
+<td>Nothing on a canvas changes without his review. Each move, delete or update is shown one at a time (red sticky), approved, then made.</td>
+<td>S60,G273</td>
+<td>10–14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M33</td>
+<td>Every decision the reviewer took alone is listed on a board for his review.</td>
+<td>S62</td>
+<td>14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M34</td>
+<td>Never change his own manual canvas edits.</td>
+<td>G281</td>
+<td>8 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M35</td>
+<td>Agreement is not permission: re-ask for any change he must approve. When his wishes clash, ask "A or B" before any design.</td>
+<td>G294,G295</td>
+<td>14–15 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M36</td>
+<td>The final board holds every screen and state, the same in design, dev and prod. The canvas ends with a design/dev/prod sync table.</td>
+<td>S66,G280</td>
+<td>10–15 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M37</td>
+<td>No screen is deleted until design, dev and prod are in sync. Then unneeded screens go only after he says yes to the list.</td>
+<td>S67; old: S61,S106 (never delete)</td>
+<td>30 Oct–15 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: ShipQuick DP still says "never delete"</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M38</td>
+<td>Every rejected board keeps its words and a sticky: why, in his words, and what was picked. Logged the same day on canvas, story and learnings.</td>
+<td>S52,S169,S170,G278,G282</td>
+<td>9–13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M39</td>
+<td>One living Design learnings board at the canvas end: his taste, craft, testing; newest on top; a row the same day as each decision; drawn by the tool.</td>
+<td>S28,S30,S115,G279</td>
+<td>9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M40</td>
+<td>His own calls are credited to him, never overwritten by a generic rule. When they disagree, both stay and a note says which stands.</td>
+<td>S29,S116</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M41</td>
+<td>Each new frame says in one line which rule it shows and why. The reply that ships a screen names the design terms used.</td>
+<td>S31,S252,G279</td>
+<td>24 Oct–9 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M42</td>
+<td>In a design review, one change per message, with the exact board title, stage and row. Other updates are named only as a count.</td>
+<td>S40,G276</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M43</td>
+<td>Every case gets one before-and-after picture with a red mark on the one change. The mark never crosses text. Say if it is from the app or the boards.</td>
+<td>S41,S42,S43,G277</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M44</td>
+<td>Design QA goes one screen at a time: a sticky with the action, locked on his yes. QA arrows run button to screen, green ok, red wrong.</td>
+<td>G271,G274</td>
+<td>9–13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M45</td>
+<td>QA finds are filed as seen, one epic per flow, fixed together by priority.</td>
+<td>G275</td>
+<td>12 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M46</td>
+<td>An issue closes only after the fix looks right on prod (label <code>prod-check</code>). Fixes ship together in one release, when he says.</td>
+<td>S53,S54,G303,G304</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M47</td>
+<td>Drift: if no approved board covers a change, the app is the drift and the board stands. A Production board is rewritten only from a PR that named it.</td>
+<td>S153,S154,S155</td>
+<td>30 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>CLASHES (M48)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M48</td>
+<td>Drift: dev ahead means update the board; design ahead means code first.</td>
+<td>G292</td>
+<td>8 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>CLASHES (M47)</td>
+<td>MISREAD-RISK: "dev ahead" could skip his approval</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M49</td>
+<td>A drift audit never edits a board; it lists mismatches in the drift-report template. Zero drift before a release.</td>
+<td>S156,G291</td>
+<td>30 Oct–12 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M50</td>
+<td>His comment on a board is answered on that board and recorded on the story the same day. A scope change goes on the story before the build, in his words.</td>
+<td>S151,S152</td>
+<td>29 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M51</td>
+<td>Generic design feedback becomes a dated ShipQuick DESIGN_PROCESS rule the same day; project feedback goes to project docs.</td>
+<td>S157,S343,G296</td>
+<td>29 Oct–1 Dec</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (DP lags: owner rules 12–34 missing)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M52</td>
+<td>Screens are built only from library components (the 14 parts), from a template, used as shipped: no wrapper, no raw tap views.</td>
+<td>S171,S179,S241,S370</td>
+<td>24 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M53</td>
+<td>Nothing fits: the coder files a <code>component-request</code> and stops. The reviewer rejects it if existing parts can do it, else asks him in one line with a picture.</td>
+<td>S173,S174,S175,S176</td>
+<td>undated</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M54</td>
+<td>An approved custom part is built once, in the kit folder, starting as a copy of the nearest library part, with doc, preview, test, registry row and board.</td>
+<td>S177,S178,S180</td>
+<td>undated</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M55</td>
+<td>The design-system board draws every library component from the registry; never edited by hand.</td>
+<td>S117</td>
+<td>11 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M56</td>
+<td>Each component page uses the 14-part template (states, props, platform map, a11y, motion, haptics, do/don't with rule numbers, tests).</td>
+<td>S358</td>
+<td>1 Dec</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M57</td>
+<td>One tokens file is the single source for colour, type, spacing, shape, motion, haptics and tap size. Every copy is made from it and checked by a test.</td>
+<td>S182,S351,G246</td>
+<td>11 Oct–1 Dec</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (generation step PROPOSED)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M58</td>
+<td>Diagrams use only the theme colours; a gate fails others.</td>
+<td>G248</td>
+<td>13 Oct</td>
+<td>PROCESS</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M59</td>
+<td>A persona line is a fact only with a source; unknowns go under "Open".</td>
+<td>G198</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>B. Colour &amp; contrast</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M60</td>
+<td>Look behind text: light behind means dark text, dark behind means light text. Measure 4.5:1 against the real fill; never let an editor pick a title colour.</td>
+<td>S6,S7,S141,G9,G219,G270</td>
+<td>29 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE ("not allowed again")</td>
+<td>CLEAR</td>
+<td>Pale text on lime vs dark ink on lime</td>
+</tr>
+<tr>
+<td>M61</td>
+<td>Text reaches 4.5:1 (3:1 at 24 px+) in every theme, muted text too. Every colour pair is checked in Day and Night.</td>
+<td>S136,S322,G38</td>
+<td>24–28 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Same row: Day passes, Night fails</td>
+</tr>
+<tr>
+<td>M62</td>
+<td>Field and control edges reach 3:1; example text about 3.3:1; a switch's off and on look clearly different.</td>
+<td>S344,G67,G127</td>
+<td>9 Nov–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (sage input border 1.30 fails)</td>
+<td>CLEAR</td>
+<td>Faint sage field edge vs visible edge</td>
+</tr>
+<tr>
+<td>M63</td>
+<td>A chosen decorative brand mark is not judged by text contrast rules.</td>
+<td>G221</td>
+<td>27 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: could excuse low-contrast text near the mark</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M64</td>
+<td>Every colour comes from tokens: no hard-coded hex, never invent one (ask). Every token has Day and Night values and must exist.</td>
+<td>S135,S210,S349,G237,G238</td>
+<td>11 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M65</td>
+<td>A state shown by colour always carries a word (and an icon, per G37); colour alone never carries meaning.</td>
+<td>S137,S195,G37</td>
+<td>24–26 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M313)</td>
+<td>MISREAD-RISK: "and an icon" vs "almost no icons"</td>
+<td>Green dot alone vs green dot + "Open"</td>
+</tr>
+<tr>
+<td>M66</td>
+<td>The error colour is for failures only, always with words; a warning never looks like a failure.</td>
+<td>S139,S218</td>
+<td>24–29 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Warning in red vs warning in its own colour</td>
+</tr>
+<tr>
+<td>M67</td>
+<td>M3 standard red #B3261E is the only added colour.</td>
+<td>G239</td>
+<td>11 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M68</td>
+<td>Text on a red button passes 4.5:1 in both themes; by Night it is navy, not white.</td>
+<td>G325,S326,S347</td>
+<td>24 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (S326 says white; fails 2.28:1 at Night)</td>
+<td>CLEAR</td>
+<td>White on red at Night vs navy on red</td>
+</tr>
+<tr>
+<td>M69</td>
+<td>Cash still due is shown in the error colour.</td>
+<td>G326</td>
+<td>Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M66)</td>
+<td>MISREAD-RISK: money due reads as a failure</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M70</td>
+<td>One pop colour per system.</td>
+<td>S138</td>
+<td>24–29 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M71)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M71</td>
+<td>Lime and warm yellow are small pops only, always with ink text, Day and Night: never a Day button, a text colour, a large fill or a whole screen.</td>
+<td>S214,S323,S348,G220,G236</td>
+<td>11 Oct–1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M70, M168, M214)</td>
+<td>MISREAD-RISK: "small" undefined; lime card and bar strain it</td>
+<td>Lime chip with ink vs lime full-screen fill</td>
+</tr>
+<tr>
+<td>M72</td>
+<td>One ink for every word. Muted only for second lines, never whole grey lines. Never pure black; the page is never pure white or black.</td>
+<td>S211,S321,G233</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Grey paragraph vs ink with one muted line</td>
+</tr>
+<tr>
+<td>M73</td>
+<td>A quiet state uses a muted token or an off button, never opacity on text (images exempt).</td>
+<td>G190</td>
+<td>29 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Faded text vs muted-token text</td>
+</tr>
+<tr>
+<td>M74</td>
+<td>One action colour (button, live dot, current step, focus), about 1% of pixels. Never <code>gs-deep-green</code> on something tapped; use <code>gs-action</code>.</td>
+<td>S206,S212,G234</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: old doc says "deep green for actions"</td>
+<td>Screen full of green vs one green button</td>
+</tr>
+<tr>
+<td>M75</td>
+<td>Sage is the hairline and the quiet surface (section backgrounds, hero blocks).</td>
+<td>S213,G235</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M76</td>
+<td>Earth tones only for food images, tags and the on-the-way stamp; earth-light is never text. Photo browns, mockup greys, near-black are not brand.</td>
+<td>S215,S325,G242</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M77</td>
+<td>Veg and non-veg colours only for the regulatory marks.</td>
+<td>S216</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M178)</td>
+<td>MISREAD-RISK: veg toggle uses light green/red fills</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M78</td>
+<td>Status colours keep a fixed order (placed grey … delivered deep green, failed red); each shows as a stamp.</td>
+<td>S217,G240</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M79</td>
+<td>Placed grey is never text; small status stamps in rows reach 4.5:1.</td>
+<td>S324,S346</td>
+<td>24 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M78: grey stamp 3.96:1)</td>
+<td>CLEAR</td>
+<td>Faint grey PLACED stamp vs darker</td>
+</tr>
+<tr>
+<td>M80</td>
+<td>The accepted colour becomes a darker olive that reaches 4.5:1.</td>
+<td>S345</td>
+<td>1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>Current vs olive ACCEPTED stamp</td>
+</tr>
+<tr>
+<td>M81</td>
+<td>Proportion: background first, green second, accents last.</td>
+<td>G241</td>
+<td>11 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Balanced screen vs green-heavy screen</td>
+</tr>
+<tr>
+<td><strong>C. Type</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M82</td>
+<td>Three faces: Bricolage Grotesque (display), Anek (UI and body, all scripts), DM Mono (numbers). Roboto is retired.</td>
+<td>S219,G244; old: G243</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (native does not load them yet)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M83</td>
+<td>Hindi uses Anek Devanagari at the same sizes; no other font family, ever.</td>
+<td>S220</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M219, M282)</td>
+<td>MISREAD-RISK: no Devanagari is shown at all today</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M84</td>
+<td>Keep to one fixed type scale (display, text and mono sizes).</td>
+<td>S145,S221</td>
+<td>24–29 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M85</td>
+<td>One clear type ladder: 24/20/16/14, few styles per slip.</td>
+<td>G350</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>Slip with 7 sizes vs 3</td>
+</tr>
+<tr>
+<td>M86</td>
+<td>Numbers are always mono so columns line up. At most one <code>mono-xl</code> number and one <code>display-xl</code> name per screen.</td>
+<td>S222,S223,S327</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Ragged prices vs aligned mono prices</td>
+</tr>
+<tr>
+<td>M87</td>
+<td>Text is never under 12 px; no thin weights.</td>
+<td>G36</td>
+<td>26 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M88</td>
+<td>Uppercase for slip lines, headings and stamps; sentence case for buttons, chips, dishes, body and hints.</td>
+<td>S196</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M89)</td>
+<td>MISREAD-RISK: are headings caps or not?</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M89</td>
+<td>Sentence case everywhere; caps only for typed confirm words, codes and UPI. Staff labels: one quiet 12 px line, no caps.</td>
+<td>G51,G324</td>
+<td>Oct–8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M88)</td>
+<td>CLEAR</td>
+<td>"ORDER DETAILS" vs "Order details"</td>
+</tr>
+<tr>
+<td>M90</td>
+<td>Section head: 16 px display, 8 above, 4 below, 2 px rule.</td>
+<td>G323</td>
+<td>Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M91</td>
+<td>Text wraps and never spills; test with the longest real value. A heading never breaks inside a sentence.</td>
+<td>G23,G319</td>
+<td>Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Long address spilling out vs wrapping</td>
+</tr>
+<tr>
+<td>M92</td>
+<td>A long name is cut with dots; the words after it never are.</td>
+<td>G327</td>
+<td>Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Sunita's Ki… · 12 min" kept whole</td>
+</tr>
+<tr>
+<td>M93</td>
+<td>Maximum text scale: headings 1.3×, body 2×; a screen that fits still fits.</td>
+<td>S364</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M94</td>
+<td>Devanagari line height is 1.4–1.5× the size, set per script.</td>
+<td>S365</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>D. Spacing, layout, no layout shift</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M95</td>
+<td>No layout shift: a new state keeps every part in place and order; only the one box with the new fact changes, at the same size. Check by overlaying both.</td>
+<td>S63,S65,G314,G322</td>
+<td>15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Two states overlaid; only one box differs</td>
+</tr>
+<tr>
+<td>M96</td>
+<td>A message never goes on top and pushes the rest down; a status line keeps its 2–3 lines of space.</td>
+<td>S64,G314</td>
+<td>15 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Banner pushing list down vs reserved slot</td>
+</tr>
+<tr>
+<td>M97</td>
+<td>No scroll without a real reason. A screen that fit still fits after a change; a new button never adds a scroll.</td>
+<td>S39,G86,G87</td>
+<td>25 Oct–10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Added button causing scroll vs still fitting</td>
+</tr>
+<tr>
+<td>M98</td>
+<td>Spacing in 8 pt steps: gaps of 8, 16 or 24 px; 4 px only inside a tile.</td>
+<td>S142,S224,S254,G354</td>
+<td>24 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M99</td>
+<td>A 20 px screen gutter.</td>
+<td>S143,S224</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (native uses 16)</td>
+<td>CLEAR</td>
+<td>16 vs 20 px side margin</td>
+</tr>
+<tr>
+<td>M100</td>
+<td>Labels have 16 px above; stacked rows sit 12 px apart; a banner never touches a button.</td>
+<td>G6</td>
+<td>8 Nov</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M101</td>
+<td>The most important thing comes first (time or status on top).</td>
+<td>G28</td>
+<td>26 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Status buried mid-screen vs on top</td>
+</tr>
+<tr>
+<td>M102</td>
+<td>Respect safe areas: bottom bars pad by the bottom inset, the top bar by the top inset; edge to edge on Android.</td>
+<td>S203,S372</td>
+<td>27 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Button under home bar vs above it</td>
+</tr>
+<tr>
+<td>M103</td>
+<td>Every slip ends 24 px above the edge plus the safe area.</td>
+<td>S27,S158,G91</td>
+<td>9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M104</td>
+<td>No control sits in the phone's curved corners; a chevron or trailing icon keeps ≥12 px from the right edge.</td>
+<td>S71,G138,G215</td>
+<td>7–16 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Icon clipped by corner curve vs inset</td>
+</tr>
+<tr>
+<td>M105</td>
+<td>Step hero visuals centre on one shared line, measured on the visual's own circle; button top and hero centre match within 2 px across steps.</td>
+<td>S24,S160,S166,G82</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Hero jumping between steps vs steady</td>
+</tr>
+<tr>
+<td>M106</td>
+<td>Steps fill the space: a big empty area under a high button is a bug. On short phones the foot stays fixed; the hero shrinks or hides.</td>
+<td>S162,G315</td>
+<td>9 Nov–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M107</td>
+<td>A slip never covers the buttons and fits 360×649. The onboarding slip runs to the screen bottom; its height never jumps between steps.</td>
+<td>G117,G316</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M108</td>
+<td>Bottom chrome is at most the cart bar plus the tab bar (132 px); content gets bottom padding so it scrolls clear.</td>
+<td>S256,S313</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M109</td>
+<td>StickyBar is the only fixed element on a screen.</td>
+<td>S312</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M108, M183)</td>
+<td>MISREAD-RISK: the tab bar is fixed too</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M110</td>
+<td>A long scrolling form keeps a sticky bottom bar with the same button.</td>
+<td>S164</td>
+<td>9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M111</td>
+<td>On a wider phone the screen is centred in the page body.</td>
+<td>S250</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M112)</td>
+<td>MISREAD-RISK: reads as "narrow centred column"</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M112</td>
+<td>Landscape: no narrow centred column; the app is portrait.</td>
+<td>G8</td>
+<td>7–8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M111)</td>
+<td>CLEAR</td>
+<td>Thin column in landscape vs full width</td>
+</tr>
+<tr>
+<td>M113</td>
+<td>A card or switch never shrinks and cuts its content beside a long label.</td>
+<td>G126,G320</td>
+<td>28 Oct–Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M114</td>
+<td>A new control goes where it leaves room for what comes next.</td>
+<td>G210</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: "room for what comes next" is vague</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M115</td>
+<td>The location button must not touch the map.</td>
+<td>G139</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Button glued to map edge vs gap</td>
+</tr>
+<tr>
+<td>M116</td>
+<td>The logo starts 64 px from the top on every step; a logo that fails to load keeps its 350×50 space.</td>
+<td>G317,G318</td>
+<td>Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>E. Shape &amp; depth</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M117</td>
+<td>No pills. His words: "square or rectangular buttons with small radii at the corners" (GoServe 6 px), changed in the one shared component.</td>
+<td>S68,S332,G213,G214,G352; old: S226,S273,S284,S311,S330,G170,G211</td>
+<td>16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE ("strong")</td>
+<td>CLEAR</td>
+<td>Pill "Add" vs 6 px rectangle</td>
+</tr>
+<tr>
+<td>M118</td>
+<td>A round on-off switch and a photo circle are not buttons; they stay round.</td>
+<td>S70</td>
+<td>16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M119</td>
+<td>Round icon buttons (the rider's two 48 px, 8 px apart) stay round until he picks.</td>
+<td>G212,G213</td>
+<td>Nov–16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M117, open)</td>
+<td>MISREAD-RISK: does "no pills" cover icon buttons?</td>
+<td>Round vs 6 px square call icon</td>
+</tr>
+<tr>
+<td>M120</td>
+<td>Corners: 6 px on inputs and chips; 0 on printed things (stamps, slips).</td>
+<td>S226,S329; old: G245 (4/8/12)</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M121</td>
+<td>Depth is 1 px hairlines; no gradients, glass, 3D, blur or shadows.</td>
+<td>S185,S227; old: shadow exception in S185,S227</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M123–M126, M312)</td>
+<td>CLEAR</td>
+<td>Shadowed card vs hairline</td>
+</tr>
+<tr>
+<td>M122</td>
+<td>The bottom action area is cut off by one flat full-width line, the same line as above the tabs; no shadow.</td>
+<td>S98,S335,G329; old: S314</td>
+<td>20 Nov–1 Dec</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Shadowed cart bar vs flat line</td>
+</tr>
+<tr>
+<td>M123</td>
+<td>Use two shadow levels for layers.</td>
+<td>G354</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M124</td>
+<td>Glass: dark at 76% for 4.5:1, a solid fallback, mind sunlight glare.</td>
+<td>G357</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M125</td>
+<td>Flat one-colour surfaces with no layer look untouchable ("college project").</td>
+<td>G348</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>MISREAD-RISK: a problem statement, not a rule</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M126</td>
+<td>Liquid Glass vs flat Ink is not decided.</td>
+<td>G44</td>
+<td>26 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M121; open)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M127</td>
+<td>White paper (slip, receipt) is torn at the TOP only, a zigzag in the paper's own colour; the bottom is straight.</td>
+<td>S35,S333,G110</td>
+<td>10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Torn top, straight bottom vs torn both</td>
+</tr>
+<tr>
+<td>M128</td>
+<td>Every tooth is whole: a fixed tooth count that stretches to the panel width.</td>
+<td>S37,G111; old: S320 ("never scaled")</td>
+<td>8–10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Cut half-tooth at edge vs whole teeth</td>
+</tr>
+<tr>
+<td>M129</td>
+<td>No green triangle band anywhere, not under the logo or greeting; nothing around it moves.</td>
+<td>S36,G112; old: S251,S259,S320,G113,G114,G115,G116</td>
+<td>9–10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (site ink.css still has it)</td>
+<td>CLEAR</td>
+<td>Logo with green zigzag band vs without</td>
+</tr>
+<tr>
+<td><strong>F. Buttons &amp; actions</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M130</td>
+<td>One job per screen: the next action is the biggest and the only main button. Never two primary buttons; nothing else is a 56 px button.</td>
+<td>S197,S258,S277</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Two green buttons vs one</td>
+</tr>
+<tr>
+<td>M131</td>
+<td>Two opposite answers (yes/no, go on/back) sit side by side, each exactly half width; the main filled one is on the RIGHT.</td>
+<td>S81,S82,S338,G321</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: which pairs count as "opposites"</td>
+<td>Stacked yes/no vs halves, filled right</td>
+</tr>
+<tr>
+<td>M132</td>
+<td>Never small buttons side by side that do not fill the screen width.</td>
+<td>S74,S83,G132</td>
+<td>16–20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Two small buttons hanging left vs full width</td>
+</tr>
+<tr>
+<td>M133</td>
+<td>Different options that are not opposites (Google vs phone sign-in) stack full width.</td>
+<td>S84</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M134</td>
+<td>Onboarding screens keep stacked full-width buttons.</td>
+<td>S85</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M135</td>
+<td>Side by side only when both answers are equal for the business. When one answer is wanted and good for the user (alerts, location), stack so it is obvious.</td>
+<td>S86</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: "equal for the business" is a judgement</td>
+<td>Allow alerts stacked vs side by side</td>
+</tr>
+<tr>
+<td>M136</td>
+<td>In a stack, the main filled button is LAST, at the bottom, in the same place every step; the outline sits above. On working screens, most-tapped buttons sit lowest.</td>
+<td>S23,S75,S158,S159,G78,G79</td>
+<td>9–16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M131 for opposite pairs)</td>
+<td>MISREAD-RISK: older docs apply it to opposite pairs</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M137</td>
+<td>A second choice is a real outline button, never a small link.</td>
+<td>G80</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M138, M199)</td>
+<td>CLEAR</td>
+<td>Tiny text link vs outline button</td>
+</tr>
+<tr>
+<td>M138</td>
+<td>First set-up: one clear main action per step; no second path that adds doubt.</td>
+<td>G83</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M137; 2-button frames of 13 Nov)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M139</td>
+<td>In a stack, primary and ghost share height and width; the fill tells them apart. Every full-width button is 56 px; one kind, one height.</td>
+<td>S244,S245,S276,G81</td>
+<td>24 Oct–10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Short ghost under tall primary vs equal</td>
+</tr>
+<tr>
+<td>M140</td>
+<td>A ghost button has no fill and an outline border.</td>
+<td>S274</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M141</td>
+<td>On a typing step the button (and any form foot) rides on top of the keyboard.</td>
+<td>S25,S161,G91,G329</td>
+<td>9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Button hidden by keyboard vs riding it</td>
+</tr>
+<tr>
+<td>M142</td>
+<td>A risky or destructive button is red, with its contrast checked; the Button gets a danger variant.</td>
+<td>S90,S337; old: S278 (primary/ghost only)</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Green "Cancel order" vs red</td>
+</tr>
+<tr>
+<td>M143</td>
+<td>In a risky pair the safe button ("Keep order") is on the RIGHT, the red one on the LEFT, both half width. Danger is never the easy default.</td>
+<td>S26,S91,S163; old: G96,G99 (red stacked above)</td>
+<td>7–20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: M131 says main goes right</td>
+<td>Red right vs red left, Keep order right</td>
+</tr>
+<tr>
+<td>M144</td>
+<td>Every destroying action uses one danger sheet: type a word (REMOVE) to wake the red button. Account-level ones sit at the very bottom of the page.</td>
+<td>G94,G95,G217</td>
+<td>4–7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M145</td>
+<td>Cancel order is never one tap; a confirm sheet asks first.</td>
+<td>G98</td>
+<td>11 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M146</td>
+<td>No changing number (price, total, count) inside an action button; show it near the button. The button says only the action, in one short line.</td>
+<td>S96,S97,S334,G352; old: S311</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Add to bill · Rs 320" vs "Add" + total beside</td>
+</tr>
+<tr>
+<td>M147</td>
+<td>A button label is a verb that says what happens ("Place order"); no "Submit" or "OK"; it fits one line on the smallest phone.</td>
+<td>S191,S248,G57</td>
+<td>24 Oct–9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Submit" vs "Place order"</td>
+</tr>
+<tr>
+<td>M148</td>
+<td>The main button is disabled (grey) while a needed field is empty, with one line above saying why. A disabled state always gives a reason.</td>
+<td>G68,S362</td>
+<td>8 Nov–1 Dec</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Grey button, no reason vs reason above</td>
+</tr>
+<tr>
+<td>M149</td>
+<td>A disabled control gives no feedback on touch.</td>
+<td>G69</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: vs "an answer must be seen" (M243)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M150</td>
+<td>A busy button changes its label and is disabled; no spinner.</td>
+<td>S360</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M151</td>
+<td>Button height is a minimum, never fixed, so large text fits.</td>
+<td>S359</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M152</td>
+<td>Staff screens are one-thumb, wet-hands: big buttons, action in the bottom part. Staff sign-in buttons are filled and full width.</td>
+<td>S202,G92</td>
+<td>24 Oct–4 Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M153</td>
+<td>Call: the main button when it is the screen's one job, an icon in a row when one of several, never on a list screen.</td>
+<td>S275</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M154</td>
+<td>Kitchen: Start is an outline button, Ready is filled.</td>
+<td>G204</td>
+<td>13 Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M155</td>
+<td>A single dialog or a wide desktop layout is not a step flow; step-flow rules do not apply.</td>
+<td>S165</td>
+<td>9 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>G. Forms &amp; fields</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M156</td>
+<td>A tapped field: its own border turns the brand colour (1–2 px), no thick ring; it keeps its size and its text does not move.</td>
+<td>S48,S49,S336,G63; old: S331 (ring token on inputs)</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Ring floating off field vs border turns green</td>
+</tr>
+<tr>
+<td>M157</td>
+<td>Buttons, chips, switches and links keep a focus ring for keyboard users.</td>
+<td>G64,S336</td>
+<td>13 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: ring is banned on fields only</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M158</td>
+<td>A field has the colour of the sheet it sits on (white sheet, white fields).</td>
+<td>S50,G65</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Cream field on white sheet vs white</td>
+</tr>
+<tr>
+<td>M159</td>
+<td>Example text sits inside the field, starts "e.g.", same font as typed text, muted.</td>
+<td>G66; old: G346</td>
+<td>8–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"000000" vs "e.g. 123456"</td>
+</tr>
+<tr>
+<td>M160</td>
+<td>A test value shown to a person reads as empty (greyed placeholder), never as real data.</td>
+<td>G15</td>
+<td>8 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M161</td>
+<td>A one-line field keeps its height; a long line slides left with the caret in view.</td>
+<td>G76</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M162</td>
+<td>One field height per form (GoServe 48 px), styled on the field itself.</td>
+<td>G24</td>
+<td>8 Nov</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M163</td>
+<td>An error sits under its field, never at the top of the tab.</td>
+<td>G218</td>
+<td>4 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Error at top vs under the field</td>
+</tr>
+<tr>
+<td>M164</td>
+<td>A code or PIN is one control: one row of equal boxes, never sized box by box.</td>
+<td>G70</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Uneven boxes vs equal row</td>
+</tr>
+<tr>
+<td>M165</td>
+<td>The OTP field supports SMS autofill.</td>
+<td>S374</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M166</td>
+<td>The hand-over code shows as four boxes in the middle of the sheet.</td>
+<td>G328</td>
+<td>24 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M167</td>
+<td>Search: magnifier at the left; one small grey clear cross inside (44 px hit, "Clear search" label); never the word "Clear"; no full green arrow.</td>
+<td>G74,G75,G77</td>
+<td>13–15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Clear" text eating space vs small cross</td>
+</tr>
+<tr>
+<td>M168</td>
+<td>A pick between 2–3 exclusive things is one joined rectangular bar (Home/Office/Other): equal 44 px parts, 6 px corners, chosen part lime-soft. No chips or pills.</td>
+<td>S72,S339,G128,G129,G130</td>
+<td>13–16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Three pills vs joined bar</td>
+</tr>
+<tr>
+<td>M169</td>
+<td>Do not spread the joined bar to screens he did not name; full-width stacked option boxes ("How you pay") stay.</td>
+<td>S73,G131</td>
+<td>16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M170</td>
+<td>Filters are multi-select checkboxes in a sheet.</td>
+<td>G119</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M171</td>
+<td>A chip is 44 px tall, 6 px corners, outlined; filled when on; one selected at a time.</td>
+<td>S279,S281</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M172</td>
+<td>A chip row wraps, never scrolls, never hides a chip.</td>
+<td>S255,S280</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M173)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M173</td>
+<td>Growing lists show growth: a sideways chip row with the next chip half visible; section heads with counts.</td>
+<td>S249</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M172)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M174</td>
+<td>One stepper (minus, count, plus) for every dish, thali too: boxed, 44 px tall, 0–20; the end buttons disable, never hide.</td>
+<td>S310,G191</td>
+<td>28 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (buttons only 40 px wide)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M175</td>
+<td>Switch: light grey track when off, brand green when on, white knob.</td>
+<td>G125</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M176</td>
+<td>A money setting is one switch, off by default.</td>
+<td>G133</td>
+<td>10 Nov</td>
+<td>BRAND</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M177</td>
+<td>Veg/non-veg control: two equal 44 px halves, marks only; the active half cream with a 2 px ring.</td>
+<td>S285</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M178)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M178</td>
+<td>Veg/non-veg control: chosen half filled, D-shaped, no ring; veg light green, non-veg light red; the fill follows the swipe.</td>
+<td>G183,G184; old: G185</td>
+<td>28 Oct–6 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M177, M77, M117)</td>
+<td>MISREAD-RISK: called a "pill" though pills are banned</td>
+<td>Ring vs D-shaped tinted fill</td>
+</tr>
+<tr>
+<td>M179</td>
+<td>The bill asks for the phone once. Later it is a saved line with Change, which turns into the field in place, no sheet.</td>
+<td>G71,G73</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M180</td>
+<td>No name field on the bill.</td>
+<td>G72</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: reason unknown (Q10)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M181</td>
+<td>Ordering for someone else: a Yes / Change address confirm on the bill.</td>
+<td>G347</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: recorded only as a proposal</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M182</td>
+<td>An address is saved only from Add new; a searched place goes only to recents.</td>
+<td>G181</td>
+<td>15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>H. Navigation &amp; sheets</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M183</td>
+<td>Three homes in a tab bar (each app its own three); tabs switch, nothing pushes between them. Tab bar 56 px, icon + label, active tab bold.</td>
+<td>S263,S315,S316</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M184</td>
+<td>Every other screen pushes over a home, covers the tabs and returns with the chevron.</td>
+<td>S264,S317</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M185)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M185</td>
+<td>Bottom tabs never hide.</td>
+<td>G137</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M184)</td>
+<td>MISREAD-RISK: on scroll only, or on pushed screens too?</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M186</td>
+<td>One header on every screen (52 above, 12 below, hairline, 24 px title). A home tab has no chevron or title; a pushed screen has a 44 px chevron, title, one mono slot.</td>
+<td>S253,S270,S271</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M287: slot allows "a step")</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M187</td>
+<td>Remove "a step" from the header's mono slot (order number or count only).</td>
+<td>S342</td>
+<td>1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M188</td>
+<td>A sheet carries one interrupting task, one at a time: 200 ms rise, scrim, 6 px top corners. It closes by a tap outside and the phone's Back.</td>
+<td>S305,G105</td>
+<td>13 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M189</td>
+<td>A sheet closes by a small underlined "Close" at top right; no X, no Cancel, never a big round X ("looks negative").</td>
+<td>G103,G104,S305; old: G97</td>
+<td>7–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M190)</td>
+<td>MISREAD-RISK: link or button? head or foot?</td>
+<td>Big round X vs "Close" word</td>
+</tr>
+<tr>
+<td>M190</td>
+<td>Customer sheets close with a word button; no control in the sheet head. A head control, if any, sits beside the title.</td>
+<td>G106,G107</td>
+<td>15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M189)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M191</td>
+<td>A bottom sheet has no inner scroll; it opens tall enough, and with the keyboard its bottom stays at the screen bottom.</td>
+<td>G7,G93</td>
+<td>8–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Sheet with inner scroll vs tall sheet</td>
+</tr>
+<tr>
+<td>M192</td>
+<td>A sheet makes every button full width.</td>
+<td>G108</td>
+<td>undated</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M193</td>
+<td>The map is not highlighted behind a sheet.</td>
+<td>G341</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M194</td>
+<td>A sheet with typed text must not lose it silently on close.</td>
+<td>G109</td>
+<td>13 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED (not decided)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M195</td>
+<td>Never ask twice for what was asked at first open (alerts): no "Ping me" button on the order screen.</td>
+<td>S38,G88</td>
+<td>10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Order screen with "Ping me" vs without</td>
+</tr>
+<tr>
+<td>M196</td>
+<td>No forced address page or nudge on every open; the Deliver-to sheet opens by itself only when no place is chosen.</td>
+<td>G173,G174</td>
+<td>8–15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M197</td>
+<td>The pin screen shows only on first use; the pin is changed from You.</td>
+<td>S268</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: older pin-code flow vs map Deliver-to</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M198</td>
+<td>Pin screen has one job: the biggest thing is "Use my location", asked only on that tap. States: finding, found, denied, not served.</td>
+<td>S301,S304</td>
+<td>undated</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M199</td>
+<td>Typing the pin is a quiet second link.</td>
+<td>S302</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M137)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M200</td>
+<td>A map is always full screen behind an option, never inline. The pin stays fixed at the centre and the map moves. One shared map screen holds the search.</td>
+<td>G161,G162,G171</td>
+<td>8–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Small inline map vs full-screen map</td>
+</tr>
+<tr>
+<td>M201</td>
+<td>After "Use my location" the customer sets the pin on the full map, then adds details.</td>
+<td>G176</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M202</td>
+<td>Location off is never a dead end: turn it on, pick a saved place, or search. Far from Home: keep Home and offer a "Deliver here" strip.</td>
+<td>G172,G175</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M203</td>
+<td>No pinch zoom; pan and scroll only; the page never moves.</td>
+<td>G136</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M204)</td>
+<td>MISREAD-RISK: may block zoom for low-vision users</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M204</td>
+<td>No map zoom buttons; pinch only on maps.</td>
+<td>G163</td>
+<td>8 Nov</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M203)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M205</td>
+<td>When he names a reference app, copy its layout exactly; change only tokens, fonts and words.</td>
+<td>G169</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: copied parts may break other rules (pills)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M206</td>
+<td>After Place order the bill is gone; Back from Placed goes to the menu.</td>
+<td>S265</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M207</td>
+<td>The tracker and the delivered slip are one screen; only the stamp and the bottom button change.</td>
+<td>S266</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M208</td>
+<td>While an order is open, a 44 px LiveStrip sits under the header on every home (first row on Orders); a tap opens the tracker; gone when idle.</td>
+<td>S267,S290</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M209</td>
+<td>From a finished order the only way forward is See the menu, with an empty cart; no "Order again".</td>
+<td>S269,S308,G334</td>
+<td>24–27 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>OUTDATED (Order again back 28 Oct, redesigned 16 Nov #1589)</td>
+<td>MISREAD-RISK: the artifact still says no reorder</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M210</td>
+<td>Home: pin mark and pin line, veg toggle, filter funnel, greeting, thali hero; no lockup, title, chip rows, search or banners.</td>
+<td>S261</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M211)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M211</td>
+<td>No greeting sentence on the home screen.</td>
+<td>G141</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M210)</td>
+<td>CLEAR</td>
+<td>Home with "Good evening" line vs without</td>
+</tr>
+<tr>
+<td>M212</td>
+<td>Feedback and Privacy·Terms live under You; no floating Feedback button.</td>
+<td>G339</td>
+<td>25 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M213</td>
+<td>The staff tab starts with "Signed in as <email>" and Sign out.</td>
+<td>G216</td>
+<td>4 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M214</td>
+<td>You is a full page of cards: lime name card, white group cards, red risky card last.</td>
+<td>G124</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M71, M224)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M215</td>
+<td>Category tabs use an underline, no pills.</td>
+<td>G359</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>Pill tabs vs underline tabs</td>
+</tr>
+<tr>
+<td>M216</td>
+<td>Each role app is designed from its own user; each screen shows only what its user needs; an action lives in the app of the person who owns it.</td>
+<td>G196,G197,G208</td>
+<td>6–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M217</td>
+<td>"Not in your area" is a full screen, nothing else: flat sky header, never a gradient; it shows the pin code, never a place name.</td>
+<td>S295,S296</td>
+<td>27 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M218</td>
+<td>"Not in your area" has one button, "Ask for GoServe here", in fixed founder words; it stores only pin and count, once per device, then shows ASKED. No referral (money is his call).</td>
+<td>S298,S299,G60</td>
+<td>27 Oct–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M219</td>
+<td>"Not in your area" is a warm founder letter with a handwritten-font sign, never a dead end; Share sends it as a picture.</td>
+<td>G177,G343</td>
+<td>8–15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M83)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>I. Lists, tiles, slips, stamps</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M220</td>
+<td>The bill slip is the hero: an order is one slip, from cart to tracker, kitchen ticket and lock screen.</td>
+<td>S186,G29</td>
+<td>24–26 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M221</td>
+<td>Slip anatomy: torn top, hairline, mono header, stamp, mono clock, dashed rules, mono-xl total.</td>
+<td>S307</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M222</td>
+<td>Every status is a stamp. Stamps live on slips; lists use the small filled tag.</td>
+<td>S187,S257</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M223</td>
+<td>A stamp: display 800, uppercase, 3 px border, 6° turn, square corners; light statuses filled with ink text; native too.</td>
+<td>S309,S369</td>
+<td>undated–1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (native fix PROPOSED)</td>
+<td>CLEAR</td>
+<td>Rounded flat badge vs turned square stamp</td>
+</tr>
+<tr>
+<td>M224</td>
+<td>Lists are ruled, not carded. A tile has no card, no text on the photo, and its price in mono ink, never the action colour.</td>
+<td>S228,S318</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M214, M307)</td>
+<td>MISREAD-RISK: You page and "Sold out keeps its card"</td>
+<td>Card list vs ruled list</td>
+</tr>
+<tr>
+<td>M225</td>
+<td>A list and its total agree: what is counted is listed. The cart on the menu equals the bill.</td>
+<td>S51,S247,G118</td>
+<td>24 Oct–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"3 items" over 2 rows vs matching</td>
+</tr>
+<tr>
+<td>M226</td>
+<td>A repeated row button or tag is fine; never flag it as a bug (kitchen "Sold out", admin "Open").</td>
+<td>S77; old: S76 (removed 30 Nov)</td>
+<td>16–30 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M227</td>
+<td>Editable list rows carry no buttons, pencils or switches; a tap opens the Edit sheet.</td>
+<td>G100,G101</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES (M226)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M228</td>
+<td>Order history: no tag, no row button; the answer shows on the opened order.</td>
+<td>G333</td>
+<td>16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: one screen's choice, not a ban on M226</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M229</td>
+<td>A long list shows 3 rows, then View all (saved places, recent searches). An Undo bar stays 6 s.</td>
+<td>G134,G135; old: G140</td>
+<td>7–15 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M230</td>
+<td>A sold-out dish keeps its card, greyed, with a Sold out stamp in place of Add. A closed kitchen: menu greyed, no Add, no View bill.</td>
+<td>G188,G189</td>
+<td>Oct–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M231</td>
+<td>An empty kitchen is not an offline kitchen.</td>
+<td>G192</td>
+<td>6 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: needs both states drawn</td>
+<td>Empty-menu vs offline message</td>
+</tr>
+<tr>
+<td>M232</td>
+<td>Timeline: sage box done, green now, empty next; mono times; each finished step shows its time; Accepted stays plain.</td>
+<td>S319,G335</td>
+<td>14 Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M233</td>
+<td>The status list shows a 3-row window; a new status slides up in 300 ms.</td>
+<td>G330</td>
+<td>Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M261)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M234</td>
+<td>Hero: one thali per meal slot, picked by the clock; photo 7:4; the only photo bigger than a tile; a struck price only from real prices.</td>
+<td>S283,S287,S288</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M235</td>
+<td>The hero defaults to veg, is remembered per phone, and locks to veg under Veg only.</td>
+<td>S286</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M236</td>
+<td>The kitchen name and cook appear only where they mean something (the slip).</td>
+<td>S262</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M237)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M237</td>
+<td>The kitchen name is the Deliver-to heading: full ink, its own line, once.</td>
+<td>G331; old: G332 (never show it)</td>
+<td>28 Oct–16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M236)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M238</td>
+<td>A note that can stop harm is a filled band, never small or cut (rider note as a lime strip).</td>
+<td>G206,G212</td>
+<td>10 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Tiny grey allergy note vs filled band</td>
+</tr>
+<tr>
+<td>M239</td>
+<td>The kitchen ticket is one grid; its right action column is fixed at 112 px. A new order is a full-width bar on every kitchen tab.</td>
+<td>G205,G207</td>
+<td>28 Oct–Nov</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M240</td>
+<td>A kitchen decline needs a 20+ character reason, shown to the customer. A real kitchen is turned off, never deleted.</td>
+<td>G102,G209</td>
+<td>6–7 Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M241</td>
+<td>Rider pickup leads with a big order number and dishes with counts. At the door: the line to say and the amount ("Pehle paisa, phir button").</td>
+<td>G199,G200</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M242</td>
+<td>Admin "today" numbers: four tiles, fixed labels, counting up from 0.</td>
+<td>G123</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>J. Feedback, loading, empty, errors, waiting numbers</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M243</td>
+<td>An answer must be seen, not found: it shows where the eye is, in full ink, with a picture or mark, before the tap when it can; never only a small grey line.</td>
+<td>S78,S79,S80,G313</td>
+<td>16 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Faint grey "why" line vs mark at the button</td>
+</tr>
+<tr>
+<td>M244</td>
+<td>The whole journey is designed: every wait, empty state and error has a screen.</td>
+<td>S200</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M245</td>
+<td>Empty state: the title states the fact, a hint says what is next, one action fills it.</td>
+<td>S282</td>
+<td>undated</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"No data" vs "No orders yet · See the menu"</td>
+</tr>
+<tr>
+<td>M246</td>
+<td>Under 300 ms show nothing; longer, a reserved-height skeleton, never a spinner. Never a loading sentence on a numbers screen.</td>
+<td>S233,S306,G14</td>
+<td>24 Oct–8 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Spinner vs skeleton</td>
+</tr>
+<tr>
+<td>M247</td>
+<td>Two kinds of wait: a story for the slow first set-up, a fade for fast opens, a grey skeleton in the app. Never a grey waiting screen at first set-up.</td>
+<td>G149,G150,G160</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M248</td>
+<td>A loading cover leaves only when what is behind it is ready, never on a timer.</td>
+<td>G148</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M249</td>
+<td>An error says what went wrong and the way out, next to it, true for the reader; no apologies, codes or server words.</td>
+<td>S192,G18</td>
+<td>24–28 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Error 500" vs "No signal. Try again"</td>
+</tr>
+<tr>
+<td>M250</td>
+<td>A hint sits by its subject and leaves once its job is done (pin map: a dark bubble until the map moves once).</td>
+<td>G178,G179; old: G180</td>
+<td>8–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M251</td>
+<td>A promise is minutes, never a clock time ("By 7:40"): one big minutes number. Times of things already done may show a clock.</td>
+<td>S87,S88,S340,G120; old: S328 ("READY IN 32:00"),G121</td>
+<td>19 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"By 7:40 pm" vs "32 min"</td>
+</tr>
+<tr>
+<td>M252</td>
+<td>The first waiting number is honest and a little padded. It never goes up and never vanishes; when late, it holds.</td>
+<td>S92,S93,S341</td>
+<td>20 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE (missing on LiveStrip and slip clock)</td>
+<td>CLEAR</td>
+<td>25 → 32 min vs 25 holding</td>
+</tr>
+<tr>
+<td>M253</td>
+<td>The line under a held number says only a fact the system knows (the step); never a distance, a guess or an empty sorry.</td>
+<td>S94</td>
+<td>20–30 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Rider 2 km away" vs "Cooking"</td>
+</tr>
+<tr>
+<td>M254</td>
+<td>Every hold is logged by step, so the cause shows in data.</td>
+<td>S95</td>
+<td>20 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M255</td>
+<td>No three-line ETA (range, split, "Running late").</td>
+<td>G122</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M256</td>
+<td>Delivered screen: title "Your order"; no big green time (big green means running now); "N min early" only when early, never "late"; Call the kitchen above Back to menu.</td>
+<td>G336,G337,G338</td>
+<td>14 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M257</td>
+<td>No internet means no app: one network screen, never an old saved menu. An order in progress still shows its last status and Call.</td>
+<td>G193,G195; old: G194</td>
+<td>28 Oct–23 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M258</td>
+<td>One wrong tap must not break a delivery; it is fixed with Change.</td>
+<td>G202</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M259</td>
+<td>After Send, confirm the note was received and is valued.</td>
+<td>G340</td>
+<td>28 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>K. Motion &amp; haptics</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M260</td>
+<td>Motion explains, never decorates. It is rare: once-only moments move, repeated taps never do; nothing moves unless designed.</td>
+<td>S230,G31,G157</td>
+<td>26 Oct–10 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M261</td>
+<td>Nothing over 200 ms; no fade-in on page load.</td>
+<td>S230</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M233, M262–M264, M267, M270)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M262</td>
+<td>Keep 200 ms for taps and sheets; longer motions are named tokens.</td>
+<td>S355; old: G32 (under 2 s)</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M263</td>
+<td>Launch motion: about 1 s on every open; a tap skips it.</td>
+<td>G251</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M264, M267)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M264</td>
+<td>The launch story may take up to 3 s, one beat at a time, once per day.</td>
+<td>G252</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M263)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M265</td>
+<td>Every motion plays once. Under reduced motion all animation stops and shows a still.</td>
+<td>S234,G33,G158,G355</td>
+<td>26 Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M266</td>
+<td>The thali animation is a 6 s loop.</td>
+<td>G154</td>
+<td>Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M265)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M267</td>
+<td>App open greets with "Namaste": logo and finished thali, no name, any hour; fade in 0.375 s, stay ≥0.6 s, out about 1 s.</td>
+<td>G143,G144; old: G146,G147</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M268</td>
+<td>Tawa-roti-pin is the launch winner.</td>
+<td>G256</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M267)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M269</td>
+<td>The welcome thali sets itself: plate, dishes one by one, then steam as three wide lines rising together, never snake-like.</td>
+<td>G153,G155</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Wavy snake steam vs three straight lines</td>
+</tr>
+<tr>
+<td>M270</td>
+<td>Location step: the rider rides in, waits, rides out (1.2 s in, 0.8 s out). The sample alert drops in once, like a phone alert.</td>
+<td>G151,G152</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M271</td>
+<td>Signature motion: the stamp lands (90 ms, 1.15 to 1) on every status change, slip and ticket together; native too, not an 800 ms pulse.</td>
+<td>S232,S369</td>
+<td>24 Oct–1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M272</td>
+<td>Order steps: the roti puffs once at Ready; a kalchhi stirs while Cooking.</td>
+<td>G257</td>
+<td>27 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: he never confirmed it</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M273</td>
+<td>A pressed button shrinks to 97% in 120 ms.</td>
+<td>S231</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M274)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M274</td>
+<td>Every tap answers within 100 ms; press-in to 0.97 over 140 ms.</td>
+<td>G353</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M275</td>
+<td>Haptics: one at placed, one at delivered, a light tick on a number change; none else.</td>
+<td>G34</td>
+<td>26 Oct</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M276)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M276</td>
+<td>Haptics: a light buzz on big staff buttons; success or error buzz on money and status answers; none on a disabled tap.</td>
+<td>S361</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M277</td>
+<td>No pop sound; a subtle, slow pin move.</td>
+<td>G258</td>
+<td>29 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M278</td>
+<td>A motion file (SVG or Lottie) stays under 50 KB, built for cheap Android phones.</td>
+<td>G255</td>
+<td>27 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M279</td>
+<td>A motion idea needs 75 marks on 8 weighted criteria.</td>
+<td>G253</td>
+<td>27 Oct</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>L. Copy &amp; content</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M280</td>
+<td>Grade-5 copy: short sentences, one idea each; say "you", never "the user".</td>
+<td>S189</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M281</td>
+<td>Screens speak English; Romanized Hindi is never on a button.</td>
+<td>S190</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M282</td>
+<td>Hindi on screen is in Roman letters, never Devanagari, "for now".</td>
+<td>G61</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M83)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M283</td>
+<td>Copy is in the cook's voice ("Made at 7 pm by Sunita ji").</td>
+<td>S193</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M284</td>
+<td>Real dishes, pin codes and rupees; never lorem ipsum; no emoji in the product.</td>
+<td>S194</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M285</td>
+<td>Better by removing: before a label, count or step goes on, ask if the screen is simpler without it. A lone label that says nothing goes; real facts stay.</td>
+<td>S44,S45,S47,G47,G48</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Lone "Set up" label vs removed</td>
+</tr>
+<tr>
+<td>M286</td>
+<td>Remove until it breaks; nothing goes on a screen because it is possible, only because the journey needs it.</td>
+<td>S199,S201</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M287</td>
+<td>No step counts ("Step N of 4") in a short flow.</td>
+<td>S46,G84; old: G85</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Step 3 of 4" header vs none</td>
+</tr>
+<tr>
+<td>M288</td>
+<td>Zero explanation: no tooltip, help page or demo is needed.</td>
+<td>S198</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M289</td>
+<td>A control carries its label only, no "why" line under it. Under a control goes only live state (count, time, price) or an error with a way out.</td>
+<td>G49,G50</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>CLASHES ("why we ask" lines approved 13 Nov, Q22)</td>
+<td>MISREAD-RISK: G50 listed distance; now banned (M295)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M290</td>
+<td>Show little; the rest opens on tap.</td>
+<td>G30</td>
+<td>26 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: may hide facts the user needs</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M291</td>
+<td>On a one-action screen the copy is the design: options differ in words. Text any other app could use unchanged is the default, not a design.</td>
+<td>S167,S168,G45,G46</td>
+<td>3–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M292</td>
+<td>Copy says only what is true now: no promise we cannot keep, no number or date we lack ("most ordered"), nothing the app does not know yet.</td>
+<td>S246,S289,S297,G56</td>
+<td>24 Oct–10 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"Most ordered" badge with no data</td>
+</tr>
+<tr>
+<td>M293</td>
+<td>Never write what we do not ask for ("No app to install", "no card needed"); the space stays empty.</td>
+<td>G62</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M294</td>
+<td>Units: sec, min, hr, never one letter, never plural. Clock "6:00 pm". Phone "+91 9876543210", ten digits together.</td>
+<td>G52,G53,G54</td>
+<td>28 Oct–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"5m" / "5 mins" vs "5 min"</td>
+</tr>
+<tr>
+<td>M295</td>
+<td>No km for the customer anywhere (rider screens may show km). The slip fills from real data only: no "N cooks near you".</td>
+<td>S89,S303,G351; old: G50 (distance)</td>
+<td>30 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>"2.4 km away" vs nothing</td>
+</tr>
+<tr>
+<td>M296</td>
+<td>No payment words on welcome, tagline or menu; they belong on the bill.</td>
+<td>G55</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M297</td>
+<td>Show, do not tell: one real example beats a sentence (the sample alert).</td>
+<td>G58</td>
+<td>13 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M298</td>
+<td>A long note needs air: one motto line per line, a blank line before the promise.</td>
+<td>G59</td>
+<td>9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M299</td>
+<td>Never the customer's name in a greeting ("can be very long").</td>
+<td>G145</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M300</td>
+<td>Every word, icon and image is proofread for its job.</td>
+<td>G297</td>
+<td>28 Oct</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M301</td>
+<td>Full sentences on the Remove sheet.</td>
+<td>G342</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M302</td>
+<td>Tagline: "Hot meals from our kitchen, delivered to your door".</td>
+<td>G344</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M303)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M303</td>
+<td>Tagline: "…for you in 20 mins", one line, on every onboarding step.</td>
+<td>G345</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M302; "mins" vs M294)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M304</td>
+<td>The rider never sees the kitchen's name or address, dish prices or phone digits. The cook never sees the customer's address, name, prices or rider cash.</td>
+<td>G201,G203</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (cook part decided by reviewer)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M305</td>
+<td>The Ola map credit line sits under the address form, as its terms ask.</td>
+<td>G182</td>
+<td>Nov</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>M. Imagery, icons, logo</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M306</td>
+<td>Real dish photos: daylight, 1:1, cover crop, 76 px in a tile.</td>
+<td>S235</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M307</td>
+<td>Lead with big real food photos: 400 px WebP thumbs, a top scrim under any text, a photo check in the kitchen app.</td>
+<td>G349,G358</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M308</td>
+<td>No photo: a sage placeholder (khaki on the next), never dark green, never a broken image or an icon.</td>
+<td>S236,G187</td>
+<td>24 Oct–3 Nov</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M309)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M309</td>
+<td>A dish with no photo shows a designed drawn plate, fork and spoon, grey when sold out; never a geometric stand-in or words in the box.</td>
+<td>G16,G186</td>
+<td>8 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M308)</td>
+<td>CLEAR</td>
+<td>Grey box with "No image" vs drawn plate</td>
+</tr>
+<tr>
+<td>M310</td>
+<td>No illustrations of food, no stock photos, no 3D.</td>
+<td>S237</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M269, M311, M312)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M311</td>
+<td>"Not in your area" shows a tawa, roti and pin drawing.</td>
+<td>S300</td>
+<td>27 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M310)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M312</td>
+<td>3D objects as WebP under 30 KB; half-done 3D looks cheaper than flat.</td>
+<td>G360</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M313</td>
+<td>Almost no icons: words beat icons; no icon font, no emoji.</td>
+<td>S238</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M65)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M314</td>
+<td>Icons: one grid, one 2 px stroke at 24 px, round caps, one corner radius; contact sheet first; one SVG master set for every platform.</td>
+<td>S239,S367,G19</td>
+<td>Oct–1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Mixed-stroke icons vs one set</td>
+</tr>
+<tr>
+<td>M315</td>
+<td>Role icons come from one template (same pin, badge, grid, stroke); only the white glyph and the ring colour change.</td>
+<td>G249,G250</td>
+<td>22 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (four vs five icons)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M316</td>
+<td>One picture, one drawing style (same outline weight on every part). Motion art is Indian but minimal: ink lines, tokens, no clip art.</td>
+<td>G156,G254</td>
+<td>27 Oct–13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M317</td>
+<td>The hand never appears at night; the green glove does not read as a hand.</td>
+<td>G259</td>
+<td>27–29 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: unclear which artwork it means</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M318</td>
+<td>The brand mark (pin with lime ring) stays as it is. Logos are never filtered or redrawn; Night logos swap by one rule.</td>
+<td>S240,S260,S291</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M319</td>
+<td>The lockup lives on the first screen only; on home the mark is the brand.</td>
+<td>S272</td>
+<td>undated</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M320</td>
+<td>Make a vector pin; ask the founder before redrawing the wordmark.</td>
+<td>S368</td>
+<td>1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED</td>
+<td>MISREAD-RISK: vs "never redrawn" (M318)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M321</td>
+<td>Map marks: one pin colour (primary green; red is error only); phone location is an earth-brown dot with white ring; the kitchen is a tiny plate mark, never a kadhai.</td>
+<td>G164,G165,G166,G167; old: G168</td>
+<td>7–9 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Red pin vs green pin</td>
+</tr>
+<tr>
+<td>M322</td>
+<td>Sign-in: our green button with the Google G on a white chip. A borrowed logo follows its owner's brand rules.</td>
+<td>G89,G90</td>
+<td>13 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (Google brand risk noted)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M323</td>
+<td>The Google photo sits in the profile circle.</td>
+<td>G142</td>
+<td>7 Nov</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>N. Themes (Day/Night)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M324</td>
+<td>Day: cream page, off-white slips, ink-green text, sage hairlines, deep-green actions.</td>
+<td>S204,G232</td>
+<td>11–24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M325</td>
+<td>Night: a starry navy page in four steps you can tell apart, never black or grey; cream ink; lime action.</td>
+<td>S205,G224</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M326</td>
+<td>The theme follows the clock (Day 06–18, Night 18–06); the phone setting is only a hint; one toggle overrides.</td>
+<td>S207; old: G223</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M327)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M327</td>
+<td>Day is the default at any hour; Night is a pin in You &gt; Look.</td>
+<td>G222,S294</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>CLASHES (M326)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M328</td>
+<td>One Day/Night rule for every app.</td>
+<td>S356</td>
+<td>1 Dec</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED (decision D2)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M329</td>
+<td>Every role gets both Day and Night.</td>
+<td>S208</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (native kitchen is Night only)</td>
+<td>MISREAD-RISK: vs M330 boards not needed</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M330</td>
+<td>Night boards for Menu, Tracker, Bill and Orders are not needed.</td>
+<td>G231</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: boards only, not the app</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M331</td>
+<td>Night changes only paper, hairline, ink, action and two images; any missing value keeps its Day value.</td>
+<td>S292,G230</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M332</td>
+<td>Sunset stays on hold, out of the tokens, until he says yes.</td>
+<td>S209</td>
+<td>24 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M333</td>
+<td>Stars are his call. When on: at most 40, 1–2 px, calm, no blink, no motion.</td>
+<td>S293,G228</td>
+<td>24–27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M334</td>
+<td>Night lamp idea: warm yellow or orange light, never pink; under 1 s, once per night session; text stays AAA; Night only.</td>
+<td>G225,G226,G227,G229</td>
+<td>27 Oct</td>
+<td>OWNER-TASTE</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE (idea, not built)</td>
+<td>MISREAD-RISK: an idea, not a build order</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M335</td>
+<td>Status-bar and nav-bar icons flip with the theme.</td>
+<td>S357</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>Dark icons on navy vs light icons</td>
+</tr>
+<tr>
+<td><strong>O. Accessibility &amp; touch</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M336</td>
+<td>Tap targets are at least 44 px; staff buttons and the cart bar are 56 px.</td>
+<td>S144,S225</td>
+<td>24 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M337, M338)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M337</td>
+<td>Tap targets are 48.</td>
+<td>G35</td>
+<td>26 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M336)</td>
+<td>MISREAD-RISK: px or dp, which platform?</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M338</td>
+<td>Tap size is 48 dp on Android, 44 on iPhone and web; every target meets it, stepper, segmented control and switch included.</td>
+<td>S350,S354</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>40 px stepper button vs 44</td>
+</tr>
+<tr>
+<td>M339</td>
+<td>Every custom control has a screen-reader role (SlideToDeliver has none).</td>
+<td>S373</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M340</td>
+<td>Never a button inside a button; a tap row with a button is two siblings.</td>
+<td>G12</td>
+<td>25 Oct</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>P. Platform</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M341</td>
+<td>Libraries: Android Compose M3, iOS SwiftUI, web Astryx; no Compose Multiplatform.</td>
+<td>S181</td>
+<td>undated</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (goserve-native is React Native, D1)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M342</td>
+<td>No hand-drawn UI in app code; no third-party UI kit on native.</td>
+<td>S172</td>
+<td>undated</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>CLASHES (M343; slip and zigzag need drawing)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M343</td>
+<td>Split kit: platform parts styled by tokens; hand-make only brand marks (slip, stamp, veg mark).</td>
+<td>S363</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M344</td>
+<td>GoServe's PWA stays as it is, not switched to Astryx. Copied files keep licence headers; never call our product "Astryx".</td>
+<td>S183,S184</td>
+<td>undated</td>
+<td>PROCESS</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M345</td>
+<td>Follow Material 3 roles for new screens.</td>
+<td>G247</td>
+<td>Oct</td>
+<td>CRAFT</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>MISREAD-RISK: M3 roles vs the Ink look</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M346</td>
+<td>One Ink look on web and Android; the platform adds only its lock-screen part.</td>
+<td>G39</td>
+<td>26 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M347</td>
+<td>Living Slip on the lock screen: Placed, Cooking, On the way, Delivered; it ends at Delivered, shows the honest time, fits a small circle; Android uses a standard style.</td>
+<td>G40,G41,G42,G43</td>
+<td>26 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M348</td>
+<td>Native handles Android Back, reduced motion, haptics and text-size caps.</td>
+<td>S371</td>
+<td>1 Dec</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Q. Testing &amp; checks</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M349</td>
+<td>Measure a look in a real browser (computed style, size), not by reading CSS. Tests assert the design rule, not an internal id.</td>
+<td>S55,G301,G310</td>
+<td>Oct–13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M350</td>
+<td>The phone's Back button is a test case on every screen.</td>
+<td>S56,G302</td>
+<td>13 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M351</td>
+<td>A price or any value the admin sets is only a sample on a board; a different number in the app is not a bug.</td>
+<td>S57,G305</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M352</td>
+<td>Before ship, render at 390×844 in Day and Night and look at the pictures: nothing leaves the frame, overlaps or clips; taps ≥44.</td>
+<td>S242,S243,G300</td>
+<td>24 Oct–14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M353</td>
+<td>After each change, render the app beside its board: same scale, full height, all four edges.</td>
+<td>S109,G308</td>
+<td>31 Oct–8 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M354</td>
+<td>UI tests check layout, not just words: each fix has a width/overflow/position check; every screen scrolled to its end; sheets and forms run in WebKit too.</td>
+<td>G2,G4,G11</td>
+<td>25 Oct–8 Nov</td>
+<td>CRAFT</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M355</td>
+<td>Check a motion frame by frame before he sees it.</td>
+<td>G306</td>
+<td>13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M356</td>
+<td>File only what code or a live look proves; cut a cold reader's list; call out a design gap only when it is real and exact.</td>
+<td>G272,G307</td>
+<td>9–13 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M357</td>
+<td>A caption about the app uses its live words, from its code or a fresh shot.</td>
+<td>G298,G299</td>
+<td>6–14 Nov</td>
+<td>PROCESS</td>
+<td>ANY-APP</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>R. Brand identity</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>M358</td>
+<td>GoServe looks like printed matter on cream paper.</td>
+<td>S185</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>Glossy app card vs printed slip on cream</td>
+</tr>
+<tr>
+<td>M359</td>
+<td>The look carries no city; the city shows only in words.</td>
+<td>S188</td>
+<td>24 Oct</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M360</td>
+<td>Every new direction keeps the green, the lime, the paper, the three fonts and 6 px rectangle buttons.</td>
+<td>G356</td>
+<td>1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>IN-FORCE</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M361</td>
+<td>A bold super-app style risks looking like a Swiggy clone and losing home warmth.</td>
+<td>G361</td>
+<td>1 Dec</td>
+<td>BRAND</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+<tr>
+<td>M362</td>
+<td>Pick Direction 5 + 2 first; Direction 1 only as accents; 4 and 3 later.</td>
+<td>G362</td>
+<td>1 Dec</td>
+<td>PROCESS</td>
+<td>GOSERVE-ONLY</td>
+<td>PROPOSED (reviewer's pick, not his)</td>
+<td>CLEAR</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2>Clashes to settle</h2>
+<ol>
+<li>M47 vs M48: board wins on drift, or board follows dev when dev is ahead. Newest: M48 (8 Nov).</li>
+<li>M14 vs M15: six canvases vs "one design canvas". Newest owner: M14 (14 Nov).</li>
+<li>M65 vs M313: every state has a word and an icon, vs almost no icons. Newest: M65 (26 Oct). No owner verdict.</li>
+<li>M68: white vs navy text on a red button by Night. White fails at 2.28:1. No owner date; the audit proposes navy (1 Dec).</li>
+<li>M69 vs M66: cash due in the error colour, vs error colour only for failures. Newest: M69 (Nov).</li>
+<li>M70 vs M71: one pop colour vs two (lime and yellow). Newest: M71 (24 Oct, GoServe).</li>
+<li>M71 vs M214 and M168: lime "small pops only" vs his lime name card (9 Nov) and lime-soft joined bar (13 Nov). Newest owner: M168 (13 Nov). Q24 open.</li>
+<li>M77 vs M178: veg colours only for the marks, vs light green/red fills on the veg toggle. Newest owner: M178 (6 Nov).</li>
+<li>M78 vs M79: grey stamps in rows fail 4.5:1 (3.96). Audit fix proposed 1 Dec.</li>
+<li>M83 vs M282 and M219: Anek Devanagari only, vs Roman-letter Hindi and a handwritten sign font. Newest owner: M282 (13 Nov).</li>
+<li>M88 vs M89: caps for headings and slip lines, vs sentence case everywhere. Newest owner: M89 (8 Nov).</li>
+<li>M109 vs M108, M183: StickyBar "only fixed element", but the tab bar is fixed too. No owner date.</li>
+<li>M111 vs M112: centred column on a wide phone, vs no narrow column in landscape. Newest owner: M112 (7–8 Nov).</li>
+<li>M117 vs M119: no pills, but round icon buttons wait for his pick. Open since 16 Nov.</li>
+<li>M117 vs M178: the veg control is called a "pill". He has not ruled. Newest: M117 (16 Nov).</li>
+<li>M121 vs M123, M124, M125, M126, M312: flat Ink vs shadows, glass, 3D proposals; Liquid Glass still undecided. Only proposals (1 Dec); no owner verdict.</li>
+<li>M131 vs M136: opposite pairs side by side (20 Nov) vs stacked, main last (9 Nov; ShipQuick DP not updated). Newest owner: M131, for opposite pairs only.</li>
+<li>M131 vs M143: main button on the right vs safe button on the right in a risky pair. Both 20 Nov; M143 is the risky-pair exception.</li>
+<li>M137 vs M138 vs M199: real outline second choice, vs one action per set-up step, vs a "quiet second link" for pin typing. 2-button frames approved 13 Nov; Q21 open.</li>
+<li>M172 vs M173: chips wrap, never scroll, vs a sideways chip row. Same page, same day (24 Oct).</li>
+<li>M177 vs M178: veg control with a 2 px ring (27 Oct) vs D-shaped fill, no ring (28 Oct–6 Nov). Newest owner: M178.</li>
+<li>M184 vs M185: pushed screens cover the tabs, vs tabs never hide. Newest owner: M185 (7 Nov).</li>
+<li>M186 vs M287 (and M187): header slot allows "a step", vs no step counts. Newest owner: M287 (13 Nov).</li>
+<li>M189 vs M190: underlined "Close" at top right, vs word button with no control in the sheet head. Newest owner: M190 (15 Nov). Also ui.css drops link underlines.</li>
+<li>M203 vs M204: no pinch anywhere vs pinch only on maps. Newest: M204 (8 Nov).</li>
+<li>M209: no reorder in the artifact, but "Order again" came back 28 Oct and was redesigned 16 Nov (#1589). Newest owner: reorder exists.</li>
+<li>M210 vs M211: home has a greeting, vs no greeting sentence. Newest owner: M211 (7 Nov).</li>
+<li>M214 vs M224: You page of cards vs "lists are ruled, not carded". Newest owner: M214 (9 Nov).</li>
+<li>M226 vs M227: repeated row buttons are fine (30 Nov), vs no buttons or switches on editable rows (7 Nov). Newest owner: M226.</li>
+<li>M261 vs M233, M262, M263, M264, M267, M270: 200 ms cap vs 300 ms slide, 1 s, 3 s and greeting timings. Audit D4 open; newest owner timings 13 Nov.</li>
+<li>M263 vs M264 vs M267 vs M268: launch 1 s every open, vs 3 s once a day, vs Namaste thali, vs tawa-roti-pin. Newest owner: M267 (13 Nov). Q23 open.</li>
+<li>M265 vs M266: motion plays once, vs a 6 s thali loop. Newest owner: M265 (13 Nov).</li>
+<li>M273 vs M274: press in 120 ms vs 140 ms. Proposal only (1 Dec).</li>
+<li>M275 vs M276: haptics only at placed/delivered, vs buzz on staff buttons. Proposal only (1 Dec).</li>
+<li>M289: no "why" line under a control, vs "why we ask" lines approved 13 Nov on Alerts and Location. Q22 open.</li>
+<li>M302 vs M303: two taglines, same day (8 Nov). Which is current is not stated.</li>
+<li>M308 vs M309: sage block, never an icon, vs a drawn plate, fork and spoon. Newest owner: M309 (8 Nov).</li>
+<li>M310 vs M311, M269, M312: no food drawings or 3D, vs tawa drawing, thali animation, 3D proposal. Newest owner: M269 (13 Nov).</li>
+<li>M326 vs M327: theme by the clock vs Day by default. Both 24 Oct; web code follows M327; D2 open (M328).</li>
+<li>M329 vs M330: both themes for every role, vs Night boards not needed. Both Oct; M330 is about boards only.</li>
+<li>M336 vs M337 vs M338: 44 vs 48 vs 48 dp Android / 44 iOS and web. Newest: M338 (proposal, 1 Dec); D3 open.</li>
+<li>M341, M342 vs M343: Compose/SwiftUI and no UI kit, vs React Native app and split kit. D1 open.</li>
+<li>M307 vs M224, M234: big photos with text on a scrim, vs no text on photos and one big photo only. Proposal only (1 Dec).</li>
+<li>M318 vs M320: logos never redrawn, vs make a vector pin. Proposal only (1 Dec).</li>
+<li>M51 (not a pair): ShipQuick DESIGN_PROCESS lacks his rules 12–34, so its older text contradicts M131, M117, M142, M251.</li>
+</ol>
+<h2>Engineering notes, not design rules</h2>
+<ul>
+<li>G5: time/date inputs get min-width 0 and appearance none; sheet overflow-x hidden (iOS sideways scroll).</li>
+<li>G7 (code part): call bindSheetFit on every sheet. Design part is M191.</li>
+<li>G10: one CSS class, one meaning; grep ui.css before adding a class.</li>
+<li>G21: run axe only after animations finish (shared helper).</li>
+<li>G22: inputs are border-box, width 100%, min-width 0; grid columns minmax(0,1fr).</li>
+<li>G24 (code part): style a control by .ui-field, never by its wrapper. Design part is M162.</li>
+<li>G25: scope a spacing rule to its column, not a sibling selector.</li>
+<li>G159: an entry animation that ends at the normal look has no fill-mode.</li>
+<li>G290: the board stylesheet (ink.css) carries every ui-* rule the app has.</li>
+<li>G309: a no-scroll guard failing on one engine counts as "no worse than dev".</li>
+<li>G311: self-host and preload web fonts.</li>
+<li>G312: a component state never reuses a global class (.error).</li>
+<li>S229: lay out with flex/grid gap, never per-element margins.</li>
+<li>S352: add a primitives layer under themed token names (PROPOSED).</li>
+<li>S353: add token families: 35 M3 roles, motion, haptics, state, borders, icon sizes, z-index (PROPOSED).</li>
+<li>S366: bundle static font files; Devanagari only in apps that show Hindi (PROPOSED).</li>
+</ul>
+<p><strong>Counts:</strong> 362 merged rules. A 59 · B 22 · C 13 · D 22 · E 13 · F 26 · G 27 · H 37 · I 23 · J 17 · K 20 · L 26 · M 18 · N 12 · O 5 · P 8 · Q 9 · R 5. Kinds: OWNER-TASTE 137, CRAFT 90, BRAND 71, PROCESS 64. Status: CLASHES 64 rows, PROPOSED 28, OUTDATED 2 (plus 46 superseded ids folded in as "old:"). MISREAD-RISK 45. Clashes to settle: 45. Engineering notes: 16. All 736 source ids are placed.</p></main></body></html>

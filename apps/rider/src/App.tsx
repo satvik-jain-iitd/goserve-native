@@ -6,13 +6,17 @@ import { Palette } from "@goserve/design-system";
 import { RiderGate } from "./screens/RiderGate";
 import { RiderScreen } from "./screens/RiderScreen";
 
+// The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
+// ponytail: the admin's settings row is not read in native yet, and the mock has no code to check against. Upgrade: read the switch and the code from Supabase.
+const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
+
 export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <View style={styles.container}>
         <StatusBar style="dark" />
         <RiderGate>
-          {(gate) => <RiderScreen gate={gate} />}
+          {(gate) => <RiderScreen gate={gate} dropCodeOn={codesOn} />}
         </RiderGate>
       </View>
     </SafeAreaProvider>

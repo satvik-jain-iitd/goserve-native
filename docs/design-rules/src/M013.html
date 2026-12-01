@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M13</title><link rel="stylesheet" href="base.css">
+<style>.row{display:flex;gap:8px}.s{flex:1;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:6px;font-size:12px;display:flex;flex-direction:column;gap:6px;min-height:100px}
+.h{font-size:11px;font-weight:700;color:var(--muted)}.st{border:2px solid var(--action);color:var(--action);font-weight:800;font-size:11px;padding:1px 5px;align-self:flex-start}
+.chip{border:1.5px solid #7c3aed;color:#7c3aed;border-radius:999px;font-size:11px;padding:1px 8px;align-self:flex-start}.new{outline:2.5px dashed var(--good);outline-offset:3px}</style></head><body>
+<div class="panel good"><div class="label">GOOD: new frame looks at its sisters first</div>
+<div class="row"><div class="s"><span class="h">Customer</span>Order 1042<span class="st">READY</span></div>
+<div class="s"><span class="h">Kitchen</span>Order 1042<span class="st">READY</span></div>
+<div class="s new"><span class="h">Rider (new)</span>Order 1042<span class="st">READY</span></div></div>
+<div class="cap">Same order, same word, same stamp in every role.</div></div>
+<div class="panel bad"><div class="label">BAD: drawn alone, looks like another app</div>
+<div class="row"><div class="s"><span class="h">Customer</span>Order 1042<span class="st">READY</span></div>
+<div class="s"><span class="h">Kitchen</span>Order 1042<span class="st">READY</span></div>
+<div class="s new"><span class="h">Rider (new)</span>#1042<span class="chip">Pickup pending</span></div></div>
+<div class="cap">New word, new shape, new colour for the same fact.</div></div>
+</body></html>

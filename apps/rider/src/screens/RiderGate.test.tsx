@@ -3,33 +3,60 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { RiderGate } from "./RiderGate";
+import { RiderGate, RiderGateProps, flipDuty, DUTY_ERROR, LOAD_ERROR } from "./RiderGate";
 
-test("RiderGate: component instantiates cleanly as React component", () => {
-  const element = React.createElement(RiderGate, {
-    children: (gate) => React.createElement("div", null, `Rider: ${gate.name}`),
-  });
-  assert.ok(element);
-  assert.equal(element.type, RiderGate);
+const door = (p: Partial<RiderGateProps> = {}) =>
+  renderToStaticMarkup(React.createElement(RiderGate, { ...p, children: (gate) => React.createElement("div", null, `JOBS online:${gate.online} ${gate.name} ${gate.phone}`) }));
+
+test("RiderGate: a rider sees the jobs, with name, phone and duty", () => {
+  const out = door({ initialName: "Raju Kumar", initialOnline: true, testID: "test-rider-gate" });
+  assert.match(out, /test-rider-gate/);
+  assert.match(out, /JOBS online:true Raju Kumar \+91 98110 99887/);
+  assert.doesNotMatch(out, /Location band hai|Sign in to ride/);
 });
 
-test("RiderGate: renders authorized gate child with rider name and duty online state", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(RiderGate, {
-      initialName: "Raju Kumar",
-      initialOnline: true,
-      testID: "test-rider-gate",
-      children: (gate) =>
-        React.createElement(
-          "div",
-          null,
-          `Online: ${gate.online}, Rider: ${gate.name}, Phone: ${gate.phone}`
-        ),
-    })
-  );
+test("RiderGate: loading shows web's header and no jobs", () => {
+  const out = door({ initialStatus: "loading" });
+  assert.match(out, />Deliveries</);
+  assert.match(out, /aria-label="Loading"/);
+  assert.doesNotMatch(out, /JOBS|Sign in to ride/);
+});
 
-  assert.ok(html.includes("test-rider-gate"), "Must render testID");
-  assert.ok(html.includes("Raju Kumar"), "Must render rider name");
-  assert.ok(html.includes("Online: true"), "Must render online status");
-  assert.ok(html.includes("+91 98110 99887"), "Must render rider phone");
+test("RiderGate: signed out shows web's sign-in title and sub", () => {
+  const out = door({ initialStatus: "signed_out" });
+  assert.match(out, /Rider app · one delivery at a time/);
+  assert.match(out, />Sign in to ride</);
+  assert.match(out, />Then: your next delivery shows here\.</);
+  assert.match(out, /Continue with Google/);
+  assert.doesNotMatch(out, /JOBS/);
+});
+
+test("RiderGate: not a rider shows web's words, Sign out above Check again", () => {
+  const out = door({ initialStatus: "not_rider" });
+  assert.match(out, />Not a rider yet</);
+  assert.match(out, /This Google account is not on the rider list\. Ask the admin to add it, then open this page again\./);
+  assert.match(out, />Signed in</);
+  assert.ok(out.indexOf(">Sign out<") > 0 && out.indexOf(">Sign out<") < out.indexOf(">Check again<"), "the main button is last");
+  assert.doesNotMatch(out, /JOBS|Continue with Google/);
+});
+
+test("RiderGate: a load error shows on the door", () => {
+  assert.ok(door({ initialStatus: "signed_out", initialError: LOAD_ERROR }).includes(LOAD_ERROR));
+  assert.ok(door({ initialStatus: "not_rider", initialError: LOAD_ERROR }).includes(LOAD_ERROR));
+});
+
+test("RiderGate: the location-off line shows only while online", () => {
+  const line = /Location band hai\. Phone ki settings me is app ko location allow karein, tabhi customer ko aap dikhenge\./;
+  assert.match(door({ noLocation: true, initialOnline: true }), line);
+  assert.doesNotMatch(door({ noLocation: true, initialOnline: false }), line);
+  assert.match(door({ noLocation: true, initialOnline: false }), /JOBS online:false/);
+});
+
+test("RiderGate: the duty flips only after the call succeeds", async () => {
+  const calls: boolean[] = [];
+  assert.deepEqual(await flipDuty(false, async (next) => { calls.push(next); }), { online: true, error: null });
+  assert.deepEqual(await flipDuty(true, async (next) => { calls.push(next); }), { online: false, error: null });
+  assert.deepEqual(calls, [true, false]);
+  assert.deepEqual(await flipDuty(false, async () => { throw new Error("net"); }), { online: false, error: DUTY_ERROR });
+  assert.equal(DUTY_ERROR, "Could not change your status. Try again.");
 });

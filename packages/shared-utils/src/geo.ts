@@ -22,11 +22,11 @@ export function haversineDistanceKm(point1: LatLngPoint, point2: LatLngPoint): n
 }
 
 /**
- * Hub coordinates for Laxmi Nagar, Delhi
+ * The kitchen's place: Boring Road, Patna 800001 (owner, 1 Dec 2026). Sample data until the server gives the kitchens.
  */
-export const LAXMI_NAGAR_HUB: LatLngPoint = {
-  latitude: 28.6304,
-  longitude: 77.2777,
+export const KITCHEN_HUB: LatLngPoint = {
+  latitude: 25.612,
+  longitude: 85.1215,
 };
 
 /**
@@ -39,9 +39,18 @@ export const MAX_DELIVERY_RADIUS_KM = 2.5;
  */
 export function isWithinServiceRadius(
   customerPoint: LatLngPoint,
-  hubPoint: LatLngPoint = LAXMI_NAGAR_HUB,
+  hubPoint: LatLngPoint = KITCHEN_HUB,
   radiusKm: number = MAX_DELIVERY_RADIUS_KM
 ): boolean {
   const distance = haversineDistanceKm(customerPoint, hubPoint);
   return distance <= radiusKm;
+}
+
+/**
+ * Does a kitchen serve this place? A place with no coordinates is taken as served:
+ * only the map gives coordinates, and a typed or saved place was checked when it was made.
+ */
+export function placeIsServed(place: { latitude?: number; longitude?: number }): boolean {
+  if (place.latitude == null || place.longitude == null) return true;
+  return isWithinServiceRadius({ latitude: place.latitude, longitude: place.longitude });
 }

@@ -6,9 +6,8 @@ import {
   StyleSheet,
   StyleProp,
   ViewStyle,
-  Platform,
 } from "react-native";
-import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
+import { Palette, Radius, Typography, FontFamilies } from "@goserve/design-system";
 
 export type DoorPaymentType = "upi_door" | "cash";
 
@@ -18,31 +17,21 @@ export interface DoorMethodItem {
   sub: string | null;
 }
 
+// Web lib/doorMethods.ts: cash first, then UPI.
 export const DOOR_METHODS: DoorMethodItem[] = [
-  {
-    id: "upi_door",
-    label: "UPI at the door",
-    sub: "Scan the rider's QR with any UPI app",
-  },
-  {
-    id: "cash",
-    label: "Cash at the door",
-    sub: null,
-  },
+  { id: "cash", label: "Cash at the door", sub: null },
+  { id: "upi_door", label: "UPI at the door", sub: "Scan the rider's QR with any UPI app" },
 ];
 
 export interface DoorPaymentMethodProps {
-  selectedMethod: DoorPaymentType;
+  selectedMethod: DoorPaymentType | null;
   onSelectMethod: (method: DoorPaymentType) => void;
   availableMethods?: DoorPaymentType[];
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/**
- * DoorPaymentMethod — Door payment selection matching origin/main:app/src/screens/BillScreen.tsx
- * Supports UPI at the door and Cash at the door. Nothing charged at order time.
- */
+// How you pay at the door: port of the .ui-pay fieldset of web origin/main:app/src/screens/BillScreen.tsx (ac13c7ab). Nothing is charged at order time.
 export const DoorPaymentMethod: React.FC<DoorPaymentMethodProps> = ({
   selectedMethod,
   onSelectMethod,
@@ -55,7 +44,7 @@ export const DoorPaymentMethod: React.FC<DoorPaymentMethodProps> = ({
   );
 
   return (
-    <View style={[styles.container, style]} testID={testID}>
+    <View style={[styles.container, style]} testID={testID} accessibilityRole="radiogroup">
       <Text style={styles.legend}>How you pay · nothing is charged now</Text>
 
       <View style={styles.optionsBlock}>
@@ -85,6 +74,7 @@ export const DoorPaymentMethod: React.FC<DoorPaymentMethodProps> = ({
             </TouchableOpacity>
           );
         })}
+        {visibleMethods.length === 0 && <Text style={styles.subText}>You pay at the door.</Text>}
       </View>
     </View>
   );
@@ -95,29 +85,14 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.surface,
     borderRadius: Radius.sm, // Square with small radius (6px)
     borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.12)",
+    borderColor: Palette.border,
     padding: 16,
-    marginVertical: 10,
-    ...Platform.select({
-      web: {
-        boxShadow: "0 2px 8px rgba(38, 53, 40, 0.04)",
-      },
-      default: {
-        shadowColor: Palette.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.04,
-        shadowRadius: 4,
-        elevation: 1,
-      },
-    }),
+    marginTop: 16,
   },
   legend: {
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FontFamilies.mono,
+    fontSize: 12,
     color: Palette.muted,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
     marginBottom: 12,
   },
   optionsBlock: {
@@ -129,12 +104,12 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: "rgba(38, 53, 40, 0.1)",
-    backgroundColor: Palette.cream,
+    borderColor: Palette.border,
+    backgroundColor: Palette.surface,
   },
   rowSelected: {
     borderColor: Palette.deepGreen,
-    backgroundColor: "#F3F7F2",
+    backgroundColor: Palette.surfaceVariant,
   },
   radioOuter: {
     width: 20,

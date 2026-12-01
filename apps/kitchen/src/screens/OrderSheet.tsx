@@ -14,13 +14,8 @@ import { NoteBand } from "@goserve/ui-components";
 import { Order } from "@goserve/domain-models";
 import { formatTime } from "@goserve/shared-utils";
 
-export const MIN_REASON = 10;
+export const MIN_REASON = 20; // web app/src/lib/orders.ts
 
-const DECLINE_CHIPS: [string, string][] = [
-  ["Out of an ingredient", "We are out of an ingredient tonight, so this dish cannot be made."],
-  ["Too many orders right now", "We have too many orders right now and cannot take this one in time."],
-  ["Closing early today", "We are closing early today and cannot take new orders."],
-];
 
 export interface OrderSheetProps {
   order: Order | null;
@@ -37,7 +32,7 @@ export interface OrderSheetProps {
  * OrderSheet: 1:1 Canonical Kitchen Ticket Decision Modal
  * Source: origin/main:app/src/screens/OrderSheet.tsx (Board K3/K4)
  * - State 1: Ticket lines review with Accept & Decline buttons
- * - State 2: Decline reason editor with pre-set chips (#934) and minimum 10 char enforcement
+ * - State 2: Decline reason editor with a minimum of 20 characters (web lib/orders.ts)
  */
 export const OrderSheet: React.FC<OrderSheetProps> = ({
   order,
@@ -108,8 +103,8 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({
               </View>
 
               {/* Customer Special Instructions */}
-              {order.address?.landmark ? (
-                <NoteBand text={order.address.landmark} />
+              {order.kitchenNotes?.trim() ? (
+                <NoteBand text={order.kitchenNotes.trim()} />
               ) : null}
 
               {error ? (
@@ -118,10 +113,20 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({
                 </View>
               ) : null}
 
-              {/* Action Buttons */}
-              <View style={styles.actionsContainer}>
+              {/* Web story 1695: Decline left, Accept last (right), equal halves. */}
+              <View style={styles.pair}>
                 <TouchableOpacity
-                  style={[styles.acceptButton, busy && styles.disabledButton]}
+                  style={[styles.declineOutlineButton, styles.half]}
+                  onPress={() => setDeciding(true)}
+                  activeOpacity={0.75}
+                  testID="sheet-decline-button"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Decline ${orderNo}`}
+                >
+                  <Text style={styles.declineOutlineText}>Decline</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.acceptButton, styles.half, busy && styles.disabledButton]}
                   onPress={() => onAccept(order)}
                   disabled={busy}
                   activeOpacity={0.88}
@@ -130,17 +135,6 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({
                   accessibilityLabel={`Accept ${orderNo}`}
                 >
                   <Text style={styles.acceptButtonText}>Accept</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.declineOutlineButton}
-                  onPress={() => setDeciding(true)}
-                  activeOpacity={0.75}
-                  testID="sheet-decline-button"
-                  accessibilityRole="button"
-                  accessibilityLabel="Decline, with a reason"
-                >
-                  <Text style={styles.declineOutlineText}>Decline, with a reason</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -161,8 +155,7 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({
                 style={styles.textArea}
                 multiline
                 numberOfLines={3}
-                placeholder="Write customer-facing reason..."
-                placeholderTextColor={Palette.textMuted}
+                accessibilityLabel="Reason"
                 value={reason}
                 onChangeText={setReason}
                 testID="decline-reason-input"
@@ -173,48 +166,27 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({
                 <Text style={styles.charCount}>at least {MIN_REASON}</Text>
               </View>
 
-              {/* Fast Fill Reason Chips */}
-              <View style={styles.chipsRow}>
-                {DECLINE_CHIPS.map(([chipLabel, sentence]) => (
-                  <TouchableOpacity
-                    key={chipLabel}
-                    style={styles.chipButton}
-                    onPress={() => setReason(sentence)}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.chipText}>{chipLabel}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
               {declineError ? (
                 <View style={styles.errorBox}>
                   <Text style={styles.errorText}>{declineError}</Text>
                 </View>
               ) : null}
 
-              {/* Confirm Actions */}
-              <View style={styles.actionsContainer}>
+              {/* Web story 1703: red Decline left, Back last (right), equal halves. */}
+              <View style={styles.pair}>
                 <TouchableOpacity
-                  style={[
-                    styles.dangerButton,
-                    (!isReasonValid || busy) && styles.disabledButton,
-                  ]}
+                  style={[styles.dangerButton, styles.half, (!isReasonValid || busy) && styles.disabledButton]}
                   onPress={handleDeclineConfirm}
                   disabled={!isReasonValid || busy}
                   activeOpacity={0.88}
                   testID="confirm-decline-button"
                   accessibilityRole="button"
+                  accessibilityState={{ disabled: !isReasonValid || busy }}
                 >
-                  <Text style={styles.dangerButtonText}>Decline this order</Text>
+                  <Text style={styles.dangerButtonText}>Decline</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.ghostButton}
-                  onPress={() => setDeciding(false)}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.ghostButtonText}>Back to the order</Text>
+                <TouchableOpacity style={[styles.ghostButton, styles.half]} onPress={() => setDeciding(false)} activeOpacity={0.75} accessibilityRole="button">
+                  <Text style={styles.ghostButtonText}>Back</Text>
                 </TouchableOpacity>
               </View>
 
@@ -339,26 +311,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Palette.textMuted,
   },
-  chipsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 16,
-  },
-  chipButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radius.sm,
-    backgroundColor: "rgba(69, 101, 78, 0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(69, 101, 78, 0.2)",
-  },
-  chipText: {
-    fontFamily: FontFamilies.body,
-    fontSize: 12,
-    color: Palette.forestGreen,
-    fontWeight: "600",
-  },
+  pair: { flexDirection: "row", gap: 12, marginTop: 16 },
+  half: { flex: 1, width: undefined, height: 56, marginTop: 0, marginBottom: 0 },
   actionsContainer: {
     gap: 10,
     marginTop: 10,

@@ -57,7 +57,7 @@ export function calculateCartPricing(
   const itemTotal = items.reduce((sum, item) => sum + item.totalItemPrice, 0);
 
   // Free delivery above ₹199
-  const deliveryFee = itemTotal >= FREE_DELIVERY_THRESHOLD_INR ? 0 : BASE_DELIVERY_FEE_INR;
+  const deliveryFee = items.length === 0 || itemTotal >= FREE_DELIVERY_THRESHOLD_INR ? 0 : BASE_DELIVERY_FEE_INR;   // an empty cart owes nothing
   const packagingFee = items.length > 0 ? BASE_PACKAGING_FEE_INR : 0;
   const platformFee = items.length > 0 ? BASE_PLATFORM_FEE_INR : 0;
 

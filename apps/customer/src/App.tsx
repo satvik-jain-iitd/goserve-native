@@ -1,25 +1,30 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
-import { MenuItem, CustomizerOption, DeliveryAddress } from "@goserve/domain-models";
+import { DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
-import { LocationMapScreen } from "./screens/LocationMapScreen";
+import { AreaScreen } from "./screens/AreaScreen";
 import { DeliverToScreen } from "./screens/DeliverToScreen";
 import { PinMapScreen } from "./screens/PinMapScreen";
-import { AreaScreen } from "./screens/AreaScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
-import { ActiveTrackingScreen } from "./screens/ActiveTrackingScreen";
-import { OrderHistoryScreen } from "./screens/OrderHistoryScreen";
+import { PlacedScreen } from "./screens/PlacedScreen";
+import { apiClient } from "@goserve/api-client";
+import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
+import { NoKitchen } from "./screens/NoKitchen";
+import { placeIsServed } from "@goserve/shared-utils";
+import { searchPlaces } from "./lib/geo";
 import { AccountScreen } from "./screens/AccountScreen";
-import { AreaModal } from "./screens/AreaModal";
-import { SignInModal } from "./screens/SignInModal";
-import { DishCustomizerModal } from "./screens/DishCustomizerModal";
-import { HelpSupportModal } from "./screens/HelpSupportModal";
+import { OtpSheet } from "./screens/OtpSheet";
+import FeedbackSheet from "./screens/FeedbackSheet";
+import LocationOffSheet from "./screens/LocationOffSheet";
+import { HUB, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress } from "./lib/addresses";
+import OfflineEmpty from "./screens/OfflineEmpty";
+import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
 
@@ -45,11 +50,24 @@ const getInitialCurrentScreen = (): CustomerScreen => {
   return "home";
 };
 
+// ?sheet=feedback opens the feedback sheet at once (the You page and a finished order have the button).
+const getInitialSheet = (): string | null =>
+  Platform.OS === "web" && typeof window !== "undefined" && window.location?.search
+    ? new URLSearchParams(window.location.search).get("sheet")
+    : null;
+
+// Web lib/otpGate: the phone code login is OFF by default; a phone can switch it on for itself (web: localStorage gs-otp-gate=1; here: ?otp=1).
+// ponytail: the admin's settings row (otp_login_on) is not read in native yet. Upgrade: web lib/otpSwitch watchOtpSwitch.
+const otpLoginOn = (): boolean =>
+  Platform.OS === "web" && typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("otp") === "1";
+
+const isOnline = () => !(Platform.OS === "web" && typeof navigator !== "undefined" && navigator.onLine === false);
+
 const CustomerAppContent: React.FC = () => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
   // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
-  // Step 3: "location"-> LocationMapScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
+  // Step 3: "location"-> AreaScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
   // Step 4: "done"    -> HomeScreen (Final live pure veg menu)
   const [onboardingStep, setOnboardingStep] = useState<
     "welcome" | "alerts" | "location" | "pin_map" | "done"
@@ -59,37 +77,116 @@ const CustomerAppContent: React.FC = () => {
 
   const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
-  const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
-  const [showSupportModal, setShowSupportModal] = useState(false);
-  const [showAreaModal, setShowAreaModal] = useState(false);
-  const [showSignInModal, setShowSignInModal] = useState(false);
+  // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
+  // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
+  const [alertsAsked, setAlertsAsked] = useState(false);
+  const [showDeliverTo, setShowDeliverTo] = useState(false);
+  const [showOtpSheet, setShowOtpSheet] = useState(false);
+  const [showWhereModal, setShowWhereModal] = useState(false);
+  const [showLocationOffModal, setShowLocationOffModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
+  const [online, setOnline] = useState(isOnline());
+  // No kitchen serves the picked place: its words, and whether "Tell me when you come here" was tapped.
+  // The address flow (web App: saved, selectedId, pinMap, why, finding, settingUp). The saved rows live in memory only.
+  // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
+  const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
+  const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
+  const [finding, setFinding] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);   // the first Save address: "Finding your kitchen", then the menu
+  const [noKitchenAt, setNoKitchenAt] = useState<string | null>(null);
+  const [areaAsk, setAreaAsk] = useState<"idle" | "done">("idle");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [openOrderId, setOpenOrderId] = useState<string | undefined>(undefined);
+
+  // History reads the orders each time it opens.
+  useEffect(() => {
+    if (currentScreen !== "history") return;
+    let alive = true;
+    setOrdersLoading(true);
+    apiClient.getCustomerOrders()
+      .then((list) => { if (alive) setOrders(list); })
+      .catch(() => {})
+      .finally(() => { if (alive) setOrdersLoading(false); });
+    return () => { alive = false; };
+  }, [currentScreen]);
+
+  // Order again: the same dishes go into the bill. A dish that left the menu is skipped.
+  const handleOrderAgain = async (o: Order) => {
+    const menu = await apiClient.getMenu();
+    for (const line of o.items) {
+      const dish = menu.find((m) => m.id === line.menuItemId);
+      if (dish) for (let n = 0; n < line.quantity; n++) addItem(dish);
+    }
+    setCurrentScreen("cart");
+  };
+
+  // ponytail: web online/offline events only; native needs @react-native-community/netinfo (not installed).
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const sync = () => setOnline(isOnline());
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => { window.removeEventListener("online", sync); window.removeEventListener("offline", sync); };
+  }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
 
-  const handleSelectOnboardingPin = (
-    chosenPin: string,
-    areaName: string,
-    landmark: string
-  ) => {
-    setPin(chosenPin);
+  // The place the order goes to: a saved row becomes the cart's address.
+  const usePlace = (a: SavedAddress) => {
+    setPin(a.pin);
+    setSelectedId(a.id);
     const updatedAddress: DeliveryAddress = {
       ...address,
-      pincode: chosenPin,
-      streetName: `${areaName}, ${chosenPin}`,
-      landmark: landmark,
+      label: a.label === "Home" ? "Home" : a.label === "Office" ? "Work" : "Other",
+      houseNumber: "",
+      streetName: a.address,   // the whole line the rider reads: house, landmark, the words of the pin
+      landmark: a.landmark ?? undefined,
+      pincode: a.pin,
+      location: a.lat !== null && a.lng !== null ? { latitude: a.lat, longitude: a.lng } : address.location,
     };
     setAddress(updatedAddress);
-    setCurrentScreen("home");
   };
-
-  const handleAddToCartCustomized = (
-    item: MenuItem,
-    selectedOptions: CustomizerOption[],
-    quantity: number
-  ) => {
-    for (let i = 0; i < quantity; i++) {
-      addItem(item, selectedOptions);
-    }
+  // A tap on a saved row. A row with no pin cannot be picked: the tap sets its pin.
+  const pickRow = (a: Pick<SavedAddress, "id">) => {
+    const row = saved.find((x) => x.id === a.id);
+    if (!row) return;
+    setShowLocationOffModal(false);
+    if (!hasPoint(row)) { setShowDeliverTo(false); setPinMap({ center: HUB, edit: row }); return; }
+    const used = { ...row, last_used_at: new Date().toISOString() };
+    setSaved((list) => list.map((x) => (x.id === used.id ? used : x)));
+    setShowDeliverTo(false);
+    setPinMap(null);
+    usePlace(used);
+  };
+  // A tap asks the phone for its place. No place: the cause is kept and the screens say the true line.
+  const find = async (): Promise<Place | null> => {
+    setFinding(true);
+    try { const at = await currentPlace(); setWhy(null); return at; }
+    catch (e) { setWhy(locWhy(e, why)); return null; }
+    finally { setFinding(false); }
+  };
+  const mapStart = (): Place => {
+    const r = saved.find((x) => x.id === selectedId);
+    return r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : HUB;
+  };
+  // The details sheet's save: a new row, or the edited one. The first address of all rides to the menu through "Finding your kitchen".
+  const saveAddress = (a: Saved) => {
+    const e = pinMap?.edit;
+    const row: SavedAddress = { id: e?.id ?? `addr-${Date.now()}`, label: a.label, address: a.address, pin: a.pin, lat: a.from.lat, lng: a.from.lng, last_used_at: new Date().toISOString(), house: a.house, landmark: a.landmark };
+    setSaved((list) => (e ? list.map((x) => (x.id === e.id ? row : x)) : [row, ...list]));
+    setPinMap(null);
+    if (e && e.id !== selectedId) { setShowDeliverTo(true); return; }   // an edit of a row that is not the place: back to the list
+    setShowDeliverTo(false);
+    usePlace(row);
+    if (onboardingStep !== "done") setSettingUp(true);
+  };
+  const dropSaved = (id: string) => {
+    const rest = saved.filter((x) => x.id !== id);
+    setSaved(rest);
+    if (id === selectedId) { const next = lastUsed(rest.filter(hasPoint)); if (next) usePlace(next); else setSelectedId(null); }
   };
 
   // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)
@@ -98,10 +195,11 @@ const CustomerAppContent: React.FC = () => {
       <View style={styles.container}>
         <StatusBar style="dark" />
         <WelcomeScreen
+          otpLoginOn={otpLoginOn()}
           onVerified={(verifiedPhone, verifiedName) => {
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);
-            setOnboardingStep("alerts");
+            setOnboardingStep(alertsAsked ? "location" : "alerts");
           }}
         />
       </View>
@@ -109,47 +207,97 @@ const CustomerAppContent: React.FC = () => {
   }
 
   // 2. Step 2 of 4: Order Alerts Permission (Board N0)
-  if (onboardingStep === "alerts") {
+  const answerAlerts = () => { setAlertsAsked(true); setOnboardingStep("location"); };
+  if (onboardingStep === "alerts" && !alertsAsked) {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
         <AlertsAskScreen
-          onTurnOn={() => setOnboardingStep("location")}
-          onNotNow={() => setOnboardingStep("location")}
+          onTurnOn={answerAlerts /* ponytail: the phone's alert permission is not asked; the answer only moves on */}
+          onNotNow={answerAlerts}
         />
       </View>
     );
   }
 
-  // 3. Step 3 of 4: Delivery Location & Rider Animation Sequence (Board C6)
-  if (onboardingStep === "location") {
+  // 3a. No kitchen serves the picked place (web NoKitchen): change the place, or ask to be told.
+  if (noKitchenAt) {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
-        <LocationMapScreen
-          onBack={() => setOnboardingStep("alerts")}
-          onConfirmLocation={(loc) => {
-            handleSelectOnboardingPin(loc.pin, loc.locality, loc.landmark);
-            setOnboardingStep("done");
-          }}
+        <NoKitchen
+          address={noKitchenAt}
+          ask={areaAsk}
+          onChange={() => { setNoKitchenAt(null); if (!pinMap) setPinMap({ center: mapStart() }); }}
+          onTell={() => setAreaAsk("done") /* ponytail: no "tell me" API in native yet; the ask is not stored */}
         />
       </View>
     );
   }
 
-  // 3b. Interactive Pin Map Screen (.ui-pinmap)
-  if (onboardingStep === "pin_map" || !pin) {
+  // 3b. The pin map and its address details (web PinMapScreen). The search bar opens "Serving at" over it; Back there shows the map again.
+  if (pinMap && !showDeliverTo) {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
         <PinMapScreen
-          onBack={() => setOnboardingStep("location")}
-          onSearch={() => setOnboardingStep("location")}
-          onConfirmLocation={(loc) => {
-            handleSelectOnboardingPin(loc.pin, loc.area, loc.street);
-            setOnboardingStep("done");
-          }}
+          key={`${pinMap.center.lat},${pinMap.center.lng},${pinMap.edit?.id ?? ""}`}
+          center={pinMap.center}
+          edit={pinMap.edit}
+          kicker={pinMap.edit ? `Editing ${pinMap.edit.label}` : undefined}
+          confirmLabel={pinMap.edit ? "Save changes" : "Confirm & proceed"}
+          onBack={() => setPinMap(null)}
+          onSearch={(at) => { setPinMap({ ...pinMap, center: at }); setShowDeliverTo(true); }}
+          onUnserved={(words) => { setAreaAsk("idle"); setNoKitchenAt(words); }}
+          onSave={saveAddress}
         />
+      </View>
+    );
+  }
+
+  // 3c. "Serving at" (web DeliverToScreen): the saved addresses, the search, two ways to add one.
+  if (showDeliverTo) {
+    return (
+      <View style={styles.container}>
+        <DeliverToScreen
+          focusSearch={!!pinMap}
+          list={saved}
+          selectedId={selectedId}
+          current={null /* ponytail: the place is never "Where you are now" in native; a place is always a saved row. Upgrade with the location library */}
+          why={why}
+          finding={finding}
+          onBack={pinMap || pin ? () => setShowDeliverTo(false) : undefined}
+          onSelect={(id) => pickRow({ id })}
+          onUseLocation={() => { void find().then((at) => { if (at) { setShowDeliverTo(false); setPinMap({ center: at }); } }); }}
+          onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
+          onEditOnMap={(a) => { setShowDeliverTo(false); setPinMap({ center: a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : HUB, edit: a }); }}
+          onRemove={dropSaved}
+          search={(q) => searchPlaces(q, pinMap?.center)}
+          onPlace={(r) => { setShowDeliverTo(false); setPinMap({ center: { lat: r.lat, lng: r.lng } }); }}
+        />
+      </View>
+    );
+  }
+
+  // 3d. Step 3 of 4: Where does the food go? (web AreaScreen). After the first Save address the rider rides out, then the menu.
+  if (settingUp || onboardingStep === "location" || !pin) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <AreaScreen
+          onMap={(at) => setPinMap({ center: at })}
+          onSearch={() => { setPinMap({ center: HUB }); setShowDeliverTo(true); }}
+          finding={settingUp ? { onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); } } : undefined}
+        />
+      </View>
+    );
+  }
+
+  if (!online) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <OfflineEmpty onRetry={() => setOnline(isOnline())} />
       </View>
     );
   }
@@ -167,8 +315,7 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToTracking={() => setCurrentScreen("tracking")}
             onNavigateToHistory={() => setCurrentScreen("history")}
             onNavigateToAccount={() => setCurrentScreen("account")}
-            onOpenAreaModal={() => setShowAreaModal(true)}
-            onSelectCustomizableItem={(item) => setCustomizingItem(item)}
+            onOpenAreaModal={() => setShowWhereModal(true)}
           />
         )}
 
@@ -176,36 +323,62 @@ const CustomerAppContent: React.FC = () => {
           <BillScreen
             onBack={() => setCurrentScreen("home")}
             onOrderPlaced={() => setCurrentScreen("tracking")}
-            onChangeAddress={() => setOnboardingStep("pin_map")}
+            onChangeAddress={() => setPinMap({ center: mapStart() })}
           />
         )}
 
         {currentScreen === "tracking" && (
-          <ActiveTrackingScreen
-            onBackToHome={() => setCurrentScreen("home")}
-            onOpenSupport={() => setShowSupportModal(true)}
+          <PlacedScreen
+            order={orders.find((o) => o.id === openOrderId) ?? activeOrder}
+            kitchenName="GoServe Central Patna"
+            online={online}
+            onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
+            onFeedback={() => setShowFeedbackModal(true)}
+            /* ponytail: no kitchen phone, support phone, step times or delivery code in the native API yet, so those parts stay hidden */
           />
         )}
 
         {currentScreen === "history" && (
-          <OrderHistoryScreen
-            onBack={() => setCurrentScreen("home")}
-            onReorder={() => setCurrentScreen("cart")}
+          <OrdersScreen
+            orders={orders}
+            loading={ordersLoading}
+            kitchenName="GoServe Central Patna"
+            onOpen={(o) => { setOpenOrderId(o.id); setCurrentScreen("tracking"); }}
+            onAgain={handleOrderAgain}
+            onMenu={() => setCurrentScreen("home")}
           />
         )}
 
         {currentScreen === "account" && (
           <AccountScreen
-            onBackToHome={() => setCurrentScreen("home")}
-            onOpenSignIn={() => setShowSignInModal(true)}
-            onOpenAreaModal={() => setShowAreaModal(true)}
-            onOpenOrders={() => setCurrentScreen("history")}
+            name={customerName}
+            phone={customerPhone}
+            address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}
+            photo={null /* ponytail: no Google profile in native yet, so no photo */}
+            email={null /* ponytail: no signed-in user in native yet, so no email */}
+            onName={setCustomerName}
+            onPhone={setCustomerPhone}
+            alerts="ask" /* ponytail: the phone's alert permission is not read; the switch stays off */
+            onAlerts={() => {} /* ponytail: no push permission ask wired */}
+            live={activeOrder ? { label: orderWord(activeOrder) || String(activeOrder.status), no: activeOrder.displayId, onOpen: () => setCurrentScreen("tracking") } : null}
+            onForget={() => { setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome"); } /* ponytail: no real sign-out; clears the name and phone in memory and shows Welcome */}
+            onDeleteAccount={async () => "We could not delete your account. Try again." /* ponytail: no delete-account API in the mock client; always refused */}
+            onMenu={() => setCurrentScreen("home")}
+            onAddresses={() => setShowDeliverTo(true)}
+            onOrders={() => setCurrentScreen("history")}
+            signedInName={null /* ponytail: no auth session; always shows "Continue with Google" */}
+            onContinueWithGoogle={() => setShowOtpSheet(true) /* ponytail: no Google link; opens the OtpSheet like the old sign-in card */}
+            onSignOut={() => {} /* ponytail: never shown while signedInName is null */}
+            onFeedback={() => setShowFeedbackModal(true)}
+            onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
+            onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}
           />
         )}
       </View>
 
       {/* Persistent Bottom Tab Navigation (visible on main customer screens) */}
-      {currentScreen !== "cart" && (
+      {/* The bill and the order screen have their own bottom bar with the action buttons; tabs on top of it hid "Cancel order". */}
+      {currentScreen !== "cart" && currentScreen !== "tracking" && (
         <BottomNav
           currentScreen={currentScreen}
           onNavigate={(screen) => setCurrentScreen(screen)}
@@ -213,34 +386,45 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Area & Geofence Selection Modal (for changing area from top bar) */}
-      <AreaModal
-        visible={showAreaModal}
-        onClose={() => setShowAreaModal(false)}
+      {/* Where to deliver: Home top bar -> other place (DeliverToScreen) or current location */}
+      {showWhereModal && (
+        <WhereToDeliver
+          served={!!pin}
+          onOther={() => { setShowWhereModal(false); setShowDeliverTo(true); }}
+          onCurrent={() => { setShowWhereModal(false); setShowLocationOffModal(true); }}
+        />
+      )}
+
+      {/* Location off: from "Use current location" */}
+      {showLocationOffModal && (
+        <LocationOffSheet
+          list={saved}
+          selectedId={selectedId}
+          why={why ?? "ask"}
+          busy={finding}
+          onFind={() => { void find().then((at) => { if (at) { setShowLocationOffModal(false); setPinMap({ center: at }); } }); }}
+          onPick={pickRow}
+          onViewAll={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
+          onSearch={() => { setShowLocationOffModal(false); setShowDeliverTo(true); }}
+          onClose={() => setShowLocationOffModal(false)}
+        />
+      )}
+
+
+      {/* Feedback: "Send feedback" on the You page, "Share feedback" on a finished order, or ?sheet=feedback */}
+      <FeedbackSheet
+        open={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+        screen={currentScreen}
+        order={activeOrder ? { id: activeOrder.displayId, status: String(activeOrder.status) } : null}
+        send={async () => undefined /* ponytail: no feedback API wired in native yet */}
       />
 
-      {/* Sign In & Mobile OTP Modal */}
-      <SignInModal
-        visible={showSignInModal}
-        onClose={() => setShowSignInModal(false)}
-        onSuccess={(phone, name) => {
-          // Profile hydrated
-        }}
-      />
-
-      {/* Dish Customizer Bottom Sheet */}
-      <DishCustomizerModal
-        item={customizingItem}
-        visible={!!customizingItem}
-        onClose={() => setCustomizingItem(null)}
-        onAddToCart={handleAddToCartCustomized}
-      />
-
-      {/* Help & Support Bottom Sheet */}
-      <HelpSupportModal
-        visible={showSupportModal}
-        onClose={() => setShowSupportModal(false)}
-        orderId={activeOrder?.displayId}
+      {/* Sign-in sheet: the web OtpSheet (Google or phone code) */}
+      <OtpSheet
+        visible={showOtpSheet}
+        onClose={() => setShowOtpSheet(false)}
+        onVerified={() => setShowOtpSheet(false)}
       />
     </View>
   );

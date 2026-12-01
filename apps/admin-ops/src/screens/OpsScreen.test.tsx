@@ -1,0 +1,30 @@
+import "../../../../test-setup";
+import test from "node:test";
+import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { OpsScreen, suggestionText, median, formatMs, type Decision } from "./OpsScreen";
+
+const base = { lags: [], stats: { runsToday: 0, lastDecideMs: null }, error: null, failed: {} };
+
+test("OpsScreen: empty state says no ready orders", () => {
+  const html = renderToStaticMarkup(React.createElement(OpsScreen, { ...base, orders: [], decisions: [] }));
+  assert.ok(html.includes("No ready orders yet."));
+  assert.ok(html.includes("No live order seen yet."));
+});
+
+test("OpsScreen: a ready order shows its suggestion line", () => {
+  const d: Decision = { rule_pick: "r1", chosen_pick: "r1", jev_status: "ok", jev: { pick: "r1", confidence: 0.9, agrees: true } };
+  const html = renderToStaticMarkup(
+    React.createElement(OpsScreen, { ...base, orders: [{ id: "abcdef123456", status: "ready" }], decisions: [{ order_id: "abcdef123456", created_at: "", decision: d }] })
+  );
+  assert.ok(html.includes("abcdef12"));
+  assert.ok(html.includes("AI suggests rider R1 (90%). The rule agrees."));
+});
+
+test("OpsScreen: helpers", () => {
+  assert.equal(suggestionText({ rule_pick: "none", chosen_pick: "none", jev_status: "ok", jev: null }), "No rider is free.");
+  assert.equal(median([3, 1, 2, 10]), 2.5);
+  assert.equal(median([]), null);
+  assert.equal(formatMs(1500), "1.5 s");
+});

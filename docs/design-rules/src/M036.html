@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M36</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="kit.css">
+<style></style></head><body>
+<div class="panel good"><div class="label">GOOD: canvas ends with a sync table</div>
+<table class="tbl"><tr><th>Screen · state</th><th>Design</th><th>Dev</th><th>Prod</th></tr><tr><td>Bill · Day</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr><tr><td>Bill · error</td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td></tr><tr><td>Bill · Night</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr></table><div class="tag no">Gap seen: error state not on prod</div>
+<div class="cap">Every screen and state, one row each. A gap shows at once.</div></div>
+<div class="panel bad"><div class="label">BAD: no table, states missing</div>
+<div class="flow"><div class="step">Bill · Day (board)</div><div class="step">Bill · error: <span class='no'>no board at all</span></div><div class="step">Night: <span class='no'>nobody knows</span></div></div>
+<div class="cap">Design, dev and prod drift apart and nobody sees it.</div></div>
+</body></html>

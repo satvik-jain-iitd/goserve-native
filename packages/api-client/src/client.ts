@@ -134,7 +134,7 @@ export class GoServeApiClient {
       displayId,
       customerId: MOCK_USER.id,
       customerName: payload.address.contactName || MOCK_USER.name,
-      customerPhone: payload.address.contactPhone || MOCK_USER.phone,
+      customerPhone: payload.address.contactPhone,
       address: payload.address,
       items: payload.items,
       pricing,
@@ -154,7 +154,8 @@ export class GoServeApiClient {
     realtimeBus.publish("ops:refresh", newOrder);
 
     // Track Kitchen auto-progression in Mock Mode if not cancelled by active apps
-    this.scheduleMockProgression(orderId);
+    // An order moves only when the kitchen and the rider move it, as on web. The self-moving demo is opt-in (?demo=1 on a web build).
+    if (this.demoAutopilot) this.scheduleMockProgression(orderId);
 
     return newOrder;
   }
@@ -174,6 +175,12 @@ export class GoServeApiClient {
   }
 
   // --- Kitchen APIs ---
+
+  /** Every order of the kitchen, in any status (the kitchen screen needs Ready, Delivered and Cancelled too). */
+  // ponytail: the mock has one kitchen, so this is every order; filter by kitchen id when there is a second one.
+  async getKitchenOrders(): Promise<Order[]> {
+    return Array.from(this.orders.values());
+  }
 
   async getKitchenTickets(): Promise<KDSTicket[]> {
     const active = Array.from(this.orders.values()).filter(
@@ -201,6 +208,7 @@ export class GoServeApiClient {
 
     order.status = status;
     if (status === "ready_for_pickup") {
+      order.riderId = this.rider.id;
       order.riderName = this.rider.name;
       order.riderPhone = this.rider.phone;
     }
@@ -216,7 +224,7 @@ export class GoServeApiClient {
         tripId: `trip-${orderId}`,
         orderId: order.id,
         displayId: order.displayId,
-        hubName: "GoServe Laxmi Nagar Kitchen",
+        hubName: "GoServe Central Patna",
         hubAddress: "Plot 12, Main Vikas Marg",
         hubLocation: { latitude: 28.6304, longitude: 77.2777 },
         customerName: order.customerName,
@@ -263,6 +271,18 @@ export class GoServeApiClient {
     return { ...this.rider };
   }
 
+  /** The rider's jobs: orders ready for pick up or with the rider, plus those delivered today. */
+  // ponytail: the mock has one rider, so this is every such order; filter by rider id when there is a second one.
+  async getRiderJobs(): Promise<Order[]> {
+    const live: OrderStatus[] = ["ready_for_pickup", "rider_assigned", "out_for_delivery", "arriving"];
+    const today = new Date().toDateString();
+    const day = (o: Order) => {
+      const at = new Date(o.actualDeliveryTime ?? "");   // an old row may hold words ("12 mins"), not a time
+      return (isNaN(at.getTime()) ? new Date(o.createdAt) : at).toDateString();
+    };
+    return Array.from(this.orders.values()).filter((o) => live.includes(o.status) || (o.status === "delivered" && day(o) === today));
+  }
+
   async updateTripStatus(orderId: string, status: OrderStatus): Promise<void> {
     this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
@@ -270,7 +290,7 @@ export class GoServeApiClient {
 
     order.status = status;
     if (status === "delivered") {
-      order.actualDeliveryTime = "13 mins";
+      order.actualDeliveryTime = new Date().toISOString();   // a time, as the kitchen and rider screens read it (was the words "13 mins")
       this.rider.completedTripsToday += 1;
       this.rider.totalEarningsToday += 45;
     }
@@ -289,6 +309,8 @@ export class GoServeApiClient {
     };
   }
 
+  /** Off: the kitchen and rider apps move an order. On: one app alone shows the whole trip by itself (a demo, like web's DemoBar). */
+  demoAutopilot: boolean = typeof window !== "undefined" && !!(window as any).location?.search && new URLSearchParams((window as any).location.search).get("demo") === "1";
   private pendingMockTimers: Map<string, any[]> = new Map();
 
   private cancelMockProgression(orderId: string) {
@@ -324,6 +346,7 @@ export class GoServeApiClient {
         const order = this.orders.get(orderId);
         if (order && order.status === "preparing") {
           order.status = "out_for_delivery";
+          order.riderId = this.rider.id;
           order.riderName = this.rider.name;
           order.riderPhone = this.rider.phone;
           this.orders.set(orderId, order);

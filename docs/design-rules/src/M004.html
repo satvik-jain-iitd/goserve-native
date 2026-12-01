@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M4</title><link rel="stylesheet" href="base.css">
+<style>.flow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.box{border:2px solid var(--ink);border-radius:6px;background:#fff;padding:10px 12px;font-weight:600;font-size:14px}
+.ok{border-color:var(--good)}.no{border-color:var(--bad)}.small{font-size:13px;font-weight:400}</style></head><body>
+<div class="panel good"><div class="label">GOOD: board first, code copies it</div>
+<div class="flow"><div class="box">1. Change the board</div><div class="small">↓</div><div class="box ok">2. You approve</div><div class="small">↓</div><div class="box">3. Code matches board</div></div>
+<div class="small">Even a small fix (a button moved 8 px) goes on the board first.</div>
+<div class="cap">The board and the app always agree.</div></div>
+<div class="panel bad"><div class="label">BAD: code first, board forgotten</div>
+<div class="flow"><div class="box no">1. Coder "just fixes" the screen</div><div class="small">↓</div><div class="box">2. Board still shows the old look</div></div>
+<div class="small">Next month someone copies the old board and the bug comes back.</div>
+<div class="cap">Two truths: the board says one thing, the app another.</div></div>
+</body></html>

@@ -1,24 +1,29 @@
 import assert from "node:assert";
 import test from "node:test";
-import { haversineDistanceKm, isWithinServiceRadius, LAXMI_NAGAR_HUB } from "./geo";
+import { haversineDistanceKm, isWithinServiceRadius, placeIsServed, KITCHEN_HUB } from "./geo";
 
 test("geo: haversine distance calculation", () => {
-  // Same point
-  const distZero = haversineDistanceKm(LAXMI_NAGAR_HUB, LAXMI_NAGAR_HUB);
-  assert.strictEqual(distZero, 0);
+  assert.strictEqual(haversineDistanceKm(KITCHEN_HUB, KITCHEN_HUB), 0);
 
-  // Point ~1km away in Laxmi Nagar / Shakarpur
-  const nearbyPoint = { latitude: 28.6312, longitude: 77.285 };
-  const dist = haversineDistanceKm(LAXMI_NAGAR_HUB, nearbyPoint);
+  // About 1 km east of the kitchen on Boring Road, Patna
+  const nearbyPoint = { latitude: 25.612, longitude: 85.1315 };
+  const dist = haversineDistanceKm(KITCHEN_HUB, nearbyPoint);
   assert.ok(dist > 0 && dist < 2.0, `Expected distance between 0 and 2km, got ${dist}`);
 });
 
 test("geo: 2.5km geofence enforcement", () => {
-  // Within 2.5km polygon
-  const insideHub = { latitude: 28.632, longitude: 77.279 };
-  assert.strictEqual(isWithinServiceRadius(insideHub), true);
+  assert.strictEqual(isWithinServiceRadius({ latitude: 25.615, longitude: 85.123 }), true);
 
-  // Far away point in Gurgaon (28.4595, 77.0266) - approx 30km away
-  const farAway = { latitude: 28.4595, longitude: 77.0266 };
-  assert.strictEqual(isWithinServiceRadius(farAway), false);
+  // Danapur, about 11 km west of the kitchen
+  assert.strictEqual(isWithinServiceRadius({ latitude: 25.6235, longitude: 85.0452 }), false);
+});
+
+test("geo: the kitchen is in Patna, not Delhi", () => {
+  assert.strictEqual(isWithinServiceRadius({ latitude: 28.6304, longitude: 77.2777 }), false, "Laxmi Nagar, Delhi is not served");
+});
+
+test("geo: placeIsServed", () => {
+  assert.strictEqual(placeIsServed({ latitude: 25.612, longitude: 85.1215 }), true, "at the kitchen");
+  assert.strictEqual(placeIsServed({ latitude: 25.6235, longitude: 85.0452 }), false, "Danapur is too far");
+  assert.strictEqual(placeIsServed({}), true, "no coordinates: taken as served");
 });

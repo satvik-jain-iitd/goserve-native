@@ -18,11 +18,14 @@ export type AdminGateState = {
   signOut: () => void;
 };
 
+export type AdminStatus = "loading" | "signed_out" | "not_admin" | "admin";
 export interface AdminGateProps {
   children: (gate: AdminGateState) => React.ReactNode;
   initialAdminId?: string;
   initialName?: string;
   initialEmail?: string;
+  /** ponytail: no real auth yet; a test or a caller picks the door. Web reads it from isAdmin(). */
+  initialStatus?: AdminStatus;
   testID?: string;
 }
 
@@ -57,15 +60,43 @@ export const AdminGate: React.FC<AdminGateProps> = ({
   initialAdminId = "admin-seed-1",
   initialName = "Satvik Jain",
   initialEmail = "satvik@goserve.in",
+  initialStatus,
   testID = "admin-gate",
 }) => {
-  const [authorized, setAuthorized] = useState<boolean>(getInitialAdminAuthorized());
+  const [status, setStatus] = useState<AdminStatus>(initialStatus ?? (getInitialAdminAuthorized() ? "admin" : "signed_out"));
+  const authorized = status === "admin";
+  const setAuthorized = (ok: boolean) => setStatus(ok ? "admin" : "signed_out");
   const [error, setError] = useState<string | null>(null);
 
   const signOut = () => {
     setAuthorized(false);
   };
 
+  // Web AdminScreen (ac13c7ab): the header and "Loading…" while the admin check runs.
+  if (status === "loading") {
+    return (
+      <View style={[styles.container, styles.loading]} testID={testID}>
+        <Text style={styles.loadingTitle} accessibilityRole="header">Orders</Text>
+        <Text style={styles.loadingMeta}>Loading…</Text>
+      </View>
+    );
+  }
+  // A2: signed in with Google, but not on the admin list.
+  if (status === "not_admin") {
+    return (
+      <View style={styles.container} testID={testID}>
+        <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Signed in" label="Not an admin" error={error}>
+          <View style={styles.card}>
+            <Text style={styles.title} accessibilityRole="header">Not an admin account</Text>
+            <Text style={styles.body}>This Google account is not on the admin list. Sign in with the admin account, or ask an admin to add this one.</Text>
+            <TouchableOpacity style={styles.signOutBtn} onPress={signOut} accessibilityRole="button" testID="admin-sign-out">
+              <Text style={styles.signOutText}>Sign out</Text>
+            </TouchableOpacity>
+          </View>
+        </StaffLanding>
+      </View>
+    );
+  }
   if (!authorized) {
     return (
       <View style={styles.container} testID={testID}>
@@ -112,6 +143,12 @@ export const AdminGate: React.FC<AdminGateProps> = ({
 };
 
 const styles = StyleSheet.create({
+  loading: { backgroundColor: Palette.cream, padding: Spacing.lg, paddingTop: Spacing.xxl },
+  loadingTitle: { fontFamily: FontFamilies.serif, fontSize: 22, fontWeight: "700", color: Palette.ink },
+  loadingMeta: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.textMuted, marginTop: Spacing.sm },
+  body: { fontSize: 15, lineHeight: 22, color: Palette.ink, marginBottom: Spacing.lg },
+  signOutBtn: { minHeight: 48, borderRadius: Radius.sm, backgroundColor: Palette.forestGreen, alignItems: "center", justifyContent: "center" },
+  signOutText: { fontSize: 15, fontWeight: "700", color: Palette.white },
   container: {
     flex: 1,
     backgroundColor: Palette.night.background,

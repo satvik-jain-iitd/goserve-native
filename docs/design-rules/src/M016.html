@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M16</title><link rel="stylesheet" href="base.css">
+<style>.wrap{position:relative;height:200px}
+.board{background:#dfe3d4;border:1.5px solid var(--ink);border-radius:4px;padding:14px;display:flex;gap:10px;align-items:flex-start;position:absolute;left:0;top:0}
+.ph{width:70px;height:120px;background:#fff;border:1.5px solid var(--ink);border-radius:6px}
+.note{background:#fff7c2;border:1.5px solid #a08a2a;border-radius:4px;padding:6px 8px;font-size:12px;width:110px}
+.out{position:absolute;left:125px;top:40px}</style></head><body>
+<div class="panel good"><div class="label">GOOD: board grows to hold everything</div>
+<div class="wrap"><div class="board"><div class="ph"></div><div class="ph"></div><div class="note">Why: rule 33, no number in the button.</div></div></div>
+<div class="cap">Screens and note all sit inside the board, with padding.</div></div>
+<div class="panel bad"><div class="label">BAD: note pokes outside its board</div>
+<div class="wrap"><div class="board" style="width:180px"><div class="ph"></div><div class="ph"></div></div><div class="note out">Why: rule 33, no number in the button.</div></div>
+<div class="cap">The note floats half on, half off. Moving the board leaves it behind.</div></div>
+</body></html>

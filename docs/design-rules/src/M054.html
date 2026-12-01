@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M54</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="kit.css">
+<style></style></head><body>
+<div class="panel good"><div class="label">GOOD: built once, in the kit</div>
+<div class="flow"><div class="step">kit/StepCard (copy of Card)</div><div class="step">doc <span class='ok'>✓</span> · preview <span class='ok'>✓</span> · test <span class='ok'>✓</span></div><div class="step">registry row <span class='ok'>✓</span> · board <span class='ok'>✓</span></div></div>
+<div class="cap">Every screen imports this one part.</div></div>
+<div class="panel bad"><div class="label">BAD: built twice</div>
+<div class="flow"><div class="step">screens/Pin/StepCard</div><div class="step">screens/Bill/StepCard2</div><div class="step"><span class='no'>No doc, no test, two looks</span></div></div>
+<div class="cap">Two copies drift apart.</div></div>
+</body></html>

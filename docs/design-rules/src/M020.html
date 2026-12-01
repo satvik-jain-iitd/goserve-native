@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>M20</title><link rel="stylesheet" href="base.css">
+<style>.man{background:#fff;border:1.5px solid var(--good);border-radius:6px;padding:8px 10px;font:12px/1.5 ui-monospace,Menlo,monospace}
+.cv{background:#46524a;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:8px;color:#f7f3ef;font-size:12px}
+.r{display:flex;gap:8px;align-items:center}.m{width:22px;height:40px;background:#e4e6d9;border-radius:3px}
+.un{border:1.5px dashed #fff7c2;border-radius:4px;padding:4px 8px;display:flex;gap:8px;align-items:center}
+.hand{font-size:22px}</style></head><body>
+<div class="panel good"><div class="label">GOOD: the list places every board</div>
+<div class="man">"05-bill": {"stage": "on-dev", "row": "order"}<br>"06-placed": {"stage": "on-dev", "row": "order"}<br>"07-new": {}  ← no stage given</div>
+<div class="cv"><div class="r">Order row: <i class="m"></i><i class="m"></i></div><div class="un">Unsorted: <i class="m"></i> 07-new</div></div>
+<div class="cap">Even a forgotten board shows up, in Unsorted.</div></div>
+<div class="panel bad"><div class="label">BAD: boards dragged by hand</div>
+<div class="cv"><div class="r"><span class="hand">✋</span> dragged 05 a bit left…</div><div class="r"><i class="m"></i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i class="m" style="margin-top:20px"></i></div><div class="r">07-new: lost somewhere off screen</div></div>
+<div class="cap">The next update undoes the drag. A new board is lost.</div></div>
+</body></html>

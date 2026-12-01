@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/design-rules/src/M003.html"
+        ],
+        "createdAt": "2026-12-01T05:27:02.979Z",
+        "reason": "Claude: first motion frame shows the stamp half-faded on purpose (opacity .4) to illustrate the landing"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design-rules/src/M003.html"
+        ],
+        "createdAt": "2026-12-01T05:27:03.152Z",
+        "reason": "Claude: rubber-stamp illustration is tight by brand design (3px border, small inset) inside a 96px frame"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "docs/design-rules/src/M013.html"
+        ],
+        "createdAt": "2026-12-01T05:37:42.970Z",
+        "reason": "Claude: the purple pill is the deliberate BAD example of an off-brand colour in the rule 13 picture"
+      }
+    ]
+  }
+}

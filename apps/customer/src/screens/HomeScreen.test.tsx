@@ -1,60 +1,116 @@
 import "../../../../test-setup";
-import React from "react";
 import test from "node:test";
-import assert from "node:assert";
+import assert from "node:assert/strict";
+import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HomeScreen, CATEGORY_METADATA } from "./HomeScreen";
+import type { MenuItem } from "@goserve/domain-models";
+import { HomeScreen, type HomeScreenProps, isThali, isSoldOut, rupees, thalisOf, sectionsOf, filterSectionsOf, categoryKey, filterDishes } from "./HomeScreen";
 import { CartProvider } from "../state/CartContext";
 
-test("HomeScreen: component instantiates cleanly as React component", () => {
-  assert.strictEqual(typeof HomeScreen, "function");
+const dish = (id: string, name: string, category: string, isVeg = true, extra: Partial<MenuItem> = {}): MenuItem =>
+  ({ id, name, category, isVeg, price: 120, description: `${name} made fresh`, portionDetails: "", imageUrl: "", rating: 4, ratingCount: 1, stockStatus: "in_stock", prepTimeMinutes: 10, ...extra } as MenuItem);
 
-  const element = React.createElement(
-    CartProvider,
-    null,
-    React.createElement(HomeScreen, {
-      onNavigateToCart: () => {},
-      onNavigateToTracking: () => {},
-      onNavigateToHistory: () => {},
-      onNavigateToAccount: () => {},
-      onOpenAreaModal: () => {},
-      onSelectCustomizableItem: () => {},
-    })
-  );
+const MENU = [
+  dish("t1", "Ghar Ki Veg Thali", "Daily Thalis"),
+  dish("t2", "Ghar Ki Chicken Thali", "Daily Thalis", false),
+  dish("m1", "Chicken Curry Bowl", "Mini Meals", false),
+  dish("b1", "Tawa Phulka", "Breads & Rotis"),
+  dish("b2", "Ghee Phulka", "Breads & Rotis", true, { price: 49.5 }),
+];
 
-  assert.ok(element);
-  const html = renderToStaticMarkup(element);
-  assert.ok(html.includes("Deliver to"), "Must render delivery bar header");
-  assert.ok(html.includes("14 MINS"), "Must render 14 MINS delivery SLA badge");
-  assert.ok(html.includes("Search dal, thali, paratha..."), "Must render search bar");
+const props: HomeScreenProps = { onNavigateToCart: () => {}, onNavigateToAccount: () => {}, onOpenAreaModal: () => {} };
+const html = (initialMenu: MenuItem[] | undefined, extra: Partial<HomeScreenProps> = {}) =>
+  renderToStaticMarkup(React.createElement(CartProvider, null, React.createElement(HomeScreen, { ...props, initialMenu, ...extra })));
+const has = (out: string, text: string) => assert.ok(out.includes(text), `missing: ${text}`);
+const hasNot = (out: string, text: string) => assert.ok(!out.includes(text), `must be gone: ${text}`);
+
+test("helpers: thali, sold out and price", () => {
+  assert.equal(isThali(MENU[0]), true);
+  assert.equal(isThali(MENU[2]), false);
+  assert.equal(isSoldOut(dish("x", "X", "Mains", true, { stockStatus: "sold_out" })), true);
+  assert.equal(isSoldOut(MENU[0]), false);
+  assert.equal(rupees(120), "₹120");
+  assert.equal(rupees(49.5), "₹49.50");
 });
 
-test("HomeScreen: marquee category filters have icons and proper labels", () => {
-  assert.strictEqual(CATEGORY_METADATA["Daily Thalis"].label, "Thali");
-  assert.strictEqual(typeof CATEGORY_METADATA["Daily Thalis"].renderIcon, "function");
-  assert.strictEqual(CATEGORY_METADATA["Breads & Rotis"].label, "Roti & Breads");
-  assert.strictEqual(typeof CATEGORY_METADATA["Breads & Rotis"].renderIcon, "function");
-  assert.strictEqual(CATEGORY_METADATA["Home-Style Sabzis"].label, "Subzi & Dal");
-  assert.strictEqual(typeof CATEGORY_METADATA["Home-Style Sabzis"].renderIcon, "function");
-  assert.strictEqual(CATEGORY_METADATA["Mini Meals"].label, "Mains");
-  assert.strictEqual(typeof CATEGORY_METADATA["Mini Meals"].renderIcon, "function");
+test("helpers: thalisOf gives each side, and only the side that exists", () => {
+  assert.deepEqual(thalisOf(MENU), { veg: MENU[0], nonveg: MENU[1] });
+  assert.deepEqual(thalisOf([MENU[0], MENU[3]]), { veg: MENU[0], nonveg: undefined });
+  assert.deepEqual(thalisOf([MENU[3]]), { veg: undefined, nonveg: undefined });
+});
 
-  const element = React.createElement(
-    CartProvider,
-    null,
-    React.createElement(HomeScreen, {
-      onNavigateToCart: () => {},
-      onNavigateToTracking: () => {},
-      onNavigateToHistory: () => {},
-      onNavigateToAccount: () => {},
-      onOpenAreaModal: () => {},
-      onSelectCustomizableItem: () => {},
-    })
-  );
+test("helpers: sections leave the thalis out; the filter lists Thali first and adds up", () => {
+  assert.deepEqual(sectionsOf(MENU).map((s) => [s.id, s.title, s.dishes.length]), [["sec-mini-meals", "Mini Meals", 1], ["sec-breads-rotis", "Breads & Rotis", 2]]);
+  const rows = filterSectionsOf(MENU);
+  assert.deepEqual(rows.map((s) => s.title), ["Thali", "Mini Meals", "Breads & Rotis"]);
+  assert.equal(rows.reduce((n, s) => n + s.dishes.length, 0), MENU.length);
+  assert.equal(filterSectionsOf([MENU[3]])[0].title, "Breads & Rotis");
+});
 
-  const html = renderToStaticMarkup(element);
-  assert.ok(html.includes("Thali"), "Must render Thali category pill");
-  assert.ok(html.includes("Roti &amp; Breads") || html.includes("Roti & Breads"), "Must render Roti & Breads pill");
-  assert.ok(html.includes("Subzi &amp; Dal") || html.includes("Subzi & Dal"), "Must render Subzi & Dal pill");
-  assert.ok(html.includes("Mains"), "Must render Mains pill");
+test("helpers: categoryKey and filterDishes", () => {
+  assert.equal(categoryKey(MENU[0]), "thali");
+  assert.equal(categoryKey(MENU[3]), "breads & rotis");
+  assert.deepEqual(filterDishes(MENU, { vegOnly: true }).map((d) => d.id), ["t1", "b1", "b2"]);
+  assert.deepEqual(filterDishes(MENU, { query: " phulka " }).map((d) => d.id), ["b1", "b2"]);
+  assert.deepEqual(filterDishes(MENU, { categories: ["thali", "mini meals"] }).map((d) => d.id), ["t1", "t2", "m1"]);
+  assert.equal(filterDishes(MENU, {}).length, MENU.length);
+});
+
+test("HomeScreen: web's header, hero and sections, in web's order", () => {
+  const out = html(MENU);
+  for (const t of ["Serving at", "Change the delivery address", "You: your details, alerts and account", "Search dishes", "Filter the menu", "Veg only, whole menu",
+    "Today&#x27;s thali", "Today", "Veg or non-veg thali", "Veg thali", "Non-veg thali", "Ghar Ki Veg Thali", "Ghar Ki Chicken Thali",
+    "Mini Meals", "Breads &amp; Rotis", "Chicken Curry Bowl details", "Tawa Phulka made fresh", "₹120", "₹49.50", "Less Tawa Phulka", "More Tawa Phulka"]) has(out, t);
+  assert.ok(out.indexOf("Search dishes") < out.indexOf("Ghar Ki Veg Thali"));
+  assert.ok(out.indexOf("Ghar Ki Veg Thali") < out.indexOf("Mini Meals"));
+  assert.ok(out.indexOf("Mini Meals") < out.indexOf("Breads &amp; Rotis"));
+  hasNot(out, "Daily Thalis");   // the thalis live in the hero, not in a section
+  hasNot(out, "filter-on");      // no filter is on, so no mark on the filter button
+});
+
+test("HomeScreen: the old native-only content is gone", () => {
+  const out = html(MENU);
+  for (const t of ["14 MINS", "14 mins", "Patna Central Hub", "GoServe<", "Search dal, thali, paratha...", "Roti &amp; Breads", "Subzi &amp; Dal", "Dal &amp; Chawal",
+    "No dishes found", "Show All Dishes", "category-pill", "ADD", "Deliver to", " km", "View bill"]) hasNot(out, t);
+});
+
+test("HomeScreen: one side of the thali missing shows only the other, with no veg / non-veg control", () => {
+  const out = html([MENU[0], MENU[3]]);
+  has(out, "Ghar Ki Veg Thali");
+  hasNot(out, "Veg or non-veg thali");
+  hasNot(out, "Non-veg thali");
+  hasNot(html([MENU[3]]), "Today&#x27;s thali");   // no thali, no hero
+});
+
+test("HomeScreen: a sold-out dish shows the stamp in place of the stepper; a sold-out thali is not today's thali", () => {
+  const out = html([dish("t1", "Ghar Ki Veg Thali", "Daily Thalis", true, { stockStatus: "sold_out" }), dish("b1", "Tawa Phulka", "Breads & Rotis", true, { stockStatus: "sold_out" }), MENU[4]]);
+  has(out, "Sold out");
+  has(out, "Sold out for today");
+  hasNot(out, "More Tawa Phulka");
+  has(out, "More Ghee Phulka");
+  hasNot(out, "Today&#x27;s thali");
+});
+
+test("HomeScreen: a closed kitchen shows web's closed box and no way to add", () => {
+  const out = html(MENU, { closed: { main: "Kitchen closed.", sub: "Please look again soon." }, closedNote: "The kitchen just closed." });
+  for (const t of ["Closed", "Kitchen closed.", "Please look again soon.", "Tell me when it opens", "The kitchen just closed.", "Ghar Ki Veg Thali", "Tawa Phulka"]) has(out, t);
+  hasNot(out, "More ");
+  hasNot(out, "Less ");
+});
+
+test("HomeScreen: an empty menu shows web's empty state", () => {
+  const out = html([], { kitchenName: "GoServe Central Patna" });
+  for (const t of ["menu-empty", "Soon", "No dishes on the menu yet.", "GoServe Central Patna is still adding its dishes. Nothing to order right now.", "Tell me when the menu is ready", "Nothing listed yet.", "Try another pin code"]) has(out, t);
+  has(html([]), "This kitchen is still adding its dishes.");
+  hasNot(out, "Nothing matches");
+});
+
+test("HomeScreen: before the menu comes it shows the loading shape, and the notes show when given", () => {
+  const out = html(undefined);
+  has(out, "Loading the menu");
+  has(out, "Mains");
+  hasNot(out, "No dishes on the menu yet.");
+  has(html(MENU, { fromCache: true }), "No connection. Showing the menu you saw last.");
+  has(html(MENU, { fromCache: true, slow: true }), "GoServe is slow right now. Showing the menu you saw last.");
+  has(html(MENU, { greetNote: "Your kitchen changed.", openText: "x" }), "Your kitchen changed.");
 });
