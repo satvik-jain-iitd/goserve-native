@@ -224,3 +224,47 @@ AdminScreen.test passes 3 of 3. AdminGate, AdminOrders and ControlTowerScreen ea
 - **Sample data, not live:** Ops, Health and Menu show sample data hardcoded in AdminScreen.tsx. Web reads the server. Menu edits change only local state. Health shows two checks labelled "Sample (offline)" and never actually runs them.
 - **Tab test shortfall:** the AdminSim screen is not rendered in a test. Rendering it pulls in react-native-safe-area-context, which crashes under tsx (`codegenNativeComponent is not a function`).
 - **Workspace care:** I ran `git stash` and then `git stash pop` once to compare against the original AdminScreen test. The working tree came back whole, including other sessions' uncommitted changes in customer, rider and package.json. Nothing was committed or deleted.
+## Status after the parity sprint (1 Dec 2026, evening)
+
+Web commit read for every port: `ac13c7ab` (GoServe `origin/main`). Branch: `feat/native-parity-sprint`. Nothing is pushed.
+
+### Proof
+- `npm test`: 280 of 280 pass.
+- `npx tsc --noEmit`: clean in all four apps.
+- `expo export --platform android`: all four apps build.
+- Opened in a real browser at phone size (Playwright, 390 x 844): the customer flow (menu, add a dish, bill, type a phone, place the order, live steps, cancel) works end to end. The kitchen, rider and admin first screens, and the admin City and Settings tabs, were looked at.
+- Not done: no app was opened on a phone or an emulator. The kitchen, rider and admin flows were not clicked through; only their first screens were seen.
+
+### Ported from web in this sprint
+| App | Screen | State |
+|---|---|---|
+| customer | Menu (HomeScreen), Bill, Order tracking (Placed), Cancel sheet, History, You (Account), Deliver to, Pin step and address form, Area, Welcome, Phone code sheet, No kitchen | ported, on sample data |
+| kitchen | Kitchen screen, Order sheet, Enter code sheet, Gate | ported, on sample data |
+| rider | Rider screen, Gate, Door code sheet, Money not collected sheet | ported, on sample data |
+| admin | Orders, City (kitchens, people, invites, add a kitchen, add a person, add a dish), Numbers, Settings and its seven blocks, Simulator, Gate | ported, on sample data |
+
+### Faults found only by using the app in a browser (all fixed)
+- The empty bill said "To pay ₹19".
+- The cart started with the code WELCOME50 already applied.
+- The bill came with a sample phone number and a sample note filled in.
+- The tabs covered the "Cancel order" button on the order screen.
+- The menu list showed through a gap under the "View bill" bar.
+- The address line said the city twice.
+
+### What still cannot work, and why (each is marked `// ponytail:` in the code)
+| Gap | Needs |
+|---|---|
+| Real sign-in (Google, phone code) in all four apps | Supabase auth in the native apps |
+| Orders, menu, settings, city and people shared across phones | The real backend. Today each app keeps its own data in memory |
+| A real map: move the pin, set a kitchen's location, see the rider | A map library and a map key |
+| The phone's own location | expo-location |
+| Alerts and the kitchen's ring | expo-notifications and push keys |
+| Photos for a dish and the UPI QR | An image picker and storage |
+| Online pay | A payment provider |
+| Saved answers after the app closes (addresses, the alerts answer) | AsyncStorage |
+
+### Known small differences left
+- Native adds a "Platform fee" row; web has no such fee. The fee lives in `packages/validation`.
+- An admin's cancel reads as "Declined" for the customer; the native Order has no `cancelled_by`.
+- The trip code mode, "Pichhle din", the incentive row and "Purana cash baaki" on the rider are not ported; the sample data has nothing to show there.
+- `realtimeBus` calls `localhost:4001` on web builds. It is a dev bridge between tabs and fails quietly when the bridge is not running.
