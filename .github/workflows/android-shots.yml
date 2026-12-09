@@ -19,9 +19,10 @@ on:
         description: "App folder under apps/ (customer, kitchen, rider, admin-ops)"
         default: "customer"
 
+# One run at a time. A newer push waits for the run before it; it does not cancel it, so no half-built run is thrown away.
 concurrency:
   group: android-shots
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -34,6 +35,24 @@ jobs:
       APP: ${{ github.event.inputs.app || 'customer' }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Which settings can this workflow read (names only, never a value)
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_MAP_TILES: ${{ secrets.EXPO_PUBLIC_MAP_TILES }}
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.EXPO_PUBLIC_VAPID_PUBLIC_KEY }}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          E2E_CUSTOMER_EMAIL: ${{ secrets.E2E_CUSTOMER_EMAIL }}
+          E2E_CUSTOMER_PASSWORD: ${{ secrets.E2E_CUSTOMER_PASSWORD }}
+          E2E_KITCHEN_EMAIL: ${{ secrets.E2E_KITCHEN_EMAIL }}
+          E2E_KITCHEN_PASSWORD: ${{ secrets.E2E_KITCHEN_PASSWORD }}
+          E2E_RIDER_EMAIL: ${{ secrets.E2E_RIDER_EMAIL }}
+          E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: bash .github/scripts/check-settings.sh
 
       - uses: actions/setup-node@v4
         with:

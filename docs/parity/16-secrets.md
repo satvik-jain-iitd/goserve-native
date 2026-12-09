@@ -85,3 +85,4 @@ The set-up prompt reports which names are set. Paste its table here, with the da
 | Date | Reported by | Set |
 |---|---|---|
 | 9 Dec 2026 | Claude Code on Satvik's computer | None yet. Five Group A values were found in the dev site's public code and in web's Android shell, and wait for his yes: the two Supabase values (test project, `tmxyiz`), the map tiles address, the web push public key, the Google web client id. |
+| 9 Dec 2026, later | Claude Code on Satvik's computer, as `satvik-jain-iitd` | **Set:** `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (test project), `EXPO_PUBLIC_MAP_TILES`, `EXPO_PUBLIC_VAPID_PUBLIC_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. **Not set:** `GOOGLE_SERVICES_JSON_BASE64` (three Android apps must be added in Firebase first), the eight `E2E_*`, Groups B, C, D. The temporary folder was deleted; no value was shown. Whether the values work is read from the rig: `customer/latest/settings.json` on `parity/android-shots`. |
