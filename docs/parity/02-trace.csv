@@ -65,7 +65,7 @@ SCR-C-PlacedScreen/eta-late,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-C-PlacedScreen/eta-working,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-working/,,
 SCR-C-AreaScreen/first-open-ask,ST,map,apps/customer/src/screens/AreaScreen.tsx,DIFFERS,BUILT,FND-0126,DEC-25,E2: evidence/web/62d2cf4/states/first-open-ask/,2026-12-10,pass 1 built from web's rules and phone-true layout; held by unit tests; pixel hint 0.38% Day; the pin at Night differs from web on purpose (DEC-25); not seen on Android
 SCR-C-PinMapScreen/first-open-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/first-open-pin/,,
-SCR-C-NoKitchen/founder-note,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/founder-note/,,
+SCR-C-NoKitchen/founder-note,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,DEC-22,E2: evidence/web/62d2cf4/states/founder-note/,2026-12-10,"pass 1 built from web's phone-true layout; pixel hint 0.54% (the amount reads Rs); shares text, not a picture; not seen on Android"
 SCR-A-AdminCity/kitchen-dishes,ST,map,,UNOBSERVED,,,,,,
 SCR-A-KitchenLocation/kitchen-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-pin/,,
 SCR-C-LocationOffSheet/location-off,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/location-off/,,

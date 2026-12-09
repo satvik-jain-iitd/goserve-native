@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `bb223a1` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `6b7d03e` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 188 (34%). Matched on a phone: 0 of 549. Not looked at: 362.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 189 (34%). Matched on a phone: 0 of 549. Not looked at: 361.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 941 | 17 | 49 | 0 | 2 | 119 | 0 | 1 |
+| All items | 940 | 17 | 50 | 0 | 2 | 119 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 70 |  | 5 |  |  | 4 |  |  |
+| States with a web picture | 79 | 69 |  | 6 |  |  | 4 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -77,7 +77,7 @@ By proof: E3 113, E1 9, E2 3. (E1 is a phone, E2 is web rendered, E3 is code rea
 
 ## Work and checks
 
-Work items: 17 (BUILT 16, VERIFIED 1). Checks on Android: 1.
+Work items: 19 (BUILT 18, VERIFIED 1). Checks on Android: 1.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -98,6 +98,8 @@ Work items: 17 (BUILT 16, VERIFIED 1). Checks on Android: 1.
 | WRK-0015 | screen | web's three ways on the Welcome | FND-0134 | BUILT | b1c62c1 | Pixel hint 0.25%. The app does not read the switches yet and has no email step (FND-0134). |
 | WRK-0016 | foundation | StaffLanding on InkLanding with web's slip head; StaffText, StaffFoot; the three 'not on the list' pages moved onto it | REQ-13; FND-0123 | BUILT | e0bba21 | Pixel hint: admin 0.25%; kitchen equal but for the owner-rule button order. The staff sign-in pages (signed out) are still the older ones: web uses the one-tap welcome with a line picture there. |
 | WRK-0017 | screen | InkWelcome, InkGoogleButton, StaffWelcome; three new web states | REQ-13 | BUILT | 4b63dd0 | Pixel hint under 0.4% for all three. Not seen on Android (the rig photographs the customer app only). |
+| WRK-0018 | screen | the letter on InkLanding (no kicker, slip head) from web's phone-true layout | FND-0137 | BUILT | 6b7d03e | Pixel hint 0.54% (Rs). Left: share as a picture (needs a view-to-picture library). |
+| WRK-0019 | foundation | appStore on react-native-mmkv in all four apps; the theme pin kept; <scheme>://parity?theme=; a Night flow | TEC-07 | BUILT | 027b033 | Not seen on Android yet (MMKV is a new native part: the next rig run shows whether it builds). |
 
 ## Decisions for the owner
 
@@ -147,9 +149,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 49 | 2026-12-10 | agent | Builder | Welcome: web's ways built (email, Google, mobile; the last shown is filled; every mark on one start line; web's short-page rules). Pixel hint against web's own states as a phone draws them: welcome-three 0.25% / 0.23%, welcome-phone 0.24% / 0.23%. The app does not read the switches yet, so it still shows Google only (FND-0134). | `apps/customer/src/screens/WelcomeScreen.tsx` |
 | 50 | 2026-12-10 | agent | Checker | The rig's picture of commit `1844a09`: the logo is about 250 high and runs off the screen (FND-0135). Cause: an Image with a percent width and aspectRatio, which a browser draws right and Android does not; this session's own change, found only because the rig exists. Fixed with a numeric box (`logoBox`) and a guard test. Maestro's picture caught the thali half faded (FND-0136); the rig's build now draws screens still (`EXPO_PUBLIC_PARITY=1`, foundation F5 part 1). | `evidence/android/1844a09/` |
 | 51 | 2026-12-10 | agent | Builder | Fourth screen: state `no-kitchen` (WRK-0014, `dd8e3bf`), on the shared landing parts. Web's buttons here follow the place block, not the slip's foot; built so. Pixel hint 0.23% Day and Night. 335 of 335 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 52 | 2026-12-10 | agent | Builder | The staff landing rebuilt on the shared parts (WRK-0016, `e0bba21`): kitchen, rider and admin now share the customer's frame. Pixel hint: admin-not-admin 0.25%; kitchen-not-staff equal but for the button order, where the owner's rule (main last) wins over web (FND-0138). No app fetches the logo from a network address any more. 336 of 336 tests pass. | `packages/ui-components/src/StaffLanding.tsx` |
 | 53 | 2026-12-10 | agent | Builder | The staff sign-in pages (WRK-0017, `4b63dd0`). Three web states were missing from the truth (web has no accepted picture of them); they were added to the capture with web's own test set-ups and captured at both scales (inventory 1,129 items). The welcome frame moved into ui-components so the kitchen and rider sign-in share every pixel with the customer's. Pixel hint under 0.4% for all three. | `packages/ui-components/src/InkWelcome.tsx` |
 | 54 | 2026-12-10 | agent | Checker | Rig at `727054a`: the logo and the thali are right (parity mode draws the thali whole), but Android's launcher showed "isn't responding" over the app and both flows failed (FND-0139); fixed in `bb223a1`. Also built: saved values on MMKV in all four apps (foundation F4), the theme pin kept, a parity link that pins Night, and a Night flow (`027b033`). | `evidence/android/727054a/` |
+| 55 | 2026-12-10 | agent | Builder | The co-founder's letter (WRK-0018, `6b7d03e`): pixel hint 0.54%, the only difference the amount (Rs, DEC-22). 340 of 340 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
