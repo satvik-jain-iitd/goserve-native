@@ -36,3 +36,9 @@ const Over: React.FC<{ deciding?: boolean }> = ({ deciding = false }) => {
 };
 export const OrderSheetPreview: React.FC = () => <Over />;
 export const OrderDeclinePreview: React.FC = () => <Over deciding />;
+
+// kitchen-today: open till 23:59; one order delivered today, cash Rs 640, by rider Amit Kumar; one dish, Butter Chicken (web's mock has no veg flag, so the mark is veg).
+const todayGate = { ...gate, opensAt: "00:00", closesAt: "23:59" };
+const delivered = { ...order("delivered", today("08:40")), riderId: "r1", riderName: "Amit Kumar" } as Order;
+const dishes = [{ id: "d1", name: "Butter Chicken", category: "Dishes", price: 320, stockStatus: "in_stock" }] as unknown as import("@goserve/domain-models").MenuItem[];
+export const KitchenTodayPreview: React.FC = () => <KitchenScreen gate={todayGate} alerts="blocked" initialOrders={[delivered]} initialDishes={dishes} initialTab="kitchen" />;

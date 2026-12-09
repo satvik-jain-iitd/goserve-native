@@ -175,6 +175,35 @@ test("Today tab: the closed, unknown and no-gate states", () => {
   assert.match(html({ initialTab: "kitchen", gate: null }), /The open switch and the dishes are on the kitchen app, after a Google sign-in\./);
 });
 
+test("Today tab: web's numbers (state kitchen-today at 62d2cf4), Day and Night; dishes shown at once; the switch and small ghost buttons", () => {
+  const { ink } = require("@goserve/design-system");
+  const { kitchenLayout } = require("./KitchenScreen");
+  const { toolsLayout } = require("./KitchenTools");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = kitchenLayout(t), d = toolsLayout(t);
+    // web's rows are content-box: 52 / 64 inside plus the 1 line
+    assert.deepEqual([s.row.minHeight, s.rowTall.minHeight, s.row.borderBottomWidth, s.row.gap, s.label.paddingVertical, s.label.gap], [53, 65, 1, 12, 8, 2]);
+    assert.deepEqual([s.today.paddingHorizontal, s.today.paddingBottom, s.today.paddingTop], [t.size.gutter, 16, undefined], "no space above the foot line but its own 16");
+    assert.deepEqual([s.group.paddingTop, s.h2.fontSize, s.h2.color, s.h2.marginBottom], [16, 12, t.color.textMuted, 8]);
+    assert.match(String(s.h2.fontFamily), /Mono/i, "the group heading is mono, as web's h2");
+    assert.deepEqual([s.rowLabel.fontSize, s.rowText.fontSize, s.rowSub.fontSize, s.rowSub.color, s.go.fontSize, s.go.color], [16, 16, 12, t.color.textMuted, 20, t.color.mdPrimary]);
+    assert.deepEqual([d.group.paddingTop, d.groupHead.fontSize, d.row.minHeight, d.dish.gap, d.name.fontSize, d.soldTag.borderColor], [16, 12, 53, 10, 16, t.color.mdError]);
+  }
+  const dishes = [
+    { id: "d1", name: "Butter Chicken", category: "Dishes", price: 320, stockStatus: "in_stock" },
+    { id: "d2", name: "Dal Makhani", category: "Dishes", price: 220, stockStatus: "sold_out", isVeg: true },
+  ];
+  const out = html({ initialTab: "kitchen", initialDishes: dishes });
+  assert.match(out, /aria-label="Open for orders" role="switch"/, "the shared 52 x 32 switch, read as a switch");
+  assert.match(out, /aria-label="Mark Butter Chicken sold out"/);
+  assert.match(out, /aria-label="Put Dal Makhani back in stock"/);
+  assert.match(out, />Back in stock</);
+  assert.ok(out.indexOf("Butter Chicken") < out.indexOf("Cash from riders"), "story 1456: the dishes first; cash and account after");
+  assert.ok(out.indexOf("Cash from riders") < out.indexOf("Signed in as"));
+  const none = html({ initialTab: "kitchen", initialDishes: dishes, initialOrders: [order("Z1", "delivered", { riderId: "r9", riderName: "Amit Kumar", pricing: { grandTotal: 0 } as Order["pricing"] })] });
+  assert.match(none, /aria-label="Confirm hand-over Amit Kumar"[^>]*aria-disabled="true"|aria-disabled="true"[^>]*aria-label="Confirm hand-over Amit Kumar"/, "nothing in hand: the button is off");
+});
+
 test("Enter code: only while the switch is on, only on a Ready ticket that has a rider", () => {
   const off = html({ initialTab: "cooking" });
   assert.doesNotMatch(off, /Enter code/, "web's switch is off by default");

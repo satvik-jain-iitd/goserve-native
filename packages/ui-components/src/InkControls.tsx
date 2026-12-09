@@ -37,6 +37,12 @@ export const controlsLayout = ({ color, size }: InkTokens) =>
     // .ui-btn.ghost: no fill, a 1 px outline, the words in the action colour
     btnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: color.mdOutline },
     btnGhostText: { color: color.mdPrimary },
+    // .ui-btn.small: 44 high, 14 inside, 14 / 600
+    btnSmall: { paddingHorizontal: 14 },
+    btnSmallText: { ...inkType("body", 600, 14, 20.3) },
+    // .ui-btn:disabled: the disabled fill and words, no line (ui.css 948)
+    btnOff: { backgroundColor: color.disabledBg, borderWidth: 0 },
+    btnOffText: { color: color.disabledText },
   }) as const;
 
 /** Web's .ui-switch. Off (`disabled`) it looks the same and does nothing, as web's (no rule of its own). */
@@ -73,12 +79,13 @@ export function InkTabs<K extends string>({ tabs, current, onPick }: { tabs: Ink
 }
 
 /** Web's small Add button (.ui-btn): filled, 44 high. */
-export const InkSmallButton: React.FC<{ label: string; onPress: () => void; ghost?: boolean; accessibilityLabel?: string; testID?: string }> = ({ label, onPress, ghost = false, accessibilityLabel, testID }) => {
+export const InkSmallButton: React.FC<{ label: string; onPress: () => void; ghost?: boolean; small?: boolean; disabled?: boolean; accessibilityLabel?: string; testID?: string }> = ({ label, onPress, ghost = false, small = false, disabled = false, accessibilityLabel, testID }) => {
   const { tokens } = useInk();
   const s = controlsLayout(tokens);
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress} style={({ pressed }) => [s.btn as ViewStyle, ghost && (s.btnGhost as ViewStyle), pressed && { transform: [{ scale: 0.97 }] }]}>
-      <Text style={[s.btnText, ghost && s.btnGhostText]}>{label}</Text>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [s.btn as ViewStyle, ghost && (s.btnGhost as ViewStyle), small && (s.btnSmall as ViewStyle), disabled && (s.btnOff as ViewStyle), pressed && !disabled && { transform: [{ scale: 0.97 }] }]}>
+      <Text style={[s.btnText, ghost && s.btnGhostText, small && s.btnSmallText, disabled && s.btnOffText]}>{label}</Text>
     </Pressable>
   );
 };

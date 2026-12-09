@@ -1,6 +1,7 @@
 // Web's line icons, drawn from web's own paths (app/src/screens/*.tsx at 62d2cf4): a 24 grid, round ends. Each icon
 // carries the stroke width web gives it. One set for every app on Android and iPhone.
 import React from "react";
+import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 type Mark = { stroke?: number; fill?: boolean; cap?: "butt" | "square"; d: React.ReactNode };
@@ -61,3 +62,17 @@ export const InkDishPlate: React.FC<{ size?: number; color: string }> = ({ size 
     </Svg>
   );
 };
+
+/** Web's VegMark (ui/index.tsx): a square with a dot (veg) or a triangle (non-veg), in the veg colours; grey when closed. */
+export const InkVegMark: React.FC<{ veg: boolean; size?: number; grey?: boolean; color?: { veg: string; nonveg: string; grey: string } }> = ({ veg, size = 12, grey = false, color }) => {
+  const c = color ? (grey ? color.grey : veg ? color.veg : color.nonveg) : veg ? "#2e7d32" : "#8e1b1b";
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={veg ? "Veg" : "Non-veg"}>
+      <Svg width={size} height={size} viewBox="0 0 12 12">
+        <Rect x={0.75} y={0.75} width={10.5} height={10.5} fill="none" stroke={c} strokeWidth={1.5} />
+        {veg ? <Circle cx={6} cy={6} r={3} fill={c} /> : <Path d="M6 2.5 9.5 9h-7z" fill={c} />}
+      </Svg>
+    </View>
+  );
+};
+
