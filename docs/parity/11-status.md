@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `e0ab071` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `1fbcc92` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -67,7 +67,7 @@ Open: 124. Closed: 7. Superseded: 12.
 |---|---|---|---|---|
 | Open | 51 | 62 | 11 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 35, CAPABILITY 23, PLATFORM 4, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1, STYLE 1.
+By cause: UPSTREAM 53, BEHAVIOUR 35, CAPABILITY 23, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
 By proof: E3 114, E2 5, E1 4, E4 1. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
