@@ -211,3 +211,18 @@ test("a New ticket opens its sheet over the tab, not the K4 view", () => {
   assert.match(out, /role="tab"/);
   assert.doesNotMatch(out, />Ticket</);
 });
+
+test("kitchen: web's numbers (states kitchen-empty, kitchen-new, kitchen-cooking at 62d2cf4), Day and Night; the alerts band", () => {
+  const { ink } = require("@goserve/design-system");
+  const { kitchenLayout } = require("./KitchenScreen");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = kitchenLayout(t);
+    assert.deepEqual([s.h1.fontSize, s.h1.color, s.dot.width, s.dot.marginRight, s.dotOn.backgroundColor], [24, t.color.mdPrimary, 8, 6, t.color.mdPrimary]);
+    assert.deepEqual([s.ticket.padding, s.ticket.marginBottom, s.ticket.gap, s.ticket.borderRadius, s.ticket.backgroundColor, s.ticketOpen.gap], [14, 12, 12, 6, t.color.card, 4]);
+    assert.deepEqual([s.line.fontSize, s.line.lineHeight, s.tagText.fontSize, s.tagText.lineHeight, s.tag.backgroundColor, s.tagReady.backgroundColor, s.tagOutline.borderWidth], [20, 26, 12, 15.6, t.color.statusCooking, t.color.statusReady, 1.5]);
+    assert.deepEqual([s.wait.width, s.stepButton.width, s.kalert.padding, s.kalert.marginVertical, s.kalertText.fontSize, s.foot.fontSize, s.foot.marginTop], [112, 112, 12, 12, 14, 11, 16]);
+  }
+  const blocked = renderToStaticMarkup(React.createElement(KitchenScreen, { gate, initialOrders: [], alerts: "blocked" }));
+  assert.match(blocked, /Alerts are blocked on this phone\. Allow notifications in the phone&#x27;s settings\./);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(KitchenScreen, { gate, initialOrders: [] })), /Alerts are/, "no state known: no band");
+});

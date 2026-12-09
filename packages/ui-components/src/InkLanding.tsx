@@ -213,10 +213,12 @@ export interface InkButtonProps {
   style?: StyleProp<ViewStyle>;
   /** An icon before the words, in the words' colour (web: 8 between them). */
   icon?: (color: string) => React.ReactNode;
+  /** What a screen reader says, when it is more than the words (web's aria-label, for example "Start GS-A1"). */
+  accessibilityLabel?: string;
 }
 
 /** Web's big button (.ui-btn.big), 56 high. */
-export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon }) => {
+export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon, accessibilityLabel }) => {
   const { tokens } = useInk();
   const s = landingLayout(tokens);
   const off = disabled && !waiting;
@@ -224,7 +226,7 @@ export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = 
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled || waiting }}
       accessibilityElementsHidden={waiting}
       importantForAccessibility={waiting ? "no-hide-descendants" : "auto"}

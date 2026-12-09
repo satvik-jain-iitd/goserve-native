@@ -1,11 +1,12 @@
-// The kitchen app, section for section from web origin/main (ac13c7ab):app/src/screens/KitchenScreen.tsx (boards K3 to K6):
-// New tickets, Cooking, the Today tab, and one ticket (K4) over the tabs.
+// The kitchen app, section for section from web origin/main:app/src/screens/KitchenScreen.tsx (boards K3 to K6):
+// New tickets, Cooking, the Today tab, and one ticket (K4) over the tabs. Parity pass 1 (states kitchen-empty,
+// kitchen-new and kitchen-cooking at 62d2cf4, measured as a phone draws them): web's head, tickets, tags and tabs, Day and Night.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Modal, Platform } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Modal, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { NoteBand, GoIcon } from "@goserve/ui-components";
+import { Spacing } from "@goserve/design-system";
+import { NoteBand, InkButton, InkHead, InkIcon, InkStatusBar, InkTabs, inkType, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
@@ -125,6 +126,9 @@ export interface KitchenScreenProps {
   initialCodingId?: string;
   /** The ticket that is open at the start (tests). */
   initialOpenId?: string;
+  /** This phone's new-order alerts (web: ask, blocked, on). Unknown (null): no band. The app has no push yet, so it passes none. */
+  alerts?: "ask" | "blocked" | "on" | null;
+  onTurnOnAlerts?: () => void;
   testID?: string;
 }
 
@@ -140,7 +144,9 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, onFeedback, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, onFeedback, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
+  const styles = useKitchenStyles();
+  const { tokens } = useInk();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<KitchenTab>(() => initialTab ?? getInitialKitchenTab());
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
@@ -239,22 +245,19 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   );
   // ponytail: nothing in the native app fills kitchenNotes yet (web: orders.instructions), so the band stays hidden until the customer app sends it.
   const note = (o: Order) => (o.kitchenNotes?.trim() ? <NoteBand text={o.kitchenNotes.trim()} /> : null);
-  const tag = (o: Order) => {
+  const tag = (o: Order) => {   // web: cooking is the plain tag (yellow), ready is lime, placed and accepted are a muted outline
     const web = webStatus(o.status);
+    const outline = web !== "preparing" && web !== "ready";
     return (
-      <View style={[styles.tag, web === "ready" && styles.tagReady, web === "preparing" && styles.tagCooking]}>
-        <Text style={[styles.tagText, web === "ready" && styles.tagTextReady]}>{staffLabel(o.status)}</Text>
+      <View style={[styles.tag, { flexShrink: 0 }, web === "ready" && styles.tagReady, outline && styles.tagOutline]}>
+        <Text style={[styles.tagText, outline && styles.tagTextOutline]}>{staffLabel(o.status)}</Text>
       </View>
     );
   };
-  const stepButton = (o: Order, next: { to: OrderStatus; label: string }) => (   // Start is an outline, Ready stays filled; same size, same place
-    <TouchableOpacity
-      style={[styles.btn, next.to === "preparing" && styles.btnGhost, busyId === o.id && styles.btnOff]}
-      onPress={() => void step(o)} disabled={busyId === o.id} activeOpacity={0.8}
-      accessibilityRole="button" accessibilityLabel={`${next.label} ${ticketNo(o)}`}
-    >
-      <Text style={[styles.btnText, next.to === "preparing" && styles.btnGhostText]}>{next.label}</Text>
-    </TouchableOpacity>
+  // web story 1454 (board KC1): Start is an outline, Ready stays filled; same size, same place (56 high; 112 wide on a ticket)
+  const stepButton = (o: Order, next: { to: OrderStatus; label: string }, wide = false) => (
+    <InkButton variant={next.to === "preparing" ? "ghost" : "primary"} label={next.label} accessibilityLabel={`${next.label} ${ticketNo(o)}`} onPress={() => void step(o)} disabled={busyId === o.id}
+      style={wide ? undefined : styles.stepButton} testID={`step-${ticketNo(o)}`} />
   );
   // ponytail: the rider's "N min" is not shown; the mock has no fresh rider location with a time on it, and a guessed minute would be false.
   const riderLine = (o: Order) => o.riderName || "Rider on the way";
@@ -263,9 +266,9 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
     const placed = webStatus(o.status) === "placed";
     return (
       <View key={o.id} style={styles.ticket}>
-        <TouchableOpacity onPress={() => setOpenId(o.id)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Open ticket ${ticketNo(o)}`}>
+        <TouchableOpacity style={styles.ticketOpen} onPress={() => setOpenId(o.id)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Open ticket ${ticketNo(o)}`}>
           <View style={styles.ticketHead}>
-            <Text style={styles.mono}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text>
+            <Text style={styles.headText} numberOfLines={1}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text>
             {tag(o)}
           </View>
           {lines(o)}
@@ -274,41 +277,35 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         {placed ? null   // a new order is a tap target; Accept and Decline are on its sheet
           : next ? stepButton(o, next)
           : webStatus(o.status) === "ready" && o.riderId && pickupCodeOn ? (   // board k3code
-            <TouchableOpacity style={styles.btn} onPress={() => setCoding({ id: o.id, kind: "idle", line: null, reset: 0 })} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Enter code ${ticketNo(o)}`}>
-              <Text style={styles.btnText}>Enter code</Text>
-            </TouchableOpacity>
+            <InkButton label="Enter code" accessibilityLabel={`Enter code ${ticketNo(o)}`} onPress={() => setCoding({ id: o.id, kind: "idle", line: null, reset: 0 })} style={styles.stepButton} testID={`code-${ticketNo(o)}`} />
           )
-          : <Text style={[styles.mono, styles.wait]}>{riderLine(o)}</Text>}
+          : <View style={styles.wait}>{riderLine(o).split(" · ").map((part) => <Text key={part} style={styles.waitText}>{part}</Text>)}</View>}
       </View>
     );
   };
   // ponytail: web's "Order declined" box for an admin's cancel is not shown; the native Order does not say who cancelled.
   const cancelledRow = (o: Order) => (
     <View key={o.id} style={[styles.ticket, styles.ticketCancelled]}>
-      <View style={styles.ticketHead}><Text style={styles.mono}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text></View>
-      {lines(o)}
-      <Text style={[styles.mono, styles.cancelLine]}>{cancelLine(o)}</Text>
+      <View style={styles.ticketOpen}>
+        <View style={styles.ticketHead}><Text style={styles.headText} numberOfLines={1}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text></View>
+        {lines(o)}
+      </View>
+      <View style={styles.wait}><Text style={styles.cancelLine}>{cancelLine(o)}</Text></View>
     </View>
   );
   const todayLine = (
     <Text style={[styles.mono, styles.foot]}>Today · {done.length} done{tab === "kitchen" ? ` · ${money(rupees(done))} cash today` : ""}</Text>
   );
   const errorNote = error ? <Text accessibilityRole="alert" style={styles.errorNote}>{error}</Text> : null;
-  const top = { paddingTop: Math.max(insets.top, Spacing.base) + 6 };
+  const top = { paddingTop: pageTop(Platform.OS, insets.top) };
   const bottom = { paddingBottom: Math.max(insets.bottom, Spacing.md) };
 
   if (opened && webStatus(opened.status) !== "placed") {   // K4: one ticket over the tabs
     const next = nextStep(opened.status);
     return (
       <View style={styles.screen} testID={testID}>
-        <StatusBar style="dark" />
-        <View style={[styles.head, styles.headTicket, top]}>
-          <TouchableOpacity style={styles.back} onPress={() => setOpenId(null)} accessibilityRole="button" accessibilityLabel={`Back to ${tab === "cooking" ? "cooking" : "new"} tickets`}>
-            <GoIcon.Back size={24} color={Palette.ink} />
-          </TouchableOpacity>
-          <Text style={[styles.h1, styles.grow]}>Ticket</Text>
-          <Text style={styles.meta}>No. {ticketNo(opened)}</Text>
-        </View>
+        <InkStatusBar />
+        <InkHead title="Ticket" meta={`No. ${ticketNo(opened)}`} onBack={() => setOpenId(null)} backLabel={`Back to ${tab === "cooking" ? "cooking" : "new"} tickets`} testID="ticket-head" />
         {errorNote}
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.slip} accessibilityLabel={`Order ${ticketNo(opened)}`}>
@@ -318,7 +315,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
             {note(opened)}
           </View>
         </ScrollView>
-        <View style={[styles.bottom, bottom]}>{next && stepButton(opened, next)}</View>
+        <View style={[styles.bottom, { paddingBottom: Math.max(24, insets.bottom) }]}>{next && stepButton(opened, next, true)}</View>
       </View>
     );
   }
@@ -329,17 +326,18 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
     : tab === "cooking" ? { h: "Cooking", meta: state ? `${state} · ${cooking.length} on the stove` : `${cooking.length} on the stove` }
     : { h: "Today", meta: gate?.name ?? "" };
   const oldest = fresh.length ? Math.max(0, Math.floor((Date.now() - Math.min(...fresh.map((o) => new Date(o.createdAt).getTime()))) / 60_000)) : 0;
-  const tabs: { key: KitchenTab; label: string; Icon: typeof GoIcon.Clock; badge?: number }[] = [
-    { key: "new", label: "New", Icon: GoIcon.Lightning, badge: fresh.length },
-    { key: "cooking", label: "Cooking", Icon: GoIcon.Clock },
-    { key: "kitchen", label: "Today", Icon: GoIcon.Chef },
+  // web's Tabs (ui/index.tsx): New with the count of new orders, Cooking, Today
+  const tabs: { key: KitchenTab; label: string; icon: "tabNew" | "tabCooking" | "tabKitchen"; badge?: number }[] = [
+    { key: "new", label: "New", icon: "tabNew", badge: fresh.length },
+    { key: "cooking", label: "Cooking", icon: "tabCooking" },
+    { key: "kitchen", label: "Today", icon: "tabKitchen" },
   ];
 
   return (
     <View style={styles.screen} testID={testID}>
-      <StatusBar style="dark" />
+      <InkStatusBar />
       <View style={[styles.head, top]}>
-        <Text style={styles.h1}>{head.h}</Text>
+        <Text style={styles.h1} accessibilityRole="header">{head.h}</Text>
         {head.meta ? (
           <View style={styles.metaRow}>
             {gate && tab !== "kitchen" && <View style={[styles.dot, gate.open && styles.dotOn]} />}
@@ -347,7 +345,14 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
           </View>
         ) : null}
       </View>
-      {/* ponytail: web's "New-order alerts are off on this phone" band and the repeating ring are not wired; they need push and sound, which this app does not have yet. */}
+      {/* web (owner, 1 Dec): the answer is seen where the cook looks, with the one tap that fixes it. ponytail: the app has no
+          push or ring yet, so it passes no alerts state and the band stays hidden; the ring is not wired either. */}
+      {gate && (alerts === "ask" || alerts === "blocked") && (
+        <View style={styles.kalert} accessibilityRole="alert" testID="kitchen-alerts">
+          <Text style={[styles.kalertText, { flex: 1 }]}>{alerts === "ask" ? "New-order alerts are off on this phone." : "Alerts are blocked on this phone. Allow notifications in the phone's settings."}</Text>
+          {alerts === "ask" && onTurnOnAlerts ? <TouchableOpacity style={styles.btnSmall} onPress={onTurnOnAlerts} accessibilityRole="button"><Text style={styles.btnSmallText}>Turn on</Text></TouchableOpacity> : null}
+        </View>
+      )}
       {tab !== "new" && fresh.length > 0 && (   // a new order shows on every tab; a tap opens New
         <TouchableOpacity style={styles.newbar} onPress={() => setTab("new")} activeOpacity={0.88} accessibilityRole="button">
           <Text style={styles.newbarTitle}>{fresh.length === 1 ? "1 new order" : `${fresh.length} new orders`}</Text>
@@ -355,11 +360,11 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         </TouchableOpacity>
       )}
       {!(opened && webStatus(opened.status) === "placed") && errorNote}
-      {loading && orders.length === 0 && <ActivityIndicator style={styles.loading} color={Palette.primary} />}
+      {loading && orders.length === 0 && <ActivityIndicator style={styles.loading} color={tokens.color.mdPrimary} />}
 
       {tab === "new" && (fresh.length === 0 ? (
         <View style={styles.center}>
-          <Text style={styles.emptyTitle}>No new tickets</Text>
+          <Text style={styles.emptyTitle} accessibilityRole="header">No new tickets</Text>
           <Text style={styles.emptyText}>No new orders. Keep this page open.</Text>
           {todayLine}
         </View>
@@ -446,17 +451,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         </ScrollView>
       )}
 
-      <View style={[styles.tabs, bottom]}>
-        {tabs.map(({ key, label, Icon, badge }) => (
-          <TouchableOpacity key={key} style={styles.tab} onPress={() => setTab(key)} activeOpacity={0.75} accessibilityRole="tab" accessibilityState={{ selected: tab === key }} accessibilityLabel={label}>
-            <View>
-              <Icon size={20} color={tab === key ? Palette.primary : Palette.textMuted} />
-              {!!badge && <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View>}
-            </View>
-            <Text style={[styles.tabLabel, tab === key && styles.tabLabelOn]}>{label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <InkTabs current={tab} onPick={setTab} tabs={tabs} />
 
       <OrderSheet
         order={opened}
@@ -485,13 +480,13 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
           <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={() => setAsking(null)} accessibilityLabel="Close" />
           {asking && (
             <View style={[styles.sheet, bottom]}>
-              <Text style={styles.h1}>Confirm hand-over?</Text>
+              <Text style={[styles.h1, { flex: 0, color: tokens.color.mdOnSurface }]} accessibilityRole="header">Confirm hand-over?</Text>
               <Text style={styles.sheetLead}>
                 {money(asking.inHand + asking.older)}{asking.older > 0 ? ` (${money(asking.older)} from older days)` : ""} handed over by {asking.name}. This cannot be undone.
               </Text>
-              <View style={styles.pair}>
-                <TouchableOpacity style={[styles.btn, styles.btnGhost, styles.grow]} onPress={() => setAsking(null)} accessibilityRole="button"><Text style={[styles.btnText, styles.btnGhostText]}>Not now</Text></TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, styles.grow]} onPress={handover} accessibilityRole="button"><Text style={styles.btnText}>Confirm</Text></TouchableOpacity>
+              <View style={[styles.pair, { marginTop: 12 }]}>
+                <InkButton variant="ghost" label="Not now" onPress={() => setAsking(null)} style={{ flex: 1, paddingHorizontal: 12 }} testID="handover-not-now" />
+                <InkButton label="Confirm" onPress={handover} style={{ flex: 1, paddingHorizontal: 12 }} testID="handover-confirm" />
               </View>
             </View>
           )}
@@ -501,71 +496,83 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   );
 };
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  grow: { flex: 1 },
-  head: { paddingHorizontal: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline, gap: 2 },
-  headTicket: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -Spacing.md },
-  h1: { fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
-  h2: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.ink },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  meta: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.sage },
-  dotOn: { backgroundColor: Palette.veg },
-  newbar: { minHeight: 44, flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: Palette.primary, paddingHorizontal: Spacing.base },
-  newbarTitle: { fontFamily: FontFamilies.display, fontSize: 14, color: Palette.onPrimary },
-  newbarSee: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.onPrimary },
-  errorNote: { fontFamily: FontFamilies.bodyMedium, fontSize: 14, color: Palette.error, paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm },
-  loading: { marginTop: Spacing.lg },
-  scroll: { padding: Spacing.base, gap: Spacing.md },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.lg, gap: Spacing.sm },
-  empty: { alignItems: "center", paddingVertical: Spacing.xxl, gap: Spacing.sm },
-  emptyTitle: { fontFamily: FontFamilies.display, fontSize: 20, color: Palette.ink },
-  emptyText: { fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 20, color: Palette.textMuted, textAlign: "center", maxWidth: 300 },
-  mono: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.ink },
-  foot: { fontSize: 12, color: Palette.textMuted },
-  ticket: { backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, padding: Spacing.md, gap: Spacing.md },
-  ticketCancelled: { borderColor: Palette.error },
-  ticketHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: Spacing.sm },
-  lines: { gap: Spacing.xs },
-  line: { fontFamily: FontFamilies.display, fontSize: 18, color: Palette.ink },
-  tag: { paddingHorizontal: Spacing.sm, paddingVertical: 2, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.xs },
-  tagCooking: { backgroundColor: Palette.statusCookingBg, borderColor: Palette.statusCooking },
-  tagReady: { backgroundColor: Palette.primary, borderColor: Palette.primary },
-  tagText: { fontFamily: FontFamilies.display, fontSize: 11, letterSpacing: 0.5, color: Palette.ink, textTransform: "uppercase" },
-  tagTextReady: { color: Palette.onPrimary },
-  wait: { color: Palette.primary, textAlign: "center", paddingVertical: Spacing.sm },
-  cancelLine: { color: Palette.error },
-  btn: { minHeight: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.base },
-  btnGhost: { backgroundColor: "transparent" },
-  btnOff: { opacity: 0.5 },
-  btnText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.onPrimary },
-  btnGhostText: { color: Palette.primary },
-  btnSmall: { minHeight: 44, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.md },
-  btnSmallText: { fontFamily: FontFamilies.display, fontSize: 13, color: Palette.primary },
-  slip: { backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, padding: Spacing.base, gap: Spacing.md },
-  slipStamp: { alignItems: "flex-start" },
-  bottom: { paddingHorizontal: Spacing.base, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: Palette.hairline, backgroundColor: Palette.cream },
-  group: { gap: Spacing.sm, marginTop: Spacing.sm },
-  rowTall: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: Spacing.md, backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  rowLabel: { fontFamily: FontFamilies.display, fontSize: 15, color: Palette.ink },
-  rowSub: { fontFamily: FontFamilies.mono, fontSize: 11, color: Palette.textMuted, marginTop: 2 },
-  go: { fontFamily: FontFamilies.display, fontSize: 20, color: Palette.textMuted },
-  switchHit: { minHeight: 44, justifyContent: "center" },
-  switchTrack: { width: 48, height: 28, borderRadius: 14, backgroundColor: Palette.sage, justifyContent: "center", paddingHorizontal: 2 },
-  switchTrackOn: { backgroundColor: Palette.primary },
-  switchThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: Palette.paper },
-  switchThumbOn: { alignSelf: "flex-end" },
-  tabs: { flexDirection: "row", backgroundColor: Palette.cream, borderTopWidth: 1, borderTopColor: Palette.hairline, paddingTop: Spacing.sm },
-  tab: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2 },
-  tabLabel: { fontFamily: FontFamilies.displayMedium, fontSize: 12, color: Palette.textMuted },
-  tabLabelOn: { fontFamily: FontFamilies.display, color: Palette.primary },
-  badge: { position: "absolute", top: -4, right: -10, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: Palette.error, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 },
-  badgeText: { fontFamily: FontFamilies.mono, fontSize: 10, color: Palette.onPrimary },
-  backdrop: { flex: 1, backgroundColor: "rgba(38, 53, 40, 0.45)" },
-  sheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.base, gap: Spacing.md },
-  codeSheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md },
-  sheetLead: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.ink },
-  pair: { flexDirection: "row", gap: Spacing.md },
-});
+/** Web's kitchen numbers (ui.css 99, 130 to 135, 149 to 156, 329, 409 to 426, 636, 1188), as plain values for the tests. */
+export const kitchenLayout = ({ color, size, shadow }: InkTokens) =>
+  ({
+    screen: { flex: 1, backgroundColor: color.mdBackground },
+    grow: { flex: 1 },
+    // .ui-head with no Back: 12 at the top (below the status bar), the title, 12 under, a 1 px line; the meta at the right
+    head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: size.gutter, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    h1: { flex: 1, ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdPrimary },
+    h2: { ...inkType("display", 800, 16, 23.2), color: color.mdOnSurface, marginBottom: 12 },
+    metaRow: { flexDirection: "row", alignItems: "center" },
+    meta: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // .ui-state-dot: 8, 6 before the words; on: the action colour, off: muted
+    dot: { width: 8, height: 8, borderRadius: 4, marginRight: 6, backgroundColor: color.textMuted },
+    dotOn: { backgroundColor: color.mdPrimary },
+    newbar: { minHeight: 44, flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: color.mdPrimary, paddingHorizontal: size.gutter },
+    newbarTitle: { ...inkType("display", 800, 14, 20.3), color: color.mdOnPrimary },
+    newbarSee: { ...inkType("mono", 400, 12, 17.4), color: color.mdOnPrimary },
+    errorNote: { ...inkType("body", 600, 14, 20.3), color: color.mdError, paddingHorizontal: size.gutter, paddingVertical: 8 },
+    // .ui-kalert: 12 and 20 around, 12 inside, a 1 px line, corners 6, the surface; 14 / 18.9
+    kalert: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 12, marginHorizontal: size.gutter, padding: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface },
+    kalertText: { ...inkType("body", 400, 14, 18.9), color: color.mdOnSurface },
+    loading: { marginTop: 24 },
+    // the list: 12 at the top, 20 at the sides; a ticket every 12
+    scroll: { paddingTop: 12, paddingHorizontal: size.gutter, paddingBottom: 16 },
+    // .ui-empty: centred in the room, 8 between; the title Bricolage 800 24, the line 14 muted
+    center: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: size.gutter, gap: 8 },
+    empty: { alignItems: "center", paddingVertical: 48, paddingHorizontal: size.gutter, gap: 8 },
+    emptyTitle: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdOnSurface, textAlign: "center" },
+    emptyText: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, textAlign: "center" },
+    mono: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // .ui-foot: 16 above, DM Mono 11, centred, muted
+    foot: { marginTop: 16, ...inkType("mono", 400, 11, 15.95), color: color.textMuted, textAlign: "center" },
+    // .ui-ticket: 14 inside, 12 under, corners 6, the card and its small shadow; the words, 12, a 112 column
+    ticket: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, marginBottom: 12, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    ticketOpen: { flex: 1, minWidth: 0, gap: 4 },
+    ticketCancelled: { opacity: 0.85 },
+    // .ui-ticket-head: one line that never wraps (web: white-space nowrap), the number then the tag, 8 apart
+    ticketHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    headText: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted, flexShrink: 0 },
+    // the dishes: DM Mono 20 / 26, 8 apart
+    lines: { gap: 8 },
+    line: { ...inkType("mono", 400, 20, 26), color: color.mdOnSurface },
+    // .ui-tag at 12 / 15.6, spacing 0.72, 3 and 8 inside; cooking: the cooking yellow with dark ink; ready: lime; placed and accepted: a muted 1.5 outline
+    tag: { paddingVertical: 3, paddingHorizontal: 8, backgroundColor: color.statusCooking },
+    tagReady: { backgroundColor: color.statusReady },
+    tagOutline: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: color.textMuted, paddingVertical: 1.5, paddingHorizontal: 6.5 },
+    tagText: { ...inkType("display", 800, 12, 15.6), letterSpacing: 0.72, color: color.mdOnTertiary },
+    tagTextOutline: { color: color.textMuted },
+    // .ui-ticket-wait: 112 wide, at the right, DM Mono 12 muted
+    wait: { width: 112, alignItems: "flex-end" },
+    waitText: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted, textAlign: "right" },
+    cancelLine: { ...inkType("mono", 400, 12, 17.4), color: color.mdError },
+    stepButton: { width: 112, paddingHorizontal: 0 },
+    btnSmall: { minHeight: 44, borderRadius: size.radiusS, borderWidth: 1, borderColor: color.mdOutline, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+    btnSmallText: { ...inkType("body", 600, 14, 20.3), color: color.mdPrimary },
+    btnOff: { opacity: 0.5 },
+    slip: { backgroundColor: color.card, borderWidth: 1, borderColor: color.mdOutlineVariant, padding: 18, gap: 12, boxShadow: [...shadow.elev1] },
+    slipStamp: { alignItems: "flex-start" },
+    bottom: { paddingHorizontal: size.gutter, paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground },
+    group: { marginTop: 8 },
+    rowTall: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant, paddingVertical: 8 },
+    rowLabel: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    rowSub: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted, marginTop: 2 },
+    go: { ...inkType("body", 400, 20, 20), color: color.mdPrimary },
+    switchHit: { minHeight: 44, justifyContent: "center" },
+    switchTrack: { width: 52, height: 32, borderRadius: 16, backgroundColor: color.switchOff, borderWidth: 1, borderColor: color.switchEdge, justifyContent: "center", paddingHorizontal: 3 },
+    switchTrackOn: { backgroundColor: color.mdPrimary, borderColor: color.mdPrimary },
+    switchThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: color.switchKnob },
+    switchThumbOn: { alignSelf: "flex-end" },
+    backdrop: { flex: 1, backgroundColor: "rgba(38, 53, 40, 0.5)" },
+    sheet: { backgroundColor: color.card, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS, paddingTop: 24, paddingHorizontal: size.gutter, gap: 12 },
+    codeSheet: { backgroundColor: color.card, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS },
+    sheetLead: { ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
+    pair: { flexDirection: "row", gap: 12 },
+  }) as const;
+
+const useKitchenStyles = () => {
+  const { tokens } = useInk();
+  return React.useMemo(() => StyleSheet.create(kitchenLayout(tokens) as never) as unknown as { [K in keyof ReturnType<typeof kitchenLayout>]: any }, [tokens]);
+};

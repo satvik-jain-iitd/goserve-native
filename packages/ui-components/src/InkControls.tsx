@@ -19,6 +19,10 @@ export const controlsLayout = ({ color, size }: InkTokens) =>
     tabs: { flexDirection: "row", paddingHorizontal: 8, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdSurface },
     tab: { flex: 1, minHeight: size.tapBig, alignItems: "center", justifyContent: "center", gap: 2, borderRadius: size.radiusS },
     tabText: { ...inkType("body", 500, 13, 18.85), color: color.textMuted },
+    // .ui-tab-badge: 6 from the tab's top, its right edge 22 right of the middle; 18 wide at least and 5 inside (28), a
+    // pill in the action colour; DM Mono 11 / 18
+    tabBadge: { position: "absolute", top: 6, right: "50%", marginRight: -22, minWidth: 28, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },
+    tabBadgeText: { ...inkType("mono", 600, 11, 18), color: color.mdOnPrimary },
     tabTextOn: { ...inkType("body", 600, 13, 18.85), color: color.mdPrimary },
     // the stepper: 44 high, a 1 px outline line, corners 6, the surface; 44 wide signs in the action colour (18), the number
     // DM Mono 500 in a 28 box, hairlines between
@@ -60,6 +64,7 @@ export function InkTabs<K extends string>({ tabs, current, onPick }: { tabs: Ink
           <Pressable key={t.key} testID={`tab-${t.key}`} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} onPress={() => onPick(t.key)} style={s.tab as ViewStyle}>
             <InkIcon name={t.icon} size={24} stroke={on ? 2.5 : 2} color={on ? tokens.color.mdPrimary : tokens.color.textMuted} />
             <Text style={on ? s.tabTextOn : s.tabText}>{t.label}</Text>
+            {t.badge ? <View style={s.tabBadge as ViewStyle} accessibilityLabel={`${t.badge} new`} testID={`tab-${t.key}-badge`}><Text style={s.tabBadgeText}>{t.badge}</Text></View> : null}
           </Pressable>
         );
       })}
