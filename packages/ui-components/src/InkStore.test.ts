@@ -20,6 +20,9 @@ test("store: where MMKV cannot start (Node) the values live in memory; the theme
 test("parity links: only <scheme>://parity?... is an order; theme day, night or auto", () => {
   assert.deepEqual(parityOrder("goserve-customer://parity?theme=night"), { theme: "night" });
   assert.deepEqual(parityOrder("goserve-kitchen://parity/?theme=day"), { theme: "day" });
+  assert.deepEqual(parityOrder("goserve-customer://parity?screen=cart"), { screen: "cart" });
+  assert.deepEqual(parityOrder("goserve-customer://parity?screen=home&theme=night"), { theme: "night", screen: "home" });
+  assert.deepEqual(parityOrder("goserve-customer://parity?screen=../x"), {}, "only plain screen names");
   assert.deepEqual(parityOrder("goserve-customer://parity?theme=auto"), { theme: null });
   assert.deepEqual(parityOrder("goserve-customer://parity?x=1"), {});
   for (const u of [null, "", "https://letsdwelo.in/parity?theme=night", "goserve-customer://order?theme=night"]) assert.equal(parityOrder(u), null);

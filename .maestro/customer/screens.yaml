@@ -1,0 +1,29 @@
+# The screens past sign-in, Day. A parity build only (EXPO_PUBLIC_PARITY=1): a link opens each screen with a place set
+# (Flat 4, Green Park, 110016) and, for the Bill, one dish from the menu.
+appId: in.goserve.customer
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- openLink: goserve-customer://parity?screen=home
+- extendedWaitUntil:
+    visible: "Search dishes"
+    timeout: 15000
+- takeScreenshot: 21-menu
+- openLink: goserve-customer://parity?screen=cart
+- extendedWaitUntil:
+    visible: "Your bill"
+    timeout: 15000
+- takeScreenshot: 22-bill
+- openLink: goserve-customer://parity?screen=history
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 15000
+- takeScreenshot: 23-history
+- openLink: goserve-customer://parity?screen=account
+- extendedWaitUntil:
+    visible: "Saved addresses"
+    timeout: 15000
+- takeScreenshot: 24-account

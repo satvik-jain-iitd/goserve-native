@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
+import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
@@ -134,6 +134,18 @@ const CustomerAppContent: React.FC = () => {
   }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
+
+  // Parity builds only (the Android picture rig): a link opens a screen past sign-in, with a place and, for the Bill,
+  // one dish, so a flow can photograph it. A shipped build ignores the link (useParityLinks is off there).
+  useParityLinks((o) => {
+    const sc = o.screen;
+    if (sc !== "home" && sc !== "cart" && sc !== "history" && sc !== "account") return;
+    setOnboardingStep("done");
+    setPin("110016");
+    setAddress({ ...address, houseNumber: "Flat 4", streetName: "Green Park", pincode: "110016" });
+    if (sc === "cart") void apiClient.getMenu().then((m) => { if (m[0]) addItem(m[0]); setCurrentScreen("cart"); });
+    else setCurrentScreen(sc);
+  });
 
   // The place the order goes to: a saved row becomes the cart's address.
   const usePlace = (a: SavedAddress) => {
