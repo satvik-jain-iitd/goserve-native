@@ -15,3 +15,4 @@ export * from "./TornTop";
 export * from "./StaffLanding";
 export * from "./NoteBand";
 export * from "./DangerSheet";
+export * from "./InkTheme";
