@@ -43,3 +43,22 @@ Frame, slip, lines, button and Night colours sit where web's do: no differing pi
 - Web's press look is a shrink to 0.97 and 94% brightness; native shrinks only (DEC-19).
 - The look of "Sign in with mobile number" (switch on) is not measured: that is state `welcome-phone`.
 - A correction to this session's own claim: web's kicker ends in "20 mins". An earlier note said "20 min"; that came from a print cut at 44 letters, and it was put right before the commit.
+
+## State `welcome`: pass 2, 10 Dec 2026 (after the first Android picture)
+
+**Seen on Android** (VER-0001, `evidence/android/57df2cd/`): the app opens; the logo starts 64 under the status bar; title, kicker, terms line and button words are as wide as web's to a pixel, once web is measured as a phone draws it.
+
+Corrections to pass 1, each from a better measurement:
+
+| Pass 1 said | Now | Why |
+|---|---|---|
+| Logo 53 high | A 7 to 1 box: 53.14 at 412 wide | web's `.ui-lockup` has `aspect-ratio: 7 / 1` |
+| Paper from y 195.5 | From y 194.47 | its top line is 8 above web's slip box, not 7 |
+| The Google mark and words are 214 wide | A centred group as wide as the words (165.92) | the fixed 214 start line belongs to the screen with two ways |
+| Thali: an older part, 201 wide, 77 under the line above | Web's own drawing and motion, 210.23 x 248, in the room between the lines | FND-0131 |
+| Text widths "a few pixels off" | Equal | web's first pictures fitted letters to whole pixels (FND-0133) |
+
+Built in `a6d684a`. Pixel hint against web as a phone draws it: **0.24% Day, 0.23% Night** (letter edges and the logo's edge).
+
+Still open: the next Android picture (thali, logo on the first frame), the press look (DEC-19), `welcome-phone`.
+
