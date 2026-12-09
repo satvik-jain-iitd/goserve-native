@@ -2,7 +2,7 @@
 // card rising from the foot with a 1 px line on top and 6 corners, 24 inside at the top and foot (the gesture bar
 // added), 20 at the sides. Its big buttons sit 12 apart. Numbers measured as a phone draws them (state menu-far at 62d2cf4).
 import React from "react";
-import { Modal, Platform, Pressable, Text, type ViewStyle } from "react-native";
+import { Modal, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
@@ -14,6 +14,12 @@ export const sheetLayout = ({ color, size }: InkTokens) =>
     sheet: { maxHeight: "90%", paddingTop: 24, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS, backgroundColor: color.card, gap: 12 },
     // a sheet's title: Bricolage 800 at 24 / 24, spacing -0.48
     title: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdOnSurface },
+    // .ui-sheet-head (ui.css 97, 482): the title and a Close link in a 44 box, 16 above the next line (12 of it the sheet's gap)
+    head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 4 },
+    close: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
+    closeText: { ...inkType("body", 400, 16, 23.2), color: color.mdPrimary, textDecorationLine: "underline" },
+    // .ui-sheet-lead: 15, nothing above (the gap gives the room under it)
+    lead: { ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
     // web: .ui-sheet .ui-btn has 12 above it, on top of the sheet's 12 gap
     button: { marginTop: 12 },
     // the line under the buttons keeps one line of room (14 / 20.3), so the sheet never changes height
@@ -45,6 +51,20 @@ export const InkSheet: React.FC<{ label: string; onClose?: () => void; visible?:
 export const InkSheetTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { tokens } = useInk();
   return <Text accessibilityRole="header" style={sheetLayout(tokens).title}>{children}</Text>;
+};
+
+/** Web's Sheet head: the title, and Close as a link at the right. */
+export const InkSheetHead: React.FC<{ title: string; onClose: () => void; closeTestID?: string }> = ({ title, onClose, closeTestID }) => {
+  const { tokens } = useInk();
+  const s = sheetLayout(tokens);
+  return (
+    <View style={s.head as ViewStyle}>
+      <Text accessibilityRole="header" style={[s.title, { flexShrink: 1 }]}>{title}</Text>
+      <Pressable testID={closeTestID} accessibilityRole="button" onPress={onClose} style={s.close as ViewStyle}>
+        <Text style={s.closeText}>Close</Text>
+      </Pressable>
+    </View>
+  );
 };
 
 /** A big sheet button with web's 12 above it, and an optional icon before the words (20, as web's). */

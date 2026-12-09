@@ -2,11 +2,10 @@
 // New tickets, Cooking, the Today tab, and one ticket (K4) over the tabs. Parity pass 1 (states kitchen-empty,
 // kitchen-new and kitchen-cooking at 62d2cf4, measured as a phone draws them): web's head, tickets, tags and tabs, Day and Night.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet, ActivityIndicator, Modal, Platform, type ViewStyle } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet, ActivityIndicator, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { Spacing } from "@goserve/design-system";
-import { NoteBand, InkButton, InkHead, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
+import { NoteBand, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { MenuItem, Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
@@ -149,6 +148,7 @@ const getInitialKitchenTab = (): KitchenTab => {
 export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
   const styles = useKitchenStyles();
   const { tokens } = useInk();
+  const sheetLook = sheetLayout(tokens);
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<KitchenTab>(() => initialTab ?? getInitialKitchenTab());
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
@@ -300,7 +300,6 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   );
   const errorNote = error ? <Text accessibilityRole="alert" style={styles.errorNote}>{error}</Text> : null;
   const top = { paddingTop: pageTop(Platform.OS, insets.top) };
-  const bottom = { paddingBottom: Math.max(insets.bottom, Spacing.md) };
 
   if (opened && webStatus(opened.status) !== "placed") {   // K4: one ticket over the tabs
     const next = nextStep(opened.status);
@@ -456,35 +455,24 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         onClose={() => setOpenId(null)}
       />
 
-      <Modal visible={!!coding && !!coded} transparent animationType="slide" onRequestClose={closeCoding}>
-        <View style={styles.backdrop}>
-          <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={closeCoding} accessibilityLabel="Close" />
-          {coding && coded && (
-            <View style={[styles.codeSheet, bottom]}>
-              <PickupCodeSheet short={ticketNo(coded)} ticket={coded.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}
-                kind={coding.kind} line={coding.line} resetKey={coding.reset} onFull={(code) => void checkCode(coded, code)} onClose={closeCoding} />
-            </View>
-          )}
-        </View>
-      </Modal>
+      {coding && coded && (
+        <PickupCodeSheet short={ticketNo(coded)} ticket={coded.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}
+          kind={coding.kind} line={coding.line} resetKey={coding.reset} onFull={(code) => void checkCode(coded, code)} onClose={closeCoding} />
+      )}
 
-      <Modal visible={!!asking} transparent animationType="slide" onRequestClose={() => setAsking(null)}>
-        <View style={styles.backdrop}>
-          <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={() => setAsking(null)} accessibilityLabel="Close" />
-          {asking && (
-            <View style={[styles.sheet, bottom]}>
-              <Text style={[styles.h1, { flex: 0, color: tokens.color.mdOnSurface }]} accessibilityRole="header">Confirm hand-over?</Text>
-              <Text style={styles.sheetLead}>
-                {money(asking.inHand + asking.older)}{asking.older > 0 ? ` (${money(asking.older)} from older days)` : ""} handed over by {asking.name}. This cannot be undone.
-              </Text>
-              <View style={[styles.pair, { marginTop: 12 }]}>
-                <InkButton variant="ghost" label="Not now" onPress={() => setAsking(null)} style={{ flex: 1, paddingHorizontal: 12 }} testID="handover-not-now" />
-                <InkButton label="Confirm" onPress={handover} style={{ flex: 1, paddingHorizontal: 12 }} testID="handover-confirm" />
-              </View>
-            </View>
-          )}
+      {/* web's Confirm hand-over? sheet: the head with Close, one sentence, then Not now and Confirm side by side, 20 under the words */}
+      <InkSheet label="Confirm hand-over?" visible={!!asking} onClose={() => setAsking(null)} testID="handover-sheet">
+        <InkSheetHead title="Confirm hand-over?" onClose={() => setAsking(null)} />
+        {asking && (
+          <Text style={sheetLook.lead}>
+            {money(asking.inHand + asking.older)}{asking.older > 0 ? ` (${money(asking.older)} from older days)` : ""} handed over by {asking.name}. This cannot be undone.
+          </Text>
+        )}
+        <View style={styles.acts}>
+          <InkButton variant="ghost" label="Not now" onPress={() => setAsking(null)} style={styles.half} testID="handover-not-now" />
+          <InkButton label="Confirm" onPress={handover} style={styles.half} testID="handover-confirm" />
         </View>
-      </Modal>
+      </InkSheet>
     </View>
   );
 };
@@ -557,13 +545,11 @@ export const kitchenLayout = ({ color, size, shadow }: InkTokens) =>
     rowText: { flex: 1, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     rowSub: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
     // .ui-meta.ui-pad inside .ui-today: 14 muted, a second gutter at the sides
+    // .ui-sheet-acts > .ui-row-pair: web has 12 under the lead and 20 more above the pair; the sheet's 12 gap plus 20 gives the same 32. Two equal halves 12 apart
+    acts: { flexDirection: "row", gap: 12, marginTop: 20 },
+    half: { flex: 1, paddingHorizontal: 12 },
     noGate: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, paddingHorizontal: size.gutter },
     go: { ...inkType("body", 400, 20, 20), color: color.mdPrimary },
-    backdrop: { flex: 1, backgroundColor: "rgba(38, 53, 40, 0.5)" },
-    sheet: { backgroundColor: color.card, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS, paddingTop: 24, paddingHorizontal: size.gutter, gap: 12 },
-    codeSheet: { backgroundColor: color.card, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS },
-    sheetLead: { ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
-    pair: { flexDirection: "row", gap: 12 },
   }) as const;
 
 const useKitchenStyles = () => {

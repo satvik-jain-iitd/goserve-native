@@ -192,7 +192,7 @@ test("Today tab: web's numbers (state kitchen-today at 62d2cf4), Day and Night; 
   const dishes = [
     { id: "d1", name: "Butter Chicken", category: "Dishes", price: 320, stockStatus: "in_stock" },
     { id: "d2", name: "Dal Makhani", category: "Dishes", price: 220, stockStatus: "sold_out", isVeg: true },
-  ];
+  ] as unknown as import("@goserve/domain-models").MenuItem[];
   const out = html({ initialTab: "kitchen", initialDishes: dishes });
   assert.match(out, /aria-label="Open for orders" role="switch"/, "the shared 52 x 32 switch, read as a switch");
   assert.match(out, /aria-label="Mark Butter Chicken sold out"/);
@@ -218,7 +218,15 @@ test("Enter code: only while the switch is on, only on a Ready ticket that has a
 test("Enter code: the sheet opens over Cooking with the ticket's number and dishes", () => {
   const out = html({ initialTab: "cooking", pickupCodeOn: true, initialCodingId: "R1" });
   assert.match(out, />Rider&#x27;s code</);
-  assert.match(out, /Ask the rider for the 4 digit code\. Order GS-R1 · 2 × Ghar Ki Veg Thali/);
+  assert.match(out, /Ask the rider for the 6 digit code\. Order GS-R1 · 2 × Ghar Ki Veg Thali/);
+  assert.match(out, />Close</, "web's Sheet head: Close is a link at the right");
+});
+
+test("Confirm hand-over: web's sheet, its words, and Not now then Confirm (the filled one last)", () => {
+  const { stage } = require("../../../../tests/stage");
+  const st = stage(<KitchenScreen gate={gate} initialOrders={all} initialTab="kitchen" />);
+  assert.equal(st.modal()?.visible, false, "shut until a Confirm hand-over is tapped");
+  assert.deepEqual(st.order().filter((id: string) => id.startsWith("handover-") && id !== "handover-sheet"), ["handover-not-now", "handover-confirm"]);
 });
 
 test("K4: one ticket over the tabs, with web's words and its one button", () => {

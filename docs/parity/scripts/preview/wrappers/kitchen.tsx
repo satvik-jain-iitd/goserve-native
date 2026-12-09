@@ -42,3 +42,10 @@ const todayGate = { ...gate, opensAt: "00:00", closesAt: "23:59" };
 const delivered = { ...order("delivered", today("08:40")), riderId: "r1", riderName: "Amit Kumar" } as Order;
 const dishes = [{ id: "d1", name: "Butter Chicken", category: "Dishes", price: 320, stockStatus: "in_stock" }] as unknown as import("@goserve/domain-models").MenuItem[];
 export const KitchenTodayPreview: React.FC = () => <KitchenScreen gate={todayGate} alerts="blocked" initialOrders={[delivered]} initialDishes={dishes} initialTab="kitchen" />;
+
+// kitchen-enter-code: Cooking with one Ready order that has a rider, the code switch on, and the Rider's code sheet open.
+const readyOrder = { ...order("ready_for_pickup", today("08:50")), riderId: "r1", riderName: "Amit Kumar" } as Order;
+export const KitchenEnterCodePreview: React.FC = () => {
+  RN.Modal = InPlace;
+  return <KitchenScreen gate={gate} alerts="blocked" initialOrders={[readyOrder]} initialTab="cooking" pickupCodeOn initialCodingId={readyOrder.id} />;
+};

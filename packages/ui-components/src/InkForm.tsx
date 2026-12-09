@@ -112,3 +112,44 @@ export const InkPayRow: React.FC<{ label: string; sub?: string | null; on: boole
     </Pressable>
   );
 };
+
+/** Web's .ui-code-boxes (ui.css 1148 to 1164): 56 high, 8 apart, centred; each as wide as six fit the sheet (56 at most:
+ *  web works it out from the screen width; here each box takes an equal share of the row, which is the same width);
+ *  6 corners, a 1 px line, the field paper; the box that takes the next digit has a 2 px brand line while typing (rule 15);
+ *  a wrong code turns every line red. */
+export const codeBoxLayout = ({ color }: InkTokens) => {
+  return {
+    row: { flexDirection: "row", justifyContent: "center", gap: 8 },
+    box: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: 56, height: 56, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 6, backgroundColor: color.mdSurface, alignItems: "center", justifyContent: "center" },
+    boxOn: { borderWidth: 2, borderColor: color.mdPrimary },
+    boxBad: { borderColor: color.mdError },
+    digit: { ...inkType("body", 400, 20, 29), color: color.mdOnSurface },
+    hidden: { position: "absolute", opacity: 0, width: 1, height: 1 },
+  } as const;
+};
+
+/** The hand-over code boxes. One hidden field takes the digits (so a phone's code autofill and pasting work); the boxes
+ *  draw them. No button: the code goes out by itself on the last digit. A new resetKey empties the boxes. */
+export const InkCodeBoxes: React.FC<{ length?: number; resetKey?: number; disabled?: boolean; invalid?: boolean; onFull: (code: string) => void; label?: string; testID?: string }> = ({ length = 6, resetKey = 0, disabled = false, invalid = false, onFull, label = "Code", testID }) => {
+  const { tokens } = useInk();
+  const s = codeBoxLayout(tokens);
+  const [code, setCode] = React.useState("");
+  const [focused, setFocused] = React.useState(!disabled);   // the field takes focus when it opens, as web's first box does
+  const input = React.useRef<React.ElementRef<typeof TextInput>>(null);
+  React.useEffect(() => { setCode(""); if (!disabled) input.current?.focus(); }, [resetKey, length]);
+  return (
+    <Pressable testID={testID} onPress={() => input.current?.focus()} disabled={disabled} accessible={false}>
+      <View style={s.row as ViewStyle}>
+        {Array.from({ length }, (_, i) => (
+          <View key={i} style={[s.box as ViewStyle, focused && !disabled && Math.min(code.length, length - 1) === i && (s.boxOn as ViewStyle), invalid && (s.boxBad as ViewStyle)]}>
+            <Text style={s.digit as TextStyle}>{code[i] ?? ""}</Text>
+          </View>
+        ))}
+      </View>
+      <TextInput ref={input} value={code} editable={!disabled} autoFocus={!disabled} keyboardType="number-pad" maxLength={length}
+        textContentType="oneTimeCode" autoComplete="one-time-code" style={s.hidden as TextStyle} accessibilityLabel={label}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        onChangeText={(t) => { const c = t.replace(/\D/g, "").slice(0, length); setCode(c); if (c.length === length) onFull(c); }} />
+    </Pressable>
+  );
+};
