@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `665695c` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `9186c82` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 217 (39%). Matched on a phone: 0 of 549. Not looked at: 333.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 220 (40%). Matched on a phone: 0 of 549. Not looked at: 330.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 912 | 17 | 69 | 0 | 2 | 128 | 0 | 1 |
+| All items | 909 | 17 | 72 | 0 | 2 | 128 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 41 |  | 25 |  |  | 13 |  |  |
+| States with a web picture | 79 | 38 |  | 28 |  |  | 13 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 130. Closed: 8. Superseded: 12.
+Open: 131. Closed: 8. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 51 | 66 | 13 | 0 |
+| Open | 52 | 66 | 13 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 26, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 27, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 115, E2 6, E4 5, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 115, E2 6, E4 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 115, E2 6, E4 5, E1 4. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 28 (BUILT 27, VERIFIED 1). Checks on Android: 5.
+Work items: 29 (BUILT 28, VERIFIED 1). Checks on Android: 5.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -109,6 +109,7 @@ Work items: 28 (BUILT 27, VERIFIED 1). Checks on Android: 5.
 | WRK-0026 | screen | placedLayout, stampLook, Roll; InkSlip headRight; InkHead right; InkButton ghostDanger; map and go icons | REQ-01; FND-0149 | BUILT | c7b0fe8 | Pixel hints 0.14 to 0.83%. |
 | WRK-0027 | screen | InkWelcomeFrame; SignInSteps (mobile, code, email, password) with web's rules; WelcomeScreen shows them in place of the old sheet | REQ-01; FND-0134 | BUILT | 46f45e5 | Pixel hints 0.23 to 0.25%. Mock answers; the switches are not read. |
 | WRK-0028 | screen | splitMatch, Matched, PlaceHits; DeliverToScreen start state | REQ-01; FND-0150 | BUILT | 8a111d2 | Search 0.53%; the other two move by the stacked cards. |
+| WRK-0029 | screen | kitchenLayout; tags, tickets, step buttons on InkButton; InkTabs with staff icons and badge; the alerts band | REQ-01; FND-0151 | BUILT | 9186c82 | Pixel hints 0.01 to 0.42% with the band. Today and the order sheet are next. |
 
 ## Decisions for the owner
 
@@ -158,9 +159,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 64 | 2026-12-10 | agent | Builder | History and You rebuilt (WRK-0025, `33a2cea`): previews 0.07% and 0.08%. Found on the way: web's .ui-btn has 24 inside, not 20 (every small button, the menu's Add included). The live capsule is not ported (FND-0148). 352 of 352 tests pass. | `apps/customer/src/screens/AccountScreen.tsx` |
 | 65 | 2026-12-10 | agent | Builder | The order page rebuilt (WRK-0026, `c7b0fe8`): six states previewed at 0.14 to 0.83%; the three-row window slides as web's. The rider's ping line waits for tracking data (FND-0149). 353 of 353 tests pass. | `apps/customer/src/screens/PlacedScreen.tsx` |
 | 66 | 2026-12-10 | agent | Builder | The sign-in steps rebuilt on the welcome page (WRK-0027, `46f45e5`): mobile, code, email and password, previews 0.23 to 0.25%. FND-0134 now needs only the switches and the real auth calls. 359 of 359 tests pass. | `apps/customer/src/screens/SignInSteps.tsx` |
 | 67 | 2026-12-10 | agent | QA | VER-0004: on Android the Night pin survives a restart (bf0bf21). The You page's Look chips now pin the app's theme (5636fc2). | `docs/parity/10-verification.csv` |
 | 68 | 2026-12-10 | agent | Builder | Serving at's last three states (WRK-0028, `8a111d2`): bold matches and web's place rows; the served tag waits for a real place search (FND-0150). Every customer state but the pin map is now built. 362 of 362 tests pass. | `apps/customer/src/screens/DeliverToScreen.tsx` |
 | 69 | 2026-12-10 | agent | QA | VER-0005 closes FND-0147: on Android the page head now sits 12 below the status bar, as web's. | `docs/parity/10-verification.csv` |
+| 70 | 2026-12-10 | agent | Builder | The kitchen's New and Cooking tabs rebuilt (WRK-0029, `9186c82`): previews 0.01 to 0.42%. The alerts band and ring wait for push (FND-0151). 363 of 363 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
