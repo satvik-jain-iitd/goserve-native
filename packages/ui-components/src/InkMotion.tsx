@@ -16,6 +16,12 @@ export const InkMotionProvider: React.FC<{ still?: boolean; children?: React.Rea
   return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>;
 };
 
+/**
+ * Parity mode (foundation F5, part 1): a build made with EXPO_PUBLIC_PARITY=1 (only the Android picture rig makes one)
+ * draws every screen in the state its motions end in, as web's pictures are taken. A shipped build never sets it.
+ */
+export const PARITY_STILL: boolean = process.env.EXPO_PUBLIC_PARITY === "1";
+
 /** Whether motion is switched off for this screen. Outside a provider, motion is on. */
 export const useInkMotion = (): InkMotion => useContext(MotionContext);
 

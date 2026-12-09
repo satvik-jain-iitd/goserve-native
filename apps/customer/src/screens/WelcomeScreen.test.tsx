@@ -68,7 +68,8 @@ test("WelcomeScreen: every size, font and colour is web's measured one, in Day a
   const day = welcomeLayout(ink("day")), night = welcomeLayout(ink("night"));
   // boxes (web anchors at 412 x 915, as a phone draws it): logo 372 x 53.14; kicker 28 under it; paper from y 194.47; button 334 x 56, corners 6
   assert.equal(day.screen.paddingHorizontal, 20);
-  assert.equal(day.logo.aspectRatio, 7);   // web: .ui-lockup is a 7 to 1 box, 372 x 53.14 at 412 wide
+  const { logoBox } = require("@goserve/ui-components");
+  assert.deepEqual(logoBox(412), { width: 372, height: 372 / 7 });   // web: .ui-lockup is a 7 to 1 box, 372 x 53.14 at 412 wide
   assert.equal(day.kicker.marginTop, 28);
   // the paper starts 33 under the kicker (17 on a phone 600 high or less): landingFrame, held in InkLanding.test
   assert.deepEqual([day.slip.borderWidth, day.slip.paddingTop, day.slip.paddingHorizontal, day.slip.paddingBottom], [1, 13, 18, 18]);

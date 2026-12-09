@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkThemeProvider } from "@goserve/ui-components";
+import { InkMotionProvider, InkThemeProvider, PARITY_STILL } from "@goserve/ui-components";
 import { StatusBar } from "expo-status-bar";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order } from "@goserve/domain-models";
@@ -436,13 +436,15 @@ export const App: React.FC = () => {
     <SafeAreaProvider>
       {/* Day and Night by web's rule. No store yet: the theme is Day until the saved-values store exists (foundation F4). */}
       <InkThemeProvider>
-        <CartProvider>
-          <View style={styles.webBackdrop}>
-            <View style={styles.mobileShell}>
-              <CustomerAppContent />
+        <InkMotionProvider still={PARITY_STILL}>
+          <CartProvider>
+            <View style={styles.webBackdrop}>
+              <View style={styles.mobileShell}>
+                <CustomerAppContent />
+              </View>
             </View>
-          </View>
-        </CartProvider>
+          </CartProvider>
+        </InkMotionProvider>
       </InkThemeProvider>
     </SafeAreaProvider>
   );

@@ -33,6 +33,9 @@ jobs:
     timeout-minutes: 80
     env:
       APP: ${{ github.event.inputs.app || 'customer' }}
+      # Parity mode: the rig's build draws every screen with its motions ended, as web's pictures are taken
+      # (the thali was caught half faded on 1844a09). A shipped build never sets it.
+      EXPO_PUBLIC_PARITY: "1"
     steps:
       - uses: actions/checkout@v4
 

@@ -19,10 +19,21 @@ const LOGO: Record<InkTheme, number> = {
   night: require("../assets/brand/lockup-night.png"),
 };
 
-/** The GoServe logo for the theme in use. Web: a box 7 wide to 1 high across the page (372 x 53.14 at 412), the picture fitted inside it. */
+/**
+ * The logo's box for a page this wide: web's .ui-lockup is 7 wide to 1 high across the page inside the 20 gutters
+ * (372 x 53.14 at 412). The height is given as a number: on Android an Image with a percent width and aspectRatio took
+ * the picture's own size and drew the logo about 250 high (seen on the rig at 1844a09; a browser drew it right).
+ */
+export const logoBox = (pageWidth: number) => {
+  const w = (pageWidth > 0 ? pageWidth : 412) - 40;
+  return { width: w, height: w / 7 };
+};
+
+/** The GoServe logo for the theme in use, in web's 7 to 1 box, the picture fitted inside it. */
 export const InkLogo: React.FC<{ testID?: string; style?: StyleProp<ImageStyle> }> = ({ testID, style }) => {
   const { theme } = useInk();
-  return <Image testID={testID} accessibilityLabel="GoServe" source={LOGO[theme]} style={[{ width: "100%", aspectRatio: 7 }, style]} resizeMode="contain" fadeDuration={0} />;
+  const { width } = usePageSize();
+  return <Image testID={testID} accessibilityLabel="GoServe" source={LOGO[theme]} style={[logoBox(width), style]} resizeMode="contain" fadeDuration={0} />;
 };
 
 /**

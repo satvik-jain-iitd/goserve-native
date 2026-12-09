@@ -10,7 +10,7 @@ import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
-import { landingFrame, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
+import { landingFrame, logoBox, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path, Rect } from "react-native-svg";
 import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
 import { OtpSheet } from "./OtpSheet";
@@ -109,7 +109,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     // Web: padding-top is the logo's start (64; less on a short phone) plus the status bar; padding-bottom is 24 plus the gesture bar; the gutter is 20.
     <View style={[s.screen, { paddingTop: frame.firstTop + insets.top, paddingBottom: 24 + insets.bottom }]}>
       <StatusBar style={theme === "night" ? "light" : "dark"} />
-      <Image testID="welcome-logo" accessibilityLabel="GoServe" source={LOGO[theme]} style={s.logo} resizeMode="contain" fadeDuration={0} />
+      <Image testID="welcome-logo" accessibilityLabel="GoServe" source={LOGO[theme]} style={[s.logo, logoBox(width)]} resizeMode="contain" fadeDuration={0} />
       <Text style={[s.kicker, welcomeKicker(width)]}>Hot meals from our kitchen for you in 20 mins</Text>
 
       {/* The slip: one tall paper card that holds everything else, the thali included. */}
@@ -204,7 +204,7 @@ export const welcomeKicker = (width: number) => {
 export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
   ({
     screen: { flex: 1, backgroundColor: color.mdBackground, paddingHorizontal: size.gutter },
-    logo: { width: "100%", aspectRatio: 7 },                                        // web: a 7 to 1 box across the page, 372 x 53.14 at y 64
+    logo: {},   // the box is logoBox(page width): web's 7 to 1 across the page, 372 x 53.14 at 412                                        // web: a 7 to 1 box across the page, 372 x 53.14 at y 64
     // y 145; DM Mono 400 at 12 / 17.4, spacing 0.48 (412 wide); a narrower phone changes them: welcomeKicker
     kicker: { marginTop: 28, ...type("mono", 400, 12, 17.4), letterSpacing: 0.48, textAlign: "center", color: color.textMuted },
     // Web's paper starts at y 194.47 (its top line is drawn 8 above its box) and ends 24 above the bottom; a 1 px line on every side; no rounded corners.
