@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { GoogleG, InkGoogleButton, InkWelcome, useInk, usePageSize, welcomeKicker, welcomeLayout, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path, Rect } from "react-native-svg";
 import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
-import { OtpSheet } from "./OtpSheet";
+import { SignInSteps, showPhone } from "./SignInSteps";
 
 export interface WelcomeScreenProps {
   onVerified: (phone: string, name?: string) => void;
@@ -68,7 +68,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const s = useMemo(() => makeStyles(tokens), [tokens]);
   const [busy, setBusy] = useState(false);
   const waysFrame = welcomeWaysFrame(width - 78, height, listed.length);   // the slip's inside: the page less 2 x (20 + 1 + 18)
-  const [showOtpSheet, setShowOtpSheet] = useState(false);
+  const [way, setWay] = useState<"mobile" | "email" | null>(null);   // web: the steps replace the ways on the same page
 
   const handleGoogleSignIn = () => {
     setBusy(true);
@@ -80,8 +80,18 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   };
   const handleTriggerPhoneAuth = () => {
     if (onOpenPhoneAuth) onOpenPhoneAuth();
-    else setShowOtpSheet(true);
+    else setWay("mobile");
   };
+
+  if (way) {
+    // Web OtpSheet's steps: mobile then code, or email then password; "Other ways to sign in" comes back here.
+    return (
+      <>
+        <StatusBar style={theme === "night" ? "light" : "dark"} />
+        <SignInSteps way={way} onWays={() => setWay(null)} onVerified={(p) => onVerified(p ? showPhone(p) : "")} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -112,7 +122,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                     testID={k === "email" ? "email-signin-button" : k === "google" ? "google-signin-button" : "phone-signin-button"}
                     accessibilityRole="button"
                     accessibilityLabel={words}
-                    onPress={k === "google" ? handleGoogleSignIn : k === "mobile" ? handleTriggerPhoneAuth : onOpenEmail}
+                    onPress={k === "google" ? handleGoogleSignIn : k === "mobile" ? handleTriggerPhoneAuth : onOpenEmail ?? (() => setWay("email"))}
                     disabled={k === "google" && busy}
                     style={({ pressed }) => [s.wayButton, filled ? s.wayFilled : s.wayGhost, { paddingLeft: waysFrame.start }, pressed && s.pressed]}
                   >
@@ -127,14 +137,6 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           )}
       </InkWelcome>
 
-      <OtpSheet
-        visible={showOtpSheet}
-        onClose={() => setShowOtpSheet(false)}
-        onVerified={(verifiedPhone, verifiedName) => {
-          setShowOtpSheet(false);
-          onVerified(verifiedPhone, verifiedName);
-        }}
-      />
     </>
   );
 };

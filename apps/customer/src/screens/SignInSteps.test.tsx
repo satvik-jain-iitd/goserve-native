@@ -1,0 +1,65 @@
+import "../../../../test-setup";
+import React from "react";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { stage } from "../../../../tests/stage";
+import { SignInSteps, cleanPhone, isMobile, isEmail, cleanEmail, cleanCode, showPhone, stepsLayout } from "./SignInSteps";
+
+const noop = () => {};
+const draw = (p: Partial<React.ComponentProps<typeof SignInSteps>> = {}) => stage(React.createElement(SignInSteps, { way: "mobile", onWays: noop, onVerified: noop, ...p }));
+
+test("SignInSteps: the mobile step (state signin-number): web's words, Send code off until ten digits, Other ways first", () => {
+  const s = draw();
+  for (const w of ["Where do we reach you?", "Mobile", "10 digit number", "Enter your 10 digit number.", "Other ways to sign in", "Send code"]) assert.ok(s.html.includes(w), w);
+  assert.equal(s.off("signin-send"), true);
+  const order = s.order();
+  assert.ok(order.indexOf("signin-other-ways") < order.indexOf("signin-send"), "the main button is last");
+});
+
+test("SignInSteps: the code step (state signin-code): six boxes, Change number, the resend wait, Verify off until six digits", () => {
+  const s = draw({ start: { step: "code", phone: "9876543210", wait: 30 } });
+  for (const w of ["Enter the 6 digit code", "Sent to +91 9876543210", "Change number", "Resend code in 30 sec", "Verify"]) assert.ok(s.html.includes(w), w);
+  for (let i = 1; i <= 6; i++) assert.ok(s.html.includes(`Digit ${i}`));
+  assert.equal(s.off("signin-verify"), true);
+  assert.equal(draw({ start: { step: "code", phone: "9876543210", digits: "123456" } }).off("signin-verify"), false);
+  // the wait over: Resend code is a link
+  assert.ok(draw({ start: { step: "code", phone: "9876543210", wait: 0 } }).html.includes("Resend code<"));
+});
+
+test("SignInSteps: the email and password steps (states signin-email, signin-password)", () => {
+  const e = draw({ way: "email" });
+  for (const w of ["What is your email?", "Email", "name@example.com", "Enter your email.", "Continue"]) assert.ok(e.html.includes(w), w);
+  const p = draw({ way: "email", start: { step: "password", email: "Asha@Example.com ", has: "new" } });
+  for (const w of ["Set a password", "For asha@example.com", "Password", "Show", "Change email", "8 characters or more"]) assert.ok(p.html.includes(w), w);
+  assert.equal(p.off("signin-password-continue"), true);
+  const old = draw({ way: "email", start: { step: "password", email: "asha@example.com", has: "password" } });
+  assert.ok(old.html.includes("Enter your password") && !old.html.includes("8 characters or more"));
+});
+
+test("SignInSteps: an error takes the line and keeps its room; Back from the first step goes to the ways", () => {
+  const s = draw({ start: { error: { ok: false, error: "too_many_sends", message: "Too many codes. Try again in an hour." }, phone: "9876543210" } });
+  assert.ok(s.html.includes("Too many codes. Try again in an hour."));
+  assert.equal(s.off("signin-send"), true, "no send while sends are locked");
+  let ways = false;
+  draw({ onWays: () => { ways = true; } }).press("signin-other-ways");
+  assert.ok(ways);
+});
+
+test("SignInSteps helpers: web's phone, email and code rules", () => {
+  assert.equal(cleanPhone("+91 98765 43210"), "9876543210");
+  assert.equal(cleanPhone("09876543210"), "9876543210");
+  assert.ok(isMobile("9876543210") && !isMobile("5876543210") && !isMobile("987654321"));
+  assert.ok(isEmail("a@b.co") && !isEmail("a@b") && !isEmail("a b@c.de"));
+  assert.equal(cleanEmail("  Asha@Example.COM "), "asha@example.com");
+  assert.equal(cleanCode("12 34-5678"), "123456");
+  assert.equal(showPhone("9876543210"), "+91 9876543210");
+});
+
+test("SignInSteps: web's numbers (as a phone draws them), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = stepsLayout(t);
+    assert.deepEqual([s.body.gap, s.field.gap, s.box.height, s.box.borderColor, s.input.fontSize, s.boxOn.borderWidth, s.boxOn.borderColor], [16, 6, 48, t.color.mdOutlineVariant, 18, 2, t.color.mdPrimary]);
+    assert.deepEqual([s.boxes.gap, s.boxes.marginTop, s.digit.height, s.digit.fontSize, s.codeRow.minHeight, s.sub.marginTop, s.foot.gap, s.line.minHeight], [8, 12, 56, 17, 44, -8, 12, 19.6]);
+  }
+});
