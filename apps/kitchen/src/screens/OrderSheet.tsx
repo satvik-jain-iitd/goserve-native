@@ -1,21 +1,20 @@
+// The kitchen's order sheet: port of web origin/main:app/src/screens/OrderSheet.tsx (boards K3, KO1), parity pass 1
+// (states order-sheet and order-decline at 62d2cf4, measured as a phone draws them).
+// Step 1: the number, the time, the dishes (no prices, no address: only what the cook needs), Decline left, Accept last.
+// Step 2: why not, in the customer's own words (20 characters at least), red Decline left, Back last.
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  StyleSheet,
-  Modal,
-  Platform,
-} from "react-native";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { NoteBand } from "@goserve/ui-components";
+import { Modal, Platform, Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { InkButton, NoteBand, InkSlipRule, inkType, mixColor, useInk, type InkTokens } from "@goserve/ui-components";
 import { Order } from "@goserve/domain-models";
-import { formatTime } from "@goserve/shared-utils";
+import { hhmm } from "@goserve/shared-utils";
 
 export const MIN_REASON = 20; // web app/src/lib/orders.ts
-
+/** Web lib/kitchen.ts hhmm: "08:58" today, "1 Jan 10:00" on another day. */
+export const kitchenTime = (iso: string, now: number = Date.now()): string => {
+  const d = new Date(iso);
+  return d.toDateString() === new Date(now).toDateString() ? hhmm(iso) : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${hhmm(iso)}`;
+};
 
 export interface OrderSheetProps {
   order: Order | null;
@@ -25,380 +24,108 @@ export interface OrderSheetProps {
   onAccept: (order: Order) => void;
   onDecline: (order: Order, reason: string) => Promise<string | null>;
   onClose: () => void;
+  /** The step it opens on (tests and previews): the decline step, with these words typed. */
+  start?: { deciding?: boolean; reason?: string };
   testID?: string;
 }
 
-/**
- * OrderSheet: 1:1 Canonical Kitchen Ticket Decision Modal
- * Source: origin/main:app/src/screens/OrderSheet.tsx (Board K3/K4)
- * - State 1: Ticket lines review with Accept & Decline buttons
- * - State 2: Decline reason editor with a minimum of 20 characters (web lib/orders.ts)
- */
-export const OrderSheet: React.FC<OrderSheetProps> = ({
-  order,
-  visible,
-  busy = false,
-  error = null,
-  onAccept,
-  onDecline,
-  onClose,
-  testID = "order-sheet",
-}) => {
-  const [deciding, setDeciding] = useState(false);
-  const [reason, setReason] = useState("");
+/** Web's numbers (ui.css 96 to 98, 617 to 630, 1204). */
+export const orderSheetLayout = ({ color, size }: InkTokens) =>
+  ({
+    back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.5)" },
+    // .ui-order-sheet: 20 at the top and sides, 28 under (or the home bar); corners 16 on top; a 1 px line on top; the card
+    sheet: { paddingTop: 20, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: color.card },
+    // .ui-sheet-head: the title and the time, 12 apart, 12 under; the title Bricolage 800 22 / 22
+    head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 },
+    title: { flexShrink: 1, ...inkType("display", 800, 22, 22), letterSpacing: -0.44, color: color.mdOnSurface },
+    when: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // the dishes: DM Mono 20 on the page's 1.45 line, 8 apart
+    lines: { gap: 8 },
+    line: { ...inkType("mono", 400, 20, 29), color: color.mdOnSurface },
+    rule: { marginVertical: 12 },
+    error: { marginTop: 12, ...inkType("body", 600, 14, 20.3), color: color.mdError },
+    // .ui-sheet-acts: 20 above; .ui-row-pair: two equal halves 12 apart
+    acts: { paddingTop: 20 },
+    pair: { flexDirection: "row", gap: 12 },
+    half: { flex: 1, paddingHorizontal: 12 },
+    // .ui-sheet-lead: 15 / 21.75, 12 under; .ui-kicker: DM Mono 12, 6 under; .ui-sheet-text: 3 rows, 10 and 12 inside, a 1 px line (2 when tapped)
+    lead: { marginBottom: 12, ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
+    kicker: { marginBottom: 6, ...inkType("mono", 400, 12, 17.4), letterSpacing: 0.48, color: color.textMuted },
+    text: { height: 91.6, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdSurface, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface, textAlignVertical: "top" },
+    textOn: { borderWidth: 2, borderColor: color.mdPrimary, paddingVertical: 9, paddingHorizontal: 11 },
+    // .ui-sheet-count: the count and the least, 12 under the box; .ui-sheet-foot: 12 above, centred
+    count: { marginTop: 12, flexDirection: "row", justifyContent: "space-between" },
+    small: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    foot: { marginTop: 12, ...inkType("mono", 400, 12, 17.4), color: color.textMuted, textAlign: "center" },
+  }) as const;
+
+export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = false, error = null, onAccept, onDecline, onClose, start, testID = "order-sheet" }) => {
+  const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const s = orderSheetLayout(tokens);
+  const [deciding, setDeciding] = useState(start?.deciding ?? false);
+  const [reason, setReason] = useState(start?.reason ?? "");
+  const [focus, setFocus] = useState(false);
   const [declineError, setDeclineError] = useState<string | null>(null);
 
   if (!order || !visible) return null;
 
-  const orderNo = order.displayId || order.id.slice(0, 6).toUpperCase();
-  const timeStr = formatTime(order.createdAt);
-  const isReasonValid = reason.trim().length >= MIN_REASON;
-
-  const handleDeclineConfirm = async () => {
-    if (!isReasonValid) return;
+  const no = order.displayId || order.id.slice(0, 8);
+  const placed = `Placed ${kitchenTime(order.createdAt)}`;
+  const long = reason.trim().length >= MIN_REASON;
+  const decline = async () => {
+    if (!long) return;
     const err = await onDecline(order, reason.trim());
-    if (err) {
-      setDeclineError(err);
-    } else {
-      setDeciding(false);
-      setReason("");
-      onClose();
-    }
+    if (err) setDeclineError(err);
+    else { setDeciding(false); setReason(""); onClose(); }
   };
+  const note = order.kitchenNotes?.trim();
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      testID={testID}
-    >
-      <View style={styles.modalBackdrop}>
-        <TouchableOpacity
-          style={styles.backdropTouch}
-          activeOpacity={1}
-          onPress={onClose}
-        />
-        <View style={styles.sheetContainer}>
-          {/* Header Drag Pill */}
-          <View style={styles.dragPill} />
-
+    <Modal transparent animationType="slide" visible statusBarTranslucent navigationBarTranslucent onRequestClose={deciding ? () => setDeciding(false) : onClose}>
+      <Pressable style={s.back as ViewStyle} onPress={onClose}>
+        <Pressable testID={testID} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={deciding ? `Decline order ${no}` : `Order ${no}`}
+          style={[s.sheet as ViewStyle, { paddingBottom: Platform.OS === "ios" ? Math.max(28, insets.bottom) : 28 + insets.bottom }]}>
           {!deciding ? (
-            /* State 1: Ticket Line Items & Decision (Board K3) */
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={styles.sheetHead}>
-                <Text style={styles.sheetTitle}>No. {orderNo}</Text>
-                <Text style={styles.sheetWhen}>Placed {timeStr}</Text>
+            <>
+              <View style={s.head as ViewStyle}>
+                <Text style={s.title as TextStyle} accessibilityRole="header">No. {no}</Text>
+                <Text style={s.when}>{placed}</Text>
               </View>
-
-              {/* Line Items (Quantity x Name only, no prices for cook) */}
-              <View style={styles.linesBlock}>
-                {order.items.map((item, idx) => (
-                  <View key={item.id || idx} style={styles.itemLine}>
-                    <Text style={styles.itemQty}>{item.quantity} ×</Text>
-                    <Text style={styles.itemName}>{item.name}</Text>
-                  </View>
-                ))}
-              </View>
-
-              {/* Customer Special Instructions */}
-              {order.kitchenNotes?.trim() ? (
-                <NoteBand text={order.kitchenNotes.trim()} />
-              ) : null}
-
-              {error ? (
-                <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>{error}</Text>
+              {/* web story 1455 (board KO1): only what the cook needs: no prices, no address, no amount */}
+              <View style={s.lines as ViewStyle}>{order.items.map((i, n) => <Text key={i.id || n} style={s.line}>{i.quantity} × {i.name}</Text>)}</View>
+              {note ? <><View style={s.rule}><InkSlipRule /></View><NoteBand text={note} /></> : null}
+              {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+              <View style={s.acts as ViewStyle}>
+                <View style={s.pair as ViewStyle}>   {/* web story 1695: Decline left, Accept last (right), equal halves */}
+                  <InkButton variant="ghostDanger" label="Decline" accessibilityLabel={`Decline ${no}`} onPress={() => setDeciding(true)} style={s.half} testID="order-decline" />
+                  <InkButton label="Accept" accessibilityLabel={`Accept ${no}`} onPress={() => onAccept(order)} disabled={busy} style={s.half} testID="order-accept" />
                 </View>
-              ) : null}
-
-              {/* Web story 1695: Decline left, Accept last (right), equal halves. */}
-              <View style={styles.pair}>
-                <TouchableOpacity
-                  style={[styles.declineOutlineButton, styles.half]}
-                  onPress={() => setDeciding(true)}
-                  activeOpacity={0.75}
-                  testID="sheet-decline-button"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Decline ${orderNo}`}
-                >
-                  <Text style={styles.declineOutlineText}>Decline</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.acceptButton, styles.half, busy && styles.disabledButton]}
-                  onPress={() => onAccept(order)}
-                  disabled={busy}
-                  activeOpacity={0.88}
-                  testID="sheet-accept-button"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Accept ${orderNo}`}
-                >
-                  <Text style={styles.acceptButtonText}>Accept</Text>
-                </TouchableOpacity>
               </View>
-            </ScrollView>
+            </>
           ) : (
-            /* State 2: Decline Reason Editor (#934, Board K3-OrderDecline) */
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={styles.sheetHead}>
-                <Text style={styles.sheetTitle}>Can't take No. {orderNo}?</Text>
-                <Text style={styles.sheetWhen}>Placed {timeStr}</Text>
+            <>
+              <View style={s.head as ViewStyle}>
+                <Text style={s.title as TextStyle} accessibilityRole="header">Can't take No. {no}?</Text>
+                <Text style={s.when}>{placed}</Text>
               </View>
-
-              <Text style={styles.leadText}>
-                Tell the customer why. They read these exact words on their phone, so write a full sentence.
-              </Text>
-
-              <Text style={styles.kickerLabel}>Reason</Text>
-              <TextInput
-                style={styles.textArea}
-                multiline
-                numberOfLines={3}
-                accessibilityLabel="Reason"
-                value={reason}
-                onChangeText={setReason}
-                testID="decline-reason-input"
-              />
-
-              <View style={styles.charCountRow}>
-                <Text style={styles.charCount}>{reason.trim().length} characters</Text>
-                <Text style={styles.charCount}>at least {MIN_REASON}</Text>
-              </View>
-
-              {declineError ? (
-                <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>{declineError}</Text>
+              <Text style={s.lead}>Tell the customer why. They read these exact words on their phone, so write a full sentence.</Text>
+              <Text style={s.kicker}>Reason</Text>
+              <TextInput testID="decline-why" accessibilityLabel="Reason" multiline value={reason} onChangeText={setReason} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+                placeholderTextColor={mixColor(tokens.color.textMuted, tokens.color.mdSurface, 0.65)} style={[s.text as TextStyle, focus && (s.textOn as TextStyle)]} />
+              <View style={s.count as ViewStyle}><Text style={s.small}>{reason.trim().length} characters</Text><Text style={s.small}>at least {MIN_REASON}</Text></View>
+              {declineError ? <Text accessibilityRole="alert" style={s.error}>{declineError}</Text> : null}
+              <View style={s.acts as ViewStyle}>
+                <View style={s.pair as ViewStyle}>   {/* web story 1703: red Decline left, Back last (right) */}
+                  <InkButton variant="danger" label="Decline" onPress={() => void decline()} disabled={!long || busy} style={s.half} testID="decline-confirm" />
+                  <InkButton variant="ghost" label="Back" onPress={() => setDeciding(false)} style={s.half} testID="decline-back" />
                 </View>
-              ) : null}
-
-              {/* Web story 1703: red Decline left, Back last (right), equal halves. */}
-              <View style={styles.pair}>
-                <TouchableOpacity
-                  style={[styles.dangerButton, styles.half, (!isReasonValid || busy) && styles.disabledButton]}
-                  onPress={handleDeclineConfirm}
-                  disabled={!isReasonValid || busy}
-                  activeOpacity={0.88}
-                  testID="confirm-decline-button"
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: !isReasonValid || busy }}
-                >
-                  <Text style={styles.dangerButtonText}>Decline</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.ghostButton, styles.half]} onPress={() => setDeciding(false)} activeOpacity={0.75} accessibilityRole="button">
-                  <Text style={styles.ghostButtonText}>Back</Text>
-                </TouchableOpacity>
               </View>
-
-              <Text style={styles.footNotice}>
-                Under {MIN_REASON} characters the red button stays asleep
-              </Text>
-            </ScrollView>
+              <Text style={s.foot}>Under {MIN_REASON} characters the red button stays asleep</Text>
+            </>
           )}
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    justifyContent: "flex-end",
-  },
-  backdropTouch: {
-    flex: 1,
-  },
-  sheetContainer: {
-    backgroundColor: "#FDFCFA",
-    borderTopLeftRadius: Radius.md,
-    borderTopRightRadius: Radius.md,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: 12,
-    paddingBottom: Spacing.xl,
-    maxHeight: "85%",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  dragPill: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#D2D6CC",
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-  sheetHead: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E6DC",
-    paddingBottom: 8,
-    marginBottom: 16,
-  },
-  sheetTitle: {
-    fontFamily: FontFamilies.display,
-    fontSize: 22,
-    fontWeight: "700",
-    color: Palette.ink,
-  },
-  sheetWhen: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 12,
-    color: Palette.textMuted,
-  },
-  linesBlock: {
-    marginBottom: 16,
-    gap: 8,
-  },
-  itemLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  itemQty: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 18,
-    fontWeight: "700",
-    color: Palette.forestGreen,
-  },
-  itemName: {
-    fontFamily: FontFamilies.display,
-    fontSize: 18,
-    fontWeight: "600",
-    color: Palette.ink,
-  },
-  leadText: {
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    color: Palette.textMuted,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  kickerLabel: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 11,
-    color: Palette.textMuted,
-    textTransform: "uppercase",
-    marginBottom: 6,
-    letterSpacing: 0.5,
-  },
-  textArea: {
-    borderWidth: 1.5,
-    borderColor: "#D2D6CC",
-    borderRadius: Radius.sm,
-    padding: 10,
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    color: Palette.ink,
-    minHeight: 70,
-    textAlignVertical: "top",
-    backgroundColor: "#FFFFFF",
-  },
-  charCountRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 4,
-    marginBottom: 12,
-  },
-  charCount: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 11,
-    color: Palette.textMuted,
-  },
-  pair: { flexDirection: "row", gap: 12, marginTop: 16 },
-  half: { flex: 1, width: undefined, height: 56, marginTop: 0, marginBottom: 0 },
-  actionsContainer: {
-    gap: 10,
-    marginTop: 10,
-  },
-  acceptButton: {
-    width: "100%",
-    height: 48,
-    backgroundColor: Palette.forestGreen,
-    borderRadius: Radius.sm,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: Palette.forestGreen,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  acceptButtonText: {
-    fontFamily: FontFamilies.display,
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  declineOutlineButton: {
-    width: "100%",
-    height: 48,
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: "#BA1A1A",
-    borderRadius: Radius.sm,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  declineOutlineText: {
-    fontFamily: FontFamilies.display,
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#BA1A1A",
-  },
-  dangerButton: {
-    width: "100%",
-    height: 48,
-    backgroundColor: "#BA1A1A",
-    borderRadius: Radius.sm,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  dangerButtonText: {
-    fontFamily: FontFamilies.display,
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  ghostButton: {
-    width: "100%",
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  ghostButtonText: {
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    color: Palette.textMuted,
-  },
-  footNotice: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 11,
-    color: Palette.textMuted,
-    textAlign: "center",
-    marginTop: 8,
-  },
-  errorBox: {
-    backgroundColor: "#FDF2F2",
-    borderWidth: 1,
-    borderColor: "#F87171",
-    borderRadius: Radius.sm,
-    padding: 8,
-    marginVertical: 8,
-  },
-  errorText: {
-    fontFamily: FontFamilies.body,
-    fontSize: 12,
-    color: "#B91C1C",
-    textAlign: "center",
-  },
-  disabledButton: {
-    opacity: 0.5,
-  },
-});

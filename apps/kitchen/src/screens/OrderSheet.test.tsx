@@ -119,3 +119,27 @@ test("OrderSheet: Decline on the left, Accept last; the customer's note shows, t
   assert.ok(html.indexOf(">Decline<") < html.indexOf(">Accept<"), "Decline left, Accept right");
   for (const gone of ["Decline, with a reason", "Out of an ingredient", "Rs\u00a0", "250"]) assert.ok(!html.includes(gone), gone);
 });
+
+test("OrderSheet: the decline step (state order-decline): web's words, the count, red Decline asleep under 20, Back last", () => {
+  const { stage } = require("../../../../tests/stage");
+  const short = stage(React.createElement(OrderSheet, { order: mockOrder, visible: true, onAccept: () => {}, onDecline: async () => null, onClose: () => {}, start: { deciding: true, reason: "No butter" } }));
+  for (const w of ["Can&#x27;t take No. GS-401?", "Tell the customer why.", "Reason", "9 characters", "at least 20", "Under 20 characters the red button stays asleep"]) assert.ok(short.html.includes(w), w);
+  assert.equal(short.off("decline-confirm"), true);
+  const order = short.order().filter((id: string) => id.startsWith("decline-"));
+  assert.deepEqual(order, ["decline-why", "decline-confirm", "decline-back"].filter((id) => order.includes(id)));
+  const long = stage(React.createElement(OrderSheet, { order: mockOrder, visible: true, onAccept: () => {}, onDecline: async () => null, onClose: () => {}, start: { deciding: true, reason: "We are out of butter chicken tonight." } }));
+  assert.equal(long.off("decline-confirm"), false);
+});
+
+test("OrderSheet: web's numbers (state order-sheet at 62d2cf4), Day and Night; the time shows the day when it is not today", () => {
+  const { ink } = require("@goserve/design-system");
+  const { orderSheetLayout, kitchenTime } = require("./OrderSheet");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = orderSheetLayout(t);
+    assert.deepEqual([s.sheet.paddingTop, s.sheet.borderTopLeftRadius, s.sheet.backgroundColor, s.head.marginBottom, s.title.fontSize, s.line.fontSize, s.line.lineHeight, s.acts.paddingTop, s.pair.gap], [20, 16, t.color.card, 12, 22, 20, 29, 20, 12]);
+    assert.deepEqual([s.lead.fontSize, s.kicker.marginBottom, s.text.height, s.count.marginTop, s.foot.marginTop], [15, 6, 91.6, 12, 12]);
+  }
+  const now = Date.parse("2026-12-10T12:00:00");
+  assert.match(kitchenTime("2026-12-10T08:58:00", now), /^08:58$/);
+  assert.match(kitchenTime("2025-01-01T10:00:00", now), /^1 Jan 10:00$/);
+});

@@ -16,3 +16,23 @@ const order = (status: Order["status"], at: string): Order => ({
 export const KitchenEmptyPreview: React.FC = () => <KitchenScreen gate={gate} alerts="blocked" initialOrders={[]} initialTab="new" />;
 export const KitchenNewPreview: React.FC = () => <KitchenScreen gate={gate} alerts="blocked" initialOrders={[order("confirmed", today("08:58"))]} initialTab="new" />;
 export const KitchenCookingPreview: React.FC = () => <KitchenScreen gate={gate} alerts="blocked" initialOrders={[order("kitchen_accepted", today("08:54"))]} initialTab="cooking" />;
+
+// order-sheet and order-decline: the New tab with the sheet over it (a static page cannot show a Modal's portal, so here
+// a Modal is drawn in place, over the whole page). Placed 1 Jan 10:00 (another day, so the date shows, as on web).
+import { View, StyleSheet } from "react-native";
+import { OrderSheet } from "../../../../../apps/kitchen/src/screens/OrderSheet";
+const RN = require("react-native-web");
+const InPlace = ({ children, visible }: { children?: React.ReactNode; visible?: boolean }) => (visible === false ? null : <View style={StyleSheet.absoluteFill}>{children}</View>);
+const sheetOrder = order("confirmed", "2025-01-01T10:00:00+05:30");
+const Over: React.FC<{ deciding?: boolean }> = ({ deciding = false }) => {
+  RN.Modal = InPlace;
+  return (
+    <View style={{ flex: 1 }}>
+      <KitchenScreen gate={gate} alerts="blocked" initialOrders={[sheetOrder]} initialTab="new" />
+      <OrderSheet order={sheetOrder} visible onAccept={() => {}} onDecline={async () => null} onClose={() => {}}
+        start={deciding ? { deciding: true, reason: "We are out of butter chicken tonight, so this order cannot be made." } : undefined} />
+    </View>
+  );
+};
+export const OrderSheetPreview: React.FC = () => <Over />;
+export const OrderDeclinePreview: React.FC = () => <Over deciding />;
