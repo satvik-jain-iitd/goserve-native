@@ -3,7 +3,7 @@
     "defineVariablesCommand" : {
       "env" : {
         "MAESTRO_CLI_NO_ANALYTICS" : "1",
-        "MAESTRO_FILENAME" : "screens",
+        "MAESTRO_FILENAME" : "night",
         "MAESTRO_DEVICE_UDID" : "emulator-5554",
         "MAESTRO_SHARD_ID" : "1",
         "MAESTRO_SHARD_INDEX" : "0"
@@ -13,7 +13,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855744488,
+    "timestamp" : 1796856929661,
     "duration" : 1,
     "sequenceNumber" : 0,
     "depth" : 0,
@@ -21,7 +21,7 @@
       "defineVariablesCommand" : {
         "env" : {
           "MAESTRO_CLI_NO_ANALYTICS" : "1",
-          "MAESTRO_FILENAME" : "screens",
+          "MAESTRO_FILENAME" : "night",
           "MAESTRO_DEVICE_UDID" : "emulator-5554",
           "MAESTRO_SHARD_ID" : "1",
           "MAESTRO_SHARD_INDEX" : "0"
@@ -41,7 +41,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855744491,
+    "timestamp" : 1796856929664,
     "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855744491,
-    "duration" : 2869,
+    "timestamp" : 1796856929664,
+    "duration" : 1598,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +91,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796855747361,
-    "duration" : 7124,
+    "timestamp" : 1796856931262,
+    "duration" : 7101,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -118,7 +118,7 @@
 }, {
   "command" : {
     "openLinkCommand" : {
-      "link" : "goserve-customer://parity?screen=home",
+      "link" : "goserve-customer://parity?theme=night",
       "autoVerify" : false,
       "browser" : false,
       "optional" : false
@@ -126,13 +126,13 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855754972,
-    "duration" : 5252,
+    "timestamp" : 1796856938785,
+    "duration" : 814,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
       "openLinkCommand" : {
-        "link" : "goserve-customer://parity?screen=home",
+        "link" : "goserve-customer://parity?theme=night",
         "autoVerify" : false,
         "browser" : false,
         "optional" : false
@@ -144,29 +144,27 @@
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
-          "textRegex" : "Search dishes",
+          "textRegex" : "Continue with Google",
           "optional" : false
         }
       },
-      "timeout" : "15000",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855760225,
-    "duration" : 223,
+    "timestamp" : 1796856939599,
+    "duration" : 156,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
           "visible" : {
-            "textRegex" : "Search dishes",
+            "textRegex" : "Continue with Google",
             "optional" : false
           }
         },
-        "timeout" : "15000",
         "optional" : false
       }
     }
@@ -174,47 +172,55 @@
 }, {
   "command" : {
     "takeScreenshotCommand" : {
-      "path" : "21-menu",
+      "path" : "11-welcome-night",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855760451,
-    "duration" : 1010,
+    "timestamp" : 1796856939755,
+    "duration" : 337,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "21-menu",
+        "path" : "11-welcome-night",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/21-menu.png"
+      "path" : "takeScreenshot/11-welcome-night.png"
     } ]
   }
 }, {
   "command" : {
-    "openLinkCommand" : {
-      "link" : "goserve-customer://parity?screen=cart",
-      "autoVerify" : false,
-      "browser" : false,
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "Continue with Google",
+        "optional" : false
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855761462,
-    "duration" : 1604,
+    "timestamp" : 1796856940092,
+    "duration" : 3339,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
-      "openLinkCommand" : {
-        "link" : "goserve-customer://parity?screen=cart",
-        "autoVerify" : false,
-        "browser" : false,
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "Continue with Google",
+          "optional" : false
+        },
+        "retryIfNoChange" : false,
+        "waitUntilVisible" : false,
+        "longPress" : false,
         "optional" : false
       }
     }
@@ -224,7 +230,7 @@
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
-          "textRegex" : "Your bill",
+          "textRegex" : "Turn on alerts",
           "optional" : false
         }
       },
@@ -234,15 +240,15 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855763066,
-    "duration" : 109,
+    "timestamp" : 1796856943431,
+    "duration" : 67,
     "sequenceNumber" : 8,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
           "visible" : {
-            "textRegex" : "Your bill",
+            "textRegex" : "Turn on alerts",
             "optional" : false
           }
         },
@@ -254,47 +260,55 @@
 }, {
   "command" : {
     "takeScreenshotCommand" : {
-      "path" : "22-bill",
+      "path" : "12-alerts-ask-night",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855763175,
-    "duration" : 240,
+    "timestamp" : 1796856943498,
+    "duration" : 278,
     "sequenceNumber" : 9,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "22-bill",
+        "path" : "12-alerts-ask-night",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/22-bill.png"
+      "path" : "takeScreenshot/12-alerts-ask-night.png"
     } ]
   }
 }, {
   "command" : {
-    "openLinkCommand" : {
-      "link" : "goserve-customer://parity?screen=history",
-      "autoVerify" : false,
-      "browser" : false,
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "I'll check the app myself",
+        "optional" : false
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855763416,
-    "duration" : 855,
+    "timestamp" : 1796856943777,
+    "duration" : 2336,
     "sequenceNumber" : 10,
     "depth" : 0,
     "evaluatedCommand" : {
-      "openLinkCommand" : {
-        "link" : "goserve-customer://parity?screen=history",
-        "autoVerify" : false,
-        "browser" : false,
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "I'll check the app myself",
+          "optional" : false
+        },
+        "retryIfNoChange" : false,
+        "waitUntilVisible" : false,
+        "longPress" : false,
         "optional" : false
       }
     }
@@ -304,7 +318,7 @@
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
-          "textRegex" : "History",
+          "textRegex" : "Use my current location",
           "optional" : false
         }
       },
@@ -314,15 +328,15 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855764271,
-    "duration" : 124,
+    "timestamp" : 1796856946113,
+    "duration" : 114,
     "sequenceNumber" : 11,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
           "visible" : {
-            "textRegex" : "History",
+            "textRegex" : "Use my current location",
             "optional" : false
           }
         },
@@ -334,79 +348,134 @@
 }, {
   "command" : {
     "takeScreenshotCommand" : {
-      "path" : "23-history",
+      "path" : "13-first-open-ask-night",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855764396,
-    "duration" : 382,
+    "timestamp" : 1796856946227,
+    "duration" : 246,
     "sequenceNumber" : 12,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "23-history",
+        "path" : "13-first-open-ask-night",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/23-history.png"
+      "path" : "takeScreenshot/13-first-open-ask-night.png"
     } ]
   }
 }, {
   "command" : {
-    "openLinkCommand" : {
-      "link" : "goserve-customer://parity?screen=account",
-      "autoVerify" : false,
-      "browser" : false,
+    "stopAppCommand" : {
+      "appId" : "in.goserve.customer",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855764778,
-    "duration" : 1313,
+    "timestamp" : 1796856946474,
+    "duration" : 41,
     "sequenceNumber" : 13,
     "depth" : 0,
     "evaluatedCommand" : {
-      "openLinkCommand" : {
-        "link" : "goserve-customer://parity?screen=account",
-        "autoVerify" : false,
-        "browser" : false,
+      "stopAppCommand" : {
+        "appId" : "in.goserve.customer",
         "optional" : false
       }
     }
+  }
+}, {
+  "command" : {
+    "launchAppCommand" : {
+      "appId" : "in.goserve.customer",
+      "clearState" : false,
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1796856946515,
+    "duration" : 1056,
+    "sequenceNumber" : 14,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "launchAppCommand" : {
+        "appId" : "in.goserve.customer",
+        "clearState" : false,
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "Wait",
+        "optional" : true
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
+      "optional" : true
+    }
+  },
+  "metadata" : {
+    "status" : "WARNED",
+    "timestamp" : 1796856947572,
+    "duration" : 7107,
+    "sequenceNumber" : 15,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "Wait",
+          "optional" : true
+        },
+        "retryIfNoChange" : false,
+        "waitUntilVisible" : false,
+        "longPress" : false,
+        "optional" : true
+      }
+    },
+    "artifacts" : [ {
+      "type" : "SCREEN_HIERARCHY",
+      "path" : "screen-hierarchy/step-016-tapOnElement-Wait.json"
+    }, {
+      "type" : "SCREENSHOT",
+      "path" : "screenshots/step-016-tapOnElement-Wait.png"
+    } ]
   }
 }, {
   "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
-          "textRegex" : "Saved addresses",
+          "textRegex" : "Continue with Google",
           "optional" : false
         }
       },
-      "timeout" : "15000",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855766091,
-    "duration" : 142,
-    "sequenceNumber" : 14,
+    "timestamp" : 1796856955090,
+    "duration" : 120,
+    "sequenceNumber" : 16,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
           "visible" : {
-            "textRegex" : "Saved addresses",
+            "textRegex" : "Continue with Google",
             "optional" : false
           }
         },
-        "timeout" : "15000",
         "optional" : false
       }
     }
@@ -414,25 +483,25 @@
 }, {
   "command" : {
     "takeScreenshotCommand" : {
-      "path" : "24-account",
+      "path" : "14-welcome-night-again",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855766234,
-    "duration" : 238,
-    "sequenceNumber" : 15,
+    "timestamp" : 1796856955211,
+    "duration" : 340,
+    "sequenceNumber" : 17,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "24-account",
+        "path" : "14-welcome-night-again",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/24-account.png"
+      "path" : "takeScreenshot/14-welcome-night-again.png"
     } ]
   }
 } ]

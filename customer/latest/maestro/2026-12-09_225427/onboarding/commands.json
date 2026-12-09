@@ -13,8 +13,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855717534,
-    "duration" : 4,
+    "timestamp" : 1796856874871,
+    "duration" : 5,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -41,8 +41,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855717540,
-    "duration" : 1,
+    "timestamp" : 1796856874882,
+    "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855717541,
-    "duration" : 2088,
+    "timestamp" : 1796856874882,
+    "duration" : 2142,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +91,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796855719630,
-    "duration" : 7162,
+    "timestamp" : 1796856877025,
+    "duration" : 7157,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -129,8 +129,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855728239,
-    "duration" : 104,
+    "timestamp" : 1796856884950,
+    "duration" : 145,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -160,8 +160,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855728344,
-    "duration" : 3666,
+    "timestamp" : 1796856885096,
+    "duration" : 3402,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -191,8 +191,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855732010,
-    "duration" : 108,
+    "timestamp" : 1796856888499,
+    "duration" : 86,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -222,8 +222,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855732119,
-    "duration" : 133,
+    "timestamp" : 1796856888585,
+    "duration" : 159,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -253,8 +253,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855732253,
-    "duration" : 188,
+    "timestamp" : 1796856888744,
+    "duration" : 59,
     "sequenceNumber" : 8,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -278,8 +278,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855732442,
-    "duration" : 1595,
+    "timestamp" : 1796856888803,
+    "duration" : 1329,
     "sequenceNumber" : 9,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -298,8 +298,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855734038,
-    "duration" : 250,
+    "timestamp" : 1796856890133,
+    "duration" : 204,
     "sequenceNumber" : 10,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -328,8 +328,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855734289,
-    "duration" : 2627,
+    "timestamp" : 1796856890337,
+    "duration" : 2392,
     "sequenceNumber" : 11,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -359,8 +359,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855736917,
-    "duration" : 121,
+    "timestamp" : 1796856892729,
+    "duration" : 196,
     "sequenceNumber" : 12,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -390,8 +390,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855737039,
-    "duration" : 249,
+    "timestamp" : 1796856892925,
+    "duration" : 125,
     "sequenceNumber" : 13,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -421,8 +421,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855737289,
-    "duration" : 173,
+    "timestamp" : 1796856893051,
+    "duration" : 99,
     "sequenceNumber" : 14,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -446,8 +446,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855737463,
-    "duration" : 306,
+    "timestamp" : 1796856893152,
+    "duration" : 272,
     "sequenceNumber" : 15,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -476,8 +476,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855737770,
-    "duration" : 2932,
+    "timestamp" : 1796856893425,
+    "duration" : 3129,
     "sequenceNumber" : 16,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -508,8 +508,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855740705,
-    "duration" : 284,
+    "timestamp" : 1796856896554,
+    "duration" : 187,
     "sequenceNumber" : 17,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -534,8 +534,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855740992,
-    "duration" : 1378,
+    "timestamp" : 1796856896741,
+    "duration" : 1001,
     "sequenceNumber" : 18,
     "depth" : 0,
     "evaluatedCommand" : {

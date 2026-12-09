@@ -13,8 +13,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855766629,
-    "duration" : 1,
+    "timestamp" : 1796856918432,
+    "duration" : 0,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -41,8 +41,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855766633,
-    "duration" : 0,
+    "timestamp" : 1796856918434,
+    "duration" : 1,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855766634,
-    "duration" : 1727,
+    "timestamp" : 1796856918435,
+    "duration" : 1562,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +91,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796855768361,
-    "duration" : 7089,
+    "timestamp" : 1796856919997,
+    "duration" : 7212,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -124,8 +124,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855775958,
-    "duration" : 1495,
+    "timestamp" : 1796856927791,
+    "duration" : 1214,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -149,8 +149,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855777454,
-    "duration" : 89,
+    "timestamp" : 1796856929006,
+    "duration" : 75,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -179,8 +179,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855777544,
-    "duration" : 47,
+    "timestamp" : 1796856929081,
+    "duration" : 73,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -204,8 +204,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796855777591,
-    "duration" : 465,
+    "timestamp" : 1796856929154,
+    "duration" : 429,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
