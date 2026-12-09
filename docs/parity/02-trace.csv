@@ -1064,7 +1064,7 @@ KEY-gs-pin,KEY,map,,UNOBSERVED,,,,,,
 KEY-gs-pin-moved,KEY,map,,UNOBSERVED,,,,,,
 KEY-gs-place,KEY,map,,UNOBSERVED,,,,,,
 KEY-gs-return,KEY,map,,UNOBSERVED,,,,,,
-KEY-gs-theme,KEY,map,,UNOBSERVED,,,,,,
+KEY-gs-theme,KEY,map,"packages/ui-components/src/InkTheme.tsx (THEME_KEY, readPin, writePin)",DIFFERS,,FND-0025,,E3: InkTheme.test.tsx,2026-12-09,the key and the rule are ported and tested; no saved-values store is behind it yet and no screen reads it
 KEY-gs_alerts_asked,KEY,map,,UNOBSERVED,,,,,,
 AST-brand/google-g.svg,AST,map,,UNOBSERVED,,,,,,
 AST-brand/lockup-day.png,AST,map,,UNOBSERVED,,,,,,
