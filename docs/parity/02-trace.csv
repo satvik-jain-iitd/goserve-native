@@ -43,7 +43,7 @@ SCR-C-AccountScreen/account,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-A-AdminMenu/add-dish,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-dish/,,
 SCR-A-AdminCity/add-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen/,,
 SCR-A-AdminCity/add-kitchen-location,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen-location/,,
-SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0126; FND-0128,DEC-25,E2: evidence/web/62d2cf4/states/alerts-ask/,2026-12-10,pass 1 built from web's rules and measured layout; held by unit tests; seen in a browser hint; Night bell differs from web on purpose (DEC-25); not seen on Android
+SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0126; FND-0128,DEC-25,E1: evidence/android/0ef09d5/; E2: evidence/web/62d2cf4/states/alerts-ask/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built from web's rules and measured layout; held by unit tests; seen in a browser hint; Night bell differs from web on purpose (DEC-25); not seen on Android"
 SCR-C-BillScreen/bill,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill/,,
 SCR-C-BillScreen/bill-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-far/,,
 SCR-C-BillScreen/bill-kitchen-changed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-kitchen-changed/,,
@@ -63,7 +63,7 @@ SCR-C-PinMapScreen/edit-on-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/st
 SCR-C-PlacedScreen/eta-big,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-big/,,
 SCR-C-PlacedScreen/eta-late,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-late/,,
 SCR-C-PlacedScreen/eta-working,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-working/,,
-SCR-C-AreaScreen/first-open-ask,ST,map,apps/customer/src/screens/AreaScreen.tsx,DIFFERS,BUILT,FND-0126,DEC-25,E2: evidence/web/62d2cf4/states/first-open-ask/,2026-12-10,pass 1 built from web's rules and phone-true layout; held by unit tests; pixel hint 0.38% Day; the pin at Night differs from web on purpose (DEC-25); not seen on Android
+SCR-C-AreaScreen/first-open-ask,ST,map,apps/customer/src/screens/AreaScreen.tsx,DIFFERS,BUILT,FND-0126,DEC-25,E1: evidence/android/0ef09d5/; E2: evidence/web/62d2cf4/states/first-open-ask/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built from web's rules and phone-true layout; held by unit tests; pixel hint 0.38% Day; the pin at Night differs from web on purpose (DEC-25); not seen on Android"
 SCR-C-PinMapScreen/first-open-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/first-open-pin/,,
 SCR-C-NoKitchen/founder-note,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,DEC-22,E2: evidence/web/62d2cf4/states/founder-note/,2026-12-10,"pass 1 built from web's phone-true layout; pixel hint 0.54% (the amount reads Rs); shares text, not a picture; not seen on Android"
 SCR-A-AdminCity/kitchen-dishes,ST,map,,UNOBSERVED,,,,,,
@@ -86,7 +86,7 @@ SCR-C-OtpSheet/signin-email,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-C-OtpSheet/signin-number,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-number/,,
 SCR-C-OtpSheet/signin-password,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-password/,,
 SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/tracker-rider-row/,,
-SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122; FND-0130; FND-0131; FND-0132; FND-0133,,E1: evidence/android/57df2cd/; E2: evidence/web/62d2cf4/states/welcome/,2026-12-10,"pass 1 built; seen on Android at 57df2cd (E1): frame, fonts and text widths agree with web as a phone draws it; the thali and the late logo differ (findings)"
+SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122; FND-0130; FND-0131; FND-0132; FND-0133,,E1: evidence/android/0ef09d5/; E1: evidence/android/57df2cd/; E2: evidence/web/62d2cf4/states/welcome/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built; seen on Android at 57df2cd (E1): frame, fonts and text widths agree with web as a phone draws it; the thali and the late logo differ (findings)"
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
 SCR-K-KitchenGate/kitchen-signin,ST,map,apps/kitchen/src/screens/KitchenGate.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/kitchen-signin/,2026-12-10,pass 1 built from web's phone-true layout; pixel hint under 0.4%; not seen on Android

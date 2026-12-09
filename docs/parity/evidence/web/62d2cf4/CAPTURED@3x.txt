@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T20:44Z
+captured:   2026-12-09T20:52Z
 themes:     day,night   sizes: 412x915
-states captured: 78   pictures: 198
+states captured: 78   pictures: 206
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: deliver-empty,deliver-to,deliver-five,deliver-recents,deliver-to-search,deliver-all,deliver-removed
+scale:      3   pictures written: 1   only: menu,menu-far,location-off,menu-far-not-served

@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `5405ae0` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `2cde365` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 126. Closed: 2. Superseded: 12.
+Open: 121. Closed: 7. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 65 | 9 | 0 |
+| Open | 51 | 61 | 9 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 33, CAPABILITY 23, PLATFORM 8, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
+By cause: UPSTREAM 53, BEHAVIOUR 33, CAPABILITY 23, PLATFORM 4, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 113, E1 9, E2 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 113, E2 4, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 113, E1 9, E2 4. (E1 is a phone, E2 is web rendered, E3 is code rea
 
 ## Work and checks
 
-Work items: 20 (BUILT 19, VERIFIED 1). Checks on Android: 1.
+Work items: 20 (BUILT 19, VERIFIED 1). Checks on Android: 2.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -150,9 +150,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 51 | 2026-12-10 | agent | Builder | Fourth screen: state `no-kitchen` (WRK-0014, `dd8e3bf`), on the shared landing parts. Web's buttons here follow the place block, not the slip's foot; built so. Pixel hint 0.23% Day and Night. 335 of 335 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 52 | 2026-12-10 | agent | Builder | The staff landing rebuilt on the shared parts (WRK-0016, `e0bba21`): kitchen, rider and admin now share the customer's frame. Pixel hint: admin-not-admin 0.25%; kitchen-not-staff equal but for the button order, where the owner's rule (main last) wins over web (FND-0138). No app fetches the logo from a network address any more. 336 of 336 tests pass. | `packages/ui-components/src/StaffLanding.tsx` |
 | 53 | 2026-12-10 | agent | Builder | The staff sign-in pages (WRK-0017, `4b63dd0`). Three web states were missing from the truth (web has no accepted picture of them); they were added to the capture with web's own test set-ups and captured at both scales (inventory 1,129 items). The welcome frame moved into ui-components so the kitchen and rider sign-in share every pixel with the customer's. Pixel hint under 0.4% for all three. | `packages/ui-components/src/InkWelcome.tsx` |
 | 54 | 2026-12-10 | agent | Checker | Rig at `727054a`: the logo and the thali are right (parity mode draws the thali whole), but Android's launcher showed "isn't responding" over the app and both flows failed (FND-0139); fixed in `bb223a1`. Also built: saved values on MMKV in all four apps (foundation F4), the theme pin kept, a parity link that pins Night, and a Night flow (`027b033`). | `evidence/android/727054a/` |
 | 55 | 2026-12-10 | agent | Builder | The co-founder's letter (WRK-0018, `6b7d03e`): pixel hint 0.54%, the only difference the amount (Rs, DEC-22). 340 of 340 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 56 | 2026-12-10 | agent | Builder | Serving at (WRK-0020, `5405ae0`): shared header, search box, tag and icons, then the page from web's numbers. The owner's stacked cards move the list 75 lower than web's (FND-0140). A correction of this session: an earlier change today dropped web's short line for the blocked causes on this page (story 1734); put back. 341 of 341 tests pass. | `apps/customer/src/screens/DeliverToScreen.tsx` |
+| 57 | 2026-12-10 | agent | Checker | VER-0002: the first full Android comparison. Welcome, Get order alerts and Where does the food go on Android (`0ef09d5`) against web as a phone draws it: once the status bar is set aside, 0.95% to 1.49% of pixels differ, all letter and line edges of at most 1 dp. Five findings closed. Night is next (the Night flow is in the following run). | `evidence/android/0ef09d5/` |
