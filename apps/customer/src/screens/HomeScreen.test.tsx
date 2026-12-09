@@ -129,7 +129,7 @@ test("HomeScreen: the header, the section, the card and the rows are web's numbe
   assert.deepStrictEqual([d.greet.paddingTop, d.greetLine.fontSize, d.section.marginTop, d.section.marginHorizontal, d.sectionTitle.fontSize, d.list.marginTop, d.list.marginHorizontal, d.list.paddingHorizontal, d.list.borderRadius], [16, 12, 16, 28, 18, 8, 12, 16, 10]);
   assert.deepStrictEqual([d.list.backgroundColor, n.list.backgroundColor], ["#ffffff", "#1c2740"]);
   // a row: 12 above and below, a 76 photo, 12, the name 17 / 20.4, the price DM Mono 500 15 / 21.75; the Add 44 high
-  assert.deepStrictEqual([d.tile.paddingVertical, d.tile.gap, d.photo.width, d.tileName.fontSize, d.price.fontFamily, d.price.fontSize, c.btn.minHeight, c.btn.paddingHorizontal], [12, 12, 76, 17, 15 === 15 ? d.price.fontFamily : "", 15, 44, 20]);
+  assert.deepStrictEqual([d.tile.paddingVertical, d.tile.gap, d.photo.width, d.tileName.fontSize, d.price.fontFamily, d.price.fontSize, c.btn.minHeight, c.btn.paddingHorizontal], [12, 12, 76, 17, 15 === 15 ? d.price.fontFamily : "", 15, 44, 24]);
   // the tab bar: a 56 tab, the word 13 / 18.85
   assert.deepStrictEqual([c.tab.minHeight, c.tabText.fontSize, c.tabTextOn.color, c.tabs.paddingHorizontal], [56, 13, "#45654e", 8]);
   // the Veg switch: 44 x 24 with an 18 knob

@@ -1,10 +1,10 @@
-// "History": port of web origin/main:app/src/screens/OrdersScreen.tsx (ac13c7ab).
+// "History": port of web origin/main:app/src/screens/OrdersScreen.tsx, parity pass 1 (state orders at 62d2cf4).
 // One card per kitchen. A row shows the dishes, the time and the price. No tag; only an exception is a word.
 // A tap on the row opens the order. A delivered row has a small outline "Order again" button in place of the chevron.
 import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, ScrollView, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
+import { InkIcon, InkSmallButton, inkType, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 
@@ -52,66 +52,108 @@ export interface OrdersScreenProps {
   onMenu: () => void;
 }
 
+/** Web's History numbers (ui.css 304 to 324 and 701 to 708, .ui-saved-card 736), measured as a phone draws them (state
+ *  orders at 62d2cf4): the head 49 high with no Back; the cards 16 under it, 20 at the sides, corners 16, the surface. */
+export const ordersLayout = ({ color, size }: InkTokens) =>
+  ({
+    screen: { flex: 1, backgroundColor: color.mdBackground },
+    // the head: 12 at the top (or below the status bar), the title, 12 under, a 1 px line
+    head: { paddingHorizontal: size.gutter, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    h1: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdPrimary },
+    scroll: { paddingTop: 16, paddingHorizontal: size.gutter, paddingBottom: 16 + 65, gap: 16 },
+    center: { flexGrow: 1, justifyContent: "center" },
+    // .ui-empty: 48 and 20 inside, 8 between, centred; the title Bricolage 800 24 / 24
+    empty: { alignItems: "center", gap: 8, paddingVertical: size.space7, paddingHorizontal: size.gutter },
+    h2: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdOnSurface, textAlign: "center" },
+    meta: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, textAlign: "center" },
+    card: { borderRadius: 16, backgroundColor: color.mdSurface, overflow: "hidden" },
+    // .ui-order-group: 16 16 8; the name Bricolage 800 24 / 26.4 (spacing -0.48), 2, the line DM Mono 12 (spacing 0.48)
+    group: { paddingTop: 16, paddingHorizontal: 16, paddingBottom: 8, gap: 2 },
+    groupName: { ...inkType("display", 800, 24, 26.4), letterSpacing: -0.48, color: color.mdOnBackground },
+    groupLine: { ...inkType("mono", 400, 12, 16), letterSpacing: 0.48, color: color.textMuted },
+    // .ui-order-row: 76 high, 16 at the sides, 12 between the open part and the button, a 1 px line under (none on the last)
+    row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 76, paddingHorizontal: 16 },
+    rule: { borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    open: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 16, minHeight: 44, paddingVertical: 12 },
+    main: { flex: 1, minWidth: 0, gap: 2 },
+    items: { ...inkType("body", 600, 17, 20.4), color: color.mdOnSurface },
+    sub: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    word: { color: color.textMuted },
+    bad: { ...inkType("body", 700, 14, 20.3), color: color.mdError },
+    price: { ...inkType("mono", 400, 14, 20.3), color: color.mdOnBackground },
+    // the small outline button: 112 x 44, 8 inside, Anek 600 14
+    again: { width: 112, minHeight: 44, paddingHorizontal: 8, borderWidth: 1, borderColor: color.mdPrimary, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    againText: { ...inkType("body", 600, 14, 20.3), color: color.mdPrimary },
+    againOff: { borderWidth: 0, backgroundColor: color.disabledBg },
+    againOffText: { color: color.disabledText },
+    // .ui-view-all: 48 high, 16 in from the sides; the action colour, 16 / 600; the arrow 18
+    all: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 48, marginHorizontal: 16 },
+    allText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
+  }) as const;
+
 export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = false, kitchenName, onOpen, onAgain, againOff = false, onMenu }) => {
   const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const s = ordersLayout(tokens);
   const [open, setOpen] = useState(false); // opened on this visit only; not saved anywhere
   const empty = !loading && orders.length === 0;
   // ponytail: the native Order has no kitchen id, so every order sits in one card. Group by kitchen when the model carries it (web groups()).
   const list = [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const shown = open || list.length <= SHORT ? list : list.slice(0, SHORT);
+  const more = !open && list.length > SHORT;
 
   return (
-    <View style={s.screen} testID="orders-screen">
-      <View style={[s.head, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
-        <Text style={s.h1} accessibilityRole="header">History</Text>
+    <View style={s.screen as ViewStyle} testID="orders-screen">
+      <View style={[s.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
+        <Text style={s.h1 as TextStyle} accessibilityRole="header">History</Text>
       </View>
-      <ScrollView contentContainerStyle={empty ? s.center : s.scroll} showsVerticalScrollIndicator={false}>
-        {loading && orders.length === 0 && <Text style={s.meta}>Loading your orders</Text>}
+      <ScrollView contentContainerStyle={empty ? [s.scroll as ViewStyle, s.center as ViewStyle] : (s.scroll as ViewStyle)} showsVerticalScrollIndicator={false}>
+        {loading && orders.length === 0 && <Text style={s.meta as TextStyle}>Loading your orders</Text>}
         {empty && (
-          <View style={s.empty}>
-            <Text style={s.h2}>No orders yet</Text>
-            <Text style={s.meta}>Your orders will show here.</Text>
-            <TouchableOpacity style={s.btn} onPress={onMenu} accessibilityRole="button" testID="orders-see-menu">
-              <Text style={s.btnText}>See the menu</Text>
-            </TouchableOpacity>
+          <View style={s.empty as ViewStyle}>
+            <Text style={s.h2 as TextStyle} accessibilityRole="header">No orders yet</Text>
+            <Text style={s.meta as TextStyle}>Your orders will show here.</Text>
+            <InkSmallButton label="See the menu" onPress={onMenu} testID="orders-see-menu" />
           </View>
         )}
         {list.length > 0 && (
-          <View style={s.card} accessibilityLabel={kitchenName}>
-            <View style={s.group}>
-              <Text style={s.groupName}>{kitchenName}</Text>
-              <Text style={s.meta}>cooks for you now</Text>
+          <View style={s.card as ViewStyle} accessibilityLabel={kitchenName}>
+            <View style={s.group as ViewStyle} accessibilityRole="header">
+              <Text style={s.groupName as TextStyle}>{kitchenName}</Text>
+              <Text style={s.groupLine}>cooks for you now</Text>
             </View>
-            {shown.map((o) => {
+            {shown.map((o, i) => {
               const bad = o.status === "cancelled";
               const w = word(o);
+              const last = i === shown.length - 1 && !more;
               return (
-                <View key={o.id} style={s.row}>
-                  <TouchableOpacity style={s.rowOpen} onPress={() => onOpen(o)} accessibilityRole="button" testID={`order-open-${o.id}`}>
-                    <View style={s.rowMain}>
-                      <Text style={s.items}>{dishes(o)}</Text>
-                      <Text style={s.sub}>
+                <View key={o.id} style={[s.row as ViewStyle, !last && s.rule]}>
+                  <Pressable style={s.open as ViewStyle} onPress={() => onOpen(o)} accessibilityRole="button" testID={`order-open-${o.id}`}>
+                    <View style={s.main as ViewStyle}>
+                      <Text style={s.items} numberOfLines={1}>{dishes(o)}</Text>
+                      <Text style={s.sub} numberOfLines={1}>
                         {when(o.createdAt)}
                         {w ? " · " : ""}
                         {w ? <Text style={bad ? s.bad : s.word}>{w}</Text> : null}
                         {!bad ? " · " : ""}
-                        {!bad ? <Text style={s.mono}>{formatCurrencyINR(o.pricing.grandTotal)}</Text> : null}
+                        {!bad ? <Text style={s.price}>{formatCurrencyINR(o.pricing.grandTotal)}</Text> : null}
                       </Text>
                     </View>
-                    {o.status !== "delivered" && <Text style={s.chevron}>›</Text>}
-                  </TouchableOpacity>
+                    {o.status !== "delivered" && <InkIcon name="chevronNext" size={20} color={tokens.color.textMuted} />}
+                  </Pressable>
                   {o.status === "delivered" && (
-                    <TouchableOpacity style={[s.ghost, againOff && s.off]} disabled={againOff} onPress={() => onAgain(o)} accessibilityRole="button" testID={`order-again-${o.id}`}>
-                      <Text style={s.ghostText}>Order again</Text>
-                    </TouchableOpacity>
+                    <Pressable style={[s.again as ViewStyle, againOff && s.againOff]} disabled={againOff} onPress={() => onAgain(o)} accessibilityRole="button" testID={`order-again-${o.id}`}>
+                      <Text style={[s.againText, againOff && s.againOffText]}>Order again</Text>
+                    </Pressable>
                   )}
                 </View>
               );
             })}
-            {!open && list.length > SHORT && (
-              <TouchableOpacity style={s.viewAll} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`View all orders of ${kitchenName}`} testID="orders-view-all">
-                <Text style={s.viewAllText}>View all</Text>
-              </TouchableOpacity>
+            {more && (
+              <Pressable style={s.all as ViewStyle} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`View all orders of ${kitchenName}`} testID="orders-view-all">
+                <Text style={s.allText}>View all</Text>
+                <InkIcon name="down" size={18} color={tokens.color.mdPrimary} />
+              </Pressable>
             )}
           </View>
         )}
@@ -119,33 +161,3 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = fa
     </View>
   );
 };
-
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  head: { paddingHorizontal: Spacing.base, paddingBottom: Spacing.md },
-  h1: { ...Typography.title, color: Palette.ink },
-  h2: { ...Typography.titleMedium, color: Palette.ink },
-  scroll: { padding: Spacing.base, paddingBottom: Spacing.xxl },
-  center: { flexGrow: 1, justifyContent: "center", padding: Spacing.base },
-  empty: { alignItems: "center", gap: Spacing.sm },
-  meta: { ...Typography.bodySmall, color: Palette.muted },
-  btn: { marginTop: Spacing.md, backgroundColor: Palette.forestGreen, borderRadius: Radius.sm, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
-  btnText: { ...Typography.bodyMedium, color: Palette.white },
-  card: { backgroundColor: Palette.surface, borderRadius: Radius.md, borderWidth: 1, borderColor: Palette.border },
-  group: { padding: Spacing.base, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  groupName: { ...Typography.bodyMedium, color: Palette.ink },
-  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: Spacing.base, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  rowOpen: { flex: 1, flexDirection: "row", alignItems: "center", paddingVertical: Spacing.md, minHeight: 48 },
-  rowMain: { flex: 1 },
-  items: { ...Typography.bodyMedium, color: Palette.ink },
-  sub: { ...Typography.bodySmall, color: Palette.muted, marginTop: 2 },
-  word: { color: Palette.ink },
-  bad: { color: Palette.error },
-  mono: { fontFamily: FontFamilies.mono },
-  chevron: { fontSize: 22, color: Palette.muted, paddingLeft: Spacing.sm },
-  ghost: { marginLeft: Spacing.sm, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: Radius.sm, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, minHeight: 36, justifyContent: "center" },
-  ghostText: { ...Typography.bodySmall, color: Palette.forestGreen },
-  off: { opacity: 0.4 },
-  viewAll: { padding: Spacing.md, alignItems: "center", minHeight: 44, justifyContent: "center" },
-  viewAllText: { ...Typography.bodyMedium, color: Palette.forestGreen },
-});

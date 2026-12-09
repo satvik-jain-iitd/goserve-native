@@ -28,15 +28,19 @@ export const controlsLayout = ({ color, size }: InkTokens) =>
     stepCount: { minWidth: 28, alignItems: "center", justifyContent: "center" },
     stepCountText: { ...inkType("mono", 500, 16, 23.2), color: color.mdOnSurface },
     // .ui-btn (not big): 44 high, 20 at the sides, corners 6; Anek Latin 600 at 16
-    btn: { minHeight: size.tap, minWidth: size.tap, paddingHorizontal: 20, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },
+    btn: { minHeight: size.tap, minWidth: size.tap, paddingHorizontal: size.space5, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },
     btnText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnPrimary },
+    // .ui-btn.ghost: no fill, a 1 px outline, the words in the action colour
+    btnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: color.mdOutline },
+    btnGhostText: { color: color.mdPrimary },
   }) as const;
 
-export const InkSwitch: React.FC<{ value: boolean; onValueChange: (v: boolean) => void; small?: boolean; label: string; testID?: string }> = ({ value, onValueChange, small, label, testID }) => {
+/** Web's .ui-switch. Off (`disabled`) it looks the same and does nothing, as web's (no rule of its own). */
+export const InkSwitch: React.FC<{ value: boolean; onValueChange: (v: boolean) => void; small?: boolean; disabled?: boolean; label: string; testID?: string }> = ({ value, onValueChange, small, disabled = false, label, testID }) => {
   const { tokens } = useInk();
   const s = controlsLayout(tokens);
   return (
-    <Pressable testID={testID} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} hitSlop={10} onPress={() => onValueChange(!value)}
+    <Pressable testID={testID} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled }} disabled={disabled} hitSlop={10} onPress={() => onValueChange(!value)}
       style={[s.track as ViewStyle, small && (s.trackSmall as ViewStyle), value && (s.trackOn as ViewStyle)]}>
       <View style={[s.knob as ViewStyle, small && (s.knobSmall as ViewStyle), { transform: [{ translateX: value ? 20 : 0 }] }]} />
     </Pressable>
@@ -64,12 +68,12 @@ export function InkTabs<K extends string>({ tabs, current, onPick }: { tabs: Ink
 }
 
 /** Web's small Add button (.ui-btn): filled, 44 high. */
-export const InkSmallButton: React.FC<{ label: string; onPress: () => void; accessibilityLabel?: string; testID?: string }> = ({ label, onPress, accessibilityLabel, testID }) => {
+export const InkSmallButton: React.FC<{ label: string; onPress: () => void; ghost?: boolean; accessibilityLabel?: string; testID?: string }> = ({ label, onPress, ghost = false, accessibilityLabel, testID }) => {
   const { tokens } = useInk();
   const s = controlsLayout(tokens);
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress} style={({ pressed }) => [s.btn as ViewStyle, pressed && { transform: [{ scale: 0.97 }] }]}>
-      <Text style={s.btnText}>{label}</Text>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress} style={({ pressed }) => [s.btn as ViewStyle, ghost && (s.btnGhost as ViewStyle), pressed && { transform: [{ scale: 0.97 }] }]}>
+      <Text style={[s.btnText, ghost && s.btnGhostText]}>{label}</Text>
     </Pressable>
   );
 };

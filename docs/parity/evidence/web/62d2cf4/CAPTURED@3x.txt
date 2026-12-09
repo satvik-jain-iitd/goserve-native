@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T21:25Z
+captured:   2026-12-09T21:39Z
 themes:     day,night   sizes: 412x915
-states captured: 78   pictures: 212
+states captured: 78   pictures: 236
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: bill,bill-far,bill-kitchen-changed,deliver-all,deliver-removed,deliver-to-search
+scale:      3   pictures written: 1   only: orders,account,cancelled,declined,eta-big,eta-late,eta-working,tracker-rider-row,signin-code,signin-email,signin-number,signin-password

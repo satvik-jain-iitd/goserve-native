@@ -1,10 +1,11 @@
-// "You": port of origin/main:app/src/screens/AccountScreen.tsx (web ac13c7ab). Same sections, same words, same order.
+// "You": port of origin/main:app/src/screens/AccountScreen.tsx, parity pass 1 (state account at 62d2cf4, measured as a
+// phone draws it). Same sections, same words, same order. The page is web's .ui-you-page: a lime name card and cards by
+// group on the You page colour; the last card holds the two risky actions in the error colour.
 // Data in via props, taps out via callbacks. No network and no auth here.
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet } from "react-native";
+import { View, Text, ScrollView, Pressable, Image, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import { InkButton, InkField, InkIcon, InkInput, InkSheet, InkSheetTitle, InkSwitch, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import SignIn from "./SignIn";
 
 export type Look = "day" | "night";
@@ -28,8 +29,70 @@ export interface AccountScreenProps {
 
 export const buildLabel = (build: string | undefined): string => `Build ${build && build !== "dev" ? build.slice(0, 7) : "dev"}`;
 
-const alertsLine = (a: AccountScreenProps["alerts"]): string =>
-  a === "none" ? "Blocked in your phone settings. Settings › Notifications › GoServe, then come back." : a === "on" ? "On for this phone" : a === "off" ? "Off for this phone" : "";
+// Web lib/alerts.ts (story 1995): "denied" comes from the phone or from the browser, so the line names no one place.
+export const alertsLine = (a: AccountScreenProps["alerts"]): string =>
+  a === "none" ? "Blocked for GoServe. Allow notifications for GoServe in settings, then come back." : a === "on" ? "On for this phone" : a === "off" ? "Off for this phone" : "";
+
+/** Web's You page numbers (ui.css 163 to 164, 222, 330 to 355, 689 to 694, 757, 919 to 934, 35 to 37). */
+export const accountLayout = ({ color, size }: InkTokens) =>
+  ({
+    // .ui-you-page: the You page colour; 12 below the status bar (an iPhone: below the notch), 16 at the sides, 24 under
+    page: { flex: 1, backgroundColor: color.youPage },
+    scroll: { paddingHorizontal: 16, paddingBottom: 24 },
+    // .ui-you-top: the 48 round Back (a 1 px line, the surface, a soft shadow), 12, the title Bricolage 800 22; 16 under
+    top: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
+    back: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: color.mdOutlineVariant, backgroundColor: color.mdSurface, alignItems: "center", justifyContent: "center", boxShadow: [{ offsetX: 0, offsetY: 8, blurRadius: 24, color: "rgba(38, 53, 40, 0.12)" }] },
+    h1: { ...inkType("display", 800, 22, 31.9), letterSpacing: -0.44, color: color.youPageText },
+    cards: { gap: 12 },
+    // .ui-you-card: 4 and 16 inside, a 1 px line, corners 12, the surface; lime: 16 inside, lime soft, dark ink in both themes
+    card: { paddingVertical: 4, paddingHorizontal: 16, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 12, backgroundColor: color.mdSurface },
+    lime: { paddingVertical: 16, paddingHorizontal: 16, backgroundColor: color.limeSoft },
+    risky: { marginTop: 12 },
+    head: { flexDirection: "row", alignItems: "center", gap: 12 },
+    photo: { width: 48, height: 48, borderRadius: 24, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: color.mdPrimary },
+    initial: { ...inkType("display", 800, 20, 24), color: color.mdOnPrimary },
+    who: { flex: 1, minWidth: 0, gap: 2 },
+    h2: { ...inkType("display", 800, 22, 24.2), letterSpacing: -0.44, color: color.mdOnTertiaryContainer },
+    whoSub: { ...inkType("mono", 400, 13, 18.85), color: color.mdOnTertiaryContainer },
+    // .ui-link on lime: 700, underlined, the dark ink
+    link: { ...inkType("body", 700, 16, 23.2), color: color.mdOnTertiaryContainer, textDecorationLine: "underline" },
+    linkTap: { minHeight: 24, justifyContent: "center" },
+    // the place row on lime: 12 above; Change keeps 8 inside but none on the right, so its edge sits under Edit's
+    place: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 },
+    placeWords: { flex: 1, minWidth: 0, gap: 2 },
+    small: { ...inkType("mono", 400, 12, 17.4), color: color.mdOnTertiaryContainer },
+    placeText: { ...inkType("body", 400, 16, 23.2), color: color.mdOnTertiaryContainer },
+    change: { paddingVertical: 8, paddingLeft: 8 },
+    form: { marginTop: 12, gap: 16 },
+    // .ui-google: 16 above, 12 under, a 1 px line under
+    google: { paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant, alignItems: "flex-start" },
+    // .ui-row in a card: 52 high, no line; the words 16 / 23.2; the arrow 20 in the action colour
+    row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52 },
+    rowText: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    go: { ...inkType("body", 400, 20, 20), color: color.mdPrimary },
+    rowLabel: { flex: 1, gap: 2, paddingVertical: 8 },
+    rowStrong: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    rowSub: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    riskyText: { color: color.mdError },
+    error: { ...inkType("body", 600, 14, 20.3), color: color.mdError },
+    // .ui-look: 16 above and under, 8 between, a 1 px line under; .ui-chip: 44 high, 16 inside, a 1 px outline, Anek 500 13
+    look: { gap: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    lookHead: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    chipOn: { backgroundColor: color.mdPrimary, borderColor: color.mdPrimary },
+    chipText: { ...inkType("body", 500, 13, 18.85), color: color.mdOnBackground },
+    chipTextOn: { color: color.mdOnPrimary },
+    // .ui-legal: 16 above (and the column's 12), 8 under; DM Mono 11, centred, the You page's words
+    legal: { marginTop: 16, marginBottom: 8, flexDirection: "row", justifyContent: "center", alignItems: "center" },
+    legalText: { ...inkType("mono", 400, 11, 15.95), color: color.youPageText, textAlign: "center" },
+    legalLink: { textDecorationLine: "underline" },
+    // .ui-edit-bar and .ui-row-pair: 12 above, 16 at the sides, 24 under; two equal halves 12 apart
+    editBar: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 24, backgroundColor: color.youPage, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant },
+    pair: { flexDirection: "row", gap: 12 },
+    half: { flex: 1, paddingHorizontal: 12 },
+    sheetBody: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+  }) as const;
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({
   name, phone, address, photo, email, onName, onPhone, alerts, onAlerts, alertsError, live, onForget, onDeleteAccount,
@@ -37,228 +100,166 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
   look: lookProp, onLook, build,
 }) => {
   const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const s = accountLayout(tokens);
   const [photoBad, setPhotoBad] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name, phone });   // Edit opens a draft; Save applies it, Cancel drops it
-  const [lookOwn, setLookOwn] = useState<Look>("day");
+  const [lookOwn, setLookOwn] = useState<Look>(tokens.theme === "night" ? "night" : "day");
   const look = lookProp ?? lookOwn;
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState<null | { busy: boolean; error: string | null }>(null);
   const pick = (t: Look) => { setLookOwn(t); onLook?.(t); };
-  const arrow = <Text style={styles.go}>›</Text>;
+  const arrow = <Text style={s.go as TextStyle}>›</Text>;
+  const sheetActs = sheetLayout(tokens).button;
 
   return (
-    <View style={[styles.page, { paddingTop: insets.top + 12 }]} testID="account-screen" accessibilityLabel="You">
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <View style={styles.top}>
-          <Pressable testID="back" accessibilityRole="button" accessibilityLabel="Back" onPress={onMenu} style={styles.back}>
-            <GoIcon.Back size={22} color={Palette.ink} />
+    <View style={[s.page as ViewStyle, { paddingTop: insets.top + 12 }]} testID="account-screen" accessibilityLabel="You">
+      <ScrollView contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: 24 + insets.bottom }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View style={s.top as ViewStyle}>
+          <Pressable testID="back" accessibilityRole="button" accessibilityLabel="Back" onPress={onMenu} style={s.back as ViewStyle}>
+            <InkIcon name="back" size={22} color={tokens.color.mdOnSurface} />
           </Pressable>
-          <Text accessibilityRole="header" style={styles.h1}>You</Text>
+          <Text accessibilityRole="header" style={s.h1 as TextStyle}>You</Text>
         </View>
 
+        {/* ponytail: web 62d2cf4 shows a live order as the glass capsule over the menu (story 1895), not here; native keeps this row until the capsule is ported */}
         {live && (
-          <Pressable testID="live" accessibilityRole="button" onPress={live.onOpen} style={styles.live}>
-            <Text style={styles.tag}>{live.label}</Text>
-            <Text style={styles.liveNo}>No. {live.no}</Text>
+          <Pressable testID="live" accessibilityRole="button" onPress={live.onOpen} style={[s.card as ViewStyle, s.row as ViewStyle, { marginBottom: 12 }]}>
+            <Text style={s.rowStrong}>{live.label}</Text>
+            <Text style={[s.rowText, { flex: 1 }, inkType("mono", 400, 13, 18.85)]}>No. {live.no}</Text>
             {arrow}
           </Pressable>
         )}
 
-        <View style={styles.cards}>
-          <View style={[styles.card, styles.lime]} testID="account" accessibilityLabel="Delivery details">
-            <View style={styles.head}>
-              <View style={styles.photo}>
+        <View style={s.cards as ViewStyle}>
+          <View style={[s.card as ViewStyle, s.lime as ViewStyle]} testID="account" accessibilityLabel="Delivery details">
+            <View style={s.head as ViewStyle}>
+              <View style={s.photo as ViewStyle}>
                 {photo && !photoBad
-                  ? <Image source={{ uri: photo }} style={styles.photoImg} onError={() => setPhotoBad(true)} />
-                  : <Text style={styles.initial}>{name.trim().charAt(0).toUpperCase() || "·"}</Text>}
+                  ? <Image source={{ uri: photo }} style={{ width: 48, height: 48 }} onError={() => setPhotoBad(true)} />
+                  : <Text style={s.initial}>{name.trim().charAt(0).toUpperCase() || "·"}</Text>}
               </View>
-              <View style={styles.who}>
-                <Text style={styles.h2} numberOfLines={1}>{name.trim() || "You"}</Text>
-                <Text style={styles.whoSub} numberOfLines={1}>{[phone, email].filter(Boolean).join(" · ") || "No details saved yet"}</Text>
+              <View style={s.who as ViewStyle}>
+                <Text style={s.h2 as TextStyle} numberOfLines={1}>{name.trim() || "You"}</Text>
+                <Text style={s.whoSub} numberOfLines={1}>{[phone, email].filter(Boolean).join(" · ") || "No details saved yet"}</Text>
               </View>
               {!editing && (
-                <Pressable testID="edit" accessibilityRole="button" accessibilityLabel="Edit delivery details" style={styles.linkTap}
+                <Pressable testID="edit" accessibilityRole="button" accessibilityLabel="Edit delivery details" style={s.linkTap as ViewStyle}
                   onPress={() => { setDraft({ name, phone }); setEditing(true); }}>
-                  <Text style={styles.link}>Edit</Text>
+                  <Text style={s.link as TextStyle}>Edit</Text>
                 </Pressable>
               )}
             </View>
             {editing && (
-              <View style={styles.form}>
-                <Text style={styles.label}>Your name</Text>
-                <TextInput testID="acc-name" accessibilityLabel="Your name" style={styles.input} value={draft.name} maxLength={80}
-                  onChangeText={(v) => setDraft({ ...draft, name: v })} />
-                <Text style={styles.label}>Phone</Text>
-                <TextInput testID="acc-phone" accessibilityLabel="Phone" style={[styles.input, styles.mono]} keyboardType="number-pad" maxLength={10}
-                  value={draft.phone} onChangeText={(v) => setDraft({ ...draft, phone: v.replace(/\D/g, "") })} />
+              <View style={s.form as ViewStyle}>
+                <InkField label="Your name">
+                  <InkInput testID="acc-name" accessibilityLabel="Your name" value={draft.name} maxLength={80} onChangeText={(v) => setDraft({ ...draft, name: v })} />
+                </InkField>
+                <InkField label="Phone">
+                  <InkInput testID="acc-phone" accessibilityLabel="Phone" mono keyboardType="number-pad" maxLength={10} value={draft.phone} onChangeText={(v) => setDraft({ ...draft, phone: v.replace(/\D/g, "") })} />
+                </InkField>
               </View>
             )}
-            {/* Web's PlaceRow. Web can show "<n> km from your current location" here; the customer never sees km, so it is always "Serving at". */}
-            <View style={styles.place} accessibilityLabel="Serving at">
-              <View style={styles.placeWords}>
-                <Text style={styles.small}>Serving at</Text>
-                <Text style={styles.placeText}>{address.trim() || "Not set yet"}</Text>
+            {/* Web's PlaceRow. Web can say "Far from your current location"; the customer never sees km (owner rule). */}
+            <View style={s.place as ViewStyle} accessibilityLabel="Serving at">
+              <View style={s.placeWords as ViewStyle}>
+                <Text style={s.small}>Serving at</Text>
+                <Text style={s.placeText}>{address.trim() || "Not set yet"}</Text>
               </View>
-              <Pressable testID="change-address" accessibilityRole="button" accessibilityLabel="Change address" onPress={onAddresses} style={styles.linkTap}>
-                <Text style={styles.link}>Change</Text>
+              <Pressable testID="change-address" accessibilityRole="button" accessibilityLabel="Change address" onPress={onAddresses} style={s.change}>
+                <Text style={s.link as TextStyle}>Change</Text>
               </Pressable>
             </View>
           </View>
 
-          <SignIn name={signedInName} error={signInError} onContinueWithGoogle={onContinueWithGoogle} onSignOut={onSignOut} />
-
-          <View style={styles.card}>
-            <Pressable testID="saved-addresses" accessibilityRole="button" onPress={onAddresses} style={styles.row}><Text style={styles.rowText}>Saved addresses</Text>{arrow}</Pressable>
-            <Pressable testID="your-orders" accessibilityRole="button" onPress={onOrders} style={styles.row}><Text style={styles.rowText}>Your orders</Text>{arrow}</Pressable>
+          <View style={s.google as ViewStyle}>
+            <SignIn name={signedInName} error={signInError} onContinueWithGoogle={onContinueWithGoogle} onSignOut={onSignOut} />
           </View>
 
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <View style={styles.rowLabel}>
-                <Text style={styles.rowStrong}>Order alerts</Text>
-                {alertsLine(alerts) ? <Text style={styles.rowSub}>{alertsLine(alerts)}</Text> : null}
+          <View style={s.card as ViewStyle}>
+            <Pressable testID="saved-addresses" accessibilityRole="button" onPress={onAddresses} style={s.row as ViewStyle}><Text style={s.rowText}>Saved addresses</Text>{arrow}</Pressable>
+            <Pressable testID="your-orders" accessibilityRole="button" onPress={onOrders} style={s.row as ViewStyle}><Text style={s.rowText}>Your orders</Text>{arrow}</Pressable>
+          </View>
+
+          <View style={s.card as ViewStyle}>
+            <View style={s.row as ViewStyle}>
+              <View style={s.rowLabel as ViewStyle}>
+                <Text style={s.rowStrong}>Order alerts</Text>
+                {alertsLine(alerts) ? <Text style={s.rowSub}>{alertsLine(alerts)}</Text> : null}
               </View>
-              <Switch testID="alerts" accessibilityLabel="Order alerts" value={alerts === "on"} disabled={alerts === "none"} onValueChange={onAlerts}
-                trackColor={{ false: Palette.outlineVariant, true: Palette.primary }} />
+              <InkSwitch testID="alerts" label="Order alerts" value={alerts === "on"} disabled={alerts === "none"} onValueChange={onAlerts} />
             </View>
-            {alertsError ? <Text accessibilityRole="alert" style={styles.error}>{alertsError}</Text> : null}
-            <View style={styles.look} accessibilityLabel="Look">
-              <Text style={styles.small}>Look</Text>
-              {/* ponytail: Day and Night only remember the pick here; the app has no theme switch yet (screens read the day Palette). */}
-              <View style={styles.pair}>
+            {alertsError ? <Text accessibilityRole="alert" style={s.error}>{alertsError}</Text> : null}
+            <View style={s.look as ViewStyle} accessibilityLabel="Look">
+              <Text style={s.lookHead} accessibilityRole="header">Look</Text>
+              <View style={s.chips as ViewStyle}>
                 {(["day", "night"] as const).map((t) => (
                   <Pressable key={t} testID={`look-${t}`} accessibilityRole="button" accessibilityState={{ selected: look === t }} onPress={() => pick(t)}
-                    style={[styles.chip, look === t && styles.chipOn]}>
-                    <Text style={[styles.chipText, look === t && styles.chipTextOn]}>{t === "day" ? "Day" : "Night"}</Text>
+                    style={[s.chip as ViewStyle, look === t && s.chipOn]}>
+                    <Text style={[s.chipText, look === t && s.chipTextOn]}>{t === "day" ? "Day" : "Night"}</Text>
                   </Pressable>
                 ))}
               </View>
             </View>
           </View>
 
-          <View style={styles.card}>
-            <Pressable testID="feedback" accessibilityRole="button" onPress={() => { onMenu(); onFeedback(); }} style={styles.row}>
-              <View style={styles.rowLabel}>
-                <Text style={styles.rowStrong}>Send feedback</Text>
-                <Text style={styles.rowSub}>Two lines is enough. We read every note.</Text>
+          <View style={s.card as ViewStyle}>
+            <Pressable testID="feedback" accessibilityRole="button" onPress={() => { onMenu(); onFeedback(); }} style={s.row as ViewStyle}>
+              <View style={s.rowLabel as ViewStyle}>
+                <Text style={s.rowStrong}>Help us improve</Text>
+                <Text style={s.rowSub}>Tell us what to fix or add. We read every note.</Text>
               </View>
               {arrow}
             </Pressable>
           </View>
 
-          <View style={[styles.card, styles.risky]}>
-            <Pressable testID="sign-out" accessibilityRole="button" onPress={() => setSigningOut(true)} style={styles.row}><Text style={[styles.rowText, styles.riskyText]}>Sign out of this phone</Text></Pressable>
-            <Pressable testID="delete-account" accessibilityRole="button" onPress={() => setDeleting({ busy: false, error: null })} style={styles.row}><Text style={[styles.rowText, styles.riskyText]}>Delete my account</Text></Pressable>
+          <View style={[s.card as ViewStyle, s.risky]}>
+            <Pressable testID="sign-out" accessibilityRole="button" onPress={() => setSigningOut(true)} style={s.row as ViewStyle}><Text style={[s.rowText, s.riskyText]}>Sign out of this phone</Text></Pressable>
+            <Pressable testID="delete-account" accessibilityRole="button" onPress={() => setDeleting({ busy: false, error: null })} style={s.row as ViewStyle}><Text style={[s.rowText, s.riskyText]}>Delete my account</Text></Pressable>
           </View>
 
-          <View style={styles.legalRow}>
-            <Pressable testID="privacy" accessibilityRole="link" onPress={onPrivacy} style={styles.legalTap}><Text style={[styles.legal, styles.legalLink]}>Privacy</Text></Pressable>
-            <Text style={styles.legal}> · </Text>
-            <Pressable testID="terms" accessibilityRole="link" onPress={onTerms} style={styles.legalTap}><Text style={[styles.legal, styles.legalLink]}>Terms</Text></Pressable>
+          <View style={s.legal as ViewStyle}>
+            <Text testID="privacy" accessibilityRole="link" onPress={onPrivacy} style={[s.legalText as TextStyle, s.legalLink]}>Privacy</Text>
+            <Text style={s.legalText as TextStyle}> · </Text>
+            <Text testID="terms" accessibilityRole="link" onPress={onTerms} style={[s.legalText as TextStyle, s.legalLink]}>Terms</Text>
           </View>
-          <Text style={styles.legal}>{buildLabel(build)}</Text>
+          <Text style={[s.legalText as TextStyle, { marginTop: 16, marginBottom: 8 }]}>{buildLabel(build)}</Text>
         </View>
       </ScrollView>
 
       {editing && (   /* the answers sit in a bar at the bottom of the page, Cancel left and Save last, right */
-        <View style={styles.editBar}>
-          <View style={styles.pair}>
-            <Pressable testID="edit-cancel" accessibilityRole="button" onPress={() => setEditing(false)} style={[styles.btn, styles.ghost]}><Text style={styles.ghostText}>Cancel</Text></Pressable>
-            <Pressable testID="edit-save" accessibilityRole="button" onPress={() => { onName(draft.name); onPhone(draft.phone); setEditing(false); }} style={styles.btn}><Text style={styles.btnText}>Save</Text></Pressable>
+        <View style={[s.editBar as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>
+          <View style={s.pair as ViewStyle}>
+            <InkButton testID="edit-cancel" variant="ghost" label="Cancel" onPress={() => setEditing(false)} style={s.half} />
+            <InkButton testID="edit-save" label="Save" onPress={() => { onName(draft.name); onPhone(draft.phone); setEditing(false); }} style={s.half} />
           </View>
         </View>
       )}
 
-      <Modal transparent animationType="slide" visible={signingOut} onRequestClose={() => setSigningOut(false)}>
-        <Pressable style={styles.sheetBack} onPress={() => setSigningOut(false)}>
-          <Pressable style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom) }]} accessibilityLabel="Sign out of this phone?" onPress={() => {}}>
-            <Text accessibilityRole="header" style={styles.h2}>Sign out of this phone?</Text>
-            <Text style={styles.sheetBody}>This phone forgets your details. Your orders stay in your account.</Text>
-            <View style={styles.pair}>
-              <Pressable testID="stay-signed-in" accessibilityRole="button" onPress={() => setSigningOut(false)} style={[styles.btn, styles.ghost]}><Text style={styles.ghostText}>Stay signed in</Text></Pressable>
-              <Pressable testID="sign-out-confirm" accessibilityRole="button" onPress={() => { setSigningOut(false); onForget(); }} style={styles.btn}><Text style={styles.btnText}>Sign out</Text></Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
-
-      <Modal transparent animationType="slide" visible={deleting !== null} onRequestClose={() => setDeleting(null)}>
-        <View style={styles.sheetBack}>
-          <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom) }]} accessibilityLabel="Delete your account?">
-            <Text accessibilityRole="header" style={styles.h2}>Delete your account?</Text>
-            <Text style={styles.sheetBody}>Your orders, saved details and Google link are deleted. This cannot be undone.</Text>
-            {deleting?.error ? <Text accessibilityRole="alert" style={styles.error}>{deleting.error}</Text> : null}
-            <View style={styles.pair}>   {/* red Delete left, Keep it last on the right */}
-              <Pressable testID="delete-confirm" accessibilityRole="button" disabled={deleting?.busy} style={[styles.btn, styles.danger]}
-                onPress={async () => { setDeleting({ busy: true, error: null }); const err = await onDeleteAccount(); if (err) setDeleting({ busy: false, error: err }); }}>
-                <Text style={styles.btnText}>{deleting?.busy ? "Deleting…" : "Delete"}</Text>
-              </Pressable>
-              <Pressable testID="keep-it" accessibilityRole="button" disabled={deleting?.busy} onPress={() => setDeleting(null)} style={[styles.btn, styles.ghost]}><Text style={styles.ghostText}>Keep it</Text></Pressable>
-            </View>
+      {(
+        <InkSheet label="Sign out of this phone?" visible={signingOut} onClose={() => setSigningOut(false)} testID="sign-out-sheet">
+          <InkSheetTitle>Sign out of this phone?</InkSheetTitle>
+          <Text style={s.sheetBody}>This phone forgets your details. Your orders stay in your account.</Text>
+          <View style={[s.pair as ViewStyle, sheetActs]}>
+            <InkButton testID="stay-signed-in" variant="ghost" label="Stay signed in" onPress={() => setSigningOut(false)} style={s.half} />
+            <InkButton testID="sign-out-confirm" label="Sign out" onPress={() => { setSigningOut(false); onForget(); }} style={s.half} />
           </View>
-        </View>
-      </Modal>
+        </InkSheet>
+      )}
+
+      {(
+        <InkSheet label="Delete your account?" visible={deleting !== null} testID="delete-sheet">
+          <InkSheetTitle>Delete your account?</InkSheetTitle>
+          <Text style={s.sheetBody}>Your orders, saved details and Google link are deleted. This cannot be undone.</Text>
+          {deleting?.error ? <Text accessibilityRole="alert" style={s.error}>{deleting.error}</Text> : null}
+          <View style={[s.pair as ViewStyle, sheetActs]}>   {/* web story 1705: red Delete left, Keep it last on the right */}
+            <InkButton testID="delete-confirm" variant="danger" waiting={!!deleting?.busy} label={deleting?.busy ? "Deleting…" : "Delete"} style={s.half}
+              onPress={async () => { setDeleting({ busy: true, error: null }); const err = await onDeleteAccount(); if (err) setDeleting({ busy: false, error: err }); }} />
+            <InkButton testID="keep-it" variant="ghost" disabled={!!deleting?.busy} label="Keep it" onPress={() => setDeleting(null)} style={s.half} />
+          </View>
+        </InkSheet>
+      )}
     </View>
   );
 };
-
-const line = Palette.outlineVariant;
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Palette.background },
-  scroll: { paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg },
-  top: { flexDirection: "row", alignItems: "center", gap: Spacing.md, marginBottom: Spacing.base },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -Spacing.md },
-  h1: { fontFamily: FontFamilies.display, fontSize: 22, letterSpacing: -0.4, color: Palette.ink },
-  live: { flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 48, marginBottom: Spacing.md, paddingLeft: Spacing.sm, paddingRight: Spacing.md, borderWidth: 1, borderColor: line, borderRadius: Radius.sm, backgroundColor: Palette.surface },
-  tag: { paddingVertical: 3, paddingHorizontal: Spacing.sm, backgroundColor: Palette.statusCookingBg, color: Palette.statusCooking, fontFamily: FontFamilies.display, fontSize: 12, letterSpacing: 0.7 },
-  liveNo: { flex: 1, fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.ink },
-  go: { color: Palette.primary, fontSize: 20, lineHeight: 22 },
-  cards: { gap: Spacing.md },
-  card: { paddingVertical: Spacing.xs, paddingHorizontal: Spacing.base, borderWidth: 1, borderColor: line, borderRadius: Radius.md, backgroundColor: Palette.surface },
-  lime: { padding: Spacing.base, backgroundColor: Palette.accentLimeSoft },
-  risky: { marginTop: Spacing.md },
-  riskyText: { color: Palette.error },
-  head: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-  photo: { width: 48, height: 48, borderRadius: Radius.pill, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: Palette.primary },   // a photo circle is not a button
-  photoImg: { width: 48, height: 48 },
-  initial: { color: Palette.onPrimary, fontFamily: FontFamilies.display, fontSize: 20 },
-  who: { flex: 1, minWidth: 0, gap: 2 },
-  h2: { fontFamily: FontFamilies.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.4, color: Palette.ink },
-  whoSub: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.ink },
-  linkTap: { minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" },
-  link: { fontFamily: FontFamilies.bodyBold, fontSize: 16, color: Palette.ink, textDecorationLine: "underline" },
-  form: { marginTop: Spacing.md, gap: Spacing.xs },
-  label: { fontFamily: FontFamilies.bodyMedium, fontSize: 14, color: Palette.ink, marginTop: Spacing.sm },
-  input: { minHeight: 48, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Palette.outline, borderRadius: Radius.sm, backgroundColor: Palette.accentLimeSoft, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink },
-  mono: { fontFamily: FontFamilies.mono },
-  place: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, marginTop: Spacing.md },
-  placeWords: { flex: 1, gap: 2 },
-  small: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.textMuted },
-  placeText: { fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink },
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, minHeight: 52 },
-  rowText: { fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink },
-  rowLabel: { flex: 1, gap: 2, paddingVertical: Spacing.sm },
-  rowStrong: { fontFamily: FontFamilies.bodyBold, fontSize: 16, color: Palette.ink },
-  rowSub: { fontFamily: FontFamilies.body, fontSize: 14, color: Palette.textMuted },
-  error: { fontFamily: FontFamilies.body, fontSize: 14, color: Palette.error, marginBottom: Spacing.sm },
-  look: { gap: Spacing.sm, paddingVertical: Spacing.base },
-  pair: { flexDirection: "row", gap: Spacing.md },
-  chip: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: Palette.outline, borderRadius: Radius.sm },
-  chipOn: { backgroundColor: Palette.primary },
-  chipText: { fontFamily: FontFamilies.bodyMedium, fontSize: 16, color: Palette.ink },
-  chipTextOn: { color: Palette.onPrimary },
-  legalRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: Spacing.sm },
-  legalTap: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  legal: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted, textAlign: "center" },
-  legalLink: { textDecorationLine: "underline" },
-  editBar: { paddingTop: Spacing.md, paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg, backgroundColor: Palette.background, borderTopWidth: 1, borderTopColor: line },
-  btn: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Palette.primary, borderRadius: Radius.sm, backgroundColor: Palette.primary },
-  btnText: { fontFamily: FontFamilies.bodyBold, fontSize: 17, color: Palette.onPrimary },
-  ghost: { backgroundColor: "transparent" },
-  ghostText: { fontFamily: FontFamilies.bodyBold, fontSize: 17, color: Palette.primary },
-  danger: { backgroundColor: Palette.error, borderColor: Palette.error },
-  sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" },
-  sheet: { gap: Spacing.md, padding: Spacing.base, backgroundColor: Palette.surface, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md },
-  sheetBody: { fontFamily: FontFamilies.body, fontSize: 16, lineHeight: 22, color: Palette.ink },
-});

@@ -62,3 +62,16 @@ test("OrdersScreen helpers: when, dishes, word", () => {
   assert.equal(word(order("1", "delivered", "")), "");
   assert.equal(word(order("1", "out_for_delivery", "")), "On the way");
 });
+
+test("OrdersScreen: web's numbers (state orders at 62d2cf4, as a phone draws it), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { ordersLayout } = require("./OrdersScreen");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = ordersLayout(t);
+    assert.deepEqual([s.scroll.paddingTop, s.scroll.paddingHorizontal, s.scroll.gap, s.card.borderRadius, s.card.backgroundColor], [16, 20, 16, 16, t.color.mdSurface]);
+    assert.deepEqual([s.group.paddingTop, s.group.paddingBottom, s.groupName.fontSize, s.groupName.lineHeight, s.groupLine.fontSize], [16, 8, 24, 26.4, 12]);
+    assert.deepEqual([s.row.minHeight, s.row.paddingHorizontal, s.row.gap, s.open.paddingVertical, s.items.fontSize, s.items.lineHeight, s.sub.fontSize], [76, 16, 12, 12, 17, 20.4, 14]);
+    assert.deepEqual([s.again.width, s.again.minHeight, s.again.paddingHorizontal, s.againText.fontSize], [112, 44, 8, 14]);
+    assert.equal(s.bad.color, t.color.mdError);
+  }
+});

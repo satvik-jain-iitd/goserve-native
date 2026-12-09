@@ -27,12 +27,12 @@ export function sheetFoot(os: string, bottomInset: number): number {
 }
 
 /** A sheet that rises from the foot. With onClose, a tap outside and the phone's Back close it; without, it must be answered. */
-export const InkSheet: React.FC<{ label: string; onClose?: () => void; children: React.ReactNode; testID?: string }> = ({ label, onClose, children, testID }) => {
+export const InkSheet: React.FC<{ label: string; onClose?: () => void; visible?: boolean; children: React.ReactNode; testID?: string }> = ({ label, onClose, visible = true, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const s = sheetLayout(tokens);
   return (
-    <Modal transparent animationType="slide" visible statusBarTranslucent navigationBarTranslucent onRequestClose={onClose ?? (() => {})}>
+    <Modal transparent animationType="slide" visible={visible} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose ?? (() => {})}>
       <Pressable style={s.back as ViewStyle} onPress={onClose} disabled={!onClose}>
         <Pressable testID={testID} style={[s.sheet as ViewStyle, { paddingBottom: sheetFoot(Platform.OS, insets.bottom) }]} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={label}>
           {children}

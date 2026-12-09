@@ -37,7 +37,7 @@ test("AccountScreen: every web section and string, in web's order", () => {
   const out = html();
   const inOrder = ["You", "Priya", "9876543210 · priya@example.com", "Edit", "Serving at", "12, Boring Road, Patna", "Change", "Continue with Google",
     "Saved addresses", "Your orders", "Order alerts", "On for this phone", "Look", "Day", "Night",
-    "Send feedback", "Two lines is enough. We read every note.", "Sign out of this phone", "Delete my account", "Privacy", "Terms", "Build dev"];
+    "Help us improve", "Tell us what to fix or add. We read every note.", "Sign out of this phone", "Delete my account", "Privacy", "Terms", "Build dev"];
   let at = -1;
   for (const s of inOrder) { const i = out.indexOf(s, at + 1); assert.ok(i > at, `"${s}" is missing or out of order`); at = i; }
 });
@@ -58,7 +58,7 @@ test("AccountScreen: empty details use web's fallback words", () => {
 
 test("AccountScreen: the alerts line follows the state", () => {
   assert.ok(html({ alerts: "off" }).includes("Off for this phone"));
-  assert.ok(html({ alerts: "none" }).includes("Blocked in your phone settings. Settings › Notifications › GoServe, then come back."));
+  assert.ok(html({ alerts: "none" }).includes("Blocked for GoServe. Allow notifications for GoServe in settings, then come back."));
   const ask = html({ alerts: "ask" });
   assert.ok(!ask.includes("for this phone") && !ask.includes("Blocked"));
   assert.ok(html({ alertsError: "Alerts could not be turned on." }).includes("Alerts could not be turned on."));
@@ -101,4 +101,18 @@ test("AccountScreen helper: buildLabel", () => {
   assert.equal(buildLabel(undefined), "Build dev");
   assert.equal(buildLabel("dev"), "Build dev");
   assert.equal(buildLabel("ac13c7ab99"), "Build ac13c7a");
+});
+
+test("AccountScreen: web's numbers (state account at 62d2cf4, as a phone draws it), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { accountLayout } = require("./AccountScreen");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = accountLayout(t);
+    assert.deepEqual([s.page.backgroundColor, s.scroll.paddingHorizontal, s.top.gap, s.top.marginBottom, s.back.width, s.h1.fontSize], [t.color.youPage, 16, 12, 16, 48, 22]);
+    assert.deepEqual([s.cards.gap, s.card.paddingVertical, s.card.paddingHorizontal, s.card.borderRadius, s.card.backgroundColor], [12, 4, 16, 12, t.color.mdSurface]);
+    // the lime card keeps dark ink in Night too
+    assert.deepEqual([s.lime.paddingVertical, s.lime.backgroundColor, s.h2.color, s.link.color], [16, t.color.limeSoft, t.color.mdOnTertiaryContainer, t.color.mdOnTertiaryContainer]);
+    assert.deepEqual([s.row.minHeight, s.rowLabel.paddingVertical, s.look.paddingVertical, s.chip.minHeight, s.chip.paddingHorizontal, s.chipText.fontSize, s.risky.marginTop], [52, 8, 16, 44, 16, 13, 12]);
+    assert.deepEqual([s.google.paddingTop, s.google.paddingBottom, s.legal.marginTop, s.legalText.fontSize, s.legalText.color], [16, 12, 16, 11, t.color.youPageText]);
+  }
 });

@@ -27,10 +27,11 @@ test("SignIn: shows error and help text", () => {
   assert.ok(html.includes("We only use your name"));
 });
 
-test("SignIn: main button is wired to onContinueWithGoogle", () => {
-  let called = false;
-  const el: any = (SignIn as any)({ onContinueWithGoogle: () => { called = true; }, onSignOut: noop });
-  const btn = React.Children.toArray(el.props.children)[0] as any;
-  btn.props.onPress();
-  assert.strictEqual(called, true);
+test("SignIn: main button is wired to onContinueWithGoogle; Sign out to onSignOut", () => {
+  const { stage } = require("../../../../tests/stage");
+  let called = "";
+  stage(React.createElement(SignIn, { onContinueWithGoogle: () => { called = "google"; }, onSignOut: noop })).press("google-signin");
+  assert.strictEqual(called, "google");
+  stage(React.createElement(SignIn, { name: "Asha", onContinueWithGoogle: noop, onSignOut: () => { called = "out"; } })).press("google-signout");
+  assert.strictEqual(called, "out");
 });
