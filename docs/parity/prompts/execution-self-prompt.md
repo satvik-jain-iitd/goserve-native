@@ -45,7 +45,7 @@ Checked 9 Dec 2026 in this cloud workspace, from git, not from the uploaded arch
 | Web `dev` against `main`, in `app/src` | No difference. |
 | Parts web has and native lacks, from that change | `RateCard` and `OrderCapsule`: no file and no mention in native. |
 | Web screens by app (who imports each file) | Customer 18, kitchen 5, rider 4, admin 10, other 3 (ops, health, demo bar). 40 in all. Four customer files are also used by staff apps: sign-in, the code sheet, the pin map and feedback. |
-| Web's accepted pictures | 48: 39 named in `docs/screens.txt`, and 9 more from extra tests in the same spec. |
+| Web's accepted pictures | 48: 39 named in `docs/screens.txt`, and 9 more that have a set-up step in `app/tests/e2e/screensSteps.ts` but no line in `docs/screens.txt`, so web's own CI does not compare them. (Corrected 9 Dec 2026: this row first said the 9 came "from extra tests in the same spec".) Per app: 39 customer, 9 admin, 2 kitchen with a set-up step, none for the rider app. |
 | Web captures, in this workspace | Work. Web's own harness rendered welcome, menu and bill at `62d2cf4` in 12 seconds. |
 | Native install, unit tests, type check, in this workspace | Work. 283 of 283 tests pass. The type check ends with no error. |
 | Android emulator, in this workspace | Not possible. The machine has no hardware virtualisation (no KVM). |
