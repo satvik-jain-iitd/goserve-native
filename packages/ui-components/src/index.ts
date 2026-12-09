@@ -20,3 +20,5 @@ export * from "./InkLanding";
 export * from "./InkMotion";
 export * from "./InkRiderLane";
 export * from "./InkWelcome";
+export * from "./InkStore";
+export * from "./InkParity";

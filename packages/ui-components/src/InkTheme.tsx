@@ -53,3 +53,11 @@ export function InkThemeProvider({ store, children }: { store?: ThemeStore | nul
 
 /** The theme and its tokens for the screen that calls it. */
 export const useInk = (): InkThemeValue => useContext(InkThemeContext);
+
+/** The phone's status bar for the theme in use: dark icons in Day, light at Night (web sets theme-color the same way). */
+export const InkStatusBar: React.FC = () => {
+  const { theme } = useInk();
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { StatusBar } = require("expo-status-bar") as typeof import("expo-status-bar");
+  return <StatusBar style={theme === "night" ? "light" : "dark"} />;
+};

@@ -33,6 +33,7 @@
           ]
         }
       ]
-    ]
+    ],
+    "scheme": "goserve-rider"
   }
 }

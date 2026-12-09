@@ -1,0 +1,19 @@
+# The first three screens at Night. A parity build only (EXPO_PUBLIC_PARITY=1): the link pins Night, as a customer's
+# own Night choice does on web (key gs-theme), and the pin is kept in the app's saved values.
+appId: in.goserve.customer
+---
+- launchApp:
+    clearState: true
+- openLink: goserve-customer://parity?theme=night
+- assertVisible: "Continue with Google"
+- takeScreenshot: 11-welcome-night
+- tapOn: "Continue with Google"
+- extendedWaitUntil:
+    visible: "Turn on alerts"
+    timeout: 15000
+- takeScreenshot: 12-alerts-ask-night
+- tapOn: "I'll check the app myself"
+- extendedWaitUntil:
+    visible: "Use my current location"
+    timeout: 15000
+- takeScreenshot: 13-first-open-ask-night
