@@ -36,6 +36,7 @@ export const INK_ICONS = {
   tabNew: { stroke: 2, d: <><Path d="M4 4h16v16H4z" /><Path d="M8 9h8M8 13h5" /></> },
   tabCooking: { stroke: 2, d: <><Path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" /><Path d="M9 4v3M12 3v4M15 4v3" /></> },
   tabKitchen: { stroke: 2, d: <><Path d="M3 11l9-7 9 7" /><Path d="M5 10v10h14V10" /></> },
+  tabOrders: { stroke: 2, d: <><Circle cx={12} cy={12} r={9} /><Path d="M12 7v5l3 2" /></> },
   tabCity: { stroke: 2, d: <Path d="M3 21h18M5 21V8l4-3v16M9 21V11h6v10M15 21V5l4 3v13" /> },
   tabNumbers: { stroke: 2, d: <Path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
   tabSim: { stroke: 2, d: <><Circle cx={12} cy={12} r={9} /><Path d="M10 8l6 4-6 4z" /></> },
@@ -46,6 +47,7 @@ export const INK_ICONS = {
   backRound: { stroke: 2, d: <Path d="M15 6l-6 6 6 6" /> },
   call: { stroke: 2, d: <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /> },
   navigate: { stroke: 2, d: <Path d="M3 11 21 3l-8 18-2-8-8-2z" /> },
+  trash: { stroke: 2, d: <Path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /> },
   tickBold: { stroke: 3, d: <Path d="M5 12.5l4.5 4.5L19 7.5" /> },
   user: { stroke: 2, d: <><Circle cx={12} cy={8} r={4} /><Path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></> },
 } satisfies Record<string, Mark>;

@@ -42,3 +42,30 @@ test("AdminScreen: settingsInner opens Decisions, Ops, Health and the Payment me
   assert.ok(html("health").includes("health-screen"));
   assert.ok(html("pay").includes("Cash at the door") && !html("pay").includes("Not in the native app yet."));
 });
+
+test("admin: web's numbers (states admin-home, admin-numbers, admin-settings, admin-city and the kitchen sheets at 62d2cf4), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { adminLayout } = require("./adminLayout");
+  const { cityLayout } = require("./AdminCity");
+  const { menuLayout } = require("./AdminMenu");
+  const { locLayout } = require("./KitchenLocation");
+  const { dangerLayout } = require("@goserve/ui-components");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), a = adminLayout(t), c = cityLayout(t), m = menuLayout(t), l = locLayout(t), d = dangerLayout(t);
+    assert.deepEqual([a.orders.paddingTop, a.orders.gap, a.group.paddingTop, a.h2.fontSize, a.h2.marginBottom, a.h2Count.marginLeft], [16, 16, 16, 12, 8, 8]);
+    assert.deepEqual([a.orderRow.paddingVertical, a.orderRow.gap, a.orderRow.minHeight, a.orderItems.fontSize, a.orderItems.lineHeight, a.tagOutline.borderWidth], [16, 16, 64, 17, 20.4, 1]);
+    assert.deepEqual([a.stats.columnGap, a.stat.paddingVertical, a.statV.fontSize, a.statV.lineHeight], [24, 12, 28, 30.8]);
+    assert.deepEqual([a.row.minHeight, a.rowButton.minHeight, a.rowTall.minHeight, a.rowBold.fontSize, a.rowSub.fontSize], [53, 52, 65, 16, 14]);
+    assert.deepEqual([c.padY.paddingVertical, c.trash.width, c.missingMark.width, c.offNotice.borderColor], [12, 40, 16, t.color.mdError]);
+    assert.deepEqual([m.line.minHeight, m.line.gap, m.thumb.width, m.price.fontSize, m.go.fontSize, m.switchRow.minHeight, m.deleteRow.marginTop], [60, 10, 40, 13, 22, 49, 8]);
+    assert.deepEqual([l.row.minHeight, l.row.paddingVertical, l.row.paddingHorizontal, l.icon.width, l.field.gap, l.fieldForm.gap], [64, 12, 14, 40, 6, 4]);
+    assert.deepEqual([d.sheet.paddingTop, d.sheet.paddingHorizontal, d.sheet.borderTopLeftRadius, d.title.lineHeight, d.close.width, d.factKey.width, d.label.marginTop, d.label.marginBottom, d.wordInput.height, d.wordInput.borderRadius, d.acts.paddingTop], [20, 20, 16, 26.4, 44, 88, 16, 6, 48, 8, 16]);
+  }
+});
+
+test("admin Settings: web's ten rows in web's order, then You, then the native-only Other pages (Ops, Health)", () => {
+  const { stage } = require("../../../../tests/stage");
+  const { AdminSettings } = require("./AdminSettings");
+  const st = stage(React.createElement(AdminSettings, { onOpen: () => {}, me: { first: "Amit", email: null } }));
+  assert.deepEqual(st.order(), ["settings-row-pay", "settings-row-offers", "settings-row-fees", "settings-row-rider", "settings-row-login", "settings-row-handover", "settings-row-support", "settings-row-rules", "settings-row-sim", "settings-row-feedback", "settings-signout", "settings-row-ops", "settings-row-health"]);
+});

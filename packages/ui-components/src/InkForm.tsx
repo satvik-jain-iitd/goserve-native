@@ -63,13 +63,14 @@ export const InkField: React.FC<{ label: string; children: React.ReactNode }> = 
 };
 
 /** A box to type in; `mono` for a number, `rows={2}` for a note; `inputRef` reaches the box (to focus it). */
-export type InkInputProps = TextInputProps & { mono?: boolean; rows?: number; inputRef?: React.Ref<React.ElementRef<typeof TextInput>> };
-export const InkInput: React.FC<InkInputProps> = ({ mono = false, rows, style, inputRef, ...rest }) => {
+export type InkInputProps = TextInputProps & { mono?: boolean; rows?: number; plain?: boolean; inputRef?: React.Ref<React.ElementRef<typeof TextInput>> };
+/** `plain`: a form field's own line (.ui-form input: outline-variant); without it, the example field's lighter line (.ui-eg). */
+export const InkInput: React.FC<InkInputProps> = ({ mono = false, rows, plain = false, style, inputRef, ...rest }) => {
   const { tokens } = useInk();
   const s = formLayout(tokens);
   return (
     <TextInput ref={inputRef} placeholderTextColor={s.eg} multiline={!!rows} {...rest}
-      style={[s.box as TextStyle, mono && s.monoBox, rows ? (s.area as TextStyle) : null, style]} />
+      style={[s.box as TextStyle, plain && { borderColor: tokens.color.mdOutlineVariant }, mono && s.monoBox, rows ? (s.area as TextStyle) : null, style]} />
   );
 };
 

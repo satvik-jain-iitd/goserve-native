@@ -1,10 +1,12 @@
 // Port of web origin/main:app/src/screens/AdminOrders.tsx (ac13c7ab), boards A3 and A4.
 // A3: today's orders, live then done. A4: one order with its slip, the calls, the timeline and a cancel with a reason.
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Linking } from "react-native";
-import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
+import { View, Text, Pressable, ScrollView, Linking, Platform, type TextStyle, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { InkButton, InkField, InkIcon, InkInput, InkSlip, InkSlipLine, InkSlipRule, inkType, pageTop, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 import type { Order } from "@goserve/domain-models";
-import { formatCurrencyINR } from "@goserve/shared-utils";
+import { formatRupees } from "@goserve/shared-utils";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 
 import { webStatus, type WebStatus } from "@goserve/domain-models";
@@ -72,17 +74,31 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
     await load();
   };
 
+  const { tokens } = useInk();
+  const insets = useSafeAreaInsets();
+  const a = adminLayout(tokens);
+  const t = timelineLayout(tokens);
+  const money = (r: number) => formatRupees(Math.round(r * 100));   // the native Order holds rupees
+  const tag = (st: WebStatus) => {   // web's TAG classes: placed and accepted outlined muted; cancelled outlined red; ready lime; out dark; delivered green; cooking yellow
+    const look = st === "placed" || st === "accepted" ? { box: [a.tagOutline, { borderColor: tokens.color.textMuted }], text: { color: tokens.color.textMuted } }
+      : st === "cancelled" ? { box: [a.tagOutline, { borderColor: tokens.color.mdError }], text: { color: tokens.color.mdError } }
+      : st === "ready" ? { box: [{ backgroundColor: tokens.color.statusReady }], text: {} }
+      : st === "out_for_delivery" ? { box: [{ backgroundColor: tokens.color.statusOutForDelivery }], text: { color: tokens.color.paper } }
+      : st === "delivered" ? { box: [{ backgroundColor: tokens.color.statusDelivered }], text: { color: tokens.color.onAction } }
+      : { box: [], text: {} };
+    return <View style={[a.tag as ViewStyle, ...(look.box as ViewStyle[])]}><Text style={[a.tagText as TextStyle, look.text as TextStyle]}>{staffLabel(st)}</Text></View>;
+  };
   const row = (o: Order) => {
     const status = webStatus(o.status)!;
     return (
-      <TouchableOpacity key={o.id} style={s.row} onPress={() => onOpenOrder?.(o.id)} accessibilityRole="button" accessibilityLabel={`Open order ${o.displayId}, ${o.customerName || "no name"}`} testID={`admin-order-${o.id}`}>
-        <View style={s.rowMain}>
-          <Text style={s.no}>No. {o.displayId} · {hhmm(o.createdAt)}</Text>
-          <Text style={s.name}>{o.customerName || "No name"}</Text>
-          <Text style={s.sub}>{kitchenName} · <Text style={s.mono}>{formatCurrencyINR(o.pricing.grandTotal)}</Text></Text>
+      <Pressable key={o.id} style={a.orderRow as ViewStyle} onPress={() => onOpenOrder?.(o.id)} accessibilityRole="button" accessibilityLabel={`Open order ${o.displayId}, ${o.customerName || "no name"}`} testID={`admin-order-${o.id}`}>
+        <View style={a.orderMain as ViewStyle}>
+          <Text style={a.orderNo as TextStyle}>No. {o.displayId} · {hhmm(o.createdAt)}</Text>
+          <Text style={a.orderItems as TextStyle}>{o.customerName || "No name"}</Text>
+          <Text style={a.orderSub as TextStyle}>{kitchenName} · <Text style={a.orderSubMono as TextStyle}>{money(o.pricing.grandTotal)}</Text></Text>
         </View>
-        <View style={[s.tag, status === "cancelled" && s.tagBad]}><Text style={[s.tagText, status === "cancelled" && s.tagBadText]}>{staffLabel(status)}</Text></View>
-      </TouchableOpacity>
+        {tag(status)}
+      </Pressable>
     );
   };
 
@@ -92,71 +108,66 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
     const steps = trackerSteps(st);
     const canCancel = CANCELLABLE.includes(st);
     const call = (who: string, kind: string, phone?: string | null) => (
-      <View style={s.callRow}>
-        <View style={s.rowMain}><Text style={s.name}>{who}</Text><Text style={s.sub}>{kind}{phone ? ` · ${phone}` : ""}</Text></View>
+      <View style={[a.row as ViewStyle, a.rowTall as ViewStyle]}>
+        <View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{who}</Text><Text style={a.rowSubMono as TextStyle}>{kind}{phone ? ` · ${phone}` : ""}</Text></View>
         {phone ? (
-          <TouchableOpacity style={s.callBtn} onPress={() => void Linking.openURL(`tel:${phone}`).catch(() => {})} accessibilityRole="button" accessibilityLabel={`Call ${who}`}>
-            <Text style={s.callText}>Call</Text>
-          </TouchableOpacity>
+          <Pressable style={t.call as ViewStyle} onPress={() => void Linking.openURL(`tel:${phone}`).catch(() => {})} accessibilityRole="button" accessibilityLabel={`Call ${who}`}>
+            <InkIcon name="call" size={20} color={tokens.color.mdPrimary} />
+          </Pressable>
         ) : null}
       </View>
     );
     return (
-      <View style={s.screen} testID={testID}>
-        <View style={s.head}>
-          <TouchableOpacity style={s.back} onPress={() => { setCancelling(false); onOpenOrder?.(null); }} accessibilityRole="button" accessibilityLabel="Back to orders" testID="admin-order-back">
-            <Text style={s.backText}>‹</Text>
-          </TouchableOpacity>
-          <Text style={s.h1} accessibilityRole="header">Order</Text>
-          <Text style={s.meta}>No. {o.displayId}</Text>
+      <View style={a.screen as ViewStyle} testID={testID}>
+        <View style={[a.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
+          <Pressable style={a.back as ViewStyle} onPress={() => { setCancelling(false); onOpenOrder?.(null); }} accessibilityRole="button" accessibilityLabel="Back to orders" testID="admin-order-back">
+            <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+          </Pressable>
+          <Text style={a.h1 as TextStyle} accessibilityRole="header">Order</Text>
+          <Text style={a.meta as TextStyle}>No. {o.displayId}</Text>
         </View>
-        <ScrollView contentContainerStyle={s.pad}>
-          <View style={s.slip} accessibilityLabel={`Order ${o.displayId}`}>
-            <View style={s.slipHead}><Text style={s.mono}>{kitchenName}</Text><Text style={s.mono}>Cash</Text></View>
-            <View style={s.stampWrap}><View style={[s.stamp, st === "cancelled" && s.stampBad]}><Text style={[s.stampText, st === "cancelled" && s.tagBadText]}>{staffLabel(st)}</Text></View></View>
-            {o.items.map((i, n) => (
-              <View key={n} style={s.slipLine}><Text style={s.slipItem}>{i.quantity} × {i.name}</Text><Text style={s.mono}>{formatCurrencyINR(i.totalItemPrice)}</Text></View>
-            ))}
-            {o.pricing.deliveryFee === 0 && <View style={s.slipLine}><Text style={s.slipItem}>Delivery</Text><Text style={s.mono}>Free</Text></View>}
-            <View style={s.rule} />
-            <Text style={s.addr}>{addressWords(o)}</Text>
-            <View style={s.rule} />
-            <View style={s.slipLine}><Text style={s.total}>Cash at door</Text><Text style={s.totalMono}>{formatCurrencyINR(o.pricing.grandTotal)}</Text></View>
+        <ScrollView style={a.grow as ViewStyle} contentContainerStyle={{ paddingBottom: 16 }}>
+          <InkSlip flat label={`Order ${o.displayId}`} head={kitchenName} headRight="Cash">
+            <View style={t.stampRow as ViewStyle}><View style={[t.stamp as ViewStyle, { borderColor: stampInk(tokens, st), backgroundColor: stampFill(tokens, st) }]}><Text style={[t.stampText as TextStyle, { color: stampInk(tokens, st) }]}>{staffLabel(st)}</Text></View></View>
+            <View style={{ gap: 8 }}>{o.items.map((i, n) => <InkSlipLine key={n} words={`${i.quantity} × ${i.name}`} figure={money(i.totalItemPrice)} />)}</View>
+            <InkSlipRule />
+            <Text style={t.addr as TextStyle}>{addressWords(o)}</Text>
+            <InkSlipRule />
+            <View style={slipLayout(tokens).total as ViewStyle}><Text style={slipLayout(tokens).totalWord as TextStyle}>Cash at door</Text><Text style={slipLayout(tokens).totalFigure as TextStyle}>{money(o.pricing.grandTotal)}</Text></View>
+          </InkSlip>
+          <View style={[a.group as ViewStyle, a.pad as ViewStyle]} accessibilityLabel="Call">
+            <Text style={a.h2 as TextStyle} accessibilityRole="header">Call</Text>
+            {call(o.customerName || "No name", "Customer", o.customerPhone)}
+            {call(kitchenName, "Kitchen", kitchenPhone)}
+            <View style={[a.row as ViewStyle, a.rowTall as ViewStyle]}>
+              <View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{o.riderId || o.riderName ? "Rider assigned" : "No rider yet"}</Text><Text style={a.rowSubMono as TextStyle}>Rider</Text></View>
+              <Text style={a.rowSubMono as TextStyle}>{o.riderId || o.riderName ? "On the job" : "Not assigned yet"}</Text>
+            </View>
           </View>
-
-          <Text style={s.h2} accessibilityRole="header">Call</Text>
-          {call(o.customerName || "No name", "Customer", o.customerPhone)}
-          {call(kitchenName, "Kitchen", kitchenPhone)}
-          <View style={s.callRow}>
-            <View style={s.rowMain}><Text style={s.name}>{o.riderId || o.riderName ? "Rider assigned" : "No rider yet"}</Text><Text style={s.sub}>Rider</Text></View>
-            <Text style={s.sub}>{o.riderId || o.riderName ? "On the job" : "Not assigned yet"}</Text>
-          </View>
-
           {st !== "cancelled" && (
-            <View style={s.timeline} accessibilityLabel="Order status">
-              {steps.map((step) => (
-                <View key={step.status} style={s.step}>
-                  <View style={[s.dot, step.state === "done" && s.dotDone, step.state === "current" && s.dotNow]} />
-                  <Text style={[s.stepText, step.state === "todo" && s.stepTodo, step.state === "current" && s.stepNow]}>{step.label}</Text>
-                </View>
-              ))}
+            <View style={a.pad as ViewStyle}>
+              <View style={t.box as ViewStyle} accessibilityLabel="Order status">
+                {steps.map((step, n) => (
+                  <View key={step.status} style={[t.li as ViewStyle, n === steps.length - 1 && { borderBottomWidth: 0 }, step.state === "current" && (t.liNow as ViewStyle)]} accessibilityState={{ selected: step.state === "current" }}>
+                    <View style={[t.mark as ViewStyle, step.state === "done" && (t.markDone as ViewStyle), step.state === "current" && (t.markNow as ViewStyle)]} />
+                    <Text style={[t.text as TextStyle, step.state === "done" && (t.textDone as TextStyle), step.state === "current" && (t.textNow as TextStyle)]}>{step.label}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
           {cancelling && (
-            <View style={s.field}>
-              <Text style={s.fieldLabel}>Reason</Text>
-              <TextInput style={s.input} value={reason} onChangeText={setReason} accessibilityLabel="Reason" testID="admin-cancel-reason" />
+            <View style={a.pad as ViewStyle}>
+              <InkField label="Reason"><InkInput value={reason} onChangeText={setReason} accessibilityLabel="Reason" testID="admin-cancel-reason" /></InkField>
             </View>
           )}
-          {line && <Text style={s.error} accessibilityRole="alert">{line}</Text>}
+          {line && <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{line}</Text>}
         </ScrollView>
         {canCancel && (
-          <View style={s.bottom}>
-            {cancelling ? (
-              <TouchableOpacity style={[s.big, s.danger]} onPress={() => void confirm(o.id)} accessibilityRole="button" testID="admin-cancel-confirm"><Text style={s.dangerText}>Confirm cancel</Text></TouchableOpacity>
-            ) : (
-              <TouchableOpacity style={[s.big, s.dangerGhost]} onPress={() => { say(null); setCancelling(true); }} accessibilityRole="button" testID="admin-cancel"><Text style={s.dangerGhostText}>Cancel order</Text></TouchableOpacity>
-            )}
+          <View style={[t.bottom as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>
+            {cancelling
+              ? <InkButton variant="danger" label="Confirm cancel" onPress={() => void confirm(o.id)} testID="admin-cancel-confirm" />
+              : <InkButton variant="ghostDanger" label="Cancel order" onPress={() => { say(null); setCancelling(true); }} testID="admin-cancel" />}
           </View>
         )}
       </View>
@@ -164,71 +175,43 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
   }
 
   return ( // A3
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} testID={testID}>
+    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.orders as ViewStyle} testID={testID}>
       {/* ponytail: "Needs you" (web admin_alarms_v1) is not ported; the mock has no alarms. */}
-      {line && <Text style={s.error} accessibilityRole="alert">{line}</Text>}
-      <Text style={s.h2} accessibilityRole="header">Live <Text style={s.mono}>{live.length}</Text></Text>
-      {live.length === 0 && <Text style={s.metaLine}>No live order right now.</Text>}
-      {live.map(row)}
-      <Text style={[s.h2, s.gap]} accessibilityRole="header">Done <Text style={s.mono}>{done.length}</Text></Text>
-      {done.length === 0 && <Text style={s.metaLine}>Nothing done yet today.</Text>}
-      {done.map(row)}
+      {line && <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{line}</Text>}
+      <View style={a.group as ViewStyle} accessibilityLabel="Live">
+        <View style={{ flexDirection: "row" }} accessibilityRole="header"><Text style={a.h2 as TextStyle}>Live </Text><Text style={[a.h2 as TextStyle, a.h2Count as TextStyle]}>{live.length}</Text></View>
+        {live.length === 0 && <Text style={a.metaText as TextStyle}>No live order right now.</Text>}
+        {live.map(row)}
+      </View>
+      <View style={a.group as ViewStyle} accessibilityLabel="Done">
+        <View style={{ flexDirection: "row" }} accessibilityRole="header"><Text style={a.h2 as TextStyle}>Done </Text><Text style={[a.h2 as TextStyle, a.h2Count as TextStyle]}>{done.length}</Text></View>
+        {done.length === 0 && <Text style={a.metaText as TextStyle}>Nothing done yet today.</Text>}
+        {done.map(row)}
+      </View>
     </ScrollView>
   );
 };
 
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  pad: { padding: Spacing.base, paddingBottom: Spacing.xxl },
-  head: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  backText: { fontSize: 28, lineHeight: 32, color: Palette.ink },
-  h1: { ...Typography.title, color: Palette.ink, flex: 1 },
-  meta: { fontFamily: FontFamilies.mono, fontSize: 12, lineHeight: 18, color: Palette.muted, paddingRight: Spacing.sm },
-  h2: { ...Typography.titleMedium, color: Palette.ink, marginBottom: Spacing.sm },
-  gap: { marginTop: Spacing.lg },
-  metaLine: { ...Typography.bodySmall, color: Palette.muted },
-  row: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  rowMain: { flex: 1, paddingRight: Spacing.md },
-  no: { fontFamily: FontFamilies.mono, fontSize: 12, lineHeight: 18, color: Palette.muted },
-  name: { ...Typography.bodyMedium, color: Palette.ink },
-  sub: { ...Typography.bodySmall, color: Palette.muted },
-  mono: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 20, color: Palette.ink },
-  tag: { borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, backgroundColor: Palette.surface },
-  tagText: { ...Typography.bodySmall, color: Palette.ink },
-  tagBad: { borderColor: Palette.error },
-  tagBadText: { color: Palette.error },
-  slip: { backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.sm, padding: Spacing.base },
-  slipHead: { flexDirection: "row", justifyContent: "space-between" },
-  stampWrap: { alignItems: "flex-start", marginVertical: Spacing.md },
-  stamp: { borderWidth: 2, borderColor: Palette.forestGreen, borderRadius: Radius.xs, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs },
-  stampBad: { borderColor: Palette.error },
-  stampText: { fontFamily: FontFamilies.mono, fontSize: 14, lineHeight: 20, color: Palette.forestGreen },
-  slipLine: { flexDirection: "row", justifyContent: "space-between", gap: Spacing.md, paddingVertical: Spacing.xs },
-  slipItem: { ...Typography.bodyMedium, color: Palette.ink, flex: 1 },
-  rule: { height: 1, backgroundColor: Palette.border, marginVertical: Spacing.md },
-  addr: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 20, color: Palette.ink },
-  total: { ...Typography.bodyMedium, color: Palette.ink, fontWeight: "700" },
-  totalMono: { fontFamily: FontFamilies.mono, fontSize: 16, lineHeight: 22, color: Palette.ink },
-  callRow: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  callBtn: { minWidth: 64, height: 44, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.md },
-  callText: { ...Typography.bodyMedium, color: Palette.forestGreen },
-  timeline: { marginTop: Spacing.lg, gap: Spacing.sm },
-  step: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: Palette.muted, backgroundColor: Palette.surface },
-  dotDone: { borderColor: Palette.forestGreen, backgroundColor: Palette.forestGreen },
-  dotNow: { borderColor: Palette.forestGreen },
-  stepText: { ...Typography.bodyMedium, color: Palette.ink },
-  stepTodo: { color: Palette.muted },
-  stepNow: { fontWeight: "700" },
-  field: { marginTop: Spacing.lg, gap: Spacing.xs },
-  fieldLabel: { ...Typography.bodySmall, color: Palette.ink },
-  input: { height: 48, borderWidth: 1, borderColor: Palette.muted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
-  error: { ...Typography.bodyMedium, color: Palette.error, marginVertical: Spacing.sm },
-  bottom: { padding: Spacing.base, paddingBottom: Spacing.base + 24, borderTopWidth: 1, borderTopColor: Palette.border, backgroundColor: Palette.cream },
-  big: { height: 56, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center" },
-  danger: { backgroundColor: Palette.error },
-  dangerText: { ...Typography.bodyMedium, color: Palette.white },
-  dangerGhost: { borderWidth: 1, borderColor: Palette.error, backgroundColor: Palette.surface },
-  dangerGhostText: { ...Typography.bodyMedium, color: Palette.error },
-});
+const stampInk = ({ color }: InkTokens, st: WebStatus) => st === "preparing" || st === "ready" ? color.mdOnTertiary : st === "placed" ? color.statusPlaced : st === "accepted" ? color.statusAccepted : st === "out_for_delivery" ? color.statusOutForDelivery : st === "delivered" ? color.statusDelivered : color.mdError;
+const stampFill = ({ color }: InkTokens, st: WebStatus) => (st === "preparing" ? color.statusCooking : st === "ready" ? color.statusReady : "transparent");
+
+/** Web's one-order parts (ui.css 62, 72, 83 to 92, 170, 299). */
+export const timelineLayout = ({ color, size, shadow }: InkTokens) =>
+  ({
+    stampRow: { alignItems: "center", paddingTop: 10, paddingBottom: 4 },
+    stamp: { paddingVertical: 8, paddingHorizontal: 16, borderWidth: 3, transform: [{ rotate: "-6deg" }] },
+    stampText: { ...inkType("display", 800, 34, 34), letterSpacing: 2.04 },
+    addr: { ...inkType("mono", 400, 14, 20.3), color: color.mdOnSurface },
+    call: { width: 44, height: 44, borderRadius: size.radiusS, borderWidth: 1, borderColor: color.mdOutline, alignItems: "center", justifyContent: "center" },
+    // .ui-timeline: 16 above and below, a 1 px box with 6 corners on the field paper; rows 10 and 14 inside, 12 to the mark, a line between
+    box: { marginVertical: 16, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface, overflow: "hidden" },
+    li: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    liNow: { backgroundColor: color.raised },
+    mark: { width: 18, height: 18, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 3 },
+    markDone: { backgroundColor: color.mdSurfaceVariant, borderColor: color.mdPrimary },
+    markNow: { backgroundColor: color.mdPrimary, borderColor: color.mdPrimary },
+    text: { ...inkType("body", 400, 16, 23.2), color: color.textMuted },
+    textDone: { ...inkType("body", 500, 16, 23.2), color: color.mdOnSurface },
+    textNow: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    bottom: { gap: 8, paddingTop: 12, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground, boxShadow: [...shadow.elevUp] },
+  }) as const;

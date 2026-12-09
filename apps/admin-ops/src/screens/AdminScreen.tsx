@@ -1,19 +1,13 @@
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-} from "react-native";
+import React, { useCallback, useState } from "react";
+import { View, Text, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import type { Order } from "@goserve/domain-models";
+import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 import { AdminOrders } from "./AdminOrders";
-import { AdminCity, cityTitle, cityBack, type CityView } from "./AdminCity";
+import { AdminCity, type CityView } from "./AdminCity";
 import { readCity, cityCount } from "../lib/city";
-import { AdminNumbers } from "./AdminNumbers";
+import { AdminNumbers, dayNumbers } from "./AdminNumbers";
 import { AdminSim } from "./AdminSim";
 import { AdminGateState } from "./AdminGate";
 import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings";
@@ -51,6 +45,12 @@ export function settingsInner(view: SettingsView): React.ReactNode {
 
 export interface AdminScreenProps {
   gate?: AdminGateState | null;
+  /** A preview or a test: the tab, the orders, an inner Settings screen or a City page to open on. */
+  initialTab?: AdminTab;
+  initialOrders?: Order[];
+  initialSettings?: SettingsView | null;
+  initialCity?: CityView;
+  cityStart?: React.ComponentProps<typeof AdminCity>["start"];
   testID?: string;
 }
 
@@ -74,214 +74,75 @@ const getInitialAdminTab = (): AdminTab => {
 
 export const AdminScreen: React.FC<AdminScreenProps> = ({
   gate,
+  initialTab,
+  initialOrders,
+  initialSettings,
+  initialCity,
+  cityStart,
   testID = "admin-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<AdminTab>(getInitialAdminTab());
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const [tab, setTab] = useState<AdminTab>(() => initialTab ?? getInitialAdminTab());
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   const [orderCount, setOrderCount] = useState({ live: 0, total: 0 });
-  const [setView, setSetView] = useState<SettingsView | null>(null);
-  const [cityView, setCityView] = useState<CityView>({ kind: "list" });
+  const [setView, setSetView] = useState<SettingsView | null>(initialSettings ?? null);
+  const [cityView, setCityView] = useState<CityView>(initialCity ?? { kind: "list" });
+  const onCount = useCallback((live: number, total: number) => setOrderCount({ live, total }), []);
+  const kitchens = readCity().kitchens;
 
-  const getHeaderInfo = () => {
-    switch (tab) {
-      case "orders":
-        return { title: "Orders", meta: `Today · ${orderCount.total}` };
-      case "city":
-        { const n = cityCount(readCity().kitchens); return { title: "City", meta: `${n} ${n === 1 ? "city" : "cities"}` }; }
-      case "numbers":
-        return {
-          title: "Numbers",
-          meta: `Today · ${new Date().toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-          })}`,
-        };
-      case "settings":
-        return { title: "Settings", meta: "" };
-    }
-  };
+  const n = cityCount(kitchens);
+  const head = tab === "orders" ? { h: "Orders", meta: `Today · ${orderCount.total}` }
+    : tab === "city" ? { h: "City", meta: n ? `${n} ${n === 1 ? "city" : "cities"}` : "" }
+    : tab === "numbers" ? { h: "Numbers", meta: `Today · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` }
+    : { h: "Settings", meta: "" };
+  const top = { paddingTop: pageTop(Platform.OS, insets.top) };
 
-  const headerInfo = getHeaderInfo();
-
-  // An inner screen (a Settings row, a kitchen's menu) sits over the tabs with a Back button, as on web.
+  // A City page (a kitchen, the add forms) sits over the tabs and draws its own head, as on web (A6, A7).
+  if (tab === "city" && cityView.kind !== "list") return <View style={a.screen as ViewStyle} testID={testID}><AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} start={cityStart} /></View>;
+  // An inner Settings screen sits over the tabs with a Back button.
   const inner = tab === "settings" && setView
-    ? { title: settingsTitle(setView), body: settingsInner(setView), back: () => setSetView(null) }
-    : tab === "city" && cityView.kind !== "list"
-      ? {
-          title: cityTitle(cityView),
-          body: <AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} />,
-          back: () => setCityView(cityBack(cityView)),
-        }
-      : null;
+    ? { title: settingsTitle(setView), body: settingsInner(setView), back: () => setSetView(null), label: "Back to settings" }
+    : null;
   if (inner) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
-        <StatusBar style="dark" />
-        <View style={styles.header}>
-          <TouchableOpacity onPress={inner.back} accessibilityRole="button" accessibilityLabel="Back" testID="inner-back">
-            <Text style={styles.headerMeta}>‹ Back</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>{inner.title}</Text>
+      <View style={a.screen as ViewStyle} testID={testID}>
+        <InkStatusBar />
+        <View style={[a.head as ViewStyle, top]}>
+          <Pressable style={a.back as ViewStyle} onPress={inner.back} accessibilityRole="button" accessibilityLabel={inner.label} testID="inner-back">
+            <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+          </Pressable>
+          <Text style={a.h1 as TextStyle} numberOfLines={1} accessibilityRole="header">{inner.title}</Text>
         </View>
-        <View style={styles.body}>{inner.body}</View>
+        <View style={a.grow as ViewStyle}>{inner.body}</View>
       </View>
     );
   }
 
+  const ordersView = <AdminOrders openOrderId={openOrder} onOpenOrder={setOpenOrder} onCount={onCount} initialOrders={initialOrders} kitchenName={kitchens[0]?.name ?? "Kitchen"} />;
+  if (tab === "orders" && openOrder) return <View style={a.screen as ViewStyle} testID={testID}><InkStatusBar />{ordersView}</View>;   // A4 sits over the tabs
+
+  const tabs: InkTab<AdminTab>[] = [
+    { key: "orders", label: "Orders", icon: "tabOrders", badge: orderCount.live },
+    { key: "city", label: "City", icon: "tabCity" },
+    { key: "numbers", label: "Numbers", icon: "tabNumbers" },
+    { key: "settings", label: "Settings", icon: "tabSettings" },
+  ];
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]} testID={testID}>
-      <StatusBar style="dark" />
-
-      {/* Top Header */}
-      {!openOrder ? (
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{headerInfo.title}</Text>
-          <Text style={styles.headerMeta}>{headerInfo.meta}</Text>
-        </View>
-      ) : null}
-
-      {/* Screen Body */}
-      <View style={styles.body}>
-        {tab === "orders" ? (
-          <AdminOrders
-            openOrderId={openOrder}
-            onOpenOrder={setOpenOrder}
-            onCount={(live, total) => setOrderCount({ live, total })}
-          />
-        ) : tab === "city" ? (
-          <AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} />
-        ) : tab === "numbers" ? (
-          <AdminNumbers live={orderCount.live} />
-        ) : (
-          <AdminSettings
-            onOpen={setSetView}
-            lines={settingsLines(readSettings())}
-            onSignOut={gate?.signOut}
-            me={gate ? { first: gate.name.split(" ")[0], email: gate.email } : null}
-          />
-        )}
+    <View style={a.screen as ViewStyle} testID={testID}>
+      <InkStatusBar />
+      <View style={[a.head as ViewStyle, top]}>
+        <Text style={a.h1 as TextStyle} numberOfLines={1} accessibilityRole="header">{head.h}</Text>
+        {head.meta ? <Text style={a.meta as TextStyle}>{head.meta}</Text> : null}
       </View>
-
-      {/* Bottom 4 Navigation Tabs */}
-      {!openOrder ? (
-        <View style={styles.tabBar}>
-          <TouchableOpacity
-            style={[styles.tabItem, tab === "orders" && styles.tabItemActive]}
-            onPress={() => setTab("orders")}
-            accessibilityRole="tab"
-            accessibilityLabel="Orders Tab"
-          >
-            <GoIcon.Lightning
-              size={18}
-              color={tab === "orders" ? Palette.forestGreen : Palette.textMuted}
-            />
-            <Text style={[styles.tabLabel, tab === "orders" && styles.tabLabelActive]}>
-              Orders{orderCount.live > 0 ? ` (${orderCount.live})` : ""}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabItem, tab === "city" && styles.tabItemActive]}
-            onPress={() => setTab("city")}
-            accessibilityRole="tab"
-            accessibilityLabel="City Tab"
-          >
-            <GoIcon.Kitchen
-              size={18}
-              color={tab === "city" ? Palette.forestGreen : Palette.textMuted}
-            />
-            <Text style={[styles.tabLabel, tab === "city" && styles.tabLabelActive]}>
-              City
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabItem, tab === "numbers" && styles.tabItemActive]}
-            onPress={() => setTab("numbers")}
-            accessibilityRole="tab"
-            accessibilityLabel="Numbers Tab"
-          >
-            <GoIcon.History
-              size={18}
-              color={tab === "numbers" ? Palette.forestGreen : Palette.textMuted}
-            />
-            <Text style={[styles.tabLabel, tab === "numbers" && styles.tabLabelActive]}>
-              Numbers
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabItem, tab === "settings" && styles.tabItemActive]}
-            onPress={() => setTab("settings")}
-            accessibilityRole="tab"
-            accessibilityLabel="Settings Tab"
-          >
-            <GoIcon.Sparkle
-              size={18}
-              color={tab === "settings" ? Palette.forestGreen : Palette.textMuted}
-            />
-            <Text style={[styles.tabLabel, tab === "settings" && styles.tabLabelActive]}>
-              Settings
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
+      <View style={a.grow as ViewStyle}>
+        {tab === "orders" ? ordersView
+          : tab === "city" ? <AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} />
+          : tab === "numbers" ? <AdminNumbers live={orderCount.live} kitchens={kitchens.map((k) => ({ open: k.open, active: k.active }))} rows={initialOrders ? dayNumbers(initialOrders, kitchens[0]?.name) : undefined} />
+          : <AdminSettings onOpen={setSetView} lines={settingsLines(readSettings())} onSignOut={gate?.signOut} me={gate ? { first: gate.name.split(" ")[0], email: gate.email } : null} />}
+      </View>
+      <InkTabs current={tab} onPick={setTab} tabs={tabs} />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Palette.cream,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: Palette.cream,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: Palette.borderMuted,
-  },
-  headerTitle: {
-    fontFamily: FontFamilies.serif,
-    fontSize: 22,
-    fontWeight: "700",
-    color: Palette.forestGreen,
-  },
-  headerMeta: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 13,
-    color: Palette.textMuted,
-  },
-  body: {
-    flex: 1,
-  },
-  tabBar: {
-    flexDirection: "row",
-    backgroundColor: Palette.cream,
-    borderTopWidth: 1,
-    borderTopColor: Palette.borderMuted,
-  },
-  tabItem: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 12,
-    gap: 4,
-  },
-  tabItemActive: {
-    backgroundColor: "#F2EDE4",
-  },
-  tabLabel: {
-    fontFamily: FontFamilies.sansMedium,
-    fontSize: 11,
-    color: Palette.textMuted,
-  },
-  tabLabelActive: {
-    color: Palette.forestGreen,
-    fontWeight: "700",
-  },
-});

@@ -1,8 +1,12 @@
 // Port of web AdminMenu (GoServe origin/main app/src/screens/AdminMenu.tsx): the dish list of one kitchen and the Edit sheet. Data via props, no network.
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, Switch, Image, Modal, StyleSheet } from "react-native";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { DangerSheet } from "@goserve/ui-components";
+import { View, Text, Pressable, Image, ScrollView, Platform, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  DangerSheet, InkButton, InkDangerSheet, InkDishPlate, InkField, InkIcon, InkInput, InkSheetField, InkStatusBar, InkSwitch, InkVegMark,
+  dangerLayout, inkType, pageTop, useInk, type InkTokens,
+} from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 import { rs } from "@goserve/shared-utils";
 
 export interface DishRow { id: string; name: string; price_paise: number; category?: string | null; veg?: boolean; available?: boolean; image_url?: string | null }
@@ -13,39 +17,87 @@ export interface AdminMenuProps {
   onAdd?: () => void;
   onSave?: (id: string, change: DishChange) => string | null | void;
   onDelete?: (id: string) => string | null | void;
+  /** A preview or a test: the dish whose sheet is open at the start. */
+  startEditing?: string;
   testID?: string;
 }
 
 const rupees = (p: number) => rs((p / 100).toFixed(p % 100 ? 2 : 0));
 const toPaise = (s: string) => (/^\d+(\.\d{1,2})?$/.test(s.trim()) ? Math.round(parseFloat(s) * 100) : null);
 
-export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, testID = "admin-menu" }) => {
-  const [editing, setEditing] = useState<DishRow | null>(null);
+/** Web's menu rows and dish sheet (ui.css 462, 500, 593 to 611): rows 60 high, 12 inside, 10 between parts, the card, a line under;
+ *  the 40 thumb (6 corners); the price DM Mono 500 13; the arrow 22 in the brand colour. */
+export const menuLayout = ({ color, size, shadow }: InkTokens) =>
+  ({
+    line: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 60, paddingHorizontal: 12, borderRadius: size.radiusS, backgroundColor: color.card, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    main: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 },
+    off: { opacity: 0.55 },
+    thumb: { width: 40, height: 40, borderRadius: size.radiusS, borderWidth: 1, borderColor: color.mdOutlineVariant, backgroundColor: color.mdSurfaceVariant, alignItems: "center", justifyContent: "center", boxShadow: [...shadow.elev1] },
+    text: { flexShrink: 1, alignItems: "flex-start", gap: 4 },
+    name: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    soldTag: { borderWidth: 1, borderColor: color.mdError, paddingVertical: 2, paddingHorizontal: 6 },
+    soldText: { ...inkType("display", 800, 11, 13.2), letterSpacing: 0.66, color: color.mdError },
+    price: { ...inkType("mono", 500, 13, 18.85), color: color.mdOnSurface },
+    go: { ...inkType("body", 400, 22, 22), color: color.mdPrimary },
+    // the dish sheet: the 64 photo (8 corners) and the 40 Change photo, 16 under the head; switch rows 48 with a line; the delete row 8 under Save
+    photoRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
+    photo: { width: 64, height: 64, borderRadius: 8, borderWidth: 1, borderColor: color.mdOutlineVariant, backgroundColor: color.mdSurfaceVariant },
+    fileBtn: { minHeight: 40, paddingHorizontal: 24, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    fileText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
+    switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 49, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    switchWord: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    deleteRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48, marginTop: 8 },
+    deleteWords: { flexDirection: "row", alignItems: "center", gap: 8 },
+    deleteText: { ...inkType("body", 400, 16, 23.2), color: color.mdError },
+    // Add a dish: web's form (16 at the top, the gutter, 24 under, 16 between); the Veg row a div row (53)
+    form: { paddingTop: 16, paddingHorizontal: size.gutter, paddingBottom: 24, gap: 16 },
+    vegRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 53, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    vegWord: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    bottom: { paddingTop: 12, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground },
+    pair: { flexDirection: "row", gap: 12 },
+    half: { flex: 1, paddingHorizontal: 12 },
+  }) as const;
+
+export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, startEditing, testID = "admin-menu" }) => {
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const m = menuLayout(tokens);
+  const [editing, setEditing] = useState<DishRow | null>(() => dishes.find((d) => d.id === startEditing) ?? null);
   return (
-    <View testID={testID} accessibilityLabel="Menu" style={s.group}>
-      <Text style={s.h2}>Menu <Text style={s.mono}>{dishes.length} {dishes.length === 1 ? "dish" : "dishes"}</Text></Text>
+    <View testID={testID} accessibilityLabel="Menu" style={a.group as ViewStyle}>
+      <View style={{ flexDirection: "row" }} accessibilityRole="header">
+        <Text style={a.h2 as TextStyle}>Menu </Text>
+        <Text style={[a.h2 as TextStyle, a.h2Count as TextStyle]}>{dishes.length} {dishes.length === 1 ? "dish" : "dishes"}</Text>
+      </View>
       {dishes.map((d) => {
         const off = d.available === false;
         return (
-          <TouchableOpacity key={d.id} style={s.row} accessibilityRole="button" accessibilityLabel={`Edit ${d.name}${off ? " Sold out" : ""} ${rupees(d.price_paise)}`} onPress={() => setEditing(d)}>
-            <View style={[s.main, off && s.off]}>
-              {d.image_url ? <Image source={{ uri: d.image_url }} style={{ width: 40, height: 40, borderRadius: Radius.sm }} /> : <View style={[s.thumb, s.ph]} />}
-              <View style={[s.veg, { borderColor: d.veg !== false ? Palette.forestGreen : Palette.error }]}><View style={[s.vegDot, { backgroundColor: d.veg !== false ? Palette.forestGreen : Palette.error }]} /></View>
-              <Text style={s.name}>{d.name}</Text>
-              {off && <Text style={s.tag}>Sold out</Text>}
+          <Pressable key={d.id} style={m.line as ViewStyle} accessibilityRole="button" accessibilityLabel={`Edit ${d.name}${off ? " Sold out" : ""} ${rupees(d.price_paise)}`} onPress={() => setEditing(d)} testID={`dish-${d.id}`}>
+            <View style={[m.main as ViewStyle, off && (m.off as ViewStyle)]}>
+              {d.image_url ? <Image source={{ uri: d.image_url }} style={m.thumb as ImageStyle} /> : <View style={m.thumb as ViewStyle}><InkDishPlate size={26} color={tokens.color.textMuted} /></View>}
+              <InkVegMark veg={d.veg !== false} color={{ veg: tokens.color.veg, nonveg: tokens.color.nonveg, grey: tokens.color.textMuted }} />
+              <View style={m.text as ViewStyle}>
+                <Text style={m.name as TextStyle}>{d.name}</Text>
+                {off && <View style={m.soldTag as ViewStyle}><Text style={m.soldText as TextStyle}>Sold out</Text></View>}
+              </View>
             </View>
-            <Text style={[s.mono, off && s.off]}>{rupees(d.price_paise)}</Text>
-            <Text style={s.go}>›</Text>
-          </TouchableOpacity>
+            <Text style={[m.price as TextStyle, off && (m.off as TextStyle)]}>{rupees(d.price_paise)}</Text>
+            <Text style={m.go as TextStyle} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+          </Pressable>
         );
       })}
-      <TouchableOpacity style={s.ghost} onPress={onAdd}><Text style={s.ghostText}>+ Add a dish</Text></TouchableOpacity>
+      <View style={{ paddingVertical: 12, alignItems: "flex-start" }}>
+        <Pressable style={[m.fileBtn as ViewStyle, { minHeight: 44 }]} onPress={onAdd} accessibilityRole="button" testID="add-dish-open"><Text style={m.fileText as TextStyle}>+ Add a dish</Text></Pressable>
+      </View>
       {editing && <DishSheet dish={editing} kitchenName={kitchenName} onClose={() => setEditing(null)} onSave={onSave} onDelete={onDelete} />}
     </View>
   );
 };
 
-function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: DishRow; kitchenName?: string; onClose: () => void; onSave?: AdminMenuProps["onSave"]; onDelete?: AdminMenuProps["onDelete"] }) {
+export function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: DishRow; kitchenName?: string; onClose: () => void; onSave?: AdminMenuProps["onSave"]; onDelete?: AdminMenuProps["onDelete"] }) {
+  const { tokens } = useInk();
+  const m = menuLayout(tokens);
+  const dl = dangerLayout(tokens);
   const [name, setName] = useState(dish.name);
   const [price, setPrice] = useState(String(dish.price_paise / 100));
   const [category, setCategory] = useState(dish.category ?? "");
@@ -78,29 +130,27 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
         onConfirm={() => { const f = onDelete?.(dish.id); if (f) { setDeleting(false); setError(f); } else onClose(); }} onClose={() => { setDeleting(false); setWord(""); }} />
     );
   }
-  return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-    <View style={s.back}>
-    <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="Close" />
-    <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={`Edit ${dish.name}`}>
-      <View style={s.head}>
-        <View><Text style={s.h2}>{dish.name}</Text><Text style={s.kicker}>{kitchenName ? `Edit dish · ${kitchenName}` : "Edit dish"}</Text></View>
-        <TouchableOpacity accessibilityLabel="Close" onPress={onClose}><Text style={s.go}>✕</Text></TouchableOpacity>
+  return (   // story #936, board M2-DishEdit: one sheet with every field of a dish, in the danger sheet's frame
+    <InkDangerSheet title={dish.name} kicker={kitchenName ? `Edit dish · ${kitchenName}` : "Edit dish"} label={`Edit ${dish.name}`} onClose={onClose} testID="dish-sheet">
+      <View style={m.photoRow as ViewStyle}>
+        {dish.image_url ? <Image source={{ uri: dish.image_url }} style={m.photo as ImageStyle} /> : <View style={m.photo as ViewStyle} />}
+        {/* ponytail: no photo picker in native yet (web uploads a file); the button stays, and says so. */}
+        <Pressable style={m.fileBtn as ViewStyle} onPress={() => setError("Photos are added from the web admin for now.")} accessibilityRole="button"><Text style={m.fileText as TextStyle}>Change photo</Text></Pressable>
       </View>
-      <Text style={s.label}>Dish name</Text>
-      <TextInput style={s.input} value={name} onChangeText={setName} accessibilityLabel="Dish name" />
-      <Text style={s.label}>Price (Rs)</Text>
-      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} accessibilityLabel="Price (Rs)" />
-      <Text style={s.label}>Category</Text>
-      <TextInput style={s.input} value={category} onChangeText={setCategory} accessibilityLabel="Category" />
-      <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={veg} onValueChange={setVeg} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
-      <View style={s.switchRow}><Text style={s.body}>In stock</Text><Switch accessibilityLabel="In stock" value={inStock} onValueChange={setInStock} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
-      {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-      <TouchableOpacity style={s.btn} onPress={save}><Text style={s.btnText}>Save</Text></TouchableOpacity>
-      <TouchableOpacity style={s.row} onPress={() => setDeleting(true)}><Text style={[s.body, { color: Palette.error, flex: 1 }]}>Delete this dish</Text><Text style={s.go}>›</Text></TouchableOpacity>
-    </View>
-    </View>
-    </Modal>
+      <InkSheetField label="Dish name" value={name} onChangeText={setName} />
+      <View style={dl.two as ViewStyle}>
+        <View style={dl.twoPart as ViewStyle}><InkSheetField label="Price (Rs)" mono keyboardType="decimal-pad" value={price} onChangeText={setPrice} /></View>
+        <View style={dl.twoPart as ViewStyle}><InkSheetField label="Category" value={category} onChangeText={setCategory} /></View>
+      </View>
+      <View style={m.switchRow as ViewStyle}><Text style={m.switchWord as TextStyle}>Veg</Text><InkSwitch label="Veg" value={veg} onValueChange={setVeg} /></View>
+      <View style={m.switchRow as ViewStyle}><Text style={m.switchWord as TextStyle}>In stock</Text><InkSwitch label="In stock" value={inStock} onValueChange={setInStock} /></View>
+      {error && <Text accessibilityRole="alert" style={dl.error as TextStyle}>{error}</Text>}
+      <View style={{ paddingTop: 16 }}><InkButton label="Save" onPress={save} testID="dish-save" /></View>
+      <Pressable style={m.deleteRow as ViewStyle} onPress={() => setDeleting(true)} accessibilityRole="button" testID="dish-delete">
+        <View style={m.deleteWords as ViewStyle}><InkIcon name="trash" size={18} color={tokens.color.mdError} /><Text style={m.deleteText as TextStyle}>Delete this dish</Text></View>
+        <Text style={m.deleteText as TextStyle} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+      </Pressable>
+    </InkDangerSheet>
   );
 }
 
@@ -116,8 +166,12 @@ export function dishProblem(f: { name: string; price: string; category: string; 
   return null;
 }
 
-/** Port of web AddDish: its own screen, "Not now" left and "Add dish" right. */
+/** Port of web AddDish (story #1700): its own screen, the shape of Add a kitchen; "Not now" left and "Add dish" right in the foot. */
 export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => string | null | void; onBack: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const m = menuLayout(tokens);
   const [f, setF] = useState({ name: "", price: "", category: "", description: "", veg: true });
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
@@ -127,62 +181,35 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
     if (failed) return setError(failed);
     onBack();
   };
+  const field = (label: string, value: string, set: (v: string) => void, o: { mono?: boolean; hint?: string; pad?: "decimal-pad" } = {}) => (
+    <InkField label={label}><InkInput plain mono={o.mono} value={value} onChangeText={set} placeholder={o.hint} keyboardType={o.pad ?? "default"} accessibilityLabel={label} /></InkField>
+  );
   return (
-    <View style={s.page} accessibilityLabel="Add a dish">
-      <View style={s.form}>
-        <Text style={s.label}>Dish name</Text>
-        <TextInput style={s.input} value={f.name} onChangeText={(name) => setF({ ...f, name })} accessibilityLabel="Dish name" />
-        <Text style={s.label}>Price (Rs)</Text>
-        <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={f.price} onChangeText={(price) => setF({ ...f, price })} accessibilityLabel="Price (Rs)" />
-        <Text style={s.label}>Category</Text>
-        <TextInput style={s.input} value={f.category} placeholder="Thali, Mains, Breads" placeholderTextColor={Palette.textMuted} onChangeText={(category) => setF({ ...f, category })} accessibilityLabel="Category" />
-        <Text style={s.label}>Short line (optional)</Text>
-        <TextInput style={s.input} value={f.description} placeholder="Slow cooked overnight, butter on top" placeholderTextColor={Palette.textMuted} onChangeText={(description) => setF({ ...f, description })} accessibilityLabel="Short line (optional)" />
-        <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={f.veg} onValueChange={(veg) => setF({ ...f, veg })} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
-        {/* ponytail: no photo here; native has no image picker yet (web uploads a file). */}
-        {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+    <View style={a.screen as ViewStyle} accessibilityLabel="Add a dish">
+      <InkStatusBar />
+      <View style={[a.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
+        <Pressable style={a.back as ViewStyle} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" testID="add-dish-back">
+          <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+        </Pressable>
+        <Text style={a.h1 as TextStyle} accessibilityRole="header">Add a dish</Text>
       </View>
-      <View style={s.bottom}>
-        <TouchableOpacity style={[s.btn, s.ghostBtn]} onPress={onBack} accessibilityRole="button"><Text style={s.ghostText}>Not now</Text></TouchableOpacity>
-        <TouchableOpacity style={s.btn} onPress={submit} accessibilityRole="button"><Text style={s.btnText}>Add dish</Text></TouchableOpacity>
+      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={m.form as ViewStyle} keyboardShouldPersistTaps="handled">
+        {field("Dish name", f.name, (name) => setF({ ...f, name }))}
+        {field("Price (Rs)", f.price, (price) => setF({ ...f, price }), { mono: true, pad: "decimal-pad" })}
+        {field("Category", f.category, (category) => setF({ ...f, category }), { hint: "Thali, Mains, Breads" })}
+        {field("Short line (optional)", f.description, (description) => setF({ ...f, description }), { hint: "Slow cooked overnight, butter on top" })}
+        <View style={m.vegRow as ViewStyle}><Text style={m.vegWord as TextStyle}>Veg</Text><InkSwitch label="Veg" value={f.veg} onValueChange={(veg) => setF({ ...f, veg })} /></View>
+        {/* ponytail: no Photo field here; native has no image picker yet (web uploads a file). */}
+        {error && <Text accessibilityRole="alert" style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]}>{error}</Text>}
+      </ScrollView>
+      <View style={[m.bottom as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>
+        <View style={m.pair as ViewStyle}>
+          <InkButton variant="ghost" label="Not now" onPress={onBack} style={m.half} />
+          <InkButton label="Add dish" onPress={submit} style={m.half} testID="add-dish" />
+        </View>
       </View>
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },
-  page: { flex: 1, backgroundColor: Palette.cream },
-  form: { flex: 1, padding: Spacing.lg, gap: Spacing.sm },
-  bottom: { flexDirection: "row", gap: Spacing.sm, padding: Spacing.lg, borderTopWidth: 1, borderTopColor: (Palette.borderMuted as string) },
-  group: { paddingTop: Spacing.lg, backgroundColor: Palette.cream },   // the page gives the side padding
-  h2: { fontFamily: FontFamilies.sansBold, fontSize: 18, color: Palette.ink, marginBottom: Spacing.sm },
-  mono: { fontFamily: FontFamilies.mono, color: Palette.ink },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: (Palette.borderMuted as string), gap: Spacing.sm },
-  main: { flex: 1, flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  off: { opacity: 0.5 },
-  thumb: { width: 40, height: 40, borderRadius: Radius.sm },
-  ph: { backgroundColor: (Palette.borderMuted as string) },
-  veg: { width: 14, height: 14, borderWidth: 1.5, borderRadius: 2, alignItems: "center", justifyContent: "center" },
-  vegDot: { width: 6, height: 6, borderRadius: 3 },
-  name: { fontFamily: FontFamilies.sansMedium, color: Palette.ink, flexShrink: 1 },
-  tag: { fontFamily: FontFamilies.sansMedium, fontSize: 12, color: Palette.error },
-  go: { color: Palette.textMuted, fontSize: 18 },
-  ghost: { marginTop: Spacing.md, paddingVertical: Spacing.md, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: 6, alignItems: "center" },
-  ghostText: { fontFamily: FontFamilies.sansBold, color: Palette.forestGreen },
-  sheet: { padding: Spacing.lg, paddingBottom: Spacing.lg + 24, backgroundColor: Palette.surface, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, gap: Spacing.sm },
-  head: { flexDirection: "row", justifyContent: "space-between" },
-  kicker: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
-  label: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
-  input: { borderWidth: 1, borderColor: (Palette.borderMuted as string), borderRadius: 6, padding: Spacing.sm, backgroundColor: Palette.surface },
-  switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  body: { fontFamily: FontFamilies.sansMedium, color: Palette.ink },
-  error: { color: Palette.error, fontFamily: FontFamilies.sansMedium },
-  btn: { backgroundColor: Palette.forestGreen, borderRadius: 6, paddingVertical: Spacing.md, alignItems: "center", flex: 1 },
-  btnText: { fontFamily: FontFamilies.sansBold, color: Palette.surface },
-  danger: { backgroundColor: Palette.error },
-  ghostBtn: { backgroundColor: "transparent", borderWidth: 1, borderColor: Palette.forestGreen },
-  pair: { flexDirection: "row", gap: Spacing.sm },
-});
 
 export default AdminMenu;

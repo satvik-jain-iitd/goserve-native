@@ -15,7 +15,7 @@ test("dayNumbers: counts come from the orders; cash is only delivered cash order
   const [row] = dayNumbers(orders);
   assert.deepEqual({ orders: row.orders, delivered: row.delivered, cancelled: row.cancelled, cash: row.cash }, { orders: 5, delivered: 3, cancelled: 1, cash: 500 });
   assert.deepEqual(sumNumbers([row, row]), { orders: 10, delivered: 6, cancelled: 2, cash: 1000 });
-  assert.equal(dayNumbers([])[0].orders, 0);
+  assert.deepEqual(dayNumbers([]), [], "web's read gives a row only for a kitchen with orders today");
 });
 
 test("AdminNumbers: web tiles and one row per kitchen", () => {

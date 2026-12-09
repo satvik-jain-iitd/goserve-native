@@ -1,16 +1,21 @@
 // Port of web origin/main:app/src/screens/AdminCity.tsx (ac13c7ab): the city list (A5), one kitchen (A6),
 // Add a kitchen (A7), Add a person, the rider fix sheet, the remove sheets and Edit details.
-// The parent draws the header and Back for an inner view (view.kind !== "list"), as web does.
+// Each inner view draws its own head and Back, as web does. Parity pass 1 (states admin-city, edit-kitchen, remove-kitchen,
+// add-kitchen, add-kitchen-location) from web's numbers at 62d2cf4.
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Modal, Linking, Share, StyleSheet } from "react-native";
-import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
-import { DangerSheet } from "@goserve/ui-components";
+import { View, Text, Pressable, ScrollView, Linking, Share, Platform, type TextStyle, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  DangerSheet, InkButton, InkDangerSheet, InkField, InkIcon, InkInput, InkSheet, InkSheetField, InkSheetHead, InkSmallButton, InkStatusBar,
+  dangerLayout, inkType, pageTop, useInk, type InkTokens,
+} from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 import { KitchenLocation } from "./KitchenLocation";
 import { AdminMenu, AddDish } from "./AdminMenu";
 import {
   readCity, addKitchen, setKitchenDetails, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
   dishesOf, saveDish, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
-  type KitchenRow, type Person, type PersonKind, type Invite, type KitchenForm,
+  type KitchenRow, type Person, type PersonKind, type Invite, type KitchenForm, type Loc,
 } from "../lib/city";
 
 export type CityView = { kind: "list" } | { kind: "kitchen"; id: string } | { kind: "add" } | { kind: "adddish"; id: string } | { kind: "addperson" };
@@ -26,6 +31,8 @@ export interface AdminCityProps {
   by?: string | null;
   /** A tap on a kitchen's Location row (web opens the pin map there). */
   onOpenLocation?: (k: { id: string; name: string }) => void;
+  /** A preview or a test: the Edit details or Remove sheet open, or the Add a kitchen form filled. */
+  start?: { editing?: boolean; removing?: boolean; dishOpen?: string; form?: KitchenForm; loc?: Loc | null; locWords?: string | null };
   testID?: string;
 }
 
@@ -41,54 +48,69 @@ const when = (iso: string) => `${day(iso)}, ${new Date(iso).toLocaleTimeString("
 const firstName = (p: Person) => (p.email ?? p.user_id).split("@")[0];
 const TAG = { Open: "ready", Closed: "placed", Off: "bad", Online: "ready", Offline: "placed", Invited: "placed", Owner: "ready" } as const;
 
-const Tag: React.FC<{ word: keyof typeof TAG }> = ({ word }) => (
-  <View style={[s.tag, TAG[word] === "ready" ? s.tagReady : TAG[word] === "bad" ? s.tagBad : s.tagPlaced]}><Text style={[s.tagText, TAG[word] === "bad" && s.badText]}>{word}</Text></View>
-);
-const Field: React.FC<{ label: string; value: string; onChange: (t: string) => void; mono?: boolean; pad?: "numeric" | "email"; hint?: string; id?: string }> = ({ label, value, onChange, mono, pad, hint, id }) => (
-  <View style={s.field}>
-    <Text style={s.fieldLabel}>{label}</Text>
-    <TextInput style={[s.input, mono && s.monoInput]} value={value} onChangeText={onChange} placeholder={hint} placeholderTextColor={Palette.textMuted}
-      keyboardType={pad === "numeric" ? "number-pad" : pad === "email" ? "email-address" : "default"} autoCapitalize={pad === "email" ? "none" : "sentences"} accessibilityLabel={label} testID={id} />
-  </View>
-);
-const Btn: React.FC<{ label: string; onPress: () => void; ghost?: boolean; danger?: boolean; small?: boolean; half?: boolean; id?: string; a11y?: string }> = ({ label, onPress, ghost, danger, small, half, id, a11y }) => (
-  <TouchableOpacity style={[s.btn, small && s.btnSmall, half && s.half, ghost ? s.ghost : danger ? s.danger : s.fill]} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} testID={id}>
-    <Text style={ghost ? s.ghostText : s.fillText}>{label}</Text>
-  </TouchableOpacity>
-);
-const Sheet: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
-  <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-    <View style={s.back}>
-      <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} accessibilityLabel="Close" />
-      <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={title}>
-        <Text style={s.sheetTitle} accessibilityRole="header">{title}</Text>
-        {children}
-      </View>
-    </View>
-  </Modal>
-);
-/** Two times of the day as text, "11:00". ponytail: a typed field, not a clock picker; add a picker if admins mistype. */
-const Hours: React.FC<{ f: KitchenForm; set: (f: KitchenForm) => void }> = ({ f, set }) => (
-  <View style={s.two}>
-    <View style={s.twoPart}><Field label="Opens at" value={f.opensAt} onChange={(opensAt) => set({ ...f, opensAt })} mono hint="11:00" /></View>
-    <View style={s.twoPart}><Field label="Closes at" value={f.closesAt} onChange={(closesAt) => set({ ...f, closesAt })} mono hint="23:00" /></View>
-  </View>
-);
+/** Web's City parts beyond the shared admin ones (ui.css 446, 451, 459, 558, 612, 644, 1132 to 1134). */
+export const cityLayout = ({ color, size }: InkTokens) =>
+  ({
+    today: { paddingHorizontal: size.gutter, paddingBottom: 16 },
+    padY: { paddingVertical: 12, alignItems: "flex-start" },   // .ui-pad-y: 12 above and below; the ghost button keeps its own width
+    addBtn: { paddingHorizontal: 24, minHeight: 44, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    addText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
+    acts: { flexDirection: "row", alignItems: "center", gap: 8 },
+    missing: { flexDirection: "row", alignItems: "center", gap: 8 },
+    missingText: { ...inkType("body", 400, 12, 17.4), color: color.mdOnSurface },
+    missingMark: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, borderColor: color.mdOnSurface, alignItems: "center", justifyContent: "center" },
+    missingMarkText: { ...inkType("body", 800, 11, 13), color: color.mdOnSurface },
+    missingAdd: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
+    link: { ...inkType("body", 400, 16, 23.2), color: color.mdPrimary, textDecorationLine: "underline" },
+    trash: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: color.mdError, alignItems: "center", justifyContent: "center" },
+    right: { maxWidth: "60%", textAlign: "right" },
+    danger: { ...inkType("body", 600, 16, 23.2), color: color.mdError },
+    offNotice: { marginTop: 12, padding: 12, borderWidth: 1, borderColor: color.mdError, borderRadius: 6, ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
+    bold: { ...inkType("body", 700, 15, 21.75) },
+    form: { paddingTop: 16, paddingHorizontal: size.gutter, paddingBottom: 24, gap: 16 },
+    two: { flexDirection: "row", gap: 12 },
+    twoPart: { flex: 1, minWidth: 0 },
+    bottom: { gap: 8, paddingTop: 12, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground },
+    pair: { flexDirection: "row", gap: 12 },
+    half: { flex: 1, paddingHorizontal: 12 },
+    pick: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+    radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: color.mdOutline },
+    radioOn: { borderWidth: 6, borderColor: color.mdPrimary },
+    bar: { flexDirection: "row", borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, overflow: "hidden" },
+    barPart: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: color.mdSurface },
+    barLine: { borderLeftWidth: 1, borderLeftColor: color.mdOutlineVariant },
+    barOn: { backgroundColor: color.mdPrimary },
+    barText: { ...inkType("body", 600, 15, 21.75), color: color.mdOnSurface },
+    barOnText: { ...inkType("body", 600, 15, 21.75), color: color.mdOnPrimary },
+    invite: { gap: 8, padding: 14, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 6, backgroundColor: color.card },
+    inviteTitle: { ...inkType("body", 700, 16, 23.2), color: color.mdOnSurface },
+    inviteLink: { flexDirection: "row", alignItems: "center", gap: 12 },
+  }) as const;
 
-export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, onOpenLocation, testID = "admin-city" }) => {
+export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, onOpenLocation, start, testID = "admin-city" }) => {
+  const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const c = cityLayout(tokens);
+  const dl = dangerLayout(tokens);
   const [, setTick] = useState(0);
   const again = () => setTick((t) => t + 1); // the store changed: draw it again
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState<KitchenForm>(start?.form ?? EMPTY);
+  const [formLoc] = useState<Loc | null>(start?.loc ?? null);
   const [who, setWho] = useState<{ email: string; kind: PersonKind; kitchen: string }>({ email: "", kind: "kitchen", kitchen: "" });
   const [rider, setRider] = useState({ name: "", phone: "" });
   const [invited, setInvited] = useState<{ email: string; kind: PersonKind } | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
   const [fix, setFix] = useState<{ user: string; name: string; phone: string; error: string | null } | null>(null);
   const [leaving, setLeaving] = useState<Person | null>(null);
-  const [removing, setRemoving] = useState(false);
+  const [removing, setRemoving] = useState(!!start?.removing);
   const [word, setWord] = useState("");
-  const [editing, setEditing] = useState<KitchenForm | null>(null);
+  const [editing, setEditing] = useState<KitchenForm | null>(() => {
+    if (!start?.editing || view.kind !== "kitchen") return null;
+    const k = readCity().kitchens.find((x) => x.id === view.id);
+    return k ? { name: k.name, pins: k.pin_codes.join(", "), opensAt: k.opens_at ?? "", closesAt: k.closes_at ?? "", phone: k.phone ?? "", address: k.address ?? "", city: k.city ?? "" } : null;
+  });
   const [editError, setEditError] = useState<string | null>(null);
 
   const { kitchens, people, invites, riders, off } = readCity();
@@ -97,7 +119,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
   const go = (v: CityView) => { setError(null); onView(v); };
   const leavePerson = () => { setInvited(null); setAddError(null); setWho({ email: "", kind: "kitchen", kitchen: "" }); setRider({ name: "", phone: "" }); go({ kind: "list" }); };
 
-  const submitKitchen = () => { const failed = addKitchen(form); setError(failed); if (!failed) { setForm(EMPTY); onView({ kind: "list" }); } };
+  const submitKitchen = () => { const failed = addKitchen(form, formLoc); setError(failed); if (!failed) { setForm(EMPTY); onView({ kind: "list" }); } };
   const submitPerson = () => {
     setInvited(null);
     const r = addPerson(who.email, who.kind, who.kitchen || null, who.kind === "rider" ? rider : undefined, new Date().toISOString());
@@ -108,139 +130,192 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
   };
   const saveFix = () => { if (!fix) return; const failed = setRiderDetails(fix.user, fix.name, fix.phone); if (failed) return setFix({ ...fix, error: failed }); setFix(null); };
   const reallyRemove = (p: Person) => { setLeaving(null); setError(removePerson(p)); };
+
+  const top = { paddingTop: pageTop(Platform.OS, insets.top) };
+  const footPad = { paddingBottom: Math.max(24, insets.bottom) };
+  const go$ = <Text style={a.go as TextStyle} accessibilityElementsHidden importantForAccessibility="no">›</Text>;
+  const tag = (word: keyof typeof TAG) => {
+    const kind = TAG[word];
+    return (
+      <View style={[a.tag as ViewStyle, kind === "ready" ? { backgroundColor: tokens.color.statusReady } : [a.tagOutline as ViewStyle, { borderColor: kind === "bad" ? tokens.color.mdError : tokens.color.textMuted }]]}>
+        <Text style={[a.tagText as TextStyle, kind !== "ready" && { color: kind === "bad" ? tokens.color.mdError : tokens.color.textMuted }]}>{word}</Text>
+      </View>
+    );
+  };
+  const groupHead = (word: string, count?: string) => (
+    <View style={{ flexDirection: "row" }} accessibilityRole="header">
+      <Text style={a.h2 as TextStyle}>{word}{count !== undefined ? " " : ""}</Text>
+      {count !== undefined ? <Text style={[a.h2 as TextStyle, a.h2Count as TextStyle]}>{count}</Text> : null}
+    </View>
+  );
+  const pageHead = (title: string, back: () => void, backLabel: string, right?: React.ReactNode) => (
+    <View style={[a.head as ViewStyle, top]}>
+      <Pressable style={a.back as ViewStyle} onPress={back} accessibilityRole="button" accessibilityLabel={backLabel} testID="city-back">
+        <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+      </Pressable>
+      <Text style={a.h1 as TextStyle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+      {right}
+    </View>
+  );
+  const ghost = (label: string, onPress: () => void, id?: string) => (
+    <View style={c.padY as ViewStyle}><Pressable style={c.addBtn as ViewStyle} onPress={onPress} accessibilityRole="button" testID={id}><Text style={c.addText as TextStyle}>{label}</Text></Pressable></View>
+  );
   const trash = (label: string, onPress: () => void) => (
-    <TouchableOpacity style={s.trash} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}><Text style={s.trashText}>✕</Text></TouchableOpacity>
+    <Pressable style={c.trash as ViewStyle} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}><InkIcon name="trash" size={18} color={tokens.color.mdError} /></Pressable>
   );
   const removeButton = (p: Person) => trash(`Remove ${p.email ?? p.user_id}`, () => setLeaving(p));
   const inviteRow = (i: Invite) => (
-    <View key={i.id} style={s.row}>
-      <View style={s.label}><Text style={s.mono}>{i.email}</Text><Text style={s.sub}>{i.kind === "admin" ? "Admin · " : ""}Invited {day(i.created_at)} · not signed in yet</Text></View>
-      <Tag word="Invited" />
-      {trash(`Cancel the invite for ${i.email}`, () => { setError(cancelInvite(i.id)); again(); })}
+    <View key={i.id} style={a.row as ViewStyle}>
+      <View style={a.label as ViewStyle}><Text style={a.rowSubMono as TextStyle}>{i.email}</Text><Text style={a.rowSubMono as TextStyle}>{i.kind === "admin" ? "Admin · " : ""}Invited {day(i.created_at)} · not signed in yet</Text></View>
+      <View style={c.acts as ViewStyle}>{tag("Invited")}{trash(`Cancel the invite for ${i.email}`, () => { setError(cancelInvite(i.id)); again(); })}</View>
     </View>
   );
-  const note = error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null;
-  const removeSheet = leaving && (
-    <Sheet title={`Remove ${leaving.email ?? leaving.user_id}? They lose access at once.`} onClose={() => setLeaving(null)}>
-      <View style={s.pair}><Btn label="Remove" danger half onPress={() => reallyRemove(leaving)} id="person-remove" /><Btn label="Keep" ghost half onPress={() => setLeaving(null)} /></View>
-    </Sheet>
+  const note = error ? <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{error}</Text> : null;
+  const leavingSheet = (
+    <InkSheet label="Remove this person?" visible={leaving !== null} onClose={() => setLeaving(null)} testID="person-sheet">
+      <InkSheetHead title={leaving ? `Remove ${leaving.email ?? leaving.user_id}? They lose access at once.` : ""} onClose={() => setLeaving(null)} />
+      <View style={[c.pair as ViewStyle, { marginTop: 8 }]}>
+        <InkButton variant="danger" label="Remove" onPress={() => leaving && reallyRemove(leaving)} style={c.half} testID="person-remove" />
+        <InkButton variant="ghost" label="Keep" onPress={() => setLeaving(null)} style={c.half} />
+      </View>
+    </InkSheet>
+  );
+  const fieldIn = (label: string, value: string, set: (v: string) => void, o: { mono?: boolean; pad?: "numeric" | "email"; hint?: string; id?: string } = {}) => (
+    <InkField label={label}>
+      <InkInput plain mono={o.mono} value={value} onChangeText={set} placeholder={o.hint} accessibilityLabel={label} testID={o.id}
+        keyboardType={o.pad === "numeric" ? "number-pad" : o.pad === "email" ? "email-address" : "default"} autoCapitalize={o.pad === "email" ? "none" : "sentences"} />
+    </InkField>
   );
 
-  if (view.kind === "add") return (
-    <View style={s.page} testID={testID}>
-      <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        <Field label="Kitchen name" value={form.name} onChange={(name) => setForm({ ...form, name })} id="k-name" />
-        <Field label="City" value={form.city} onChange={(city) => setForm({ ...form, city })} />
-        <Field label="Address" value={form.address} onChange={(address) => setForm({ ...form, address })} />
-        <Field label="Phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} mono pad="numeric" />
-        <Field label="Pin codes" value={form.pins} onChange={(pins) => setForm({ ...form, pins })} mono hint="123456, 123457" />
-        {/* ponytail: the pin map is not in admin-ops yet, so a new kitchen starts with no location. */}
-        <KitchenLocation loc={null} onOpen={() => onOpenLocation?.({ id: "", name: form.name })} />
-        <Hours f={form} set={setForm} />
+  if (view.kind === "add") return (   // A7
+    <View style={a.screen as ViewStyle} testID={testID}>
+      <InkStatusBar />
+      {pageHead("Add a kitchen", () => onView({ kind: "list" }), "Back to city", <Text style={a.meta as TextStyle}>Delhi</Text>)}
+      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
+        {fieldIn("Kitchen name", form.name, (name) => setForm({ ...form, name }), { id: "k-name" })}
+        {fieldIn("City", form.city, (city) => setForm({ ...form, city }))}
+        {fieldIn("Address", form.address, (address) => setForm({ ...form, address }))}
+        {fieldIn("Phone", form.phone, (phone) => setForm({ ...form, phone }), { mono: true, pad: "numeric" })}
+        {fieldIn("Pin codes", form.pins, (pins) => setForm({ ...form, pins }), { mono: true, hint: "123456, 123457" })}
+        <KitchenLocation inForm loc={formLoc} address={start?.locWords ?? null} onOpen={() => onOpenLocation?.({ id: "", name: form.name })} />
+        {/* ponytail: the times are typed ("11:00"); web shows the phone's time picker. */}
+        <View style={c.two as ViewStyle}>
+          <View style={c.twoPart as ViewStyle}>{fieldIn("Opens at", form.opensAt, (opensAt) => setForm({ ...form, opensAt }), { mono: true, hint: "--:--" })}</View>
+          <View style={c.twoPart as ViewStyle}>{fieldIn("Closes at", form.closesAt, (closesAt) => setForm({ ...form, closesAt }), { mono: true, hint: "--:--" })}</View>
+        </View>
         {note}
       </ScrollView>
-      <View style={s.bottom}><Btn label="Save kitchen" onPress={submitKitchen} id="save-kitchen" /></View>
+      <View style={[c.bottom as ViewStyle, footPad]}><InkButton label="Save kitchen" onPress={submitKitchen} testID="save-kitchen" /></View>
     </View>
   );
 
   if (view.kind === "addperson") return (
-    <View style={s.page} testID={testID}>
-      <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        <Field label="Email" value={who.email} onChange={(email) => setWho({ ...who, email })} pad="email" id="p-email" />
-        <Text style={s.fieldLabel}>Role</Text>
-        <View style={s.bar} accessibilityRole="radiogroup">
-          {ROLES.map(([kind, label], i) => (
-            <TouchableOpacity key={kind} style={[s.barPart, i > 0 && s.barLine, who.kind === kind && s.barOn]} onPress={() => setWho({ ...who, kind })} accessibilityRole="radio" accessibilityState={{ selected: who.kind === kind }}>
-              <Text style={who.kind === kind ? s.barOnText : s.barText}>{label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {who.kind === "kitchen" && (
-          <View style={s.field}>
-            <Text style={s.fieldLabel}>Kitchen</Text>
-            {kitchens.filter((k) => k.active).map((k) => (
-              <TouchableOpacity key={k.id} style={s.pick} onPress={() => setWho({ ...who, kitchen: k.id })} accessibilityRole="radio" accessibilityState={{ selected: who.kitchen === k.id }}>
-                <View style={[s.radio, who.kitchen === k.id && s.radioOn]} /><Text style={s.name}>{k.name}</Text>
-              </TouchableOpacity>
+    <View style={a.screen as ViewStyle} testID={testID}>
+      <InkStatusBar />
+      {pageHead("Add a person", leavePerson, "Back")}
+      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
+        {fieldIn("Email", who.email, (email) => setWho({ ...who, email }), { pad: "email", id: "p-email" })}
+        {/* ponytail: web uses a select for the role and the kitchen; native shows the same choices as one bar and a list. */}
+        <InkField label="Role">
+          <View style={c.bar as ViewStyle} accessibilityRole="radiogroup">
+            {ROLES.map(([kind, label], i) => (
+              <Pressable key={kind} style={[c.barPart as ViewStyle, i > 0 && (c.barLine as ViewStyle), who.kind === kind && (c.barOn as ViewStyle)]} onPress={() => setWho({ ...who, kind })} accessibilityRole="radio" accessibilityState={{ selected: who.kind === kind }}>
+                <Text style={(who.kind === kind ? c.barOnText : c.barText) as TextStyle}>{label}</Text>
+              </Pressable>
             ))}
           </View>
+        </InkField>
+        {who.kind === "kitchen" && (
+          <InkField label="Kitchen">
+            {kitchens.filter((k) => k.active).map((k) => (
+              <Pressable key={k.id} style={c.pick as ViewStyle} onPress={() => setWho({ ...who, kitchen: k.id })} accessibilityRole="radio" accessibilityState={{ selected: who.kitchen === k.id }}>
+                <View style={[c.radio as ViewStyle, who.kitchen === k.id && (c.radioOn as ViewStyle)]} /><Text style={a.rowText as TextStyle}>{k.name}</Text>
+              </Pressable>
+            ))}
+          </InkField>
         )}
         {who.kind === "rider" && (
           <>
-            <Field label="Name" value={rider.name} onChange={(name) => setRider({ ...rider, name })} />
-            <Field label="Mobile number (10 digits)" value={rider.phone} onChange={(phone) => setRider({ ...rider, phone })} mono pad="numeric" />
+            {fieldIn("Name", rider.name, (name) => setRider({ ...rider, name }))}
+            {fieldIn("Mobile number (10 digits)", rider.phone, (phone) => setRider({ ...rider, phone }), { mono: true, pad: "numeric" })}
           </>
         )}
-        {addError && <Text style={s.error} accessibilityRole="alert">{addError}</Text>}
+        {addError && <Text style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]} accessibilityRole="alert">{addError}</Text>}
         {invited && (
-          <View style={s.invite} accessibilityRole="summary">
-            <Text style={s.name}>Invite ready for {invited.email}</Text>
-            <Text style={s.meta}>{invited.kind === "admin" ? INVITE_WORDS.admin : `They open the ${invited.kind} link and tap Continue with Google once. Nothing to install. ${invited.kind === "kitchen" ? "Their kitchen" : "Their deliveries"} open on that first sign-in.`}</Text>
-            <View style={s.inviteLink}>
-              <Text style={[s.mono, s.label]}>{inviteLink(invited.kind)}</Text>
-              <Btn label="Share the link" ghost small onPress={() => void Share.share({ message: `${INVITE_WORDS[invited.kind]} https://${inviteLink(invited.kind)}` }).catch(() => undefined)} />
+          <View style={c.invite as ViewStyle} accessibilityRole="summary">
+            <Text style={c.inviteTitle as TextStyle}>Invite ready for {invited.email}</Text>
+            <Text style={a.metaText as TextStyle}>{invited.kind === "admin" ? INVITE_WORDS.admin : `They open the ${invited.kind} link and tap Continue with Google once. Nothing to install. ${invited.kind === "kitchen" ? "Their kitchen" : "Their deliveries"} open on that first sign-in.`}</Text>
+            <View style={c.inviteLink as ViewStyle}>
+              <Text style={[a.rowSubMono as TextStyle, { flex: 1 }]}>{inviteLink(invited.kind)}</Text>
+              <InkSmallButton ghost small label="Share the link" onPress={() => void Share.share({ message: `${INVITE_WORDS[invited.kind]} https://${inviteLink(invited.kind)}` }).catch(() => undefined)} />
             </View>
           </View>
         )}
       </ScrollView>
-      <View style={[s.bottom, s.pair]}><Btn label="Not now" ghost half onPress={leavePerson} /><Btn label="Add person" half onPress={submitPerson} id="add-person" /></View>
+      <View style={[c.bottom as ViewStyle, footPad]}>
+        <View style={c.pair as ViewStyle}>
+          <InkButton variant="ghost" label="Not now" onPress={leavePerson} style={c.half} />
+          <InkButton label="Add person" onPress={submitPerson} style={c.half} testID="add-person" />
+        </View>
+      </View>
     </View>
   );
 
   if (view.kind === "adddish") return <AddDish onAdd={(d) => addDish(view.id, d)} onBack={() => onView({ kind: "kitchen", id: view.id })} />;
 
   const k: KitchenRow | null = view.kind === "kitchen" ? kitchens.find((x) => x.id === view.id) ?? null : null;
-  if (k) {
+  if (k) {   // A6
     const gone = off[k.id];
     const hours = k.opens_at && k.closes_at ? `${k.opens_at} to ${k.closes_at}` : "Not set";
     const fact = (label: string, value: string, mono = true) => (
-      <View style={s.row}><Text style={s.name}>{label}</Text><Text style={[mono ? s.mono : s.meta, s.right]}>{value}</Text></View>
+      <View style={a.row as ViewStyle}><Text style={a.rowText as TextStyle}>{label}</Text><Text style={[(mono ? a.rowSubMono : a.rowSub) as TextStyle, !mono && (c.right as TextStyle)]}>{value}</Text></View>
     );
     return (
-      <View style={s.page} testID={testID}>
-        <ScrollView contentContainerStyle={s.pad}>
-          <View style={s.stateLine}><Tag word={stateOf(k)} /></View>
+      <View style={a.screen as ViewStyle} testID={testID}>
+        <InkStatusBar />
+        {pageHead(k.name, () => onView({ kind: "list" }), "Back to city", tag(stateOf(k)))}
+        <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle}>
           {!k.active && (
-            <Text style={s.offNotice} accessibilityRole="summary">
-              <Text style={s.bold}>This kitchen is off.</Text> Customers cannot see it or order from it.{gone ? ` Turned off by ${(gone.by ?? "an admin").split("@")[0]}, ${when(gone.at)}.` : ""}
+            <Text style={c.offNotice as TextStyle} accessibilityRole="summary">
+              <Text style={c.bold as TextStyle}>This kitchen is off.</Text> Customers cannot see it or order from it.{gone ? ` Turned off by ${(gone.by ?? "an admin").split("@")[0]}, ${when(gone.at)}.` : ""}
             </Text>
           )}
           {fact("Pin codes", k.pin_codes.length ? k.pin_codes.join(" · ") : "none")}
           {fact("Hours", hours)}
           {fact("Phone", k.phone ?? "Not set")}
           {fact("Address", k.address ?? "Not set", false)}
-          <TouchableOpacity style={s.row} accessibilityRole="button" testID="edit-details"
+          <Pressable style={[a.row as ViewStyle, a.rowButton as ViewStyle]} accessibilityRole="button" testID="edit-details"
             onPress={() => { setEditError(null); setEditing({ name: k.name, pins: k.pin_codes.join(", "), opensAt: k.opens_at ?? "", closesAt: k.closes_at ?? "", phone: k.phone ?? "", address: k.address ?? "", city: k.city ?? "" }); }}>
-            <Text style={[s.name, s.label]}>Edit details</Text><Text style={s.chev}>›</Text>
-          </TouchableOpacity>
-          <View style={s.gap}><KitchenLocation loc={k.loc} address={k.loc ? k.address : null} onOpen={() => onOpenLocation?.(k)} /></View>
+            <Text style={a.rowText as TextStyle}>Edit details</Text>{go$}
+          </Pressable>
+          <KitchenLocation loc={k.loc} address={k.loc ? k.address : null} onOpen={() => onOpenLocation?.(k)} />
           {note}
           <View accessibilityLabel="Staff">
-            <Text style={s.h2}>Staff <Text style={s.count}>{staffOf(k.id).length}{invitesOf(k.id).length > 0 ? ` · ${invitesOf(k.id).length} invited` : ""}</Text></Text>
+            {groupHead("Staff", `${staffOf(k.id).length}${invitesOf(k.id).length > 0 ? ` · ${invitesOf(k.id).length} invited` : ""}`)}
             {staffOf(k.id).length === 0 && invitesOf(k.id).length === 0 && (
-              <Text style={s.meta}>{k.active ? "No staff yet. Add a person from the City tab." : "Staff were taken off when this kitchen was turned off. Add them again after you turn it on."}</Text>
+              <Text style={a.metaText as TextStyle}>{k.active ? "No staff yet. Add a person from the City tab." : "Staff were taken off when this kitchen was turned off. Add them again after you turn it on."}</Text>
             )}
             {staffOf(k.id).map((p) => (
-              <View key={p.user_id} style={s.row}><View style={s.label}><Text style={s.name}>{firstName(p)}</Text><Text style={s.sub}>{p.email ?? p.user_id}</Text></View>{removeButton(p)}</View>
+              <View key={p.user_id} style={a.row as ViewStyle}><View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{firstName(p)}</Text><Text style={a.rowSubMono as TextStyle}>{p.email ?? p.user_id}</Text></View>{removeButton(p)}</View>
             ))}
             {invitesOf(k.id).map(inviteRow)}
           </View>
-          <AdminMenu dishes={dishesOf(k.id)} kitchenName={k.name} onAdd={() => go({ kind: "adddish", id: k.id })}
+          <AdminMenu dishes={dishesOf(k.id)} kitchenName={k.name} startEditing={start?.dishOpen} onAdd={() => go({ kind: "adddish", id: k.id })}
             onSave={(id, change) => { saveDish(k.id, id, change); again(); }} onDelete={(id) => { deleteDish(k.id, id); again(); }} />
           {k.active && (
-            <View accessibilityLabel="Leaving GoServe">
-              <Text style={s.h2}>Leaving GoServe <Text style={s.count}>Asks twice</Text></Text>
-              <TouchableOpacity style={s.row} onPress={() => { setWord(""); setRemoving(true); }} accessibilityRole="button" testID="remove-kitchen">
-                <View style={s.label}><Text style={[s.name, s.badText]}>Remove this kitchen</Text><Text style={s.sub}>Customers stop seeing it today. It stays in the city list as Off.</Text></View>
-                <Text style={s.chev}>›</Text>
-              </TouchableOpacity>
+            <View style={a.group as ViewStyle} accessibilityLabel="Leaving GoServe">
+              {groupHead("Leaving GoServe", "Asks twice")}
+              <Pressable style={[a.row as ViewStyle, a.rowTall as ViewStyle, { minHeight: 64 }]} onPress={() => { setWord(""); setRemoving(true); }} accessibilityRole="button" testID="remove-kitchen">
+                <View style={a.label as ViewStyle}><Text style={c.danger as TextStyle}>Remove this kitchen</Text><Text style={a.rowSubMono as TextStyle}>Customers stop seeing it today. It stays in the city list as Off.</Text></View>
+                {go$}
+              </Pressable>
             </View>
           )}
         </ScrollView>
         {(k.phone || !k.active) && (
-          <View style={s.bottom}>
-            {k.phone ? <Btn label={`Call ${k.name}`} ghost={!k.active} onPress={() => void Linking.openURL(`tel:${k.phone}`).catch(() => undefined)} /> : null}
-            {!k.active && <Btn label="Turn kitchen back on" onPress={() => { setError(turnKitchenOn(k.id)); again(); }} id="turn-on" />}
+          <View style={[c.bottom as ViewStyle, footPad]}>
+            {k.phone ? <InkButton variant={k.active ? "primary" : "ghost"} label={`Call ${k.name}`} onPress={() => void Linking.openURL(`tel:${k.phone}`).catch(() => undefined)} /> : null}
+            {!k.active && <InkButton label="Turn kitchen back on" onPress={() => { setError(turnKitchenOn(k.id)); again(); }} testID="turn-on" />}
           </View>
         )}
         {removing && (
@@ -250,22 +325,26 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
             word="REMOVE" value={word} onValue={setWord} confirmLabel="Remove" leaveLabel="Keep it open" after="Open orders must finish first."
             onConfirm={() => { removeKitchen(k.id, by, new Date().toISOString()); setRemoving(false); again(); }} onClose={() => setRemoving(false)} />
         )}
-        {editing && (
-          <Sheet title={k.name} onClose={() => setEditing(null)}>
-            <Text style={s.kicker}>Edit details</Text>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <Field label="Kitchen name" value={editing.name} onChange={(name) => setEditing({ ...editing, name })} />
-              <Field label="Pin codes" value={editing.pins} onChange={(pins) => setEditing({ ...editing, pins })} mono hint="123456, 123457" />
-              <Hours f={editing} set={setEditing} />
-              <Field label="Phone" value={editing.phone} onChange={(phone) => setEditing({ ...editing, phone })} mono pad="numeric" />
-              <Field label="City" value={editing.city} onChange={(city) => setEditing({ ...editing, city })} />
-              <Field label="Address" value={editing.address} onChange={(address) => setEditing({ ...editing, address })} />
-              {editError && <Text style={s.error} accessibilityRole="alert">{editError}</Text>}
-              <Btn label="Save" onPress={() => { const failed = setKitchenDetails(k.id, editing); if (failed) return setEditError(failed); setEditing(null); }} id="save-details" />
+        {editing && (   // story #990, board K-EditKitchen: the fields of Add a kitchen, in the danger sheet's frame
+          <InkDangerSheet title={k.name} kicker="Edit details" label={`Edit ${k.name}`} onClose={() => setEditing(null)} testID="edit-sheet">
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
+              <InkSheetField label="Kitchen name" value={editing.name} onChangeText={(name) => setEditing({ ...editing, name })} />
+              <InkSheetField label="Pin codes" mono value={editing.pins} onChangeText={(pins) => setEditing({ ...editing, pins })} placeholder="123456, 123457" keyboardType="number-pad" />
+              <View style={dl.two as ViewStyle}>
+                <View style={dl.twoPart as ViewStyle}><InkSheetField label="Opens at" mono value={editing.opensAt} onChangeText={(opensAt) => setEditing({ ...editing, opensAt })} placeholder="--:--" /></View>
+                <View style={dl.twoPart as ViewStyle}><InkSheetField label="Closes at" mono value={editing.closesAt} onChangeText={(closesAt) => setEditing({ ...editing, closesAt })} placeholder="--:--" /></View>
+              </View>
+              <InkSheetField label="Phone" mono value={editing.phone} onChangeText={(phone) => setEditing({ ...editing, phone })} keyboardType="number-pad" />
+              <InkSheetField label="City" value={editing.city} onChangeText={(city) => setEditing({ ...editing, city })} />
+              <InkSheetField label="Address" rows={2} value={editing.address} onChangeText={(address) => setEditing({ ...editing, address })} />
+              {editError && <Text style={dl.error as TextStyle} accessibilityRole="alert">{editError}</Text>}
+              <View style={dl.sheetActs as ViewStyle}>
+                <InkButton label="Save" onPress={() => { const failed = setKitchenDetails(k.id, editing); if (failed) return setEditError(failed); setEditing(null); }} testID="save-details" />
+              </View>
             </ScrollView>
-          </Sheet>
+          </InkDangerSheet>
         )}
-        {removeSheet}
+        {leavingSheet}
       </View>
     );
   }
@@ -280,115 +359,62 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
     }),
     ...riderPeople.filter((p) => !riders.some((r) => r.user_id === p.user_id)).map((p) => ({ key: p.user_id, name: p.email ?? "Rider", sub: "Not set up as a rider yet · add them again", online: false, person: p as Person | null, missing: false, rawName: "", rawPhone: "" })),
   ];
-  return (
-    <ScrollView style={s.page} contentContainerStyle={s.pad} testID={testID}>
+  return (   // A5
+    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle} testID={testID}>
       {note}
-      <View accessibilityLabel="Kitchens">
-        <Text style={s.h2}>Kitchens <Text style={s.count}>{open} open · {kitchens.length - open} closed</Text></Text>
+      <View style={a.group as ViewStyle} accessibilityLabel="Kitchens">
+        {groupHead("Kitchens", `${open} open · ${kitchens.length - open} closed`)}
         {kitchens.map((x) => (
-          <View key={x.id}>
-            <TouchableOpacity style={s.row} testID={`kitchen-${x.id}`} accessibilityRole="button" accessibilityLabel={`Open kitchen ${x.name}`} onPress={() => go({ kind: "kitchen", id: x.id })}>
-              <View style={s.label}><Text style={s.name}>{x.name}</Text><Text style={s.sub}>{kitchenLine(x, staffOf(x.id).map(firstName), invitesOf(x.id).length)}</Text></View>
-              <Tag word={stateOf(x)} />
-            </TouchableOpacity>
-          </View>
+          <Pressable key={x.id} style={[a.row as ViewStyle, a.rowButton as ViewStyle]} testID={`kitchen-${x.id}`} accessibilityRole="button" accessibilityLabel={`Open kitchen ${x.name}`} onPress={() => go({ kind: "kitchen", id: x.id })}>
+            <View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{x.name}</Text><Text style={a.rowSubMono as TextStyle}>{kitchenLine(x, staffOf(x.id).map(firstName), invitesOf(x.id).length)}</Text></View>
+            {tag(stateOf(x))}
+          </Pressable>
         ))}
-        <View style={s.gap}><Btn label="+ Add a kitchen" ghost onPress={() => go({ kind: "add" })} id="add-kitchen" /></View>
+        {ghost("+ Add a kitchen", () => go({ kind: "add" }), "add-kitchen")}
       </View>
-      <View accessibilityLabel="Riders">
-        <Text style={s.h2}>Riders <Text style={s.count}>{online} online · {riderRows.length - online} off</Text></Text>
+      <View style={a.group as ViewStyle} accessibilityLabel="Riders">
+        {groupHead("Riders", `${online} online · ${riderRows.length - online} off`)}
         {riderRows.map((r) => (
-          <View key={r.key} style={s.row}>
-            <View style={s.label}>
-              <Text style={s.name}>{r.name}</Text>
-              {r.missing ? <Text style={[s.sub, s.badText]}>! Name and number missing</Text> : <Text style={s.sub}>{r.sub}</Text>}
+          <View key={r.key} style={a.row as ViewStyle}>
+            <View style={a.label as ViewStyle}>
+              <Text style={a.rowLabel as TextStyle}>{r.name}</Text>
+              {r.missing
+                ? <View style={c.missing as ViewStyle}><View style={c.missingMark as ViewStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={c.missingMarkText as TextStyle}>!</Text></View><Text style={c.missingText as TextStyle}>Name and number missing</Text></View>
+                : <Text style={a.rowSubMono as TextStyle}>{r.sub}</Text>}
             </View>
-            {r.missing && <TouchableOpacity style={s.link} onPress={() => setFix({ user: r.key, name: r.rawName, phone: r.rawPhone, error: null })} accessibilityRole="button"><Text style={s.linkText}>Add</Text></TouchableOpacity>}
-            {r.person && removeButton(r.person)}
-            <Tag word={r.online ? "Online" : "Offline"} />
+            <View style={c.acts as ViewStyle}>
+              {r.missing && <Pressable style={c.missingAdd as ViewStyle} onPress={() => setFix({ user: r.key, name: r.rawName, phone: r.rawPhone, error: null })} accessibilityRole="button" accessibilityLabel={`Add the name and number of ${r.name}`}><Text style={c.link as TextStyle}>Add</Text></Pressable>}
+              {r.person && removeButton(r.person)}
+              {tag(r.online ? "Online" : "Offline")}
+            </View>
           </View>
         ))}
         {invites.filter((i) => i.kind !== "kitchen").map(inviteRow)}
         {people.filter((p) => p.kind === "admin").map((p) => (
-          <View key={p.user_id} style={s.row}>
-            <View style={s.label}><Text style={s.name}>{firstName(p)}</Text><Text style={s.sub}>Admin · {p.email ?? p.user_id}</Text></View>
-            {isOwner(p) ? <Tag word="Owner" /> : removeButton(p)}
+          <View key={p.user_id} style={a.row as ViewStyle}>
+            <View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{firstName(p)}</Text><Text style={a.rowSubMono as TextStyle}>Admin · {p.email ?? p.user_id}</Text></View>
+            {isOwner(p) ? tag("Owner") : removeButton(p)}
           </View>
         ))}
-        <View style={s.gap}><Btn label="+ Add a person" ghost onPress={() => go({ kind: "addperson" })} id="add-person-open" /></View>
+        {ghost("+ Add a person", () => go({ kind: "addperson" }), "add-person-open")}
       </View>
-      {removeSheet}
-      {fix && (
-        <Sheet title="Rider's name and number" onClose={() => setFix(null)}>
-          <Field label="Name" value={fix.name} onChange={(name) => setFix({ ...fix, name })} />
-          <Field label="Mobile number (10 digits)" value={fix.phone} onChange={(phone) => setFix({ ...fix, phone })} mono pad="numeric" />
-          {fix.error && <Text style={s.error} accessibilityRole="alert">{fix.error}</Text>}
-          <View style={s.pair}><Btn label="Not now" ghost half onPress={() => setFix(null)} /><Btn label="Save" half onPress={saveFix} /></View>
-        </Sheet>
-      )}
+      {leavingSheet}
+      <InkSheet label="Rider's name and number" visible={fix !== null} onClose={() => setFix(null)} testID="fix-sheet">
+        <InkSheetHead title="Rider's name and number" onClose={() => setFix(null)} />
+        {fix && (
+          <>
+            {fieldIn("Name", fix.name, (name) => setFix({ ...fix, name }))}
+            {fieldIn("Mobile number (10 digits)", fix.phone, (phone) => setFix({ ...fix, phone }), { mono: true, pad: "numeric" })}
+            {fix.error && <Text style={dl.error as TextStyle} accessibilityRole="alert">{fix.error}</Text>}
+            <View style={c.pair as ViewStyle}>
+              <InkButton variant="ghost" label="Not now" onPress={() => setFix(null)} style={c.half} />
+              <InkButton label="Save" onPress={saveFix} style={c.half} />
+            </View>
+          </>
+        )}
+      </InkSheet>
     </ScrollView>
   );
 };
-
-const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Palette.cream },
-  pad: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
-  h2: { ...Typography.titleMedium, color: Palette.ink, marginTop: Spacing.lg, marginBottom: Spacing.xs },
-  count: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
-  row: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.border, gap: Spacing.sm },
-  label: { flex: 1 },
-  name: { ...Typography.bodyMedium, color: Palette.ink },
-  sub: { fontFamily: FontFamilies.mono, fontSize: 12, lineHeight: 18, color: Palette.textMuted, marginTop: 2 },
-  mono: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 20, color: Palette.ink },
-  meta: { ...Typography.bodySmall, color: Palette.textMuted },
-  right: { flex: 1, textAlign: "right" },
-  bold: { fontWeight: "700" },
-  chev: { fontSize: 22, color: Palette.textMuted },
-  gap: { marginTop: Spacing.md },
-  stateLine: { flexDirection: "row", marginBottom: Spacing.sm },
-  tag: { borderRadius: Radius.sm, paddingVertical: 4, paddingHorizontal: Spacing.sm, borderWidth: 1 },
-  tagReady: { borderColor: Palette.forestGreen, backgroundColor: Palette.surface },
-  tagPlaced: { borderColor: Palette.border, backgroundColor: Palette.surface },
-  tagBad: { borderColor: Palette.error, backgroundColor: Palette.surface },
-  tagText: { fontFamily: FontFamilies.mono, fontSize: 12, lineHeight: 16, color: Palette.ink },
-  badText: { color: Palette.error },
-  offNotice: { ...Typography.bodySmall, color: Palette.ink, borderWidth: 1, borderColor: Palette.error, borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.sm, backgroundColor: Palette.surface },
-  field: { marginBottom: Spacing.md },
-  fieldLabel: { ...Typography.bodySmall, color: Palette.ink, marginBottom: Spacing.xs },
-  input: { minHeight: 48, borderWidth: 1, borderColor: Palette.textMuted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
-  monoInput: { fontFamily: FontFamilies.mono },
-  two: { flexDirection: "row", gap: Spacing.md },
-  twoPart: { flex: 1 },
-  bar: { flexDirection: "row", borderWidth: 1, borderColor: Palette.textMuted, borderRadius: Radius.sm, marginBottom: Spacing.md, overflow: "hidden" },
-  barPart: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", backgroundColor: Palette.surface },
-  barLine: { borderLeftWidth: 1, borderLeftColor: Palette.textMuted },
-  barOn: { backgroundColor: Palette.forestGreen },
-  barText: { ...Typography.bodyMedium, color: Palette.ink },
-  barOnText: { ...Typography.bodyMedium, color: Palette.white },
-  pick: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, minHeight: 48 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: Palette.textMuted, backgroundColor: Palette.surface },
-  radioOn: { borderColor: Palette.forestGreen, borderWidth: 6 },
-  invite: { borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: Radius.sm, padding: Spacing.md, gap: Spacing.sm, backgroundColor: Palette.surface },
-  inviteLink: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  bottom: { padding: Spacing.lg, gap: Spacing.sm, borderTopWidth: 1, borderTopColor: Palette.border, backgroundColor: Palette.cream },
-  pair: { flexDirection: "row", gap: Spacing.sm },
-  half: { flex: 1 },
-  btn: { minHeight: 48, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.base },
-  btnSmall: { minHeight: 44 },
-  fill: { backgroundColor: Palette.forestGreen },
-  danger: { backgroundColor: Palette.error },
-  ghost: { borderWidth: 1, borderColor: Palette.forestGreen, backgroundColor: Palette.surface },
-  fillText: { ...Typography.bodyMedium, color: Palette.white },
-  ghostText: { ...Typography.bodyMedium, color: Palette.forestGreen },
-  trash: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.sm, backgroundColor: Palette.surface },
-  trashText: { fontSize: 16, color: Palette.error },
-  link: { minHeight: 44, justifyContent: "center", paddingHorizontal: Spacing.sm },
-  linkText: { ...Typography.bodyMedium, color: Palette.forestGreen },
-  error: { ...Typography.bodyMedium, color: Palette.error, marginVertical: Spacing.sm },
-  back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },
-  sheet: { backgroundColor: Palette.surface, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.lg, paddingBottom: Spacing.lg + 24, maxHeight: "90%" },
-  sheetTitle: { ...Typography.titleMedium, color: Palette.ink, marginBottom: Spacing.md },
-  kicker: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted, marginBottom: Spacing.md },
-});
 
 export default AdminCity;

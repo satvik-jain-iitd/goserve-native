@@ -24,14 +24,15 @@ export type Settings = {
   methods: DoorMethod[]; qr: boolean;
   earlyOn: boolean; earlyAmount: number;              // rupees
   incentiveOn: boolean; incentive: number; pastDays: number;
-  otpLogin: boolean; handoverKitchen: boolean; handoverCustomer: boolean;
+  otpLogin: boolean; emailLogin: boolean; handoverKitchen: boolean; handoverCustomer: boolean;
   supportPhone: string | null;
   stamps: Partial<Record<keyof Omit<Settings, "stamps">, Stamp>>;
 };
 
+// The server's own defaults (web supabase/migrations at 62d2cf4): both ways to pay at the door, 7 past days, every code switch off.
 export const DEFAULTS: Settings = {
-  fee: 0, swapPct: 10, methods: ["cash"], qr: false, earlyOn: false, earlyAmount: 100,
-  incentiveOn: false, incentive: 10, pastDays: 0, otpLogin: false, handoverKitchen: false, handoverCustomer: false, supportPhone: null, stamps: {},
+  fee: 0, swapPct: 10, methods: ["cash", "upi_door"], qr: false, earlyOn: false, earlyAmount: 100,
+  incentiveOn: false, incentive: 10, pastDays: 7, otpLogin: false, emailLogin: false, handoverKitchen: false, handoverCustomer: false, supportPhone: null, stamps: {},
 };
 
 let store: Settings = { ...DEFAULTS, stamps: {} };
@@ -61,7 +62,7 @@ export function settingsLines(s: Settings): Record<"pay" | "offers" | "fees" | "
     offers: s.earlyOn ? `Early friend offer is on, ${rs(s.earlyAmount)} off` : "Early friend offer is off",
     fees: `Delivery fee ${rs(s.fee)} · swap discount ${s.swapPct}%`,
     rider: `${s.pastDays} past days · incentive ${s.incentiveOn ? rs(s.incentive) : "off"}`,
-    login: `Phone code login is ${s.otpLogin ? "on" : "off"}`,
+    login: `Phone code ${s.otpLogin ? "on" : "off"} · email code ${s.emailLogin ? "on" : "off"}`,
     handover: `Kitchen ${s.handoverKitchen ? "on" : "off"} · customer ${s.handoverCustomer ? "on" : "off"}`,
     support: s.supportPhone ? "Support phone is set" : "Support phone is not set",
   };

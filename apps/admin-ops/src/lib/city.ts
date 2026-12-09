@@ -78,6 +78,8 @@ const id = (p: string) => `${p}-new-${++n}`;
 
 export const readCity = (): City => state;
 export const resetCity = (): void => { state = seed(); n = 0; };
+/** A preview or a test starts from its own city (web's set-up for the state it draws). */
+export const loadCity = (c: City): void => { state = c; };
 
 const fromForm = (f: KitchenForm) => ({ name: f.name.trim(), city: f.city.trim() || null, address: f.address.trim(), phone: f.phone.trim(), pin_codes: parsePins(f.pins).pins, opens_at: f.opensAt || null, closes_at: f.closesAt || null });
 const nameTaken = (name: string, except?: string) => state.kitchens.some((k) => k.id !== except && k.name.trim().toLowerCase() === name.trim().toLowerCase());
