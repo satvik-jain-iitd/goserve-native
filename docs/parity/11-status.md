@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `33a2cea` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `c7b0fe8` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 204 (37%). Matched on a phone: 0 of 549. Not looked at: 346.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 210 (38%). Matched on a phone: 0 of 549. Not looked at: 340.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 925 | 17 | 61 | 0 | 2 | 123 | 0 | 1 |
+| All items | 919 | 17 | 62 | 0 | 2 | 128 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 54 |  | 17 |  |  | 8 |  |  |
+| States with a web picture | 79 | 48 |  | 18 |  |  | 13 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 129. Closed: 7. Superseded: 12.
+Open: 130. Closed: 7. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 51 | 66 | 12 | 0 |
+| Open | 51 | 66 | 13 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 24, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 25, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 115, E2 6, E1 5, E4 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 115, E2 6, E1 5, E4 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 115, E2 6, E1 5, E4 3. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 25 (BUILT 24, VERIFIED 1). Checks on Android: 3.
+Work items: 26 (BUILT 25, VERIFIED 1). Checks on Android: 3.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -106,6 +106,7 @@ Work items: 25 (BUILT 24, VERIFIED 1). Checks on Android: 3.
 | WRK-0023 | behaviour | hereRow, distanceM, NEAR_M, Spot; the here mark and the row order; the app keeps the phone's place | REQ-01; FND-0144 | BUILT | f248eb3 | Web's unit tests ported. Not yet: the server's address_near_m, and web's pick on open. |
 | WRK-0024 | screen | InkSlip, InkSlipLine, InkSlipRule, InkForm (InkField, InkInput, InkChangeRow, InkPayRow, InkRadio), InkHead (pageTop, chevron, under); BillView | REQ-01; FND-0145; FND-0146 | BUILT | c29dce4 | Pixel hints 0.17 / 0.71 / 0.64%. The three old Bill parts removed. |
 | WRK-0025 | screen | ordersLayout, accountLayout; InkSmallButton 24 inside and ghost, InkButton danger, InkSwitch off, InkSheet visible; SignIn on the shared buttons | REQ-01; FND-0148 | BUILT | 33a2cea | Pixel hints 0.07% and 0.08%. |
+| WRK-0026 | screen | placedLayout, stampLook, Roll; InkSlip headRight; InkHead right; InkButton ghostDanger; map and go icons | REQ-01; FND-0149 | BUILT | c7b0fe8 | Pixel hints 0.14 to 0.83%. |
 
 ## Decisions for the owner
 
@@ -155,9 +156,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 59 | 2026-12-10 | agent | Builder | Web's sheet as a shared part and the menu's two location sheets on it (WRK-0022, `e0ab071`); the bill bar by the owner's rule M146 (FND-0142). Behind a sheet web blurs 4 px; native has web's no-glass look (FND-0143, a question for the owner). 344 of 344 tests pass. | `packages/ui-components/src/InkSheet.tsx` |
 | 60 | 2026-12-10 | agent | QA | VER-0003: Night on Android (2cde365) agrees with web's phone-true Night in its top 700 dp, 0.90 to 1.74% of pixels; MMKV builds. The Night flow now also closes and opens the app to see the pin kept. scripts/android_compare.py saved for the next runs. | `docs/parity/10-verification.csv` |
 | 61 | 2026-12-10 | agent | Builder | Story 1608 ported (WRK-0023, `f248eb3`, FND-0144): the saved row the phone is at says here and comes first. Found by the deliver-recents preview. 356 of 356 tests pass. | `apps/customer/src/lib/addresses.ts` |
 | 62 | 2026-12-10 | agent | Builder | The Bill rebuilt from web's phone-true numbers (WRK-0024, `c29dce4`): preview 0.17% Day. Web's teeth are md-surface on card paper (FND-0145, for web); the kitchen-changed data is not wired (FND-0146). The shared head now pads 12 below Android's status bar, as web. 350 of 350 tests pass. | `apps/customer/src/screens/BillScreen.tsx` |
 | 63 | 2026-12-10 | agent | QA | Android at 0ddfbaa reached Serving at (deliver-empty): the head sat 12 dp high (FND-0147, already fixed in e410ce3 by web's top rule); the two cards stack (FND-0140); the keyboard is up (the search opens focused); no 'Where you are now' row (native's place is always a saved row, a marked shortcut). Not a verification: the states' data differ. | `docs/parity/evidence/android/0ddfbaa/` |
 | 64 | 2026-12-10 | agent | Builder | History and You rebuilt (WRK-0025, `33a2cea`): previews 0.07% and 0.08%. Found on the way: web's .ui-btn has 24 inside, not 20 (every small button, the menu's Add included). The live capsule is not ported (FND-0148). 352 of 352 tests pass. | `apps/customer/src/screens/AccountScreen.tsx` |
+| 65 | 2026-12-10 | agent | Builder | The order page rebuilt (WRK-0026, `c7b0fe8`): six states previewed at 0.14 to 0.83%; the three-row window slides as web's. The rider's ping line waits for tracking data (FND-0149). 353 of 353 tests pass. | `apps/customer/src/screens/PlacedScreen.tsx` |

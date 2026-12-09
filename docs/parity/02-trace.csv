@@ -47,9 +47,9 @@ SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,
 SCR-C-BillScreen/bill,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.17% Day, 0.18% Night (Rs, DEC-22); not seen on Android"
 SCR-C-BillScreen/bill-far,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill-far/,2026-12-10,pass 1; preview 0.71%: sub-pixel edges and Rs; no distance on the place row (owner rule)
 SCR-C-BillScreen/bill-kitchen-changed,ST,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,BUILT,FND-0146,,E2: evidence/web/62d2cf4/states/bill-kitchen-changed/,2026-12-10,"pass 1: drawn from props, preview 0.64%; the quote that fills it is not wired"
-SCR-C-PlacedScreen/cancelled,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/cancelled/,,
+SCR-C-PlacedScreen/cancelled,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/cancelled/,2026-12-10,pass 1; preview 0.24% (Rs)
 SCR-A-AdminSim/clear-everything,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/clear-everything/,,
-SCR-C-PlacedScreen/declined,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/declined/,,
+SCR-C-PlacedScreen/declined,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/declined/,2026-12-10,pass 1; preview 0.17% (Rs)
 SCR-C-DeliverToScreen/deliver-all,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-all/,,
 SCR-C-DeliverToScreen/deliver-empty,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-empty/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
 SCR-C-DeliverToScreen/deliver-five,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140; FND-0144,,E2: evidence/web/62d2cf4/states/deliver-five/,2026-12-10,"preview: the rows, recents and View all agree with web; the page sits lower by the owner's stacked cards"
@@ -60,9 +60,9 @@ SCR-C-DeliverToScreen/deliver-to-search,ST,map,,UNOBSERVED,,,,E2: evidence/web/6
 SCR-A-AdminMenu/dish-edit,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/dish-edit/,,
 SCR-A-AdminCity/edit-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-kitchen/,,
 SCR-C-PinMapScreen/edit-on-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-on-map/,,
-SCR-C-PlacedScreen/eta-big,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-big/,,
-SCR-C-PlacedScreen/eta-late,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-late/,,
-SCR-C-PlacedScreen/eta-working,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-working/,,
+SCR-C-PlacedScreen/eta-big,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/eta-big/,2026-12-10,pass 1; preview 0.36% (Rs)
+SCR-C-PlacedScreen/eta-late,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/eta-late/,2026-12-10,"pass 1; preview 0.53%: the held line needs the last minute shown, which a static preview has not"
+SCR-C-PlacedScreen/eta-working,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/eta-working/,2026-12-10,pass 1; preview 0.14% (Rs)
 SCR-C-AreaScreen/first-open-ask,ST,map,apps/customer/src/screens/AreaScreen.tsx,DIFFERS,BUILT,FND-0126,DEC-25,E1: evidence/android/0ef09d5/; E2: evidence/web/62d2cf4/states/first-open-ask/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built from web's rules and phone-true layout; held by unit tests; pixel hint 0.38% Day; the pin at Night differs from web on purpose (DEC-25); not seen on Android"
 SCR-C-PinMapScreen/first-open-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/first-open-pin/,,
 SCR-C-NoKitchen/founder-note,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,DEC-22,E2: evidence/web/62d2cf4/states/founder-note/,2026-12-10,"pass 1 built from web's phone-true layout; pixel hint 0.54% (the amount reads Rs); shares text, not a picture; not seen on Android"
@@ -85,7 +85,7 @@ SCR-C-OtpSheet/signin-code,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states
 SCR-C-OtpSheet/signin-email,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-email/,,
 SCR-C-OtpSheet/signin-number,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-number/,,
 SCR-C-OtpSheet/signin-password,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-password/,,
-SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/tracker-rider-row/,,
+SCR-C-PlacedScreen/tracker-rider-row,ST,map,apps/customer/src/screens/PlacedScreen.tsx,DIFFERS,BUILT,FND-0149,,E2: evidence/web/62d2cf4/states/tracker-rider-row/,2026-12-10,pass 1; preview 0.83%: no ping line
 SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122; FND-0130; FND-0131; FND-0132; FND-0133,,E1: evidence/android/0ef09d5/; E1: evidence/android/57df2cd/; E2: evidence/web/62d2cf4/states/welcome/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built; seen on Android at 57df2cd (E1): frame, fonts and text widths agree with web as a phone draws it; the thali and the late logo differ (findings)"
 SCR-C-OtpSheet/welcome-phone,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0134,,E2: evidence/web/62d2cf4/states/welcome-phone/,2026-12-10,"pass 1: drawn from the ways prop, preview 0.24% Day, 0.23% Night; the app does not read the server's switches yet"
 SCR-C-OtpSheet/welcome-three,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0134,,E2: evidence/web/62d2cf4/states/welcome-three/,2026-12-10,"pass 1: drawn from the ways prop, preview 0.25% Day, 0.23% Night; the app does not read the server's switches yet"
