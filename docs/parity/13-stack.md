@@ -34,3 +34,15 @@ Status words: `IN FORCE` (already true), `PLANNED` (adopt at the named step), `A
 ## Library checks
 
 None yet. Each check is one row: library, version, New Architecture, 16 KB pages, source read, date.
+
+## 9 Dec 2026: what the researched guide changes
+
+The owner asked for research and a second guide (REQ-14): `docs/architecture/react-native-build-guide.md`. It keeps every rule above and changes four rows:
+
+| Row | Change | Why |
+|---|---|---|
+| TEC-20 | The loud alert must work without a full-screen intent | Google Play removes that permission at install from apps that are not calling or alarm apps |
+| TEC-20 | The rider GPS service starts on Expo's background location and moves to Kotlin only if positions drop on budget phones | Measure before writing native code |
+| TEC-20 | Push with the live order card is the first Kotlin module | The Play app has it today; it was not in the first guide |
+| TEC-21 | Live Activities are built with `expo-widgets`, not in Swift | Stable since Expo SDK 56 |
+
