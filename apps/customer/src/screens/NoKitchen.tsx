@@ -3,6 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
+  type ViewStyle,
   TouchableOpacity,
   ScrollView,
   Share,
@@ -10,7 +11,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import { GoIcon, InkButton, InkLanding, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import Svg, { Circle, Path } from "react-native-svg";
+import { cardWords } from "../lib/addresses";
 import { rs } from "@goserve/shared-utils";
 
 export const FOUNDER_KICKER = "A letter from co-founder Satvik Jain";
@@ -163,65 +166,49 @@ export function NoKitchen({
     );
   }
 
-  return (
-    <View style={[styles.container, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 20 }]} testID="no-kitchen-screen">
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.brandTitle}>GoServe</Text>
-          <Text style={styles.kicker}>Hot meals from our kitchen for you in 20 mins</Text>
-        </View>
-
-        {/* Paper Slip Card */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>We don't reach here yet</Text>
-
-          {/* Place Tag with Pin Icon */}
-          <View style={styles.placeTag}>
-            <GoIcon.Pin size={16} color={Palette.forestGreen} style={{ marginRight: 6 }} />
-            <Text style={styles.placeName} numberOfLines={2}>
-              {address}
-            </Text>
-          </View>
-
-          {/* Tell Me Action */}
-          <TouchableOpacity
-            style={styles.btnGhost}
-            onPress={handleTell}
-            activeOpacity={0.8}
-            testID="tell-me-btn"
-          >
-            <Text style={styles.btnGhostText}>Tell me when you come here</Text>
-          </TouchableOpacity>
-
-          {/* Saved Addresses Action */}
-          {onSaved && (
-            <TouchableOpacity
-              style={styles.btnGhost}
-              onPress={onSaved}
-              activeOpacity={0.8}
-              testID="deliver-saved-btn"
-            >
-              <Text style={styles.btnGhostText}>Deliver to a saved address</Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Change Location Action */}
-          <TouchableOpacity
-            style={styles.btnPrimary}
-            onPress={onChange}
-            activeOpacity={0.85}
-            testID="change-location-btn"
-          >
-            <Text style={styles.btnPrimaryText}>Change location</Text>
-          </TouchableOpacity>
-
-          {error && <Text style={styles.errorText}>{error}</Text>}
-        </View>
-      </ScrollView>
-    </View>
-  );
+  // State "no-kitchen" (parity pass 1, 10 Dec 2026): web's NoKitchen at 62d2cf4 on the shared landing parts, laid out from
+  // web's phone-true measurements (evidence/web/62d2cf4/states/no-kitchen). The letter after "Tell me" is not rebuilt yet.
+  return <NoKitchenAsk address={address} busy={ask === "busy"} error={error} onChange={onChange} onTell={handleTell} onSaved={onSaved} />;
 }
+
+/** The ask's numbers, so a test can hold them against web's (ui.css 858 to 861, 913, 233). */
+export const noKitchenLayout = ({ color }: InkTokens) =>
+  ({
+    // .ui-nkplace: 39, 244.47, 334 x 69.48: 12 under the title; a 1 px line above and below; 12 inside; icon 22, 12, the words
+    place: { marginTop: 12, flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.mdOutlineVariant },
+    words: { flex: 1, minWidth: 0 },
+    name: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    rest: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    // the buttons follow the place, 12 apart (web's slip body gap), not at the slip's foot: measured at y 325.95 and 393.95
+    button: { marginTop: 12 },
+    // .ui-field-error: centred, 14, 600, the error colour; 12 under the main button
+    error: { marginTop: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.error },
+  }) as const;
+
+const NoKitchenAsk: React.FC<{ address: string; busy: boolean; error: string | null; onChange: () => void; onTell: () => void; onSaved?: () => void }> = ({ address, busy, error, onChange, onTell, onSaved }) => {
+  const { tokens } = useInk();
+  const s = noKitchenLayout(tokens);
+  const place = cardWords(address.trim() || null);
+  return (
+    <InkLanding title="We don't reach here yet" label="No kitchen here" testID="no-kitchen-screen">
+      <View testID="no-kitchen-place" style={s.place as ViewStyle}>
+        <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={tokens.color.mdPrimary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" />
+          <Circle cx={12} cy={10} r={2.5} />
+        </Svg>
+        <View style={s.words}>
+          <Text style={s.name}>{place.name}</Text>
+          {place.rest ? <Text style={s.rest}>{place.rest}</Text> : null}
+        </View>
+      </View>
+      <InkButton testID="tell-me-btn" variant="ghost" label="Tell me when you come here" disabled={busy} onPress={onTell} style={s.button} />
+      {onSaved && <InkButton testID="deliver-saved-btn" variant="ghost" label="Deliver to a saved address" onPress={onSaved} style={s.button} />}
+      {/* board LF12: the filled button is last */}
+      <InkButton testID="change-location-btn" label="Change location" onPress={onChange} style={s.button} />
+      {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+    </InkLanding>
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
