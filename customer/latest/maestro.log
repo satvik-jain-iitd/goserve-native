@@ -1,17 +1,18 @@
 
 Waiting for flows to complete...
-[Passed] onboarding (22s)
-[Passed] first-screen (12s)
-[Passed] night (18s)
+[Passed] onboarding (24s)
+[Passed] first-screen (11s)
+[Passed] night (17s)
 
 3/3 Flows Passed in 52s
 
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/first-screen/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/first-screen/takeScreenshot/01-first-screen.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/night/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/night/takeScreenshot/11-welcome-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/night/takeScreenshot/12-alerts-ask-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/night/takeScreenshot/13-first-open-ask-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/onboarding/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/onboarding/takeScreenshot/02-alerts-ask.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_211426/onboarding/takeScreenshot/03-first-open-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/first-screen/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/first-screen/takeScreenshot/01-first-screen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/night/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/night/takeScreenshot/11-welcome-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/night/takeScreenshot/12-alerts-ask-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/night/takeScreenshot/13-first-open-ask-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/onboarding/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/onboarding/takeScreenshot/02-alerts-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/onboarding/takeScreenshot/03-first-open-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_213349/onboarding/takeScreenshot/04-deliver-empty.png

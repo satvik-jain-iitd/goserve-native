@@ -1,7 +1,7 @@
 app: customer
 package: in.goserve.customer
 apk: apps/customer/android/app/build/outputs/apk/release/app-release.apk
-apk bytes: 26697621
+apk bytes: 26701937
 Performing Streamed Install
 Success
   bash arg: -p
@@ -18,7 +18,7 @@ args: [-p, in.goserve.customer, -c, android.intent.category.LAUNCHER, 1]
 data="in.goserve.customer"
 data="android.intent.category.LAUNCHER"
 Events injected: 1
-## Network stats: elapsed time=58ms (0ms mobile, 0ms wifi, 58ms not connected)
+## Network stats: elapsed time=18ms (0ms mobile, 0ms wifi, 18ms not connected)
 --- wm
 Physical size: 1236x2745
 Physical density: 160
@@ -29,7 +29,7 @@ Override density: 480
 --- font scale
 null
 --- top activity
-    topResumedActivity=ActivityRecord{4344601 u0 in.goserve.customer/.MainActivity t8}
-  ResumedActivity: ActivityRecord{4344601 u0 in.goserve.customer/.MainActivity t8}
+    topResumedActivity=ActivityRecord{4d374a1 u0 in.goserve.customer/.MainActivity t8}
+  ResumedActivity: ActivityRecord{4d374a1 u0 in.goserve.customer/.MainActivity t8}
 --- picture
 /home/runner/work/_temp/shots/00-launch.png: PNG image data, 1236 x 2745, 8-bit/color RGBA, non-interlaced

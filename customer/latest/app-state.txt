@@ -1,6 +1,6 @@
 app_on_screen: yes
-pid: 2405
-top:     topResumedActivity=ActivityRecord{4344601 u0 in.goserve.customer/.MainActivity t8}
+pid: 2416
+top:     topResumedActivity=ActivityRecord{4d374a1 u0 in.goserve.customer/.MainActivity t8}
 screen: Physical size: 1236x2745  Physical density: 160 Override density: 480 
 bars: statusBars frame=[0,0][1236,72] statusBars frame=[0,0][1236,72] 
 --- the first crash, if any
