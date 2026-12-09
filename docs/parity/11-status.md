@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `b1c62c1` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `dd8e3bf` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1126 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 547 items. Looked at: 182 (33%). Matched on a phone: 0 of 546. Not looked at: 365.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 547 items. Looked at: 183 (33%). Matched on a phone: 0 of 546. Not looked at: 364.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 944 | 17 | 47 | 0 | 2 | 115 | 0 | 1 |
+| All items | 943 | 17 | 48 | 0 | 2 | 115 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 76 | 73 |  | 3 |  |  |  |  |  |
+| States with a web picture | 76 | 72 |  | 4 |  |  |  |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 122. Closed: 2. Superseded: 12.
+Open: 123. Closed: 2. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 63 | 7 | 0 |
+| Open | 52 | 64 | 7 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 30, CAPABILITY 23, PLATFORM 7, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
+By cause: UPSTREAM 53, BEHAVIOUR 31, CAPABILITY 23, PLATFORM 7, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
 
-By proof: E3 112, E1 8, E2 2. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 113, E1 8, E2 2. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 112, E1 8, E2 2. (E1 is a phone, E2 is web rendered, E3 is code rea
 
 ## Work and checks
 
-Work items: 13 (BUILT 12, VERIFIED 1). Checks on Android: 1.
+Work items: 15 (BUILT 14, VERIFIED 1). Checks on Android: 1.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -94,6 +94,8 @@ Work items: 13 (BUILT 12, VERIFIED 1). Checks on Android: 1.
 | WRK-0011 | screen | screens/SCR-C-AreaScreen.md | REQ-01; FND-0095 | BUILT | 97ad270 | Pass 1. Pixel hint 0.38% Day. Not seen on Android: the rig cannot reach this screen yet. |
 | WRK-0012 | foundation | capture-web PARITY_SCALE=3: 3 pixels per CSS pixel and true letter widths; all 75 states measured again; preview.py compares pixel by pixel | FND-0133; FND-0122 | BUILT | b5bbf8f | Android's text widths agree with this capture to a pixel on the first screen. 3x pictures are stored per screen as it is built (welcome, alerts-ask, first-open-ask so far). |
 | WRK-0013 | screen | rebuild the thali from web's drawing and motion; logo without Android's fade | FND-0131; FND-0132 | BUILT | a6d684a | The thali is web's own drawing and motion; the logo has no fade. Not seen on Android yet (the next rig report). |
+| WRK-0014 | screen | the ask on InkLanding from web's phone-true layout | REQ-01; FND-0123 | BUILT | dd8e3bf | Pass 1. Pixel hint 0.23%. Not seen on Android (the rig cannot reach it yet). The founder letter is next (FND-0137). |
+| WRK-0015 | screen | web's three ways on the Welcome | FND-0134 | BUILT | b1c62c1 | Pixel hint 0.25%. The app does not read the switches yet and has no email step (FND-0134). |
 
 ## Decisions for the owner
 
@@ -143,9 +145,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 45 | 2026-12-10 | agent | Checker | Root cause of the text-width gap (FND-0133, supersedes FND-0121): not the picture's size. Web's test config on Linux fits each letter's width to a whole pixel; a phone does not. Measured in the browser itself: 152 with web's config, 140.77 with `--font-render-hinting=none`, 141.97 by the font file before kerning; the font file web serves and the app's file give the same widths. The capture has a phone mode now (`PARITY_SCALE=3`); all 75 states were measured again (150 anchor files). The preview compares native with web pixel by pixel and prints the share that differs. | `scripts/capture-web/`; `scripts/preview/preview.py` |
 | 46 | 2026-12-10 | agent | Builder | Third screen: state `first-open-ask` of SCR-C-AreaScreen, pass 1 (WRK-0011), with web's rider lane as a shared part, web's ten causes and words for a phone that gives no place, and the tap's read as web's Android app does it. Three older tests held web's older words; brought to web's current words. The logo is a 7 to 1 box (53.14 high at 412), found by the pixel hint. The Google button's mark and words are a centred group as wide as the words; the fixed 214 belongs to the screen with two ways (a wrong reading of this session's first pass, put right). 330 of 330 tests pass; typecheck clean. Pixel hint: first-open-ask 0.38% Day, alerts-ask 0.89%, welcome 3.86% (the thali). | `screens/SCR-C-AreaScreen.md` |
 | 47 | 2026-12-10 | agent | Builder | Welcome, pass 2 (WRK-0013, `a6d684a`): the thali rebuilt from web's own drawing and motion (FND-0131); the paper's top edge moved to where web draws it (8 above its box; this session's first pass said 7, from the hinted capture). A Maestro flow now walks Welcome, Get order alerts and Where does the food go and photographs the last two (`.maestro/customer/onboarding.yaml`). 331 of 331 tests pass. Pixel hint Day / Night: welcome 0.24% / 0.23%, first-open-ask 0.28% / 0.41%, alerts-ask 0.79% / 0.89%. | `apps/customer/src/components/Thali.tsx` |
 | 48 | 2026-12-10 | owner | Checker | The owner sent the Play app on a Pixel 9 Pro (Android 15 and 16). Top: the logo 64 under the status bar on both, as native. Bottom: on Android 16 web's page runs under the gesture bar and its lowest button is about 5 dp behind it; native does not copy this (FND-0130). The live Welcome has three ways (email, Google, mobile). | `evidence/play-app/2026-12-10/` |
 | 49 | 2026-12-10 | agent | Builder | Welcome: web's ways built (email, Google, mobile; the last shown is filled; every mark on one start line; web's short-page rules). Pixel hint against web's own states as a phone draws them: welcome-three 0.25% / 0.23%, welcome-phone 0.24% / 0.23%. The app does not read the switches yet, so it still shows Google only (FND-0134). | `apps/customer/src/screens/WelcomeScreen.tsx` |
 | 50 | 2026-12-10 | agent | Checker | The rig's picture of commit `1844a09`: the logo is about 250 high and runs off the screen (FND-0135). Cause: an Image with a percent width and aspectRatio, which a browser draws right and Android does not; this session's own change, found only because the rig exists. Fixed with a numeric box (`logoBox`) and a guard test. Maestro's picture caught the thali half faded (FND-0136); the rig's build now draws screens still (`EXPO_PUBLIC_PARITY=1`, foundation F5 part 1). | `evidence/android/1844a09/` |
+| 51 | 2026-12-10 | agent | Builder | Fourth screen: state `no-kitchen` (WRK-0014, `dd8e3bf`), on the shared landing parts. Web's buttons here follow the place block, not the slip's foot; built so. Pixel hint 0.23% Day and Night. 335 of 335 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |

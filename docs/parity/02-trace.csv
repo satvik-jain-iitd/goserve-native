@@ -72,7 +72,7 @@ SCR-C-LocationOffSheet/location-off,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2c
 SCR-C-MenuScreen/menu,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu/,,
 SCR-C-WhereToDeliver/menu-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu-far/,,
 SCR-C-WhereToDeliver/menu-far-not-served,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu-far-not-served/,,
-SCR-C-NoKitchen/no-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/no-kitchen/,,
+SCR-C-NoKitchen/no-kitchen,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,,E2: evidence/web/62d2cf4/states/no-kitchen/,2026-12-09,pass 1 built from web's phone-true layout; pixel hint 0.23% Day and Night; not seen on Android
 SCR-K-OrderSheet/order-decline,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/order-decline/,,
 SCR-K-OrderSheet/order-sheet,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/order-sheet/,,
 SCR-C-OrdersScreen/orders,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/orders/,,
