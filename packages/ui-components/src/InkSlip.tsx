@@ -28,8 +28,9 @@ export const slipLayout = ({ color, size, shadow }: InkTokens) =>
     totalFigure: { ...inkType("mono", 500, 28, 40.6), color: color.mdOnSurface },
   }) as const;
 
-/** The paper with its torn top. `head` is the small line at its top (for example "Kitchen · 110016"). */
-export const InkSlip: React.FC<{ head?: string; label?: string; children?: React.ReactNode; style?: ViewStyle; testID?: string }> = ({ head, label, children, style, testID }) => {
+/** The paper with its torn top. `head` is the small line at its top (for example "Kitchen · 110016"), cut with dots;
+ *  `headRight` stands at its right and is never cut (for example "No. 0f0f0f0f"). */
+export const InkSlip: React.FC<{ head?: string; headRight?: string; label?: string; children?: React.ReactNode; style?: ViewStyle; testID?: string }> = ({ head, headRight, label, children, style, testID }) => {
   const { tokens } = useInk();
   const s = slipLayout(tokens);
   return (
@@ -41,7 +42,12 @@ export const InkSlip: React.FC<{ head?: string; label?: string; children?: React
         </Svg>
       </View>
       <View style={s.body as ViewStyle}>
-        {head ? <Text numberOfLines={1} style={s.head}>{head}</Text> : null}
+        {head || headRight ? (
+          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+            <Text numberOfLines={1} style={[s.head, { flexShrink: 1 }]}>{head ?? ""}</Text>
+            {headRight ? <Text numberOfLines={1} style={[s.head, { flexShrink: 0 }]}>{headRight}</Text> : null}
+          </View>
+        ) : null}
         {children}
       </View>
     </View>

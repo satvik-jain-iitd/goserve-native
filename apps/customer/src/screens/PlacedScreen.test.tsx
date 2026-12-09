@@ -75,7 +75,11 @@ test("placed: title, slip, minutes with no clock time, tracker, cancel button", 
   assert.ok(t.includes("|To pay at door|") && t.includes("|Rs\u00a0228|"));
   assert.ok(h.includes('aria-label="Order progress"'));
   assert.ok(t.includes("|Placed|") && t.includes("|Accepted|") && t.includes("|Cooking|") && t.includes("|Now|"));
-  assert.ok(!t.includes("Ready, rider picks up"), "only three rows show");
+  // as web: all six steps are in the list, and a window three rows high (3 x 44 + 1) shows the three round the current one
+  assert.ok(t.includes("Ready, rider picks up") && t.includes("|Delivered|"), "the six steps are in the list");
+  const { placedLayout } = require("./PlacedScreen");
+  const { ink } = require("@goserve/design-system");
+  assert.equal(placedLayout(ink("day")).roll.height, 133);
   assert.ok(t.includes("Flat 402, Boring Road, Patna"));
   assert.ok(t.includes("|Cancel order|"));
   assert.ok(!t.includes("Back to menu|") && !t.includes("Ping me"), "no extra button, no second ask for alerts");
@@ -152,4 +156,20 @@ test("declined by the kitchen: its words, nothing charged, Order something else 
 test("no order: only the header", () => {
   const t = text(renderToStaticMarkup(React.createElement(PlacedScreen, {})));
   assert.ok(t.includes("|Your order|") && !t.includes("No."));
+});
+
+test("placed: web's numbers (states eta-working and tracker-rider-row at 62d2cf4), Day and Night", () => {
+  const { placedLayout, stampLook } = require("./PlacedScreen");
+  const { ink } = require("@goserve/design-system");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = placedLayout(t);
+    assert.deepEqual([s.stampRow.paddingTop, s.stampRow.paddingBottom, s.stamp.paddingVertical, s.stamp.paddingHorizontal, s.stamp.borderWidth, s.stampText.fontSize, s.stampText.lineHeight], [10, 4, 8, 16, 3, 34, 34]);
+    assert.deepEqual([s.etaBig.fontSize, s.etaBig.marginTop, s.etaBig.color, s.clock.fontSize, s.by.marginTop], [48, 10, t.color.mdPrimary, 14, 4]);
+    assert.deepEqual([s.after.paddingTop, s.after.paddingHorizontal, s.after.gap, s.step.height, s.step.paddingHorizontal, s.box.width, s.box.borderRadius], [16, 20, 8, 44, 14, 18, 3]);
+    assert.deepEqual([s.riderRow.minHeight, s.riderRow.paddingHorizontal, s.riderIcon.width, s.riderTitle.fontSize, s.riderSub.fontSize], [64, 14, 40, 16, 12]);
+    assert.deepEqual([s.bottom.paddingTop, s.bottom.gap, s.notice.padding, s.declined.borderLeftWidth], [12, 8, 12, 4]);
+    // the cooking stamp: dark ink on the cooking yellow; a placed one in the placed grey, no fill
+    assert.deepEqual(stampLook(t.color, "cooking"), { ink: t.color.mdOnTertiary, fill: t.color.statusCooking });
+    assert.deepEqual(stampLook(t.color, "placed"), { ink: t.color.statusPlaced, fill: "transparent" });
+  }
 });

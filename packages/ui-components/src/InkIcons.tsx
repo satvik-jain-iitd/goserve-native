@@ -10,6 +10,9 @@ export const INK_ICONS = {
   chevronBack: { stroke: 2.25, cap: "square", d: <Path d="M15 6l-6 6 6 6" /> },
   // web's CHEVRON (OrdersScreen.tsx): stroke 2, the browser's own ends
   chevronNext: { stroke: 2, cap: "butt", d: <Path d="M9 5l7 7-7 7" /> },
+  // web's PlacedScreen MAP_ICON and GO
+  map: { stroke: 2, d: <><Path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" /><Path d="M9 3v15M15 6v15" /></> },
+  go: { stroke: 2.2, d: <Path d="M9 6l6 6-6 6" /> },
   search: { stroke: 2.2, d: <><Circle cx={11} cy={11} r={7} /><Path d="M20 20l-3.5-3.5" /></> },
   home: { stroke: 2, d: <><Path d="M4 11l8-7 8 7" /><Path d="M6 10v10h12V10" /></> },
   briefcase: { stroke: 2, d: <><Rect x={3} y={7} width={18} height={13} rx={2} /><Path d="M9 7V5h6v2" /></> },

@@ -37,7 +37,7 @@ export function pageTop(os: string, topInset: number, least = 12): number {
 }
 
 /** `chevron`: web's BackChevron (the Bill, the order pages) in place of the arrow (Serving at). */
-export const InkHead: React.FC<{ title: string; meta?: string; under?: string | null; onBack?: () => void; backLabel?: string; chevron?: boolean; testID?: string }> = ({ title, meta, under, onBack, backLabel = "Back", chevron = false, testID }) => {
+export const InkHead: React.FC<{ title: string; meta?: string; right?: React.ReactNode; under?: string | null; onBack?: () => void; backLabel?: string; chevron?: boolean; testID?: string }> = ({ title, meta, right, under, onBack, backLabel = "Back", chevron = false, testID }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const s = headLayout(tokens);
@@ -50,6 +50,7 @@ export const InkHead: React.FC<{ title: string; meta?: string; under?: string | 
       ) : <View style={s.back as ViewStyle} />}
       <Text accessibilityRole="header" numberOfLines={1} style={s.title}>{title}</Text>
       {meta ? <Text style={s.meta}>{meta}</Text> : null}
+      {right}
       {/* web's .ui-head-under: one line under the title, 4 above the head's line, from the title's left edge */}
       {under ? <Text accessibilityLiveRegion="polite" numberOfLines={1} style={s.under as TextStyle}>{under}</Text> : null}
     </View>

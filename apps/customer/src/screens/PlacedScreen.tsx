@@ -1,12 +1,12 @@
-// "Your order": port of web origin/main:app/src/screens/PlacedScreen.tsx (ac13c7ab).
+// "Your order": port of web origin/main:app/src/screens/PlacedScreen.tsx, parity pass 1 (states eta-working, eta-big,
+// eta-late, cancelled, declined and tracker-rider-row at 62d2cf4, measured as a phone draws them).
 // The slip with its stamp and the minutes, the rider row, the three-row tracker, the address, the rider line,
 // the declined words, the delivery code, and the bottom buttons, one per line. The order comes in by props.
 // Owner rules that win over web: minutes only (no clock for the future), the number never goes up, no km.
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from "react-native";
+import { View, Text, ScrollView, Pressable, Linking, Animated, Easing, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Radius, Spacing, Typography, FontFamilies, Elevation } from "@goserve/design-system";
-import { GoIcon, TornTop } from "@goserve/ui-components";
+import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient } from "@goserve/api-client";
@@ -91,12 +91,100 @@ const riderLink = (o: Order): string | null => {
 };
 
 const plain = (n: number) => formatAmountINR(n);
+const STAMP_KIND: Record<WebStatus, "placed" | "accepted" | "cooking" | "ready" | "out" | "delivered" | "cancelled"> = { placed: "placed", accepted: "accepted", preparing: "cooking", ready: "ready", out_for_delivery: "out", delivered: "delivered", cancelled: "cancelled" };
+
+/** Web's order page numbers (ui.css 62 to 92, 293 to 301, 632 to 635, 803 to 808, 822 to 825, 1081 to 1083, 1109, 1137 to 1141; app.css .notice). */
+export const placedLayout = ({ color, size, shadow }: InkTokens) =>
+  ({
+    screen: { flex: 1, backgroundColor: color.mdBackground },
+    // the head's Live mark: DM Mono 12, muted, after an 8 dot in the action colour, 6 apart
+    live: { flexDirection: "row", alignItems: "center", gap: 6 },
+    liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.mdPrimary },
+    meta: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    help: { minWidth: size.tap, minHeight: size.tap, alignItems: "center", justifyContent: "center" },
+    helpText: { ...inkType("body", 400, 16, 23.2), color: color.mdPrimary, textDecorationLine: "underline" },
+    offline: { marginTop: 12, paddingVertical: 10, paddingHorizontal: size.gutter, ...inkType("body", 400, 14, 20.3), backgroundColor: color.mdSurfaceVariant, color: color.mdOnSurface, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    // .ui-slip-stamp: 10 above, 4 under, centred; .ui-stamp: 8 and 16 inside, a 3 px line, square, Bricolage 800 34 / 34, spacing 2.04, turned -6 degrees
+    stampRow: { alignItems: "center", paddingTop: 10, paddingBottom: 4 },
+    stamp: { paddingVertical: 8, paddingHorizontal: 16, borderWidth: 3, transform: [{ rotate: "-6deg" }] },
+    stampText: { ...inkType("display", 800, 34, 34), letterSpacing: 2.04 },
+    // .ui-eta-big: 10 above, Bricolage 800 48 / 48, the action colour; .ui-clock: DM Mono 14 / 20.3, centred
+    etaBig: { marginTop: 10, ...inkType("display", 800, 48, 48), letterSpacing: -0.96, color: color.mdPrimary, textAlign: "center" },
+    etaLine: { minHeight: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+    clock: { ...inkType("mono", 400, 14, 20.3), color: color.mdOnSurface, textAlign: "center" },
+    // .ui-clock b: DM Mono 500 22 on the page's 1.45 line; the line holds both sizes on one baseline (31.9 high)
+    clockRow: { flexDirection: "row", justifyContent: "center", alignItems: "baseline", minHeight: 31.9 },
+    clockBold: { ...inkType("mono", 500, 22, 31.9), color: color.mdOnSurface },
+    by: { marginTop: 4, color: color.textMuted },
+    wait: { ...inkType("mono", 600, 14, 20.3) },
+    // .ui-after: 16 above, 20 at the sides, 8 between
+    after: { paddingTop: 16, paddingHorizontal: size.gutter, gap: 8 },
+    // .ui-roll: three rows of 44 in a window (131 inside), a 1 px line, corners 6, the surface; the list slides 300 ms
+    roll: { height: 3 * size.rollRow + 1, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface, overflow: "hidden" },
+    step: { height: size.rollRow, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    stepNow: { backgroundColor: color.raised },
+    box: { width: 18, height: 18, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 3 },
+    boxDone: { backgroundColor: color.mdSurfaceVariant, borderColor: color.mdPrimary },
+    boxNow: { backgroundColor: color.mdPrimary, borderColor: color.mdPrimary },
+    stepText: { flex: 1, ...inkType("body", 400, 16, 23.2), color: color.textMuted },
+    stepDone: { ...inkType("body", 500, 16, 23.2), color: color.mdOnSurface },
+    stepNowText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    stepRight: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    stepRightNow: { ...inkType("mono", 600, 12, 17.4), color: color.mdPrimary },
+    addr: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // .ui-locrow.ui-riderrow: 40 | words | 24, 12 apart, 12 and 14 inside, 64 high at least, a 1 px line, corners 6, the card and its shadow
+    riderRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    riderIcon: { width: 40, height: 40, borderRadius: size.radiusS, backgroundColor: color.mdSurfaceVariant, alignItems: "center", justifyContent: "center" },
+    riderTitle: { ...inkType("body", 600, 16, 19.2), color: color.mdOnSurface },
+    riderSub: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // app.css .notice: the tertiary container, 12 inside, corners 12 (--gs-radius-m), 12 above and under
+    notice: { marginVertical: 12, padding: 12, borderRadius: size.radiusM, backgroundColor: color.mdTertiaryContainer, flexDirection: "row" },
+    noticeText: { ...inkType("body", 400, 16, 23.2), color: color.mdOnTertiaryContainer },
+    noticeBold: { ...inkType("body", 700, 16, 23.2) },
+    // .ui-declined: 12 and 14 inside, a 4 px red line on the left, the surface, corners 0 6 6 0, its shadow
+    declined: { paddingVertical: 12, paddingHorizontal: 14, borderLeftWidth: 4, borderLeftColor: color.mdError, backgroundColor: color.mdSurface, borderTopRightRadius: 6, borderBottomRightRadius: 6, boxShadow: [...shadow.elev1], gap: 6 },
+    declinedText: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    declinedBold: { ...inkType("body", 700, 16, 23.2) },
+    declinedWhen: { marginTop: 2, ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    metaLine: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    // .ui-dropcode: 12 and 16 inside, a 1 px line, corners 6, the card; the digits 18 / 600, spacing 0.2 em
+    dropcode: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    dropTitle: { marginBottom: 4, ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    dropLine: { ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
+    dropDigits: { ...inkType("mono", 600, 18, 26.1), letterSpacing: 3.6, color: color.mdOnSurface },
+    error: { ...inkType("body", 600, 14, 20.3), color: color.mdError },
+    // .ui-bottom: 12 above, 20 at the sides, 24 under; one button per line, 8 apart; a 1 px line above (none when empty)
+    bottom: { paddingTop: 12, paddingHorizontal: size.gutter, gap: 8, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground },
+  }) as const;
+
+/** The stamp's colours by the order's state (web ui.css 73 to 79). */
+export const stampLook = (color: InkTokens["color"], kind: (typeof STAMP_KIND)[WebStatus]) =>
+  kind === "cooking" ? { ink: color.mdOnTertiary, fill: color.statusCooking }
+  : kind === "ready" ? { ink: color.mdOnTertiary, fill: color.statusReady }
+  : { ink: kind === "placed" ? color.statusPlaced : kind === "accepted" ? color.statusAccepted : kind === "out" ? color.statusOutForDelivery : kind === "delivered" ? color.statusDelivered : color.mdError, fill: "transparent" };
+
+/** Web's three-row window over the six steps; the list slides 300 ms when the step moves (still in parity mode). */
+const Roll: React.FC<{ start: number; children: React.ReactNode }> = ({ start, children }) => {
+  const { tokens } = useInk();
+  const still = useInkMotion().still;
+  const s = placedLayout(tokens);
+  const y = useRef(new Animated.Value(-start * tokens.size.rollRow)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current || still) { first.current = false; y.setValue(-start * tokens.size.rollRow); return; }
+    Animated.timing(y, { toValue: -start * tokens.size.rollRow, duration: 300, easing: Easing.bezier(0.2, 0.7, 0.2, 1), useNativeDriver: true }).start();
+  }, [start, still, tokens.size.rollRow, y]);
+  return <View style={s.roll as ViewStyle} accessibilityLabel="Order progress"><Animated.View style={{ transform: [{ translateY: y }] }}>{children}</Animated.View></View>;
+};
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback,
 }) => {
   const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const s = placedLayout(tokens);
+  const sl = slipLayout(tokens);
   // The newest copy of this order: the one pushed by the server, else the one given.
   const [pushed, setPushed] = useState<Order | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -116,18 +204,9 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   }, []);
 
   const order = pushed && pushed.id === id ? pushed : given;
-  const header = (title: string, live: React.ReactNode = null) => (
-    <View style={[s.head, { paddingTop: Math.max(insets.top, Spacing.base) + Spacing.sm }]}>
-      <TouchableOpacity style={s.back} onPress={onBackToHome} accessibilityRole="button" accessibilityLabel={backLabel ?? "Back to menu"} testID="placed-back-button">
-        <GoIcon.Back size={20} color={Palette.ink} />
-      </TouchableOpacity>
-      <Text style={s.h1} accessibilityRole="header">{title}</Text>
-      {live}
-      {supportPhone ? <TouchableOpacity onPress={() => open(`tel:${supportPhone}`)} accessibilityRole="link"><Text style={s.help}>Help</Text></TouchableOpacity> : null}
-    </View>
-  );
+  const help = supportPhone ? <Pressable style={s.help as ViewStyle} onPress={() => open(`tel:${supportPhone}`)} accessibilityRole="link"><Text style={s.helpText as TextStyle}>Help</Text></Pressable> : null;
   // ponytail: no order to show (a deep link with nothing placed). Web never opens this page without one, so only the header shows.
-  if (!order) return <View style={s.screen} testID="placed-screen">{header("Your order")}</View>;
+  if (!order) return <View style={s.screen as ViewStyle} testID="placed-screen"><InkHead title="Your order" chevron onBack={onBackToHome} backLabel={backLabel ?? "Back to menu"} right={help} testID="placed-back-button" /></View>;
 
   const status = webStatus(order.status);
   const atDoor = order.status === "arriving";
@@ -178,140 +257,128 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     setCancelling(false);
   };
 
-  const btn = (label: string, onPress: (() => void) | undefined, kind: "ghost" | "danger" | "main", extra?: { disabled?: boolean; testID?: string }) => (
-    <TouchableOpacity key={label} style={[s.btn, kind === "main" ? s.btnMain : kind === "danger" ? s.btnDanger : s.btnGhost, extra?.disabled && s.btnOff]}
-      onPress={onPress} disabled={extra?.disabled} accessibilityRole="button" testID={extra?.testID}>
-      <Text style={[s.btnText, { color: kind === "main" ? Palette.white : kind === "danger" ? Palette.error : Palette.forestGreen }]}>{label}</Text>
-    </TouchableOpacity>
-  );
-  // Web story 1572: one button per line, full width. The main button is last.
+  // Web story 1572: one button per line, full width, never side by side. The main button is last.
   const buttons = [
-    early && btn("Cancel order", () => setAskCancel(true), "danger", { disabled: cancelling, testID: "cancel-order-button" }),
-    riderPhone && btn("Call the rider", () => open(`tel:${riderPhone}`), "ghost", { testID: "call-rider-button" }),
-    !riderPhone && kitchenPhone && (early || status === "preparing" || declined) && !gone && btn("Call the kitchen", () => open(`tel:${kitchenPhone}`), "ghost"),
-    declined && btn("Order something else", onMenu ?? onBackToHome, "main"),
-    (delivered || gone) && supportPhone && btn("Call support", () => open(`tel:${supportPhone}`), "ghost"),
-    (delivered || gone) && btn("Share feedback", onFeedback, "main"),
+    early && <InkButton key="cancel" variant="ghostDanger" label="Cancel order" onPress={() => setAskCancel(true)} disabled={cancelling} testID="cancel-order-button" />,
+    riderPhone && <InkButton key="rider" variant="ghost" label="Call the rider" onPress={() => open(`tel:${riderPhone}`)} testID="call-rider-button" />,
+    !riderPhone && kitchenPhone && (early || status === "preparing" || declined) && !gone && <InkButton key="kitchen" variant="ghost" label="Call the kitchen" onPress={() => open(`tel:${kitchenPhone}`)} testID="call-kitchen-button" />,
+    declined && <InkButton key="else" label="Order something else" onPress={onMenu ?? onBackToHome ?? (() => {})} testID="order-else-button" />,
+    (delivered || gone) && supportPhone && <InkButton key="support" variant="ghost" label="Call support" onPress={() => open(`tel:${supportPhone}`)} testID="call-support-button" />,
+    (delivered || gone) && <InkButton key="feedback" label="Share feedback" onPress={onFeedback ?? (() => {})} testID="share-feedback-button" />,
   ].filter(Boolean);
 
   const title = status === "placed" ? "Order placed" : declined ? "Declined" : "Your order";
-  const live = !delivered && !cancelled && status !== "placed"
+  const liveMark = !delivered && !cancelled && status !== "placed"
     ? online
-      ? <View style={s.live}><View style={s.liveDot} /><Text style={s.meta}>Live</Text></View>
+      ? <View style={s.live as ViewStyle}><View style={s.liveDot as ViewStyle} /><Text style={s.meta}>Live</Text></View>
       : <Text style={s.meta}>Offline</Text>
     : null;
+  const kind = declined ? "cancelled" : STAMP_KIND[status];
+  const look = stampLook(tokens.color, kind);
 
   return (
-    <View style={s.screen} testID="placed-screen">
-      {header(title, live)}
-      <ScrollView style={s.fill} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        {!online && <Text style={s.offline} accessibilityRole="alert">No connection. This page shows your last update and catches up when you are back online.</Text>}
+    <View style={s.screen as ViewStyle} testID="placed-screen">
+      <InkHead title={title} chevron onBack={onBackToHome} backLabel={backLabel ?? "Back to menu"} right={<>{liveMark}{help}</>} testID="placed-back-button" />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
+        {!online && <Text style={s.offline as TextStyle} accessibilityRole="alert">No connection. This page shows your last update and catches up when you are back online.</Text>}
 
-        <View style={s.slip} accessibilityLabel={delivered ? "Order, delivered" : "Order"}>
-          <TornTop style={s.torn} fillColor={Palette.paper} strokeColor={Palette.border} />
-          <View style={s.slipHead}>
-            <Text style={s.slipHeadText}>{[kitchenName, order.address?.pincode].filter(Boolean).join(" · ")}</Text>
-            <Text style={s.slipHeadText}>
-              {delivered || gone ? `${placed.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${clock12(placed)} · ` : ""}No. {order.displayId}
-            </Text>
-          </View>
-          <View style={s.stampRow}>
-            <View style={[s.stamp, cancelled && { borderColor: Palette.error }]}>
-              <Text style={[s.stampText, cancelled && { color: Palette.error }]}>{declined ? "Declined" : LABELS[status]}</Text>
+        <InkSlip head={[kitchenName, order.address?.pincode].filter(Boolean).join(" · ")} headRight={`${delivered || gone ? `${placed.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${clock12(placed)} · ` : ""}No. ${order.displayId}`}
+          label={delivered ? "Order, delivered" : "Order"} testID="placed-slip">
+          <View style={s.stampRow as ViewStyle}>
+            <View style={[s.stamp as ViewStyle, { borderColor: look.ink, backgroundColor: look.fill }]}>
+              <Text style={[s.stampText as TextStyle, { color: look.ink }]}>{declined ? "Declined" : LABELS[status]}</Text>
             </View>
           </View>
           {!cancelled && !delivered && view.kind === "time" && (
             <>
-              <Text style={s.etaBig}>{view.min} min</Text>
-              <View style={s.etaLine} accessibilityRole="alert">
-                {view.line !== "On time" && <View style={s.pause}><View style={s.pauseBar} /><View style={s.pauseBar} /></View>}
-                <Text style={[s.clock, view.line !== "On time" && s.wait]}>{view.line}</Text>
+              <Text style={s.etaBig as TextStyle}>{view.min} min</Text>
+              <View style={s.etaLine as ViewStyle} accessibilityRole="alert">
+                {view.line !== "On time" && <View style={{ flexDirection: "row", gap: 3 }}><View style={{ width: 3, height: 10, backgroundColor: tokens.color.mdOnSurface }} /><View style={{ width: 3, height: 10, backgroundColor: tokens.color.mdOnSurface }} /></View>}
+                <Text style={[s.clock as TextStyle, view.line !== "On time" && s.wait]}>{view.line}</Text>
               </View>
             </>
           )}
-          {!cancelled && !delivered && view.kind === "working" && <Text style={s.clock}>Working out the time</Text>}
-          {gone && cancelledAt ? <Text style={s.clock}>Cancelled at <Text style={s.bold}>{clock12(new Date(cancelledAt))}</Text></Text> : null}
-          {delivered && doorAt ? <Text style={s.clock}>At your door <Text style={s.bold}>{clock12(new Date(doorAt))}</Text></Text> : null}
-          <View style={s.rule} />
-          <View style={s.lines}>
-            {lines.map((l, i) => (
-              <View key={i} style={s.line}><Text style={s.lineName}>{l.qty} × {l.name}</Text><Text style={s.lineAmt}>{plain(l.price)}</Text></View>
-            ))}
-            {!(p.deliveryFee > 0) && <View style={s.line}><Text style={s.lineName}>Delivery</Text><Text style={s.lineAmt}>Free</Text></View>}
-            {adjust.map(([label, n, minus]) => n > 0 && (
-              <View key={label} style={s.line}><Text style={s.lineName}>{label}</Text><Text style={s.lineAmt}>{minus ? "−" : ""}{plain(n)}</Text></View>
-            ))}
+          {!cancelled && !delivered && view.kind === "working" && <Text style={[s.clock as TextStyle, s.by]}>Working out the time</Text>}
+          {gone && cancelledAt ? <View style={s.clockRow as ViewStyle}><Text style={s.clock as TextStyle}>Cancelled at </Text><Text style={s.clockBold}>{clock12(new Date(cancelledAt))}</Text></View> : null}
+          {delivered && doorAt ? <View style={s.clockRow as ViewStyle}><Text style={s.clock as TextStyle}>At your door </Text><Text style={s.clockBold}>{clock12(new Date(doorAt))}</Text></View> : null}
+          <InkSlipRule />
+          <View style={sl.lines as ViewStyle}>
+            {lines.map((l, i) => <InkSlipLine key={i} words={`${l.qty} × ${l.name}`} figure={plain(l.price)} />)}
+            {!(p.deliveryFee > 0) && <InkSlipLine words="Delivery" figure="Free" />}
+            {adjust.filter(([, n]) => n > 0).map(([label, n, minus]) => <InkSlipLine key={label} words={label} figure={`${minus ? "−" : ""}${plain(n)}`} />)}
           </View>
-          <View style={s.rule} />
-          <View style={s.line}>
-            <Text style={s.totalLabel}>{totalLabel}</Text>
-            <Text style={s.totalAmt}>{formatCurrencyINR(cancelled ? 0 : p.grandTotal)}</Text>
+          <InkSlipRule />
+          <View style={sl.total as ViewStyle}>
+            <Text style={sl.totalWord}>{totalLabel}</Text>
+            <Text style={sl.totalFigure}>{formatCurrencyINR(cancelled ? 0 : p.grandTotal)}</Text>
           </View>
+        </InkSlip>
+
+        <View style={s.after as ViewStyle}>
+          {mapUrl && (
+            <Pressable style={s.riderRow as ViewStyle} onPress={() => open(mapUrl)} accessibilityRole="link" accessibilityLabel="See the rider on Google Maps" testID="rider-map-row">
+              <View style={s.riderIcon as ViewStyle}><InkIcon name="map" size={22} color={tokens.color.mdPrimary} /></View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={s.riderTitle} numberOfLines={1}>See your rider on the map</Text>
+                {/* ponytail: web's line ("updated 10 sec ago", "Last seen ...") needs the time of the rider's last ping; the native order has none. */}
+              </View>
+              <InkIcon name="go" size={20} color={tokens.color.textMuted} />
+            </Pressable>
+          )}
+
+          {!cancelled && !delivered && (
+            <Roll start={start}>
+              {FLOW.map((x, i) => {
+                const right = i === at ? "Now" : i < at && times?.[x] ? clock12(new Date(times[x])) : null;
+                return (
+                  <View key={x} style={[s.step as ViewStyle, i === at && s.stepNow, i === FLOW.length - 1 && { borderBottomWidth: 0 }]}>
+                    <View style={[s.box as ViewStyle, i < at && s.boxDone, i === at && s.boxNow]} />
+                    <Text style={[s.stepText as TextStyle, i < at && s.stepDone, i === at && s.stepNowText]} numberOfLines={1}>{stepWord(x)}</Text>
+                    {right ? <Text style={i === at ? s.stepRightNow : s.stepRight}>{right}</Text> : null}
+                  </View>
+                );
+              })}
+            </Roll>
+          )}
+
+          {!delivered && !cancelled && order.address ? (
+            <Text style={s.addr}>{[order.address.houseNumber, order.address.streetName, order.address.city].filter((part, i, all) => part && !all.slice(0, i).some((x) => x?.includes(part))).join(", ")}</Text>
+          ) : null}
+
+          {order.riderName && status !== "placed" && status !== "accepted" && status !== "preparing" && !cancelled && !delivered && !mapUrl ? (
+            <View style={s.notice as ViewStyle} testID="rider-card">
+              <Text style={s.noticeText} numberOfLines={1}><Text style={s.noticeBold}>{riderShortName(order.riderName)}</Text> {atDoor ? "is at your door." : "is bringing your order."}</Text>
+            </View>
+          ) : null}
+
+          {declined && (
+            <>
+              <View style={s.declined as ViewStyle} accessibilityRole="alert">
+                <Text style={[s.declinedText, s.declinedBold]}>{kitchenName || "The kitchen"} could not take this order.</Text>
+                <Text style={s.declinedText}>“{why}”</Text>
+                {/* ponytail: web's "Declined 8:12 pm · N min after you ordered" needs the time of the cancel; shown only when `times.cancelled` is given. */}
+                {cancelledAt ? <Text style={s.declinedWhen}>Declined {clock12(new Date(cancelledAt))} · {Math.max(0, Math.round((Date.parse(cancelledAt) - placed.getTime()) / 60_000))} min after you ordered</Text> : null}
+              </View>
+              <Text style={s.metaLine}>Nothing was charged.</Text>
+            </>
+          )}
+
+          {code && (
+            <View style={s.dropcode as ViewStyle} testID="delivery-code">
+              <View style={{ flex: 1 }}>
+                <Text style={s.dropTitle} accessibilityRole="header">Delivery code</Text>
+                <Text style={s.dropLine}>Tell it to the rider when the food is in your hands.</Text>
+              </View>
+              <Text style={s.dropDigits}>{code}</Text>
+            </View>
+          )}
+
+          {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
         </View>
-
-        {mapUrl && (
-          <TouchableOpacity style={s.riderRow} onPress={() => open(mapUrl)} accessibilityRole="link" accessibilityLabel="See the rider on Google Maps" testID="rider-map-row">
-            <GoIcon.Map size={22} color={Palette.forestGreen} />
-            {/* ponytail: web's second line ("updated 10 sec ago", "Last seen ...") needs the time of the rider's last ping; the native order has none. */}
-            <Text style={s.riderRowTitle}>See your rider on the map</Text>
-            <GoIcon.ChevronRight size={20} color={Palette.ink} />
-          </TouchableOpacity>
-        )}
-
-        {!cancelled && !delivered && (
-          // ponytail: web slides the list behind a three-row window; here the three rows are simply swapped. Animate if the jump reads badly on a phone.
-          <View style={s.timeline} accessibilityLabel="Order progress">
-            {FLOW.slice(start, start + ROWS).map((x, n) => {
-              const i = start + n;
-              const right = i === at ? "Now" : i < at && times?.[x] ? clock12(new Date(times[x])) : null;
-              return (
-                <View key={x} style={s.step}>
-                  <View style={[s.dot, i < at && s.dotDone, i === at && s.dotNow]} />
-                  <Text style={[s.stepText, i === at && s.bold, i > at && { color: Palette.muted }]}>{stepWord(x)}</Text>
-                  {right ? <Text style={s.stepRight}>{right}</Text> : null}
-                </View>
-              );
-            })}
-          </View>
-        )}
-
-        {!delivered && !cancelled && order.address ? (
-          <Text style={s.addr}>{[order.address.houseNumber, order.address.streetName, order.address.city].filter((part, i, all) => part && !all.slice(0, i).some((x) => x?.includes(part))).join(", ")}</Text>
-        ) : null}
-
-        {order.riderName && status !== "placed" && status !== "accepted" && status !== "preparing" && !cancelled && !delivered && !mapUrl ? (
-          <View style={s.notice} testID="rider-card">
-            <Text style={s.noticeText} numberOfLines={1}><Text style={s.bold}>{riderShortName(order.riderName)}</Text> {atDoor ? "is at your door." : "is bringing your order."}</Text>
-          </View>
-        ) : null}
-
-        {declined && (
-          <>
-            <View style={s.declined} accessibilityRole="alert">
-              <Text style={[s.noticeText, s.bold]}>{kitchenName || "The kitchen"} could not take this order.</Text>
-              <Text style={s.noticeText}>“{why}”</Text>
-              {/* ponytail: web's "Declined 8:12 pm · N min after you ordered" needs the time of the cancel; shown only when `times.cancelled` is given. */}
-              {cancelledAt ? <Text style={s.declinedWhen}>Declined {clock12(new Date(cancelledAt))} · {Math.max(0, Math.round((Date.parse(cancelledAt) - placed.getTime()) / 60_000))} min after you ordered</Text> : null}
-            </View>
-            <Text style={s.metaLine}>Nothing was charged.</Text>
-          </>
-        )}
-
-        {code && (
-          <View style={s.dropcode} testID="delivery-code">
-            <View style={s.fill}>
-              <Text style={s.dropTitle} accessibilityRole="header">Delivery code</Text>
-              <Text style={s.metaLine}>Tell it to the rider when the food is in your hands.</Text>
-            </View>
-            <Text style={s.dropDigits}>{code}</Text>
-          </View>
-        )}
-
-        {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
       </ScrollView>
 
-      {/* The bottom part is cut from the page by one flat line across the full width. */}
-      {buttons.length > 0 && <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 0) + Spacing.lg }]}>{buttons}</View>}
+      {/* web's .ui-bottom: a flat line above the foot; a foot with no button has no line */}
+      <View style={[s.bottom as ViewStyle, { paddingBottom: sheetFoot(Platform.OS, insets.bottom) }, buttons.length === 0 && { borderTopWidth: 0 }]}>{buttons}</View>
 
       <CancelSheet
         visible={early && askCancel}
@@ -324,70 +391,3 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     </View>
   );
 };
-
-const mono = { fontFamily: FontFamilies.mono, fontSize: 12, lineHeight: 18 } as const;
-const card = { backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.sm, padding: Spacing.md } as const;
-
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  fill: { flex: 1 },
-  head: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  h1: { flex: 1, ...Typography.title, color: Palette.ink },
-  live: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Palette.forestGreen },
-  meta: { ...mono, color: Palette.forestGreen },
-  help: { ...Typography.bodyMedium, color: Palette.forestGreen, textDecorationLine: "underline", paddingHorizontal: Spacing.sm },
-  scroll: { padding: Spacing.base, gap: Spacing.md },
-  offline: { ...Typography.bodyMedium, color: Palette.ink, ...card },
-
-  slip: { backgroundColor: Palette.paper, borderWidth: 1, borderTopWidth: 0, borderColor: Palette.border, borderBottomLeftRadius: Radius.sm, borderBottomRightRadius: Radius.sm, padding: Spacing.base, marginTop: 10, ...Elevation.card },
-  torn: { position: "absolute", top: -9.5, left: -1, right: -1, height: 10 },
-  slipHead: { flexDirection: "row", justifyContent: "space-between", gap: Spacing.sm },
-  slipHeadText: { ...mono, color: Palette.muted, flexShrink: 1 },
-  stampRow: { alignItems: "center", marginTop: Spacing.md },
-  stamp: { borderWidth: 2, borderColor: Palette.forestGreen, borderRadius: Radius.xs, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, transform: [{ rotate: "-2deg" }] },
-  stampText: { fontFamily: FontFamilies.mono, fontSize: 13, letterSpacing: 1, textTransform: "uppercase", color: Palette.forestGreen },
-  etaBig: { fontFamily: FontFamilies.display, fontSize: 44, lineHeight: 52, color: Palette.ink, textAlign: "center", marginTop: Spacing.md },
-  etaLine: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: Spacing.xs },
-  pause: { flexDirection: "row", gap: 3 },
-  pauseBar: { width: 3, height: 12, borderRadius: 1, backgroundColor: Palette.statusCooking },
-  clock: { ...mono, fontSize: 13, color: Palette.muted, textAlign: "center", marginTop: Spacing.xs },
-  wait: { color: Palette.statusCooking },
-  bold: { fontFamily: FontFamilies.bodyBold, color: Palette.ink },
-  rule: { height: 1, backgroundColor: Palette.border, marginVertical: Spacing.md },
-  lines: { gap: Spacing.sm },
-  line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: Spacing.md },
-  lineName: { flex: 1, ...Typography.bodyMedium, color: Palette.ink },
-  lineAmt: { fontFamily: FontFamilies.mono, fontSize: 14, color: Palette.ink },
-  totalLabel: { flex: 1, fontFamily: FontFamilies.bodyBold, fontSize: 15, lineHeight: 22, color: Palette.ink },
-  totalAmt: { fontFamily: FontFamilies.mono, fontSize: 18, color: Palette.ink },
-
-  riderRow: { ...card, flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 56 },
-  riderRowTitle: { flex: 1, ...Typography.bodyMedium, color: Palette.ink },
-  timeline: { ...card, gap: Spacing.md },
-  step: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: Palette.muted },
-  dotDone: { backgroundColor: Palette.forestGreen, borderColor: Palette.forestGreen },
-  dotNow: { backgroundColor: Palette.statusCooking, borderColor: Palette.statusCooking },
-  stepText: { flex: 1, ...Typography.bodyMedium, color: Palette.ink },
-  stepRight: { ...mono, color: Palette.muted },
-  addr: { ...mono, color: Palette.ink },
-  notice: { ...card },
-  noticeText: { ...Typography.bodyMedium, color: Palette.ink },
-  declined: { ...card, gap: Spacing.xs, borderColor: Palette.error },
-  declinedWhen: { ...mono, color: Palette.muted },
-  metaLine: { ...Typography.bodySmall, color: Palette.muted },
-  dropcode: { ...card, flexDirection: "row", alignItems: "center", gap: Spacing.md },
-  dropTitle: { ...Typography.headline, color: Palette.ink },
-  dropDigits: { fontFamily: FontFamilies.mono, fontSize: 28, letterSpacing: 4, color: Palette.ink },
-  error: { ...Typography.bodyMedium, color: Palette.error },
-
-  bottom: { borderTopWidth: 1, borderTopColor: Palette.border, backgroundColor: Palette.cream, paddingHorizontal: Spacing.base, paddingTop: Spacing.md, gap: Spacing.sm },
-  btn: { height: 56, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  btnMain: { backgroundColor: Palette.forestGreen, borderColor: Palette.forestGreen },
-  btnGhost: { backgroundColor: Palette.surface, borderColor: Palette.forestGreen },
-  btnDanger: { backgroundColor: Palette.surface, borderColor: Palette.error },
-  btnOff: { opacity: 0.5 },
-  btnText: { ...Typography.bodyMedium },
-});

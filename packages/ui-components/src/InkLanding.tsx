@@ -116,11 +116,13 @@ export const landingLayout = ({ color, size, shadow }: InkTokens) =>
     primary: { backgroundColor: color.mdPrimary },
     ghost: { borderWidth: 1, borderColor: color.mdOutline },   // web: 1 px of --md-outline, words in --md-primary
     danger: { backgroundColor: color.mdError },
+    ghostDanger: { borderWidth: 1, borderColor: color.mdError },
     disabled: { backgroundColor: color.disabledBg, borderWidth: 0 },
     label: { ...inkType("body", 600, 18, 26.1), textAlign: "center" },
     primaryLabel: { color: color.mdOnPrimary },
     ghostLabel: { color: color.mdPrimary },
     dangerLabel: { color: color.mdOnError },
+    ghostDangerLabel: { color: color.mdError },
     disabledLabel: { color: color.disabledText },
     pressed: { transform: [{ scale: 0.97 }] },   // web: shrink to 0.97 (and 94% brightness, not applied yet)
     waiting: { opacity: 0 },                       // web's .ui-await: the button keeps its place and is not there yet
@@ -201,8 +203,9 @@ export const InkBadge: React.FC<{ size?: number; testID?: string; children: (mar
 export interface InkButtonProps {
   label: string;
   onPress?: () => void;
-  /** primary: filled. ghost: a 1 px line and coloured words. danger: filled in the error colour (web .ui-btn.danger). */
-  variant?: "primary" | "ghost" | "danger";
+  /** primary: filled. ghost: a 1 px line and coloured words. danger: filled in the error colour (web .ui-btn.danger).
+   *  ghostDanger: the line and the words in the error colour (web .ui-btn.ghost.danger). */
+  variant?: "primary" | "ghost" | "danger" | "ghostDanger";
   disabled?: boolean;
   /** Web's .ui-await: the button keeps its place but is not shown or pressable yet. */
   waiting?: boolean;
@@ -227,10 +230,10 @@ export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = 
       importantForAccessibility={waiting ? "no-hide-descendants" : "auto"}
       disabled={disabled || waiting}
       onPress={onPress}
-      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : s.primary, off && s.disabled, waiting && s.waiting, pressed && s.pressed, style]}
+      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : variant === "ghostDanger" ? s.ghostDanger : s.primary, off && s.disabled, waiting && s.waiting, pressed && s.pressed, style]}
     >
-      {icon ? <View style={{ marginRight: 8 }}>{icon((off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : s.primaryLabel).color)}</View> : null}
-      <Text style={[s.label, off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : s.primaryLabel]}>{label}</Text>
+      {icon ? <View style={{ marginRight: 8 }}>{icon((off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : variant === "ghostDanger" ? s.ghostDangerLabel : s.primaryLabel).color)}</View> : null}
+      <Text style={[s.label, off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : variant === "ghostDanger" ? s.ghostDangerLabel : s.primaryLabel]}>{label}</Text>
     </Pressable>
   );
 };
