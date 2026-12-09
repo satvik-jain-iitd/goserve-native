@@ -1,16 +1,15 @@
 import "../../../../test-setup";
+import React from "react";
 import test from "node:test";
 import assert from "node:assert";
+import { stage } from "../../../../tests/stage";
 import WhereToDeliver from "./WhereToDeliver";
 
 const noop = () => {};
-// Modal renders nothing in the node test env, so read text from the element tree.
-const text = (n: any): string =>
-  n == null || typeof n === "boolean" ? "" : typeof n === "string" || typeof n === "number" ? String(n)
-  : Array.isArray(n) ? n.map(text).join(" ") : text(n.props?.children);
+const draw = (p: Partial<React.ComponentProps<typeof WhereToDeliver>> = {}) => stage(React.createElement(WhereToDeliver, { served: true, onOther: noop, onCurrent: noop, ...p }));
 
 test("WhereToDeliver: shows title and both buttons", () => {
-  const html = text(WhereToDeliver({ served: true, onOther: noop, onCurrent: noop }));
+  const { html } = draw();
   assert.ok(html.includes("Where should we deliver?"));
   assert.ok(html.includes("Use another address"));
   assert.ok(html.includes("Use current location"));
@@ -18,19 +17,16 @@ test("WhereToDeliver: shows title and both buttons", () => {
 });
 
 test("WhereToDeliver: not served shows message", () => {
-  const html = text(WhereToDeliver({ served: false, onOther: noop, onCurrent: noop }));
-  assert.ok(html.includes("We do not deliver here yet"));
+  assert.ok(draw({ served: false }).html.includes("We do not deliver here yet"));
 });
 
-test("WhereToDeliver: wires props and disables current button when not served", () => {
+test("WhereToDeliver: wires props, the outline first and the filled last, off when not served, must be answered", () => {
   let other = false;
-  let current = false;
-  const tree: any = WhereToDeliver({ served: false, onOther: () => { other = true; }, onCurrent: () => { current = true; } });
-  const sheet = tree.props.children.props.children;
-  const [, ghost, filled] = sheet.props.children;
-  ghost.props.onPress();
+  const s = draw({ served: false, onOther: () => { other = true; } });
+  s.press("where-other");
   assert.ok(other);
-  assert.strictEqual(filled.props.disabled, true);
-  filled.props.onPress();
-  assert.ok(current);
+  assert.equal(s.off("where-current"), true);
+  assert.deepEqual(s.order().filter((id) => id !== "where-to-deliver"), ["where-other", "where-current"]);
+  // no tap outside closes it: the back is off
+  assert.equal(s.modal().visible, true);
 });

@@ -19,6 +19,9 @@ export const INK_ICONS = {
   dots: { fill: true, d: <><Circle cx={12} cy={5} r={2} /><Circle cx={12} cy={12} r={2} /><Circle cx={12} cy={19} r={2} /></> },
   close: { stroke: 2, d: <Path d="M6 6l12 12M18 6L6 18" /> },
   tabHome: { stroke: 2, d: <><Path d="M4 11l8-7 8 7" /><Path d="M6 10v10h12V10" /><Path d="M10 20v-6h4v6" /></> },
+  list: { stroke: 2, d: <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /> },
+  houseLine: { stroke: 1.8, d: <><Path d="M3 11l9-8 9 8" /><Path d="M5 10v10h14V10" /></> },
+  tick: { stroke: 2.4, d: <Path d="M5 12l5 5 9-10" /> },
   user: { stroke: 2, d: <><Circle cx={12} cy={8} r={4} /><Path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></> },
 } satisfies Record<string, Mark>;
 export type InkIconName = keyof typeof INK_ICONS;

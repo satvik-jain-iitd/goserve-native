@@ -136,3 +136,18 @@ test("HomeScreen: the header, the section, the card and the rows are web's numbe
   assert.deepStrictEqual([c.trackSmall.width, c.trackSmall.height, c.knobSmall.width], [44, 24, 18]);
 });
 
+
+test("HomeScreen: the bill bar (state menu-far at 62d2cf4, the owner's rule M146): the count on a thin line above, the bar says only View bill", () => {
+  const curry = { id: "c1", menuItemId: "m1", name: "Chicken Curry Bowl", price: 320, quantity: 1, isVeg: false, totalItemPrice: 320 };
+  const out = renderToStaticMarkup(React.createElement(CartProvider, { initialItems: [curry] }, React.createElement(HomeScreen, { ...props, initialMenu: MENU })));
+  has(out, "View bill ›");
+  has(out, "1 item · Rs 320");
+  assert.ok(out.indexOf("1 item · ") < out.indexOf("View bill ›"), "the count sits above the bar");
+  assert.ok(/>View bill ›</.test(out) && !/aria-label="View bill[^"]*\d/.test(out), "no number inside the button");
+  has(out, "Less Chicken Curry Bowl");   // one on the bill: the stepper, not Add
+  const { ink } = require("@goserve/design-system");
+  const { homeLayout } = require("./HomeScreen");
+  const s = homeLayout(ink("day"));
+  assert.equal(s.footBar.paddingVertical, 8); assert.equal(s.footBar.paddingHorizontal, 20);
+  assert.equal(s.billNote.paddingVertical, 6); assert.equal(s.billNote.fontSize, 14); assert.equal(s.billNote.textAlign, "center");
+});

@@ -1,8 +1,9 @@
-// Native port of origin/main:app/src/screens/LocationOffSheet.tsx (story #1056, bug 1526/1530).
-// "Where to bring your food?" sheet. After a failed find (any cause), retry is the outline button and search is the filled, last one.
+// Native port of origin/main:app/src/screens/LocationOffSheet.tsx (story #1056, bug 1526/1530), parity pass 1 (state
+// location-off at 62d2cf4). "Where to bring your food?" sheet. After a failed find (any cause), retry is the outline
+// button and search is the filled, last one.
 import React from "react";
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
-import { Palette, Radius, Typography } from "@goserve/design-system";
+import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { InkIcon, InkSheet, InkSheetButton, InkSheetTitle, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 
 import { locWords, type LocWhy, type SavedAddress as Row } from "../lib/addresses";
 
@@ -11,71 +12,60 @@ export type SavedAddress = Pick<Row, "id" | "label" | "address" | "pin" | "lat" 
 
 type Props = { list: SavedAddress[]; selectedId: string | null; why: LocWhy; busy: boolean; onFind: () => void; onPick: (a: SavedAddress) => void; onViewAll: () => void; onSearch: () => void; onClose: () => void };
 
+/** Web's .ui-locoff-how, .ui-locoff-rows, .ui-locoff-row and .ui-locoff-all (ui.css 831 to 841), as a phone draws them. */
+export const locOffLayout = ({ color }: InkTokens) =>
+  ({
+    // the line keeps two lines of room, so the sheet has one height for every cause
+    how: { ...inkType("body", 400, 14, 20.3), minHeight: 40.6, color: color.textMuted },
+    rows: { borderTopWidth: 1, borderTopColor: color.mdOutlineVariant },
+    row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    home: { width: 28 },
+    words: { flex: 1, gap: 2 },
+    title: { ...inkType("body", 600, 16, 19.2), color: color.mdOnSurface },
+    sub: { ...inkType("body", 400, 12, 17.4), color: color.textMuted },
+    go: { width: 16, alignItems: "center" },
+    goText: { ...inkType("body", 400, 16, 19.2), color: color.textMuted },
+    all: { alignSelf: "flex-end", minHeight: 44, paddingVertical: 8, justifyContent: "center" },
+    allText: { ...inkType("body", 700, 14, 20.3), color: color.mdPrimary },
+  }) as const;
+
 export default function LocationOffSheet({ list, selectedId, why, busy, onFind, onPick, onViewAll, onSearch, onClose }: Props) {
+  const { tokens } = useInk();
+  const s = locOffLayout(tokens);
   const failed = why !== "ask";
   const words = locWords(why, "pick a place");
-  const line = `${words.title}. ${why === "still" ? words.sub : "Pick a place."}`;
-
-  const btn = (ghost: boolean, label: string, onPress: () => void, disabled = false) => (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
-      style={[s.btn, ghost ? s.ghost : s.filled, disabled && { opacity: 0.6 }]}>
-      <Text style={[s.btnText, { color: ghost ? Palette.forestGreen : Palette.cream }]}>{label}</Text>
-    </Pressable>
-  );
-  const find = (ghost: boolean, label: string) => btn(ghost, busy ? "Finding you…" : label, onFind, busy);
-  const search = (ghost: boolean) => btn(ghost, "Search your area", onSearch);
+  const line = `${words.title}. ${why === "still" || why === "again" ? words.sub : "Pick a place."}`;
+  const find = (ghost: boolean, label: string) => <InkSheetButton variant={ghost ? "ghost" : "primary"} label={busy ? "Finding you…" : label} onPress={onFind} disabled={busy} testID="locoff-find" />;
+  const search = (ghost: boolean) => <InkSheetButton variant={ghost ? "ghost" : "primary"} label="Search your area" onPress={onSearch} testID="locoff-search" />;
 
   return (
-    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={s.back} onPress={onClose}>
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal accessibilityLabel="Where to bring your food?">
-          <Text style={s.h2}>Where to bring your food?</Text>
-          <Text style={s.how} accessibilityLiveRegion="polite">{line}</Text>
-          {list.length > 0 && (
-            <>
-              <View style={s.rows}>
-                {list.slice(0, 2).map((a) => {
-                  const pinned = a.lat !== null && a.lng !== null;
-                  const on = a.id === selectedId;
-                  return (
-                    <Pressable key={a.id} style={s.row} onPress={() => onPick(a)} accessibilityState={{ selected: on }}
-                      accessibilityLabel={pinned ? undefined : `${a.label} has no pin. Set the pin`}>
-                      <Text style={s.icon}>⌂</Text>
-                      <View style={{ flex: 1 }}>
-                        <Text style={s.rowTitle}>{a.label}</Text>
-                        <Text style={s.rowSub} numberOfLines={1}>{pinned ? `${a.address} ${a.pin}` : "Set the pin"}</Text>
-                      </View>
-                      <Text style={[s.go, on && { color: Palette.forestGreen }]}>{on ? "✓" : "›"}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <Pressable onPress={onViewAll} style={s.all}><Text style={s.allText}>View all</Text></Pressable>
-            </>
-          )}
-          {failed ? find(true, "Try location again") : search(true)}
-          {failed ? search(false) : find(false, "Use my current location")}
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <InkSheet label="Where to bring your food?" onClose={onClose} testID="location-off">
+      <InkSheetTitle>Where to bring your food?</InkSheetTitle>
+      <Text style={s.how as TextStyle} accessibilityLiveRegion="polite">{line}</Text>
+      {list.length > 0 && (
+        <>
+          <View style={s.rows as ViewStyle}>
+            {list.slice(0, 2).map((a) => {
+              const pinned = a.lat !== null && a.lng !== null;
+              const on = a.id === selectedId;
+              return (
+                <Pressable key={a.id} style={s.row as ViewStyle} onPress={() => onPick(a)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  accessibilityLabel={pinned ? undefined : `${a.label} has no pin. Set the pin`}>
+                  <View style={s.home}><InkIcon name="houseLine" size={20} color={tokens.color.mdPrimary} /></View>
+                  <View style={s.words}>
+                    <Text style={s.title as TextStyle}>{a.label}</Text>
+                    <Text style={s.sub as TextStyle}>{pinned ? `${a.address} ${a.pin}` : "Set the pin"}</Text>
+                  </View>
+                  <View style={s.go as ViewStyle}>{on ? <InkIcon name="tick" size={16} color={tokens.color.mdPrimary} /> : <Text style={s.goText as TextStyle}>›</Text>}</View>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable onPress={onViewAll} style={s.all as ViewStyle} accessibilityRole="button"><Text style={s.allText as TextStyle}>View all</Text></Pressable>
+        </>
+      )}
+      {failed ? find(true, "Try location again") : search(true)}
+      {failed ? search(false) : find(false, "Use my current location")}
+    </InkSheet>
   );
 }
-
-const s = StyleSheet.create({
-  back: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: Palette.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20, paddingBottom: 32, gap: 12 },
-  h2: { ...Typography.title, color: Palette.ink },
-  how: { color: Palette.muted, fontSize: 15 },
-  rows: { gap: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
-  icon: { fontSize: 20, color: Palette.ink, width: 24, textAlign: "center" },
-  rowTitle: { ...Typography.headline, color: Palette.ink },
-  rowSub: { color: Palette.muted, fontSize: 13 },
-  go: { fontSize: 18, color: Palette.muted },
-  all: { alignSelf: "flex-start", paddingVertical: 4 },
-  allText: { color: Palette.forestGreen, fontWeight: "600" },
-  btn: { minHeight: 52, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  filled: { backgroundColor: Palette.forestGreen },
-  ghost: { borderWidth: 1.5, borderColor: Palette.forestGreen, backgroundColor: "transparent" },
-  btnText: { fontSize: 16, fontWeight: "700" },
-});

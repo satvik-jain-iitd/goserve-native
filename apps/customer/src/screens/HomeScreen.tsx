@@ -9,7 +9,7 @@ import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -313,6 +313,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const greet = p.greetNote || [p.openText].filter(Boolean).join(" · ");   // web hides the kitchen's name here (SHOW_KITCHEN_NAME is false)
   const filterIsOn = vegOnly || cats.length > 0;
   const showBar = itemCount > 0 && !closed;   // no View bill bar while the kitchen is closed
+  const tabsHeight = 1 + 56 + Math.max(8, insets.bottom);   // the tab bar under the menu (BottomNav, web's .ui-tabs)
 
   const control = (d: MenuItem) => isSoldOut(d) ? <Stamp text="Sold out" label="Sold out for today" grey />
     : closed ? null   // a closed kitchen shows no way to add
@@ -358,7 +359,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: (showBar || empty ? 150 : 90) }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={{ paddingBottom: tabsHeight + (showBar ? 32.3 + 72 : empty ? 72 : 0) + 12 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         accessibilityLabel={!ready ? "Loading the menu" : undefined}>
         {!!greet && <View style={styles.greet}><Text style={styles.greetLine}>{greet}</Text></View>}
         {!!p.closedNote && <Text style={styles.closedNote}>{p.closedNote}</Text>}
@@ -423,15 +424,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
       </ScrollView>
 
       {(empty || showBar) && (
-        <View style={[styles.foot, { bottom: 0, paddingBottom: Math.max(insets.bottom, 12) + 62 + Spacing.sm }]}>   {/* runs down behind the tabs, so the list never shows between the two */}
-          {empty && <GoButton title="Try another pin code" variant="outline" size="lg" onPress={p.onOpenAreaModal} />}
-          {showBar && (
-            // The count and the total sit beside the button, never inside its label.
-            <View style={styles.bar}>
-              <Text style={styles.barText}>{itemCount} {itemCount === 1 ? "item" : "items"} · {rupees(cartTotal)}</Text>
-              <GoButton title="View bill ›" onPress={p.onNavigateToCart} />
-            </View>
-          )}
+        // Web's .ui-sticky.float: 8 above the tab bar, 20 at the sides, the list showing round it. The owner's rule M146
+        // (docs/design-rules/taste.md, settled on this bar on 1 Dec 2026): the count and the total sit on a thin line just
+        // above the bar, and the bar says only "View bill". Web puts them inside the button (FND-0142).
+        <View style={[styles.foot, { bottom: tabsHeight }]}>
+          {showBar && <Text testID="bill-note" style={styles.billNote} accessibilityLiveRegion="polite">{itemCount} {itemCount === 1 ? "item" : "items"} · {rupees(cartTotal)}</Text>}
+          <View style={styles.footBar}>
+            {empty && <InkButton variant="ghost" label="Try another pin code" onPress={p.onOpenAreaModal} testID="menu-other-pin" />}
+            {showBar && <InkButton label="View bill ›" onPress={p.onNavigateToCart} testID="view-bill" />}
+          </View>
         </View>
       )}
 
@@ -520,9 +521,10 @@ const makeHomeStyles = (t: InkTokens) => {
   nothing: { padding: GUTTER, paddingTop: Spacing.lg, gap: Spacing.xs },
 
   // The bottom part: one flat line across the full width cuts it off from the page
-  foot: { position: "absolute", left: 0, right: 0, gap: Spacing.sm, paddingVertical: Spacing.sm, paddingHorizontal: GUTTER, backgroundColor: c.mdBackground, borderTopWidth: 1, borderTopColor: c.mdOutlineVariant },
-  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md },
-  barText: { flex: 1, fontFamily: FontFamilies.mono, fontSize: 15, color: c.mdOnSurface },
+  foot: { position: "absolute", left: 0, right: 0 },
+  footBar: { paddingVertical: 8, paddingHorizontal: t.size.gutter },
+  // web's .ui-bar-note: a strip on the page's colour, 6 above and below, centred; DM Mono 14 as web's bar count
+  billNote: { paddingVertical: 6, paddingHorizontal: t.size.gutter, textAlign: "center", backgroundColor: c.mdBackground, ...inkType("mono", 400, 14, 20.3), color: c.mdOnSurface },
 
   // Sheets
   sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },

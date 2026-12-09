@@ -24,8 +24,8 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>([]);
+export const CartProvider: React.FC<{ children: React.ReactNode; initialItems?: CartItem[] }> = ({ children, initialItems }) => {
+  const [items, setItems] = useState<CartItem[]>(initialItems ?? []);   // tests and previews start with a bill
   const [tipAmount, setTipAmount] = useState<number>(0);
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined)   // no code is on the bill until the customer types one (web);
   const [address, setAddress] = useState<DeliveryAddress>(MOCK_DELIVERY_ADDRESS);

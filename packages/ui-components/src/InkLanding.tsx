@@ -206,10 +206,12 @@ export interface InkButtonProps {
   waiting?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  /** An icon before the words, in the words' colour (web: 8 between them). */
+  icon?: (color: string) => React.ReactNode;
 }
 
 /** Web's big button (.ui-btn.big), 56 high. */
-export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style }) => {
+export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon }) => {
   const { tokens } = useInk();
   const s = landingLayout(tokens);
   const off = disabled && !waiting;
@@ -225,6 +227,7 @@ export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = 
       onPress={onPress}
       style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : s.primary, off && s.disabled, waiting && s.waiting, pressed && s.pressed, style]}
     >
+      {icon ? <View style={{ marginRight: 8 }}>{icon((off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : s.primaryLabel).color)}</View> : null}
       <Text style={[s.label, off ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : s.primaryLabel]}>{label}</Text>
     </Pressable>
   );
