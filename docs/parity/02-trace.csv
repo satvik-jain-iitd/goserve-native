@@ -30,7 +30,7 @@ SCR-C-OfflineEmpty,SCR,map,apps/customer/src/screens/OfflineEmpty.tsx,UNOBSERVED
 SCR-O-OpsScreen,SCR,map,apps/admin-ops/src/screens/OpsScreen.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-K-OrderSheet,SCR,map,apps/kitchen/src/screens/OrderSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-OrdersScreen,SCR,map,apps/customer/src/screens/OrdersScreen.tsx,DIFFERS,QUEUED,FND-0048; FND-0105,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
-SCR-C-OtpSheet,SCR,map,apps/customer/src/screens/OtpSheet.tsx; apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,QUEUED,FND-0049; FND-0106,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-OtpSheet,SCR,map,apps/customer/src/screens/OtpSheet.tsx; apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,OBSERVED,FND-0049; FND-0106,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,state welcome: pass 1 built (screens/SCR-C-OtpSheet.md); the other states are not started
 SCR-K-PickupCodeSheet,SCR,map,apps/kitchen/src/screens/PickupCodeSheet.tsx,DIFFERS,QUEUED,FND-0107,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-PinMapScreen,SCR,map,apps/customer/src/screens/PinMapScreen.tsx,DIFFERS,QUEUED,FND-0108,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-PlacedScreen,SCR,map,apps/customer/src/screens/PlacedScreen.tsx,DIFFERS,QUEUED,FND-0050; FND-0109,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
@@ -86,7 +86,7 @@ SCR-C-OtpSheet/signin-email,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-C-OtpSheet/signin-number,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-number/,,
 SCR-C-OtpSheet/signin-password,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-password/,,
 SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/tracker-rider-row/,,
-SCR-C-OtpSheet/welcome,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome/,,
+SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122,,E2: evidence/web/62d2cf4/states/welcome/,2026-12-09,pass 1 built from web's measured layout; held by a unit test; seen in a browser hint; not seen on Android
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
 SCR-K-KitchenGate/kitchen-not-staff,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-not-staff/,,
