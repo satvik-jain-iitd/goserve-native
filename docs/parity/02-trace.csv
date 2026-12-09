@@ -44,9 +44,9 @@ SCR-A-AdminMenu/add-dish,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/a
 SCR-A-AdminCity/add-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen/,,
 SCR-A-AdminCity/add-kitchen-location,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen-location/,,
 SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0126; FND-0128,DEC-25,E1: evidence/android/0ef09d5/; E2: evidence/web/62d2cf4/states/alerts-ask/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built from web's rules and measured layout; held by unit tests; seen in a browser hint; Night bell differs from web on purpose (DEC-25); not seen on Android"
-SCR-C-BillScreen/bill,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill/,,
-SCR-C-BillScreen/bill-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-far/,,
-SCR-C-BillScreen/bill-kitchen-changed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-kitchen-changed/,,
+SCR-C-BillScreen/bill,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.17% Day, 0.18% Night (Rs, DEC-22); not seen on Android"
+SCR-C-BillScreen/bill-far,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill-far/,2026-12-10,pass 1; preview 0.71%: sub-pixel edges and Rs; no distance on the place row (owner rule)
+SCR-C-BillScreen/bill-kitchen-changed,ST,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,BUILT,FND-0146,,E2: evidence/web/62d2cf4/states/bill-kitchen-changed/,2026-12-10,"pass 1: drawn from props, preview 0.64%; the quote that fills it is not wired"
 SCR-C-PlacedScreen/cancelled,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/cancelled/,,
 SCR-A-AdminSim/clear-everything,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/clear-everything/,,
 SCR-C-PlacedScreen/declined,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/declined/,,
