@@ -1,0 +1,102 @@
+--------- beginning of system
+12-09 19:01:18.371   515  1769 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+--------- beginning of main
+12-09 19:01:18.375   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 19:01:18.375   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 19:01:19.436  2564  2564 E oserve.customer: Not starting debugger since process cannot load the jdwp agent.
+12-09 19:01:21.304  2564  2589 I ReactNativeJS: Running "main"
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: dispatchMountItems: caught exception, displaying mount state
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: wo0: Can't find ViewManager 'RNCSafeAreaProvider' nor 'RCTRNCSafeAreaProvider' in ViewManagerRegistry, existing names are: [RNSVGDefs, RNSVGFeMerge, RCTSafeAreaView, ViewManagerAdapter_ExpoDomWebViewModule_DomWebView, RNSVGLinearGradient, RNSVGFeGaussianBlur, ViewManagerAdapter_ExpoDomWebViewModule, AndroidProgressBar, AndroidHorizontalScrollView, RCTText, RNSVGFeColorMatrix, AndroidHorizontalScrollContentView, RNSVGClipPath, RNSVGSymbol, RNSVGPattern, RNSVGFeBlend, RCTView, RNSVGSvgViewAndroid, AndroidSwitch, RNSVGUse, RNSVGCircle, RNSVGTSpan, RNSVGFilter, RNSVGMarker, RCTModalHostView, RNSVGForeignObject, RNSVGEllipse, RNSVGLine, RNCWebView, RNSVGFeFlood, RNSVGGroup, RNSVGText, RNSVGImage, RNSVGFeComposite, RCTImageView, RNSVGRadialGradient, RNSVGMask, UnimplementedNativeView, RNSVGRect, RNSVGTextPath, RCTScrollView, RNSVGFeOffset, RNSVGPath, AndroidDrawerLayout, AndroidSwipeRefreshLayout, AndroidTextInput, RCTSelectableText, VirtualView]
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at rt2.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:97)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at jh2.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:101)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at ir0.execute(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1884)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at ag1.d(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:69)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at yf1.invoke(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:62)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at com.facebook.react.internal.tracing.PerformanceTracer.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:11)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at ag1.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:139)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at ag1.e(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:10)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at c90.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:143)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at jl0.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at eq1.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:41)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.os.Looper.loop(Looper.java:294)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 19:01:21.326  2564  2564 E unknown:MountItemDispatcher: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 19:01:21.326  2564  2564 E unknown:jh2: Views created for surface 1:
+12-09 19:01:21.326  2564  2564 E unknown:jh2: <RootView id=1 parentTag=16908290 isRoot=true />
+12-09 19:01:21.326  2564  2564 E unknown:jh2: <null id=2 parentTag=null isRoot=false />
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: Exception thrown when executing UIFrameGuarded
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: wo0: Can't find ViewManager 'RNCSafeAreaProvider' nor 'RCTRNCSafeAreaProvider' in ViewManagerRegistry, existing names are: [RNSVGDefs, RNSVGFeMerge, RCTSafeAreaView, ViewManagerAdapter_ExpoDomWebViewModule_DomWebView, RNSVGLinearGradient, RNSVGFeGaussianBlur, ViewManagerAdapter_ExpoDomWebViewModule, AndroidProgressBar, AndroidHorizontalScrollView, RCTText, RNSVGFeColorMatrix, AndroidHorizontalScrollContentView, RNSVGClipPath, RNSVGSymbol, RNSVGPattern, RNSVGFeBlend, RCTView, RNSVGSvgViewAndroid, AndroidSwitch, RNSVGUse, RNSVGCircle, RNSVGTSpan, RNSVGFilter, RNSVGMarker, RCTModalHostView, RNSVGForeignObject, RNSVGEllipse, RNSVGLine, RNCWebView, RNSVGFeFlood, RNSVGGroup, RNSVGText, RNSVGImage, RNSVGFeComposite, RCTImageView, RNSVGRadialGradient, RNSVGMask, UnimplementedNativeView, RNSVGRect, RNSVGTextPath, RCTScrollView, RNSVGFeOffset, RNSVGPath, AndroidDrawerLayout, AndroidSwipeRefreshLayout, AndroidTextInput, RCTSelectableText, VirtualView]
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at rt2.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:97)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at jh2.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:101)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at ir0.execute(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1884)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at ag1.d(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:69)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at yf1.invoke(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:62)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at com.facebook.react.internal.tracing.PerformanceTracer.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:11)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at ag1.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:139)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at ag1.e(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:10)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at c90.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:143)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at jl0.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at eq1.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:41)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.os.Looper.loop(Looper.java:294)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 19:01:21.326  2564  2564 E unknown:FabricUIManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+--------- beginning of crash
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: FATAL EXCEPTION: main
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: Process: in.goserve.customer, PID: 2564
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: wo0: Can't find ViewManager 'RNCSafeAreaProvider' nor 'RCTRNCSafeAreaProvider' in ViewManagerRegistry, existing names are: [RNSVGDefs, RNSVGFeMerge, RCTSafeAreaView, ViewManagerAdapter_ExpoDomWebViewModule_DomWebView, RNSVGLinearGradient, RNSVGFeGaussianBlur, ViewManagerAdapter_ExpoDomWebViewModule, AndroidProgressBar, AndroidHorizontalScrollView, RCTText, RNSVGFeColorMatrix, AndroidHorizontalScrollContentView, RNSVGClipPath, RNSVGSymbol, RNSVGPattern, RNSVGFeBlend, RCTView, RNSVGSvgViewAndroid, AndroidSwitch, RNSVGUse, RNSVGCircle, RNSVGTSpan, RNSVGFilter, RNSVGMarker, RCTModalHostView, RNSVGForeignObject, RNSVGEllipse, RNSVGLine, RNCWebView, RNSVGFeFlood, RNSVGGroup, RNSVGText, RNSVGImage, RNSVGFeComposite, RCTImageView, RNSVGRadialGradient, RNSVGMask, UnimplementedNativeView, RNSVGRect, RNSVGTextPath, RCTScrollView, RNSVGFeOffset, RNSVGPath, AndroidDrawerLayout, AndroidSwipeRefreshLayout, AndroidTextInput, RCTSelectableText, VirtualView]
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at rt2.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:97)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at jh2.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:101)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at ir0.execute(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1884)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at ag1.d(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:69)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at yf1.invoke(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:62)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at com.facebook.react.internal.tracing.PerformanceTracer.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:11)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at ag1.b(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:139)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at ag1.e(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:10)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at c90.a(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:143)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at jl0.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:1)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at eq1.doFrame(r8-map-id-3a721b13620c4d360d2c6959103243c356649c527d027cebc5e3bd949dae0a52:41)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 19:01:21.327  2564  2564 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 19:01:22.446   515  2609 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[customer]#0) as ready
+12-09 19:01:22.446   515  2609 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[customer]#1) as ready
+12-09 19:01:22.540   515  1769 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:01:28.208   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 19:01:28.224   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 19:01:28.257   515  1548 E IPCThreadState: Binder transaction failure: 118661/29189/-3
+12-09 19:01:28.338   515  1769 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:01:28.536   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 19:01:28.544   515   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 19:01:28.642   515  1769 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 19:01:28.749   515   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-09 19:01:28.750   515   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
