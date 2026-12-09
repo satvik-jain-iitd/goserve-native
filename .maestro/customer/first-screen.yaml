@@ -1,5 +1,5 @@
 # The first screen a new customer sees. The first flow of the rig: it proves that Maestro can open the app and name a picture.
-appId: com.goserve.customer
+appId: in.goserve.customer
 ---
 - launchApp:
     clearState: true

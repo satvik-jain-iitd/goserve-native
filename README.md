@@ -41,10 +41,10 @@ Each application is **independently buildable and installable** with its own app
 
 | Application | Package Identifier | Target Audience | Primary Hardware Focus |
 |---|---|---|---|
-| **GoServe Customer** | `com.goserve.customer` | Consumers | Android Phones (440x956 / 393x852) |
-| **GoServe Kitchen** | `com.goserve.kitchen` | Cloud Kitchen Chefs | Android Tablets (10.1" / 1280x800) |
-| **GoServe Rider** | `com.goserve.rider` | EV Delivery Partners | Rugged Android Phones (Outdoor sunlight) |
-| **GoServe Admin & Ops**| `com.goserve.admin` | Hub Managers & Ops Leads | Android Tablets & Desktop Web |
+| **GoServe Customer** | `in.goserve.customer` | Consumers | Android Phones (440x956 / 393x852) |
+| **GoServe Kitchen** | `in.goserve.kitchen` | Cloud Kitchen Chefs | Android Tablets (10.1" / 1280x800) |
+| **GoServe Rider** | `in.goserve.rider` | EV Delivery Partners | Rugged Android Phones (Outdoor sunlight) |
+| **GoServe Admin & Ops**| `in.goserve.admin` | Hub Managers & Ops Leads | Android Tablets & Desktop Web |
 
 ---
 

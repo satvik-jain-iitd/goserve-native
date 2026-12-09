@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `f698af1` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `4e7a10c` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -88,7 +88,7 @@ Work items: 4 (BUILT 3, OPEN 1). Checks on Android: 0.
 
 ## Decisions for the owner
 
-Open: 15. Answered: 6. Assumed from his words: 3.
+Open: 14. Answered: 7. Assumed from his words: 3.
 
 | Open | Question | Findings that wait on it |
 |---|---|---|
@@ -96,7 +96,6 @@ Open: 15. Answered: 6. Assumed from his words: 3.
 | DEC-02 | The Google button: `RULES.md` says Google blue. Web is green with a white round G chip. |  |
 | DEC-03 | Layout rules invented in native (main button at the bottom with the other choice above it; hero centre at 249 ... |  |
 | DEC-04 | The staff apps: dark kitchen app and different app names in native. Web is Day first, with web's names. | 1 |
-| DEC-05 | The app id: keep `in.goserve.customer`, so the native app updates the app already on Google Play? |  |
 | DEC-06 | The map: same tiles as web for a matching look, or a native map engine with its own look? | 1 |
 | DEC-07 | Privacy and Terms: native screens, or the phone's browser? | 1 |
 | DEC-10 | Web keeps changing. Freeze one web commit as the reference for the whole port, or follow web week by week? |  |
@@ -125,9 +124,9 @@ Open: 15. Answered: 6. Assumed from his words: 3.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 20 | 2026-12-09 | agent | Lead | Session end. M7 is planned, not started: how web's tests reach each staff screen is written in `plans/M7-staff-states.md`. One row of the Execution prompt corrected in the repo copy (`442dceb`). The owner asked for the best suggestion; given for DEC-09 (Android emulator in CI, pictures pushed to a results branch). Trace check passes; board rebuilt. | `plans/M7-staff-states.md`, `next.md`, `11-status.md` | reviewed |
-| 21 | 2026-12-09 | owner | Owner | DEC-09 answered: "haan lagao na bro". The Android emulator in GitHub Actions is approved. He also asked for research into where React Native goes wrong on Android and on iPhone, and then a full written guide: how to build, what stays in Kotlin, what in Swift, and how one app works on both. Recorded as REQ-14. | `06-decisions.md`, `08-requirements.md` | reviewed |
 | 22 | 2026-12-09 | agent | Builder | Foundation F6, first cut (WRK-0004): `.github/workflows/android-shots.yml` builds the customer app, starts an Android 14 emulator set to 412 x 915 dp at 3 pixels per dp, opens the app, takes a picture, runs the Maestro flows of `.maestro/customer/`, and pushes pictures and a report to the branch `parity/android-shots`, also when a step fails. Not run yet when this row was written: nothing here can run it. | `.github/workflows/android-shots.yml`, `.github/scripts/`, `.maestro/customer/first-screen.yaml` | built, first run not seen |
 | 23 | 2026-12-09 | agent | Lead | REQ-14: researched where React Native goes wrong on Android and iPhone (six searches, sources listed in the guide) and wrote `docs/architecture/react-native-build-guide.md`: 14 Android problems, 8 iPhone, 8 shared; what is written in React Native, Kotlin and Swift per ability; the build order; six habits for one app on both; where research changed the first guide. Each row is marked as checked today, measured in the repo, or long-known and not re-checked. | `docs/architecture/react-native-build-guide.md`, `13-stack.md` | reviewed |
 | 24 | 2026-12-09 | owner | Owner | Four answers in one message. DEC-09 yes (already built). DEC-20: the five extra Kotlin abilities now, with their screens (REQ-15). DEC-08: iPhone is in scope now (REQ-16). Keys: he will give them and offered chat; recorded as DEC-24 with the rule that nothing secret goes into chat or git. | `06-decisions.md`, `08-requirements.md`, `13-stack.md` | reviewed |
 | 25 | 2026-12-09 | agent | Checker | `expo prebuild --platform ios` in a scratch copy: the iPhone project of the customer app is generated, 14 fonts are registered in it, the lowest iPhone system is 16.4. Not built: that needs a Mac or a cloud builder. The Android rig's first report had not arrived when this row was written (the results branch did not exist yet). | scratch copy, not kept | reviewed |
+| 26 | 2026-12-09 | owner | Owner | DEC-05 answered: keep `in.goserve.customer`, so the native app updates the Play app. Said again: everything must work on Android and on iPhone. He also asked for a prompt that lets Claude Code on his computer set every GitHub secret with the GitHub CLI. | `06-decisions.md` | reviewed |
+| 27 | 2026-12-09 | agent | Builder | App ids set in all four apps, Android and iPhone: customer `in.goserve.customer`, rider `in.goserve.rider` (web's own ids), kitchen `in.goserve.kitchen`, admin `in.goserve.admin` (assumed, same family). 298 of 298 tests pass. Web's Firebase file lists only the customer app. Wrote `16-secrets.md`, the one list of secret names (no values), and `prompts/github-secrets-setup-prompt.md`, which reads that list, sets what is new through the GitHub CLI without showing a value, and can be run again. | `apps/*/app.json`, `16-secrets.md`, `prompts/github-secrets-setup-prompt.md` | built, not verified on a phone |

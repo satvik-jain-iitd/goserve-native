@@ -10,13 +10,13 @@
       "backgroundColor": "#263528"
     },
     "android": {
-      "package": "com.goserve.admin",
+      "package": "in.goserve.admin",
       "adaptiveIcon": {
         "backgroundColor": "#263528"
       }
     },
     "ios": {
-      "bundleIdentifier": "com.goserve.admin",
+      "bundleIdentifier": "in.goserve.admin",
       "supportsTablet": true
     },
     "platforms": [
