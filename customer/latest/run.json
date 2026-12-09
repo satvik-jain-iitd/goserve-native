@@ -1,13 +1,13 @@
 {
-  "commit": "fe1aa28b8a8929c79e38c95eb6e3ea475023c04c",
+  "commit": "42fd02ca5616cc1295bc5f353b17f4efdfb6d693",
   "branch": "parity/port",
   "app": "customer",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48367804669",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48372252112",
   "job": "failure",
   "unit_tests": "success",
   "prebuild": "success",
   "build": "success",
   "emulator": "failure",
   "pictures": 0,
-  "finished_utc": "2026-12-09T18:19:02Z"
+  "finished_utc": "2026-12-09T18:43:09Z"
 }
