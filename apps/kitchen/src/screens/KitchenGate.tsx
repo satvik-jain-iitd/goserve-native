@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 
 export type KitchenGateState = {
@@ -125,36 +125,8 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
   // K1: no Google sign-in yet
   if (status === "signed_out") {
     return (
-      <StaffLanding
-        kicker="Kitchen app · tickets in, food out"
-        app="Kitchen"
-        right="Google"
-        label="Sign in to cook"
-        error={error}
-        testID={testID}
-      >
-        <Text style={styles.title}>Sign in to cook</Text>
-        <Text style={styles.subtitle}>
-          Then: new orders ring on this phone.
-        </Text>
-
-        <TouchableOpacity
-          style={[styles.googleButton, busy && styles.disabledButton]}
-          onPress={handleSignIn}
-          disabled={busy}
-          activeOpacity={0.88}
-          testID="kitchen-signin-button"
-          accessibilityRole="button"
-          accessibilityLabel="Continue with Google"
-        >
-          <GoogleIcon />
-          {busy ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Text style={styles.googleButtonText}>Continue with Google</Text>
-          )}
-        </TouchableOpacity>
-      </StaffLanding>
+      // State kitchen-signin (parity pass 1): web's GoogleWelcome with the kadhai on the lime disc.
+      <StaffWelcome app="kitchen" onSignIn={handleSignIn} busy={busy} error={error} testID={testID} />
     );
   }
 

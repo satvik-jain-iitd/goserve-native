@@ -9,12 +9,14 @@ import { ID, SESSION, order, setup, openSetting, phoneAt } from "./helpers";
 import { NINE } from "./screensSteps";
 
 export const STAFF: { name: string; path: string; screen: string }[] = [
+  { name: "kitchen-signin", path: "/kitchen/", screen: "K-KitchenGate" },
   { name: "kitchen-not-staff", path: "/kitchen/", screen: "K-KitchenGate" },
   { name: "kitchen-empty", path: "/kitchen/", screen: "K-KitchenScreen" },
   { name: "kitchen-new", path: "/kitchen/", screen: "K-KitchenScreen" },
   { name: "kitchen-cooking", path: "/kitchen/", screen: "K-KitchenScreen" },
   { name: "kitchen-today", path: "/kitchen/", screen: "K-KitchenTools" },
   { name: "kitchen-enter-code", path: "/kitchen/", screen: "K-PickupCodeSheet" },
+  { name: "rider-signin", path: "/rider/", screen: "R-RiderGate" },
   { name: "rider-location-off", path: "/rider/", screen: "R-RiderScreen" },
   { name: "rider-empty", path: "/rider/", screen: "R-RiderScreen" },
   { name: "rider-pickup-one", path: "/rider/", screen: "R-RiderScreen" },
@@ -26,6 +28,7 @@ export const STAFF: { name: string; path: string; screen: string }[] = [
   { name: "rider-delivered", path: "/rider/", screen: "R-RiderScreen" },
   { name: "rider-today", path: "/rider/", screen: "R-RiderScreen" },
   { name: "rider-me", path: "/rider/", screen: "R-RiderScreen" },
+  { name: "admin-signin", path: "/admin/", screen: "A-AdminGate" },
   { name: "admin-not-admin", path: "/admin/", screen: "A-AdminGate" },
   { name: "admin-home", path: "/admin/", screen: "A-AdminScreen" },
   { name: "admin-city", path: "/admin/", screen: "A-AdminCity" },
@@ -62,6 +65,10 @@ const riderDoor = async (context: BrowserContext, page: Page, path: string) => {
 };
 
 export const STAFF_STEPS: Record<string, Step> = {
+  // The sign-in pages before Google (web's kitchen-ink S6, admin-ink S1): a guest session, as web's own tests reach them.
+  "kitchen-signin": async (context, page, path) => { await setup(context, page, [], { guest: true }); await page.goto(path); await expect(page.getByRole("heading", { name: "Sign in to cook" })).toBeVisible(); await still(page); },
+  "rider-signin": async (context, page, path) => { const net = await setup(context, page, [], { guest: true }); net.state.rider = null; await page.goto(path); await expect(page.getByRole("heading", { name: "Sign in to ride" })).toBeVisible(); await still(page); },
+  "admin-signin": async (context, page, path) => { await setup(context, page, [], { guest: true }); await page.goto(path); await expect(page.getByRole("heading", { name: "Sign in to run the city" })).toBeVisible(); await still(page); },
   "kitchen-not-staff": async (context, page, path) => { const net = await setup(context, page, [order("placed")]); net.state.anonymous = false; await page.goto(path); await expect(page.getByText("This account is not kitchen staff. Ask the admin to add it")).toBeVisible(); },
   "kitchen-empty": async (context, page, path) => { await kitchen(context, page, path); await page.goto(path); await still(page); },
   "kitchen-new": async (context, page, path) => { await kitchen(context, page, path, [order("placed", NOW, ago(2))]); await page.goto(path); await expect(page.getByRole("button", { name: `Open ticket ${short}` })).toBeVisible(); },

@@ -1,7 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T16:51Z
+captured:   2026-12-09T20:27Z
 themes:     day,night   sizes: 412x915
-states captured: 49   pictures: 98
+states captured: 78   pictures: 182
 set-up steps that failed at this commit (not captured):
-  parity kitchen-dishes day 412x915
-  parity kitchen-dishes night 412x915
+scale:      1   pictures written: 1   only: rider-signin

@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
+import { InkButton, InkGoogleButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 
 export type AdminGateState = {
@@ -98,25 +98,11 @@ export const AdminGate: React.FC<AdminGateProps> = ({
   if (!authorized) {
     return (
       <View style={styles.container} testID={testID}>
-        <StaffLanding
-          kicker="Admin · the city in one hand"
-          app="Admin"
-          right="Google"
-          label="Sign in"
-          error={error}
-        >
-          <View style={styles.card}>
-            <Text style={styles.title}>Sign in to run the city</Text>
-            <TouchableOpacity
-              style={styles.googleBtn}
-              onPress={() => setAuthorized(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Continue with Google"
-            >
-              <GoogleIcon />
-              <Text style={styles.googleBtnText}>Continue with Google</Text>
-            </TouchableOpacity>
-          </View>
+        {/* State admin-signin (parity pass 1): the staff landing with the Google button at the slip's foot */}
+        <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Google" label="Sign in" title="Sign in to run the city" error={error}>
+          <StaffFoot>
+            <InkGoogleButton testID="admin-signin-button" mark={false} onPress={() => setAuthorized(true)} />
+          </StaffFoot>
         </StaffLanding>
       </View>
     );

@@ -19,3 +19,4 @@ export * from "./InkTheme";
 export * from "./InkLanding";
 export * from "./InkMotion";
 export * from "./InkRiderLane";
+export * from "./InkWelcome";

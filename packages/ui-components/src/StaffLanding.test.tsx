@@ -83,3 +83,20 @@ test("StaffLanding: the slip head, the title, the words and the foot are web's",
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(!h.includes("githubusercontent"), "the logo is inside the app");
 });
+
+// Parity pass 1: the staff sign-in pages (kitchen-signin, rider-signin, admin-signin at web 62d2cf4).
+test("StaffWelcome: the kitchen's and rider's sign-in are the customer's welcome with web's line picture", () => {
+  const { StaffWelcome, welcomeDisc, InkGoogleButton } = require("./InkWelcome");
+  const k = renderToStaticMarkup(React.createElement(StaffWelcome, { app: "kitchen", onSignIn: () => {} }));
+  const r = renderToStaticMarkup(React.createElement(StaffWelcome, { app: "rider", onSignIn: () => {} }));
+  for (const [h, words] of [[k, ["Kitchen app · tickets in, food out", "Sign in to cook", "Then: new orders ring on this phone.", 'data-testid="kitchen-signin-picture"']], [r, ["Rider app · one delivery at a time", "Sign in to ride", "Then: your next delivery shows here.", 'data-testid="rider-signin-picture"']]] as const) {
+    const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+    const order = [at('data-testid="welcome-logo"'), ...words.map(at), at("By continuing you agree to our"), at("Continue with Google")];
+    assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  }
+  // measured: the disc 96 at y 400.83: the room starts at 276.83, its gap 48, then 76 (ui.css 1170); 0 on a page 760 high or less
+  assert.deepEqual([welcomeDisc(915), welcomeDisc(740)], [{ marginTop: 76, size: 96, icon: 48 }, { marginTop: 0, size: 96, icon: 48 }]);
+  assert.ok(Math.abs(276.83 + 48 + 76 - 400.83) < 0.01);
+  const admin = renderToStaticMarkup(React.createElement(InkGoogleButton, { onPress: () => {}, mark: false }));
+  assert.ok(admin.includes("Continue with Google") && !admin.includes("<svg"), "the admin's button has no G chip");
+});

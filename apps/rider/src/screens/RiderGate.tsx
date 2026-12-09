@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import Svg, { Path } from "react-native-svg";
 
@@ -134,14 +134,8 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   // R1: no Google sign-in yet
   if (status === "signed_out") {
     return (
-      <StaffLanding kicker="Rider app · one delivery at a time" app="Rider" right="Google" label="Sign in to ride" error={error} testID={testID}>
-        <Text style={styles.title}>Sign in to ride</Text>
-        <Text style={styles.sub}>Then: your next delivery shows here.</Text>
-        <TouchableOpacity style={styles.googleBtn} onPress={() => { setError(null); setStatus("rider"); }} accessibilityRole="button" accessibilityLabel="Continue with Google">
-          <GoogleIcon />
-          <Text style={styles.googleBtnText}>Continue with Google</Text>
-        </TouchableOpacity>
-      </StaffLanding>
+      // State rider-signin (parity pass 1): web's GoogleWelcome with the scooter on the lime disc.
+      <StaffWelcome app="rider" onSignIn={() => { setError(null); setStatus("rider"); }} error={error} testID={testID} />
     );
   }
 
