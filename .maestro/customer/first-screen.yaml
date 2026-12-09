@@ -3,6 +3,10 @@ appId: in.goserve.customer
 ---
 - launchApp:
     clearState: true
+# If Android shows "isn't responding" for another app, wait it out instead of failing on a hidden screen.
+- tapOn:
+    text: "Wait"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 10000
 # The flow fails when the first screen is not there (the first run passed over a crashed app).

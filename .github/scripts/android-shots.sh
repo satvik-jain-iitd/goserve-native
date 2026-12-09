@@ -26,6 +26,14 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
 adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
 adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4
 
+# The emulator's own launcher (Quickstep) is slow just after boot and can show "isn't responding" over the app, which hid
+# the screen from the flows on 727054a. Error dialogs are hidden, and the phone is given time to settle first.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global anr_show_background 0
+for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 2; done
+adb shell input keyevent KEYCODE_HOME
+sleep 15
+
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> "$OUT/device.txt" 2>&1
 sleep 25

@@ -4,6 +4,10 @@ appId: in.goserve.customer
 ---
 - launchApp:
     clearState: true
+# If Android shows "isn't responding" for another app, wait it out instead of failing on a hidden screen.
+- tapOn:
+    text: "Wait"
+    optional: true
 - openLink: goserve-customer://parity?theme=night
 - assertVisible: "Continue with Google"
 - takeScreenshot: 11-welcome-night
