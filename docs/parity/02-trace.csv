@@ -50,13 +50,13 @@ SCR-C-BillScreen/bill-kitchen-changed,ST,map,apps/customer/src/screens/BillScree
 SCR-C-PlacedScreen/cancelled,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/cancelled/,2026-12-10,pass 1; preview 0.24% (Rs)
 SCR-A-AdminSim/clear-everything,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/clear-everything/,,
 SCR-C-PlacedScreen/declined,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/declined/,2026-12-10,pass 1; preview 0.17% (Rs)
-SCR-C-DeliverToScreen/deliver-all,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-all/,,
+SCR-C-DeliverToScreen/deliver-all,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-all/,2026-12-10,"pass 1: View all from the start state; the rows agree, the page sits lower by the stacked cards"
 SCR-C-DeliverToScreen/deliver-empty,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-empty/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
 SCR-C-DeliverToScreen/deliver-five,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140; FND-0144,,E2: evidence/web/62d2cf4/states/deliver-five/,2026-12-10,"preview: the rows, recents and View all agree with web; the page sits lower by the owner's stacked cards"
 SCR-C-DeliverToScreen/deliver-recents,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140; FND-0144,,E2: evidence/web/62d2cf4/states/deliver-recents/,2026-12-10,"preview: the rows, recents and View all agree with web; the page sits lower by the owner's stacked cards"
-SCR-C-DeliverToScreen/deliver-removed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-removed/,,
+SCR-C-DeliverToScreen/deliver-removed,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140; FND-0143,,E2: evidence/web/62d2cf4/states/deliver-removed/,2026-12-10,pass 1: the removed row and Undo agree; the stacked cards; web's undo bar is glass
 SCR-C-DeliverToScreen/deliver-to,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-to/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
-SCR-C-DeliverToScreen/deliver-to-search,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-to-search/,,
+SCR-C-DeliverToScreen/deliver-to-search,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0150,,E2: evidence/web/62d2cf4/states/deliver-to-search/,2026-12-10,pass 1: preview 0.53%; the place tag waits for a served answer
 SCR-A-AdminMenu/dish-edit,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/dish-edit/,,
 SCR-A-AdminCity/edit-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-kitchen/,,
 SCR-C-PinMapScreen/edit-on-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-on-map/,,
