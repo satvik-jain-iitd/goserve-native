@@ -99,6 +99,15 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      # The first full run (fe1aa28) built the app and then lost the emulator before the script started, with no reason
+      # readable from git. The build leaves little room on the runner, so room is made first, and a step after the
+      # emulator writes what it left behind into the report.
+      - name: Make room on the runner for the emulator
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h / | tail -1
+
       - name: Emulator, open the app, take the pictures
         id: emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -106,10 +115,14 @@ jobs:
           api-level: 34
           arch: x86_64
           target: default
-          profile: pixel_7
+          emulator-boot-timeout: 900
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash .github/scripts/android-shots.sh
+
+      - name: What the emulator step left behind (goes into the report)
+        if: always()
+        run: bash .github/scripts/emulator-diagnostics.sh
 
       - name: Push the pictures and the report to parity/android-shots
         if: always()
