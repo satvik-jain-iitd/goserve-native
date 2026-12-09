@@ -13,8 +13,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849610173,
-    "duration" : 0,
+    "timestamp" : 1796850897858,
+    "duration" : 1,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -41,8 +41,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849610174,
-    "duration" : 1,
+    "timestamp" : 1796850897860,
+    "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849610175,
-    "duration" : 1392,
+    "timestamp" : 1796850897860,
+    "duration" : 2207,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -78,6 +78,45 @@
   }
 }, {
   "command" : {
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "Wait",
+        "optional" : true
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
+      "optional" : true
+    }
+  },
+  "metadata" : {
+    "status" : "WARNED",
+    "timestamp" : 1796850900068,
+    "duration" : 7155,
+    "sequenceNumber" : 3,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "Wait",
+          "optional" : true
+        },
+        "retryIfNoChange" : false,
+        "waitUntilVisible" : false,
+        "longPress" : false,
+        "optional" : true
+      }
+    },
+    "artifacts" : [ {
+      "type" : "SCREEN_HIERARCHY",
+      "path" : "screen-hierarchy/step-004-tapOnElement-Wait.json"
+    }, {
+      "type" : "SCREENSHOT",
+      "path" : "screenshots/step-004-tapOnElement-Wait.png"
+    } ]
+  }
+}, {
+  "command" : {
     "waitForAnimationToEndCommand" : {
       "timeout" : "10000",
       "optional" : false
@@ -85,9 +124,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849611568,
-    "duration" : 6209,
-    "sequenceNumber" : 3,
+    "timestamp" : 1796850907768,
+    "duration" : 1415,
+    "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -110,9 +149,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849617778,
-    "duration" : 56,
-    "sequenceNumber" : 4,
+    "timestamp" : 1796850909184,
+    "duration" : 108,
+    "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -140,9 +179,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849617835,
-    "duration" : 125,
-    "sequenceNumber" : 5,
+    "timestamp" : 1796850909292,
+    "duration" : 107,
+    "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -165,9 +204,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796849617961,
-    "duration" : 273,
-    "sequenceNumber" : 6,
+    "timestamp" : 1796850909400,
+    "duration" : 478,
+    "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {

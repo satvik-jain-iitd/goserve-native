@@ -1,36 +1,4 @@
-> Task :react-native-webview:mergeReleaseAssets
-
-> Task :app:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/java/in/goserve/customer/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
-
-> Task :expo:createFullJarRelease
-> Task :expo:extractProguardFiles
-> Task :expo-constants:createFullJarRelease
-> Task :expo-constants:extractProguardFiles
-> Task :expo-modules-core:createFullJarRelease
-> Task :expo-modules-core:extractProguardFiles
-> Task :app:mergeReleaseAssets
-> Task :app:compileReleaseJavaWithJavac
-> Task :app:expandReleaseArtProfileWildcards
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:processReleaseJavaRes
-> Task :app:mergeReleaseJavaResource
-> Task :expo-modules-core:generateReleaseLintModel
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
-> Task :expo-modules-core:prepareLintJarForPublish
-> Task :expo-constants:generateReleaseLintModel
-> Task :expo-constants:prepareLintJarForPublish
-> Task :expo-dom-webview:createFullJarRelease
-> Task :expo-dom-webview:extractProguardFiles
-> Task :expo-dom-webview:generateReleaseLintModel
-> Task :expo-dom-webview:prepareLintJarForPublish
-> Task :expo-log-box:createFullJarRelease
-> Task :expo-log-box:extractProguardFiles
-> Task :expo-log-box:generateReleaseLintModel
-> Task :expo-log-box:prepareLintJarForPublish
-> Task :expo:generateReleaseLintModel
-> Task :expo:prepareLintJarForPublish
+> Task :react-native-mmkv:prepareLintJarForPublish
 > Task :react-native-safe-area-context:createFullJarRelease
 > Task :react-native-safe-area-context:extractProguardFiles
 > Task :react-native-safe-area-context:generateReleaseLintModel
@@ -44,6 +12,25 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :react-native-webview:generateReleaseLintModel
 > Task :react-native-webview:prepareLintJarForPublish
 > Task :app:generateReleaseLintVitalReportModel
+> Task :react-native-mmkv:checkReleaseAarMetadata
+> Task :react-native-mmkv:stripReleaseDebugSymbols
+> Task :react-native-mmkv:copyReleaseJniLibsProjectAndLocalJars
+> Task :react-native-mmkv:extractDeepLinksForAarRelease
+> Task :app:minifyReleaseWithR8
+> Task :react-native-mmkv:extractReleaseAnnotations
+> Task :react-native-mmkv:mergeReleaseConsumerProguardFiles
+> Task :react-native-mmkv:mergeReleaseJavaResource
+> Task :react-native-mmkv:syncReleaseLibJars
+> Task :react-native-mmkv:bundleReleaseLocalLintAar
+> Task :react-native-nitro-modules:checkReleaseAarMetadata
+> Task :react-native-nitro-modules:stripReleaseDebugSymbols
+> Task :react-native-nitro-modules:copyReleaseJniLibsProjectAndLocalJars
+> Task :react-native-nitro-modules:extractDeepLinksForAarRelease
+> Task :react-native-nitro-modules:extractReleaseAnnotations
+> Task :react-native-nitro-modules:mergeReleaseConsumerProguardFiles
+> Task :react-native-nitro-modules:mergeReleaseJavaResource
+> Task :react-native-nitro-modules:syncReleaseLibJars
+> Task :react-native-nitro-modules:bundleReleaseLocalLintAar
 > Task :react-native-safe-area-context:checkReleaseAarMetadata
 > Task :react-native-safe-area-context:stripReleaseDebugSymbols NO-SOURCE
 > Task :react-native-safe-area-context:copyReleaseJniLibsProjectAndLocalJars
@@ -126,19 +113,24 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-dom-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
+> Task :react-native-nitro-modules:writeReleaseLintModelMetadata
+> Task :react-native-mmkv:lintVitalAnalyzeRelease SKIPPED
+> Task :react-native-mmkv:writeReleaseLintModelMetadata
+> Task :react-native-nitro-modules:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-safe-area-context:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-safe-area-context:writeReleaseLintModelMetadata
 > Task :react-native-svg:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-webview:writeReleaseLintModelMetadata
-> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
 > Task :expo:generateReleaseLintVitalModel
 > Task :expo-constants:generateReleaseLintVitalModel
 > Task :expo-dom-webview:generateReleaseLintVitalModel
 > Task :expo-log-box:generateReleaseLintVitalModel
 > Task :expo-modules-core:generateReleaseLintVitalModel
+> Task :react-native-mmkv:generateReleaseLintVitalModel
+> Task :react-native-nitro-modules:generateReleaseLintVitalModel
 > Task :react-native-safe-area-context:generateReleaseLintVitalModel
 > Task :react-native-svg:generateReleaseLintVitalModel
 > Task :react-native-webview:generateReleaseLintVitalModel
@@ -170,6 +162,14 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-modules-core:mergeReleaseResources
 > Task :expo-modules-core:verifyReleaseResources
 > Task :expo-modules-core:assembleRelease
+> Task :react-native-mmkv:bundleReleaseAar
+> Task :react-native-mmkv:mergeReleaseResources
+> Task :react-native-mmkv:verifyReleaseResources
+> Task :react-native-mmkv:assembleRelease
+> Task :react-native-nitro-modules:bundleReleaseAar
+> Task :react-native-nitro-modules:mergeReleaseResources
+> Task :react-native-nitro-modules:verifyReleaseResources
+> Task :react-native-nitro-modules:assembleRelease
 > Task :react-native-safe-area-context:bundleReleaseAar
 > Task :react-native-safe-area-context:mergeReleaseResources
 > Task :react-native-safe-area-context:verifyReleaseResources
@@ -186,7 +186,7 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796848874880.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796849758728.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 9m 40s
-413 actionable tasks: 413 executed
+BUILD SUCCESSFUL in 15m 39s
+509 actionable tasks: 509 executed
