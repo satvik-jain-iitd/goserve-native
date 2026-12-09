@@ -116,3 +116,14 @@ test("AccountScreen: web's numbers (state account at 62d2cf4, as a phone draws i
     assert.deepEqual([s.google.paddingTop, s.google.paddingBottom, s.legal.marginTop, s.legalText.fontSize, s.legalText.color], [16, 12, 16, 11, t.color.youPageText]);
   }
 });
+
+test("AccountScreen: Night on the Look chips pins Night for the whole app and keeps it; Day takes the pin away (web #225)", () => {
+  const { stage } = require("../../../../tests/stage");
+  const { InkThemeProvider, memoryStore, THEME_KEY } = require("@goserve/ui-components");
+  const store = memoryStore();
+  const draw = () => stage(React.createElement(InkThemeProvider, { store }, React.createElement(AccountScreen, { ...props })));
+  draw().press("look-night");
+  assert.equal(store.getItem(THEME_KEY), "night");
+  draw().press("look-day");
+  assert.equal(store.getItem(THEME_KEY), null);
+});

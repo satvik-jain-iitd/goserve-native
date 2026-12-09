@@ -100,16 +100,16 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
   look: lookProp, onLook, build,
 }) => {
   const insets = useSafeAreaInsets();
-  const { tokens } = useInk();
+  const { tokens, pinTheme } = useInk();
   const s = accountLayout(tokens);
   const [photoBad, setPhotoBad] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name, phone });   // Edit opens a draft; Save applies it, Cancel drops it
-  const [lookOwn, setLookOwn] = useState<Look>(tokens.theme === "night" ? "night" : "day");
-  const look = lookProp ?? lookOwn;
+  const look: Look = lookProp ?? (tokens.theme === "night" ? "night" : "day");
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState<null | { busy: boolean; error: string | null }>(null);
-  const pick = (t: Look) => { setLookOwn(t); onLook?.(t); };
+  // web: Day is the default, not a pin (#225); Night is pinned and kept (gs-theme), so the whole app follows at once
+  const pick = (t: Look) => { if (onLook) onLook(t); else pinTheme(t === "day" ? null : t); };
   const arrow = <Text style={s.go as TextStyle}>›</Text>;
   const sheetActs = sheetLayout(tokens).button;
 
