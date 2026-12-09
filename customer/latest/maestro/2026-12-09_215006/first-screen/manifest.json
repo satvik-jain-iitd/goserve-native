@@ -29,7 +29,7 @@
     "kind" : "DEVICE_LOG",
     "format" : "TXT",
     "relativePath" : "logs/device-logcat.txt",
-    "sizeBytes" : 84191,
+    "sizeBytes" : 80236,
     "metadata" : {
       "source" : "emulator"
     }

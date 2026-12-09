@@ -1,0 +1,627 @@
+--------- beginning of main
+12-09 21:50:35.348 D/StatusBarIconController(  806): ignoring old pipeline callback because the new wifi icon is enabled
+--------- beginning of system
+12-09 21:50:35.352 I/ActivityManager(  507): Force stopping in.goserve.customer appid=10141 user=0: clear data
+12-09 21:50:35.354 I/ActivityManager(  507): Killing 2713:in.goserve.customer/u0a141 (adj 0): stop in.goserve.customer due to clear data
+12-09 21:50:35.356 D/DisplayManagerService(  507): Drop pending events for gone uid 10141
+12-09 21:50:35.366 W/ActivityTaskManager(  507): Force removing ActivityRecord{a065906 u0 in.goserve.customer/.MainActivity t9 f}}: app died, no saved state
+12-09 21:50:35.375 V/WindowManagerShell(  806): Transition requested: android.os.BinderProxy@7c93033 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=in.goserve.customer cmp=in.goserve.customer/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} numActivities=0 lastActiveTime=100551 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7cb3ff0} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 21:50:35.381 I/ImeTracker(  507): in.goserve.customer:7a21309: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-09 21:50:35.384 I/Zygote  (  325): Process 2713 exited due to signal 9 (Killed)
+12-09 21:50:35.387 E/IPCThreadState( 1431): Binder transaction failure: 139328/29189/-22
+--------- beginning of kernel
+12-09 21:50:35.569 I/binder  (    0): 1431:1431 cannot find target node
+12-09 21:50:35.570 I/binder  (    0): 1431:1431 transaction async to 0:0 failed 139328/29189/-22, size 136-0 line 3210
+12-09 21:50:35.572 I/binder  (    0): 1431:1431 cannot find target node
+12-09 21:50:35.572 I/binder  (    0): 1431:1431 transaction async to 0:0 failed 139330/29189/-22, size 136-0 line 3210
+12-09 21:50:35.391 E/IPCThreadState( 1431): Binder transaction failure: 139330/29189/-22
+12-09 21:50:35.395 D/OomAdjuster(  507): Not killing cached processes
+12-09 21:50:35.395 I/WindowManager(  507): WIN DEATH: Window{5f0e69a u0 in.goserve.customer/in.goserve.customer.MainActivity}
+12-09 21:50:35.396 W/InputManager-JNI(  507): Input channel object '5f0e69a in.goserve.customer/in.goserve.customer.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 21:50:35.398 I/BpBinder(  388): onLastStrongRef automatically unlinking death recipients: 
+12-09 21:50:35.464 V/ActivityManager(  507): Got obituary of 2713:in.goserve.customer
+12-09 21:50:35.471 I/ActivityManager(  507): Force stopping in.goserve.customer appid=10141 user=-1: clearApplicationUserData
+12-09 21:50:35.487 W/WindowManager(  507): Failed to deliver inset control state change to w=Window{5f0e69a u0 in.goserve.customer/in.goserve.customer.MainActivity EXITING}
+12-09 21:50:35.487 W/WindowManager(  507): android.os.DeadObjectException
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowAnimator.animate(WindowAnimator.java:202)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowAnimator.lambda$new$1(WindowAnimator.java:99)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowAnimator.$r8$lambda$aHNu1uhcqxihX5NZc4McDDQPAyw(WindowAnimator.java:0)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.wm.WindowAnimator$$ExternalSyntheticLambda1.doFrame(R8$$SyntheticClass:0)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.Looper.loop(Looper.java:294)
+12-09 21:50:35.487 W/WindowManager(  507): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-09 21:50:35.487 W/WindowManager(  507): 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-09 21:50:35.590 I/WindowManager(  507):   Force removing ActivityRecord{a065906 u0 in.goserve.customer/.MainActivity t9 f} isExiting}
+12-09 21:50:35.590 W/WindowManager(  507): removeAppToken: Attempted to remove non-existing token: Token{3d035f4 ActivityRecord{a065906 u0 in.goserve.customer/.MainActivity t9 f} isExiting}}
+12-09 21:50:35.590 E/libprocessgroup(  507): No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 21:50:35.590 W/libprocessgroup(  507): Failed to apply Frozen process profile: No such file or directory
+12-09 21:50:35.591 E/libprocessgroup(  507): No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 21:50:35.591 W/libprocessgroup(  507): Failed to apply Unfrozen process profile: No such file or directory
+12-09 21:50:35.595 I/ImeTracker(  507): in.goserve.customer:7a21309: onFailed at PHASE_SERVER_APPLY_IME_VISIBILITY
+12-09 21:50:35.598 W/Looper  (  507): Slow dispatch took 120ms android.fg h=android.os.Handler c=<recycled PooledLambda@79d3928> m=0
+12-09 21:50:35.697 V/WindowManager(  507): Unknown focus tokens, dropping reportFocusChanged
+12-09 21:50:35.698 W/Looper  (  507): Slow dispatch took 201ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@5ee32a4 m=0
+12-09 21:50:35.698 W/Looper  (  507): Slow delivery took 301ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@5ee32a4 m=0
+12-09 21:50:35.712 D/EGL_emulation( 1431): app_time_stats: avg=696.77ms min=253.92ms max=1430.10ms count=3
+12-09 21:50:35.734 E/TaskPersister(  507): File error accessing recents directory (directory doesn't exist?).
+12-09 21:50:35.759 W/Looper  (  507): Drained
+12-09 21:50:35.871 D/CarrierSvcBindHelper( 1014): onHandleForceStop: [in.goserve.customer]
+12-09 21:50:35.879 V/MediaPlayerList(  988): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_DATA_CLEARED
+12-09 21:50:35.879 V/MediaPlayerList(  988): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_DATA_CLEARED
+12-09 21:50:35.884 D/CarrierSvcBindHelper( 1014): No carrier app for: 0
+12-09 21:50:35.894 D/ActivityManager(  507): sync unfroze 1518 com.android.documentsui for 3
+12-09 21:50:36.252 V/WindowManager(  507): Sent Transition #11 createdAt=12-09 21:50:35.366 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=in.goserve.customer cmp=in.goserve.customer/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} numActivities=0 lastActiveTime=100551 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e40d878 Task{477ebc7 #9 type=standard A=10141:in.goserve.customer}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 21:50:36.253 V/WindowManager(  507):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-09 21:50:36.253 V/WindowManager(  507):     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e40d878 Task{477ebc7 #9 type=standard A=10141:in.goserve.customer}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x1c6eeea sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{RemoteToken{ae85477 Task{3b6b2a2 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe5c4d2f sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{331bec9 token=android.os.Binder@67b6ed0})/@0xaa61888 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:36.255 W/system_server(  507): Long monitor contention with owner android.anim (532) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in java.util.HashMap com.android.server.wm.AccessibilityWindowsPopulator.getWindowsTransformMatrix(java.util.List) for 331ms
+12-09 21:50:36.272 W/AccessibilityManagerService(  507):  wait for adding window timeout: 1
+12-09 21:50:36.273 W/Looper  (  507): Slow delivery took 226ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.AccessibilityManagerService$SendWindowStateChangedEventRunnable@9253c58 m=0
+12-09 21:50:36.306 W/Looper  (  806): Slow delivery took 39ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@9045325 m=0
+12-09 21:50:36.375 D/SafetySourceDataValidator(  507): No cert check requested for package com.android.permissioncontroller
+12-09 21:50:36.404 V/WindowManagerShell(  806): onTransitionReady android.os.BinderProxy@7c93033: {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bcadcfa} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x2a58969 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@81072ab} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8fafee sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{331bec9 token=android.os.Binder@67b6ed0})/@0x4dc9c8f sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:36.404 V/WindowManagerShell(  806): Playing animation for (#11)android.os.BinderProxy@7c93033@0
+12-09 21:50:36.415 I/ActivityTaskManager(  507): Destroy timeout of remove-task, attempt to kill Task{477ebc7 #9 type=standard A=10141:in.goserve.customer}
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.DefaultMixedHandler@acdabf8
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@dc7f8d1
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@e9acf36
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@cd0de37
+12-09 21:50:36.416 V/ShellRecents(  806): RecentsTransitionHandler.startAnimation: no controller found
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.pip.PipTransition@e2d8fa4
+12-09 21:50:36.416 V/WindowManagerShell(  806):  try handler com.android.wm.shell.splitscreen.StageCoordinator@802510d
+12-09 21:50:36.417 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abca8c2
+12-09 21:50:36.417 V/WindowManagerShell(  806): Transition doesn't have explicit remote, search filters for match for {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bcadcfa} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x2a58969 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@81072ab} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8fafee sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{331bec9 token=android.os.Binder@67b6ed0})/@0x4dc9c8f sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:36.417 V/WindowManagerShell(  806):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@6911493, appThread = android.app.IApplicationThread$Stub$Proxy@cbcbcd0, debugName = QuickstepLaunchHome }}
+12-09 21:50:36.417 V/WindowManagerShell(  806):  Delegate animation for #11 to null
+12-09 21:50:36.417 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@10ff109
+12-09 21:50:36.417 V/WindowManagerShell(  806): start default transition animation, info = {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bcadcfa} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x2a58969 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@81072ab} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8fafee sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{331bec9 token=android.os.Binder@67b6ed0})/@0x4dc9c8f sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:36.420 V/WindowManagerShell(  806): loadAnimation: anim=android.view.animation.AnimationSet@dcbfca1 animAttr=0x10 type=CLOSE isEntrance=true
+12-09 21:50:36.424 V/WindowManagerShell(  806): loadAnimation: anim=android.view.animation.AnimationSet@6101b4 animAttr=0x11 type=CLOSE isEntrance=false
+12-09 21:50:36.428 V/WindowManagerShell(  806):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@10ff109
+12-09 21:50:36.428 W/Looper  (  806): Drained
+12-09 21:50:36.432 W/Looper  (  507): Drained
+12-09 21:50:36.458 I/ImeTracker(  507): com.android.launcher3:ad967d40: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 21:50:36.459 I/ImeTracker(  507): com.android.launcher3:ad967d40: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 21:50:36.466 V/WindowManagerShell(  806): Transition animation finished (aborted=false), notifying core (#11)android.os.BinderProxy@7c93033@0
+12-09 21:50:36.467 V/WindowManager(  507): Finish Transition #11: created at 12-09 21:50:35.366 collect-started=0.026ms request-sent=1.201ms started=27.762ms ready=27.745ms sent=882.847ms finished=1100.286ms
+12-09 21:50:36.474 W/WindowManager(  507): Exception thrown during dispatchAppVisibility Window{5f0e69a u0 in.goserve.customer/in.goserve.customer.MainActivity EXITING}
+12-09 21:50:36.474 W/WindowManager(  507): android.os.DeadObjectException
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-09 21:50:36.474 W/WindowManager(  507): 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-09 21:50:36.474 W/WindowManager(  507): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 21:50:36.478 I/Process (  507): Sending signal. PID: 2713 SIG: 9
+12-09 21:50:36.490 W/ActivityManager(  507): setHasOverlayUi called on unknown pid: 2713
+12-09 21:50:36.494 V/WindowManagerShell(  806): Track 0 became idle
+12-09 21:50:36.494 V/WindowManagerShell(  806): All active transition animations finished
+12-09 21:50:36.509 I/MediaProvider( 1485): Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-09 21:50:36.576 D/PersistedStoragePackageUninstalledReceiver(  810): Received android.intent.action.PACKAGE_DATA_CLEARED for in.goserve.customer for u0
+12-09 21:50:36.596 D/MediaProvider( 1485): Deleted 0 Android/media items belonging to in.goserve.customer on /data/user/0/com.android.providers.media.module/databases/external.db
+12-09 21:50:36.599 D/MediaGrants( 1485): Removed 0 media_grants for 0 user for in.goserve.customer. Reason: Package orphaned
+12-09 21:50:36.600 I/MediaProvider( 1485): End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-09 21:50:36.787 E/BpTransactionCompletedListener(  388): Failed to transact (-32)
+12-09 21:50:36.891 D/EGL_emulation(  806): app_time_stats: avg=10103.44ms min=88.88ms max=20118.00ms count=2
+12-09 21:50:37.155 D/EGL_emulation( 1431): app_time_stats: avg=1442.91ms min=1442.91ms max=1442.91ms count=1
+12-09 21:50:37.767 I/system_server(  507): NativeAlloc concurrent copying GC freed 287497(13MB) AllocSpace objects, 51(1276KB) LOS objects, 50% free, 17MB/34MB, paused 585us,47us total 602.236ms
+12-09 21:50:37.838 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-09 21:50:37.973 I/ActivityManager(  507): Force stopping in.goserve.customer appid=10141 user=0: from pid 2863
+12-09 21:50:37.975 D/CarrierSvcBindHelper( 1014): onHandleForceStop: [in.goserve.customer]
+12-09 21:50:37.976 D/CarrierSvcBindHelper( 1014): No carrier app for: 0
+12-09 21:50:37.994 D/CompatibilityChangeReporter(  507): Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-09 21:50:37.995 D/CompatibilityChangeReporter(  507): Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-09 21:50:37.996 D/CompatibilityChangeReporter(  507): Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-09 21:50:37.999 D/CompatibilityChangeReporter(  507): Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-09 21:50:37.999 D/CompatibilityChangeReporter(  507): Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-09 21:50:38.000 D/CompatibilityChangeReporter(  507): Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-09 21:50:38.001 D/CompatibilityChangeReporter(  507): Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-09 21:50:38.004 D/SplashScreenView(  806): Build android.window.SplashScreenView{abdf09e V.E...... ......ID 0,0-0,0}
+12-09 21:50:38.004 D/SplashScreenView(  806): Icon: view: null drawable: null size: 0
+12-09 21:50:38.004 D/SplashScreenView(  806): Branding: view: android.view.View{a63c77f G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-09 21:50:38.006 D/CompatibilityChangeReporter(  507): Compat change id reported: 194833441; UID 10141; state: ENABLED
+12-09 21:50:38.006 V/WindowManagerShell(  806): Transition requested: android.os.BinderProxy@e7ed34c TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=in.goserve.customer cmp=in.goserve.customer/.MainActivity } baseActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} topActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} origActivity=null realActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} numActivities=1 lastActiveTime=123453 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9294f95} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{f1478aa in.goserve.customer.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 21:50:38.006 I/ActivityTaskManager(  507): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=in.goserve.customer cmp=in.goserve.customer/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10142 (BAL_ALLOW_PERMISSION) result code=0
+12-09 21:50:38.008 D/CompatibilityChangeReporter(  507): Compat change id reported: 168419799; UID 10141; state: DISABLED
+12-09 21:50:38.008 D/CompatibilityChangeReporter(  507): Compat change id reported: 273564678; UID 10141; state: DISABLED
+12-09 21:50:38.008 D/CompatibilityChangeReporter(  507): Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-09 21:50:38.009 D/CompatibilityChangeReporter(  507): Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-09 21:50:38.021 D/Zygote  (  325): Forked child process 2871
+12-09 21:50:38.025 I/ActivityManager(  507): Start proc 2871:in.goserve.customer/u0a141 for next-top-activity {in.goserve.customer/in.goserve.customer.MainActivity}
+12-09 21:50:38.026 D/CompatibilityChangeReporter(  507): Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-09 21:50:38.029 D/CoreBackPreview(  507): Window{fa18dd7 u0 Splash Screen in.goserve.customer}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@844db30, mPriority=0, mIsAnimationCallback=false}
+12-09 21:50:38.031 I/BpBinder(  388): onLastStrongRef automatically unlinking death recipients: 
+12-09 21:50:38.082 V/WindowManager(  507): Sent Transition #12 createdAt=12-09 21:50:37.996 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=in.goserve.customer cmp=in.goserve.customer/.MainActivity } baseActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} topActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} origActivity=null realActivity=ComponentInfo{in.goserve.customer/in.goserve.customer.MainActivity} numActivities=1 lastActiveTime=123453 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{71a60cf Task{81b0118 #10 type=standard A=10141:in.goserve.customer}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ed47a5c in.goserve.customer.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 21:50:38.082 V/WindowManager(  507):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-09 21:50:38.082 V/WindowManager(  507):     info={id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{71a60cf Task{81b0118 #10 type=standard A=10141:in.goserve.customer}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x73a23a9 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{RemoteToken{ae85477 Task{3b6b2a2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe5c4d2f sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:38.082 V/WindowManagerShell(  806): onTransitionReady android.os.BinderProxy@e7ed34c: {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a438e6f} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xfb57650 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d03a77c} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc2ff049 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:38.082 V/WindowManagerShell(  806): Playing animation for (#12)android.os.BinderProxy@e7ed34c@0
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.DefaultMixedHandler@acdabf8
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@dc7f8d1
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@e9acf36
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@cd0de37
+12-09 21:50:38.083 V/ShellRecents(  806): RecentsTransitionHandler.startAnimation: no controller found
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.pip.PipTransition@e2d8fa4
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.splitscreen.StageCoordinator@802510d
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abca8c2
+12-09 21:50:38.083 V/WindowManagerShell(  806): Transition doesn't have explicit remote, search filters for match for {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a438e6f} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xfb57650 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d03a77c} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc2ff049 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:38.083 V/WindowManagerShell(  806):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@6911493, appThread = android.app.IApplicationThread$Stub$Proxy@cbcbcd0, debugName = QuickstepLaunchHome }}
+12-09 21:50:38.083 V/WindowManagerShell(  806):  Delegate animation for #12 to null
+12-09 21:50:38.083 V/WindowManagerShell(  806):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@10ff109
+12-09 21:50:38.083 V/WindowManagerShell(  806): start default transition animation, info = {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a438e6f} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xfb57650 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d03a77c} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc2ff049 sb=Rect(0, 0 - 1236, 2745) eb=Rect(0, 0 - 1236, 2745) d=0}]}
+12-09 21:50:38.083 V/WindowManagerShell(  806): loadAnimation: anim=android.view.animation.AnimationSet@194605a animAttr=0x13 type=OPEN isEntrance=false
+12-09 21:50:38.083 V/WindowManagerShell(  806): loadAnimation: anim=android.view.animation.AnimationSet@b282826 animAttr=0x12 type=OPEN isEntrance=true
+12-09 21:50:38.174 V/WindowManagerShell(  806):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@10ff109
+12-09 21:50:38.174 W/Looper  (  806): Slow dispatch took 92ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@3876a14 m=0
+12-09 21:50:38.179 D/EGL_emulation( 1053): app_time_stats: avg=1137.40ms min=853.59ms max=1421.20ms count=2
+12-09 21:50:38.218 I/oserve.customer( 2871): Using CollectorTypeCC GC.
+12-09 21:50:38.219 W/oserve.customer( 2871): Unexpected CPU variant for x86: x86_64.
+12-09 21:50:38.219 W/oserve.customer( 2871): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 21:50:38.223 E/oserve.customer( 2871): Not starting debugger since process cannot load the jdwp agent.
+12-09 21:50:38.277 W/Looper  (  806): Slow delivery took 79ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@bfb6ac3 m=0
+12-09 21:50:38.389 W/Looper  (  806): Slow delivery took 111ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda7@b1215fe m=0
+12-09 21:50:38.389 V/WindowManagerShell(  806): Transition animation finished (aborted=false), notifying core (#12)android.os.BinderProxy@e7ed34c@0
+12-09 21:50:38.395 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:38.402 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:38.407 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:38.434 D/EGL_emulation(  806): app_time_stats: avg=656.26ms min=40.79ms max=1271.72ms count=2
+12-09 21:50:38.440 W/ActivityManager(  507): Slow operation: 167ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-09 21:50:38.443 W/ActivityManager(  507): Slow operation: 170ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-09 21:50:38.443 W/ActivityManager(  507): Slow operation: 170ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-09 21:50:38.511 D/CompatibilityChangeReporter( 2871): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-09 21:50:38.515 D/CompatibilityChangeReporter( 2871): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-09 21:50:38.523 V/WindowManager(  507): Finish Transition #12: created at 12-09 21:50:37.996 collect-started=0.025ms request-sent=9.716ms started=11.649ms ready=81.117ms sent=84.605ms finished=507.67ms
+12-09 21:50:38.538 W/AccessibilityManagerService(  507):  wait for adding window timeout: 10
+12-09 21:50:38.539 D/CompatibilityChangeReporter(  507): Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-09 21:50:38.543 D/ApplicationLoaders( 2871): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-09 21:50:38.543 D/ApplicationLoaders( 2871): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-09 21:50:38.546 D/nativeloader( 2871): Configuring clns-6 for other apk /data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/lib/x86_64:/data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/in.goserve.customer
+12-09 21:50:38.558 V/GraphicsEnvironment( 2871): Currently set values for:
+12-09 21:50:38.558 V/GraphicsEnvironment( 2871):   angle_gl_driver_selection_pkgs=[]
+12-09 21:50:38.559 V/GraphicsEnvironment( 2871):   angle_gl_driver_selection_values=[]
+12-09 21:50:38.559 V/GraphicsEnvironment( 2871): ANGLE GameManagerService for in.goserve.customer: false
+12-09 21:50:38.559 V/GraphicsEnvironment( 2871): in.goserve.customer is not listed in per-application setting
+12-09 21:50:38.559 V/GraphicsEnvironment( 2871): Neither updatable production driver nor prerelease driver is supported.
+12-09 21:50:38.573 V/WindowManagerShell(  806): Track 0 became idle
+12-09 21:50:38.574 V/WindowManagerShell(  806): All active transition animations finished
+12-09 21:50:38.578 W/Looper  (  806): Slow dispatch took 189ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda7@9daf15f m=0
+12-09 21:50:38.619 W/SoLoader( 2871): Initializing SoLoader: 0
+12-09 21:50:38.622 W/SoLoader( 2871): Recording new base apk path: /data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/base.apk
+12-09 21:50:38.622 W/SoLoader( 2871): Previously recorded 0 base apk paths.
+12-09 21:50:38.635 I/SoLoader( 2871): Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-09 21:50:38.635 I/SoLoader( 2871): Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-09 21:50:38.635 I/SoLoader( 2871): Preparing SO source: DirectApkSoSource[root = [/data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/base.apk!/lib/x86_64]]
+12-09 21:50:38.650 I/SoLoader( 2871): Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~jXwEVQ29S-BgnJ3Yne_33Q==/in.goserve.customer-k5QftWO4Y89GoGadGrdK5Q==/lib/x86_64 flags = 0]]
+12-09 21:50:38.650 I/SoLoader( 2871): init finish: 4 SO sources prepared
+12-09 21:50:38.650 W/SoLoader( 2871): SoLoader initialized: 8
+12-09 21:50:38.756 D/jni_lib_merge( 2871): Entering merged library JNI_OnLoad.
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing 13 pre-merged libs (including stub)
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libfabricjni_so.  onload_func: 0x7eb977f5fae0
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreact_devsupportjni_so.  onload_func: 0x7eb97804e3a0
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7eb97805ffe0
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7eb97809f7d0
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreact_tracingjni_so.  onload_func: 0x7eb9781aec00
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreactnativeblob_so.  onload_func: 0x7eb9781b3f70
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreactnativejni_so.  onload_func: 0x7eb9781c04f0
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libreactnativejni_common_so.  onload_func: 0x7eb9781c4c40
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register librninstance_so.  onload_func: 0x7eb9781ecd70
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libturbomodulejsijni_so.  onload_func: 0x7eb978295630
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libuimanagerjni_so.  onload_func: 0x7eb97829c590
+12-09 21:50:38.762 D/jni_lib_merge( 2871): Preparing to register libyoga_so.  onload_func: 0x7eb9782a4130
+12-09 21:50:38.762 D/jni_lib_merge( 2871): About to register 12 actual methods.
+12-09 21:50:38.779 D/jni_lib_merge( 2871): Entering merged library JNI_OnLoad.
+12-09 21:50:38.800 D/jni_lib_merge( 2871): Preparing 13 pre-merged libs (including stub)
+12-09 21:50:38.800 D/jni_lib_merge( 2871): Preparing to register libfabricjni_so.  onload_func: 0x7eb977f5fae0
+12-09 21:50:38.800 D/jni_lib_merge( 2871): Preparing to register libreact_devsupportjni_so.  onload_func: 0x7eb97804e3a0
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7eb97805ffe0
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7eb97809f7d0
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreact_tracingjni_so.  onload_func: 0x7eb9781aec00
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreactnativeblob_so.  onload_func: 0x7eb9781b3f70
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreactnativejni_so.  onload_func: 0x7eb9781c04f0
+12-09 21:50:38.801 D/jni_lib_merge( 2871): Preparing to register libreactnativejni_common_so.  onload_func: 0x7eb9781c4c40
+12-09 21:50:38.802 D/jni_lib_merge( 2871): Preparing to register librninstance_so.  onload_func: 0x7eb9781ecd70
+12-09 21:50:38.802 D/jni_lib_merge( 2871): Preparing to register libturbomodulejsijni_so.  onload_func: 0x7eb978295630
+12-09 21:50:38.802 D/jni_lib_merge( 2871): Preparing to register libuimanagerjni_so.  onload_func: 0x7eb97829c590
+12-09 21:50:38.802 D/jni_lib_merge( 2871): Preparing to register libyoga_so.  onload_func: 0x7eb9782a4130
+12-09 21:50:38.802 D/jni_lib_merge( 2871): About to register 12 actual methods.
+12-09 21:50:38.824 I/ActivityManager(  507): Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2871
+12-09 21:50:38.842 D/libEGL  ( 2871): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-09 21:50:38.845 D/libEGL  ( 2871): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-09 21:50:38.845 D/libEGL  ( 2871): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-09 21:50:38.900 I/Maestro ( 2593): Null child 0/1, parent: android.view.accessibility.AccessibilityNodeInfo@80006cbf; boundsInParent: Rect(0, 0 - 1236, 2745); boundsInScreen: Rect(0, 0 - 1236, 2745); boundsInWindow: Rect(0, 0 - 1236, 2745); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-09 21:50:38.900 D/Maestro ( 2593): View hierarchy received in 505 ms
+12-09 21:50:38.912 D/AppCompatDelegate( 2871): Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-09 21:50:38.925 W/Looper  (  806): Drained
+12-09 21:50:38.947 I/NitroMmkvOnLoad( 2871): Loading NitroMmkv C++ library...
+12-09 21:50:38.948 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:38.952 I/NitroMmkvOnLoad( 2871): Successfully loaded NitroMmkv C++ library!
+12-09 21:50:38.955 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:38.955 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:38.955 W/UiDevice( 2593): Active window root not found.
+12-09 21:50:38.963 D/jni_lib_merge( 2871): Entering merged library JNI_OnLoad.
+12-09 21:50:38.966 W/UiDevice( 2593): Skipping null root node for window: AccessibilityWindowInfo[title=Home, displayId=0, id=1, taskId=7, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1236,2745)), bounds=Rect(0, 0 - 1236, 2745), focused=true, active=true, pictureInPicture=false, transitionTime=121897, hasParent=false, isAnchored=false, hasChildren=false]
+12-09 21:50:38.983 D/jni_lib_merge( 2871): Preparing 4 pre-merged libs (including stub)
+12-09 21:50:38.983 D/jni_lib_merge( 2871): Preparing to register libhermes_executor_so.  onload_func: 0x7eb9783a30d0
+12-09 21:50:38.983 D/jni_lib_merge( 2871): Preparing to register libhermesinstancejni_so.  onload_func: 0x7eb9783aa8b0
+12-09 21:50:38.983 D/jni_lib_merge( 2871): Preparing to register libjsijniprofiler_so.  onload_func: 0x7eb9783ab0f0
+12-09 21:50:38.983 D/jni_lib_merge( 2871): About to register 3 actual methods.
+12-09 21:50:38.991 D/Maestro ( 2593): View hierarchy received in 43 ms
+12-09 21:50:38.999 W/unknown:BridgelessReact( 2871): ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-09 21:50:38.999 W/unknown:BridgelessReact( 2871): ReactHost{0}.attachSurface(surfaceId = 0)
+12-09 21:50:39.000 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask()
+12-09 21:50:39.000 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-09 21:50:39.000 W/unknown:BridgelessReact( 2871): ReactHost{0}.getJSBundleLoader()
+12-09 21:50:39.002 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): Creating BridgelessReactContext
+12-09 21:50:39.003 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-09 21:50:39.061 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:39.063 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:39.064 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:39.064 W/UiDevice( 2593): Active window root not found.
+12-09 21:50:39.067 W/UiDevice( 2593): Skipping null root node for window: AccessibilityWindowInfo[title=Home, displayId=0, id=1, taskId=7, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1236,2745)), bounds=Rect(0, 0 - 1236, 2745), focused=true, active=true, pictureInPicture=false, transitionTime=121897, hasParent=false, isAnchored=false, hasChildren=false]
+12-09 21:50:39.071 W/unknown:BridgelessReact( 2871): ReactHost{0}.onHostResume(activity)
+12-09 21:50:39.071 W/unknown:BridgelessReact( 2871): ReactHost{0}.ReactContext.onHostResume()
+12-09 21:50:39.089 D/Maestro ( 2593): View hierarchy received in 28 ms
+12-09 21:50:39.093 I/ExpoModulesCore( 2871): ✅ AppContext was initialized
+12-09 21:50:39.101 D/CompatibilityChangeReporter( 2871): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-09 21:50:39.103 W/OpenGLRenderer( 2871): Unknown dataspace 0
+12-09 21:50:39.112 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-09 21:50:39.117 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): DevSupportManager.onNewReactContextCreated()
+12-09 21:50:39.117 W/unknown:BridgelessReact( 2871): ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-09 21:50:39.129 W/nh      ( 2871): [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-09 21:50:39.131 I/ExpoModulesCore( 2871): ✅ JSI interop was installed
+12-09 21:50:39.136 I/Choreographer( 2871): Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-09 21:50:39.139 D/CoreBackPreview(  507): Window{6bb1bbf u0 in.goserve.customer/in.goserve.customer.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@df209ea, mPriority=0, mIsAnimationCallback=false}
+12-09 21:50:39.149 I/ExpoModulesCore( 2871): ✅ Constants were exported
+12-09 21:50:39.157 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-09 21:50:39.163 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class i41
+12-09 21:50:39.165 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-09 21:50:39.166 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-09 21:50:39.166 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class rb2
+12-09 21:50:39.252 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.reactnativecommunity.webview.RNCWebViewManager
+12-09 21:50:39.265 W/OpenGLRenderer( 2871): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-09 21:50:39.277 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$DefsViewManager
+12-09 21:50:39.277 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class tw2
+12-09 21:50:39.280 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeMergeManager
+12-09 21:50:39.288 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-09 21:50:39.289 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LinearGradientManager
+12-09 21:50:39.290 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeGaussianBlurManager
+12-09 21:50:39.292 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-09 21:50:39.293 W/GooglePlayServicesUtil( 2871): in.goserve.customer requires the Google Play Store, but it is missing.
+12-09 21:50:39.293 W/GoogleApiManager( 2871): The service for j33 is not available: up{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-09 21:50:39.293 W/GooglePlayServicesUtil( 2871): in.goserve.customer requires the Google Play Store, but it is missing.
+12-09 21:50:39.293 W/GoogleApiManager( 2871): The service for j33 is not available: up{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-09 21:50:39.293 W/GooglePlayServicesUtil( 2871): in.goserve.customer requires the Google Play Store, but it is missing.
+12-09 21:50:39.293 W/GoogleApiManager( 2871): The service for j33 is not available: up{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-09 21:50:39.294 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-09 21:50:39.296 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-09 21:50:39.297 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeColorMatrixManager
+12-09 21:50:39.299 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-09 21:50:39.300 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ClipPathViewManager
+12-09 21:50:39.301 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$SymbolManager
+12-09 21:50:39.303 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PatternManager
+12-09 21:50:39.305 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeBlendManager
+12-09 21:50:39.305 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-09 21:50:39.306 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.SvgViewManager
+12-09 21:50:39.488 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-09 21:50:39.308 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-09 21:50:39.309 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$UseViewManager
+12-09 21:50:39.309 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-09 21:50:39.310 I/Gralloc4( 2871): mapper 4.x is not supported
+12-09 21:50:39.310 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$CircleViewManager
+12-09 21:50:39.311 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TSpanViewManager
+12-09 21:50:39.313 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FilterManager
+12-09 21:50:39.315 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MarkerManager
+12-09 21:50:39.353 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-09 21:50:39.373 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ForeignObjectManager
+12-09 21:50:39.377 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$EllipseViewManager
+12-09 21:50:39.382 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LineViewManager
+12-09 21:50:39.391 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeFloodManager
+12-09 21:50:39.396 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$GroupViewManager
+12-09 21:50:39.397 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextViewManager
+12-09 21:50:39.400 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ImageViewManager
+12-09 21:50:39.402 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeCompositeManager
+12-09 21:50:39.404 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-09 21:50:39.408 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RadialGradientManager
+12-09 21:50:39.411 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MaskManager
+12-09 21:50:39.414 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-09 21:50:39.417 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RectViewManager
+12-09 21:50:39.421 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextPathViewManager
+12-09 21:50:39.424 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-09 21:50:39.428 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeOffsetManager
+12-09 21:50:39.434 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PathViewManager
+12-09 21:50:39.438 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-09 21:50:39.439 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-09 21:50:39.441 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-09 21:50:39.447 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.text.SelectableTextViewManager
+12-09 21:50:39.448 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.views.virtual.view.ReactVirtualViewManager
+12-09 21:50:39.474 I/OpenGLRenderer( 2871): Davey! duration=831ms; Flags=1, FrameTimelineVsyncId=25123, IntendedVsync=124078559062, Vsync=124578559012, InputEventId=0, HandleInputStart=124583918255, AnimationStart=124583918605, PerformTraversalsStart=124583960098, DrawStart=124797474662, FrameDeadline=124095225728, FrameInterval=124583835511, FrameStartTime=16666665, SyncQueued=124801383997, SyncStart=124802765590, IssueDrawCommandsStart=124824636134, SwapBuffers=124828545219, FrameCompleted=124911039402, DequeueBufferDuration=5498, QueueBufferDuration=7956167, GpuCompleted=124904942905, SwapBuffersCompleted=124911039402, DisplayPresentTime=0, CommandSubmissionCompleted=124828545219, 
+12-09 21:50:39.478 I/ReactNativeJS( 2871): Running "main"
+12-09 21:50:39.479 I/NitroModules( 2871): Loading NitroModules C++ library...
+12-09 21:50:39.481 I/NitroModules( 2871): Successfully loaded NitroModules C++ library!
+12-09 21:50:39.486 W/unknown:BridgelessReact( 2871): ReactHost{0}.ReactContext.onHostResume()
+12-09 21:50:39.488 W/unknown:BridgelessReact( 2871): ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-09 21:50:39.488 W/unknown:ViewManagerPropertyUpdater( 2871): Could not find generated setter for class com.facebook.react.uimanager.RootViewManager
+12-09 21:50:39.521 I/ActivityTaskManager(  507): Displayed in.goserve.customer/.MainActivity for user 0: +1s510ms
+12-09 21:50:39.569 D/CompatibilityChangeReporter(  507): Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-09 21:50:39.572 I/ImeTracker(  507): in.goserve.customer:2028e0b2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 21:50:39.576 I/ImeTracker(  507): in.goserve.customer:2028e0b2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 21:50:39.584 W/WindowOnBackDispatcher(  806): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@41c5011
+12-09 21:50:39.584 D/CoreBackPreview(  507): Window{fa18dd7 u0 Splash Screen in.goserve.customer EXITING}: Setting back callback null
+12-09 21:50:39.679 W/InputManager-JNI(  507): Input channel object 'fa18dd7 Splash Screen in.goserve.customer (client)' was disposed without first being removed with the input manager!
+12-09 21:50:39.686 W/AccessibilityManagerService(  507):  wait for adding window timeout: 11
+12-09 21:50:39.698 I/ImeTracker( 1053): com.android.launcher3:6d36e340: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-09 21:50:39.709 D/CompatibilityChangeReporter( 2871): Compat change id reported: 210923482; UID 10141; state: ENABLED
+12-09 21:50:39.713 W/InputMethodManagerService(  507): Ignoring hideSoftInput of uid 10112 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@f238acb
+12-09 21:50:39.713 I/ImeTracker(  507): com.android.launcher3:6d36e340: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-09 21:50:39.763 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:39.767 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:39.768 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:39.822 D/EGL_emulation(  806): app_time_stats: avg=570.87ms min=68.94ms max=1072.81ms count=2
+12-09 21:50:40.076 I/AidlLazyServiceRegistrar( 2635): Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-09 21:50:40.076 I/AidlLazyServiceRegistrar( 2635): Trying to shut down the service. No clients in use for any service in process.
+12-09 21:50:40.256 I/servicemanager(    0): Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-09 21:50:40.261 I/servicemanager(    0): Unregistering artd
+12-09 21:50:40.264 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-09 21:50:40.081 I/AidlLazyServiceRegistrar( 2635): Unregistered all clients and exiting
+12-09 21:50:40.269 I/init    (    0): Service 'artd' (pid 2635) exited with status 0 oneshot service took 26.954000 seconds in background
+12-09 21:50:40.273 I/init    (    0): Sending signal 9 to service 'artd' (pid 2635) process group...
+12-09 21:50:40.277 I/libprocessgroup(    0): Successfully killed process cgroup uid 1082 pid 2635 in 0ms
+12-09 21:50:40.182 E/TaskPersister(  507): File error accessing recents directory (directory doesn't exist?).
+12-09 21:50:40.691 D/EGL_emulation( 2871): app_time_stats: avg=613.48ms min=154.17ms max=1072.78ms count=2
+12-09 21:50:40.692 I/Choreographer( 2871): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-09 21:50:40.721 I/OpenGLRenderer( 2871): Davey! duration=934ms; Flags=0, FrameTimelineVsyncId=25362, IntendedVsync=125211886811, Vsync=125278553475, InputEventId=0, HandleInputStart=125282465915, AnimationStart=125282466145, PerformTraversalsStart=125326179692, DrawStart=125326262046, FrameDeadline=125228553477, FrameInterval=125282460958, FrameStartTime=16666666, SyncQueued=125342054991, SyncStart=125342082222, IssueDrawCommandsStart=125357858353, SwapBuffers=126076729586, FrameCompleted=126146773869, DequeueBufferDuration=3095, QueueBufferDuration=147462, GpuCompleted=126146773869, SwapBuffersCompleted=126138119624, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=126076729586, 
+12-09 21:50:41.134 D/Maestro ( 2593): View hierarchy received in 1371 ms
+12-09 21:50:41.198 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.198 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.198 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.222 D/Maestro ( 2593): View hierarchy received in 24 ms
+12-09 21:50:41.317 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.317 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.318 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.333 D/Maestro ( 2593): View hierarchy received in 16 ms
+12-09 21:50:41.386 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.387 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.387 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.401 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:41.460 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.460 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.460 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.478 D/Maestro ( 2593): View hierarchy received in 18 ms
+12-09 21:50:41.569 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.569 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.569 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.583 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:41.676 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.676 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.676 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.690 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:41.743 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.743 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.743 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.758 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:41.850 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.851 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.851 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.865 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:41.960 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:41.960 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.960 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:41.975 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:42.032 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.032 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.032 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.048 D/Maestro ( 2593): View hierarchy received in 16 ms
+12-09 21:50:42.141 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.142 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.142 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.157 D/Maestro ( 2593): View hierarchy received in 16 ms
+12-09 21:50:42.251 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.251 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.251 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.273 D/Maestro ( 2593): View hierarchy received in 22 ms
+12-09 21:50:42.326 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.326 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.327 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.340 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:42.434 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.434 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.435 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.448 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:42.500 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.501 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.501 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.516 D/Maestro ( 2593): View hierarchy received in 16 ms
+12-09 21:50:42.570 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.571 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.571 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.585 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:42.680 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.680 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.680 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.700 D/Maestro ( 2593): View hierarchy received in 20 ms
+12-09 21:50:42.793 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.793 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.794 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.807 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:42.859 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.860 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.860 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.875 D/Maestro ( 2593): View hierarchy received in 16 ms
+12-09 21:50:42.889 I/netd    (  324): tetherGetStats() -> {[]} <0.38ms>
+12-09 21:50:42.891 I/netd    (  324): bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-09 21:50:42.894 I/netd    (  324): bandwidthRemoveInterfaceQuota(eth0) <0.55ms>
+12-09 21:50:42.894 I/netd    (  324): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.33ms>
+12-09 21:50:42.967 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:42.968 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.968 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:42.982 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:43.074 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.075 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.075 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.089 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:43.108 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.109 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.109 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.122 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:43.218 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.219 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.219 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.268 D/Maestro ( 2593): View hierarchy received in 50 ms
+12-09 21:50:43.365 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.365 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.366 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.379 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:43.437 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.438 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.438 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.455 D/Maestro ( 2593): View hierarchy received in 18 ms
+12-09 21:50:43.549 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.550 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.550 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.563 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:43.654 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.654 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.655 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.667 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:43.717 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.717 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.717 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.729 D/Maestro ( 2593): View hierarchy received in 12 ms
+12-09 21:50:43.833 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.834 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.834 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.020 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-09 21:50:43.855 D/Maestro ( 2593): View hierarchy received in 22 ms
+12-09 21:50:43.950 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:43.951 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.951 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:43.964 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:44.021 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.022 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.022 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.036 D/Maestro ( 2593): View hierarchy received in 15 ms
+12-09 21:50:44.089 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.090 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.090 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.103 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:44.193 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.194 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.194 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.207 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:44.262 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.262 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.263 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.275 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:44.371 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.371 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.371 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.384 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:44.481 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.481 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.482 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.494 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:44.549 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.550 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.550 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.562 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:44.572 D/ProfileInstaller( 2871): Installing profile for in.goserve.customer
+12-09 21:50:44.652 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.653 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.653 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.666 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:44.762 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.763 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.764 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.787 D/Maestro ( 2593): View hierarchy received in 25 ms
+12-09 21:50:44.846 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.846 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.846 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.858 D/Maestro ( 2593): View hierarchy received in 12 ms
+12-09 21:50:44.951 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:44.951 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.952 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:44.969 D/Maestro ( 2593): View hierarchy received in 18 ms
+12-09 21:50:45.062 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:45.063 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:45.063 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:45.075 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:45.172 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:45.173 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:45.173 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:45.185 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:45.274 D/WindowManager(  507): captureDisplay
+12-09 21:50:45.659 D/WindowManager(  507): captureDisplay
+12-09 21:50:45.682 W/System  ( 2581): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-09 21:50:45.684 W/System  ( 2581): java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-09 21:50:45.684 W/System  ( 2581): 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-09 21:50:45.684 W/System  ( 2581): 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-09 21:50:45.684 W/System  ( 2581): 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-09 21:50:45.684 W/System  ( 2581): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-09 21:50:45.684 W/System  ( 2581): java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-09 21:50:45.684 W/System  ( 2581): 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-09 21:50:45.684 W/System  ( 2581): 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-09 21:50:45.684 W/System  ( 2581): 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-09 21:50:45.852 I/keystore2(  156): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-09 21:50:46.005 D/WindowManager(  507): captureDisplay
+12-09 21:50:46.382 D/ActivityManager(  507): freezing 1518 com.android.documentsui
+12-09 21:50:46.626 I/netd    (  324): tetherGetStats() -> {[]} <0.77ms>
+12-09 21:50:46.630 I/netd    (  324): bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-09 21:50:46.702 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:46.703 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:46.704 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:46.716 D/Maestro ( 2593): View hierarchy received in 14 ms
+12-09 21:50:46.773 D/Maestro ( 2593): Requesting view hierarchy
+12-09 21:50:46.773 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:46.774 W/QueryController( 2593): Could not detect idle state.
+12-09 21:50:46.786 D/Maestro ( 2593): View hierarchy received in 13 ms
+12-09 21:50:46.851 D/ActivityManager(  507): freezing 810 com.android.permissioncontroller
+12-09 21:50:46.872 D/WindowManager(  507): captureDisplay
+12-09 21:50:46.895 W/System  ( 2581): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-09 21:50:46.896 W/System  ( 2581): java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-09 21:50:46.896 W/System  ( 2581): 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-09 21:50:46.896 W/System  ( 2581): 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-09 21:50:46.896 W/System  ( 2581): 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-09 21:50:46.896 W/System  ( 2581): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-09 21:50:46.896 W/System  ( 2581): java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-09 21:50:46.896 W/System  ( 2581): 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-09 21:50:46.896 W/System  ( 2581): 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-09 21:50:46.896 W/System  ( 2581): 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
