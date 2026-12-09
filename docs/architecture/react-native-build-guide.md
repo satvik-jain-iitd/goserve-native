@@ -72,7 +72,7 @@ How to read the proof marks: **(S)** checked today against the source listed in 
 | Sign-in with Google | A library that wraps the platform's sign-in | None | None (plus Sign in with Apple, also a library) |
 | Photo picker, share, clipboard, vibration, links, updates | Expo modules | None | None |
 | Push arrives, live order card with steps | The data and the trigger | **Yes.** A messaging service and the ongoing notification. The Play app does this in Java today, so it is needed for parity | No Swift: a Live Activity built with `expo-widgets` (S) |
-| Rider's position while the app is in the background | Start, stop, show state | **Yes, in two steps.** First Expo's background location, which runs a foreground service. Measure on budget phones. Move the service to Kotlin if positions drop | Expo's background location mode; Swift only if measurement demands it |
+| Rider's position while the app is in the background | Start, stop, show state | **Yes, from the start (decided 9 Dec 2026).** A foreground service of type `location` that reads positions and sends them itself, so it does not depend on the JavaScript side staying alive | Expo's background location mode; Swift only if measurement demands it |
 | Loud alert for a new order (kitchen, rider) | The in-app alert | **Yes, small.** A channel with its own sound and a repeating alert. Full-screen only when the user has granted it (A11) | Time-sensitive notification through config |
 | Rider bubble over the map app | None | Yes, and last. It needs the "display over other apps" permission | Does not exist |
 | Receipt printer | The print button and the ticket text | Yes. Bluetooth to the printer | Depends on the printer (I4) |
@@ -121,7 +121,7 @@ Android and iPhone are built together at every step. A native ability is built w
 | A full-screen intent wakes a locked screen for kitchen and rider alerts | Google Play removes that permission at install from apps that are not calling or alarm apps (S) | The alert is designed to work without it |
 | Live Activities and Dynamic Island in Swift | `expo-widgets`, stable since Expo SDK 56, builds them from React components; the widget code may use only Expo UI components and no hooks (S) | No Swift needed for it |
 | SMS code reading as a Kotlin and Swift topic | iPhone needs no code at all (K) | Kotlin only, small |
-| The rider GPS service "100% in Kotlin" from the start | Expo's background location already runs a foreground service (K) | Start there, measure, move to Kotlin only if positions drop |
+| The rider GPS service "100% in Kotlin" from the start | Expo's background location also runs a foreground service (K), so a measured start there was possible | Satvik chose Kotlin from the start (DEC-20). It is measured on budget phones all the same |
 | The five Kotlin abilities listed as the core native work | None of them is in the web app. The one native job web does have, push with the live order card, was not on the list (R) | Push comes first |
 | Press feedback: Android ripple everywhere | Web shrinks and darkens a pressed button (R) | Your call, DEC-19 |
 | Not covered | Sign in with Apple; the 16 KB rule; forced edge to edge; the printer limit on iPhone | Added above |
