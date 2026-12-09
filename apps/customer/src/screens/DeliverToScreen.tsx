@@ -1,15 +1,14 @@
 // "Serving at": port of web origin/main:app/src/screens/DeliverToScreen.tsx (ac13c7ab).
 // The saved addresses, a search that filters them, two ways to add one, the recents, and a small sheet to edit or remove (with Undo).
+// Parity pass 1 (10 Dec 2026): web's header, search, cards, rows and colours, Day and Night (state deliver-to at 62d2cf4).
 // Owner rules over web: no distance on any row; the two add buttons are different options, so they stack full width (web: two cards side by side);
 // Remove is a risky action, so its words are red.
 // Typing filters the saved rows and the recents, and asks the map service for real places (lib/geo searchPlaces; web asks Ola first).
 // A word with no saved match also offers "Add new address" with it.
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Pressable, ScrollView, Modal, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { Palette, Radius, Spacing, FontFamilies, Typography } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import { InkButton, InkHead, InkIcon, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { goingBox, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress } from "../lib/addresses";
 import { SavedAddressesList } from "../components/SavedAddressesList";
 import { RecentSearchesList } from "../components/RecentSearchesList";
@@ -40,7 +39,6 @@ const SHORT = 2;   // two rows, then View all
 export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
   const [menuFor, setMenuFor] = useState<SavedAddress | null>(null);
   const [all, setAll] = useState(false);
   const [allRecent, setAllRecent] = useState(false);
@@ -79,63 +77,46 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
   }, [q]);
   const placeLine = !search || q.length < 3 ? null : !places || places.q !== q ? "Searching…" : places.rows === null ? "Could not search. Check your internet and try again." : places.rows.length === 0 ? "No place found for these words." : null;
 
+  const { tokens } = useInk();
+  const s = deliverLayout(tokens);
   return (
-    <View style={s.screen}>
-      <StatusBar style="dark" />
-      <View style={[s.header, { paddingTop: Math.max(insets.top, 20) + Spacing.sm }]}>
-        {onBack ? (
-          <TouchableOpacity style={s.back} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} testID="deliver-to-back-button">
-            <GoIcon.Back size={22} color={Palette.ink} />
-          </TouchableOpacity>
-        ) : <View style={s.back} />}
-        <Text style={s.h1} accessibilityRole="header">Serving at</Text>
-        <Text style={s.meta}>{rows.length} saved</Text>
-      </View>
+    <View style={s.screen as ViewStyle}>
+      <InkStatusBar />
+      <InkHead title="Serving at" meta={`${rows.length} saved`} onBack={onBack} testID="deliver-to-head" />
 
-      <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: Math.max(insets.bottom, 20) + 88 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <View style={[s.search, focused && s.searchOn]}>
-          <GoIcon.Search size={20} color={Palette.forestGreen} />
-          <TextInput
-            style={s.searchInput} value={query} onChangeText={setQuery} autoFocus={focusSearch} autoCorrect={false} returnKeyType="search"
-            placeholder="Search an area or address" placeholderTextColor={Palette.textMuted} accessibilityLabel="Search an area or address"
-            onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} testID="deliver-to-search-input"
-          />
-          {query !== "" && (
-            <TouchableOpacity onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel="Clear" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} testID="deliver-to-clear-button">
-              <GoIcon.Close size={18} color={Palette.textMuted} />
-            </TouchableOpacity>
-          )}
-        </View>
+      <ScrollView contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: Math.max(insets.bottom, 0) + 24 + (gone ? 80 : 0) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <InkSearchBox value={query} onChangeText={setQuery} onClear={() => setQuery("")} placeholder="Search an area or address" autoFocus={focusSearch} returnKeyType="search" testID="deliver-to-search-input" />
 
         {!q && (   // while the customer types only the results show
-          <View style={s.adds}>
-            <TouchableOpacity style={[s.addBtn, finding && s.off]} disabled={finding} onPress={onUseLocation} activeOpacity={0.8} accessibilityRole="button" testID="use-current-location-button">
-              <GoIcon.Gps size={20} color={Palette.forestGreen} />
-              <Text style={s.addText}>{finding ? "Finding you…" : "Use current location"}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={s.addBtn} onPress={() => onAddNew()} activeOpacity={0.8} accessibilityRole="button" testID="add-new-address-button">
-              <Text style={s.plus}>+</Text>
-              <Text style={s.addText}>Add new address</Text>
-            </TouchableOpacity>
+          // Owner rule over web (taste.md M131 to M135): two different options stack full width; web has two cards side by side.
+          <View style={s.adds as ViewStyle}>
+            <Pressable style={({ pressed }) => [s.card as ViewStyle, pressed && !finding && s.cardPressed]} disabled={finding} onPress={onUseLocation} accessibilityRole="button" accessibilityState={{ disabled: finding }} testID="use-current-location-button">
+              <InkIcon name="locate" size={22} color={finding ? tokens.color.textMuted : tokens.color.mdPrimary} />
+              <Text style={[s.cardText, finding && { color: tokens.color.textMuted }]}>{finding ? "Finding you…" : "Use current location"}</Text>
+            </Pressable>
+            <Pressable style={({ pressed }) => [s.card as ViewStyle, pressed && s.cardPressed]} onPress={() => onAddNew()} accessibilityRole="button" testID="add-new-address-button">
+              <InkIcon name="plusBox" size={22} color={tokens.color.mdPrimary} />
+              <Text style={s.cardText}>Add new address</Text>
+            </Pressable>
           </View>
         )}
 
         {going && !q && (
-          <View style={[s.going, going.here && s.goingHere]} accessibilityLabel="Serving at">
-            <GoIcon.Pin size={20} color={going.here ? Palette.forestGreen : Palette.textMuted} />
-            <View style={s.goingWords}>
-              <View style={s.goingTitle}>
-                <Text style={s.goingT}>{going.title}</Text>
-                {going.here && <Text style={s.tag}>Selected</Text>}
+          <View style={[s.going as ViewStyle, going.here && { borderColor: tokens.color.mdPrimary }]} accessibilityLabel="Serving at" testID="deliver-to-going">
+            <View style={{ marginTop: 2 }}><InkIcon name={going.here ? "pin" : "locationOff"} size={20} color={tokens.color.mdPrimary} /></View>
+            <View style={s.goingWords as ViewStyle}>
+              <View style={s.goingTitle as ViewStyle}>
+                <Text style={s.goingT} numberOfLines={1}>{going.title}</Text>
+                {going.here && <InkTag label="Selected" />}
               </View>
-              <Text style={s.goingSub}>{going.sub}</Text>
+              <Text style={s.goingSub} numberOfLines={1}>{going.sub}</Text>
             </View>
           </View>
         )}
 
         {rows.length === 0 && !q ? (
-          <View style={s.empty} accessibilityLabel="Saved addresses">
-            <View style={s.emptyIcon}><GoIcon.Pin size={26} color={Palette.forestGreen} /></View>
+          <View style={s.empty as ViewStyle} accessibilityLabel="Saved addresses" testID="deliver-to-empty">
+            <View style={s.emptyIcon as ViewStyle}><InkIcon name="pin" size={26} color={tokens.color.mdOnSurface} /></View>
             <Text style={s.emptyText}>No saved address yet</Text>
           </View>
         ) : (
@@ -147,13 +128,13 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
               onViewAll={!q && !all && matches.length > SHORT ? () => setAll(true) : undefined}
             />}
             {!!q && matches.length === 0 && (
-              <TouchableOpacity style={s.addRow} onPress={() => onAddNew(q)} activeOpacity={0.8} accessibilityRole="button" testID="add-typed-address-row">
-                <View style={s.goingWords}>
+              <Pressable style={s.addRow as ViewStyle} onPress={() => onAddNew(q)} accessibilityRole="button" testID="add-typed-address-row">
+                <View style={s.goingWords as ViewStyle}>
                   <Text style={s.goingT}>Add new address</Text>
                   <Text style={s.goingSub}>{q}</Text>
                 </View>
-                <GoIcon.ChevronRight size={20} color={Palette.textMuted} />
-              </TouchableOpacity>
+                <Text style={s.go}>›</Text>
+              </Pressable>
             )}
           </>
         )}
@@ -167,10 +148,10 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
       </ScrollView>
 
       {gone && (
-        <View style={[s.undo, { bottom: Math.max(insets.bottom, 20) }]} accessibilityLiveRegion="polite">
+        <View style={[s.undo as ViewStyle, { bottom: 24 + insets.bottom }]} accessibilityLiveRegion="polite" accessibilityRole="alert" testID="deliver-to-undo">
           <Text style={s.undoText} numberOfLines={1}>{gone.a.label} removed</Text>
           <Text style={s.undoSec}>{gone.left} sec</Text>
-          <TouchableOpacity onPress={() => setGone(null)} accessibilityRole="button" style={s.undoBtn}><Text style={s.undoBtnText}>Undo</Text></TouchableOpacity>
+          <Pressable onPress={() => setGone(null)} accessibilityRole="button" style={s.undoBtn as ViewStyle}><Text style={[s.undoBtnText, { color: tokens.theme === "night" ? tokens.color.mdBackground : tokens.color.lime }]}>Undo</Text></Pressable>
         </View>
       )}
       {menuFor && <MenuSheet a={menuFor} onClose={() => setMenuFor(null)} onEdit={() => { const a = menuFor; setMenuFor(null); onEditOnMap(a); }} onRemove={() => { const a = menuFor; setMenuFor(null); take(a); }} />}
@@ -178,58 +159,55 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
   );
 }
 
-/** The three-dot sheet of one saved row: Edit, Remove. The phone's Back closes it. */
+/** The three-dot sheet of one saved row: Edit, Remove. The phone's Back closes it. Owner rule over web: Remove is risky, so it is red. */
 export function MenuSheet({ a, onClose, onEdit, onRemove }: { a: SavedAddress; onClose: () => void; onEdit: () => void; onRemove: () => void }) {
+  const { tokens } = useInk();
+  const s = deliverLayout(tokens);
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={s.sheetBack} onPress={onClose}>
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={`${a.label}, edit or remove`}>
-          <Text style={s.sheetH}>{a.label}</Text>
-          <TouchableOpacity style={s.sheetBtn} onPress={onEdit} accessibilityRole="button"><Text style={s.sheetBtnText}>Edit</Text></TouchableOpacity>
-          <TouchableOpacity style={[s.sheetBtn, s.sheetBtnRisk]} onPress={onRemove} accessibilityRole="button"><Text style={[s.sheetBtnText, s.risk]}>Remove</Text></TouchableOpacity>
+      <Pressable style={s.sheetBack as ViewStyle} onPress={onClose}>
+        <Pressable style={s.sheet as ViewStyle} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={`${a.label}, edit or remove`}>
+          <Text style={s.sheetH} accessibilityRole="header">{a.label}</Text>
+          <InkButton variant="ghost" label="Edit" onPress={onEdit} testID="menu-edit" />
+          <InkButton variant="ghost" label="Remove" onPress={onRemove} testID="menu-remove" style={{ borderColor: tokens.color.error }} />
         </Pressable>
       </Pressable>
     </Modal>
   );
 }
 
-const s = StyleSheet.create({
-  placeLine: { ...Typography.body, color: Palette.ink, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  header: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline },
-  back: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  h1: { flex: 1, ...Typography.title, color: Palette.ink },
-  meta: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
-  scroll: { paddingHorizontal: Spacing.base, paddingTop: Spacing.base },
-  search: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, height: 52, paddingHorizontal: Spacing.md, backgroundColor: Palette.surface, borderWidth: 1.5, borderColor: Palette.outlineVariant, borderRadius: Radius.sm },
-  searchOn: { borderColor: Palette.forestGreen },
-  searchInput: { flex: 1, height: "100%", fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink, outlineWidth: 0 },
-  adds: { gap: Spacing.sm, marginTop: Spacing.md },
-  addBtn: { flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 52, paddingHorizontal: Spacing.md, backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm },
-  off: { opacity: 0.6 },
-  plus: { width: 20, textAlign: "center", fontSize: 22, lineHeight: 24, color: Palette.forestGreen },
-  addText: { fontFamily: FontFamilies.bodyBold, fontSize: 15, color: Palette.ink },
-  going: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.md, marginTop: Spacing.md, padding: Spacing.md, backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm },
-  goingHere: { borderColor: Palette.forestGreen },
-  goingWords: { flex: 1 },
-  goingTitle: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: Spacing.sm },
-  goingT: { fontFamily: FontFamilies.displayMedium, fontSize: 16, color: Palette.ink },
-  goingSub: { fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 19, color: Palette.textMuted, marginTop: 2 },
-  tag: { fontFamily: FontFamilies.mono, fontSize: 11, color: Palette.statusReady, backgroundColor: Palette.statusReadyBg, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" },
-  empty: { alignItems: "center", gap: Spacing.md, marginTop: Spacing.xl },
-  emptyIcon: { width: 56, height: 56, borderRadius: Radius.sm, backgroundColor: Palette.accentLimeSoft, alignItems: "center", justifyContent: "center" },
-  emptyText: { ...Typography.title, color: Palette.ink },
-  addRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm },
-  undo: { position: "absolute", left: Spacing.base, right: Spacing.base, flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 52, paddingHorizontal: Spacing.base, backgroundColor: Palette.ink, borderRadius: Radius.sm },
-  undoText: { flex: 1, fontFamily: FontFamilies.body, fontSize: 15, color: Palette.white },
-  undoSec: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.accentLime },
-  undoBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: Spacing.sm },
-  undoBtnText: { fontFamily: FontFamilies.bodyBold, fontSize: 15, color: Palette.accentYellow },
-  sheetBack: { flex: 1, backgroundColor: Palette.border, justifyContent: "flex-end" },
-  sheet: { backgroundColor: Palette.surface, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.lg, paddingBottom: Spacing.xl, gap: Spacing.md },
-  sheetH: { ...Typography.title, color: Palette.ink },
-  sheetBtn: { minHeight: 52, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.forestGreen, alignItems: "center", justifyContent: "center" },
-  sheetBtnRisk: { borderColor: Palette.error },
-  sheetBtnText: { fontFamily: FontFamilies.bodyBold, fontSize: 16, color: Palette.forestGreen },
-  risk: { color: Palette.error },
-});
+/** The page's numbers (ui.css 718 to 749, 843 to 852), so a test can hold them against web's (state deliver-to at 62d2cf4). */
+export const deliverLayout = ({ color, size, shadow, theme }: InkTokens) =>
+  ({
+    screen: { flex: 1, backgroundColor: color.mdBackground },
+    // .ui-deliver-to: 16 at the top and the sides, 24 at the foot, 16 between parts
+    scroll: { paddingTop: 16, paddingHorizontal: 16, gap: 16 },
+    adds: { gap: 12 },
+    // .ui-card-btn: 14 inside, the icon 22 then 8 then the words (16 / 23.2, 600); a 1 px line, corners 6, the card colour
+    // and its shadow; pressed: 6% of the ink over the card
+    card: { padding: 14, gap: 8, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    cardPressed: { backgroundColor: theme === "night" ? "#28324b" : "#f1f2f1" },
+    cardText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    // .ui-going: 14 inside, a 1 px line (the action colour when it is the place), corners 12, the surface; the icon in 24, 12
+    going: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 12, backgroundColor: color.mdSurface },
+    goingWords: { flex: 1, minWidth: 0, gap: 4 },
+    goingTitle: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 24 },
+    goingT: { flexShrink: 1, ...inkType("body", 600, 16, 20), color: color.mdOnSurface },
+    goingSub: { ...inkType("body", 400, 14, 18.9), color: color.textMuted },
+    // .ui-saved-empty: 40 inside at the top (after the page's 16 gap), a 56 round in the surface variant, 10, the words 20 / 24, 600
+    empty: { alignItems: "center", gap: 10, paddingTop: 40, paddingHorizontal: 20 },
+    emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.mdSurfaceVariant, alignItems: "center", justifyContent: "center" },
+    emptyText: { ...inkType("body", 600, 20, 24), textAlign: "center", color: color.mdOnSurface },
+    addRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    go: { ...inkType("body", 400, 22, 24), color: color.textMuted },
+    placeLine: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    // .ui-undo-bar: 16 from the sides, 24 above the foot, 56 high, corners 12, the ink with the page's colour on it
+    undo: { position: "absolute", left: 16, right: 16, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingLeft: 16, paddingRight: 8, borderRadius: 12, backgroundColor: color.mdOnBackground, boxShadow: [...shadow.elev2] },
+    undoText: { flex: 1, ...inkType("body", 400, 15, 21.75), color: color.mdBackground },
+    undoSec: { ...inkType("mono", 400, 11, 15.95), opacity: 0.8, color: color.mdBackground },
+    undoBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: size.radiusS },
+    undoBtnText: { ...inkType("body", 600, 15, 21.75) },
+    sheetBack: { flex: 1, backgroundColor: "rgba(0,0,0,0.32)", justifyContent: "flex-end" },
+    sheet: { backgroundColor: color.card, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20, paddingBottom: 32, gap: 12 },
+    sheetH: { ...inkType("display", 800, 22, 24.2), color: color.mdOnSurface },
+  }) as const;

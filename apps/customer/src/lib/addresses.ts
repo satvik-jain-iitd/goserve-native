@@ -154,6 +154,7 @@ export const matchRows = <T,>(rows: T[], query: string, words: (r: T) => string)
 };
 /** Deliver to: the box for a place that is not a saved one, or why the phone was not found. null: no box. */
 export const goingBox = (why: LocWhy | null, current: string | null): { title: string; sub: string; here: boolean } | null => {
-  if (why) { const f = locWords(why, "search above"); return { title: f.title, sub: f.sub, here: false }; }   // web's words for every cause (story 1989)
+  // web DeliverToScreen (story 1734): the blocked causes keep the short line; the others say their own way out
+  if (why) { const f = locWords(why, "search above"); return { title: f.title, sub: why === "denied" || why === "still" || why === "either" || why === "again" ? "Turn it on in settings, or search above." : f.sub, here: false }; }
   return current ? { title: "Where you are now", sub: current, here: true } : null;
 };

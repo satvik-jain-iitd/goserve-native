@@ -25,7 +25,8 @@ Module.prototype.require = function (this: any, request: string) {
 } as any;
 
 const [, , modPath, exportName, theme = "day", out = "preview.html", propsJson = "{}"] = process.argv;
-const EXTRA: Record<string, unknown> = JSON.parse(propsJson);
+// A state's own props as JSON; the word "fn" stands for a callback (React copies props, so a Proxy cannot make them up).
+const EXTRA: Record<string, unknown> = Object.fromEntries(Object.entries(JSON.parse(propsJson) as Record<string, unknown>).map(([k, v]) => [k, v === "fn" ? () => {} : v]));
 const root = path.resolve(__dirname, "../../../..");
 const { AppRegistry } = require("react-native");
 const { InkThemeProvider, InkMotionProvider } = require("@goserve/ui-components");
