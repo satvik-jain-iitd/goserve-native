@@ -54,6 +54,7 @@ Module.prototype.require = function (path: string) {
       Polygon: createWebSvg("polygon"),
       Polyline: createWebSvg("polyline"),
       Rect: createWebSvg("rect"),
+      Line: createWebSvg("line"),
       G: createWebSvg("g"),
     };
   }

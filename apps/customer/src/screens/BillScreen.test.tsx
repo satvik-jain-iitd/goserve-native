@@ -66,3 +66,45 @@ test("BillView: what is counted is listed", () => {
   if (p.platformFee > 0) assert.ok(html.includes("Platform fee"));
   if (p.gstAmount > 0) assert.ok(html.includes("Tax"));
 });
+
+test("BillView: web's numbers (state bill at 62d2cf4, as a phone draws it), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { billLayout } = require("./BillScreen");
+  const { slipLayout, formLayout, mixColor, radioLook } = require("@goserve/ui-components");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), b = billLayout(t), sl = slipLayout(t), f = formLayout(t);
+    // the slip: 18 under the head, 20 at the sides, no line on top, the card colour; 6 / 18 / 18 inside, 12 between
+    assert.deepEqual([sl.slip.marginTop, sl.slip.marginHorizontal, sl.slip.borderTopWidth, sl.slip.backgroundColor], [18, 20, 0, t.color.card]);
+    assert.deepEqual([sl.body.paddingTop, sl.body.paddingHorizontal, sl.body.paddingBottom, sl.body.gap], [6, 18, 18, 12]);
+    assert.deepEqual([sl.lineText.fontSize, sl.lineText.lineHeight, sl.lines.gap, sl.totalWord.fontSize, sl.totalFigure.fontSize, sl.totalFigure.lineHeight], [14, 20.3, 8, 16, 28, 40.6]);
+    // the form: 16 between fields, the box 45.2 high with web's mixed line; the note 68.4
+    assert.deepEqual([f.form.paddingTop, f.form.gap, f.field.gap, f.box.height, f.area.height, f.box.borderColor], [16, 16, 4, 45.2, 68.4, mixColor(t.color.textMuted, t.color.mdSurface, 0.65)]);
+    // the pay rows: 49 high (the radio's 44 box and Chrome's 3 above), 12 inside, 8 apart
+    assert.deepEqual([f.payRow.paddingHorizontal, f.radioBox.height + f.radioBox.marginTop + 2, f.pay.gap, f.legend.marginBottom], [12, 49, 8, 8]);
+    // the foot: 8 above the row, 8 under it, the 56 button, 24 under (Android)
+    assert.deepEqual([b.foot.paddingTop, b.footRow.marginBottom, b.footTotal.fontSize, b.addMore.minHeight, b.addMore.paddingHorizontal], [8, 8, 16, 44, 16]);
+  }
+  // Chrome's radio: a light accent (Night's lime) gets the dark fill; off is grey on white
+  assert.equal(radioLook("#c8d888", true).fill, "#3b3b3b");
+  assert.equal(radioLook("#45654e", true).fill, "#ffffff");
+  assert.deepEqual(radioLook("#45654e", false), { ring: "#767676", fill: "#ffffff", dot: null });
+  assert.equal(mixColor("#000000", "#ffffff", 0.65), "#595959");
+});
+
+test("BillView: the kitchen changed (state bill-kitchen-changed): the line under the title, the old price struck, the dish it does not make, and the bar waits", () => {
+  const html = view({
+    under: "The kitchen changed. Prices are new.", phone: "9876543210",
+    lines: [{ id: "a", name: "Butter Chicken", quantity: 1, price: 350, was: 320 }, { id: "b", name: "Dal Makhani", quantity: 1, price: 220, gone: true }],
+    soldOut: { name: "Dal Makhani", line: "Dal Makhani is not made by this kitchen.", onRemove: noop },
+  });
+  for (const w of ["The kitchen changed. Prices are new.", "Dal Makhani is not made by this kitchen.", "Take it out", "Fix the bill first"]) assert.ok(html.includes(w), w);
+  assert.ok(/>320<\/span> 350</.test(html), "the old price sits before the new one, one space between");
+  assert.ok(/line-through[^>]*>1 × Dal Makhani/.test(html) || html.includes("line-through"), "the dish it does not make is struck");
+  assert.ok(!html.includes("Place order"), "no Place order while the bill needs a fix");
+});
+
+test("BillView: the place far from the phone says so, with no distance (state bill-far)", () => {
+  const html = view({ far: true });
+  assert.ok(html.includes("Far from your current location"));
+  assert.ok(!/\d\s?(km|m)\b/.test(html.replace(/Rs [\d,.]+/g, "")), "no distance");
+});

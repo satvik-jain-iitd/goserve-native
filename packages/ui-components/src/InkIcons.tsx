@@ -3,9 +3,11 @@
 import React from "react";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-type Mark = { stroke?: number; fill?: boolean; d: React.ReactNode };
+type Mark = { stroke?: number; fill?: boolean; square?: boolean; d: React.ReactNode };
 export const INK_ICONS = {
   back: { stroke: 2, d: <Path d="M19 12H5M11 18l-6-6 6-6" /> },
+  // web's BackChevron (BillScreen.tsx): stroke 2.25, square ends
+  chevronBack: { stroke: 2.25, square: true, d: <Path d="M15 6l-6 6 6 6" /> },
   search: { stroke: 2.2, d: <><Circle cx={11} cy={11} r={7} /><Path d="M20 20l-3.5-3.5" /></> },
   home: { stroke: 2, d: <><Path d="M4 11l8-7 8 7" /><Path d="M6 10v10h12V10" /></> },
   briefcase: { stroke: 2, d: <><Rect x={3} y={7} width={18} height={13} rx={2} /><Path d="M9 7V5h6v2" /></> },
@@ -30,7 +32,7 @@ export const InkIcon: React.FC<{ name: InkIconName; size?: number; color: string
   const m: Mark = stroke ? { ...INK_ICONS[name], stroke } : INK_ICONS[name];
   return m.fill
     ? <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>{m.d}</Svg>
-    : <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={m.stroke ?? 2} strokeLinecap="round" strokeLinejoin="round">{m.d}</Svg>;
+    : <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={m.stroke ?? 2} strokeLinecap={m.square ? "square" : "round"} strokeLinejoin={m.square ? "miter" : "round"}>{m.d}</Svg>;
 };
 
 /** Web's DishPlate (ui/index.tsx): a plate with a fork and a spoon, the placeholder for a dish with no photo. Stroke 1.6, the outline colour. */

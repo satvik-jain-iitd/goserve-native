@@ -2,14 +2,14 @@
 // header, greeting, thali hero, sections, filter sheet, dish sheet. Web's words and order, one to one.
 // Web's TabBar is the BottomNav that App.tsx draws under every screen.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet, Dimensions } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet, Dimensions, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkButton, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -261,7 +261,7 @@ function DishSheet({ dish, closed, onAdd, onClose }: { dish: MenuItem; closed: b
 
 export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const styles = useHomeStyles();
-  const C = useInk().tokens.color;
+  const { color: C, shadow } = useInk().tokens;
   const insets = useSafeAreaInsets();
   const { items: cartItems, addItem, updateQuantity, itemCount, address } = useCart();
 
@@ -326,7 +326,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
 
       {/* Web's .ui-top (parity pass 1, state menu at 62d2cf4): 12 at the top (or the status bar), the place, the You circle,
           then the dish search with the filter and the Veg switch, a 1 px line under it all */}
-      <View style={[styles.top, { paddingTop: Math.max(insets.top, 12) }]}>
+      <View style={[styles.top, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
         <View style={styles.topRow}>
           <Pressable style={tap(styles.where)} accessibilityRole="button" accessibilityLabel="Change the delivery address" onPress={p.onOpenAreaModal}>
             <View style={styles.whereLabelRow}>
@@ -431,7 +431,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
           {showBar && <Text testID="bill-note" style={styles.billNote} accessibilityLiveRegion="polite">{itemCount} {itemCount === 1 ? "item" : "items"} · {rupees(cartTotal)}</Text>}
           <View style={styles.footBar}>
             {empty && <InkButton variant="ghost" label="Try another pin code" onPress={p.onOpenAreaModal} testID="menu-other-pin" />}
-            {showBar && <InkButton label="View bill ›" onPress={p.onNavigateToCart} testID="view-bill" />}
+            {showBar && <InkButton label="View bill ›" onPress={p.onNavigateToCart} testID="view-bill" style={{ boxShadow: [...shadow.elev2] }} />}
           </View>
         </View>
       )}

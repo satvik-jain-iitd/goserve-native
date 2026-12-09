@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T20:52Z
+captured:   2026-12-09T21:25Z
 themes:     day,night   sizes: 412x915
-states captured: 78   pictures: 206
+states captured: 78   pictures: 212
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: menu,menu-far,location-off,menu-far-not-served
+scale:      3   pictures written: 1   only: bill,bill-far,bill-kitchen-changed,deliver-all,deliver-removed,deliver-to-search

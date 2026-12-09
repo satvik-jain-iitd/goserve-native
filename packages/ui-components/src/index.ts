@@ -26,3 +26,5 @@ export * from "./InkIcons";
 export * from "./InkHead";
 export * from "./InkControls";
 export * from "./InkSheet";
+export * from "./InkSlip";
+export * from "./InkForm";
