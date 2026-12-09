@@ -19,15 +19,28 @@ const LOGO: Record<InkTheme, number> = {
   night: require("../assets/brand/lockup-night.png"),
 };
 
-/** The GoServe logo for the theme in use. On a landing page web draws it 53 high across the page width. */
+/** The GoServe logo for the theme in use. Web: a box 7 wide to 1 high across the page (372 x 53.14 at 412), the picture fitted inside it. */
 export const InkLogo: React.FC<{ testID?: string; style?: StyleProp<ImageStyle> }> = ({ testID, style }) => {
   const { theme } = useInk();
-  return <Image testID={testID} accessibilityLabel="GoServe" source={LOGO[theme]} style={[{ width: "100%", height: 53 }, style]} resizeMode="contain" />;
+  return <Image testID={testID} accessibilityLabel="GoServe" source={LOGO[theme]} style={[{ width: "100%", aspectRatio: 7 }, style]} resizeMode="contain" fadeDuration={0} />;
+};
+
+/**
+ * The size web's rules are written for: the page. In web's Android app on Android 14 and older the page sits between the
+ * status bar and the gesture bar (the WebView is the whole content view and the theme only colours the bars:
+ * ops/android/customer shell_theme.xml and LauncherActivity at 62d2cf4). The native window runs under both bars, so their
+ * heights are taken off. Seen on the first Android picture (57df2cd, Android 14): the logo starts 64 under the status bar.
+ * Not yet seen: Android 15 and newer, where Android draws web's app under the bars too (finding FND-0130).
+ */
+export const usePageSize = () => {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  return { width, height: height > 0 ? height - insets.top - insets.bottom : height };
 };
 
 /**
  * Web's rules for the size of the phone (ui.css 219, 891 to 898, 1094 to 1100, 1177 to 1184). Width and height are the
- * window's, in dp, as web's are the viewport's in CSS px.
+ * page's (usePageSize), in dp, as web's are the viewport's in CSS px.
  *   - the kicker is 2.9% of the width, never under 10 or over 13 (11.948 at 412), with a 1.45 line and 0.04 em spacing
  *   - the logo starts 64 below the status bar; 45 on a phone 700 high or less; 24 at 600 or less
  *   - the paper starts 33 under the kicker (web's 40, less the 7 its paper is drawn above its box); 17 at 600 or less
@@ -43,6 +56,29 @@ export const landingFrame = (width: number, height: number, hero = false) => {
     slipMin: (!hero ? 420 : h <= 600 ? 396 : h <= 760 ? 430 : 480) + 7,
     kicker: { fontSize: kicker, lineHeight: kicker * 1.45, letterSpacing: kicker * 0.04 },
   };
+};
+
+/**
+ * The paper slip's height for this page (usePageSize), edge to edge (its own 1 px lines included): what is left of the
+ * page under the logo (a seventh of its width) and the kicker, never less than web's least height.
+ */
+export const landingSlipHeight = (width: number, height: number, hero = false) => {
+  const f = landingFrame(width, height, hero);
+  const w = width > 0 ? width : 412, h = height > 0 ? height : 915;
+  return Math.max(f.slipMin, h - f.firstTop - (w - 40) / 7 - 28 - f.kicker.lineHeight - f.slipTop - 24);
+};
+
+/**
+ * Web's round disc with one icon (.ui-bellbadge, .ui-pinbadge with .ui-hero-abs), by the phone's height (ui.css 899, 1177 to
+ * 1184): 96 wide with a 48 icon, 220 from the slip's top; on a phone 760 high or less 70 with a 36 icon at 203; at 600 or
+ * less at 149. Web measures from the slip's box, which starts 7 below the paper's edge; native's slip starts at the edge
+ * with a 1 px line, so 6 is added (WEB_TOP).
+ */
+export const WEB_TOP = 6;
+export const landingBadge = (height: number) => {
+  const h = height > 0 ? height : 915;
+  const short = h <= 760;
+  return { top: (h <= 600 ? 149 : short ? 203 : 220) + WEB_TOP, size: short ? 70 : 96, icon: short ? 36 : 48 };
 };
 
 /** The landing page's styles as plain numbers, so a test can hold them against web's measured values. */
@@ -87,7 +123,7 @@ export interface InkLandingProps {
 /** Web's landing page: logo, kicker, and one tall paper slip that holds the rest. */
 export const InkLanding: React.FC<InkLandingProps> = ({ title, label, kicker = "Hot meals from our kitchen for you in 20 mins", hero = false, testID, children }) => {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageSize();
   const { tokens } = useInk();
   const s = landingLayout(tokens);
   const f = landingFrame(width, height, hero);

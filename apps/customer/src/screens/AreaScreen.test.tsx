@@ -29,12 +29,55 @@ test("finding: the saved line, and no buttons", () => {
   assert.ok(!h.includes("Search for my address") && !h.includes("Use my current location"));
 });
 
-test("areaAsk: every state's line and buttons", () => {
+test("areaAsk: every state's line and buttons (web, story 1998: the two buttons never swap)", () => {
   const search = { label: "Search for my address", act: "search", disabled: false };
   assert.deepEqual(areaAsk({ why: null, locating: false }), { line: null, alert: false, top: search, main: { label: "Use my current location", act: "locate", disabled: false } });
   assert.deepEqual(areaAsk({ why: null, locating: true }).main, { label: "Finding you…", act: "locate", disabled: true });
-  assert.deepEqual(areaAsk({ why: "denied", locating: false }), { line: "Location is off or blocked. Turn on location in your phone settings, or search for your address.", alert: false, top: { label: "Try location again", act: "locate", disabled: false }, main: search });
-  assert.deepEqual(areaAsk({ why: "slow", locating: true }).top, { label: "Finding you…", act: "locate", disabled: true });
+  assert.deepEqual(areaAsk({ why: "denied", locating: false }), { line: "Location is blocked for GoServe. Allow location for GoServe in settings, or search for your address.", alert: false, top: search, main: { label: "Try again", act: "locate", disabled: false } });
+  assert.deepEqual(areaAsk({ why: "slow", locating: true }), { line: null, alert: false, top: search, main: { label: "Finding you…", act: "locate", disabled: true } });   // while it reads again the old line goes
   assert.equal(areaAsk({ why: "none", locating: false }).line, "We could not find where you are. Try again, or search for your address.");
+  assert.equal(areaAsk({ why: "refused", locating: false }).line, "You did not allow location. Allow it when your phone asks, or search for your address.");
   assert.deepEqual(areaAsk({ error: "No internet.", why: "off", locating: false, busy: true }), { line: "No internet.", alert: true, top: search, main: { label: "Try again", act: "retry", disabled: true } });
+});
+
+// Parity pass 1 (docs/parity, state "first-open-ask" at web 62d2cf4, measured at 412 x 915 as a phone draws it).
+test("AreaScreen: web's parts in web's order; the buttons are inside the slip, the filled one last", () => {
+  const h = html();
+  const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+  const order = [at('data-testid="landing-logo"'), at("Hot meals from our kitchen for you in 20 mins"), at('data-testid="landing-slip"'), at("Where does the food go?"), at("We use it only to find your address"),
+    at('data-testid="area-pin"'), at('data-testid="rider-lane"'), at('data-testid="area-top-button"'), at('data-testid="area-main-button"')];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(h.includes('aria-label="Your address"') && !h.includes("githubusercontent"));
+  assert.equal((h.match(/aria-disabled="true"/g) ?? []).length, 2, "first frame: both buttons keep their place and wait for the rider");
+});
+
+test("AreaScreen: a line takes the rider's place, and the buttons do not wait", () => {
+  const h = html({ error: "We could not read the kitchen. Check your internet." });
+  assert.ok(h.includes('data-testid="area-note"') && h.includes('role="alert"') && !h.includes('data-testid="rider-lane"'));
+});
+
+test("AreaScreen: sizes, fonts and colours are web's; the lane and the pin follow the phone's height", () => {
+  const { ink } = require("@goserve/design-system");
+  const { areaLayout, areaLane } = require("./AreaScreen");
+  const { landingBadge, landingSlipHeight, laneLayout, laneMotion } = require("@goserve/ui-components");
+  const d = areaLayout(ink("day")), n = areaLayout(ink("night"));
+  assert.deepEqual([d.why.marginTop, d.why.fontFamily, d.why.fontSize, d.why.lineHeight, d.lane.left, d.lane.right], [6, "AnekLatin_400Regular", 14, 18.9, 18, 18]);
+  assert.deepEqual([d.note.padding, d.note.gap, d.note.borderRadius, d.note.borderWidth, d.note.marginBottom, d.noteText.fontSize, d.noteText.lineHeight, d.noteText.minHeight], [12, 10, 8, 1, 12, 14, 19.6, 58.8]);
+  assert.deepEqual([d.note.backgroundColor, d.note.borderColor, d.noteText.color, n.note.backgroundColor, n.noteText.color], ["#f7f3ef", "#bfcfb4", "#263528", "#141c2e", "#e8ecf5"]);
+  // measured at 412 x 915: the slip is 695.5 high edge to edge; the pin 220 and the lane 338 below web's slip box
+  const slip = landingSlipHeight(412, 915, true);
+  assert.ok(Math.abs(slip - 695.53) < 0.2, String(slip));
+  assert.deepEqual([landingBadge(915), areaLane(915, slip, true)], [{ top: 226, size: 96, icon: 48 }, { shown: true, top: 344 }]);
+  assert.deepEqual(areaLane(780, landingSlipHeight(412, 780, true), true), { shown: true, top: 334 });
+  // story 1998: on a phone 701 to 760 high the lane stays 202 above the slip's foot, so the road never runs through Search
+  const s720 = landingSlipHeight(360, 720, true);
+  assert.deepEqual(areaLane(720, s720, true), { shown: true, top: s720 - 9 - 202 + 6 });
+  assert.ok(areaLane(720, s720, true).top < 334);
+  assert.deepEqual([areaLane(649, 437, true), areaLane(649, 437, false), areaLane(915, slip, false)], [{ shown: false, top: 0 }, { shown: true, top: 304 }, { shown: true, top: 344 }]);
+  // the lane itself (ui.css 1056 to 1071)
+  const l = laneLayout(ink("day"));
+  assert.deepEqual([l.lane.height, l.road.bottom, l.road.height, l.dash.width, l.dash.marginRight, l.ride.bottom, l.ride.width, l.ride.height, l.wind.left, l.wind.width], [52, 2, 2, 10, 8, 3, 53, 44, -28, 26]);
+  assert.deepEqual([l.rider, l.windColor, l.box, l.wheel, laneLayout(ink("night")).rider], ["#45654e", "#bfcfb4", "#cfd998", "#f7f3ef", "#c8d888"]);
+  assert.deepEqual([laneMotion.rideIn, laneMotion.rideOut, laneMotion.road, laneMotion.wheel.duration, laneMotion.gust.delays],
+    [{ from: -220, duration: 1200, easing: [0.2, 0.7, 0.3, 1] }, { to: 240, duration: 800, easing: [0.6, 0, 0.9, 0.5] }, { by: -18, duration: 450 }, 500, [0, 300, 600]]);
 });

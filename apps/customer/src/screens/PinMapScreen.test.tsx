@@ -90,8 +90,9 @@ test("the words: the card, the rider's line, the edit box", () => {
 test("the place: only the kitchen's own point has words; why the phone was not found", () => {
   assert.deepEqual(lookAt(HUB), { address: "Boring Road, Patna", pin: "800001" });
   assert.equal(lookAt(FAR), null);
-  assert.equal(locWhy({ code: 1 }), "denied");
-  assert.equal(locWhy({ code: 1 }, "denied"), "still");
+  assert.equal(locWhy({ code: 1, state: "denied" }), "denied");
+  assert.equal(locWhy({ code: 1, state: "denied" }, "denied"), "still");
+  assert.equal(locWhy({ code: 1 }), "either");   // the app cannot tell blocked from off: words true for both (web story 1995)
   assert.equal(locWhy({ code: 2 }), "off");
   assert.equal(locWhy({ code: 3 }), "slow");
   assert.equal(locWhy({}), "none");

@@ -20,7 +20,7 @@ test("LocationOffSheet: ask state shows title and current-location button", () =
 test("LocationOffSheet: failed state shows retry and reason", () => {
   const h = html({ why: "denied" });
   assert.ok(h.includes("Try location again"));
-  assert.ok(h.includes("Location is off or blocked"));
+  assert.ok(h.includes("Location is blocked for GoServe"));
 });
 
 test("LocationOffSheet: busy shows Finding you", () => {

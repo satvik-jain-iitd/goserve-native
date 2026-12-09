@@ -43,11 +43,12 @@ test("WelcomeScreen: every size, font and colour is web's measured one, in Day a
   const day = welcomeLayout(ink("day")), night = welcomeLayout(ink("night"));
   // boxes (web anchors at 412 x 915): logo 372 x 53; kicker 28 under it; paper from y 195.5; button 334 x 56, corners 6
   assert.equal(day.screen.paddingHorizontal, 20);
-  assert.equal(day.logo.height, 53);
+  assert.equal(day.logo.aspectRatio, 7);   // web: .ui-lockup is a 7 to 1 box, 372 x 53.14 at 412 wide
   assert.equal(day.kicker.marginTop, 28);
   // the paper starts 33 under the kicker (17 on a phone 600 high or less): landingFrame, held in InkLanding.test
   assert.deepEqual([day.slip.borderWidth, day.slip.paddingTop, day.slip.paddingHorizontal, day.slip.paddingBottom], [1, 12, 18, 18]);
-  assert.deepEqual([day.google.height, day.google.borderRadius, day.way.width, day.chip.width, day.chip.marginRight], [56, 6, 214, 32, 12]);
+  assert.deepEqual([day.google.height, day.google.borderRadius, day.chip.width, day.chip.marginRight], [56, 6, 32, 12]);
+  assert.equal("width" in day.way, false, "Google-only: the mark and words are a centred group as wide as the words, not a fixed 214");
   assert.deepEqual([day.sub.marginTop, day.thali.marginTop, day.terms.marginBottom], [8, 77, 16]);
   // type: family file, size, line box, letter spacing
   assert.deepEqual([day.kicker.fontFamily, day.kicker.fontSize, day.kicker.lineHeight, day.kicker.letterSpacing], ["DMMono_400Regular", 12, 17.4, 0.48]);

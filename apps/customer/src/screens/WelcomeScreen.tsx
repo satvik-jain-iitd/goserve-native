@@ -4,11 +4,11 @@
 // come from the generated tokens. What this pass does not settle is listed in docs/parity/screens/SCR-C-OtpSheet.md.
 // Owner rule that wins over web: with the phone-code switch on, the two ways stack full width, Google (the main one) last, no "Or" line.
 import React, { useMemo, useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet, useWindowDimensions } from "react-native";
+import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
-import { GoIcon, landingFrame, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoIcon, landingFrame, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 import { ThaliVisualizer } from "../components/ThaliVisualizer";
 import { OtpSheet } from "./OtpSheet";
@@ -45,7 +45,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   error = null,
 }) => {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
   const { theme, tokens } = useInk();
   const s = useMemo(() => makeStyles(tokens), [tokens]);
@@ -69,7 +69,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     // Web: padding-top is the logo's start (64; less on a short phone) plus the status bar; padding-bottom is 24 plus the gesture bar; the gutter is 20.
     <View style={[s.screen, { paddingTop: frame.firstTop + insets.top, paddingBottom: 24 + insets.bottom }]}>
       <StatusBar style={theme === "night" ? "light" : "dark"} />
-      <Image testID="welcome-logo" accessibilityLabel="GoServe" source={LOGO[theme]} style={s.logo} resizeMode="contain" />
+      <Image testID="welcome-logo" accessibilityLabel="GoServe" source={LOGO[theme]} style={s.logo} resizeMode="contain" fadeDuration={0} />
       <Text style={[s.kicker, welcomeKicker(width)]}>Hot meals from our kitchen for you in 20 mins</Text>
 
       {/* The slip: one tall paper card that holds everything else, the thali included. */}
@@ -148,7 +148,7 @@ export const welcomeKicker = (width: number) => {
 export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
   ({
     screen: { flex: 1, backgroundColor: color.mdBackground, paddingHorizontal: size.gutter },
-    logo: { width: "100%", height: 53 },                                            // web: 372 x 53 at y 64
+    logo: { width: "100%", aspectRatio: 7 },                                        // web: a 7 to 1 box across the page, 372 x 53.14 at y 64
     // y 145; DM Mono 400 at 12 / 17.4, spacing 0.48 (412 wide); a narrower phone changes them: welcomeKicker
     kicker: { marginTop: 28, ...type("mono", 400, 12, 17.4), letterSpacing: 0.48, textAlign: "center", color: color.textMuted },
     // Web's paper starts at y 195.5 and ends 24 above the bottom; a 1 px line on every side; no rounded corners.
@@ -164,7 +164,9 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     terms: { marginBottom: 16, ...type("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
     link: { color: color.mdOnSurface, textDecorationLine: "underline" },
     google: { height: size.tapBig, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },   // 334 x 56 at y 816
-    way: { width: size.wayW, flexDirection: "row", alignItems: "center" },                                                // the mark and the words: 214 wide, centred
+    // The mark and the words, centred as one group. Google-only: the group is as wide as its words (measured as a phone draws
+    // it: the words 165.92 wide from x 145.03). The fixed 214 start line (--gs-way-w) belongs to the screen with two ways.
+    way: { flexDirection: "row", alignItems: "center" },
     chip: { width: 32, height: 32, borderRadius: 16, backgroundColor: color.paper, alignItems: "center", justifyContent: "center", marginRight: 12 },
     googleLabel: { ...type("body", 600, 18, 26.1), color: color.mdOnPrimary },
     phone: {

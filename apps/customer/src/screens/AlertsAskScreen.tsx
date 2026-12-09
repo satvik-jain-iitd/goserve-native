@@ -3,9 +3,9 @@
 // Parity pass 1 (docs/parity, 10 Dec 2026): rebuilt from web's rules and measured layout at 62d2cf4, 412 x 915,
 // Day and Night (docs/parity/evidence/web/62d2cf4/states/alerts-ask). The record is docs/parity/screens/SCR-C-AlertsAsk.md.
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Text, View, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { InkBadge, InkButton, InkLanding, inkType, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
+import { InkBadge, InkButton, InkLanding, WEB_TOP, inkType, landingBadge, useInk, useInkMotion, usePageSize, type InkTokens } from "@goserve/ui-components";
 
 export interface AlertsAskScreenProps {
   busy?: boolean;
@@ -31,14 +31,8 @@ const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size,
  */
 export const alertsAskHero = (screenHeight: number) => {
   const h = screenHeight > 0 ? screenHeight : 915;   // a height not known yet is taken as a tall phone
-  const short = h <= 760;
-  return {
-    bellTop: (h <= 600 ? 149 : short ? 203 : 220) + 6,
-    bellSize: short ? 70 : 96,
-    bellIcon: short ? 36 : 48,
-    sampleTop: (h <= 820 ? 328 : 338) + 6,
-    sampleShown: !short,
-  };
+  const badge = landingBadge(h);
+  return { bellTop: badge.top, bellSize: badge.size, bellIcon: badge.icon, sampleTop: (h <= 820 ? 328 : 338) + WEB_TOP, sampleShown: h > 760 };
 };
 
 /** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
@@ -68,7 +62,7 @@ const ARRIVE = { duration: 250, easing: Easing.bezier(0, 0, 0.58, 1) };
 
 export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, onTurnOn, onNotNow }) => {
   const { tokens } = useInk();
-  const { height } = useWindowDimensions();
+  const { height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const s = alertsAskLayout(tokens);
   const hero = alertsAskHero(height);
   const { still } = useInkMotion();

@@ -1,17 +1,17 @@
-// The first question of the customer app: port of web origin/main:app/src/screens/AreaScreen.tsx (ac13c7ab). Where does the food go?
-// Ask: "Use my current location" opens the pin map at the phone; the phone not giving its place says why in a true line, then asking
-// again is the outline button and search is the filled one. When the kitchen of a place could not be read, the same box says so and
-// the filled button is "Try again". Finding: the first Save address; the rider rides out, then onLeft.
-// Native keeps its own place for the two buttons: a bar at the bottom of the screen, the main one last (owner rule 8); web has them inside the slip.
-import React, { useState, useRef, useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Image, StyleSheet, Animated, Platform, StyleProp, ViewStyle } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { GoIcon, TornTop } from "@goserve/ui-components";
+// The first question of the customer app: where does the food go? States "first-open-ask" and the wait after the first
+// Save address. Web: app/src/screens/AreaScreen.tsx and ui.css (.ui-landing, .ui-pinbadge, .ui-lane, .ui-loc-note) at 62d2cf4.
+// Parity pass 1 (docs/parity, 10 Dec 2026): rebuilt from web's rules and measured layout, 412 x 915, Day and Night
+// (docs/parity/evidence/web/62d2cf4/states/first-open-ask). The record is docs/parity/screens/SCR-C-AreaScreen.md.
+//
+// Ask: "Use my current location" opens the pin map at the phone. When the phone does not give its place, a true line says
+// why (bug 1526) and the filled button says "Try again"; the two buttons never swap and keep their box (story 1998).
+// When the kitchen of a place could not be read, the same box says so and the filled button is "Try again".
+// Finding: the first Save address; the rider waits, then rides out, then onLeft.
+import React, { useEffect, useState } from "react";
+import { Animated, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
+import { InkBadge, InkButton, InkLanding, InkRiderLane, WEB_TOP, inkType, landingBadge, landingSlipHeight, useInk, useInkArrive, usePageSize, type InkTokens } from "@goserve/ui-components";
 import { apiClient } from "@goserve/api-client";
-import { RiderProgressAnimation } from "./RiderProgressAnimation";
-import { PinBadge } from "../components/PinBadge";
 import { currentPlace, locLine, locWhy, type LocWhy, type Place } from "../lib/addresses";
 
 export interface AreaScreenProps {
@@ -20,39 +20,76 @@ export interface AreaScreenProps {
   onRetry?: () => void;
   onMap: (at: Place) => void; // the pin map at the phone
   onSearch: () => void;
-  finding?: { onLeft: () => void };   // the first Save address: the kitchen is being found; the rider rides out, then onLeft
+  /** The first Save address: the kitchen is being found. leaving (the default): it was found, the rider rides out, then onLeft. */
+  finding?: { leaving?: boolean; onLeft: () => void };
   locate?: () => Promise<Place>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
 export type AreaBtn = { label: string; act: "search" | "locate" | "retry"; disabled: boolean };
-/** The line and the two buttons of the ask, for each state. `top` is the outline button, `main` the filled one, last. */
+/**
+ * The line and the two buttons of the ask, for each state (web, story 1998, rule 23). `top` is the outline button and is
+ * always the search; `main` is the filled one, last. Only its words change. While the phone reads again the old line goes.
+ */
 export const areaAsk = (o: { error?: string | null; why: LocWhy | null; locating: boolean; busy?: boolean }): { line: string | null; alert: boolean; top: AreaBtn; main: AreaBtn } => {
-  const search: AreaBtn = { label: "Search for my address", act: "search", disabled: false };
-  if (o.error) return { line: o.error, alert: true, top: search, main: { label: "Try again", act: "retry", disabled: !!o.busy } };
-  if (o.why) return { line: locLine(o.why, "search for your address"), alert: false, top: { label: o.locating ? "Finding you…" : "Try location again", act: "locate", disabled: o.locating }, main: search };
-  return { line: null, alert: false, top: search, main: { label: o.locating ? "Finding you…" : "Use my current location", act: "locate", disabled: o.locating } };
+  const top: AreaBtn = { label: "Search for my address", act: "search", disabled: false };
+  if (o.error) return { line: o.error, alert: true, top, main: { label: "Try again", act: "retry", disabled: !!o.busy } };
+  const line = o.why && !o.locating ? locLine(o.why, "search for your address") : null;
+  return { line, alert: false, top, main: { label: o.locating ? "Finding you…" : o.why ? "Try again" : "Use my current location", act: "locate", disabled: o.locating } };
 };
 
-export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = false, onRetry, onMap, onSearch, finding, locate = currentPlace, style, testID = "location-map-screen" }) => {
-  const insets = useSafeAreaInsets();
+/**
+ * Where web puts the rider's lane, by the phone's height (ui.css 1056, 1072 to 1077): 338 from the slip's top, 328 on a
+ * phone 820 high or less, 298 at 700 or less. On the ask it is never lower than 202 above the slip's foot (the two
+ * buttons, story 1998), and on a phone 700 high or less the ask has no rider. `slipHeight` is the paper's, edge to edge.
+ */
+export const areaLane = (height: number, slipHeight: number, onAsk: boolean) => {
+  const h = height > 0 ? height : 915;
+  if (!onAsk) return { shown: true, top: (h <= 700 ? 298 : h <= 820 ? 328 : 338) + WEB_TOP };
+  if (h <= 700) return { shown: false, top: 0 };
+  const webInside = slipHeight - 7 - 2;   // web's slip box starts 7 lower; its own two lines are not part of web's "100%"
+  return { shown: true, top: Math.min(h <= 820 ? 328 : 338, webInside - 202) + WEB_TOP };
+};
+
+/** The screen's styles as plain numbers, so a test can hold them against web's values. */
+export const areaLayout = ({ color }: InkTokens) =>
+  ({
+    // .ui-slip-why: 39, 238.47, 334 x 37.78 (two lines); Anek Latin 400 at 14 / 18.9
+    why: { marginTop: 6, ...inkType("body", 400, 14, 18.9), textAlign: "center", color: color.textMuted },
+    hero: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+    lane: { position: "absolute", left: 18, right: 18 },
+    foot: { marginTop: "auto" },
+    // .ui-loc-note (board LF1): an icon and the true line; the line keeps three lines so the box is the same for every cause
+    note: { flexDirection: "row", gap: 10, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 8, backgroundColor: color.mdSurface },
+    noteText: { flex: 1, minHeight: 58.8, ...inkType("body", 400, 14, 19.6), textAlign: "left", color: color.mdOnSurface },
+    gap: { height: 12 },
+  }) as const;
+
+// Web's three line icons, stroke 1.8, round ends.
+const Icon: React.FC<{ size: number; color: string; children: React.ReactNode }> = ({ size, color, children }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{children}</Svg>
+);
+const PinMark = <><Path d="M12 22s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" /><Circle cx={12} cy={10} r={2.5} /></>;
+const OffMark = <><Path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><Circle cx={12} cy={10} r={3} /><Path d="M3 3l18 18" /></>;
+const WarnMark = <><Circle cx={12} cy={12} r={9} /><Path d="M12 7v6M12 16.5v.5" /></>;
+
+export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = false, onRetry, onMap, onSearch, finding, locate = currentPlace, testID = "location-map-screen" }) => {
+  const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
+  const { tokens } = useInk();
+  const s = areaLayout(tokens);
   const [locating, setLocating] = useState(false);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the phone did not give its place
   const ask = areaAsk({ error, why, locating, busy });
+  const badge = landingBadge(height);
+  const lane = areaLane(height, landingSlipHeight(width, height, true), !finding);
+  const rides = !finding && !ask.line && lane.shown;   // the rider rides in on the ask; a line takes his place
+  // Web (story 1524): the two buttons show when the rider has stopped; their space is kept until then.
+  const { landed, opacity, land } = useInkArrive();
+  useEffect(() => { if (!rides && !finding) land(); }, [rides, finding, land]);   // no rider to wait for
 
-  const riseAnim = useRef(new Animated.Value(24)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const buttonFadeAnim = useRef(new Animated.Value(0)).current;   // the two buttons show when the rider has stopped; their space is kept
-  const showButtons = () => Animated.timing(buttonFadeAnim, { toValue: 1, duration: 250, useNativeDriver: true }).start();
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }),
-      Animated.spring(riseAnim, { toValue: 0, tension: 50, friction: 8, useNativeDriver: true }),
-    ]).start();
     apiClient.getMenu().catch(() => {});   // the menu is read early so it is there when the rider has left
-    const safety = setTimeout(showButtons, 1400);   // the buttons show even when the ride was cut short
-    return () => clearTimeout(safety);
   }, []);
 
   async function useLocation() {
@@ -60,237 +97,44 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = fal
     try {
       onMap(await locate());   // the map opens at the phone; the words come from the pin there
     } catch (e) {
-      setWhy(locWhy(e, why));   // the true line; search is then the filled button
+      setWhy(locWhy(e, why));   // the true line; the filled button then says Try again
     } finally {
       setLocating(false);
     }
   }
   const act = { search: onSearch, locate: () => void useLocation(), retry: () => onRetry?.() };
+  const heroShown = !(ask.line && !finding && height <= 730);   // web: under the note on a short phone the pin goes
 
   return (
-    <View style={[styles.screenContainer, style]} testID={testID}>
-      <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={[styles.scrollContainer, { paddingTop: Math.max(insets.top, 20) + 12, paddingBottom: finding ? Math.max(insets.bottom, 20) + 24 : 160 }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Image source={{ uri: "https://raw.githubusercontent.com/satvik-jain-iitd/GoServe/dev/app/public/brand/lockup-day.png" }} style={styles.logo} resizeMode="contain" accessibilityLabel="GoServe" />
-          <View style={styles.flatDivider} />
-          <Text style={styles.kicker}>Hot meals from our kitchen for you in 20 mins</Text>
-        </View>
+    <InkLanding title={finding ? "Finding your kitchen" : "Where does the food go?"} label="Your address" hero testID={testID}>
+      <Text style={s.why}>{finding ? "Your address is saved.\nThe menu opens in a moment." : "We use it only to find your address\nand the kitchen near you."}</Text>
 
-        <Animated.View style={[styles.slipCard, { opacity: fadeAnim, transform: [{ translateY: riseAnim }] }]} accessibilityLabel="Your address">
-          <TornTop style={styles.tornTop} fillColor={Palette.parchment} strokeColor={Palette.outlineVariant} />
-          <View style={styles.slipContent}>
-            <Text style={styles.title}>{finding ? "Finding your kitchen" : "Where does the food go?"}</Text>
-            <Text style={styles.subtitle}>
-              {finding ? "Your address is saved. \nThe menu opens in a moment." : "We use it only to find your address \nand the kitchen near you."}
-            </Text>
-            <View style={styles.badgeSection}><PinBadge size={96} /></View>
-            {/* The rider's lane and the note share one box, so the slip keeps its height in every state. With a note the rider is left out. */}
-            <View style={styles.laneBox}>
-              {finding ? (
-                <RiderProgressAnimation how="out" onReachedRight={finding.onLeft} />
-              ) : ask.line ? (
-                <View style={styles.note} accessibilityRole={ask.alert ? "alert" : undefined} accessibilityLiveRegion="polite">
-                  {ask.alert ? <GoIcon.Clock size={20} color={Palette.error} /> : <GoIcon.Pin size={20} color={Palette.textMuted} />}
-                  <Text style={styles.noteText}>{ask.line}</Text>
-                </View>
-              ) : (
-                <RiderProgressAnimation how="in" onReachedCenter={showButtons} />
-              )}
-            </View>
-          </View>
-        </Animated.View>
-        <View style={styles.slipFooterDecor} />
-      </ScrollView>
+      {heroShown && (
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.hero as ViewStyle, { top: badge.top }]}>
+          <InkBadge testID="area-pin" size={badge.size}>{(mark) => <Icon size={badge.icon} color={mark.color}>{PinMark}</Icon>}</InkBadge>
+        </View>
+      )}
+      {finding ? (
+        <InkRiderLane how={finding.leaving === false ? "wait" : "out"} onLeft={finding.onLeft} style={{ ...(s.lane as ViewStyle), top: lane.top }} />
+      ) : rides ? (
+        <InkRiderLane how="in" onStopped={land} style={{ ...(s.lane as ViewStyle), top: lane.top }} />
+      ) : null}
 
       {!finding && (
-        <Animated.View style={[styles.bottomCtaContainer, { paddingBottom: Math.max(insets.bottom, 16) + 4, opacity: buttonFadeAnim }]}>
-          <TouchableOpacity style={[styles.ghostButton, ask.top.disabled && styles.disabledButton]} onPress={act[ask.top.act]} disabled={ask.top.disabled} activeOpacity={0.75} accessibilityRole="button" testID="area-top-button">
-            <Text style={styles.ghostButtonText}>{ask.top.label}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.primaryButton, ask.main.disabled && styles.disabledButton]} onPress={act[ask.main.act]} disabled={ask.main.disabled} activeOpacity={0.88} accessibilityRole="button" testID="area-main-button">
-            <Text style={styles.primaryButtonText}>{ask.main.label}</Text>
-          </TouchableOpacity>
-        </Animated.View>
+        <View style={s.foot}>
+          {ask.line && (
+            <View testID="area-note" accessibilityRole={ask.alert ? "alert" : undefined} accessibilityLiveRegion="polite" style={s.note}>
+              <Icon size={20} color={tokens.color.mdPrimary}>{ask.alert ? WarnMark : OffMark}</Icon>
+              <Text style={s.noteText}>{ask.line}</Text>
+            </View>
+          )}
+          <Animated.View style={{ opacity }}>
+            <InkButton testID="area-top-button" variant="ghost" label={ask.top.label} disabled={ask.top.disabled} waiting={!landed} onPress={act[ask.top.act]} />
+            <View style={s.gap} />
+            <InkButton testID="area-main-button" label={ask.main.label} disabled={ask.main.disabled} waiting={!landed} onPress={act[ask.main.act]} />
+          </Animated.View>
+        </View>
       )}
-    </View>
+    </InkLanding>
   );
 };
-
-const styles = StyleSheet.create({
-  screenContainer: {
-    flex: 1,
-    backgroundColor: Palette.cream,
-  },
-  scrollContainer: {
-    paddingHorizontal: Spacing.md,
-    alignItems: "center",
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: Spacing.sm,
-    width: "100%",
-  },
-  logo: {
-    width: 260,
-    height: 42,
-  },
-  flatDivider: {
-    width: "100%",
-    maxWidth: 320,
-    height: 1,
-    backgroundColor: Palette.hairline,
-    marginVertical: 10,
-  },
-  kicker: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 11,
-    color: Palette.textMuted,
-    letterSpacing: 0.4,
-    textAlign: "center",
-  },
-  slipCard: {
-    position: "relative",
-    width: "100%",
-    maxWidth: 390,
-    alignSelf: "center",
-    marginHorizontal: "auto",
-    backgroundColor: Palette.parchment,
-    borderWidth: 1.5,
-    borderTopWidth: 0,
-    borderColor: Palette.outlineVariant,
-    borderBottomLeftRadius: Radius.sm,
-    borderBottomRightRadius: Radius.sm,
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
-    shadowColor: Palette.ink,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 6,
-    marginTop: 18,
-    marginBottom: Spacing.sm,
-  },
-  tornTop: {
-    position: "absolute",
-    top: -9.5,
-    left: -1.5,
-    right: -1.5,
-    height: 10,
-    ...(Platform.OS === "web" ? ({ width: "calc(100% + 3px)" } as any) : { width: undefined }),
-  },
-  slipContent: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg + 4,
-    alignItems: "center",
-    width: "100%",
-  },
-  title: {
-    fontFamily: FontFamilies.display,
-    fontSize: 22,
-    fontWeight: "700",
-    color: Palette.ink,
-    letterSpacing: -0.4,
-    marginBottom: 6,
-    textAlign: "center",
-  },
-  subtitle: {
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    lineHeight: 19,
-    color: Palette.textMuted,
-    textAlign: "center",
-    marginBottom: Spacing.md,
-    paddingHorizontal: 8,
-  },
-  badgeSection: {
-    marginVertical: Spacing.xs,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bottomCtaContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    maxWidth: 440,
-    marginHorizontal: "auto",
-    backgroundColor: Palette.cream,
-    paddingHorizontal: Spacing.md,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: Palette.hairline,
-    shadowColor: Palette.ink,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 8,
-    gap: 8,
-  },
-  primaryButton: {
-    width: "100%",
-    height: 50,
-    backgroundColor: Palette.forestGreen,
-    borderRadius: Radius.sm, // Strict 6px square corners (Radius.sm)
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: Palette.forestGreen,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  primaryButtonText: {
-    color: Palette.white,
-    fontSize: 15.5,
-    fontFamily: FontFamilies.sans,
-    fontWeight: "800",
-    letterSpacing: 0.2,
-  },
-  ghostButton: {
-    width: "100%",
-    height: 48,
-    backgroundColor: Palette.white,
-    borderRadius: Radius.sm, // Strict 6px square corners (Radius.sm)
-    borderWidth: 1.5,
-    borderColor: Palette.forestGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ghostButtonText: {
-    color: Palette.ink,
-    fontSize: 14.5,
-    fontFamily: FontFamilies.sans,
-    fontWeight: "700",
-  },
-  disabledButton: {
-    opacity: 0.7,
-  },
-  laneBox: {
-    width: "100%",
-    minHeight: 72,
-    justifyContent: "center",
-  },
-  note: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: Spacing.sm,
-    padding: Spacing.md,
-    borderRadius: Radius.sm,
-    backgroundColor: Palette.surfaceVariant,
-  },
-  noteText: {
-    flex: 1,
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    lineHeight: 19,
-    color: Palette.ink,
-  },
-  slipFooterDecor: {
-    height: 16,
-  },
-});

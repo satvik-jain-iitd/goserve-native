@@ -56,12 +56,14 @@ test("finding: the button says so", () => {
 test("the box: why the phone was not found, or Where you are now", () => {
   assert.deepEqual(goingBox(null, null), null);
   assert.deepEqual(goingBox(null, "Pin code 800001"), { title: "Where you are now", sub: "Pin code 800001", here: true });
-  assert.deepEqual(goingBox("denied", "x"), { title: "Location is off or blocked", sub: "Turn it on in settings, or search above.", here: false });
-  assert.deepEqual(goingBox("slow", null), { title: "Finding you is taking too long", sub: "Try again, or search above.", here: false });
+  assert.deepEqual(goingBox("denied", "x"), { title: "Location is blocked for GoServe", sub: "Allow location for GoServe in settings, or search above.", here: false });
+  assert.deepEqual(goingBox("slow", null), { title: "Your phone has not found you yet", sub: "Try again, or search above.", here: false });
+  assert.deepEqual(goingBox("refused", null), { title: "You did not allow location", sub: "Allow it when your phone asks, or search above.", here: false });
   const here = html({ list, selectedId: "a1", current: "Pin code 800001" });
   assert.ok(here.includes("Where you are now") && here.includes("Pin code 800001"));
   assert.equal(here.split("Selected").length - 1, 1, "only the box says Selected");
-  assert.ok(html({ why: "off" }).includes("Your phone&#x27;s location is off"));
+  assert.ok(html({ why: "off" }).includes("Your phone&#x27;s location may be off"));
+  assert.ok(html({ why: "switchOff" }).includes("Your phone&#x27;s location is off"));
 });
 
 test("recents: the same card, no menu", () => {
