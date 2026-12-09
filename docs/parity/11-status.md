@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `c29dce4` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `e410ce3` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 127. Closed: 7. Superseded: 12.
+Open: 128. Closed: 7. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 51 | 64 | 12 | 0 |
+| Open | 51 | 65 | 12 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 36, CAPABILITY 24, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 54, BEHAVIOUR 36, CAPABILITY 24, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 114, E2 6, E1 4, E4 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 114, E2 6, E1 5, E4 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -154,9 +154,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 57 | 2026-12-10 | agent | Checker | VER-0002: the first full Android comparison. Welcome, Get order alerts and Where does the food go on Android (`0ef09d5`) against web as a phone draws it: once the status bar is set aside, 0.95% to 1.49% of pixels differ, all letter and line edges of at most 1 dp. Five findings closed. Night is next (the Night flow is in the following run). | `evidence/android/0ef09d5/` |
 | 58 | 2026-12-10 | agent | Builder | The menu (WRK-0021, `72f7df3`): header, section, card, rows and the tab bar from web's numbers; the whole screen on the theme; Add at 0 as web (FND-0141). Pixel hint 0.88% Day. 342 of 342 tests pass. | `apps/customer/src/screens/HomeScreen.tsx` |
 | 59 | 2026-12-10 | agent | Builder | Web's sheet as a shared part and the menu's two location sheets on it (WRK-0022, `e0ab071`); the bill bar by the owner's rule M146 (FND-0142). Behind a sheet web blurs 4 px; native has web's no-glass look (FND-0143, a question for the owner). 344 of 344 tests pass. | `packages/ui-components/src/InkSheet.tsx` |
 | 60 | 2026-12-10 | agent | QA | VER-0003: Night on Android (2cde365) agrees with web's phone-true Night in its top 700 dp, 0.90 to 1.74% of pixels; MMKV builds. The Night flow now also closes and opens the app to see the pin kept. scripts/android_compare.py saved for the next runs. | `docs/parity/10-verification.csv` |
 | 61 | 2026-12-10 | agent | Builder | Story 1608 ported (WRK-0023, `f248eb3`, FND-0144): the saved row the phone is at says here and comes first. Found by the deliver-recents preview. 356 of 356 tests pass. | `apps/customer/src/lib/addresses.ts` |
 | 62 | 2026-12-10 | agent | Builder | The Bill rebuilt from web's phone-true numbers (WRK-0024, `c29dce4`): preview 0.17% Day. Web's teeth are md-surface on card paper (FND-0145, for web); the kitchen-changed data is not wired (FND-0146). The shared head now pads 12 below Android's status bar, as web. 350 of 350 tests pass. | `apps/customer/src/screens/BillScreen.tsx` |
+| 63 | 2026-12-10 | agent | QA | Android at 0ddfbaa reached Serving at (deliver-empty): the head sat 12 dp high (FND-0147, already fixed in e410ce3 by web's top rule); the two cards stack (FND-0140); the keyboard is up (the search opens focused); no 'Where you are now' row (native's place is always a saved row, a marked shortcut). Not a verification: the states' data differ. | `docs/parity/evidence/android/0ddfbaa/` |
