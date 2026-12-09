@@ -51,11 +51,11 @@ SCR-C-PlacedScreen/cancelled,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/stat
 SCR-A-AdminSim/clear-everything,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/clear-everything/,,
 SCR-C-PlacedScreen/declined,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/declined/,,
 SCR-C-DeliverToScreen/deliver-all,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-all/,,
-SCR-C-DeliverToScreen/deliver-empty,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-empty/,,
+SCR-C-DeliverToScreen/deliver-empty,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-empty/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
 SCR-C-DeliverToScreen/deliver-five,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-five/,,
 SCR-C-DeliverToScreen/deliver-recents,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-recents/,,
 SCR-C-DeliverToScreen/deliver-removed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-removed/,,
-SCR-C-DeliverToScreen/deliver-to,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-to/,,
+SCR-C-DeliverToScreen/deliver-to,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-to/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
 SCR-C-DeliverToScreen/deliver-to-search,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/deliver-to-search/,,
 SCR-A-AdminMenu/dish-edit,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/dish-edit/,,
 SCR-A-AdminCity/edit-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-kitchen/,,
