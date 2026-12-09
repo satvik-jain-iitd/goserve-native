@@ -73,8 +73,8 @@ SCR-C-MenuScreen/menu,ST,map,apps/customer/src/screens/HomeScreen.tsx; apps/cust
 SCR-C-WhereToDeliver/menu-far,ST,map,apps/customer/src/screens/WhereToDeliver.tsx; HomeScreen.tsx,DIFFERS,BUILT,FND-0142; FND-0143,,E2: evidence/web/62d2cf4/states/menu-far/,2026-12-10,pass 1: the sheet from web's phone-true numbers; preview shows no difference in the sheet; behind it web blurs (FND-0143)
 SCR-C-WhereToDeliver/menu-far-not-served,ST,map,apps/customer/src/screens/WhereToDeliver.tsx,DIFFERS,BUILT,FND-0143,,E2: evidence/web/62d2cf4/states/menu-far-not-served/,2026-12-10,pass 1: the sheet from web's phone-true numbers; preview shows no difference in the sheet; behind it web blurs (FND-0143)
 SCR-C-NoKitchen/no-kitchen,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,,E2: evidence/web/62d2cf4/states/no-kitchen/,2026-12-09,pass 1 built from web's phone-true layout; pixel hint 0.23% Day and Night; not seen on Android
-SCR-K-OrderSheet/order-decline,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/order-decline/,,
-SCR-K-OrderSheet/order-sheet,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/order-sheet/,,
+SCR-K-OrderSheet/order-decline,ST,map,apps/kitchen/src/screens/OrderSheet.tsx,DIFFERS,BUILT,FND-0143; FND-0151,,E2: evidence/web/62d2cf4/states/order-decline/,2026-12-10,pass 1 from web's phone-true numbers; preview 1.46%: the blur behind the sheet (no-glass look) and the alerts band under it
+SCR-K-OrderSheet/order-sheet,ST,map,apps/kitchen/src/screens/OrderSheet.tsx,DIFFERS,BUILT,FND-0143; FND-0151,,E2: evidence/web/62d2cf4/states/order-sheet/,2026-12-10,pass 1 from web's phone-true numbers; preview 0.79%: the blur behind the sheet (no-glass look) and the alerts band under it
 SCR-C-OrdersScreen/orders,ST,map,apps/customer/src/screens/OrdersScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/orders/,2026-12-10,pass 1 from web's phone-true numbers; preview 0.07% Day and Night (Rs); not seen on Android
 SCR-C-PinMapScreen/pin-details,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/pin-details/,,
 SCR-C-PinMapScreen/pin-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/pin-map/,,
