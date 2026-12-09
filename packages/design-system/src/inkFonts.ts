@@ -13,7 +13,9 @@ export const inkFontFiles = [
   "BricolageGrotesque_800ExtraBold_20",
   "BricolageGrotesque_800ExtraBold_22",
   "BricolageGrotesque_800ExtraBold_24",
+  "BricolageGrotesque_800ExtraBold_26",
   "BricolageGrotesque_800ExtraBold_34",
+  "BricolageGrotesque_800ExtraBold_44",
   "BricolageGrotesque_800ExtraBold_48",
   "Caveat_600SemiBold",
   "DMMono_400Regular",
@@ -24,7 +26,7 @@ export type InkFontFile = (typeof inkFontFiles)[number];
 /** The display font is drawn differently at each size (optical size). These are the sizes a file exists for, per weight. */
 export const inkDisplaySizes: Record<number, readonly number[]> = {
   600: [18],
-  800: [12, 16, 20, 22, 24, 34, 48],
+  800: [12, 16, 20, 22, 24, 26, 34, 44, 48],
 };
 
 export type InkFontKind = "display" | "body" | "mono" | "hand";

@@ -109,6 +109,7 @@ def make(web, commit, plans):
             nm.setName(text, nid, 3, 1, 0x409)
             nm.setName(text, nid, 1, 0, 0)
         font["OS/2"].usWeightClass = p["weight"]
+        font.recalcTimestamp = False   # keep web's own date inside the file, so a second run makes the same bytes
         path = os.path.join(REPO, OUT_DIR, p["name"] + ".ttf")
         font.save(path)
         done[p["name"]] = dict(bytes=os.path.getsize(path), glyphs=font["maxp"].numGlyphs)

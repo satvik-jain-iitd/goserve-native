@@ -1,4 +1,4 @@
-# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at e6dfecf
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at 20176d7
 id,name,kind,scope,web_file,web_line,web_day,web_night,web_uses,ink_key,ink_day,ink_night,ink_result,native_token,native_day,native_night,result_day,result_night,native_uses,group,note
 TOK-bar-h,--bar-h,size,.ui-pending::after,app/src/ui/ui.css,1116,8px,8px,2,barH,8px,8px,same,,,,missing,missing,,local,"web declares it on .ui-pending::after only, read at 412x915"
 TOK-gs-action,--gs-action,colour,root,app/src/styles/tokens.css,2,#45654e,#c8d888,3,action,#45654e,#c8d888,same,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
