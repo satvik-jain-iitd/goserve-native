@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `8c73580` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `8765dfc` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 224 (40%). Matched on a phone: 0 of 549. Not looked at: 326.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 235 (42%). Matched on a phone: 0 of 549. Not looked at: 315.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 905 | 17 | 76 | 0 | 2 | 128 | 0 | 1 |
+| All items | 894 | 17 | 79 | 0 | 2 | 136 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 34 |  | 32 |  |  | 13 |  |  |
+| States with a web picture | 79 | 23 |  | 35 |  |  | 21 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 131. Closed: 8. Superseded: 12.
+Open: 133. Closed: 8. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 66 | 13 | 0 |
+| Open | 52 | 67 | 14 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 27, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 29, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 115, E2 6, E4 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 115, E4 8, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 115, E2 6, E4 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 32 (BUILT 31, VERIFIED 1). Checks on Android: 5.
+Work items: 33 (BUILT 32, VERIFIED 1). Checks on Android: 5.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -113,6 +113,7 @@ Work items: 32 (BUILT 31, VERIFIED 1). Checks on Android: 5.
 | WRK-0030 | screen | orderSheetLayout, kitchenTime; Accept and Decline on the shared buttons; the decline step | REQ-01 | BUILT | 11aacfa | Pixel hints 0.79% and 1.46%. |
 | WRK-0031 | screen | rows 53/65 (web's content-box rows), groups and mono headings, the shared switch, small ghost buttons, web's veg mark shared; dishes can be passed in | REQ-01 | BUILT | c2ce24e | Pixel hints 0.39% Day, 0.80% Night (Rs). |
 | WRK-0032 | screen | web's 62d2cf4 sheet (6 digits, 4 for an older order); shared code boxes and sheet head with Close; the hand-over sheet on the shared sheet | REQ-01 | BUILT | 8c73580 | Pixel hints 1.08% Day, 1.26% Night (the blur). |
+| WRK-0033 | screen | riderLayout from web's phone-true numbers; the plain slip top; Pichhle din ported (story 1442); the money sheet and the location band on the shared parts | REQ-01 | BUILT | 8765dfc | Pixel hints 0.00 to 0.52%; the money sheet 1.28% (the blur). New: FND-0152, FND-0153. |
 
 ## Decisions for the owner
 
@@ -162,9 +163,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 68 | 2026-12-10 | agent | Builder | Serving at's last three states (WRK-0028, `8a111d2`): bold matches and web's place rows; the served tag waits for a real place search (FND-0150). Every customer state but the pin map is now built. 362 of 362 tests pass. | `apps/customer/src/screens/DeliverToScreen.tsx` |
 | 69 | 2026-12-10 | agent | QA | VER-0005 closes FND-0147: on Android the page head now sits 12 below the status bar, as web's. | `docs/parity/10-verification.csv` |
 | 70 | 2026-12-10 | agent | Builder | The kitchen's New and Cooking tabs rebuilt (WRK-0029, `9186c82`): previews 0.01 to 0.42%. The alerts band and ring wait for push (FND-0151). 363 of 363 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
 | 71 | 2026-12-10 | agent | Builder | The kitchen's order sheet rebuilt (WRK-0030, `11aacfa`): previews 0.79% and 1.46%. 365 of 365 tests pass. | `apps/kitchen/src/screens/OrderSheet.tsx` |
 | 72 | 2026-12-10 | agent | Builder | The kitchen's Today tab rebuilt (WRK-0031, `c2ce24e`): preview 0.39% Day, 0.80% Night, the rest the amount (Rs, DEC-22). Found on the way: web's `.ui-row` is content-box, so a row with its line is 53 high (65 tall), not 52. The small ghost button and web's veg mark are now shared. 366 of 366 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
 | 73 | 2026-12-10 | agent | Builder | The kitchen's Rider's code sheet rebuilt (WRK-0032, `8c73580`) to web as it is at 62d2cf4: 6 boxes now (FND-0107; 4 for an older order once the api says so). Preview 1.08% Day, 1.26% Night, the blur behind the sheet (FND-0143). Web's sheet head with its Close link and the code boxes are now shared parts (the rider's door code will use them). 368 of 368 tests pass. | `apps/kitchen/src/screens/PickupCodeSheet.tsx` |
+| 74 | 2026-12-10 | agent | Builder | The rider app rebuilt (WRK-0033, `8765dfc`): all eleven rider states, previews 0.00 to 0.52% (the rest the amount, Rs), the money sheet 1.28% (the blur behind it). Pichhle din (story 1442) was missing and is ported, with the server's default of 7 days (FND-0152). Found on the way: a browser's button row is border-box (52 with its line) while a div row is 53, and a radio in a form is 44 high (the Bill's 49 rows) but 20 elsewhere (46 rows). The slip top has had no zigzag since story 1163: the plain slip is now shared. 370 of 370 tests pass. | `apps/rider/src/screens/RiderScreen.tsx` |
