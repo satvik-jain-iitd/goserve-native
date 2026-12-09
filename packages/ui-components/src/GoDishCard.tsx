@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Palette, Radius, Spacing, Typography } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
+import { rs } from "@goserve/shared-utils";
 import { GoPriceDisplay } from "./GoPriceDisplay";
 import { GoQuantityStepper } from "./GoQuantityStepper";
 
@@ -43,7 +44,7 @@ export const GoDishCard: React.FC<GoDishCardProps> = ({
       style={[styles.card, isSoldOut && styles.cardSoldOut, style]}
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={`${item.name}, ${item.isVeg ? "Vegetarian" : "Non-vegetarian"}, Price ₹${item.price}`}
+      accessibilityLabel={`${item.name}, ${item.isVeg ? "Vegetarian" : "Non-vegetarian"}, Price ${rs(item.price)}`}
     >
       {/* Food Image Container */}
       <View style={styles.imageContainer}>

@@ -33,7 +33,7 @@ test("AdminOrders helpers: status words, live and done, steps", () => {
 test("AdminOrders A3: Live then Done, web's row words", () => {
   const out = html();
   assert.ok(out.indexOf("Live") < out.indexOf("Done"));
-  for (const w of ["No. GS-1 · 08:05", "Priya", "GoServe Central Patna", "₹250", "New", "Cooking", "Delivered", "Cancelled"]) assert.ok(out.includes(w), w);
+  for (const w of ["No. GS-1 · 08:05", "Priya", "GoServe Central Patna", "Rs\u00a0250", "New", "Cooking", "Delivered", "Cancelled"]) assert.ok(out.includes(w), w);
   assert.ok(!out.includes("GS-5"), "an unpaid order is hidden");
 });
 
@@ -45,7 +45,7 @@ test("AdminOrders A3: empty states", () => {
 
 test("AdminOrders A4: slip, calls, timeline and Cancel order", () => {
   const out = html({ openOrderId: "2" });
-  for (const w of ["Order", "No. GS-2", "Cash", "2 × Thali", "₹238", "Delivery", "Free", "402, Boring Road, Near the temple, 800001", "Cash at door", "₹250", "Call", "Customer · +91 98110 12345", "Kitchen", "No rider yet", "Not assigned yet", "Ready, rider picks up", "Cancel order"]) assert.ok(out.includes(w), w);
+  for (const w of ["Order", "No. GS-2", "Cash", "2 × Thali", "Rs\u00a0238", "Delivery", "Free", "402, Boring Road, Near the temple, 800001", "Cash at door", "Rs\u00a0250", "Call", "Customer · +91 98110 12345", "Kitchen", "No rider yet", "Not assigned yet", "Ready, rider picks up", "Cancel order"]) assert.ok(out.includes(w), w);
 });
 
 test("AdminOrders A4: a delivered order cannot be cancelled; a cancelled one has no timeline", () => {

@@ -29,8 +29,8 @@ test("helpers: thali, sold out and price", () => {
   assert.equal(isThali(MENU[2]), false);
   assert.equal(isSoldOut(dish("x", "X", "Mains", true, { stockStatus: "sold_out" })), true);
   assert.equal(isSoldOut(MENU[0]), false);
-  assert.equal(rupees(120), "₹120");
-  assert.equal(rupees(49.5), "₹49.50");
+  assert.equal(rupees(120), "Rs\u00a0120");
+  assert.equal(rupees(49.5), "Rs\u00a049.50");
 });
 
 test("helpers: thalisOf gives each side, and only the side that exists", () => {
@@ -60,7 +60,7 @@ test("HomeScreen: web's header, hero and sections, in web's order", () => {
   const out = html(MENU);
   for (const t of ["Serving at", "Change the delivery address", "You: your details, alerts and account", "Search dishes", "Filter the menu", "Veg only, whole menu",
     "Today&#x27;s thali", "Today", "Veg or non-veg thali", "Veg thali", "Non-veg thali", "Ghar Ki Veg Thali", "Ghar Ki Chicken Thali",
-    "Mini Meals", "Breads &amp; Rotis", "Chicken Curry Bowl details", "Tawa Phulka made fresh", "₹120", "₹49.50", "Less Tawa Phulka", "More Tawa Phulka"]) has(out, t);
+    "Mini Meals", "Breads &amp; Rotis", "Chicken Curry Bowl details", "Tawa Phulka made fresh", "Rs\u00a0120", "Rs\u00a049.50", "Less Tawa Phulka", "More Tawa Phulka"]) has(out, t);
   assert.ok(out.indexOf("Search dishes") < out.indexOf("Ghar Ki Veg Thali"));
   assert.ok(out.indexOf("Ghar Ki Veg Thali") < out.indexOf("Mini Meals"));
   assert.ok(out.indexOf("Mini Meals") < out.indexOf("Breads &amp; Rotis"));

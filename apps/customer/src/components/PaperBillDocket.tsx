@@ -3,7 +3,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
-import { formatCurrencyINR } from "@goserve/shared-utils";
+import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
 import { TornTop } from "@goserve/ui-components";
 
 export interface BillLineItem {
@@ -29,8 +29,8 @@ export interface PaperBillDocketProps {
   testID?: string;
 }
 
-// Web prints the rows without the rupee sign; only "To pay" carries it.
-const plain = (rupees: number) => formatCurrencyINR(rupees).replace("₹", "");
+// Web prints the rows without a unit; only "To pay" carries one.
+const plain = (rupees: number) => formatAmountINR(rupees);
 
 export const PaperBillDocket: React.FC<PaperBillDocketProps> = ({
   kitchenName, pin, items, deliveryFee, packagingFee = 0, platformFee = 0, taxAmount = 0, discount = 0, couponCode, total, onBack, style, testID = "paper-bill-docket",

@@ -13,8 +13,8 @@ const dishes: DishRow[] = [
 test("AdminMenu: counts dishes and prints prices in rupees", () => {
   const html = renderToStaticMarkup(React.createElement(AdminMenu, { dishes }));
   assert.ok(html.includes("2 dishes"));
-  assert.ok(html.includes("₹120"));
-  assert.ok(html.includes("₹99.50"));
+  assert.ok(html.includes("Rs\u00a0120"));
+  assert.ok(html.includes("Rs\u00a099.50"));
 });
 
 test("AdminMenu: a dish out of stock says Sold out; one dish is singular", () => {
@@ -37,6 +37,6 @@ test("dishProblem: web's limits and words", async () => {
   assert.equal(dishProblem(ok), null);
   assert.equal(dishProblem({ ...ok, name: "D" }), "The dish name must be 2 to 60 characters.");
   assert.equal(dishProblem({ ...ok, price: "0" }), "Type the price in rupees, for example 220 or 220.50. It must be more than zero.");
-  assert.equal(dishProblem({ ...ok, price: "5000.01" }), "The price can be ₹5,000 at most.");
+  assert.equal(dishProblem({ ...ok, price: "5000.01" }), "The price can be Rs\u00a05,000 at most.");
   assert.equal(dishProblem({ ...ok, category: "x".repeat(31) }), "The category can be 30 characters at most.");
 });

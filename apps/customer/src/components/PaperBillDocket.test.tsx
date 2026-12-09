@@ -17,9 +17,9 @@ test("PaperBillDocket: torn top, kitchen · pin, lines without the rupee sign, T
   assert.equal(html.split('viewBox="0 0 350 10"').length, 2, "torn at the top only");
   assert.ok(html.includes("GoServe Test Kitchen · 110092"));
   assert.ok(html.includes("2 × Shahi Paneer Thali") && html.includes("1 × Ghee Roti"), "the quantity on every row");
-  assert.ok(html.includes(">300<") && !html.includes("₹300"), "a row has no rupee sign");
+  assert.ok(html.includes(">300<") && !html.includes("Rs\u00a0300"), "a row has no unit");
   assert.ok(html.includes("Delivery") && html.includes("Free") && html.includes("Packaging"));
-  assert.ok(html.includes("To pay") && html.includes("₹335") && html.includes("+ Add more"));
+  assert.ok(html.includes("To pay") && html.includes("Rs\u00a0335") && html.includes("+ Add more"));
   assert.ok(!html.includes("Item total") && !html.includes("Taxes"), "no rows web does not have");
 });
 

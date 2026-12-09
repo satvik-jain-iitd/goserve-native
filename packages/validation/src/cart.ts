@@ -1,4 +1,5 @@
 import { OrderItem, PricingBreakdown } from "@goserve/domain-models";
+import { rs } from "@goserve/shared-utils";
 
 export const MIN_ORDER_VALUE_INR = 99;
 export const FREE_DELIVERY_THRESHOLD_INR = 199;
@@ -37,7 +38,7 @@ export function validateCart(items: OrderItem[]): CartValidationResult {
       itemTotal,
       remainingForFreeDelivery,
       remainingForMinOrder,
-      error: `Add ₹${remainingForMinOrder} more to reach minimum order value of ₹${MIN_ORDER_VALUE_INR}`,
+      error: `Add ${rs(remainingForMinOrder)} more to reach minimum order value of ${rs(MIN_ORDER_VALUE_INR)}`,
     };
   }
 
@@ -56,7 +57,7 @@ export function calculateCartPricing(
 ): PricingBreakdown {
   const itemTotal = items.reduce((sum, item) => sum + item.totalItemPrice, 0);
 
-  // Free delivery above ₹199
+  // Free delivery above Rs 199
   const deliveryFee = items.length === 0 || itemTotal >= FREE_DELIVERY_THRESHOLD_INR ? 0 : BASE_DELIVERY_FEE_INR;   // an empty cart owes nothing
   const packagingFee = items.length > 0 ? BASE_PACKAGING_FEE_INR : 0;
   const platformFee = items.length > 0 ? BASE_PLATFORM_FEE_INR : 0;
@@ -64,7 +65,7 @@ export function calculateCartPricing(
   // 5% GST on prepared meals
   const gstAmount = Math.round(itemTotal * GST_RATE * 100) / 100;
 
-  // Coupon discount calculation (e.g. WELCOME50 = ₹50 off on orders >= ₹149)
+  // Coupon discount calculation (e.g. WELCOME50 = Rs 50 off on orders >= Rs 149)
   let discountAmount = 0;
   if (couponCode === "WELCOME50" && itemTotal >= 149) {
     discountAmount = 50;

@@ -2,6 +2,8 @@
 // incentive, pastDays, supportPhone, payMethods, otpSwitch, handoverSwitch).
 // ponytail: kept in memory only. Web saves each one through its own database call; swap `store` for those calls when the server is wired.
 
+import { rs } from "@goserve/shared-utils";
+
 export const MAX_FEE_RUPEES = 200;
 export const MAX_SWAP_PCT = 50;
 export const EARLY_MIN = 10, EARLY_MAX = 500;
@@ -50,7 +52,6 @@ export function setPayMethod(method: DoorMethod, on: boolean, at: string): { met
   return { methods: next };
 }
 
-const rs = (n: number) => `₹${n}`;
 const METHOD: Record<DoorMethod, string> = { cash: "Cash", upi_door: "UPI at the door" };
 /** The state line under each Settings row (web AdminSettings). */
 export function settingsLines(s: Settings): Record<"pay" | "offers" | "fees" | "rider" | "login" | "handover" | "support", string> {

@@ -20,7 +20,7 @@ test("dayNumbers: counts come from the orders; cash is only delivered cash order
 
 test("AdminNumbers: web tiles and one row per kitchen", () => {
   const html = renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers(orders), live: 1, kitchens: [{ open: true, active: true }, { open: false, active: true }] }));
-  for (const w of ["Orders", "1 live", "Delivered", "1 cancelled", "Cash today", "₹500", "Kitchens open", "1 of 2", "Per kitchen", "GoServe Central Patna", "5 orders · 3 delivered · 1 cancelled"]) assert.ok(html.includes(w), w);
+  for (const w of ["Orders", "1 live", "Delivered", "1 cancelled", "Cash today", "Rs\u00a0500", "Kitchens open", "1 of 2", "Per kitchen", "GoServe Central Patna", "5 orders · 3 delivered · 1 cancelled"]) assert.ok(html.includes(w), w);
 });
 
 test("AdminNumbers: no made-up numbers or tiles that web does not have", () => {

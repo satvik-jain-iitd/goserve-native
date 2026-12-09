@@ -15,7 +15,10 @@ Traceability starts here. Each ask of the owner (Satvik) has an ID. Work that se
 | REQ-09 | 9 Dec 2026 | Build the native app now. Push the changes into the goserve-native repository at regular intervals, after every small milestone. Keep him informed. | Branch `parity/port`; one push and one short update per milestone | Every milestone in `07-log.md` names its pushed commit and the update sent |
 | REQ-10 | 9 Dec 2026 | Make no change to the existing PWA / TWA app in the GoServe main repo | Web is read only (Execution prompt, section 11) | No commit, branch or push by this work in `satvik-jain-iitd/GoServe` |
 | REQ-11 | 9 Dec 2026 | Follow the architecture guide he attached ("very important, you must follow it when building") | `refs/architecture-guide.md`; applied item by item in `13-stack.md` | Each `TEC` row of `13-stack.md` is adopted, or waits on a named decision |
+| REQ-12 | 9 Dec 2026 | Write an amount with "Rs". The rupee sign need not be drawn. | `rs()` in `packages/shared-utils/src/formatting.ts`, the one place every amount goes through; DEC-22 | `formatting.test.ts` proves the format and that the sign is nowhere in `apps/` or `packages/`. On a phone: every screen that shows an amount, when that screen is observed |
 
 ## Where two asks pull apart
 
 REQ-01 (exactly as web) and REQ-11 (the guide) agree on architecture and differ in a few visible places: press feedback, the font-size cap, features web does not have. These are not settled silently. They are DEC-19 to DEC-21 in `06-decisions.md`. Until he answers: what a user can see follows web (REQ-01); how it is built follows the guide (REQ-11).
+
+REQ-12 (amounts with "Rs") is his own exception to REQ-01, settled as DEC-22: web writes the rupee sign, native writes "Rs". It is the one place where native differs from web on purpose, and it is not a finding.

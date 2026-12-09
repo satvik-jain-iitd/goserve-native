@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, Spacing, Typography, FontFamilies, Elevation } from "@goserve/design-system";
 import { GoIcon, TornTop } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
-import { formatCurrencyINR } from "@goserve/shared-utils";
+import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 
@@ -90,7 +90,7 @@ const riderLink = (o: Order): string | null => {
     : `https://www.google.com/maps/search/?api=1&query=${r.latitude},${r.longitude}`;
 };
 
-const plain = (n: number) => formatCurrencyINR(n).replace("₹", "");
+const plain = (n: number) => formatAmountINR(n);
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({

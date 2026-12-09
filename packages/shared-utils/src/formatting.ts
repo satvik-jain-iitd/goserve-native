@@ -1,10 +1,19 @@
 /**
- * Formats paise into Indian Rupees matching canonical GoServe money.ts
- * Example: 16500 -> "₹165", 149950 -> "₹1499.50"
+ * Owner, 9 Dec 2026 (docs/parity/06-decisions.md, DEC-22): an amount is written "Rs 165". The rupee sign is not used,
+ * in any app. Every amount on every screen goes through `rs`, so the unit is changed in this one place.
+ */
+export const RUPEE = "Rs";
+
+/** "Rs" and the amount, held together by a no-break space so a line never ends between the two. */
+export const rs = (amount: number | string): string => `${RUPEE}\u00A0${amount}`;
+
+/**
+ * Formats paise as rupees. Same numbers as web's money.ts; the unit is "Rs" (DEC-22).
+ * Example: 16500 -> "Rs 165", 149950 -> "Rs 1499.50"
  */
 export const formatRupees = (paise: number): string => {
   const rupees = paise / 100;
-  return "₹" + (Number.isInteger(rupees) ? String(rupees) : rupees.toFixed(2));
+  return rs(Number.isInteger(rupees) ? String(rupees) : rupees.toFixed(2));
 };
 
 /**
@@ -20,18 +29,26 @@ export const hhmm = (iso: string | Date): string => {
 export const formatTime = hhmm;
 
 /**
- * Formats an amount in Indian Rupees (INR)
- * Example: 165 -> "₹165", 1499.50 -> "₹1,499.50"
+ * The number of an amount in rupees, grouped the Indian way, with no unit (a bill row prints it bare).
+ * Example: 165 -> "165", 1499.50 with decimals -> "1,499.50"
  */
-export function formatCurrencyINR(amount: number, showDecimals = false): string {
-  if (isNaN(amount)) return "₹0";
+export function formatAmountINR(amount: number, showDecimals = false): string {
+  if (isNaN(amount)) return "0";
   if (showDecimals) {
-    return `₹${amount.toLocaleString("en-IN", {
+    return amount.toLocaleString("en-IN", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    })}`;
+    });
   }
-  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+  return Math.round(amount).toLocaleString("en-IN");
+}
+
+/**
+ * Formats an amount in rupees with its unit.
+ * Example: 165 -> "Rs 165", 1499.50 with decimals -> "Rs 1,499.50"
+ */
+export function formatCurrencyINR(amount: number, showDecimals = false): string {
+  return rs(formatAmountINR(amount, showDecimals));
 }
 
 /**

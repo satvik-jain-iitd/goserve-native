@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, FontFamilies } from "@goserve/design-system";
 import { GoIcon } from "@goserve/ui-components";
+import { rs } from "@goserve/shared-utils";
 
 export const FOUNDER_KICKER = "A letter from co-founder Satvik Jain";
 export const FOUNDER_TITLE = ["You found us early.", "Thank you."];
@@ -36,7 +37,7 @@ export function NoKitchen({
   address,
   ask = "idle",
   error = null,
-  offerPaise = 10000, // ₹100 off promise
+  offerPaise = 10000, // Rs 100 off promise
   onChange,
   onTell,
   onSaved,
@@ -46,7 +47,7 @@ export function NoKitchen({
   const [isAsking, setIsAsking] = useState(ask === "done");
 
   const placeName = address.split(",")[0]?.trim() || "your area";
-  const offText = offerPaise ? `₹${Math.round(offerPaise / 100)} off` : null;
+  const offText = offerPaise ? `${rs(Math.round(offerPaise / 100))} off` : null;
 
   const handleShare = async () => {
     const text = [

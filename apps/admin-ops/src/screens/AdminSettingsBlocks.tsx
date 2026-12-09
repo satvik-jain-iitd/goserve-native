@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Switch, TouchableOpacity, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
+import { RUPEE, rs } from "@goserve/shared-utils";
 import {
   MAX_FEE_RUPEES, INC_MIN, INC_MAX, INC_STEP, MIN_DAYS, MAX_DAYS,
   feeProblem, swapPctProblem, amountProblem, supportPhoneProblem, showPhone,
@@ -54,9 +55,9 @@ export function SwapSettings() {
     <View accessibilityLabel="Settings">
       <Text style={s.h2} accessibilityRole="header">Settings</Text>
       <Row title="Delivery fee" sub={`Rupees on every order · 0 to ${MAX_FEE_RUPEES}`} mono>
-        <View style={s.inline}><Text style={s.mono}>₹</Text><Num value={feeText} label="Delivery fee, rupees" onChange={(t) => { setFeeText(t); setFeeLine(null); }} /><Btn label="Save" a11y="Save delivery fee" onPress={saveFee} /></View>
+        <View style={s.inline}><Text style={s.mono}>{RUPEE}</Text><Num value={feeText} label="Delivery fee, rupees" onChange={(t) => { setFeeText(t); setFeeLine(null); }} /><Btn label="Save" a11y="Save delivery fee" onPress={saveFee} /></View>
       </Row>
-      <Foot>Now ₹{st.fee} · {by(st.stamps.fee)}</Foot>
+      <Foot>Now {rs(st.fee)} · {by(st.stamps.fee)}</Foot>
       <Err line={feeLine} />
       <Row title="Sold-out swap discount" sub="% off the new item, paid by us · 0 to 50" mono>
         <View style={s.inline}><Num value={text} label="Sold-out swap discount, percent" onChange={(t) => { setText(t); setLine(null); }} /><Text style={s.mono}>%</Text><Btn label="Save" a11y="Save swap discount" onPress={save} /></View>
@@ -106,9 +107,9 @@ export function EarlyFriendSettings() {
       <Text style={s.h2} accessibilityRole="header">Early friend offer</Text>
       <Row title="Give the early friend offer" sub="Off: the normal menu price. Promises already given are dropped."><Sw id="early-on" label="Give the early friend offer" value={st.earlyOn} onChange={(v) => save(v, text)} /></Row>
       <Row title="Amount off the first order" sub="Rupees · 10 to 500" mono>
-        <View style={s.inline}><Text style={s.mono}>₹</Text><Num value={text} label="Early friend amount, rupees" onChange={(t) => { setText(t); setLine(null); }} /><Btn label="Set amount" onPress={() => save(st.earlyOn, text)} /></View>
+        <View style={s.inline}><Text style={s.mono}>{RUPEE}</Text><Num value={text} label="Early friend amount, rupees" onChange={(t) => { setText(t); setLine(null); }} /><Btn label="Set amount" onPress={() => save(st.earlyOn, text)} /></View>
       </Row>
-      <Foot>Now {st.earlyOn ? `on, ₹${st.earlyAmount}` : "off"} · {by(st.stamps.earlyOn ?? st.stamps.earlyAmount)}</Foot>
+      <Foot>Now {st.earlyOn ? `on, ${rs(st.earlyAmount)}` : "off"} · {by(st.stamps.earlyOn ?? st.stamps.earlyAmount)}</Foot>
       <Err line={line} />
     </View>
   );
@@ -128,7 +129,7 @@ export function RiderAppSettings() {
       <Row title="Incentive" sub="The rider sees it on Today" mono><Sw id="incentive-on" label="Incentive" value={st.incentiveOn} onChange={(v) => put({ incentiveOn: v })} /></Row>
       {st.incentiveOn && (
         <Row title="For each delivery" sub="Paid with the salary" mono>
-          <Stepper id="incentive-amount" value={`₹${st.incentive}`} less="Less incentive" more="More incentive" canLess={st.incentive > INC_MIN} canMore={st.incentive < INC_MAX} onLess={() => put({ incentive: st.incentive - INC_STEP })} onMore={() => put({ incentive: st.incentive + INC_STEP })} />
+          <Stepper id="incentive-amount" value={rs(st.incentive)} less="Less incentive" more="More incentive" canLess={st.incentive > INC_MIN} canMore={st.incentive < INC_MAX} onLess={() => put({ incentive: st.incentive - INC_STEP })} onMore={() => put({ incentive: st.incentive + INC_STEP })} />
         </Row>
       )}
       {last && <Foot>Last changed by {last.by ?? "the system"}, {when(last.at)}</Foot>}

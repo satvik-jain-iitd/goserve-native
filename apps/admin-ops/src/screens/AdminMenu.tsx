@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, Switch, Image, Modal, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { DangerSheet } from "@goserve/ui-components";
+import { rs } from "@goserve/shared-utils";
 
 export interface DishRow { id: string; name: string; price_paise: number; category?: string | null; veg?: boolean; available?: boolean; image_url?: string | null }
 export interface DishChange { name?: string; price_paise?: number; category?: string | null; veg?: boolean; available?: boolean }
@@ -15,7 +16,7 @@ export interface AdminMenuProps {
   testID?: string;
 }
 
-const rupees = (p: number) => `₹${(p / 100).toFixed(p % 100 ? 2 : 0)}`;
+const rupees = (p: number) => rs((p / 100).toFixed(p % 100 ? 2 : 0));
 const toPaise = (s: string) => (/^\d+(\.\d{1,2})?$/.test(s.trim()) ? Math.round(parseFloat(s) * 100) : null);
 
 export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, testID = "admin-menu" }) => {
@@ -88,8 +89,8 @@ function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: Dis
       </View>
       <Text style={s.label}>Dish name</Text>
       <TextInput style={s.input} value={name} onChangeText={setName} accessibilityLabel="Dish name" />
-      <Text style={s.label}>Price (₹)</Text>
-      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} accessibilityLabel="Price (₹)" />
+      <Text style={s.label}>Price (Rs)</Text>
+      <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={price} onChangeText={setPrice} accessibilityLabel="Price (Rs)" />
       <Text style={s.label}>Category</Text>
       <TextInput style={s.input} value={category} onChangeText={setCategory} accessibilityLabel="Category" />
       <View style={s.switchRow}><Text style={s.body}>Veg</Text><Switch accessibilityLabel="Veg" value={veg} onValueChange={setVeg} trackColor={{ false: Palette.borderMuted as string, true: Palette.forestGreen }} thumbColor={Palette.surface} {...({ activeThumbColor: Palette.surface } as object)} /></View>
@@ -109,7 +110,7 @@ export function dishProblem(f: { name: string; price: string; category: string; 
   if (n < 2 || n > 60) return "The dish name must be 2 to 60 characters.";
   const paise = toPaise(f.price);
   if (paise === null || paise <= 0) return "Type the price in rupees, for example 220 or 220.50. It must be more than zero.";
-  if (paise > 500000) return "The price can be ₹5,000 at most.";
+  if (paise > 500000) return `The price can be ${rs("5,000")} at most.`;
   if (f.category.trim().length > 30) return "The category can be 30 characters at most.";
   if ((f.description ?? "").trim().length > 60) return "The short line can be 60 characters at most.";
   return null;
@@ -131,8 +132,8 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
       <View style={s.form}>
         <Text style={s.label}>Dish name</Text>
         <TextInput style={s.input} value={f.name} onChangeText={(name) => setF({ ...f, name })} accessibilityLabel="Dish name" />
-        <Text style={s.label}>Price (₹)</Text>
-        <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={f.price} onChangeText={(price) => setF({ ...f, price })} accessibilityLabel="Price (₹)" />
+        <Text style={s.label}>Price (Rs)</Text>
+        <TextInput style={[s.input, s.mono]} keyboardType="decimal-pad" value={f.price} onChangeText={(price) => setF({ ...f, price })} accessibilityLabel="Price (Rs)" />
         <Text style={s.label}>Category</Text>
         <TextInput style={s.input} value={f.category} placeholder="Thali, Mains, Breads" placeholderTextColor={Palette.textMuted} onChangeText={(category) => setF({ ...f, category })} accessibilityLabel="Category" />
         <Text style={s.label}>Short line (optional)</Text>

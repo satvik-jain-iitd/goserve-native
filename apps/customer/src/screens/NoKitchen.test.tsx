@@ -46,7 +46,7 @@ test("NoKitchen: shows founder note when ask is done", () => {
   assert.ok(html.includes("You found us early."));
   assert.ok(html.includes("Pahle banda, phir dhanda."));
   assert.ok(html.includes("Satvik"));
-  assert.ok(html.includes("₹100 off"));
+  assert.ok(html.includes("Rs\u00a0100 off"));
   assert.ok(html.includes("Share this note"));
 });
 

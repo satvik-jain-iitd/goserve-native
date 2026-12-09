@@ -116,7 +116,7 @@ test("New tab: web's header, tickets without a button, and the three tabs", () =
   assert.match(out, /Open · 2 new/);
   assert.match(out, /No\. GS-N1 · /);
   assert.match(out, /2 × Ghar Ki Veg Thali/);
-  assert.doesNotMatch(out, /₹/, "no price on a ticket");
+  assert.doesNotMatch(out, /Rs\u00a0/, "no price on a ticket");
   assert.doesNotMatch(out, /aria-label="(Accept|Start|Ready) /, "Accept is on the sheet, not on the row");
   assert.doesNotMatch(out, /GS-A1/, "a cooking ticket is not on New");
   for (const word of ["Cooking", "Today"]) assert.match(out, new RegExp(`>${word}<`));
@@ -154,11 +154,11 @@ test("Cooking tab, empty: web's words", () => {
 test("Today tab: web's sections and words", () => {
   const out = html({ initialTab: "kitchen" });
   assert.match(out, /Patna Central Kitchen/);
-  assert.match(out, /Today · 1 done · ₹250 cash today/);
+  assert.match(out, /Today · 1 done · Rs\u00a0250 cash today/);
   assert.match(out, /Open for orders/);
   assert.match(out, /Till 23:59 · off shows &quot;closed&quot; at once/);
   assert.match(out, /Cash from riders/);
-  assert.match(out, /₹250 in hand · older: ₹250/);
+  assert.match(out, /Rs\u00a0250 in hand · older: Rs\u00a0250/);
   assert.match(out, />Confirm hand-over</);
   assert.match(out, /Signed in as/);
   assert.match(out, /chef@goserve\.in/);
@@ -202,7 +202,7 @@ test("K4: one ticket over the tabs, with web's words and its one button", () => 
   assert.match(out, /2 × Ghar Ki Veg Thali/);
   assert.match(out, /Less oil, make spicy/);
   assert.match(out, /aria-label="Start GS-A1"/);
-  assert.doesNotMatch(out, /role="tab"|GS-P1|₹/, "the tabs and the other tickets are under it; no prices");
+  assert.doesNotMatch(out, /role="tab"|GS-P1|Rs\u00a0/, "the tabs and the other tickets are under it; no prices");
   assert.doesNotMatch(html({ initialTab: "cooking", initialOpenId: "R1" }), /aria-label="(Start|Ready|Accept) /, "a ready ticket has no step left");
 });
 

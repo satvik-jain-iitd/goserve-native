@@ -72,7 +72,7 @@ test("placed: title, slip, minutes with no clock time, tracker, cancel button", 
   assert.ok(t.includes("2 × Ghar Ki Veg Thali") && t.includes("|238|"));
   assert.ok(t.includes("|Delivery|") && t.includes("|Free|"));
   assert.ok(t.includes("|Packaging|") && t.includes("|10|") && t.includes("|Discount|") && t.includes("−20"));
-  assert.ok(t.includes("|To pay at door|") && t.includes("|₹228|"));
+  assert.ok(t.includes("|To pay at door|") && t.includes("|Rs\u00a0228|"));
   assert.ok(h.includes('aria-label="Order progress"'));
   assert.ok(t.includes("|Placed|") && t.includes("|Accepted|") && t.includes("|Cooking|") && t.includes("|Now|"));
   assert.ok(!t.includes("Ready, rider picks up"), "only three rows show");
@@ -123,7 +123,7 @@ test("delivered: no minutes, no tracker, the door time, feedback last", () => {
   assert.ok(t.includes("At your door ") && t.includes("|8:31 pm|"));
   assert.ok(t.includes("1 Dec 8:00 pm · "), "a finished slip says when it was ordered");
   assert.ok(!t.includes(" min|") && !h.includes("Order progress") && !t.includes("|Live|") && !t.includes("Flat 402"));
-  assert.ok(t.includes("|Cash paid|") && t.includes("|₹228|"));
+  assert.ok(t.includes("|Cash paid|") && t.includes("|Rs\u00a0228|"));
   assert.ok(text(html({ status: "delivered", paymentMethod: "upi_intent" })).includes("|Paid by UPI at the door|"));
   assert.ok(t.includes("|Help|") && t.indexOf("|Call support|") < t.indexOf("|Share feedback|"));
   assert.ok(!t.includes("Cancel order"));
@@ -134,7 +134,7 @@ test("cancelled by the customer: stamp, nothing to pay, no tracker, no cancel bu
   const t = text(h);
   assert.ok(t.includes("|Your order|") && t.includes("|Cancelled|"));
   assert.ok(t.includes("Cancelled at ") && t.includes("|8:03 pm|"));
-  assert.ok(t.includes("|Nothing to pay|") && t.includes("|₹0|"));
+  assert.ok(t.includes("|Nothing to pay|") && t.includes("|Rs\u00a00|"));
   assert.ok(!t.includes(" min|") && !h.includes("Order progress") && !t.includes("Cancel order") && !t.includes("could not take"));
   assert.ok(t.includes("|Share feedback|"));
 });

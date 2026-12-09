@@ -42,6 +42,8 @@ What this proves, and what it does not:
 - **A limit, measured:** two machines do not draw the same letter edges, and do not draw the same ₹. A comparison of web against Android needs the same allowance, and the ₹ sign on Android will be the phone's own font, as it is in Chrome on Android. This is finding material for foundation F1 (fonts).
 - **Not checked:** Night against an accepted picture (web has none for Night).
 
+**Later on 9 Dec 2026:** the owner read this and decided that native writes amounts with "Rs" and does not draw the sign (DEC-22, REQ-12). So the sign's fallback font no longer matters for native. In these web pictures the sign stays, because they show web as it is.
+
 ## States web lists, pictures web keeps
 
 - `docs/screens.txt` lists 39 states. Web's CI compares only these.

@@ -117,5 +117,5 @@ test("OrderSheet: Decline on the left, Accept last; the customer's note shows, t
   assert.ok(html.includes("Less oil, make spicy"), "the customer's note");
   assert.ok(!html.includes("Near the temple"), "the landmark is not a note");
   assert.ok(html.indexOf(">Decline<") < html.indexOf(">Accept<"), "Decline left, Accept right");
-  for (const gone of ["Decline, with a reason", "Out of an ingredient", "₹", "250"]) assert.ok(!html.includes(gone), gone);
+  for (const gone of ["Decline, with a reason", "Out of an ingredient", "Rs\u00a0", "250"]) assert.ok(!html.includes(gone), gone);
 });

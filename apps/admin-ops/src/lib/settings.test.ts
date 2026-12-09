@@ -25,12 +25,12 @@ test("settings: a save is stamped; one way to pay always stays on", () => {
 test("settings: the state lines of the Settings list", () => {
   resetSettings();
   assert.deepEqual(settingsLines(readSettings()), {
-    pay: "Cash is on", offers: "Early friend offer is off", fees: "Delivery fee ₹0 · swap discount 10%", rider: "0 past days · incentive off",
+    pay: "Cash is on", offers: "Early friend offer is off", fees: "Delivery fee Rs\u00a00 · swap discount 10%", rider: "0 past days · incentive off",
     login: "Phone code login is off", handover: "Kitchen off · customer off", support: "Support phone is not set",
   });
   saveSettings({ methods: ["cash", "upi_door"], earlyOn: true, incentiveOn: true, supportPhone: "9811012345" }, "t");
   const l = settingsLines(readSettings());
-  assert.equal(l.pay, "Cash and UPI at the door are on"); assert.equal(l.offers, "Early friend offer is on, ₹100 off");
-  assert.equal(l.rider, "0 past days · incentive ₹10"); assert.equal(l.support, "Support phone is set");
+  assert.equal(l.pay, "Cash and UPI at the door are on"); assert.equal(l.offers, "Early friend offer is on, Rs\u00a0100 off");
+  assert.equal(l.rider, "0 past days · incentive Rs\u00a010"); assert.equal(l.support, "Support phone is set");
   resetSettings();
 });

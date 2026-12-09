@@ -29,7 +29,7 @@ test("OrdersScreen: a row shows dishes, time and price under the kitchen name", 
   assert.ok(out.includes("2 × Thali, Roti"));
   assert.ok(out.includes("today "));
   assert.ok(out.includes("Cooking"));
-  assert.ok(out.includes("₹320"));
+  assert.ok(out.includes("Rs\u00a0320"));
 });
 
 test("OrdersScreen: only a delivered row has Order again; it has no status word", () => {
@@ -42,15 +42,15 @@ test("OrdersScreen: only a delivered row has Order again; it has no status word"
 test("OrdersScreen: a cancelled order says Cancelled and shows no price", () => {
   const out = html([order("1", "cancelled", "2026-11-01T10:00:00Z", 999)]);
   assert.ok(out.includes("Cancelled"));
-  assert.ok(!out.includes("₹999"));
+  assert.ok(!out.includes("Rs\u00a0999"));
 });
 
 test("OrdersScreen: more than three orders shows the newest three and View all", () => {
   const four = [1, 2, 3, 4].map((n) => order(String(n), "delivered", `2026-11-0${n}T10:00:00Z`, 100 + n));
   const out = html(four);
   assert.ok(out.includes("View all"));
-  assert.ok(!out.includes("₹101"), "the oldest order is hidden");
-  assert.ok(out.includes("₹104"));
+  assert.ok(!out.includes("Rs\u00a0101"), "the oldest order is hidden");
+  assert.ok(out.includes("Rs\u00a0104"));
   assert.ok(!html(four.slice(0, 3)).includes("View all"));
 });
 

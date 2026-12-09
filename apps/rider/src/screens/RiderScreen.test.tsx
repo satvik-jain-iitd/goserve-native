@@ -84,7 +84,7 @@ test("Delivery, no job: Waiting for a delivery online, You are offline offline",
 
 test("Pick up, one order: the slip, Picked up, and no code to type", () => {
   const page = html([order("R1", "ready_for_pickup"), order("O1", "out_for_delivery", { createdAt: ago(2) })]);
-  has(page, "Pick up", "Ready", "Order number", "GS-R1", "2 × Ghar Ki Veg Thali", "Deliver to", "402, Boring Road, Near the temple", "To collect at door", "₹250", "Picked up", "1 more waiting");
+  has(page, "Pick up", "Ready", "Order number", "GS-R1", "2 × Ghar Ki Veg Thali", "Deliver to", "402, Boring Road, Near the temple", "To collect at door", "Rs\u00a0250", "Picked up", "1 more waiting");
   hasNot(page, "Rider&#x27;s code", "Pick up from kitchen", "Code for the kitchen");
 });
 
@@ -96,7 +96,7 @@ test("Pick up with the hand-over code on: the code shows, no button", () => {
 
 test("Pick up, a trip: every ready packet is ticked, then Picked up all", () => {
   const page = html([order("R1", "ready_for_pickup"), order("R2", "rider_assigned", { createdAt: ago(4) })]);
-  has(page, "This trip · 2 packets", "GS-R1", "GS-R2", "To collect, 2 doors", "₹500", "2 packet baaki · thaile me rakh kar tick karein", "Picked up all");
+  has(page, "This trip · 2 packets", "GS-R1", "GS-R2", "To collect, 2 doors", "Rs\u00a0500", "2 packet baaki · thaile me rakh kar tick karein", "Picked up all");
 });
 
 test("On the way: who, the total, Could not deliver, then the door steps", () => {
@@ -122,8 +122,8 @@ test("On the way: who, the total, Could not deliver, then the door steps", () =>
 test("Collect payment: the amount is on the slip, never in a button", () => {
   const job = order("A1", "arriving");
   const page = html([job], { initialView: { collectId: "A1" } });
-  has(page, "Collect payment", "Satvik Jain", "To collect", "₹250", "Money not collected?", ">Took cash<", "Back");
-  hasNot(page, "Paid by UPI", "Took cash ₹");
+  has(page, "Collect payment", "Satvik Jain", "To collect", "Rs\u00a0250", "Money not collected?", ">Took cash<", "Back");
+  hasNot(page, "Paid by UPI", "Took cash Rs\u00a0");
   const upi = html([job], { initialView: { collectId: "A1" }, methods: ["cash", "upi_door"], qrUrl: "https://example.com/qr.png" });
   has(upi, "Pehle paisa, phir button.", ">Took cash<", ">Paid by UPI<");
   const noQr = html([job], { initialView: { collectId: "A1" }, methods: ["cash", "upi_door"] });
@@ -134,7 +134,7 @@ test("Collect payment: the amount is on the slip, never in a button", () => {
 test("Delivered slip: the stamp, the time, the cash he holds and a true next step", () => {
   const d = order("D1", "delivered", { actualDeliveryTime: ago(1) });
   const last = html([d], { initialView: { doneId: "D1" } });
-  has(last, "Delivery", "No. GS-D1", "Delivered", "At the door", "Collected", "₹250", "Cash aapke paas ₹250", "Koi order nahin · kitchen par lautein", ">Done<");
+  has(last, "Delivery", "No. GS-D1", "Delivered", "At the door", "Collected", "Rs\u00a0250", "Cash aapke paas Rs\u00a0250", "Koi order nahin · kitchen par lautein", ">Done<");
   const more = html([d, order("R1", "ready_for_pickup")], { initialView: { doneId: "D1" } });
   has(more, ">Next delivery<");
   hasNot(more, "Koi order nahin", "Next delivery ›");
@@ -142,7 +142,7 @@ test("Delivered slip: the stamp, the time, the cash he holds and a true next ste
 
 test("Today: the cash row, then one row per delivery; empty says so", () => {
   const page = html([order("D1", "delivered", { actualDeliveryTime: ago(1) }), order("R1", "ready_for_pickup")], { initialTab: "today" });
-  has(page, "1 delivered", "Cash aapke paas", "Aaj raat kitchen me jama karein", "₹250", "No. GS-D1 · ", "Satvik Jain · 402, Boring Road, Near the temple", "Collected");
+  has(page, "1 delivered", "Cash aapke paas", "Aaj raat kitchen me jama karein", "Rs\u00a0250", "No. GS-D1 · ", "Satvik Jain · 402, Boring Road, Near the temple", "Collected");
   hasNot(page, "Cash in hand", "in hand", "Older due", "No deliveries yet today");
   const closes = html([], { initialTab: "today", kitchen: { closes: "23:00" } });
   has(closes, "Aaj raat kitchen me jama karein · 23:00 tak", "No deliveries yet today", "Each delivery lands here with its cash.");
