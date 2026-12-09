@@ -67,6 +67,21 @@ These belong to the server, not to an app. An app that holds one of them gives e
 
 One exception, only when asked for by name in a session: `SUPABASE_SERVICE_ROLE_KEY_TEST`, for a workflow that resets test data on the **test** project. Never the production one.
 
+## Which server is which
+
+Read from the web repo at `62d2cf4` (`.github/workflows/backend.yml`, `scripts/set_google_auth.py`, `app/tests/integration/*.test.ts`); a project's name is part of its public address, so it is not a secret:
+
+| Stage | The Supabase address starts with | Web's own name for it |
+|---|---|---|
+| test | `tmxyiz` | `goserve-dev`, `DEV_PROJECT` |
+| prod | `vpuumn` | `PROD_REF` |
+
+Web's integration tests run only when the address contains the test letters ("never against production"). Native follows the same rule: any workflow or test that talks to a server first checks that the address starts with `tmxyiz`, and stops if it does not.
+
 ## State
 
 The set-up prompt reports which names are set. Paste its table here, with the date. Until then nothing is confirmed as set.
+
+| Date | Reported by | Set |
+|---|---|---|
+| 9 Dec 2026 | Claude Code on Satvik's computer | None yet. Five Group A values were found in the dev site's public code and in web's Android shell, and wait for his yes: the two Supabase values (test project, `tmxyiz`), the map tiles address, the web push public key, the Google web client id. |
