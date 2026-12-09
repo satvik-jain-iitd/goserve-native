@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `8765dfc` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `82e66d8` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 235 (42%). Matched on a phone: 0 of 549. Not looked at: 315.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 245 (44%). Matched on a phone: 0 of 549. Not looked at: 305.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 894 | 17 | 79 | 0 | 2 | 136 | 0 | 1 |
+| All items | 884 | 17 | 86 | 0 | 2 | 139 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 23 |  | 35 |  |  | 21 |  |  |
+| States with a web picture | 79 | 13 |  | 42 |  |  | 24 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 133. Closed: 8. Superseded: 12.
+Open: 136. Closed: 8. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 67 | 14 | 0 |
+| Open | 52 | 68 | 16 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 29, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 31, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 115, E4 8, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 115, E4 11, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 115, E4 8, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 33 (BUILT 32, VERIFIED 1). Checks on Android: 5.
+Work items: 35 (BUILT 34, VERIFIED 1). Checks on Android: 5.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -114,10 +114,12 @@ Work items: 33 (BUILT 32, VERIFIED 1). Checks on Android: 5.
 | WRK-0031 | screen | rows 53/65 (web's content-box rows), groups and mono headings, the shared switch, small ghost buttons, web's veg mark shared; dishes can be passed in | REQ-01 | BUILT | c2ce24e | Pixel hints 0.39% Day, 0.80% Night (Rs). |
 | WRK-0032 | screen | web's 62d2cf4 sheet (6 digits, 4 for an older order); shared code boxes and sheet head with Close; the hand-over sheet on the shared sheet | REQ-01 | BUILT | 8c73580 | Pixel hints 1.08% Day, 1.26% Night (the blur). |
 | WRK-0033 | screen | riderLayout from web's phone-true numbers; the plain slip top; Pichhle din ported (story 1442); the money sheet and the location band on the shared parts | REQ-01 | BUILT | 8765dfc | Pixel hints 0.00 to 0.52%; the money sheet 1.28% (the blur). New: FND-0152, FND-0153. |
+| WRK-0034 | screen | adminLayout from web's phone-true numbers; the danger sheet frame shared; the server's default settings | REQ-01 | BUILT | 508b38d | Pixel hints 0.10 to 0.94%. New: FND-0154, FND-0155, FND-0156. |
+| WRK-0035 | fix | web dev ab68460 (stories 2021 and 2010) | REQ-01 | BUILT | 82e66d8 | FND-0145 follows web's fix; closes when main carries it. |
 
 ## Decisions for the owner
 
-Open: 14. Answered: 8. Assumed from his words: 3.
+Open: 11. Answered: 12. Assumed from his words: 3.
 
 | Open | Question | Findings that wait on it |
 |---|---|---|
@@ -125,7 +127,6 @@ Open: 14. Answered: 8. Assumed from his words: 3.
 | DEC-02 | The Google button: `RULES.md` says Google blue. Web is green with a white round G chip. |  |
 | DEC-03 | Layout rules invented in native (main button at the bottom with the other choice above it; hero centre at 249 ... |  |
 | DEC-04 | The staff apps: dark kitchen app and different app names in native. Web is Day first, with web's names. | 1 |
-| DEC-06 | The map: same tiles as web for a matching look, or a native map engine with its own look? | 1 |
 | DEC-07 | Privacy and Terms: native screens, or the phone's browser? | 1 |
 | DEC-10 | Web keeps changing. Freeze one web commit as the reference for the whole port, or follow web week by week? |  |
 | DEC-11 | Web's own known flaws: copy them as they are, or build the corrected version? |  |
@@ -133,8 +134,6 @@ Open: 14. Answered: 8. Assumed from his words: 3.
 | DEC-13 | A design review of the web screens is running in another chat. Should native copy web as it is today, or the r... |  |
 | DEC-17 | Findings: kept in the ledger, with one GitHub issue per screen? Or one GitHub issue per finding, as rule M45 s... |  |
 | DEC-18 | A screen whose look is proved, but one function waits on a key or an account: may the next screen start? |  |
-| DEC-19 | The guide and web differ in what a user sees: (a) the guide asks for an Android ripple on every press, web shr... | 1 |
-| DEC-21 | The guide names Razorpay and UPI checkout. Web today is cash at the door, with the gateway switched off. |  |
 
 ## Blocked
 
@@ -163,9 +162,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 69 | 2026-12-10 | agent | QA | VER-0005 closes FND-0147: on Android the page head now sits 12 below the status bar, as web's. | `docs/parity/10-verification.csv` |
-| 70 | 2026-12-10 | agent | Builder | The kitchen's New and Cooking tabs rebuilt (WRK-0029, `9186c82`): previews 0.01 to 0.42%. The alerts band and ring wait for push (FND-0151). 363 of 363 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
-| 71 | 2026-12-10 | agent | Builder | The kitchen's order sheet rebuilt (WRK-0030, `11aacfa`): previews 0.79% and 1.46%. 365 of 365 tests pass. | `apps/kitchen/src/screens/OrderSheet.tsx` |
 | 72 | 2026-12-10 | agent | Builder | The kitchen's Today tab rebuilt (WRK-0031, `c2ce24e`): preview 0.39% Day, 0.80% Night, the rest the amount (Rs, DEC-22). Found on the way: web's `.ui-row` is content-box, so a row with its line is 53 high (65 tall), not 52. The small ghost button and web's veg mark are now shared. 366 of 366 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
 | 73 | 2026-12-10 | agent | Builder | The kitchen's Rider's code sheet rebuilt (WRK-0032, `8c73580`) to web as it is at 62d2cf4: 6 boxes now (FND-0107; 4 for an older order once the api says so). Preview 1.08% Day, 1.26% Night, the blur behind the sheet (FND-0143). Web's sheet head with its Close link and the code boxes are now shared parts (the rider's door code will use them). 368 of 368 tests pass. | `apps/kitchen/src/screens/PickupCodeSheet.tsx` |
 | 74 | 2026-12-10 | agent | Builder | The rider app rebuilt (WRK-0033, `8765dfc`): all eleven rider states, previews 0.00 to 0.52% (the rest the amount, Rs), the money sheet 1.28% (the blur behind it). Pichhle din (story 1442) was missing and is ported, with the server's default of 7 days (FND-0152). Found on the way: a browser's button row is border-box (52 with its line) while a div row is 53, and a radio in a form is 44 high (the Bill's 49 rows) but 20 elsewhere (46 rows). The slip top has had no zigzag since story 1163: the plain slip is now shared. 370 of 370 tests pass. | `apps/rider/src/screens/RiderScreen.tsx` |
+| 75 | 2026-12-10 | owner | Decider | The owner answered: build the blur behind sheets, with web's no-glass look below Android 12 (DEC-26); the pin map on a native map (DEC-06); and yes to the suggestions on DEC-19 (web's press look, font size capped at 1.3) and DEC-21 (pay at the door, as web). | `docs/parity/06-decisions.md` |
+| 76 | 2026-12-10 | agent | Builder | The admin app rebuilt (WRK-0034, `508b38d`): ten states, previews 0.10 to 0.94%. The kitchen page and the add forms draw their own head, as web. Native's settings now start from the server's own defaults (both ways at the door, 7 past days, the email code switch). New findings FND-0154 (Other pages), FND-0155 (typed times), FND-0156 (no photo picker). | `apps/admin-ops/src/screens/` |
+| 77 | 2026-12-10 | owner | Checker | The owner reports web's torn-top fix merged on dev (PR 2023, ab68460; story 2021 stays open until he sees prod). Checked through git: dev's head is ab68460 and main is still 62d2cf4. The same merge carries story 2009 (the Night bell and pin marks: the ink native already uses, DEC-25) and story 2010 (the Night On the way tag). Native follows both in `82e66d8` (WRK-0035). Web stays pinned at main until main carries them. | `packages/ui-components/src/InkSlip.tsx` |

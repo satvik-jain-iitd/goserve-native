@@ -40,9 +40,9 @@ SCR-R-RiderScreen,SCR,map,apps/rider/src/screens/RiderScreen.tsx,DIFFERS,QUEUED,
 SCR-C-SignIn,SCR,map,apps/customer/src/screens/SignIn.tsx,DIFFERS,QUEUED,FND-0113,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-WhereToDeliver,SCR,map,apps/customer/src/screens/WhereToDeliver.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-AccountScreen/account,ST,map,apps/customer/src/screens/AccountScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/account/,2026-12-10,"pass 1; preview 0.08% Day, 0.06% Night; the live row (native only) is off in this state"
-SCR-A-AdminMenu/add-dish,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-dish/,,
-SCR-A-AdminCity/add-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen/,,
-SCR-A-AdminCity/add-kitchen-location,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen-location/,,
+SCR-A-AdminMenu/add-dish,ST,map,apps/admin-ops/src/screens/AdminMenu.tsx,DIFFERS,BUILT,FND-0156,,E2: evidence/web/62d2cf4/states/add-dish/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.67% Day (the rest: Rs, letter edges); not seen on Android"
+SCR-A-AdminCity/add-kitchen,ST,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,BUILT,FND-0155,,E2: evidence/web/62d2cf4/states/add-kitchen/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.42% Day (the rest: Rs, letter edges); not seen on Android"
+SCR-A-AdminCity/add-kitchen-location,ST,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,BUILT,FND-0155; FND-0019,,E2: evidence/web/62d2cf4/states/add-kitchen-location/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.47% Day (the rest: Rs, letter edges); not seen on Android"
 SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0126; FND-0128,DEC-25,E1: evidence/android/0ef09d5/; E2: evidence/web/62d2cf4/states/alerts-ask/,2026-12-10,"Day seen on Android (VER-0002): under the status bar, the page differs from web's phone-true picture by letter and line edges only (at most 1 dp); pass 1 built from web's rules and measured layout; held by unit tests; seen in a browser hint; Night bell differs from web on purpose (DEC-25); not seen on Android"
 SCR-C-BillScreen/bill,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.17% Day, 0.18% Night (Rs, DEC-22); not seen on Android"
 SCR-C-BillScreen/bill-far,ST,map,apps/customer/src/screens/BillScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/bill-far/,2026-12-10,pass 1; preview 0.71%: sub-pixel edges and Rs; no distance on the place row (owner rule)
@@ -57,8 +57,8 @@ SCR-C-DeliverToScreen/deliver-recents,ST,map,apps/customer/src/screens/DeliverTo
 SCR-C-DeliverToScreen/deliver-removed,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140; FND-0143,,E2: evidence/web/62d2cf4/states/deliver-removed/,2026-12-10,pass 1: the removed row and Undo agree; the stacked cards; web's undo bar is glass
 SCR-C-DeliverToScreen/deliver-to,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0140,,E2: evidence/web/62d2cf4/states/deliver-to/,2026-12-10,pass 1 built from web's phone-true layout; differs on purpose by the owner's stacked cards; not seen on Android
 SCR-C-DeliverToScreen/deliver-to-search,ST,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,BUILT,FND-0150,,E2: evidence/web/62d2cf4/states/deliver-to-search/,2026-12-10,pass 1: preview 0.53%; the place tag waits for a served answer
-SCR-A-AdminMenu/dish-edit,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/dish-edit/,,
-SCR-A-AdminCity/edit-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-kitchen/,,
+SCR-A-AdminMenu/dish-edit,ST,map,apps/admin-ops/src/screens/AdminMenu.tsx,DIFFERS,BUILT,FND-0143; FND-0156,,E2: evidence/web/62d2cf4/states/dish-edit/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.58% Day (the rest: Rs, letter edges, the blur behind); not seen on Android"
+SCR-A-AdminCity/edit-kitchen,ST,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,BUILT,FND-0143; FND-0155,,E2: evidence/web/62d2cf4/states/edit-kitchen/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.94% Day (the rest: Rs, letter edges, the blur behind); not seen on Android"
 SCR-C-PinMapScreen/edit-on-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/edit-on-map/,,
 SCR-C-PlacedScreen/eta-big,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/eta-big/,2026-12-10,pass 1; preview 0.36% (Rs)
 SCR-C-PlacedScreen/eta-late,ST,map,apps/customer/src/screens/PlacedScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/eta-late/,2026-12-10,"pass 1; preview 0.53%: the held line needs the last minute shown, which a static preview has not"
@@ -80,7 +80,7 @@ SCR-C-PinMapScreen/pin-details,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/st
 SCR-C-PinMapScreen/pin-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/pin-map/,,
 SCR-C-PinMapScreen/pin-map-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/pin-map-far/,,
 SCR-C-PinMapScreen/pin-map-far-off,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/pin-map-far-off/,,
-SCR-A-AdminCity/remove-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/remove-kitchen/,,
+SCR-A-AdminCity/remove-kitchen,ST,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,BUILT,FND-0143,,E2: evidence/web/62d2cf4/states/remove-kitchen/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.73% Day (the rest: Rs, letter edges, the blur behind); not seen on Android"
 SCR-C-OtpSheet/signin-code,ST,map,apps/customer/src/screens/SignInSteps.tsx,DIFFERS,BUILT,FND-0134,,E2: evidence/web/62d2cf4/states/signin-code/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.24%; reachable when the ways are on, which the app cannot read yet; answers are mock"
 SCR-C-OtpSheet/signin-email,ST,map,apps/customer/src/screens/SignInSteps.tsx,DIFFERS,BUILT,FND-0134,,E2: evidence/web/62d2cf4/states/signin-email/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.23%; reachable when the ways are on, which the app cannot read yet; answers are mock"
 SCR-C-OtpSheet/signin-number,ST,map,apps/customer/src/screens/SignInSteps.tsx,DIFFERS,BUILT,FND-0134,,E2: evidence/web/62d2cf4/states/signin-number/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.25%; reachable when the ways are on, which the app cannot read yet; answers are mock"
@@ -110,10 +110,10 @@ SCR-R-RiderScreen/rider-today,ST,map,apps/rider/src/screens/RiderScreen.tsx,DIFF
 SCR-R-RiderScreen/rider-me,ST,map,apps/rider/src/screens/RiderScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/rider-me/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.00% Day (the rest is Rs, DEC-22); not seen on Android"
 SCR-A-AdminGate/admin-signin,ST,map,apps/admin-ops/src/screens/AdminGate.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-signin/,2026-12-10,pass 1 built from web's phone-true layout; pixel hint under 0.4%; not seen on Android
 SCR-A-AdminGate/admin-not-admin,ST,map,apps/admin-ops/src/screens/AdminGate.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,2026-12-10,pass 1 built on StaffLanding from web's phone-true layout; pixel hint 0.25%; not seen on Android
-SCR-A-AdminScreen/admin-home,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-home/,,
-SCR-A-AdminCity/admin-city,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-city/,,
-SCR-A-AdminNumbers/admin-numbers,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-numbers/,,
-SCR-A-AdminSettings/admin-settings,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-settings/,,
+SCR-A-AdminScreen/admin-home,ST,map,apps/admin-ops/src/screens/AdminScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-home/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.18% Day (the rest: Rs, letter edges); not seen on Android"
+SCR-A-AdminCity/admin-city,ST,map,apps/admin-ops/src/screens/AdminCity.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-city/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.10% Day (the rest: Rs, letter edges); not seen on Android"
+SCR-A-AdminNumbers/admin-numbers,ST,map,apps/admin-ops/src/screens/AdminNumbers.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-numbers/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.16% Day (the rest: Rs, letter edges); not seen on Android"
+SCR-A-AdminSettings/admin-settings,ST,map,apps/admin-ops/src/screens/AdminSettings.tsx,DIFFERS,BUILT,FND-0154,,E2: evidence/web/62d2cf4/states/admin-settings/,2026-12-10,"pass 1 from web's phone-true numbers; preview 0.50% Day (the rest: Rs, letter edges); not seen on Android"
 SCR-A-AdminDecisions/admin-rider-rules,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-rider-rules/,,
 SCR-A-AdminSim/admin-simulator,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-simulator/,,
 SCR-O-OpsScreen/ops-not-allowed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/ops-not-allowed/,,
