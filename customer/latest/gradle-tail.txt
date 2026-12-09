@@ -1,21 +1,22 @@
+> Task :react-native-mmkv:prepareLintJarForPublish
+> Task :react-native-safe-area-context:createFullJarRelease
 > Task :react-native-safe-area-context:extractProguardFiles
 > Task :react-native-safe-area-context:generateReleaseLintModel
 > Task :react-native-safe-area-context:prepareLintJarForPublish
 > Task :react-native-svg:createFullJarRelease
 > Task :react-native-svg:extractProguardFiles
 > Task :react-native-svg:generateReleaseLintModel
-> Task :app:mergeReleaseGeneratedProguardFiles
 > Task :react-native-svg:prepareLintJarForPublish
 > Task :react-native-webview:createFullJarRelease
 > Task :react-native-webview:extractProguardFiles
 > Task :react-native-webview:generateReleaseLintModel
 > Task :react-native-webview:prepareLintJarForPublish
-> Task :app:expandReleaseArtProfileWildcards
+> Task :app:generateReleaseLintVitalReportModel
 > Task :react-native-mmkv:checkReleaseAarMetadata
 > Task :react-native-mmkv:stripReleaseDebugSymbols
 > Task :react-native-mmkv:copyReleaseJniLibsProjectAndLocalJars
 > Task :react-native-mmkv:extractDeepLinksForAarRelease
-> Task :app:generateReleaseLintVitalReportModel
+> Task :app:minifyReleaseWithR8
 > Task :react-native-mmkv:extractReleaseAnnotations
 > Task :react-native-mmkv:mergeReleaseConsumerProguardFiles
 > Task :react-native-mmkv:mergeReleaseJavaResource
@@ -122,7 +123,6 @@
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-webview:writeReleaseLintModelMetadata
-> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
 > Task :expo:generateReleaseLintVitalModel
 > Task :expo-constants:generateReleaseLintVitalModel
@@ -186,7 +186,7 @@
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796853214612.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796854553577.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 15m 54s
+BUILD SUCCESSFUL in 16m 41s
 509 actionable tasks: 509 executed

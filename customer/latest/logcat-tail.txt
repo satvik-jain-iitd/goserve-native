@@ -1,15 +1,14 @@
 --------- beginning of main
-12-09 22:13:09.409  3106  3128 I ReactNativeJS: Running "main"
+12-09 22:36:38.913  3336  3358 I ReactNativeJS: Running "main"
 --------- beginning of system
-12-09 22:13:10.955   513  1822 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 22:13:16.076   513   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-09 22:13:16.084   513   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-09 22:13:16.214   513  1822 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 22:13:16.374   513   749 E AppOps  : attributionTag VCN not declared in manifest of android
-12-09 22:13:16.392   513   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-09 22:13:16.393   513   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-09 22:13:16.502   513  1822 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 22:13:16.550   513   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-09 22:13:16.560   513   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-09 22:13:16.616   513   749 E AppOps  : attributionTag VCN not declared in manifest of android
-12-09 22:13:16.717   513  3045 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml
+12-09 22:36:39.958   512  1857 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 22:36:45.418   512   547 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 22:36:45.430   512   547 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 22:36:45.567   512  1857 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 22:36:45.662   512   750 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 22:36:45.792   512   547 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 22:36:45.794   512   547 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 22:36:45.852   512  1857 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 22:36:45.862   512   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-09 22:36:45.863   512   573 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-09 22:36:46.055   512   750 E AppOps  : attributionTag VCN not declared in manifest of android
