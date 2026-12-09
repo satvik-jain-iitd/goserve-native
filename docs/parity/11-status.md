@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `58ef9de` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `f248eb3` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 195 (35%). Matched on a phone: 0 of 549. Not looked at: 355.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 197 (35%). Matched on a phone: 0 of 549. Not looked at: 353.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 934 | 17 | 56 | 0 | 2 | 119 | 0 | 1 |
+| All items | 932 | 17 | 58 | 0 | 2 | 119 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 63 |  | 12 |  |  | 4 |  |  |
+| States with a web picture | 79 | 61 |  | 14 |  |  | 4 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 124. Closed: 7. Superseded: 12.
+Open: 125. Closed: 7. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 51 | 62 | 11 | 0 |
+| Open | 51 | 63 | 11 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 35, CAPABILITY 23, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 53, BEHAVIOUR 36, CAPABILITY 23, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 114, E2 5, E1 4, E4 1. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 114, E2 5, E1 4, E4 2. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 114, E2 5, E1 4, E4 1. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 22 (BUILT 21, VERIFIED 1). Checks on Android: 3.
+Work items: 23 (BUILT 22, VERIFIED 1). Checks on Android: 3.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -103,6 +103,7 @@ Work items: 22 (BUILT 21, VERIFIED 1). Checks on Android: 3.
 | WRK-0020 | screen | InkHead, InkSearchBox, InkTag, InkIcon; the page restyled from web's numbers | REQ-01; FND-0097 | BUILT | 5405ae0 | Pass 1. The search states, five rows, recents and removed share these parts and are not compared yet. |
 | WRK-0021 | screen | InkSwitch, InkTabs, the stepper, InkSmallButton, InkDishPlate; HomeScreen on the theme | REQ-01; FND-0141 | BUILT | 72f7df3 | Pass 1. menu-far, location-off and the thali hero are next; the filter and dish sheets are on the theme only. |
 | WRK-0022 | screen | InkSheet, InkSheetTitle, InkSheetButton, sheetFoot; WhereToDeliver, LocationOffSheet on it; the bill bar | REQ-01; FND-0142; FND-0143 | BUILT | e0ab071 | States menu-far, menu-far-not-served, location-off. Preview pictures in evidence/preview/2026-12-10/. |
+| WRK-0023 | behaviour | hereRow, distanceM, NEAR_M, Spot; the here mark and the row order; the app keeps the phone's place | REQ-01; FND-0144 | BUILT | f248eb3 | Web's unit tests ported. Not yet: the server's address_near_m, and web's pick on open. |
 
 ## Decisions for the owner
 
@@ -152,9 +153,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 55 | 2026-12-10 | agent | Builder | The co-founder's letter (WRK-0018, `6b7d03e`): pixel hint 0.54%, the only difference the amount (Rs, DEC-22). 340 of 340 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 56 | 2026-12-10 | agent | Builder | Serving at (WRK-0020, `5405ae0`): shared header, search box, tag and icons, then the page from web's numbers. The owner's stacked cards move the list 75 lower than web's (FND-0140). A correction of this session: an earlier change today dropped web's short line for the blocked causes on this page (story 1734); put back. 341 of 341 tests pass. | `apps/customer/src/screens/DeliverToScreen.tsx` |
 | 57 | 2026-12-10 | agent | Checker | VER-0002: the first full Android comparison. Welcome, Get order alerts and Where does the food go on Android (`0ef09d5`) against web as a phone draws it: once the status bar is set aside, 0.95% to 1.49% of pixels differ, all letter and line edges of at most 1 dp. Five findings closed. Night is next (the Night flow is in the following run). | `evidence/android/0ef09d5/` |
 | 58 | 2026-12-10 | agent | Builder | The menu (WRK-0021, `72f7df3`): header, section, card, rows and the tab bar from web's numbers; the whole screen on the theme; Add at 0 as web (FND-0141). Pixel hint 0.88% Day. 342 of 342 tests pass. | `apps/customer/src/screens/HomeScreen.tsx` |
 | 59 | 2026-12-10 | agent | Builder | Web's sheet as a shared part and the menu's two location sheets on it (WRK-0022, `e0ab071`); the bill bar by the owner's rule M146 (FND-0142). Behind a sheet web blurs 4 px; native has web's no-glass look (FND-0143, a question for the owner). 344 of 344 tests pass. | `packages/ui-components/src/InkSheet.tsx` |
 | 60 | 2026-12-10 | agent | QA | VER-0003: Night on Android (2cde365) agrees with web's phone-true Night in its top 700 dp, 0.90 to 1.74% of pixels; MMKV builds. The Night flow now also closes and opens the app to see the pin kept. scripts/android_compare.py saved for the next runs. | `docs/parity/10-verification.csv` |
+| 61 | 2026-12-10 | agent | Builder | Story 1608 ported (WRK-0023, `f248eb3`, FND-0144): the saved row the phone is at says here and comes first. Found by the deliver-recents preview. 356 of 356 tests pass. | `apps/customer/src/lib/addresses.ts` |
