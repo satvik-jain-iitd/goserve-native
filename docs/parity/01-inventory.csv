@@ -1,0 +1,1100 @@
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f
+id,kind,grain,app,web_file,web_line,detail
+SCR-C-AccountScreen,SCR,map,C,app/src/screens/AccountScreen.tsx,1,139 lines; imported by App.tsx
+SCR-A-AdminCity,SCR,map,A,app/src/screens/AdminCity.tsx,1,355 lines; imported by screens/AdminScreen.tsx
+SCR-A-AdminDecisions,SCR,map,A,app/src/screens/AdminDecisions.tsx,1,15 lines; imported by screens/AdminSettings.tsx
+SCR-A-AdminGate,SCR,map,A,app/src/screens/AdminGate.tsx,1,15 lines; imported by App.tsx
+SCR-A-AdminMenu,SCR,map,A,app/src/screens/AdminMenu.tsx,1,179 lines; imported by screens/AdminCity.tsx
+SCR-A-AdminNumbers,SCR,map,A,app/src/screens/AdminNumbers.tsx,1,"352 lines; imported by screens/AdminGate.tsx, screens/AdminScreen.tsx, screens/AdminSettings.tsx"
+SCR-A-AdminOrders,SCR,map,A,app/src/screens/AdminOrders.tsx,1,123 lines; imported by screens/AdminScreen.tsx
+SCR-A-AdminScreen,SCR,map,A,app/src/screens/AdminScreen.tsx,1,103 lines; imported by App.tsx
+SCR-A-AdminSettings,SCR,map,A,app/src/screens/AdminSettings.tsx,1,78 lines; imported by screens/AdminScreen.tsx
+SCR-A-AdminSim,SCR,map,A,app/src/screens/AdminSim.tsx,1,137 lines; imported by screens/AdminSettings.tsx
+SCR-C-AlertsAsk,SCR,map,C,app/src/screens/AlertsAsk.tsx,1,34 lines; imported by App.tsx
+SCR-C-AreaScreen,SCR,map,C,app/src/screens/AreaScreen.tsx,1,95 lines; imported by App.tsx
+SCR-C-BillScreen,SCR,map,C,app/src/screens/BillScreen.tsx,1,"192 lines; imported by App.tsx, screens/AccountScreen.tsx, screens/PlacedScreen.tsx"
+SCR-C-CancelSheet,SCR,map,C,app/src/screens/CancelSheet.tsx,1,37 lines; imported by screens/PlacedScreen.tsx
+SCR-C-DeliverToScreen,SCR,map,C,app/src/screens/DeliverToScreen.tsx,1,"186 lines; imported by App.tsx, screens/WhereToDeliver.tsx"
+SCR-O-DemoBar,SCR,map,O,app/src/screens/DemoBar.tsx,1,12 lines; imported by App.tsx
+SCR-R-DoorCodeSheet,SCR,map,R,app/src/screens/DoorCodeSheet.tsx,1,41 lines; imported by screens/RiderScreen.tsx
+SCR-C-FeedbackSheet,SCR,map,C,app/src/screens/FeedbackSheet.tsx,1,112 lines; imported by App.tsx
+SCR-O-HealthScreen,SCR,map,O,app/src/screens/HealthScreen.tsx,1,44 lines; imported by main.tsx
+SCR-K-KitchenGate,SCR,map,K,app/src/screens/KitchenGate.tsx,1,"67 lines; imported by App.tsx, screens/KitchenScreen.tsx"
+SCR-A-KitchenLocation,SCR,map,A,app/src/screens/KitchenLocation.tsx,1,41 lines; imported by screens/AdminCity.tsx
+SCR-K-KitchenScreen,SCR,map,K,app/src/screens/KitchenScreen.tsx,1,257 lines; imported by App.tsx
+SCR-K-KitchenTools,SCR,map,K,app/src/screens/KitchenTools.tsx,1,40 lines; imported by screens/KitchenScreen.tsx
+SCR-C-LocationOffSheet,SCR,map,C,app/src/screens/LocationOffSheet.tsx,1,51 lines; imported by App.tsx
+SCR-C-MenuScreen,SCR,map,C,app/src/screens/MenuScreen.tsx,1,301 lines; imported by App.tsx
+SCR-R-MoneyNotCollectedSheet,SCR,map,R,app/src/screens/MoneyNotCollectedSheet.tsx,1,51 lines; imported by screens/RiderScreen.tsx
+SCR-C-NoKitchen,SCR,map,C,app/src/screens/NoKitchen.tsx,1,133 lines; imported by App.tsx
+SCR-C-OfflineEmpty,SCR,map,C,app/src/screens/OfflineEmpty.tsx,1,"28 lines; imported by screens/BillScreen.tsx, screens/MenuScreen.tsx"
+SCR-O-OpsScreen,SCR,map,O,app/src/screens/OpsScreen.tsx,1,46 lines; imported by App.tsx
+SCR-K-OrderSheet,SCR,map,K,app/src/screens/OrderSheet.tsx,1,56 lines; imported by screens/KitchenScreen.tsx
+SCR-C-OrdersScreen,SCR,map,C,app/src/screens/OrdersScreen.tsx,1,86 lines; imported by App.tsx
+SCR-C-OtpSheet,SCR,map,C,app/src/screens/OtpSheet.tsx,1,"279 lines; imported by App.tsx, screens/KitchenGate.tsx, screens/RiderGate.tsx; also used by: K,R"
+SCR-K-PickupCodeSheet,SCR,map,K,app/src/screens/PickupCodeSheet.tsx,1,48 lines; imported by screens/KitchenScreen.tsx
+SCR-C-PinMapScreen,SCR,map,C,app/src/screens/PinMapScreen.tsx,1,"360 lines; imported by App.tsx, screens/KitchenLocation.tsx; also used by: A"
+SCR-C-PlacedScreen,SCR,map,C,app/src/screens/PlacedScreen.tsx,1,210 lines; imported by App.tsx
+SCR-C-RateCard,SCR,map,C,app/src/screens/RateCard.tsx,1,55 lines; imported by screens/PlacedScreen.tsx
+SCR-R-RiderGate,SCR,map,R,app/src/screens/RiderGate.tsx,1,87 lines; imported by App.tsx
+SCR-R-RiderScreen,SCR,map,R,app/src/screens/RiderScreen.tsx,1,487 lines; imported by App.tsx
+SCR-C-SignIn,SCR,map,C,app/src/screens/SignIn.tsx,1,"48 lines; imported by App.tsx, screens/AccountScreen.tsx, screens/AdminScreen.tsx, screens/KitchenGate.tsx, screens/OtpSheet.tsx, screens/RiderGate.tsx; also used by: K,R,A"
+SCR-C-WhereToDeliver,SCR,map,C,app/src/screens/WhereToDeliver.tsx,1,25 lines; imported by App.tsx
+SCR-C-AccountScreen/account,ST,map,C,app/tests/e2e/screens-baseline/account.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminMenu/add-dish,ST,map,A,app/tests/e2e/screens-baseline/add-dish.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminCity/add-kitchen-location,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen-location.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminCity/add-kitchen,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-AlertsAsk/alerts-ask,ST,map,C,app/tests/e2e/screens-baseline/alerts-ask.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-BillScreen/bill-far,ST,map,C,app/tests/e2e/screens-baseline/bill-far.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-BillScreen/bill-kitchen-changed,ST,map,C,app/tests/e2e/screens-baseline/bill-kitchen-changed.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-BillScreen/bill,ST,map,C,app/tests/e2e/screens-baseline/bill.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/cancelled,ST,map,C,app/tests/e2e/screens-baseline/cancelled.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminSim/clear-everything,ST,map,A,app/tests/e2e/screens-baseline/clear-everything.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/declined,ST,map,C,app/tests/e2e/screens-baseline/declined.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-all,ST,map,C,app/tests/e2e/screens-baseline/deliver-all.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-empty,ST,map,C,app/tests/e2e/screens-baseline/deliver-empty.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-five,ST,map,C,app/tests/e2e/screens-baseline/deliver-five.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-recents,ST,map,C,app/tests/e2e/screens-baseline/deliver-recents.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-DeliverToScreen/deliver-removed,ST,map,C,app/tests/e2e/screens-baseline/deliver-removed.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-to-search,ST,map,C,app/tests/e2e/screens-baseline/deliver-to-search.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-to,ST,map,C,app/tests/e2e/screens-baseline/deliver-to.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminMenu/dish-edit,ST,map,A,app/tests/e2e/screens-baseline/dish-edit.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminCity/edit-kitchen,ST,map,A,app/tests/e2e/screens-baseline/edit-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/edit-on-map,ST,map,C,app/tests/e2e/screens-baseline/edit-on-map.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-big,ST,map,C,app/tests/e2e/screens-baseline/eta-big.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-late,ST,map,C,app/tests/e2e/screens-baseline/eta-late.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-working,ST,map,C,app/tests/e2e/screens-baseline/eta-working.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-AreaScreen/first-open-ask,ST,map,C,app/tests/e2e/screens-baseline/first-open-ask.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/first-open-pin,ST,map,C,app/tests/e2e/screens-baseline/first-open-pin.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-NoKitchen/founder-note,ST,map,C,app/tests/e2e/screens-baseline/founder-note.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-KitchenLocation/kitchen-pin,ST,map,A,app/tests/e2e/screens-baseline/kitchen-pin.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-LocationOffSheet/location-off,ST,map,C,app/tests/e2e/screens-baseline/location-off.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-WhereToDeliver/menu-far-not-served,ST,map,C,app/tests/e2e/screens-baseline/menu-far-not-served.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-WhereToDeliver/menu-far,ST,map,C,app/tests/e2e/screens-baseline/menu-far.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-MenuScreen/menu,ST,map,C,app/tests/e2e/screens-baseline/menu.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-NoKitchen/no-kitchen,ST,map,C,app/tests/e2e/screens-baseline/no-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-K-OrderSheet/order-decline,ST,map,K,app/tests/e2e/screens-baseline/order-decline.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-K-OrderSheet/order-sheet,ST,map,K,app/tests/e2e/screens-baseline/order-sheet.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-OrdersScreen/orders,ST,map,C,app/tests/e2e/screens-baseline/orders.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-details,ST,map,C,app/tests/e2e/screens-baseline/pin-details.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-map-far,ST,map,C,app/tests/e2e/screens-baseline/pin-map-far.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-map,ST,map,C,app/tests/e2e/screens-baseline/pin-map.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-A-AdminCity/remove-kitchen,ST,map,A,app/tests/e2e/screens-baseline/remove-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/signin-code,ST,map,C,app/tests/e2e/screens-baseline/signin-code.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-OtpSheet/signin-email,ST,map,C,app/tests/e2e/screens-baseline/signin-email.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-OtpSheet/signin-number,ST,map,C,app/tests/e2e/screens-baseline/signin-number.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-OtpSheet/signin-password,ST,map,C,app/tests/e2e/screens-baseline/signin-password.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-PlacedScreen/tracker-rider-row,ST,map,C,app/tests/e2e/screens-baseline/tracker-rider-row.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/welcome-phone,ST,map,C,app/tests/e2e/screens-baseline/welcome-phone.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/welcome-three,ST,map,C,app/tests/e2e/screens-baseline/welcome-three.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
+SCR-C-OtpSheet/welcome,ST,map,C,app/tests/e2e/screens-baseline/welcome.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+CMP-AdjustLines,CMP,map,,app/src/ui/AdjustLines.tsx,6,
+CMP-CodeBoxes,CMP,map,,app/src/ui/CodeBoxes.tsx,5,
+CMP-KadhaiIcon,CMP,map,,app/src/ui/LineIcons.tsx,4,
+CMP-ScooterIcon,CMP,map,,app/src/ui/LineIcons.tsx,12,
+CMP-OrderCapsule,CMP,map,,app/src/ui/OrderCapsule.tsx,15,
+CMP-Styleguide,CMP,map,,app/src/ui/Styleguide.tsx,13,
+CMP-Thali,CMP,map,,app/src/ui/Thali.tsx,5,
+CMP-Button,CMP,map,,app/src/ui/index.tsx,8,
+CMP-AppBar,CMP,map,,app/src/ui/index.tsx,12,
+CMP-DishPlate,CMP,map,,app/src/ui/index.tsx,23,
+CMP-Tile,CMP,map,,app/src/ui/index.tsx,33,
+CMP-Chip,CMP,map,,app/src/ui/index.tsx,47,
+CMP-JoinedBar,CMP,map,,app/src/ui/index.tsx,52,
+CMP-ClearCross,CMP,map,,app/src/ui/index.tsx,57,
+CMP-Stepper,CMP,map,,app/src/ui/index.tsx,65,
+CMP-StickyBar,CMP,map,,app/src/ui/index.tsx,75,
+CMP-Timeline,CMP,map,,app/src/ui/index.tsx,79,
+CMP-Sheet,CMP,map,,app/src/ui/index.tsx,106,
+CMP-DangerSheet,CMP,map,,app/src/ui/index.tsx,126,
+CMP-Empty,CMP,map,,app/src/ui/index.tsx,157,
+CMP-Waiting,CMP,map,,app/src/ui/index.tsx,169,
+CMP-Skeleton,CMP,map,,app/src/ui/index.tsx,183,
+CMP-VegMark,CMP,map,,app/src/ui/index.tsx,192,
+CMP-Tabs,CMP,map,,app/src/ui/index.tsx,220,
+CMP-CUSTOMER_TABS,CMP,map,,app/src/ui/index.tsx,233,
+CMP-TabBar,CMP,map,,app/src/ui/index.tsx,237,
+CMP-Lockup,CMP,map,,app/src/ui/index.tsx,243,
+CMP-StaffLanding,CMP,map,,app/src/ui/index.tsx,248,
+CMP-NoteBand,CMP,map,,app/src/ui/index.tsx,268,
+CMP-TornTop,CMP,map,,app/src/ui/index.tsx,275,
+LIB-addresses,LIB,map,,app/src/lib/addresses.ts,1,67 lines
+LIB-admin,LIB,map,,app/src/lib/admin.ts,1,241 lines
+LIB-afterMotion,LIB,map,,app/src/lib/afterMotion.ts,1,22 lines
+LIB-alerts,LIB,map,,app/src/lib/alerts.ts,1,32 lines
+LIB-analytics,LIB,map,,app/src/lib/analytics.ts,1,35 lines
+LIB-area,LIB,map,,app/src/lib/area.ts,1,105 lines
+LIB-arriving,LIB,map,,app/src/lib/arriving.ts,1,43 lines
+LIB-asked,LIB,map,,app/src/lib/asked.ts,1,33 lines
+LIB-auth,LIB,map,,app/src/lib/auth.ts,1,92 lines
+LIB-autopilot,LIB,map,,app/src/lib/autopilot.ts,1,32 lines
+LIB-back,LIB,map,,app/src/lib/back.ts,1,83 lines
+LIB-browse,LIB,map,,app/src/lib/browse.ts,1,20 lines
+LIB-capsule,LIB,map,,app/src/lib/capsule.ts,1,70 lines
+LIB-cart,LIB,map,,app/src/lib/cart.ts,1,72 lines
+LIB-clock,LIB,map,,app/src/lib/clock.ts,1,5 lines
+LIB-deliveryCode,LIB,map,,app/src/lib/deliveryCode.ts,1,37 lines
+LIB-deviceOwner,LIB,map,,app/src/lib/deviceOwner.ts,1,51 lines
+LIB-doorMethods,LIB,map,,app/src/lib/doorMethods.ts,1,21 lines
+LIB-draft,LIB,map,,app/src/lib/draft.ts,1,34 lines
+LIB-earlyFriend,LIB,map,,app/src/lib/earlyFriend.ts,1,26 lines
+LIB-errorLines,LIB,map,,app/src/lib/errorLines.ts,1,49 lines
+LIB-eta,LIB,map,,app/src/lib/eta.ts,1,31 lines
+LIB-feeLoaded,LIB,map,,app/src/lib/feeLoaded.ts,1,26 lines
+LIB-feeSetting,LIB,map,,app/src/lib/feeSetting.ts,1,25 lines
+LIB-feedback,LIB,map,,app/src/lib/feedback.ts,1,126 lines
+LIB-feedbackForm,LIB,map,,app/src/lib/feedbackForm.ts,1,18 lines
+LIB-founderLetter,LIB,map,,app/src/lib/founderLetter.ts,1,24 lines
+LIB-handoverCode,LIB,map,,app/src/lib/handoverCode.ts,1,129 lines
+LIB-handoverSwitch,LIB,map,,app/src/lib/handoverSwitch.ts,1,20 lines
+LIB-health,LIB,map,,app/src/lib/health.ts,1,50 lines
+LIB-home,LIB,map,,app/src/lib/home.ts,1,31 lines
+LIB-hours,LIB,map,,app/src/lib/hours.ts,1,22 lines
+LIB-incentive,LIB,map,,app/src/lib/incentive.ts,1,43 lines
+LIB-kitchen,LIB,map,,app/src/lib/kitchen.ts,1,151 lines
+LIB-live,LIB,map,,app/src/lib/live.ts,1,65 lines
+LIB-liveMenu,LIB,map,,app/src/lib/liveMenu.ts,1,16 lines
+LIB-locate,LIB,map,,app/src/lib/locate.ts,1,189 lines
+LIB-menu,LIB,map,,app/src/lib/menu.ts,1,70 lines
+LIB-money,LIB,map,,app/src/lib/money.ts,1,9 lines
+LIB-ops,LIB,map,,app/src/lib/ops.ts,1,68 lines
+LIB-orders,LIB,map,,app/src/lib/orders.ts,1,127 lines
+LIB-ordersV2,LIB,map,,app/src/lib/ordersV2.ts,1,74 lines
+LIB-otp,LIB,map,,app/src/lib/otp.ts,1,125 lines
+LIB-otpGate,LIB,map,,app/src/lib/otpGate.ts,1,35 lines
+LIB-otpSwitch,LIB,map,,app/src/lib/otpSwitch.ts,1,62 lines
+LIB-pastDays,LIB,map,,app/src/lib/pastDays.ts,1,58 lines
+LIB-payGateway,LIB,map,,app/src/lib/payGateway.ts,1,29 lines
+LIB-payMethods,LIB,map,,app/src/lib/payMethods.ts,1,59 lines
+LIB-payments,LIB,map,,app/src/lib/payments.ts,1,36 lines
+LIB-photo,LIB,map,,app/src/lib/photo.ts,1,25 lines
+LIB-pinMap,LIB,map,,app/src/lib/pinMap.ts,1,55 lines
+LIB-place,LIB,map,,app/src/lib/place.ts,1,45 lines
+LIB-placeSearch,LIB,map,,app/src/lib/placeSearch.ts,1,63 lines
+LIB-platform,LIB,map,,app/src/lib/platform.ts,1,4 lines
+LIB-profile,LIB,map,,app/src/lib/profile.ts,1,36 lines
+LIB-push,LIB,map,,app/src/lib/push.ts,1,95 lines
+LIB-pushNative,LIB,map,,app/src/lib/pushNative.ts,1,104 lines
+LIB-quote,LIB,map,,app/src/lib/quote.ts,1,37 lines
+LIB-rating,LIB,map,,app/src/lib/rating.ts,1,46 lines
+LIB-recents,LIB,map,,app/src/lib/recents.ts,1,46 lines
+LIB-resume,LIB,map,,app/src/lib/resume.ts,1,6 lines
+LIB-rider,LIB,map,,app/src/lib/rider.ts,1,63 lines
+LIB-riderMap,LIB,map,,app/src/lib/riderMap.ts,1,43 lines
+LIB-riderName,LIB,map,,app/src/lib/riderName.ts,1,8 lines
+LIB-riderTrack,LIB,map,,app/src/lib/riderTrack.ts,1,25 lines
+LIB-roles,LIB,map,,app/src/lib/roles.ts,1,13 lines
+LIB-scrollEdges,LIB,map,,app/src/lib/scrollEdges.ts,1,22 lines
+LIB-session,LIB,map,,app/src/lib/session.ts,1,30 lines
+LIB-shellBridge,LIB,map,,app/src/lib/shellBridge.ts,1,62 lines
+LIB-signals,LIB,map,,app/src/lib/signals.ts,1,16 lines
+LIB-sim,LIB,map,,app/src/lib/sim.ts,1,78 lines
+LIB-supabase,LIB,map,,app/src/lib/supabase.ts,1,78 lines
+LIB-supportPhone,LIB,map,,app/src/lib/supportPhone.ts,1,36 lines
+LIB-swapSetting,LIB,map,,app/src/lib/swapSetting.ts,1,25 lines
+LIB-theme,LIB,map,,app/src/lib/theme.ts,1,24 lines
+LIB-trace,LIB,map,,app/src/lib/trace.ts,1,12 lines
+LIB-trail,LIB,map,,app/src/lib/trail.ts,1,12 lines
+LIB-updates,LIB,map,,app/src/lib/updates.ts,1,24 lines
+LIB-useLiveOrders,LIB,map,,app/src/lib/useLiveOrders.ts,1,68 lines
+LIB-useNowOnline,LIB,map,,app/src/lib/useNowOnline.ts,1,15 lines
+LIB-useOffers,LIB,map,,app/src/lib/useOffers.ts,1,55 lines
+LIB-useOps,LIB,map,,app/src/lib/useOps.ts,1,53 lines
+LIB-validate,LIB,map,,app/src/lib/validate.ts,1,29 lines
+LIB-zoomLock,LIB,map,,app/src/lib/zoomLock.ts,1,5 lines
+CSS-app.css:.above-btn,CSS,pixel,,app/src/styles/app.css,85,
+CSS-app.css:.accepted,CSS,pixel,,app/src/styles/app.css,56,
+CSS-app.css:.actions,CSS,pixel,,app/src/styles/app.css,40,
+CSS-app.css:.badge,CSS,pixel,,app/src/styles/app.css,54,
+CSS-app.css:.bar,CSS,pixel,,app/src/styles/app.css,33,
+CSS-app.css:.below,CSS,pixel,,app/src/styles/app.css,18,
+CSS-app.css:.btn,CSS,pixel,,app/src/styles/app.css,28,
+CSS-app.css:.credit,CSS,pixel,,app/src/styles/app.css,27,
+CSS-app.css:.current,CSS,pixel,,app/src/styles/app.css,64,
+CSS-app.css:.demobar,CSS,pixel,,app/src/styles/app.css,67,
+CSS-app.css:.dish,CSS,pixel,,app/src/styles/app.css,22,
+CSS-app.css:.dish-actions,CSS,pixel,,app/src/styles/app.css,39,
+CSS-app.css:.dish-body,CSS,pixel,,app/src/styles/app.css,24,
+CSS-app.css:.dish-name,CSS,pixel,,app/src/styles/app.css,25,
+CSS-app.css:.dishes,CSS,pixel,,app/src/styles/app.css,21,
+CSS-app.css:.done,CSS,pixel,,app/src/styles/app.css,63,
+CSS-app.css:.error,CSS,pixel,,app/src/styles/app.css,44,
+CSS-app.css:.fail,CSS,pixel,,app/src/styles/app.css,79,
+CSS-app.css:.feedback-btn,CSS,pixel,,app/src/styles/app.css,82,
+CSS-app.css:.feedback-sent,CSS,pixel,,app/src/styles/app.css,84,
+CSS-app.css:.feedback-sent-title,CSS,pixel,,app/src/styles/app.css,86,
+CSS-app.css:.field,CSS,pixel,,app/src/styles/app.css,37,
+CSS-app.css:.frame,CSS,pixel,,app/src/styles/app.css,96,
+CSS-app.css:.ghost,CSS,pixel,,app/src/styles/app.css,30,
+CSS-app.css:.legal,CSS,pixel,,app/src/styles/app.css,91,
+CSS-app.css:.line,CSS,pixel,,app/src/styles/app.css,35,
+CSS-app.css:.lines,CSS,pixel,,app/src/styles/app.css,34,
+CSS-app.css:.metrics,CSS,pixel,,app/src/styles/app.css,74,
+CSS-app.css:.note,CSS,pixel,,app/src/styles/app.css,42,
+CSS-app.css:.notice,CSS,pixel,,app/src/styles/app.css,43,
+CSS-app.css:.panes,CSS,pixel,,app/src/styles/app.css,69,
+CSS-app.css:.placed,CSS,pixel,,app/src/styles/app.css,55,
+CSS-app.css:.preparing,CSS,pixel,,app/src/styles/app.css,57,
+CSS-app.css:.price,CSS,pixel,,app/src/styles/app.css,26,
+CSS-app.css:.qty,CSS,pixel,,app/src/styles/app.css,36,
+CSS-app.css:.ready,CSS,pixel,,app/src/styles/app.css,58,
+CSS-app.css:.roles,CSS,pixel,,app/src/styles/app.css,47,
+CSS-app.css:.sheet,CSS,pixel,,app/src/styles/app.css,88,
+CSS-app.css:.sheet-back,CSS,pixel,,app/src/styles/app.css,87,
+CSS-app.css:.shell,CSS,pixel,,app/src/styles/app.css,7,
+CSS-app.css:.small,CSS,pixel,,app/src/styles/app.css,29,
+CSS-app.css:.split,CSS,pixel,,app/src/styles/app.css,68,
+CSS-app.css:.sr-only,CSS,pixel,,app/src/styles/app.css,98,
+CSS-app.css:.step,CSS,pixel,,app/src/styles/app.css,62,
+CSS-app.css:.ticket,CSS,pixel,,app/src/styles/app.css,49,
+CSS-app.css:.ticket-head,CSS,pixel,,app/src/styles/app.css,50,
+CSS-app.css:.ticket-lines,CSS,pixel,,app/src/styles/app.css,51,
+CSS-app.css:.tickets,CSS,pixel,,app/src/styles/app.css,48,
+CSS-app.css:.total,CSS,pixel,,app/src/styles/app.css,41,
+CSS-app.css:.tracker,CSS,pixel,,app/src/styles/app.css,61,
+CSS-app.css:.ui-btn,CSS,pixel,,app/src/styles/app.css,53,
+CSS-app.css:.ui-foot,CSS,pixel,,app/src/styles/app.css,111,
+CSS-app.css:.ui-group,CSS,pixel,,app/src/styles/app.css,108,
+CSS-app.css:.ui-inner,CSS,pixel,,app/src/styles/app.css,108,
+CSS-app.css:.ui-left,CSS,pixel,,app/src/styles/app.css,111,
+CSS-app.css:.ui-row-label,CSS,pixel,,app/src/styles/app.css,110,
+CSS-app.css:.ui-row-plain,CSS,pixel,,app/src/styles/app.css,110,
+CSS-ui.css:.accepted,CSS,pixel,,app/src/ui/ui.css,74,
+CSS-ui.css:.bad,CSS,pixel,,app/src/ui/ui.css,708,
+CSS-ui.css:.badge,CSS,pixel,,app/src/ui/ui.css,203,
+CSS-ui.css:.bar,CSS,pixel,,app/src/ui/ui.css,51,
+CSS-ui.css:.big,CSS,pixel,,app/src/ui/ui.css,13,
+CSS-ui.css:.bill-foot,CSS,pixel,,app/src/ui/ui.css,145,
+CSS-ui.css:.bill-foot-row,CSS,pixel,,app/src/ui/ui.css,1118,
+CSS-ui.css:.body,CSS,pixel,,app/src/ui/ui.css,181,
+CSS-ui.css:.cancelled,CSS,pixel,,app/src/ui/ui.css,79,
+CSS-ui.css:.capsule-room,CSS,pixel,,app/src/ui/ui.css,1259,
+CSS-ui.css:.closed-grey,CSS,pixel,,app/src/ui/ui.css,941,
+CSS-ui.css:.cooking,CSS,pixel,,app/src/ui/ui.css,75,
+CSS-ui.css:.cramped,CSS,pixel,,app/src/ui/ui.css,1000,
+CSS-ui.css:.dal,CSS,pixel,,app/src/ui/ui.css,1013,
+CSS-ui.css:.danger,CSS,pixel,,app/src/ui/ui.css,440,
+CSS-ui.css:.danger-fill,CSS,pixel,,app/src/ui/ui.css,547,
+CSS-ui.css:.delivered,CSS,pixel,,app/src/ui/ui.css,78,
+CSS-ui.css:.display,CSS,pixel,,app/src/ui/ui.css,7,
+CSS-ui.css:.done,CSS,pixel,,app/src/ui/ui.css,88,
+CSS-ui.css:.error,CSS,pixel,,app/src/ui/ui.css,134,
+CSS-ui.css:.feedback-sent,CSS,pixel,,app/src/ui/ui.css,1320,
+CSS-ui.css:.float,CSS,pixel,,app/src/ui/ui.css,144,
+CSS-ui.css:.ghost,CSS,pixel,,app/src/ui/ui.css,12,
+CSS-ui.css:.go,CSS,pixel,,app/src/ui/ui.css,164,
+CSS-ui.css:.gs-here-dot,CSS,pixel,,app/src/ui/ui.css,775,
+CSS-ui.css:.gs-kitchen-in,CSS,pixel,,app/src/ui/ui.css,904,
+CSS-ui.css:.gs-kitchen-mark,CSS,pixel,,app/src/ui/ui.css,903,
+CSS-ui.css:.gs-kitchen-pin,CSS,pixel,,app/src/ui/ui.css,535,
+CSS-ui.css:.gs-kitchen-tag,CSS,pixel,,app/src/ui/ui.css,906,
+CSS-ui.css:.gs-lab,CSS,pixel,,app/src/ui/ui.css,815,
+CSS-ui.css:.gs-lab-you,CSS,pixel,,app/src/ui/ui.css,819,
+CSS-ui.css:.gs-noglass,CSS,pixel,,app/src/ui/ui.css,1237,
+CSS-ui.css:.gs-pin,CSS,pixel,,app/src/ui/ui.css,539,
+CSS-ui.css:.gs-pin-wrap,CSS,pixel,,app/src/ui/ui.css,534,
+CSS-ui.css:.gs-rdot,CSS,pixel,,app/src/ui/ui.css,818,
+CSS-ui.css:.here,CSS,pixel,,app/src/ui/ui.css,844,
+CSS-ui.css:.icon,CSS,pixel,,app/src/ui/ui.css,170,
+CSS-ui.css:.in,CSS,pixel,,app/src/ui/ui.css,1065,
+CSS-ui.css:.khaki,CSS,pixel,,app/src/ui/ui.css,26,
+CSS-ui.css:.leaflet-container,CSS,pixel,,app/src/ui/ui.css,537,
+CSS-ui.css:.lime,CSS,pixel,,app/src/ui/ui.css,924,
+CSS-ui.css:.meta,CSS,pixel,,app/src/ui/ui.css,156,
+CSS-ui.css:.mono,CSS,pixel,,app/src/ui/ui.css,6,
+CSS-ui.css:.mono-input,CSS,pixel,,app/src/ui/ui.css,228,
+CSS-ui.css:.no-tag,CSS,pixel,,app/src/ui/ui.css,907,
+CSS-ui.css:.nonveg,CSS,pixel,,app/src/ui/ui.css,197,
+CSS-ui.css:.not-set-up,CSS,pixel,,app/src/ui/ui.css,961,
+CSS-ui.css:.now,CSS,pixel,,app/src/ui/ui.css,90,
+CSS-ui.css:.off,CSS,pixel,,app/src/ui/ui.css,595,
+CSS-ui.css:.offline,CSS,pixel,,app/src/ui/ui.css,532,
+CSS-ui.css:.on,CSS,pixel,,app/src/ui/ui.css,37,
+CSS-ui.css:.otp-box,CSS,pixel,,app/src/ui/ui.css,473,
+CSS-ui.css:.otp-boxes,CSS,pixel,,app/src/ui/ui.css,475,
+CSS-ui.css:.otp-choices,CSS,pixel,,app/src/ui/ui.css,477,
+CSS-ui.css:.otp-phone,CSS,pixel,,app/src/ui/ui.css,289,
+CSS-ui.css:.otp-toast,CSS,pixel,,app/src/ui/ui.css,485,
+CSS-ui.css:.out,CSS,pixel,,app/src/ui/ui.css,77,
+CSS-ui.css:.p,CSS,pixel,,app/src/ui/ui.css,1007,
+CSS-ui.css:.page,CSS,pixel,,app/src/ui/ui.css,188,
+CSS-ui.css:.pager,CSS,pixel,,app/src/ui/ui.css,186,
+CSS-ui.css:.paneer,CSS,pixel,,app/src/ui/ui.css,1015,
+CSS-ui.css:.photo,CSS,pixel,,app/src/ui/ui.css,178,
+CSS-ui.css:.placed,CSS,pixel,,app/src/ui/ui.css,73,
+CSS-ui.css:.price-pair,CSS,pixel,,app/src/ui/ui.css,189,
+CSS-ui.css:.raita,CSS,pixel,,app/src/ui/ui.css,1017,
+CSS-ui.css:.ready,CSS,pixel,,app/src/ui/ui.css,76,
+CSS-ui.css:.rice,CSS,pixel,,app/src/ui/ui.css,1011,
+CSS-ui.css:.rider,CSS,pixel,,app/src/ui/ui.css,541,
+CSS-ui.css:.risky,CSS,pixel,,app/src/ui/ui.css,929,
+CSS-ui.css:.rotis,CSS,pixel,,app/src/ui/ui.css,1009,
+CSS-ui.css:.salad,CSS,pixel,,app/src/ui/ui.css,1019,
+CSS-ui.css:.sg-icons,CSS,pixel,,app/src/ui/ui.css,1169,
+CSS-ui.css:.small,CSS,pixel,,app/src/ui/ui.css,80,
+CSS-ui.css:.sold,CSS,pixel,,app/src/ui/ui.css,261,
+CSS-ui.css:.steam,CSS,pixel,,app/src/ui/ui.css,1021,
+CSS-ui.css:.text,CSS,pixel,,app/src/ui/ui.css,401,
+CSS-ui.css:.ui-account,CSS,pixel,,app/src/ui/ui.css,330,
+CSS-ui.css:.ui-add-more,CSS,pixel,,app/src/ui/ui.css,287,
+CSS-ui.css:.ui-addr,CSS,pixel,,app/src/ui/ui.css,296,
+CSS-ui.css:.ui-after,CSS,pixel,,app/src/ui/ui.css,293,
+CSS-ui.css:.ui-alarm-fact,CSS,pixel,,app/src/ui/ui.css,1190,
+CSS-ui.css:.ui-alert-sample,CSS,pixel,,app/src/ui/ui.css,1040,
+CSS-ui.css:.ui-appbar,CSS,pixel,,app/src/ui/ui.css,18,
+CSS-ui.css:.ui-appbar-text,CSS,pixel,,app/src/ui/ui.css,19,
+CSS-ui.css:.ui-arrive,CSS,pixel,,app/src/ui/ui.css,1051,
+CSS-ui.css:.ui-await,CSS,pixel,,app/src/ui/ui.css,1050,
+CSS-ui.css:.ui-back,CSS,pixel,,app/src/ui/ui.css,15,
+CSS-ui.css:.ui-back-tight,CSS,pixel,,app/src/ui/ui.css,1105,
+CSS-ui.css:.ui-bar,CSS,pixel,,app/src/ui/ui.css,793,
+CSS-ui.css:.ui-bar-fail,CSS,pixel,,app/src/ui/ui.css,1125,
+CSS-ui.css:.ui-bar-note,CSS,pixel,,app/src/ui/ui.css,508,
+CSS-ui.css:.ui-bellbadge,CSS,pixel,,app/src/ui/ui.css,828,
+CSS-ui.css:.ui-bottom,CSS,pixel,,app/src/ui/ui.css,299,
+CSS-ui.css:.ui-btn,CSS,pixel,,app/src/ui/ui.css,10,
+CSS-ui.css:.ui-call,CSS,pixel,,app/src/ui/ui.css,397,
+CSS-ui.css:.ui-call-name,CSS,pixel,,app/src/ui/ui.css,398,
+CSS-ui.css:.ui-call-no,CSS,pixel,,app/src/ui/ui.css,399,
+CSS-ui.css:.ui-cancel-rows,CSS,pixel,,app/src/ui/ui.css,964,
+CSS-ui.css:.ui-capsule,CSS,pixel,,app/src/ui/ui.css,1252,
+CSS-ui.css:.ui-capsule-go,CSS,pixel,,app/src/ui/ui.css,1258,
+CSS-ui.css:.ui-capsule-icon,CSS,pixel,,app/src/ui/ui.css,1254,
+CSS-ui.css:.ui-capsule-slot,CSS,pixel,,app/src/ui/ui.css,1251,
+CSS-ui.css:.ui-capsule-words,CSS,pixel,,app/src/ui/ui.css,1255,
+CSS-ui.css:.ui-card-btn,CSS,pixel,,app/src/ui/ui.css,720,
+CSS-ui.css:.ui-cash,CSS,pixel,,app/src/ui/ui.css,408,
+CSS-ui.css:.ui-cat-row,CSS,pixel,,app/src/ui/ui.css,655,
+CSS-ui.css:.ui-cats,CSS,pixel,,app/src/ui/ui.css,654,
+CSS-ui.css:.ui-center,CSS,pixel,,app/src/ui/ui.css,303,
+CSS-ui.css:.ui-chip,CSS,pixel,,app/src/ui/ui.css,15,
+CSS-ui.css:.ui-chip-box,CSS,pixel,,app/src/ui/ui.css,726,
+CSS-ui.css:.ui-chip-warn,CSS,pixel,,app/src/ui/ui.css,533,
+CSS-ui.css:.ui-chips,CSS,pixel,,app/src/ui/ui.css,35,
+CSS-ui.css:.ui-circle,CSS,pixel,,app/src/ui/ui.css,674,
+CSS-ui.css:.ui-city,CSS,pixel,,app/src/ui/ui.css,442,
+CSS-ui.css:.ui-clear,CSS,pixel,,app/src/ui/ui.css,660,
+CSS-ui.css:.ui-clear-x,CSS,pixel,,app/src/ui/ui.css,988,
+CSS-ui.css:.ui-clock,CSS,pixel,,app/src/ui/ui.css,63,
+CSS-ui.css:.ui-closed,CSS,pixel,,app/src/ui/ui.css,241,
+CSS-ui.css:.ui-closed-ask,CSS,pixel,,app/src/ui/ui.css,257,
+CSS-ui.css:.ui-closed-main,CSS,pixel,,app/src/ui/ui.css,243,
+CSS-ui.css:.ui-closed-note,CSS,pixel,,app/src/ui/ui.css,945,
+CSS-ui.css:.ui-closed-sub,CSS,pixel,,app/src/ui/ui.css,259,
+CSS-ui.css:.ui-code-boxes,CSS,pixel,,app/src/ui/ui.css,1148,
+CSS-ui.css:.ui-code-line,CSS,pixel,,app/src/ui/ui.css,1152,
+CSS-ui.css:.ui-code-row,CSS,pixel,,app/src/ui/ui.css,1279,
+CSS-ui.css:.ui-code-wait,CSS,pixel,,app/src/ui/ui.css,1282,
+CSS-ui.css:.ui-count,CSS,pixel,,app/src/ui/ui.css,268,
+CSS-ui.css:.ui-credit,CSS,pixel,,app/src/ui/ui.css,714,
+CSS-ui.css:.ui-danger,CSS,pixel,,app/src/ui/ui.css,573,
+CSS-ui.css:.ui-danger-acts,CSS,pixel,,app/src/ui/ui.css,587,
+CSS-ui.css:.ui-danger-after,CSS,pixel,,app/src/ui/ui.css,590,
+CSS-ui.css:.ui-danger-fact,CSS,pixel,,app/src/ui/ui.css,580,
+CSS-ui.css:.ui-danger-head,CSS,pixel,,app/src/ui/ui.css,574,
+CSS-ui.css:.ui-danger-helper,CSS,pixel,,app/src/ui/ui.css,586,
+CSS-ui.css:.ui-danger-input,CSS,pixel,,app/src/ui/ui.css,585,
+CSS-ui.css:.ui-danger-kicker,CSS,pixel,,app/src/ui/ui.css,577,
+CSS-ui.css:.ui-danger-label,CSS,pixel,,app/src/ui/ui.css,583,
+CSS-ui.css:.ui-danger-sentence,CSS,pixel,,app/src/ui/ui.css,579,
+CSS-ui.css:.ui-danger-text,CSS,pixel,,app/src/ui/ui.css,558,
+CSS-ui.css:.ui-day-total,CSS,pixel,,app/src/ui/ui.css,438,
+CSS-ui.css:.ui-decline,CSS,pixel,,app/src/ui/ui.css,626,
+CSS-ui.css:.ui-declined,CSS,pixel,,app/src/ui/ui.css,325,
+CSS-ui.css:.ui-declined-title,CSS,pixel,,app/src/ui/ui.css,1144,
+CSS-ui.css:.ui-declined-when,CSS,pixel,,app/src/ui/ui.css,635,
+CSS-ui.css:.ui-delete-row,CSS,pixel,,app/src/ui/ui.css,610,
+CSS-ui.css:.ui-deliver,CSS,pixel,,app/src/ui/ui.css,359,
+CSS-ui.css:.ui-deliver-to,CSS,pixel,,app/src/ui/ui.css,718,
+CSS-ui.css:.ui-details,CSS,pixel,,app/src/ui/ui.css,551,
+CSS-ui.css:.ui-dish-act,CSS,pixel,,app/src/ui/ui.css,278,
+CSS-ui.css:.ui-dish-acts,CSS,pixel,,app/src/ui/ui.css,463,
+CSS-ui.css:.ui-dish-body,CSS,pixel,,app/src/ui/ui.css,273,
+CSS-ui.css:.ui-dish-count,CSS,pixel,,app/src/ui/ui.css,277,
+CSS-ui.css:.ui-dish-head,CSS,pixel,,app/src/ui/ui.css,274,
+CSS-ui.css:.ui-dish-hint,CSS,pixel,,app/src/ui/ui.css,613,
+CSS-ui.css:.ui-dish-line,CSS,pixel,,app/src/ui/ui.css,593,
+CSS-ui.css:.ui-dish-main,CSS,pixel,,app/src/ui/ui.css,594,
+CSS-ui.css:.ui-dish-name,CSS,pixel,,app/src/ui/ui.css,429,
+CSS-ui.css:.ui-dish-photo,CSS,pixel,,app/src/ui/ui.css,272,
+CSS-ui.css:.ui-dish-photo-ph,CSS,pixel,,app/src/ui/ui.css,601,
+CSS-ui.css:.ui-dish-photo-row,CSS,pixel,,app/src/ui/ui.css,600,
+CSS-ui.css:.ui-dish-price,CSS,pixel,,app/src/ui/ui.css,276,
+CSS-ui.css:.ui-dish-row,CSS,pixel,,app/src/ui/ui.css,460,
+CSS-ui.css:.ui-dish-sheet,CSS,pixel,,app/src/ui/ui.css,606,
+CSS-ui.css:.ui-dish-text,CSS,pixel,,app/src/ui/ui.css,596,
+CSS-ui.css:.ui-dish-thumb,CSS,pixel,,app/src/ui/ui.css,462,
+CSS-ui.css:.ui-dl,CSS,pixel,,app/src/ui/ui.css,332,
+CSS-ui.css:.ui-done-row,CSS,pixel,,app/src/ui/ui.css,1153,
+CSS-ui.css:.ui-done-tick,CSS,pixel,,app/src/ui/ui.css,1155,
+CSS-ui.css:.ui-door-pay,CSS,pixel,,app/src/ui/ui.css,1103,
+CSS-ui.css:.ui-dot,CSS,pixel,,app/src/ui/ui.css,208,
+CSS-ui.css:.ui-dropcode,CSS,pixel,,app/src/ui/ui.css,1137,
+CSS-ui.css:.ui-dropcode-digits,CSS,pixel,,app/src/ui/ui.css,1141,
+CSS-ui.css:.ui-dropcode-flow,CSS,pixel,,app/src/ui/ui.css,1140,
+CSS-ui.css:.ui-due,CSS,pixel,,app/src/ui/ui.css,1102,
+CSS-ui.css:.ui-edit-actions,CSS,pixel,,app/src/ui/ui.css,343,
+CSS-ui.css:.ui-edit-bar,CSS,pixel,,app/src/ui/ui.css,345,
+CSS-ui.css:.ui-eg,CSS,pixel,,app/src/ui/ui.css,911,
+CSS-ui.css:.ui-empty,CSS,pixel,,app/src/ui/ui.css,98,
+CSS-ui.css:.ui-empty-slip,CSS,pixel,,app/src/ui/ui.css,285,
+CSS-ui.css:.ui-enter-code,CSS,pixel,,app/src/ui/ui.css,1156,
+CSS-ui.css:.ui-eta-big,CSS,pixel,,app/src/ui/ui.css,822,
+CSS-ui.css:.ui-eta-by,CSS,pixel,,app/src/ui/ui.css,823,
+CSS-ui.css:.ui-eta-line,CSS,pixel,,app/src/ui/ui.css,824,
+CSS-ui.css:.ui-eta-wait,CSS,pixel,,app/src/ui/ui.css,825,
+CSS-ui.css:.ui-field,CSS,pixel,,app/src/ui/ui.css,225,
+CSS-ui.css:.ui-field-error,CSS,pixel,,app/src/ui/ui.css,233,
+CSS-ui.css:.ui-file-btn,CSS,pixel,,app/src/ui/ui.css,602,
+CSS-ui.css:.ui-fit-page,CSS,pixel,,app/src/ui/ui.css,1167,
+CSS-ui.css:.ui-foot,CSS,pixel,,app/src/ui/ui.css,329,
+CSS-ui.css:.ui-form,CSS,pixel,,app/src/ui/ui.css,288,
+CSS-ui.css:.ui-form-acts,CSS,pixel,,app/src/ui/ui.css,465,
+CSS-ui.css:.ui-form-flush,CSS,pixel,,app/src/ui/ui.css,335,
+CSS-ui.css:.ui-founder,CSS,pixel,,app/src/ui/ui.css,872,
+CSS-ui.css:.ui-founder-foot,CSS,pixel,,app/src/ui/ui.css,886,
+CSS-ui.css:.ui-founder-links,CSS,pixel,,app/src/ui/ui.css,883,
+CSS-ui.css:.ui-founder-motto,CSS,pixel,,app/src/ui/ui.css,881,
+CSS-ui.css:.ui-founder-pause,CSS,pixel,,app/src/ui/ui.css,880,
+CSS-ui.css:.ui-founder-share,CSS,pixel,,app/src/ui/ui.css,885,
+CSS-ui.css:.ui-founder-sign,CSS,pixel,,app/src/ui/ui.css,882,
+CSS-ui.css:.ui-founder-text,CSS,pixel,,app/src/ui/ui.css,878,
+CSS-ui.css:.ui-founder-top,CSS,pixel,,app/src/ui/ui.css,874,
+CSS-ui.css:.ui-g-chip,CSS,pixel,,app/src/ui/ui.css,1033,
+CSS-ui.css:.ui-go,CSS,pixel,,app/src/ui/ui.css,599,
+CSS-ui.css:.ui-going,CSS,pixel,,app/src/ui/ui.css,843,
+CSS-ui.css:.ui-going-sub,CSS,pixel,,app/src/ui/ui.css,850,
+CSS-ui.css:.ui-going-t,CSS,pixel,,app/src/ui/ui.css,848,
+CSS-ui.css:.ui-going-title,CSS,pixel,,app/src/ui/ui.css,847,
+CSS-ui.css:.ui-going-words,CSS,pixel,,app/src/ui/ui.css,846,
+CSS-ui.css:.ui-google,CSS,pixel,,app/src/ui/ui.css,338,
+CSS-ui.css:.ui-google-help,CSS,pixel,,app/src/ui/ui.css,342,
+CSS-ui.css:.ui-google-stack,CSS,pixel,,app/src/ui/ui.css,341,
+CSS-ui.css:.ui-greet,CSS,pixel,,app/src/ui/ui.css,174,
+CSS-ui.css:.ui-greet-line,CSS,pixel,,app/src/ui/ui.css,238,
+CSS-ui.css:.ui-group,CSS,pixel,,app/src/ui/ui.css,427,
+CSS-ui.css:.ui-head,CSS,pixel,,app/src/ui/ui.css,149,
+CSS-ui.css:.ui-head-text,CSS,pixel,,app/src/ui/ui.css,153,
+CSS-ui.css:.ui-head-under,CSS,pixel,,app/src/ui/ui.css,151,
+CSS-ui.css:.ui-help,CSS,pixel,,app/src/ui/ui.css,157,
+CSS-ui.css:.ui-hero,CSS,pixel,,app/src/ui/ui.css,177,
+CSS-ui.css:.ui-hero-abs,CSS,pixel,,app/src/ui/ui.css,897,
+CSS-ui.css:.ui-inline,CSS,pixel,,app/src/ui/ui.css,244,
+CSS-ui.css:.ui-invite,CSS,pixel,,app/src/ui/ui.css,453,
+CSS-ui.css:.ui-invite-email,CSS,pixel,,app/src/ui/ui.css,458,
+CSS-ui.css:.ui-invite-link,CSS,pixel,,app/src/ui/ui.css,456,
+CSS-ui.css:.ui-invite-title,CSS,pixel,,app/src/ui/ui.css,455,
+CSS-ui.css:.ui-kalert,CSS,pixel,,app/src/ui/ui.css,1188,
+CSS-ui.css:.ui-kicker,CSS,pixel,,app/src/ui/ui.css,215,
+CSS-ui.css:.ui-kitchen,CSS,pixel,,app/src/ui/ui.css,109,
+CSS-ui.css:.ui-krow-price,CSS,pixel,,app/src/ui/ui.css,595,
+CSS-ui.css:.ui-landing,CSS,pixel,,app/src/ui/ui.css,212,
+CSS-ui.css:.ui-landing-foot,CSS,pixel,,app/src/ui/ui.css,220,
+CSS-ui.css:.ui-landing-head,CSS,pixel,,app/src/ui/ui.css,213,
+CSS-ui.css:.ui-lane,CSS,pixel,,app/src/ui/ui.css,1056,
+CSS-ui.css:.ui-lane-road,CSS,pixel,,app/src/ui/ui.css,1057,
+CSS-ui.css:.ui-legal,CSS,pixel,,app/src/ui/ui.css,222,
+CSS-ui.css:.ui-link,CSS,pixel,,app/src/ui/ui.css,328,
+CSS-ui.css:.ui-list,CSS,pixel,,app/src/ui/ui.css,236,
+CSS-ui.css:.ui-live-dot,CSS,pixel,,app/src/ui/ui.css,298,
+CSS-ui.css:.ui-livemark,CSS,pixel,,app/src/ui/ui.css,297,
+CSS-ui.css:.ui-loc-note,CSS,pixel,,app/src/ui/ui.css,854,
+CSS-ui.css:.ui-lockup,CSS,pixel,,app/src/ui/ui.css,207,
+CSS-ui.css:.ui-locoff,CSS,pixel,,app/src/ui/ui.css,831,
+CSS-ui.css:.ui-locoff-all,CSS,pixel,,app/src/ui/ui.css,838,
+CSS-ui.css:.ui-locoff-home,CSS,pixel,,app/src/ui/ui.css,840,
+CSS-ui.css:.ui-locoff-how,CSS,pixel,,app/src/ui/ui.css,833,
+CSS-ui.css:.ui-locoff-row,CSS,pixel,,app/src/ui/ui.css,839,
+CSS-ui.css:.ui-locoff-rows,CSS,pixel,,app/src/ui/ui.css,837,
+CSS-ui.css:.ui-locrow,CSS,pixel,,app/src/ui/ui.css,803,
+CSS-ui.css:.ui-locrow-go,CSS,pixel,,app/src/ui/ui.css,808,
+CSS-ui.css:.ui-locrow-icon,CSS,pixel,,app/src/ui/ui.css,804,
+CSS-ui.css:.ui-locrow-label,CSS,pixel,,app/src/ui/ui.css,802,
+CSS-ui.css:.ui-locrow-sub,CSS,pixel,,app/src/ui/ui.css,807,
+CSS-ui.css:.ui-locrow-title,CSS,pixel,,app/src/ui/ui.css,806,
+CSS-ui.css:.ui-locrow-words,CSS,pixel,,app/src/ui/ui.css,805,
+CSS-ui.css:.ui-logo,CSS,pixel,,app/src/ui/ui.css,121,
+CSS-ui.css:.ui-look,CSS,pixel,,app/src/ui/ui.css,353,
+CSS-ui.css:.ui-map,CSS,pixel,,app/src/ui/ui.css,450,
+CSS-ui.css:.ui-map-line,CSS,pixel,,app/src/ui/ui.css,531,
+CSS-ui.css:.ui-mapcard,CSS,pixel,,app/src/ui/ui.css,528,
+CSS-ui.css:.ui-mark,CSS,pixel,,app/src/ui/ui.css,29,
+CSS-ui.css:.ui-menu-empty,CSS,pixel,,app/src/ui/ui.css,561,
+CSS-ui.css:.ui-menu-empty-foot,CSS,pixel,,app/src/ui/ui.css,567,
+CSS-ui.css:.ui-menu-empty-note,CSS,pixel,,app/src/ui/ui.css,566,
+CSS-ui.css:.ui-menu-empty-row,CSS,pixel,,app/src/ui/ui.css,562,
+CSS-ui.css:.ui-meta,CSS,pixel,,app/src/ui/ui.css,30,
+CSS-ui.css:.ui-missing,CSS,pixel,,app/src/ui/ui.css,1132,
+CSS-ui.css:.ui-missing-add,CSS,pixel,,app/src/ui/ui.css,1134,
+CSS-ui.css:.ui-missing-mark,CSS,pixel,,app/src/ui/ui.css,1133,
+CSS-ui.css:.ui-money-rows,CSS,pixel,,app/src/ui/ui.css,1165,
+CSS-ui.css:.ui-muted,CSS,pixel,,app/src/ui/ui.css,286,
+CSS-ui.css:.ui-newbar,CSS,pixel,,app/src/ui/ui.css,639,
+CSS-ui.css:.ui-nkplace,CSS,pixel,,app/src/ui/ui.css,858,
+CSS-ui.css:.ui-noprice,CSS,pixel,,app/src/ui/ui.css,1127,
+CSS-ui.css:.ui-note,CSS,pixel,,app/src/ui/ui.css,234,
+CSS-ui.css:.ui-note-count,CSS,pixel,,app/src/ui/ui.css,648,
+CSS-ui.css:.ui-noteband,CSS,pixel,,app/src/ui/ui.css,649,
+CSS-ui.css:.ui-noteband-label,CSS,pixel,,app/src/ui/ui.css,650,
+CSS-ui.css:.ui-noteband-text,CSS,pixel,,app/src/ui/ui.css,651,
+CSS-ui.css:.ui-off-notice,CSS,pixel,,app/src/ui/ui.css,644,
+CSS-ui.css:.ui-offline,CSS,pixel,,app/src/ui/ui.css,499,
+CSS-ui.css:.ui-offline-empty,CSS,pixel,,app/src/ui/ui.css,503,
+CSS-ui.css:.ui-offline-line,CSS,pixel,,app/src/ui/ui.css,505,
+CSS-ui.css:.ui-offline-title,CSS,pixel,,app/src/ui/ui.css,504,
+CSS-ui.css:.ui-or,CSS,pixel,,app/src/ui/ui.css,525,
+CSS-ui.css:.ui-order-card,CSS,pixel,,app/src/ui/ui.css,308,
+CSS-ui.css:.ui-order-due,CSS,pixel,,app/src/ui/ui.css,319,
+CSS-ui.css:.ui-order-group,CSS,pixel,,app/src/ui/ui.css,701,
+CSS-ui.css:.ui-order-items,CSS,pixel,,app/src/ui/ui.css,314,
+CSS-ui.css:.ui-order-list,CSS,pixel,,app/src/ui/ui.css,306,
+CSS-ui.css:.ui-order-main,CSS,pixel,,app/src/ui/ui.css,316,
+CSS-ui.css:.ui-order-no,CSS,pixel,,app/src/ui/ui.css,321,
+CSS-ui.css:.ui-order-open,CSS,pixel,,app/src/ui/ui.css,312,
+CSS-ui.css:.ui-order-row,CSS,pixel,,app/src/ui/ui.css,307,
+CSS-ui.css:.ui-order-sheet,CSS,pixel,,app/src/ui/ui.css,617,
+CSS-ui.css:.ui-order-sub,CSS,pixel,,app/src/ui/ui.css,314,
+CSS-ui.css:.ui-order-word,CSS,pixel,,app/src/ui/ui.css,708,
+CSS-ui.css:.ui-orders,CSS,pixel,,app/src/ui/ui.css,304,
+CSS-ui.css:.ui-over-you,CSS,pixel,,app/src/ui/ui.css,1319,
+CSS-ui.css:.ui-pad,CSS,pixel,,app/src/ui/ui.css,237,
+CSS-ui.css:.ui-pad-y,CSS,pixel,,app/src/ui/ui.css,446,
+CSS-ui.css:.ui-pay,CSS,pixel,,app/src/ui/ui.css,488,
+CSS-ui.css:.ui-pay-row,CSS,pixel,,app/src/ui/ui.css,490,
+CSS-ui.css:.ui-pay-sub,CSS,pixel,,app/src/ui/ui.css,492,
+CSS-ui.css:.ui-paybox,CSS,pixel,,app/src/ui/ui.css,494,
+CSS-ui.css:.ui-pct,CSS,pixel,,app/src/ui/ui.css,245,
+CSS-ui.css:.ui-pending,CSS,pixel,,app/src/ui/ui.css,1115,
+CSS-ui.css:.ui-ph,CSS,pixel,,app/src/ui/ui.css,283,
+CSS-ui.css:.ui-phone-row,CSS,pixel,,app/src/ui/ui.css,926,
+CSS-ui.css:.ui-photo,CSS,pixel,,app/src/ui/ui.css,25,
+CSS-ui.css:.ui-photo-btn,CSS,pixel,,app/src/ui/ui.css,240,
+CSS-ui.css:.ui-pick,CSS,pixel,,app/src/ui/ui.css,378,
+CSS-ui.css:.ui-pick-addr,CSS,pixel,,app/src/ui/ui.css,381,
+CSS-ui.css:.ui-pick-items,CSS,pixel,,app/src/ui/ui.css,380,
+CSS-ui.css:.ui-pick-no,CSS,pixel,,app/src/ui/ui.css,379,
+CSS-ui.css:.ui-pin,CSS,pixel,,app/src/ui/ui.css,168,
+CSS-ui.css:.ui-pin-input,CSS,pixel,,app/src/ui/ui.css,230,
+CSS-ui.css:.ui-pinbadge,CSS,pixel,,app/src/ui/ui.css,900,
+CSS-ui.css:.ui-pinmap,CSS,pixel,,app/src/ui/ui.css,752,
+CSS-ui.css:.ui-pinmap-addr,CSS,pixel,,app/src/ui/ui.css,767,
+CSS-ui.css:.ui-pinmap-back,CSS,pixel,,app/src/ui/ui.css,757,
+CSS-ui.css:.ui-pinmap-card,CSS,pixel,,app/src/ui/ui.css,763,
+CSS-ui.css:.ui-pinmap-change,CSS,pixel,,app/src/ui/ui.css,790,
+CSS-ui.css:.ui-pinmap-credit,CSS,pixel,,app/src/ui/ui.css,773,
+CSS-ui.css:.ui-pinmap-details,CSS,pixel,,app/src/ui/ui.css,783,
+CSS-ui.css:.ui-pinmap-details-head,CSS,pixel,,app/src/ui/ui.css,785,
+CSS-ui.css:.ui-pinmap-here,CSS,pixel,,app/src/ui/ui.css,761,
+CSS-ui.css:.ui-pinmap-hint,CSS,pixel,,app/src/ui/ui.css,997,
+CSS-ui.css:.ui-pinmap-kicker,CSS,pixel,,app/src/ui/ui.css,764,
+CSS-ui.css:.ui-pinmap-map,CSS,pixel,,app/src/ui/ui.css,753,
+CSS-ui.css:.ui-pinmap-name,CSS,pixel,,app/src/ui/ui.css,766,
+CSS-ui.css:.ui-pinmap-pin,CSS,pixel,,app/src/ui/ui.css,754,
+CSS-ui.css:.ui-pinmap-place,CSS,pixel,,app/src/ui/ui.css,765,
+CSS-ui.css:.ui-pinmap-quiet,CSS,pixel,,app/src/ui/ui.css,768,
+CSS-ui.css:.ui-pinmap-saveas,CSS,pixel,,app/src/ui/ui.css,791,
+CSS-ui.css:.ui-pinmap-search,CSS,pixel,,app/src/ui/ui.css,758,
+CSS-ui.css:.ui-pinmap-strip,CSS,pixel,,app/src/ui/ui.css,769,
+CSS-ui.css:.ui-pinmap-top,CSS,pixel,,app/src/ui/ui.css,756,
+CSS-ui.css:.ui-pinmap-where,CSS,pixel,,app/src/ui/ui.css,787,
+CSS-ui.css:.ui-pinmap-where-words,CSS,pixel,,app/src/ui/ui.css,788,
+CSS-ui.css:.ui-place-row,CSS,pixel,,app/src/ui/ui.css,729,
+CSS-ui.css:.ui-price,CSS,pixel,,app/src/ui/ui.css,32,
+CSS-ui.css:.ui-price-in,CSS,pixel,,app/src/ui/ui.css,464,
+CSS-ui.css:.ui-profile,CSS,pixel,,app/src/ui/ui.css,695,
+CSS-ui.css:.ui-profile-foot,CSS,pixel,,app/src/ui/ui.css,696,
+CSS-ui.css:.ui-profile-head,CSS,pixel,,app/src/ui/ui.css,689,
+CSS-ui.css:.ui-profile-photo,CSS,pixel,,app/src/ui/ui.css,690,
+CSS-ui.css:.ui-profile-who,CSS,pixel,,app/src/ui/ui.css,692,
+CSS-ui.css:.ui-push,CSS,pixel,,app/src/ui/ui.css,896,
+CSS-ui.css:.ui-pw,CSS,pixel,,app/src/ui/ui.css,1284,
+CSS-ui.css:.ui-pw-show,CSS,pixel,,app/src/ui/ui.css,1288,
+CSS-ui.css:.ui-qr,CSS,pixel,,app/src/ui/ui.css,953,
+CSS-ui.css:.ui-qr-thumb,CSS,pixel,,app/src/ui/ui.css,958,
+CSS-ui.css:.ui-rate,CSS,pixel,,app/src/ui/ui.css,1306,
+CSS-ui.css:.ui-rate-error,CSS,pixel,,app/src/ui/ui.css,1318,
+CSS-ui.css:.ui-rate-head,CSS,pixel,,app/src/ui/ui.css,1307,
+CSS-ui.css:.ui-rate-ok,CSS,pixel,,app/src/ui/ui.css,1309,
+CSS-ui.css:.ui-rate-row,CSS,pixel,,app/src/ui/ui.css,1310,
+CSS-ui.css:.ui-rate-stars,CSS,pixel,,app/src/ui/ui.css,1311,
+CSS-ui.css:.ui-reason,CSS,pixel,,app/src/ui/ui.css,950,
+CSS-ui.css:.ui-ride,CSS,pixel,,app/src/ui/ui.css,1058,
+CSS-ui.css:.ui-ride-wind,CSS,pixel,,app/src/ui/ui.css,1060,
+CSS-ui.css:.ui-ridercard,CSS,pixel,,app/src/ui/ui.css,1109,
+CSS-ui.css:.ui-riderrow,CSS,pixel,,app/src/ui/ui.css,812,
+CSS-ui.css:.ui-right,CSS,pixel,,app/src/ui/ui.css,451,
+CSS-ui.css:.ui-roll,CSS,pixel,,app/src/ui/ui.css,1081,
+CSS-ui.css:.ui-round,CSS,pixel,,app/src/ui/ui.css,367,
+CSS-ui.css:.ui-row,CSS,pixel,,app/src/ui/ui.css,163,
+CSS-ui.css:.ui-row-acts,CSS,pixel,,app/src/ui/ui.css,459,
+CSS-ui.css:.ui-row-end,CSS,pixel,,app/src/ui/ui.css,407,
+CSS-ui.css:.ui-row-label,CSS,pixel,,app/src/ui/ui.css,348,
+CSS-ui.css:.ui-row-pair,CSS,pixel,,app/src/ui/ui.css,548,
+CSS-ui.css:.ui-row-static,CSS,pixel,,app/src/ui/ui.css,336,
+CSS-ui.css:.ui-row-sub,CSS,pixel,,app/src/ui/ui.css,351,
+CSS-ui.css:.ui-row-tall,CSS,pixel,,app/src/ui/ui.css,403,
+CSS-ui.css:.ui-rx-acts,CSS,pixel,,app/src/ui/ui.css,366,
+CSS-ui.css:.ui-rx-cant,CSS,pixel,,app/src/ui/ui.css,371,
+CSS-ui.css:.ui-rx-cant-row,CSS,pixel,,app/src/ui/ui.css,373,
+CSS-ui.css:.ui-rx-change,CSS,pixel,,app/src/ui/ui.css,377,
+CSS-ui.css:.ui-rx-declined,CSS,pixel,,app/src/ui/ui.css,325,
+CSS-ui.css:.ui-rx-declined-h,CSS,pixel,,app/src/ui/ui.css,327,
+CSS-ui.css:.ui-rx-door,CSS,pixel,,app/src/ui/ui.css,391,
+CSS-ui.css:.ui-rx-link,CSS,pixel,,app/src/ui/ui.css,371,
+CSS-ui.css:.ui-rx-next,CSS,pixel,,app/src/ui/ui.css,390,
+CSS-ui.css:.ui-rx-note,CSS,pixel,,app/src/ui/ui.css,369,
+CSS-ui.css:.ui-rx-note-k,CSS,pixel,,app/src/ui/ui.css,370,
+CSS-ui.css:.ui-rx-say,CSS,pixel,,app/src/ui/ui.css,394,
+CSS-ui.css:.ui-rx-say-k,CSS,pixel,,app/src/ui/ui.css,395,
+CSS-ui.css:.ui-rx-scroll,CSS,pixel,,app/src/ui/ui.css,375,
+CSS-ui.css:.ui-rx-who,CSS,pixel,,app/src/ui/ui.css,363,
+CSS-ui.css:.ui-saved-addr,CSS,pixel,,app/src/ui/ui.css,733,
+CSS-ui.css:.ui-saved-card,CSS,pixel,,app/src/ui/ui.css,308,
+CSS-ui.css:.ui-saved-empty,CSS,pixel,,app/src/ui/ui.css,741,
+CSS-ui.css:.ui-saved-empty-icon,CSS,pixel,,app/src/ui/ui.css,743,
+CSS-ui.css:.ui-saved-head,CSS,pixel,,app/src/ui/ui.css,723,
+CSS-ui.css:.ui-saved-label,CSS,pixel,,app/src/ui/ui.css,730,
+CSS-ui.css:.ui-saved-list,CSS,pixel,,app/src/ui/ui.css,724,
+CSS-ui.css:.ui-saved-main,CSS,pixel,,app/src/ui/ui.css,728,
+CSS-ui.css:.ui-saved-row,CSS,pixel,,app/src/ui/ui.css,725,
+CSS-ui.css:.ui-scroll,CSS,pixel,,app/src/ui/ui.css,235,
+CSS-ui.css:.ui-search,CSS,pixel,,app/src/ui/ui.css,44,
+CSS-ui.css:.ui-search-box,CSS,pixel,,app/src/ui/ui.css,677,
+CSS-ui.css:.ui-search-filter,CSS,pixel,,app/src/ui/ui.css,680,
+CSS-ui.css:.ui-section,CSS,pixel,,app/src/ui/ui.css,159,
+CSS-ui.css:.ui-sections,CSS,pixel,,app/src/ui/ui.css,271,
+CSS-ui.css:.ui-seg,CSS,pixel,,app/src/ui/ui.css,191,
+CSS-ui.css:.ui-sheet,CSS,pixel,,app/src/ui/ui.css,96,
+CSS-ui.css:.ui-sheet-acts,CSS,pixel,,app/src/ui/ui.css,624,
+CSS-ui.css:.ui-sheet-back,CSS,pixel,,app/src/ui/ui.css,95,
+CSS-ui.css:.ui-sheet-block,CSS,pixel,,app/src/ui/ui.css,621,
+CSS-ui.css:.ui-sheet-close,CSS,pixel,,app/src/ui/ui.css,482,
+CSS-ui.css:.ui-sheet-count,CSS,pixel,,app/src/ui/ui.css,630,
+CSS-ui.css:.ui-sheet-flush,CSS,pixel,,app/src/ui/ui.css,264,
+CSS-ui.css:.ui-sheet-foot,CSS,pixel,,app/src/ui/ui.css,627,
+CSS-ui.css:.ui-sheet-head,CSS,pixel,,app/src/ui/ui.css,97,
+CSS-ui.css:.ui-sheet-input,CSS,pixel,,app/src/ui/ui.css,604,
+CSS-ui.css:.ui-sheet-lead,CSS,pixel,,app/src/ui/ui.css,628,
+CSS-ui.css:.ui-sheet-switch,CSS,pixel,,app/src/ui/ui.css,607,
+CSS-ui.css:.ui-sheet-text,CSS,pixel,,app/src/ui/ui.css,629,
+CSS-ui.css:.ui-sheet-when,CSS,pixel,,app/src/ui/ui.css,620,
+CSS-ui.css:.ui-signin-line,CSS,pixel,,app/src/ui/ui.css,1278,
+CSS-ui.css:.ui-signin-step,CSS,pixel,,app/src/ui/ui.css,1277,
+CSS-ui.css:.ui-signout,CSS,pixel,,app/src/ui/ui.css,614,
+CSS-ui.css:.ui-skel,CSS,pixel,,app/src/ui/ui.css,100,
+CSS-ui.css:.ui-slip,CSS,pixel,,app/src/ui/ui.css,56,
+CSS-ui.css:.ui-slip-body,CSS,pixel,,app/src/ui/ui.css,58,
+CSS-ui.css:.ui-slip-head,CSS,pixel,,app/src/ui/ui.css,59,
+CSS-ui.css:.ui-slip-later,CSS,pixel,,app/src/ui/ui.css,1039,
+CSS-ui.css:.ui-slip-line,CSS,pixel,,app/src/ui/ui.css,218,
+CSS-ui.css:.ui-slip-lines,CSS,pixel,,app/src/ui/ui.css,66,
+CSS-ui.css:.ui-slip-noprice,CSS,pixel,,app/src/ui/ui.css,1128,
+CSS-ui.css:.ui-slip-pad,CSS,pixel,,app/src/ui/ui.css,284,
+CSS-ui.css:.ui-slip-rule,CSS,pixel,,app/src/ui/ui.css,65,
+CSS-ui.css:.ui-slip-stamp,CSS,pixel,,app/src/ui/ui.css,62,
+CSS-ui.css:.ui-slip-title,CSS,pixel,,app/src/ui/ui.css,217,
+CSS-ui.css:.ui-slip-total,CSS,pixel,,app/src/ui/ui.css,69,
+CSS-ui.css:.ui-slip-why,CSS,pixel,,app/src/ui/ui.css,1038,
+CSS-ui.css:.ui-staff,CSS,pixel,,app/src/ui/ui.css,1275,
+CSS-ui.css:.ui-stamp,CSS,pixel,,app/src/ui/ui.css,72,
+CSS-ui.css:.ui-stat,CSS,pixel,,app/src/ui/ui.css,434,
+CSS-ui.css:.ui-stat-k,CSS,pixel,,app/src/ui/ui.css,435,
+CSS-ui.css:.ui-stat-s,CSS,pixel,,app/src/ui/ui.css,437,
+CSS-ui.css:.ui-stat-v,CSS,pixel,,app/src/ui/ui.css,436,
+CSS-ui.css:.ui-state-dot,CSS,pixel,,app/src/ui/ui.css,409,
+CSS-ui.css:.ui-stats,CSS,pixel,,app/src/ui/ui.css,433,
+CSS-ui.css:.ui-step,CSS,pixel,,app/src/ui/ui.css,15,
+CSS-ui.css:.ui-stepper,CSS,pixel,,app/src/ui/ui.css,404,
+CSS-ui.css:.ui-sticky,CSS,pixel,,app/src/ui/ui.css,49,
+CSS-ui.css:.ui-stock,CSS,pixel,,app/src/ui/ui.css,608,
+CSS-ui.css:.ui-swap,CSS,pixel,,app/src/ui/ui.css,246,
+CSS-ui.css:.ui-swap-actions,CSS,pixel,,app/src/ui/ui.css,252,
+CSS-ui.css:.ui-swap-price,CSS,pixel,,app/src/ui/ui.css,250,
+CSS-ui.css:.ui-swap-reason,CSS,pixel,,app/src/ui/ui.css,248,
+CSS-ui.css:.ui-swap-sheet,CSS,pixel,,app/src/ui/ui.css,255,
+CSS-ui.css:.ui-swap-try,CSS,pixel,,app/src/ui/ui.css,249,
+CSS-ui.css:.ui-switch,CSS,pixel,,app/src/ui/ui.css,117,
+CSS-ui.css:.ui-switch-label,CSS,pixel,,app/src/ui/ui.css,270,
+CSS-ui.css:.ui-switch-note,CSS,pixel,,app/src/ui/ui.css,653,
+CSS-ui.css:.ui-switch-row,CSS,pixel,,app/src/ui/ui.css,269,
+CSS-ui.css:.ui-tab,CSS,pixel,,app/src/ui/ui.css,125,
+CSS-ui.css:.ui-tab-badge,CSS,pixel,,app/src/ui/ui.css,413,
+CSS-ui.css:.ui-table,CSS,pixel,,app/src/ui/ui.css,105,
+CSS-ui.css:.ui-tabs,CSS,pixel,,app/src/ui/ui.css,124,
+CSS-ui.css:.ui-tag,CSS,pixel,,app/src/ui/ui.css,130,
+CSS-ui.css:.ui-thali,CSS,pixel,,app/src/ui/ui.css,1004,
+CSS-ui.css:.ui-tick,CSS,pixel,,app/src/ui/ui.css,384,
+CSS-ui.css:.ui-tick-addr,CSS,pixel,,app/src/ui/ui.css,381,
+CSS-ui.css:.ui-tick-body,CSS,pixel,,app/src/ui/ui.css,386,
+CSS-ui.css:.ui-tick-code,CSS,pixel,,app/src/ui/ui.css,1158,
+CSS-ui.css:.ui-tick-digits,CSS,pixel,,app/src/ui/ui.css,1160,
+CSS-ui.css:.ui-tick-no,CSS,pixel,,app/src/ui/ui.css,388,
+CSS-ui.css:.ui-tick-row,CSS,pixel,,app/src/ui/ui.css,383,
+CSS-ui.css:.ui-tick-static,CSS,pixel,,app/src/ui/ui.css,1157,
+CSS-ui.css:.ui-tick-top,CSS,pixel,,app/src/ui/ui.css,387,
+CSS-ui.css:.ui-ticket,CSS,pixel,,app/src/ui/ui.css,419,
+CSS-ui.css:.ui-ticket-big,CSS,pixel,,app/src/ui/ui.css,424,
+CSS-ui.css:.ui-ticket-declined,CSS,pixel,,app/src/ui/ui.css,1143,
+CSS-ui.css:.ui-ticket-head,CSS,pixel,,app/src/ui/ui.css,421,
+CSS-ui.css:.ui-ticket-lines,CSS,pixel,,app/src/ui/ui.css,104,
+CSS-ui.css:.ui-ticket-open,CSS,pixel,,app/src/ui/ui.css,420,
+CSS-ui.css:.ui-ticket-solo,CSS,pixel,,app/src/ui/ui.css,636,
+CSS-ui.css:.ui-ticket-wait,CSS,pixel,,app/src/ui/ui.css,425,
+CSS-ui.css:.ui-tickets,CSS,pixel,,app/src/ui/ui.css,417,
+CSS-ui.css:.ui-tile,CSS,pixel,,app/src/ui/ui.css,24,
+CSS-ui.css:.ui-tile-body,CSS,pixel,,app/src/ui/ui.css,27,
+CSS-ui.css:.ui-timeline,CSS,pixel,,app/src/ui/ui.css,83,
+CSS-ui.css:.ui-today,CSS,pixel,,app/src/ui/ui.css,349,
+CSS-ui.css:.ui-top,CSS,pixel,,app/src/ui/ui.css,669,
+CSS-ui.css:.ui-top-search,CSS,pixel,,app/src/ui/ui.css,676,
+CSS-ui.css:.ui-torn-top,CSS,pixel,,app/src/ui/ui.css,1087,
+CSS-ui.css:.ui-trash,CSS,pixel,,app/src/ui/ui.css,612,
+CSS-ui.css:.ui-trip,CSS,pixel,,app/src/ui/ui.css,382,
+CSS-ui.css:.ui-two,CSS,pixel,,app/src/ui/ui.css,447,
+CSS-ui.css:.ui-two-cards,CSS,pixel,,app/src/ui/ui.css,719,
+CSS-ui.css:.ui-undo-bar,CSS,pixel,,app/src/ui/ui.css,744,
+CSS-ui.css:.ui-veg-top,CSS,pixel,,app/src/ui/ui.css,682,
+CSS-ui.css:.ui-view-all,CSS,pixel,,app/src/ui/ui.css,705,
+CSS-ui.css:.ui-wait,CSS,pixel,,app/src/ui/ui.css,495,
+CSS-ui.css:.ui-wait-arc,CSS,pixel,,app/src/ui/ui.css,1299,
+CSS-ui.css:.ui-wait-ring,CSS,pixel,,app/src/ui/ui.css,1298,
+CSS-ui.css:.ui-way-ico,CSS,pixel,,app/src/ui/ui.css,1268,
+CSS-ui.css:.ui-ways,CSS,pixel,,app/src/ui/ui.css,1266,
+CSS-ui.css:.ui-ways-end,CSS,pixel,,app/src/ui/ui.css,1273,
+CSS-ui.css:.ui-welcome,CSS,pixel,,app/src/ui/ui.css,511,
+CSS-ui.css:.ui-welcome-foot,CSS,pixel,,app/src/ui/ui.css,524,
+CSS-ui.css:.ui-welcome-kicker,CSS,pixel,,app/src/ui/ui.css,219,
+CSS-ui.css:.ui-welcome-sub,CSS,pixel,,app/src/ui/ui.css,1025,
+CSS-ui.css:.ui-welcome-terms,CSS,pixel,,app/src/ui/ui.css,1030,
+CSS-ui.css:.ui-welcome-thali,CSS,pixel,,app/src/ui/ui.css,1026,
+CSS-ui.css:.ui-welcome-title,CSS,pixel,,app/src/ui/ui.css,217,
+CSS-ui.css:.ui-wheel,CSS,pixel,,app/src/ui/ui.css,1064,
+CSS-ui.css:.ui-where,CSS,pixel,,app/src/ui/ui.css,670,
+CSS-ui.css:.ui-where-label,CSS,pixel,,app/src/ui/ui.css,671,
+CSS-ui.css:.ui-where-line,CSS,pixel,,app/src/ui/ui.css,673,
+CSS-ui.css:.ui-where-not,CSS,pixel,,app/src/ui/ui.css,835,
+CSS-ui.css:.ui-you-card,CSS,pixel,,app/src/ui/ui.css,923,
+CSS-ui.css:.ui-you-page,CSS,pixel,,app/src/ui/ui.css,345,
+CSS-ui.css:.ui-you-top,CSS,pixel,,app/src/ui/ui.css,920,
+CSS-ui.css:.ui-zigzag,CSS,pixel,,app/src/ui/ui.css,200,
+CSS-ui.css:.unpinned,CSS,pixel,,app/src/ui/ui.css,853,
+CSS-ui.css:.verb,CSS,pixel,,app/src/ui/ui.css,53,
+CSS-ui.css:.warn,CSS,pixel,,app/src/ui/ui.css,771,
+CSS-ui.css:.was,CSS,pixel,,app/src/ui/ui.css,68,
+MOT-ui-rise,MOT,map,,app/src/ui/ui.css,111,keyframes
+MOT-ui-stamp,MOT,map,,app/src/ui/ui.css,112,keyframes
+MOT-ui-pulse,MOT,map,,app/src/ui/ui.css,113,keyframes
+MOT-gs-pulse,MOT,map,,app/src/ui/ui.css,542,keyframes
+MOT-ui-fade-in,MOT,map,,app/src/ui/ui.css,999,keyframes
+MOT-gs-th-plate,MOT,map,,app/src/ui/ui.css,1006,keyframes
+MOT-gs-th-rotis,MOT,map,,app/src/ui/ui.css,1008,keyframes
+MOT-gs-th-rice,MOT,map,,app/src/ui/ui.css,1010,keyframes
+MOT-gs-th-dal,MOT,map,,app/src/ui/ui.css,1012,keyframes
+MOT-gs-th-paneer,MOT,map,,app/src/ui/ui.css,1014,keyframes
+MOT-gs-th-raita,MOT,map,,app/src/ui/ui.css,1016,keyframes
+MOT-gs-th-salad,MOT,map,,app/src/ui/ui.css,1018,keyframes
+MOT-gs-th-steam,MOT,map,,app/src/ui/ui.css,1020,keyframes
+MOT-ui-alert-drop,MOT,map,,app/src/ui/ui.css,1045,keyframes
+MOT-ui-ride-in,MOT,map,,app/src/ui/ui.css,1067,keyframes
+MOT-ui-ride-out,MOT,map,,app/src/ui/ui.css,1068,keyframes
+MOT-ui-road,MOT,map,,app/src/ui/ui.css,1069,keyframes
+MOT-ui-spin,MOT,map,,app/src/ui/ui.css,1070,keyframes
+MOT-ui-gust,MOT,map,,app/src/ui/ui.css,1071,keyframes
+MOT-ui-turn,MOT,map,,app/src/ui/ui.css,1300,keyframes
+MOT-ui-fade,MOT,map,,app/src/ui/ui.css,1301,keyframes
+TOK-bar-h,TOK,map,,app/src/ui/ui.css,1116,custom property
+TOK-gs-action,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-card,TOK,map,,app/src/ui/ui.css,1198,custom property
+TOK-gs-cream,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-deep-green,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-disabled-bg,TOK,map,,app/src/styles/tokens.css,23,custom property
+TOK-gs-disabled-text,TOK,map,,app/src/styles/tokens.css,23,custom property
+TOK-gs-display-l,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-display-m,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-display-xl,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-earth-deep,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-earth-light,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-earth-mid,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-elev-1,TOK,map,,app/src/ui/ui.css,1199,custom property
+TOK-gs-elev-2,TOK,map,,app/src/ui/ui.css,1200,custom property
+TOK-gs-elev-up,TOK,map,,app/src/ui/ui.css,1201,custom property
+TOK-gs-error,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-field-line,TOK,map,,app/src/ui/ui.css,793,custom property
+TOK-gs-first-top,TOK,map,,app/src/ui/ui.css,892,custom property
+TOK-gs-font,TOK,map,,app/src/styles/tokens.css,7,custom property
+TOK-gs-font-display,TOK,map,,app/src/styles/tokens.css,7,custom property
+TOK-gs-font-mono,TOK,map,,app/src/styles/tokens.css,7,custom property
+TOK-gs-glass-blur,TOK,map,,app/src/ui/ui.css,1228,custom property
+TOK-gs-glass-blur-back,TOK,map,,app/src/ui/ui.css,1229,custom property
+TOK-gs-glass-dark,TOK,map,,app/src/ui/ui.css,1232,custom property
+TOK-gs-glass-edge,TOK,map,,app/src/ui/ui.css,1233,custom property
+TOK-gs-glass-lip,TOK,map,,app/src/ui/ui.css,1231,custom property
+TOK-gs-glass-lip-h,TOK,map,,app/src/ui/ui.css,1230,custom property
+TOK-gs-gray,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-gutter,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-ink-green,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-lime,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-lime-soft,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-mono-base,TOK,map,,app/src/styles/tokens.css,9,custom property
+TOK-gs-mono-lg,TOK,map,,app/src/styles/tokens.css,9,custom property
+TOK-gs-mono-sm,TOK,map,,app/src/styles/tokens.css,9,custom property
+TOK-gs-mono-xl,TOK,map,,app/src/styles/tokens.css,9,custom property
+TOK-gs-mono-xs,TOK,map,,app/src/styles/tokens.css,9,custom property
+TOK-gs-nonveg,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-number-xl,TOK,map,,app/src/styles/tokens.css,18,custom property
+TOK-gs-off-white,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-olive,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-on-action,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-paper,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-radius-card,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-radius-l,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-radius-m,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-radius-none,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-radius-pill,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-radius-s,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-raised,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-ring,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-roll-row,TOK,map,,app/src/ui/ui.css,1081,custom property
+TOK-gs-sage,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-shadow-m,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-shadow-s,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-space-1,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-2,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-3,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-4,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-5,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-6,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-7,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-space-8,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-space-9,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-stamp,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-status-accepted,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-cooking,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-delivered,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-failed-or-late,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-out-for-delivery,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-placed,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-status-ready,TOK,map,,app/src/styles/tokens.css,5,custom property
+TOK-gs-switch-edge,TOK,map,,app/src/styles/tokens.css,21,custom property
+TOK-gs-switch-knob,TOK,map,,app/src/styles/tokens.css,21,custom property
+TOK-gs-switch-off,TOK,map,,app/src/styles/tokens.css,21,custom property
+TOK-gs-tap,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-tap-big,TOK,map,,app/src/styles/tokens.css,6,custom property
+TOK-gs-text-base,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-text-lg,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-text-muted,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-text-sm,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-text-staff,TOK,map,,app/src/styles/tokens.css,17,custom property
+TOK-gs-text-xl,TOK,map,,app/src/styles/tokens.css,14,custom property
+TOK-gs-text-xs,TOK,map,,app/src/styles/tokens.css,8,custom property
+TOK-gs-tint-khaki,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-veg,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-warm-yellow,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-gs-way-w,TOK,map,,app/src/ui/ui.css,1266,custom property
+TOK-gs-you-page,TOK,map,,app/src/styles/tokens.css,19,custom property
+TOK-gs-you-page-text,TOK,map,,app/src/styles/tokens.css,19,custom property
+TOK-gs-zigzag,TOK,map,,app/src/styles/tokens.css,2,custom property
+TOK-md-background,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-error,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-background,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-error,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-primary,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-secondary-container,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-surface,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-tertiary,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-on-tertiary-container,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-outline,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-outline-variant,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-primary,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-secondary,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-secondary-container,TOK,map,,app/src/styles/tokens.css,15,custom property
+TOK-md-surface,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-surface-variant,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-tertiary,TOK,map,,app/src/styles/tokens.css,4,custom property
+TOK-md-tertiary-container,TOK,map,,app/src/styles/tokens.css,15,custom property
+MQ-01,MQ,map,,app/src/ui/ui.css,1293,(max-height: 560px)
+MQ-02,MQ,map,,app/src/ui/ui.css,1095,(max-height: 600px)
+MQ-03,MQ,map,,app/src/ui/ui.css,898,(max-height: 700px)
+MQ-04,MQ,map,,app/src/ui/ui.css,1185,(max-height: 730px)
+MQ-05,MQ,map,,app/src/ui/ui.css,1028,(max-height: 760px)
+MQ-06,MQ,map,,app/src/ui/ui.css,1046,(max-height: 820px)
+MQ-07,MQ,map,,app/src/ui/ui.css,1035,(max-width: 340px)
+MQ-08,MQ,map,,app/src/ui/ui.css,520,(max-width: 354px)
+MQ-09,MQ,map,,app/src/ui/ui.css,519,(max-width: 389px)
+MQ-10,MQ,map,,app/src/styles/app.css,103,(orientation: landscape) and (max-height: 520px)
+MQ-11,MQ,map,,app/src/ui/ui.css,114,(prefers-reduced-motion: reduce)
+API-channel-arriving-1,API,map,,app/src/lib/arriving.ts,24,realtime channel
+API-channel-live-1,API,map,,app/src/lib/live.ts,35,realtime channel
+API-channel-liveMenu-1,API,map,,app/src/lib/liveMenu.ts,8,realtime channel
+API-channel-otpSwitch-1,API,map,,app/src/lib/otpSwitch.ts,24,realtime channel
+API-channel-riderTrack-1,API,map,,app/src/lib/riderTrack.ts,18,realtime channel
+API-rpc-address_near_m,API,map,,app/src/lib/addresses.ts,36,database function
+API-rpc-admin_add_person,API,map,,app/src/lib/admin.ts,88,database function
+API-rpc-admin_alarms_v1,API,map,,app/src/lib/admin.ts,226,database function
+API-rpc-admin_cancel_invite,API,map,,app/src/lib/admin.ts,101,database function
+API-rpc-admin_invites,API,map,,app/src/lib/admin.ts,97,database function
+API-rpc-admin_people,API,map,,app/src/lib/admin.ts,82,database function
+API-rpc-admin_remove_person,API,map,,app/src/lib/admin.ts,153,database function
+API-rpc-admin_set_rider,API,map,,app/src/lib/admin.ts,94,database function
+API-rpc-area_request_add_v2,API,map,,app/src/App.tsx,378,database function
+API-rpc-cancel_order,API,map,,app/src/App.tsx,1082,database function
+API-rpc-claim_my_invites,API,map,,app/src/lib/admin.ts,109,database function
+API-rpc-customer_call,API,map,,app/src/lib/signals.ts,9,database function
+API-rpc-decide_rider_rules_v2,API,map,,app/src/lib/orders.ts,100,database function
+API-rpc-delete_my_account,API,map,,app/src/App.tsx,987,database function
+API-rpc-delivery_fee_at_v1,API,map,,app/src/lib/feeLoaded.ts,11,database function
+API-rpc-delivery_fee_get_v1,API,map,,app/src/lib/feeSetting.ts,14,database function
+API-rpc-delivery_fee_set_v1,API,map,,app/src/lib/feeSetting.ts,21,database function
+API-rpc-early_friend_get_v2,API,map,,app/src/lib/earlyFriend.ts,15,database function
+API-rpc-early_friend_set_v2,API,map,,app/src/lib/earlyFriend.ts,22,database function
+API-rpc-feedback_save_v3,API,map,,app/src/lib/orders.ts,114,database function
+API-rpc-handover_switch_get_v1,API,map,,app/src/lib/handoverSwitch.ts,9,database function
+API-rpc-handover_switch_set_v1,API,map,,app/src/lib/handoverSwitch.ts,16,database function
+API-rpc-is_admin,API,map,,app/src/lib/admin.ts,55,database function
+API-rpc-kitchen_handover,API,map,,app/src/lib/kitchen.ts,137,database function
+API-rpc-kitchen_remove_v2,API,map,,app/src/lib/admin.ts,118,database function
+API-rpc-kitchen_turn_on,API,map,,app/src/lib/admin.ts,134,database function
+API-rpc-my_order_rating_v1,API,map,,app/src/lib/rating.ts,37,database function
+API-rpc-open_alert_add_v2,API,map,,app/src/App.tsx,402,database function
+API-rpc-order_code_len_v1,API,map,,app/src/lib/handoverCode.ts,121,database function
+API-rpc-order_code_v1,API,map,,app/src/lib/deliveryCode.ts,30,database function
+API-rpc-order_platform,API,map,,app/src/lib/signals.ts,6,database function
+API-rpc-order_rider,API,map,,app/src/lib/supabase.ts,74,database function
+API-rpc-payment_methods_get_v2,API,map,,app/src/lib/payMethods.ts,10,database function
+API-rpc-payment_methods_on,API,map,,app/src/lib/doorMethods.ts,13,database function
+API-rpc-payment_methods_set_v2,API,map,,app/src/lib/payMethods.ts,17,database function
+API-rpc-pickup_code_on,API,map,,app/src/lib/handoverCode.ts,15,database function
+API-rpc-push_device_forget_mine_v2,API,map,,app/src/lib/pushNative.ts,61,database function
+API-rpc-rate_my_order_v1,API,map,,app/src/lib/rating.ts,43,database function
+API-rpc-rider_arriving_at,API,map,,app/src/lib/arriving.ts,36,database function
+API-rpc-rider_at_door,API,map,,app/src/lib/arriving.ts,41,database function
+API-rpc-rider_change_paid,API,map,,app/src/lib/rider.ts,50,database function
+API-rpc-rider_incentive_get_v2,API,map,,app/src/lib/incentive.ts,15,database function
+API-rpc-rider_incentive_rates,API,map,,app/src/lib/incentive.ts,27,database function
+API-rpc-rider_incentive_set_v2,API,map,,app/src/lib/incentive.ts,21,database function
+API-rpc-rider_money_not_collected_v1,API,map,,app/src/lib/rider.ts,58,database function
+API-rpc-rider_past_days,API,map,,app/src/lib/live.ts,16,database function
+API-rpc-rider_past_days_get_v2,API,map,,app/src/lib/pastDays.ts,19,database function
+API-rpc-rider_past_days_set_v2,API,map,,app/src/lib/pastDays.ts,25,database function
+API-rpc-rider_ping,API,map,,app/src/lib/rider.ts,27,database function
+API-rpc-rider_refused,API,map,,app/src/lib/signals.ts,13,database function
+API-rpc-save_push,API,map,,app/src/App.tsx,439,database function
+API-rpc-set_kitchen_open,API,map,,app/src/screens/KitchenGate.tsx,56,database function
+API-rpc-sim_clear_all,API,map,,app/src/lib/sim.ts,55,database function
+API-rpc-sim_clear_allowed,API,map,,app/src/lib/sim.ts,43,database function
+API-rpc-support_phone,API,map,,app/src/lib/supportPhone.ts,32,database function
+API-rpc-support_phone_get_v2,API,map,,app/src/lib/supportPhone.ts,17,database function
+API-rpc-support_phone_set_v2,API,map,,app/src/lib/supportPhone.ts,25,database function
+API-rpc-swap_discount_get_v2,API,map,,app/src/lib/swapSetting.ts,14,database function
+API-rpc-swap_discount_set_v2,API,map,,app/src/lib/swapSetting.ts,21,database function
+API-rpc-trace_app,API,map,,app/src/lib/trace.ts,7,database function
+API-rpc-upi_qr_get_v2,API,map,,app/src/lib/payMethods.ts,24,database function
+API-rpc-upi_qr_object,API,map,,app/src/lib/payMethods.ts,53,database function
+API-rpc-upi_qr_set_v2,API,map,,app/src/lib/payMethods.ts,45,database function
+API-fn-geocode,API,map,,app/src/lib/locate.ts,180,edge function
+API-fn-order-actions,API,map,,app/src/lib/orders.ts,62,edge function
+API-fn-orders,API,map,,app/src/lib/ordersV2.ts,51,edge function
+API-fn-otp,API,map,,app/src/lib/otp.ts,30,edge function
+API-fn-payments,API,map,,app/src/lib/payments.ts,16,edge function
+API-fn-place-search,API,map,,app/src/lib/placeSearch.ts,17,edge function
+API-fn-push,API,map,,app/src/lib/pushNative.ts,49,edge function
+API-fn-quote,API,map,,app/src/lib/quote.ts,22,edge function
+API-fn-serviceability,API,map,,app/src/lib/pinMap.ts,30,edge function
+API-table-addresses,API,map,,app/src/lib/addresses.ts,50,table read or written directly
+API-table-customers,API,map,,app/src/App.tsx,498,table read or written directly
+API-table-day_numbers,API,map,,app/src/lib/admin.ts,231,table read or written directly
+API-table-decision_log,API,map,,app/src/lib/ops.ts,53,table read or written directly
+API-table-kitchen_active_log,API,map,,app/src/lib/admin.ts,146,table read or written directly
+API-table-kitchen_staff,API,map,,app/src/lib/session.ts,27,table read or written directly
+API-table-kitchens,API,map,,app/src/App.tsx,1114,table read or written directly
+API-table-menu_items,API,map,,app/src/lib/admin.ts,173,table read or written directly
+API-table-order_events,API,map,,app/src/lib/arriving.ts,6,table read or written directly
+API-table-order_tracking,API,map,,app/src/lib/eta.ts,11,table read or written directly
+API-table-orders,API,map,,app/src/App.tsx,774,table read or written directly
+API-table-push_subscriptions,API,map,,app/src/App.tsx,418,table read or written directly
+API-table-recent_places,API,map,,app/src/lib/recents.ts,26,table read or written directly
+API-table-riders,API,map,,app/src/lib/admin.ts,77,table read or written directly
+API-table-run_log,API,map,,app/src/lib/ops.ts,61,table read or written directly
+API-table-settings,API,map,,app/src/lib/otpSwitch.ts,12,table read or written directly
+API-bucket-menu,API,map,,app/src/lib/admin.ts,182,storage bucket
+API-bucket-upi-qr,API,map,,app/src/lib/payMethods.ts,43,storage bucket
+KEY-goserve_fcm_token,KEY,map,,app/src/lib/pushNative.ts,33,stored on the phone (localStorage or sessionStorage)
+KEY-gs-account-deleted,KEY,map,,app/src/App.tsx,993,stored on the phone (localStorage or sessionStorage)
+KEY-gs-alerts-off,KEY,map,,app/src/lib/alerts.ts,12,stored on the phone (localStorage or sessionStorage)
+KEY-gs-asked-spots,KEY,map,,app/src/lib/asked.ts,6,stored on the phone (localStorage or sessionStorage)
+KEY-gs-declined-ok,KEY,map,,app/src/screens/RiderScreen.tsx,42,stored on the phone (localStorage or sessionStorage)
+KEY-gs-declined-seen,KEY,map,,app/src/lib/capsule.ts,14,stored on the phone (localStorage or sessionStorage)
+KEY-gs-device-guest,KEY,map,,app/src/lib/deviceOwner.ts,17,stored on the phone (localStorage or sessionStorage)
+KEY-gs-device-user,KEY,map,,app/src/lib/deviceOwner.ts,6,stored on the phone (localStorage or sessionStorage)
+KEY-gs-draft,KEY,map,,app/src/lib/draft.ts,8,stored on the phone (localStorage or sessionStorage)
+KEY-gs-email-last,KEY,map,,app/src/lib/otpGate.ts,29,stored on the phone (localStorage or sessionStorage)
+KEY-gs-feedback-queue,KEY,map,,app/src/lib/feedback.ts,24,stored on the phone (localStorage or sessionStorage)
+KEY-gs-joined-session,KEY,map,,app/src/lib/session.ts,5,stored on the phone (localStorage or sessionStorage)
+KEY-gs-kitchen,KEY,map,,app/src/lib/area.ts,60,stored on the phone (localStorage or sessionStorage)
+KEY-gs-otp-gate,KEY,map,,app/src/lib/otpGate.ts,9,stored on the phone (localStorage or sessionStorage)
+KEY-gs-otp-last,KEY,map,,app/src/lib/otpGate.ts,18,stored on the phone (localStorage or sessionStorage)
+KEY-gs-pin,KEY,map,,app/src/lib/area.ts,59,stored on the phone (localStorage or sessionStorage)
+KEY-gs-pin-moved,KEY,map,,app/src/screens/PinMapScreen.tsx,86,stored on the phone (localStorage or sessionStorage)
+KEY-gs-place,KEY,map,,app/src/lib/place.ts,9,stored on the phone (localStorage or sessionStorage)
+KEY-gs-return,KEY,map,,app/src/lib/auth.ts,58,stored on the phone (localStorage or sessionStorage)
+KEY-gs-theme,KEY,map,,app/src/lib/theme.ts,4,stored on the phone (localStorage or sessionStorage)
+KEY-gs_alerts_asked,KEY,map,,app/src/App.tsx,360,stored on the phone (localStorage or sessionStorage)
+AST-brand/google-g.svg,AST,map,,app/public/brand/google-g.svg,,
+AST-brand/lockup-day.png,AST,map,,app/public/brand/lockup-day.png,,
+AST-brand/lockup-night.png,AST,map,,app/public/brand/lockup-night.png,,
+AST-brand/pin-mark-day.png,AST,map,,app/public/brand/pin-mark-day.png,,
+AST-brand/pin-mark-night.png,AST,map,,app/public/brand/pin-mark-night.png,,
+AST-brand/thali/dal.png,AST,map,,app/public/brand/thali/dal.png,,
+AST-brand/thali/p.png,AST,map,,app/public/brand/thali/p.png,,
+AST-brand/thali/paneer.png,AST,map,,app/public/brand/thali/paneer.png,,
+AST-brand/thali/raita.png,AST,map,,app/public/brand/thali/raita.png,,
+AST-brand/thali/rice.png,AST,map,,app/public/brand/thali/rice.png,,
+AST-brand/thali/rotis.png,AST,map,,app/public/brand/thali/rotis.png,,
+AST-brand/thali/salad.png,AST,map,,app/public/brand/thali/salad.png,,
+AST-fonts/anek-latin-latin-0.woff2,AST,map,,app/public/fonts/anek-latin-latin-0.woff2,,
+AST-fonts/bricolage-grotesque-latin-1.woff2,AST,map,,app/public/fonts/bricolage-grotesque-latin-1.woff2,,
+AST-fonts/caveat-600-latin.woff2,AST,map,,app/public/fonts/caveat-600-latin.woff2,,
+AST-fonts/dm-mono-latin-2.woff2,AST,map,,app/public/fonts/dm-mono-latin-2.woff2,,
+AST-fonts/dm-mono-latin-3.woff2,AST,map,,app/public/fonts/dm-mono-latin-3.woff2,,
+AST-icons/admin-192.png,AST,map,,app/public/icons/admin-192.png,,
+AST-icons/admin-512.png,AST,map,,app/public/icons/admin-512.png,,
+AST-icons/admin-maskable-512.png,AST,map,,app/public/icons/admin-maskable-512.png,,
+AST-icons/customer-192.png,AST,map,,app/public/icons/customer-192.png,,
+AST-icons/customer-512.png,AST,map,,app/public/icons/customer-512.png,,
+AST-icons/customer-maskable-512.png,AST,map,,app/public/icons/customer-maskable-512.png,,
+AST-icons/icon-192.png,AST,map,,app/public/icons/icon-192.png,,
+AST-icons/icon-512.png,AST,map,,app/public/icons/icon-512.png,,
+AST-icons/kitchen-192.png,AST,map,,app/public/icons/kitchen-192.png,,
+AST-icons/kitchen-512.png,AST,map,,app/public/icons/kitchen-512.png,,
+AST-icons/kitchen-maskable-512.png,AST,map,,app/public/icons/kitchen-maskable-512.png,,
+AST-icons/ops-192.png,AST,map,,app/public/icons/ops-192.png,,
+AST-icons/ops-512.png,AST,map,,app/public/icons/ops-512.png,,
+AST-icons/ops-maskable-512.png,AST,map,,app/public/icons/ops-maskable-512.png,,
+AST-icons/rider-192.png,AST,map,,app/public/icons/rider-192.png,,
+AST-icons/rider-512.png,AST,map,,app/public/icons/rider-512.png,,
+AST-icons/rider-maskable-512.png,AST,map,,app/public/icons/rider-maskable-512.png,,
+CAP-render,CAP,map,,,,see 04-functions.csv
+CAP-map,CAP,map,,,,see 04-functions.csv
+CAP-place-search,CAP,map,,,,see 04-functions.csv
+CAP-location,CAP,map,,,,see 04-functions.csv
+CAP-push,CAP,map,,,,see 04-functions.csv
+CAP-auth,CAP,map,,,,see 04-functions.csv
+CAP-data,CAP,map,,,,see 04-functions.csv
+CAP-realtime,CAP,map,,,,see 04-functions.csv
+CAP-storage,CAP,map,,,,see 04-functions.csv
+CAP-network,CAP,map,,,,see 04-functions.csv
+CAP-back,CAP,map,,,,see 04-functions.csv
+CAP-keyboard,CAP,map,,,,see 04-functions.csv
+CAP-insets,CAP,map,,,,see 04-functions.csv
+CAP-theme,CAP,map,,,,see 04-functions.csv
+CAP-call,CAP,map,,,,see 04-functions.csv
+CAP-share,CAP,map,,,,see 04-functions.csv
+CAP-clipboard,CAP,map,,,,see 04-functions.csv
+CAP-haptics,CAP,map,,,,see 04-functions.csv
+CAP-files,CAP,map,,,,see 04-functions.csv
+CAP-analytics,CAP,map,,,,see 04-functions.csv
+CAP-links,CAP,map,,,,see 04-functions.csv
+CAP-legal,CAP,map,,,,see 04-functions.csv
+CAP-updates,CAP,map,,,,see 04-functions.csv
+CAP-text-size,CAP,map,,,,see 04-functions.csv
+CAP-reduced-motion,CAP,map,,,,see 04-functions.csv

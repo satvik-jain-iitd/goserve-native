@@ -13,4 +13,5 @@ One row per step, newest last. The format is the one web uses in `docs/process-t
 | 7 | 2026-12-09 | agent | Observer | Wrote the Execution prompt with REQ-01 to REQ-08 and DEC-13 to DEC-18 | `prompts/execution-self-prompt.md` | none |
 | 8 | 2026-12-09 | owner | | Said: execute building now; push to goserve-native after every small milestone; keep him informed; make no change to the PWA / TWA app in the GoServe repo; follow the attached architecture guide | chat | volunteered |
 | 9 | 2026-12-09 | agent | Observer | Recorded REQ-09 to REQ-11; DEC-14 and DEC-15 answered, DEC-16 assumed; DEC-19 to DEC-21 opened for the places where the guide and web differ; the guide set out item by item | `08-requirements.md`, `06-decisions.md`, `13-stack.md`, `12-risks.md` | none |
-| 10 | 2026-12-09 | agent | Observer | Milestone M1: the ledger ground on branch `parity/port` | `docs/parity/` | reviewed |
+| 10 | 2026-12-09 | agent | Observer | Milestone M1: the ledger ground on branch `parity/port`. Pushed as `4ba43a6`. | `docs/parity/` | reviewed |
+| 11 | 2026-12-09 | agent | Observer | Milestone M2: the inventory script counted web at `62d2cf4`: 1,098 items (519 at map grain, 579 style classes). Every item has one trace row, all `UNOBSERVED`. The trace check passes. The board is made by script. | `01-inventory.csv`, `02-trace.csv`, `11-status.md`, `scripts/` | reviewed |
