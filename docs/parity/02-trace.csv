@@ -9,7 +9,7 @@ SCR-A-AdminOrders,SCR,map,apps/admin-ops/src/screens/AdminOrders.tsx,DIFFERS,QUE
 SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,DIFFERS,QUEUED,FND-0042; FND-0092,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminSettings,SCR,map,apps/admin-ops/src/screens/AdminSettings.tsx,DIFFERS,QUEUED,FND-0093,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminSim,SCR,map,apps/admin-ops/src/screens/AdminSim.tsx,DIFFERS,QUEUED,FND-0043,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
-SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,QUEUED,FND-0094,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0094; FND-0126; FND-0128,,E3: 15-upstream.csv,2026-12-10,state alerts-ask: pass 1 built (screens/SCR-C-AlertsAsk.md); not seen on Android
 SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; apps/customer/src/screens/RiderProgressAnimation.tsx,DIFFERS,QUEUED,FND-0095,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,QUEUED,FND-0045; FND-0096,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
 SCR-C-CancelSheet,SCR,map,apps/customer/src/screens/CancelSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
@@ -43,7 +43,7 @@ SCR-C-AccountScreen/account,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-A-AdminMenu/add-dish,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-dish/,,
 SCR-A-AdminCity/add-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen/,,
 SCR-A-AdminCity/add-kitchen-location,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen-location/,,
-SCR-C-AlertsAsk/alerts-ask,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/alerts-ask/,,
+SCR-C-AlertsAsk/alerts-ask,ST,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0126; FND-0128,DEC-25,E2: evidence/web/62d2cf4/states/alerts-ask/,2026-12-10,pass 1 built from web's rules and measured layout; held by unit tests; seen in a browser hint; Night bell differs from web on purpose (DEC-25); not seen on Android
 SCR-C-BillScreen/bill,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill/,,
 SCR-C-BillScreen/bill-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-far/,,
 SCR-C-BillScreen/bill-kitchen-changed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/bill-kitchen-changed/,,
