@@ -1,15 +1,24 @@
-> Task :app:processReleaseNavigationResources
-> Task :app:parseReleaseLocalResources
-> Task :app:generateReleaseRFile
+> Task :react-native-safe-area-context:mergeReleaseAssets
+> Task :react-native-svg:generateReleaseAssets UP-TO-DATE
+> Task :react-native-svg:mergeReleaseAssets
+> Task :react-native-webview:generateReleaseAssets UP-TO-DATE
+> Task :react-native-webview:mergeReleaseAssets
+> Task :expo:createFullJarRelease
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :expo:extractProguardFiles
+> Task :expo-constants:createFullJarRelease
+> Task :expo-constants:extractProguardFiles
+> Task :expo-modules-core:createFullJarRelease
+> Task :expo-modules-core:extractProguardFiles
+> Task :app:processReleaseResources
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseGeneratedProguardFiles
 > Task :expo-modules-core:generateReleaseLintModel
-> Task :app:javaPreCompileRelease
-> Task :app:mergeReleaseArtProfile
-
-> Task :app:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/java/in/goserve/customer/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
-
 > Task :expo-modules-core:prepareLintJarForPublish
-> Task :app:checkReleaseAarMetadata
 > Task :expo-constants:generateReleaseLintModel
 > Task :expo-constants:prepareLintJarForPublish
 > Task :expo-dom-webview:createFullJarRelease
@@ -18,52 +27,36 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-dom-webview:prepareLintJarForPublish
 > Task :expo-log-box:createFullJarRelease
 > Task :expo-log-box:extractProguardFiles
-> Task :app:compileReleaseJavaWithJavac
-> Task :app:mapReleaseSourceSetPaths
-> Task :app:compileReleaseNavigationResources
 > Task :expo-log-box:generateReleaseLintModel
 > Task :expo-log-box:prepareLintJarForPublish
 > Task :expo:generateReleaseLintModel
 > Task :expo:prepareLintJarForPublish
+> Task :react-native-safe-area-context:createFullJarRelease
+> Task :react-native-safe-area-context:extractProguardFiles
+> Task :react-native-safe-area-context:generateReleaseLintModel
+> Task :react-native-safe-area-context:prepareLintJarForPublish
 > Task :react-native-svg:createFullJarRelease
 > Task :react-native-svg:extractProguardFiles
 > Task :react-native-svg:generateReleaseLintModel
-> Task :app:createReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksRelease
-
-> Task :app:processReleaseMainManifest
-/home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/AndroidManifest.xml Warning:
-	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
-
-> Task :app:expoReleaseOverrideMaxSdkConflicts
-[33m---------- Expo Max Sdk Override Plugin ----------[0m
-[32m>>> No 'android:maxSdkVersion' conflicts found[0m
-[33m--------------------------------------------------[0m
-
-> Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
-> Task :app:extractProguardFiles
-> Task :app:processReleaseJavaRes
-> Task :app:mergeReleaseResources
 > Task :react-native-svg:prepareLintJarForPublish
-> Task :app:mergeReleaseJavaResource
 > Task :react-native-webview:createFullJarRelease
 > Task :react-native-webview:extractProguardFiles
 > Task :react-native-webview:generateReleaseLintModel
-> Task :app:mergeReleaseStartupProfile
-> Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:mergeReleaseAssets
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
 > Task :react-native-webview:prepareLintJarForPublish
-> Task :app:processReleaseResources
+> Task :app:generateReleaseLintVitalReportModel
+> Task :react-native-safe-area-context:checkReleaseAarMetadata
+> Task :react-native-safe-area-context:stripReleaseDebugSymbols NO-SOURCE
+> Task :react-native-safe-area-context:copyReleaseJniLibsProjectAndLocalJars
+> Task :react-native-safe-area-context:extractDeepLinksForAarRelease
+> Task :react-native-safe-area-context:extractReleaseAnnotations
+> Task :react-native-safe-area-context:mergeReleaseConsumerProguardFiles
+> Task :react-native-safe-area-context:mergeReleaseJavaResource
+> Task :react-native-safe-area-context:syncReleaseLibJars
+> Task :react-native-safe-area-context:bundleReleaseLocalLintAar
 > Task :react-native-webview:checkReleaseAarMetadata
 > Task :react-native-webview:stripReleaseDebugSymbols NO-SOURCE
 > Task :react-native-webview:copyReleaseJniLibsProjectAndLocalJars
 > Task :react-native-webview:extractDeepLinksForAarRelease
-> Task :app:generateReleaseLintVitalReportModel
-> Task :app:expandReleaseArtProfileWildcards
-> Task :app:mergeReleaseGeneratedProguardFiles
 > Task :react-native-webview:extractReleaseAnnotations
 > Task :react-native-webview:mergeReleaseConsumerProguardFiles
 > Task :react-native-webview:mergeReleaseJavaResource
@@ -133,6 +126,8 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-dom-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
+> Task :react-native-safe-area-context:lintVitalAnalyzeRelease SKIPPED
+> Task :react-native-safe-area-context:writeReleaseLintModelMetadata
 > Task :react-native-svg:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
@@ -144,6 +139,7 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-dom-webview:generateReleaseLintVitalModel
 > Task :expo-log-box:generateReleaseLintVitalModel
 > Task :expo-modules-core:generateReleaseLintVitalModel
+> Task :react-native-safe-area-context:generateReleaseLintVitalModel
 > Task :react-native-svg:generateReleaseLintVitalModel
 > Task :react-native-webview:generateReleaseLintVitalModel
 > Task :app:lintVitalReportRelease
@@ -174,6 +170,10 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :expo-modules-core:mergeReleaseResources
 > Task :expo-modules-core:verifyReleaseResources
 > Task :expo-modules-core:assembleRelease
+> Task :react-native-safe-area-context:bundleReleaseAar
+> Task :react-native-safe-area-context:mergeReleaseResources
+> Task :react-native-safe-area-context:verifyReleaseResources
+> Task :react-native-safe-area-context:assembleRelease
 > Task :react-native-svg:bundleReleaseAar
 > Task :react-native-svg:mergeReleaseResources
 > Task :react-native-svg:verifyReleaseResources
@@ -186,7 +186,7 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796843030972.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796844120112.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 14m 4s
-371 actionable tasks: 371 executed
+BUILD SUCCESSFUL in 8m 47s
+413 actionable tasks: 413 executed
