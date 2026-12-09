@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `b5bbf8f` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `a6d684a` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1126 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 112, E1 5, E2 2. (E1 is a phone, E2 is web rendered, E3 is code rea
 
 ## Work and checks
 
-Work items: 13 (BUILT 11, VERIFIED 1, OPEN 1). Checks on Android: 1.
+Work items: 13 (BUILT 12, VERIFIED 1). Checks on Android: 1.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ Work items: 13 (BUILT 11, VERIFIED 1, OPEN 1). Checks on Android: 1.
 | WRK-0010 | decision | Native: badgeMarkColor in InkBadge. Web: prompts/web-night-badge-fix-prompt.md, for Claude Code in the web repo | DEC-25; FND-0126; FND-0127 | BUILT | 2de3caf | Native half built for the bell. The pin follows when Where to deliver is rebuilt on InkBadge. The web half waits for the owner to run the prompt; then web is pinned again. |
 | WRK-0011 | screen | screens/SCR-C-AreaScreen.md | REQ-01; FND-0095 | BUILT | 97ad270 | Pass 1. Pixel hint 0.38% Day. Not seen on Android: the rig cannot reach this screen yet. |
 | WRK-0012 | foundation | capture-web PARITY_SCALE=3: 3 pixels per CSS pixel and true letter widths; all 75 states measured again; preview.py compares pixel by pixel | FND-0133; FND-0122 | BUILT | b5bbf8f | Android's text widths agree with this capture to a pixel on the first screen. 3x pictures are stored per screen as it is built (welcome, alerts-ask, first-open-ask so far). |
-| WRK-0013 | screen | rebuild the thali from web's drawing and motion; logo without Android's fade | FND-0131; FND-0132 | OPEN | 97ad270 | Found on the first Android picture. The logo's fade is off; the thali is not started. |
+| WRK-0013 | screen | rebuild the thali from web's drawing and motion; logo without Android's fade | FND-0131; FND-0132 | BUILT | a6d684a | The thali is web's own drawing and motion; the logo has no fade. Not seen on Android yet (the next rig report). |
 
 ## Decisions for the owner
 
@@ -129,21 +129,23 @@ Nothing.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
 6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. The app id is decided (DEC-05) and applied. Needed from the owner: run the secrets prompt (`prompts/github-secrets-setup-prompt.md`), and add the three missing Android apps and the four iPhone apps to the Firebase project.
 
-## Now (10 Dec 2026, after the second screen)
+## Now (10 Dec 2026, after the third screen and the first Android picture)
 
-1. Read the rig's report for `57df2cd`: is the app on screen (`customer/latest/run.json`: `app_on_screen`), is the picture 1236 x 2745, did Maestro's picture arrive. If the app shows, compare the Welcome picture with web's and close or correct FND-0124, FND-0125, FND-0129. If the emulator does not boot with `-skin`, go back to no skin and try a device profile.
-2. Web capture at 3 pixels per CSS pixel (FND-0121): the private web copy is at `/home/claude/web-rig` in this workspace (`PARITY_RIG`), so a capture takes about a minute per few states. Without it, text widths cannot be judged.
-3. Next screens, same method: `first-open-ask` and the rest of AreaScreen (it has the pin on `InkBadge`, DEC-25, and the rider lane), `no-kitchen`, then move `StaffLanding` onto `InkLanding`. Both still fetch the logo from a GitHub address (FND-0123).
-4. The rig should take a Night picture too (the theme pin needs the saved-values store, foundation F4).
-5. Web half of DEC-25: when the owner brings Claude Code's report (pull request and commit), pin web again, regenerate tokens, and switch `badgeMarkColor` to web's own value if it is the same.
+1. The rig works (VER-0001). Read each new report: `git fetch origin parity/android-shots`, then `customer/latest/run.json` (`app_on_screen`, `screen`), `app-state.txt` (`bars:`), the pictures. Compare with web's `...@3x.png` of the same state.
+2. Welcome on Android (WRK-0013): rebuild the thali from web's own drawing and motion (FND-0131); check that the logo is there on the first frame (FND-0132).
+3. Let the rig reach screens behind sign-in: parity mode (foundation F5) that opens a named state with fixed data and motion still; then Night pictures (needs the saved-values store, foundation F4).
+4. Next screens, same method (measure phone-true, test first, pixel hint, rig): `no-kitchen`, then `StaffLanding` onto `InkLanding` (it still fetches the logo, FND-0123), then `welcome-phone` (the two ways and the 214 start line).
+5. Web's Android app on Android 15 and newer (FND-0130): does its page go under the status bar? Run web's own app on an API 35 or 36 emulator, or ask the owner to look at a phone.
+6. Web half of DEC-25: the owner gave the prompt to Claude Code on 10 Dec. When its report comes (pull request and commit), pin web again, regenerate tokens, capture again, and switch `badgeMarkColor` to web's own value if it is the same.
+7. The private web copy for captures is at `/home/claude/web-rig` in this workspace (`PARITY_RIG`); a capture of a few states takes about a minute. If the workspace is new, the first run builds it again.
 
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 41 | 2026-12-10 | agent | Builder | Second screen: state `alerts-ask` of SCR-C-AlertsAsk, pass 1 (WRK-0007), on shared landing parts for every app (WRK-0008): `2de3caf`. Web's rules for short and narrow phones were read at `origin/main` and built in (`landingFrame`, `alertsAskHero`). A correction to this session's own first reading: it took the short-phone limits from ui.css 898 to 1053 (700 px); a later rule (1177 to 1184, issue 1849) widens them to 760 px, and that is what is built. Welcome's kicker has its own width rule on web (ui.css 515 to 520); built as `welcomeKicker`. 326 of 326 tests pass; typecheck clean. | `screens/SCR-C-AlertsAsk.md` |
 | 42 | 2026-12-10 | agent | Decider | The owner, on the side-by-side picture: the icon cannot be seen at Night; fix it in native and in web (DEC-25). Native: done (`badgeMarkColor`, 8.65 to 1). Web: the cause is two rules that use `--md-primary` on `--gs-lime-soft` (1.03 to 1 at Night) where web's own rule is `--md-on-tertiary`. A one-line fix was tried on a private copy of web at `62d2cf4`: Day, no pixel changed; Night, only the mark changed. This session does not change the web repo, so the fix is a prompt for Claude Code there. A scan of every rule with both colours found two more faint Night pairs (FND-0127). | `prompts/web-night-badge-fix-prompt.md`; `evidence/decisions/DEC-25/` |
 | 43 | 2026-12-10 | agent | Decider | The owner: when something fails again and again, find the root cause, and where Claude Code is needed, write it a prompt and keep working. Applied today: both failures (emulator boot, first-frame crash) were traced here without it. Standing limit noted: this session cannot read GitHub's run logs, so the rig writes what it sees into the results branch. | `12-risks.md` R19, R20 |
 | 44 | 2026-12-10 | agent | Checker | The first Android picture of the app (VER-0001, commit `57df2cd`): on screen, 1236 x 2745 at density 480. FND-0124 (the crash) and FND-0125 (the screen size) are closed. Beside web's picture: the logo starts 64 under the status bar; title, kicker, terms line and button words are the same width as web's to a pixel. Different: the thali (FND-0131), the logo 2 s after a cold start (FND-0132). Web's Android app does not draw under the bars on Android 14, so web's height rules now use the page between the bars (`usePageSize`); Android 15 and newer is not seen (FND-0130). | `evidence/android/57df2cd/` |
 | 45 | 2026-12-10 | agent | Checker | Root cause of the text-width gap (FND-0133, supersedes FND-0121): not the picture's size. Web's test config on Linux fits each letter's width to a whole pixel; a phone does not. Measured in the browser itself: 152 with web's config, 140.77 with `--font-render-hinting=none`, 141.97 by the font file before kerning; the font file web serves and the app's file give the same widths. The capture has a phone mode now (`PARITY_SCALE=3`); all 75 states were measured again (150 anchor files). The preview compares native with web pixel by pixel and prints the share that differs. | `scripts/capture-web/`; `scripts/preview/preview.py` |
 | 46 | 2026-12-10 | agent | Builder | Third screen: state `first-open-ask` of SCR-C-AreaScreen, pass 1 (WRK-0011), with web's rider lane as a shared part, web's ten causes and words for a phone that gives no place, and the tap's read as web's Android app does it. Three older tests held web's older words; brought to web's current words. The logo is a 7 to 1 box (53.14 high at 412), found by the pixel hint. The Google button's mark and words are a centred group as wide as the words; the fixed 214 belongs to the screen with two ways (a wrong reading of this session's first pass, put right). 330 of 330 tests pass; typecheck clean. Pixel hint: first-open-ask 0.38% Day, alerts-ask 0.89%, welcome 3.86% (the thali). | `screens/SCR-C-AreaScreen.md` |
+| 47 | 2026-12-10 | agent | Builder | Welcome, pass 2 (WRK-0013, `a6d684a`): the thali rebuilt from web's own drawing and motion (FND-0131); the paper's top edge moved to where web draws it (8 above its box; this session's first pass said 7, from the hinted capture). A Maestro flow now walks Welcome, Get order alerts and Where does the food go and photographs the last two (`.maestro/customer/onboarding.yaml`). 331 of 331 tests pass. Pixel hint Day / Night: welcome 0.24% / 0.23%, first-open-ask 0.28% / 0.41%, alerts-ask 0.79% / 0.89%. | `apps/customer/src/components/Thali.tsx` |
