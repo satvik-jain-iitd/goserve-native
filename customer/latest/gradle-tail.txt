@@ -1,23 +1,23 @@
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:44:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:46:11 'fun deallocate(): Unit' is deprecated. Use sharedObjectDidRelease() instead.
-
-> Task :expo:compileReleaseJavaWithJavac NO-SOURCE
-> Task :expo:mergeReleaseGeneratedProguardFiles
-> Task :expo:exportReleaseConsumerProguardFiles
-> Task :expo:bundleLibCompileToJarRelease
+> Task :react-native-webview:mergeReleaseAssets
 
 > Task :app:compileReleaseKotlin
 w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/java/in/goserve/customer/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
 
+> Task :expo:createFullJarRelease
+> Task :expo:extractProguardFiles
+> Task :expo-constants:createFullJarRelease
+> Task :expo-constants:extractProguardFiles
+> Task :expo-modules-core:createFullJarRelease
+> Task :expo-modules-core:extractProguardFiles
+> Task :app:mergeReleaseAssets
 > Task :app:compileReleaseJavaWithJavac
-> Task :expo:bundleLibRuntimeToJarRelease
 > Task :app:expandReleaseArtProfileWildcards
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:processReleaseJavaRes
-> Task :expo:processReleaseJavaRes
 > Task :app:mergeReleaseJavaResource
 > Task :expo-modules-core:generateReleaseLintModel
-> Task :expo:createFullJarRelease
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
 > Task :expo-modules-core:prepareLintJarForPublish
 > Task :expo-constants:generateReleaseLintModel
 > Task :expo-constants:prepareLintJarForPublish
@@ -186,7 +186,7 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796847723159.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796848874880.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 14m 3s
+BUILD SUCCESSFUL in 9m 40s
 413 actionable tasks: 413 executed
