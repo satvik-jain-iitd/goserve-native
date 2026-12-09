@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { StaffLanding } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 
 export type AdminGateState = {
@@ -85,14 +85,12 @@ export const AdminGate: React.FC<AdminGateProps> = ({
   if (status === "not_admin") {
     return (
       <View style={styles.container} testID={testID}>
-        <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Signed in" label="Not an admin" error={error}>
-          <View style={styles.card}>
-            <Text style={styles.title} accessibilityRole="header">Not an admin account</Text>
-            <Text style={styles.body}>This Google account is not on the admin list. Sign in with the admin account, or ask an admin to add this one.</Text>
-            <TouchableOpacity style={styles.signOutBtn} onPress={signOut} accessibilityRole="button" testID="admin-sign-out">
-              <Text style={styles.signOutText}>Sign out</Text>
-            </TouchableOpacity>
-          </View>
+        {/* State admin-not-admin (parity pass 1): web's numbers through StaffLanding */}
+        <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Signed in" label="Not an admin" title="Not an admin account" error={error}>
+          <StaffText>This Google account is not on the admin list. Sign in with the admin account, or ask an admin to add this one.</StaffText>
+          <StaffFoot>
+            <InkButton testID="admin-sign-out" label="Sign out" onPress={signOut} />
+          </StaffFoot>
         </StaffLanding>
       </View>
     );

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { StaffLanding } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import Svg, { Path } from "react-native-svg";
 
@@ -118,19 +118,15 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   // R2: signed in, but the account is not on the rider list
   if (status === "not_rider") {
     return (
-      <StaffLanding kicker="Rider app · one delivery at a time" app="Rider" right="Signed in" label="Not a rider" error={error} testID={testID}>
-        <Text style={styles.title}>Not a rider yet</Text>
-        <Text style={styles.sub} accessibilityRole="summary">
-          This Google account is not on the rider list. Ask the admin to add it, then open this page again.
-        </Text>
+      // Not a rider (parity pass 1): the kitchen's measured page with the rider's words; the button order is the owner's rule.
+      <StaffLanding kicker="Rider app · one delivery at a time" app="Rider" right="Signed in" label="Not a rider" title="Not a rider yet" error={error} testID={testID}>
+        <StaffText>This Google account is not on the rider list. Ask the admin to add it, then open this page again.</StaffText>
         {/* Owner rule over web: two different options stack full width with the main (filled) one last. Web has Check again first. */}
-        <TouchableOpacity style={[styles.btn, styles.btnGhost]} onPress={signOut} activeOpacity={0.8} accessibilityRole="button">
-          <Text style={[styles.btnText, styles.btnGhostText]}>Sign out</Text>
-        </TouchableOpacity>
-        {/* ponytail: Check again reads nothing (web reloads the page and reads the rider list again); the mock answer cannot change. */}
-        <TouchableOpacity style={styles.btn} onPress={() => setStatus(initialStatus ?? "not_rider")} activeOpacity={0.8} accessibilityRole="button">
-          <Text style={styles.btnText}>Check again</Text>
-        </TouchableOpacity>
+        <StaffFoot>
+          <InkButton testID="rider-sign-out" variant="ghost" label="Sign out" onPress={signOut} />
+          {/* ponytail: Check again reads nothing (web reloads the page and reads the rider list again); the mock answer cannot change. */}
+          <InkButton testID="rider-check-again" label="Check again" onPress={() => setStatus(initialStatus ?? "not_rider")} />
+        </StaffFoot>
       </StaffLanding>
     );
   }

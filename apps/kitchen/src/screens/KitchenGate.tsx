@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { StaffLanding } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 
 export type KitchenGateState = {
@@ -109,19 +109,15 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
   // K2: signed in, but the account is not on the staff list
   if (status === "not_staff") {
     return (
-      <StaffLanding kicker="Kitchen app · tickets in, food out" app="Kitchen" right="Signed in" label="Not kitchen staff" error={error} testID={testID}>
-        <Text style={styles.title}>Not kitchen staff yet</Text>
-        <Text style={styles.subtitle} accessibilityRole="summary">
-          This account is not kitchen staff. Ask the admin to add it to your kitchen, then open this page again.
-        </Text>
+      // State kitchen-not-staff (parity pass 1): web's numbers through StaffLanding; the button order is the owner's rule.
+      <StaffLanding kicker="Kitchen app · tickets in, food out" app="Kitchen" right="Signed in" label="Not kitchen staff" title="Not kitchen staff yet" error={error} testID={testID}>
+        <StaffText>This account is not kitchen staff. Ask the admin to add it to your kitchen, then open this page again.</StaffText>
         {/* Owner rule over web: two different options stack full width with the main (filled) one last. Web has Check again first. */}
-        <TouchableOpacity style={[styles.btn, styles.btnGhost]} onPress={handleSignOut} activeOpacity={0.8} accessibilityRole="button">
-          <Text style={[styles.btnText, styles.btnGhostText]}>Sign out</Text>
-        </TouchableOpacity>
-        {/* ponytail: Check again reads nothing (web reloads the page and reads the staff list again); the mock answer cannot change. */}
-        <TouchableOpacity style={styles.btn} onPress={() => setStatus(initialStatus ?? "not_staff")} activeOpacity={0.8} accessibilityRole="button">
-          <Text style={styles.btnText}>Check again</Text>
-        </TouchableOpacity>
+        <StaffFoot>
+          <InkButton testID="kitchen-sign-out" variant="ghost" label="Sign out" onPress={handleSignOut} />
+          {/* ponytail: Check again reads nothing (web reloads the page and reads the staff list again); the mock answer cannot change. */}
+          <InkButton testID="kitchen-check-again" label="Check again" onPress={() => setStatus(initialStatus ?? "not_staff")} />
+        </StaffFoot>
       </StaffLanding>
     );
   }

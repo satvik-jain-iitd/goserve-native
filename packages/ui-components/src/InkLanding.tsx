@@ -105,6 +105,10 @@ export const landingLayout = ({ color, size, shadow }: InkTokens) =>
       flexGrow: 1, backgroundColor: color.card, borderWidth: 1, borderColor: color.mdOutlineVariant,
       paddingTop: 13, paddingHorizontal: 18, paddingBottom: 18, boxShadow: [...shadow.elev1],
     },
+    // .ui-slip-head (staff pages): the app's name left, a word right; DM Mono 400 at 12 / 17.4, muted; 12 above the title
+    head: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+    headText: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    headGap: { height: 12 },
     // .ui-slip-title: 39, 208.5, 334 x 24; Bricolage 800 at 24 / 24, spacing -0.48
     title: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, textAlign: "center", color: color.mdOnSurface },
     // .ui-btn.big: 334 x 56, corners 6; words Anek Latin 600 at 18 / 26.1
@@ -122,7 +126,9 @@ export const landingLayout = ({ color, size, shadow }: InkTokens) =>
 
 export interface InkLandingProps {
   /** The slip's heading, for example "Get order alerts". */
-  title: string;
+  title?: string;
+  /** Staff pages (web's StaffLanding): the app's name and a word on the right, over the title. */
+  head?: { app: string; right: string };
   /** What a screen reader calls the slip (web's aria-label). */
   label?: string;
   kicker?: string;
@@ -133,7 +139,7 @@ export interface InkLandingProps {
 }
 
 /** Web's landing page: logo, kicker, and one tall paper slip that holds the rest. */
-export const InkLanding: React.FC<InkLandingProps> = ({ title, label, kicker = "Hot meals from our kitchen for you in 20 mins", hero = false, testID, children }) => {
+export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kicker = "Hot meals from our kitchen for you in 20 mins", hero = false, testID, children }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();
   const { tokens } = useInk();
@@ -154,7 +160,16 @@ export const InkLanding: React.FC<InkLandingProps> = ({ title, label, kicker = "
       <InkLogo testID="landing-logo" />
       <Text style={[s.kicker, f.kicker]}>{kicker}</Text>
       <View testID="landing-slip" accessibilityLabel={label} style={[s.slip as ViewStyle, { marginTop: f.slipTop, minHeight: f.slipMin }]}>
-        <Text accessibilityRole="header" style={s.title}>{title}</Text>
+        {head && (
+          <>
+            <View testID="landing-slip-head" style={s.head as ViewStyle}>
+              <Text numberOfLines={1} style={[s.headText, { flexShrink: 1 }]}>{head.app}</Text>
+              <Text numberOfLines={1} style={s.headText}>{head.right}</Text>
+            </View>
+            {title ? <View style={s.headGap} /> : null}
+          </>
+        )}
+        {title ? <Text accessibilityRole="header" style={s.title}>{title}</Text> : null}
         {children}
       </View>
     </ScrollView>

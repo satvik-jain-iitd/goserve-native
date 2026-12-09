@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T20:16Z
+captured:   2026-12-09T20:19Z
 themes:     day,night   sizes: 412x915
-states captured: 75   pictures: 164
+states captured: 75   pictures: 172
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: no-kitchen,founder-note
+scale:      3   pictures written: 1   only: kitchen-not-staff,admin-not-admin,ops-not-allowed,kitchen-enter-code

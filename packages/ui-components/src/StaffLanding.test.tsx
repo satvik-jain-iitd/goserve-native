@@ -64,3 +64,22 @@ test("NoteBand: returns null when empty text provided", () => {
   );
   assert.equal(html, "");
 });
+
+// Parity pass 1 (docs/parity, states kitchen-not-staff and admin-not-admin at web 62d2cf4, measured as a phone draws it).
+test("StaffLanding: the slip head, the title, the words and the foot are web's", () => {
+  const { ink } = require("@goserve/design-system");
+  const { landingLayout } = require("./InkLanding");
+  const { staffLayout, StaffText, StaffFoot } = require("./StaffLanding");
+  const l = landingLayout(ink("day")), d = staffLayout(ink("day")), n = staffLayout(ink("night"));
+  // measured: the head at y 208.47 (DM Mono 12 / 17.4), the title 12 under it at 237.86, the words at 289.86 (12 + 16 under the title)
+  assert.deepEqual([l.headText.fontFamily, l.headText.fontSize, l.headText.lineHeight, l.headText.color, l.head.justifyContent, l.headGap.height], ["DMMono_400Regular", 12, 17.4, "#46524a", "space-between", 12]);
+  assert.ok(Math.abs(208.47 + 17.39 + l.headGap.height - 237.86) < 0.01);
+  assert.deepEqual([d.text.marginTop, d.text.fontFamily, d.text.fontSize, d.text.lineHeight, d.text.color, n.text.color], [28, "AnekLatin_400Regular", 16, 23.2, "#263528", "#e8ecf5"]);
+  assert.deepEqual([d.foot.marginTop, d.foot.gap, d.error.fontSize, d.error.color], ["auto", 12, 14, "#b3261e"]);
+  const h = renderToStaticMarkup(React.createElement(StaffLanding, { kicker: "Kitchen app · tickets in, food out", app: "Kitchen", right: "Signed in", title: "Not kitchen staff yet", error: "Try again." },
+    React.createElement(StaffText, null, "This account is not kitchen staff."), React.createElement(StaffFoot, null, React.createElement("i", null, "buttons"))));
+  const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+  const order = [at('data-testid="landing-logo"'), at("Kitchen app · tickets in, food out"), at('data-testid="landing-slip-head"'), at(">Signed in<"), at("Not kitchen staff yet"), at("This account is not kitchen staff."), at("buttons"), at("Try again.")];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(!h.includes("githubusercontent"), "the logo is inside the app");
+});
