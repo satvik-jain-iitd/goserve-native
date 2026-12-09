@@ -16,6 +16,7 @@ Traceability starts here. Each ask of the owner (Satvik) has an ID. Work that se
 | REQ-10 | 9 Dec 2026 | Make no change to the existing PWA / TWA app in the GoServe main repo | Web is read only (Execution prompt, section 11) | No commit, branch or push by this work in `satvik-jain-iitd/GoServe` |
 | REQ-11 | 9 Dec 2026 | Follow the architecture guide he attached ("very important, you must follow it when building") | `refs/architecture-guide.md`; applied item by item in `13-stack.md` | Each `TEC` row of `13-stack.md` is adopted, or waits on a named decision |
 | REQ-12 | 9 Dec 2026 | Write an amount with "Rs". The rupee sign need not be drawn. | `rs()` in `packages/shared-utils/src/formatting.ts`, the one place every amount goes through; DEC-22 | `formatting.test.ts` proves the format and that the sign is nowhere in `apps/` or `packages/`. On a phone: every screen that shows an amount, when that screen is observed |
+| REQ-13 | 9 Dec 2026 | Not the customer app alone: the customer, kitchen, rider and admin apps must all be built properly ("customer app, kitchen app, rider app, admin app sab kuchh ban jaana chahiye properly") | The inventory and the board count every row per app. The staff apps get their own list of states and their own web pictures, because web's picture list has 39 customer states, 9 admin, 2 kitchen and no rider state | Per app: every screen `ACCEPTED`, and zero `UNOBSERVED` rows. The board shows the four apps side by side |
 
 ## Where two asks pull apart
 

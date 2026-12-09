@@ -1,0 +1,101 @@
+# every `ponytail:` comment in native at 4dc6eca
+id,app,file,line,test,belongs_to,function,text,finding
+PNY-001,admin-ops,apps/admin-ops/src/lib/city.ts,2,,,CAP-storage,"kept in memory, so it is lost when the app closes and no other phone sees it. Swap the store for web's admin RPCs when the native app gets Supabase.",FND-0055; FND-0021
+PNY-002,admin-ops,apps/admin-ops/src/lib/settings.ts,3,,,CAP-storage,kept in memory only. Web saves each one through its own database call; swap `store` for those calls when the server is wired.,FND-0056; FND-0021
+PNY-003,admin-ops,apps/admin-ops/src/screens/AdminCity.tsx,70,,SCR-A-AdminCity,CAP-files,"a typed field, not a clock picker; add a picker if admins mistype.",FND-0037; FND-0029
+PNY-004,admin-ops,apps/admin-ops/src/screens/AdminCity.tsx,137,,SCR-A-AdminCity,CAP-location,"the pin map is not in admin-ops yet, so a new kitchen starts with no location.",FND-0037; FND-0016
+PNY-005,admin-ops,apps/admin-ops/src/screens/AdminGate.tsx,27,,SCR-A-AdminGate,CAP-data,no real auth yet; a test or a caller picks the door. Web reads it from isAdmin().,FND-0038; FND-0019
+PNY-006,admin-ops,apps/admin-ops/src/screens/AdminMenu.tsx,142,,SCR-A-AdminMenu,CAP-files,no photo here; native has no image picker yet (web uploads a file).,FND-0039; FND-0029
+PNY-007,admin-ops,apps/admin-ops/src/screens/AdminNumbers.tsx,21,,SCR-A-AdminNumbers,,"the native Order has no kitchen id, so every order sits in one kitchen row. Group by kitchen when the model carries it.",FND-0040
+PNY-008,admin-ops,apps/admin-ops/src/screens/AdminNumbers.tsx,51,,SCR-A-AdminNumbers,CAP-data,the mock client has one order list for everyone; a real admin call (web listTodayOrders) replaces this.,FND-0040; FND-0019
+PNY-009,admin-ops,apps/admin-ops/src/screens/AdminOrders.tsx,55,,SCR-A-AdminOrders,CAP-data,the mock client has one order list for every kitchen; web reads listTodayOrders across kitchens.,FND-0041; FND-0019
+PNY-010,admin-ops,apps/admin-ops/src/screens/AdminOrders.tsx,168,,SCR-A-AdminOrders,CAP-data,"""Needs you"" (web admin_alarms_v1) is not ported; the mock has no alarms.",FND-0041; FND-0019
+PNY-011,admin-ops,apps/admin-ops/src/screens/AdminScreen.tsx,28,,SCR-A-AdminScreen,CAP-data,sample data until these screens read the server (web reads Supabase).,FND-0042; FND-0019
+PNY-012,admin-ops,apps/admin-ops/src/screens/AdminSettingsBlocks.tsx,82,,,CAP-files,"no image picker in native yet (web uploads a picture here), so Change cannot be tapped.",FND-0057; FND-0029
+PNY-013,admin-ops,apps/admin-ops/src/screens/AdminSim.tsx,22,,SCR-A-AdminSim,CAP-storage,"a stand-in for the web simulator webhook (lib/sim.ts callSim). It keeps counts in memory only and touches no kitchen, rider or order. Pass `callSim` when the real one exists.",FND-0043; FND-0021
+PNY-014,customer,apps/customer/src/App.tsx,60,,,,the admin's settings row (otp_login_on) is not read in native yet. Upgrade: web lib/otpSwitch watchOtpSwitch.,FND-0058
+PNY-015,customer,apps/customer/src/App.tsx,81,,,CAP-storage,"kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.",FND-0058; FND-0021
+PNY-016,customer,apps/customer/src/App.tsx,91,,,,no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.,FND-0058
+PNY-017,customer,apps/customer/src/App.tsx,126,,,CAP-network,web online/offline events only; native needs @react-native-community/netinfo (not installed).,FND-0058; FND-0022
+PNY-018,customer,apps/customer/src/App.tsx,216,,,CAP-push,the phone's alert permission is not asked; the answer only moves on,FND-0058; FND-0017
+PNY-019,customer,apps/customer/src/App.tsx,232,,,,"no ""tell me"" API in native yet; the ask is not stored",FND-0058
+PNY-020,customer,apps/customer/src/App.tsx,266,,,CAP-location,"the place is never ""Where you are now"" in native; a place is always a saved row. Upgrade with the location library",FND-0058; FND-0016
+PNY-021,customer,apps/customer/src/App.tsx,337,,,,"no kitchen phone, support phone, step times or delivery code in the native API yet, so those parts stay hidden",FND-0058
+PNY-022,customer,apps/customer/src/App.tsx,357,,,CAP-files,"no Google profile in native yet, so no photo",FND-0058; FND-0029
+PNY-023,customer,apps/customer/src/App.tsx,358,,,,"no signed-in user in native yet, so no email",FND-0058
+PNY-024,customer,apps/customer/src/App.tsx,361,,,CAP-push,the phone's alert permission is not read; the switch stays off,FND-0058; FND-0017
+PNY-025,customer,apps/customer/src/App.tsx,362,,,CAP-push,no push permission ask wired,FND-0058; FND-0017
+PNY-026,customer,apps/customer/src/App.tsx,364,,,,no real sign-out; clears the name and phone in memory and shows Welcome,FND-0058
+PNY-027,customer,apps/customer/src/App.tsx,365,,,CAP-data,no delete-account API in the mock client; always refused,FND-0058; FND-0019
+PNY-028,customer,apps/customer/src/App.tsx,369,,,CAP-auth,"no auth session; always shows ""Continue with Google""",FND-0058; FND-0018
+PNY-029,customer,apps/customer/src/App.tsx,370,,,CAP-auth,no Google link; opens the OtpSheet like the old sign-in card,FND-0058; FND-0018
+PNY-030,customer,apps/customer/src/App.tsx,371,,,,never shown while signedInName is null,FND-0058
+PNY-031,customer,apps/customer/src/App.tsx,373,,,CAP-legal,the /privacy/ page is not linked in native,FND-0058; FND-0032
+PNY-032,customer,apps/customer/src/App.tsx,374,,,CAP-legal,the /terms/ page is not linked in native,FND-0058; FND-0032
+PNY-033,customer,apps/customer/src/App.tsx,420,,,,no feedback API wired in native yet,FND-0058
+PNY-034,customer,apps/customer/src/components/PaperBillDocket.tsx,60,,,,"web has no platform fee; native's price maker (packages/validation) adds one, so it is listed: what is counted is listed. Drop the row when the fee goes.",FND-0059
+PNY-035,customer,apps/customer/src/components/leafletHtml.ts,3,,,CAP-map,"Leaflet and the tiles come from the internet (unpkg, tile.openstreetmap.org); with no network the box stays plain.",FND-0060; FND-0014
+PNY-036,customer,apps/customer/src/lib/addresses.ts,47,,LIB-addresses,CAP-place-search,"no geocoder in native. Only the kitchen's own point (Boring Road, Patna 800001) has known words; any other point",FND-0036; FND-0015
+PNY-037,customer,apps/customer/src/lib/geo.ts,3,,,CAP-data,the public Nominatim server allows about one call a second and is for light use. Web asks its own functions first,FND-0061; FND-0019
+PNY-038,customer,apps/customer/src/screens/AccountScreen.tsx,128,,SCR-C-AccountScreen,CAP-theme,Day and Night only remember the pick here; the app has no theme switch yet (screens read the day Palette).,FND-0044; FND-0025
+PNY-039,customer,apps/customer/src/screens/BillScreen.tsx,62,,SCR-C-BillScreen,,"web also has ""Fix the bill first"" (a sold-out dish, with the swap sheet), ""Try again"" / ""No price yet"" (the quote failed),",FND-0045
+PNY-040,customer,apps/customer/src/screens/BillScreen.tsx,76,,SCR-C-BillScreen,CAP-data,"web lists the quote's offers here and hides the block when there are none. The mock client has no offers list, so only the code box and the applied code show.",FND-0045; FND-0019
+PNY-041,customer,apps/customer/src/screens/BillScreen.tsx,126,,SCR-C-BillScreen,CAP-data,"web reads the methods Admin has on (payment_methods_on) and picks from them; the mock client has no such read, so both show and cash, the first, is picked",FND-0045; FND-0019
+PNY-042,customer,apps/customer/src/screens/BillScreen.tsx,134,,SCR-C-BillScreen,CAP-data,"web asks the server (the quote) if a code is good; here the local price maker is asked, so only the codes it knows pass.",FND-0045; FND-0019
+PNY-043,customer,apps/customer/src/screens/BillScreen.tsx,155,,SCR-C-BillScreen,CAP-data,web has one line per refusal code (customerLine); the mock client throws no codes,FND-0045; FND-0019
+PNY-044,customer,apps/customer/src/screens/FeedbackSheet.test.tsx,10,yes,SCR-C-FeedbackSheet,CAP-data,"test-setup has no Modal mock, so sheet contents do not render to static markup; add a Modal mock to assert words.",FND-0046; FND-0019
+PNY-045,customer,apps/customer/src/screens/FeedbackSheet.tsx,54,,SCR-C-FeedbackSheet,CAP-files,"web <select> rendered as a stacked list of rows, a picker sheet if topics grow",FND-0046; FND-0029
+PNY-046,customer,apps/customer/src/screens/HomeScreen.tsx,67,,SCR-C-MenuScreen,,"App.tsx does not pass the customer's name yet, so the circle shows the person mark",FND-0047
+PNY-047,customer,apps/customer/src/screens/HomeScreen.tsx,68,,SCR-C-MenuScreen,,"no saved-address labels in native; always web's fallback ""Serving at""",FND-0047
+PNY-048,customer,apps/customer/src/screens/HomeScreen.tsx,70,,SCR-C-MenuScreen,CAP-data,"the mock kitchen has no closing time, so no ""Open till"" line",FND-0047; FND-0019
+PNY-049,customer,apps/customer/src/screens/HomeScreen.tsx,72,,SCR-C-MenuScreen,CAP-data,the mock client has no kitchen open/closed state; App.tsx never passes it,FND-0047; FND-0019
+PNY-050,customer,apps/customer/src/screens/HomeScreen.tsx,74,,SCR-C-MenuScreen,,"no saved copy of the menu on the phone, so this is never true",FND-0047
+PNY-051,customer,apps/customer/src/screens/HomeScreen.tsx,222,,SCR-C-MenuScreen,CAP-files,"the mock menu has no photo credit, so web's ""Photo: ..."" line is not shown",FND-0047; FND-0029
+PNY-052,customer,apps/customer/src/screens/HomeScreen.tsx,253,,SCR-C-MenuScreen,CAP-push,no push is set up; the tap only shows the answer line,FND-0047; FND-0017
+PNY-053,customer,apps/customer/src/screens/HomeScreen.tsx,286,,SCR-C-MenuScreen,CAP-files,web also waits for the first photos to decode (1.2 s cap); native shows the menu as soon as the data is here,FND-0047; FND-0029
+PNY-054,customer,apps/customer/src/screens/HomeScreen.tsx,312,,SCR-C-MenuScreen,CAP-files,"no Google profile in native yet, so no photo in the circle",FND-0047; FND-0029
+PNY-055,customer,apps/customer/src/screens/OrdersScreen.tsx,59,,SCR-C-OrdersScreen,,"the native Order has no kitchen id, so every order sits in one card. Group by kitchen when the model carries it (web groups()).",FND-0048
+PNY-056,customer,apps/customer/src/screens/OtpSheet.tsx,32,,SCR-C-OtpSheet,,"no SMS and no auth in native yet. Every send and every 6 digit code passes, so phone_in_use, wrong_code and",FND-0049
+PNY-057,customer,apps/customer/src/screens/OtpSheet.tsx,125,,SCR-C-OtpSheet,CAP-auth,web also carries the guest's token so the guest's orders move to the old account (/otp/claim). No sessions in native yet.,FND-0049; FND-0018
+PNY-058,customer,apps/customer/src/screens/PlacedScreen.tsx,59,,SCR-C-PlacedScreen,CAP-data,the minutes come from the order's own estimatedDeliveryTime; web reads eta_lo_min and eta_floor_min from the server (order_tracking). Wire those when the native API has them.,FND-0050; FND-0019
+PNY-059,customer,apps/customer/src/screens/PlacedScreen.tsx,77,,SCR-C-PlacedScreen,,"the native order has no cancelled_by, so GoServe's own cancel reads as ""Declined"" too. Add the field, then port web's ""Cancelled"" page.",FND-0050
+PNY-060,customer,apps/customer/src/screens/PlacedScreen.tsx,129,,SCR-C-PlacedScreen,,"no order to show (a deep link with nothing placed). Web never opens this page without one, so only the header shows.",FND-0050
+PNY-061,customer,apps/customer/src/screens/PlacedScreen.tsx,156,,SCR-C-PlacedScreen,,"native takes money at the door only (BillScreen: cash or UPI at the door), so web's online lines",FND-0050
+PNY-062,customer,apps/customer/src/screens/PlacedScreen.tsx,255,,SCR-C-PlacedScreen,,"web's second line (""updated 10 sec ago"", ""Last seen ..."") needs the time of the rider's last ping; the native order has none.",FND-0050
+PNY-063,customer,apps/customer/src/screens/PlacedScreen.tsx,262,,SCR-C-PlacedScreen,,web slides the list behind a three-row window; here the three rows are simply swapped. Animate if the jump reads badly on a phone.,FND-0050
+PNY-064,customer,apps/customer/src/screens/PlacedScreen.tsx,293,,SCR-C-PlacedScreen,,"web's ""Declined 8:12 pm · N min after you ordered"" needs the time of the cancel; shown only when `times.cancelled` is given.",FND-0050
+PNY-065,customer,apps/customer/src/screens/PlacedScreen.tsx,320,,SCR-C-PlacedScreen,,money is taken at the door only; no online pay in native yet,FND-0050
+PNY-066,customer,apps/customer/src/screens/WelcomeScreen.tsx,67,,SCR-C-OtpSheet,,"no settings row read in native yet, so the caller's value (default off, as on web) stands. Upgrade: web lib/otpSwitch watchOtpSwitch.",FND-0049
+PNY-067,customer,apps/customer/src/screens/WelcomeScreen.tsx,122,,SCR-C-OtpSheet,CAP-auth,no Google sign-in in native yet; the tap always passes with a sample customer. Upgrade: web lib/auth linkGoogle.,FND-0049; FND-0018
+PNY-068,kitchen,apps/kitchen/src/App.tsx,10,,,CAP-data,"the admin's settings row is not read in native yet, and the mock has no code to check against. Upgrade: read the switch and the code from Supabase.",FND-0062; FND-0019
+PNY-069,kitchen,apps/kitchen/src/screens/KitchenGate.tsx,57,,SCR-K-KitchenGate,CAP-auth,"there is no real sign-in in native. The door is a mock: it starts on `initialStatus` (default staff), ""Continue with Google""",FND-0051; FND-0018
+PNY-070,kitchen,apps/kitchen/src/screens/KitchenGate.tsx,121,,SCR-K-KitchenGate,CAP-data,Check again reads nothing (web reloads the page and reads the staff list again); the mock answer cannot change.,FND-0051; FND-0019
+PNY-071,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,44,,SCR-K-KitchenScreen,,"the native Order has no cancelled_by, so who cancelled is read from the reason text (web's rule for its old rows).",FND-0052
+PNY-072,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,131,,SCR-K-KitchenScreen,CAP-data,"the mock client has no hand-over code (no kitchen_handover, no code on the Order). Until the app passes onCheckCode,",FND-0052; FND-0019
+PNY-073,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,218,,SCR-K-KitchenScreen,CAP-data,the hand-over is not saved (the mock client has no kitchen_handover); it lives on this screen until the app closes.,FND-0052; FND-0019
+PNY-074,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,240,,SCR-K-KitchenScreen,,"nothing in the native app fills kitchenNotes yet (web: orders.instructions), so the band stays hidden until the customer app sends it.",FND-0052
+PNY-075,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,259,,SCR-K-KitchenScreen,CAP-location,"the rider's ""N min"" is not shown; the mock has no fresh rider location with a time on it, and a guessed minute would be false.",FND-0052; FND-0016
+PNY-076,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,285,,SCR-K-KitchenScreen,,"web's ""Order declined"" box for an admin's cancel is not shown; the native Order does not say who cancelled.",FND-0052
+PNY-077,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,350,,SCR-K-KitchenScreen,CAP-push,"web's ""New-order alerts are off on this phone"" band and the repeating ring are not wired; they need push and sound, which this app does not have yet.",FND-0052; FND-0017
+PNY-078,kitchen,apps/kitchen/src/screens/KitchenScreen.tsx,439,,SCR-K-KitchenScreen,,Send feedback opens nothing unless the app passes onFeedback; the kitchen app has no feedback sheet yet.,FND-0052
+PNY-079,rider,apps/rider/src/App.tsx,10,,,CAP-data,"the admin's settings row is not read in native yet, and the mock has no code to check against. Upgrade: read the switch and the code from Supabase.",FND-0063; FND-0019
+PNY-080,rider,apps/rider/src/screens/RiderGate.tsx,62,,SCR-R-RiderGate,CAP-location,"there is no real sign-in and no expo-location in native. The door is a mock: it starts on `initialStatus` (default rider),",FND-0053; FND-0016
+PNY-081,rider,apps/rider/src/screens/RiderGate.tsx,88,,SCR-R-RiderGate,,"while online a made-up, fixed place goes out every 10 seconds (web's gap) and nobody listens to it yet.",FND-0053
+PNY-082,rider,apps/rider/src/screens/RiderGate.tsx,130,,SCR-R-RiderGate,CAP-data,Check again reads nothing (web reloads the page and reads the rider list again); the mock answer cannot change.,FND-0053; FND-0019
+PNY-083,rider,apps/rider/src/screens/RiderScreen.tsx,83,,SCR-R-RiderScreen,CAP-data,the next six are not read from a server (the mock client has no settings); the app passes them when it has them.,FND-0054; FND-0019
+PNY-084,rider,apps/rider/src/screens/RiderScreen.tsx,106,,SCR-R-RiderScreen,CAP-data,"the sample kitchen, until the server gives the rider's kitchen (no phone, no hours)",FND-0054; FND-0019
+PNY-085,rider,apps/rider/src/screens/RiderScreen.tsx,121,,SCR-R-RiderScreen,,how it was paid at the door lives on this screen only (the native Order has no paid_by); it is lost when the app closes.,FND-0054
+PNY-086,rider,apps/rider/src/screens/RiderScreen.tsx,186,,SCR-R-RiderScreen,CAP-data,no server code check in native yet; any 4 digits mark Delivered. Swap for the web verify RPC when api-client has it.,FND-0054; FND-0019
+PNY-087,rider,apps/rider/src/screens/RiderScreen.tsx,206,,SCR-R-RiderScreen,CAP-location,"the phone's place is read only where navigator.geolocation exists (Expo web). The rider app has no expo-location yet,",FND-0054; FND-0016
+PNY-088,rider,apps/rider/src/screens/RiderScreen.tsx,228,,SCR-R-RiderScreen,CAP-data,"web logs a far ""I am at the door"" tap on the server (rider_at_door); the mock client has nowhere to keep it.",FND-0054; FND-0019
+PNY-089,rider,apps/rider/src/screens/RiderScreen.tsx,295,,SCR-R-RiderScreen,CAP-data,"web's ""Checking how this customer can pay…"" and ""We could not check how to collect. Try again."" are not shown; nothing is read from a server here.",FND-0054; FND-0019
+PNY-090,rider,apps/rider/src/screens/RiderScreen.tsx,328,,SCR-R-RiderScreen,CAP-theme,"Change is offered until the app closes; web closes it at the night's hand-over, which the mock client does not have.",FND-0054; FND-0025
+PNY-091,rider,apps/rider/src/screens/RiderScreen.tsx,342,,SCR-R-RiderScreen,CAP-data,"the mock has one kitchen, so every Ready packet is one trip; group by kitchen id when there is a second one.",FND-0054; FND-0019
+PNY-092,rider,apps/rider/src/screens/RiderScreen.tsx,345,,SCR-R-RiderScreen,CAP-data,"web's code mode for a trip (one hand-over code per packet, no button) is not ported; it needs the pick-up code switch on a server.",FND-0054; FND-0019
+PNY-093,rider,apps/rider/src/screens/RiderScreen.tsx,419,,SCR-R-RiderScreen,,"nothing in the native app fills deliveryNotes yet (web: orders.instructions), so the note stays hidden until the customer app sends it.",FND-0054
+PNY-094,rider,apps/rider/src/screens/RiderScreen.tsx,454,,SCR-R-RiderScreen,,"web's ""Order cancelled · OK"" line for an admin's cancel is not shown; the native Order does not say who cancelled.",FND-0054
+PNY-095,rider,apps/rider/src/screens/RiderScreen.tsx,518,,SCR-R-RiderScreen,CAP-data,"web's ""Purana cash baaki"", ""Aaj ka incentive"", ""Handed over"" and ""Pichhle din"" rows are not shown; the mock client has no hand-over stamp, no incentive rate and no past days (web hides them too when their numbers are 0 or off).",FND-0054; FND-0019
+PNY-096,rider,apps/rider/src/screens/RiderScreen.tsx,553,,SCR-R-RiderScreen,,Send feedback opens nothing unless the app passes onFeedback; the rider app has no feedback sheet yet.,FND-0054
+PNY-097,rider,apps/rider/src/screens/RiderScreen.tsx,585,,SCR-R-RiderScreen,,"the order is saved as Delivered, but the reason and the note are dropped; the native Order has no money-due fields (web: money_due_reason, money_due_note).",FND-0054
+PNY-098,packages,packages/api-client/src/client.ts,180,,,CAP-data,"the mock has one kitchen, so this is every order; filter by kitchen id when there is a second one.",FND-0064; FND-0019
+PNY-099,packages,packages/api-client/src/client.ts,275,,,CAP-data,"the mock has one rider, so this is every such order; filter by rider id when there is a second one.",FND-0064; FND-0019

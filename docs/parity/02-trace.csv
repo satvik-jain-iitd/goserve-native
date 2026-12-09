@@ -1,44 +1,44 @@
 id,kind,grain,native_ref,status,stage,findings,decision,evidence,checked,note
-SCR-C-AccountScreen,SCR,map,apps/customer/src/screens/AccountScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminCity,SCR,map,apps/admin-ops/src/screens/AdminCity.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminDecisions,SCR,map,apps/admin-ops/src/screens/AdminDecisions.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminGate,SCR,map,apps/admin-ops/src/screens/AdminGate.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminMenu,SCR,map,apps/admin-ops/src/screens/AdminMenu.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminNumbers,SCR,map,apps/admin-ops/src/screens/AdminNumbers.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminOrders,SCR,map,apps/admin-ops/src/screens/AdminOrders.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminSettings,SCR,map,apps/admin-ops/src/screens/AdminSettings.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-AdminSim,SCR,map,apps/admin-ops/src/screens/AdminSim.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; apps/customer/src/screens/RiderProgressAnimation.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-CancelSheet,SCR,map,apps/customer/src/screens/CancelSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-DeliverToScreen,SCR,map,apps/customer/src/screens/DeliverToScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-O-DemoBar,SCR,map,,UNOBSERVED,QUEUED,,,,,
-SCR-R-DoorCodeSheet,SCR,map,apps/rider/src/screens/DoorCodeSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-FeedbackSheet,SCR,map,apps/customer/src/screens/FeedbackSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-O-HealthScreen,SCR,map,apps/admin-ops/src/screens/HealthScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-K-KitchenGate,SCR,map,apps/kitchen/src/screens/KitchenGate.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-A-KitchenLocation,SCR,map,apps/admin-ops/src/screens/KitchenLocation.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-K-KitchenScreen,SCR,map,apps/kitchen/src/screens/KitchenScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-K-KitchenTools,SCR,map,apps/kitchen/src/screens/KitchenTools.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-LocationOffSheet,SCR,map,apps/customer/src/screens/LocationOffSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-MenuScreen,SCR,map,apps/customer/src/screens/HomeScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-R-MoneyNotCollectedSheet,SCR,map,apps/rider/src/screens/MoneyNotCollectedSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-NoKitchen,SCR,map,apps/customer/src/screens/NoKitchen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-OfflineEmpty,SCR,map,apps/customer/src/screens/OfflineEmpty.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-O-OpsScreen,SCR,map,apps/admin-ops/src/screens/OpsScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-K-OrderSheet,SCR,map,apps/kitchen/src/screens/OrderSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-OrdersScreen,SCR,map,apps/customer/src/screens/OrdersScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-OtpSheet,SCR,map,apps/customer/src/screens/OtpSheet.tsx; apps/customer/src/screens/WelcomeScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-K-PickupCodeSheet,SCR,map,apps/kitchen/src/screens/PickupCodeSheet.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-PinMapScreen,SCR,map,apps/customer/src/screens/PinMapScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-PlacedScreen,SCR,map,apps/customer/src/screens/PlacedScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-RateCard,SCR,map,,UNOBSERVED,QUEUED,,,,,
-SCR-R-RiderGate,SCR,map,apps/rider/src/screens/RiderGate.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-R-RiderScreen,SCR,map,apps/rider/src/screens/RiderScreen.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-SignIn,SCR,map,apps/customer/src/screens/SignIn.tsx,UNOBSERVED,QUEUED,,,,,
-SCR-C-WhereToDeliver,SCR,map,apps/customer/src/screens/WhereToDeliver.tsx,UNOBSERVED,QUEUED,,,,,
+SCR-C-AccountScreen,SCR,map,apps/customer/src/screens/AccountScreen.tsx,DIFFERS,QUEUED,FND-0044; FND-0089,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminCity,SCR,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,QUEUED,FND-0037; FND-0090,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminDecisions,SCR,map,apps/admin-ops/src/screens/AdminDecisions.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-A-AdminGate,SCR,map,apps/admin-ops/src/screens/AdminGate.tsx,DIFFERS,QUEUED,FND-0038,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminMenu,SCR,map,apps/admin-ops/src/screens/AdminMenu.tsx,DIFFERS,QUEUED,FND-0039,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminNumbers,SCR,map,apps/admin-ops/src/screens/AdminNumbers.tsx,DIFFERS,QUEUED,FND-0040; FND-0091,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminOrders,SCR,map,apps/admin-ops/src/screens/AdminOrders.tsx,DIFFERS,QUEUED,FND-0041,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,DIFFERS,QUEUED,FND-0042; FND-0092,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminSettings,SCR,map,apps/admin-ops/src/screens/AdminSettings.tsx,DIFFERS,QUEUED,FND-0093,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminSim,SCR,map,apps/admin-ops/src/screens/AdminSim.tsx,DIFFERS,QUEUED,FND-0043,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,QUEUED,FND-0094,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; apps/customer/src/screens/RiderProgressAnimation.tsx,DIFFERS,QUEUED,FND-0095,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,QUEUED,FND-0045; FND-0096,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-CancelSheet,SCR,map,apps/customer/src/screens/CancelSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-C-DeliverToScreen,SCR,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,QUEUED,FND-0097,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-O-DemoBar,SCR,map,,N-A,QUEUED,,DEC-23,,2026-12-09,"Web shows it only at the site's root address, the demo console, where the page is not locked to one app (app/src/App.tsx:1348, app/src/lib/roles.ts:2). Each native app is one locked role."
+SCR-R-DoorCodeSheet,SCR,map,apps/rider/src/screens/DoorCodeSheet.tsx,DIFFERS,QUEUED,FND-0098,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-FeedbackSheet,SCR,map,apps/customer/src/screens/FeedbackSheet.tsx,DIFFERS,QUEUED,FND-0046; FND-0099,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-O-HealthScreen,SCR,map,apps/admin-ops/src/screens/HealthScreen.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-K-KitchenGate,SCR,map,apps/kitchen/src/screens/KitchenGate.tsx,DIFFERS,QUEUED,FND-0051; FND-0100,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-KitchenLocation,SCR,map,apps/admin-ops/src/screens/KitchenLocation.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-K-KitchenScreen,SCR,map,apps/kitchen/src/screens/KitchenScreen.tsx,DIFFERS,QUEUED,FND-0052; FND-0101,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-K-KitchenTools,SCR,map,apps/kitchen/src/screens/KitchenTools.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-C-LocationOffSheet,SCR,map,apps/customer/src/screens/LocationOffSheet.tsx,DIFFERS,QUEUED,FND-0102,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-MenuScreen,SCR,map,apps/customer/src/screens/HomeScreen.tsx,DIFFERS,QUEUED,FND-0047; FND-0103,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-R-MoneyNotCollectedSheet,SCR,map,apps/rider/src/screens/MoneyNotCollectedSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-C-NoKitchen,SCR,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,QUEUED,FND-0104,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-OfflineEmpty,SCR,map,apps/customer/src/screens/OfflineEmpty.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-O-OpsScreen,SCR,map,apps/admin-ops/src/screens/OpsScreen.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-K-OrderSheet,SCR,map,apps/kitchen/src/screens/OrderSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
+SCR-C-OrdersScreen,SCR,map,apps/customer/src/screens/OrdersScreen.tsx,DIFFERS,QUEUED,FND-0048; FND-0105,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-OtpSheet,SCR,map,apps/customer/src/screens/OtpSheet.tsx; apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,QUEUED,FND-0049; FND-0106,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-K-PickupCodeSheet,SCR,map,apps/kitchen/src/screens/PickupCodeSheet.tsx,DIFFERS,QUEUED,FND-0107,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-PinMapScreen,SCR,map,apps/customer/src/screens/PinMapScreen.tsx,DIFFERS,QUEUED,FND-0108,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-PlacedScreen,SCR,map,apps/customer/src/screens/PlacedScreen.tsx,DIFFERS,QUEUED,FND-0050; FND-0109,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-RateCard,SCR,map,,MISSING,QUEUED,FND-0110,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+SCR-R-RiderGate,SCR,map,apps/rider/src/screens/RiderGate.tsx,DIFFERS,QUEUED,FND-0053; FND-0111,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-R-RiderScreen,SCR,map,apps/rider/src/screens/RiderScreen.tsx,DIFFERS,QUEUED,FND-0054; FND-0112,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-SignIn,SCR,map,apps/customer/src/screens/SignIn.tsx,DIFFERS,QUEUED,FND-0113,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-WhereToDeliver,SCR,map,apps/customer/src/screens/WhereToDeliver.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-AccountScreen/account,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/account/,,
 SCR-A-AdminMenu/add-dish,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-dish/,,
 SCR-A-AdminCity/add-kitchen,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/add-kitchen/,,
@@ -89,120 +89,120 @@ SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2
 SCR-C-OtpSheet/welcome,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome/,,
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
-CMP-AdjustLines,CMP,map,,UNOBSERVED,,,,,,
-CMP-CodeBoxes,CMP,map,,UNOBSERVED,,,,,,
-CMP-KadhaiIcon,CMP,map,,UNOBSERVED,,,,,,
-CMP-ScooterIcon,CMP,map,,UNOBSERVED,,,,,,
-CMP-OrderCapsule,CMP,map,,UNOBSERVED,,,,,,
-CMP-Styleguide,CMP,map,,UNOBSERVED,,,,,,
-CMP-Thali,CMP,map,,UNOBSERVED,,,,,,
-CMP-Button,CMP,map,,UNOBSERVED,,,,,,
-CMP-AppBar,CMP,map,,UNOBSERVED,,,,,,
-CMP-DishPlate,CMP,map,,UNOBSERVED,,,,,,
-CMP-Tile,CMP,map,,UNOBSERVED,,,,,,
-CMP-Chip,CMP,map,,UNOBSERVED,,,,,,
-CMP-JoinedBar,CMP,map,,UNOBSERVED,,,,,,
-CMP-ClearCross,CMP,map,,UNOBSERVED,,,,,,
-CMP-Stepper,CMP,map,,UNOBSERVED,,,,,,
-CMP-StickyBar,CMP,map,,UNOBSERVED,,,,,,
-CMP-Timeline,CMP,map,,UNOBSERVED,,,,,,
-CMP-Sheet,CMP,map,,UNOBSERVED,,,,,,
-CMP-DangerSheet,CMP,map,,UNOBSERVED,,,,,,
-CMP-Empty,CMP,map,,UNOBSERVED,,,,,,
-CMP-Waiting,CMP,map,,UNOBSERVED,,,,,,
-CMP-Skeleton,CMP,map,,UNOBSERVED,,,,,,
-CMP-VegMark,CMP,map,,UNOBSERVED,,,,,,
-CMP-Tabs,CMP,map,,UNOBSERVED,,,,,,
-CMP-CUSTOMER_TABS,CMP,map,,UNOBSERVED,,,,,,
-CMP-TabBar,CMP,map,,UNOBSERVED,,,,,,
-CMP-Lockup,CMP,map,,UNOBSERVED,,,,,,
-CMP-StaffLanding,CMP,map,,UNOBSERVED,,,,,,
-CMP-NoteBand,CMP,map,,UNOBSERVED,,,,,,
-CMP-TornTop,CMP,map,,UNOBSERVED,,,,,,
-LIB-addresses,LIB,map,,UNOBSERVED,,,,,,
-LIB-admin,LIB,map,,UNOBSERVED,,,,,,
-LIB-afterMotion,LIB,map,,UNOBSERVED,,,,,,
-LIB-alerts,LIB,map,,UNOBSERVED,,,,,,
-LIB-analytics,LIB,map,,UNOBSERVED,,,,,,
-LIB-area,LIB,map,,UNOBSERVED,,,,,,
-LIB-arriving,LIB,map,,UNOBSERVED,,,,,,
-LIB-asked,LIB,map,,UNOBSERVED,,,,,,
-LIB-auth,LIB,map,,UNOBSERVED,,,,,,
-LIB-autopilot,LIB,map,,UNOBSERVED,,,,,,
-LIB-back,LIB,map,,UNOBSERVED,,,,,,
-LIB-browse,LIB,map,,UNOBSERVED,,,,,,
-LIB-capsule,LIB,map,,UNOBSERVED,,,,,,
-LIB-cart,LIB,map,,UNOBSERVED,,,,,,
-LIB-clock,LIB,map,,UNOBSERVED,,,,,,
-LIB-deliveryCode,LIB,map,,UNOBSERVED,,,,,,
-LIB-deviceOwner,LIB,map,,UNOBSERVED,,,,,,
-LIB-doorMethods,LIB,map,,UNOBSERVED,,,,,,
-LIB-draft,LIB,map,,UNOBSERVED,,,,,,
-LIB-earlyFriend,LIB,map,,UNOBSERVED,,,,,,
-LIB-errorLines,LIB,map,,UNOBSERVED,,,,,,
-LIB-eta,LIB,map,,UNOBSERVED,,,,,,
-LIB-feeLoaded,LIB,map,,UNOBSERVED,,,,,,
-LIB-feeSetting,LIB,map,,UNOBSERVED,,,,,,
-LIB-feedback,LIB,map,,UNOBSERVED,,,,,,
-LIB-feedbackForm,LIB,map,,UNOBSERVED,,,,,,
-LIB-founderLetter,LIB,map,,UNOBSERVED,,,,,,
-LIB-handoverCode,LIB,map,,UNOBSERVED,,,,,,
-LIB-handoverSwitch,LIB,map,,UNOBSERVED,,,,,,
-LIB-health,LIB,map,,UNOBSERVED,,,,,,
-LIB-home,LIB,map,,UNOBSERVED,,,,,,
-LIB-hours,LIB,map,,UNOBSERVED,,,,,,
-LIB-incentive,LIB,map,,UNOBSERVED,,,,,,
-LIB-kitchen,LIB,map,,UNOBSERVED,,,,,,
-LIB-live,LIB,map,,UNOBSERVED,,,,,,
-LIB-liveMenu,LIB,map,,UNOBSERVED,,,,,,
-LIB-locate,LIB,map,,UNOBSERVED,,,,,,
-LIB-menu,LIB,map,,UNOBSERVED,,,,,,
-LIB-money,LIB,map,,UNOBSERVED,,,,,,
-LIB-ops,LIB,map,,UNOBSERVED,,,,,,
-LIB-orders,LIB,map,,UNOBSERVED,,,,,,
-LIB-ordersV2,LIB,map,,UNOBSERVED,,,,,,
-LIB-otp,LIB,map,,UNOBSERVED,,,,,,
-LIB-otpGate,LIB,map,,UNOBSERVED,,,,,,
-LIB-otpSwitch,LIB,map,,UNOBSERVED,,,,,,
-LIB-pastDays,LIB,map,,UNOBSERVED,,,,,,
-LIB-payGateway,LIB,map,,UNOBSERVED,,,,,,
-LIB-payMethods,LIB,map,,UNOBSERVED,,,,,,
-LIB-payments,LIB,map,,UNOBSERVED,,,,,,
-LIB-photo,LIB,map,,UNOBSERVED,,,,,,
-LIB-pinMap,LIB,map,,UNOBSERVED,,,,,,
-LIB-place,LIB,map,,UNOBSERVED,,,,,,
-LIB-placeSearch,LIB,map,,UNOBSERVED,,,,,,
-LIB-platform,LIB,map,,UNOBSERVED,,,,,,
-LIB-profile,LIB,map,,UNOBSERVED,,,,,,
-LIB-push,LIB,map,,UNOBSERVED,,,,,,
-LIB-pushNative,LIB,map,,UNOBSERVED,,,,,,
-LIB-quote,LIB,map,,UNOBSERVED,,,,,,
-LIB-rating,LIB,map,,UNOBSERVED,,,,,,
-LIB-recents,LIB,map,,UNOBSERVED,,,,,,
-LIB-resume,LIB,map,,UNOBSERVED,,,,,,
-LIB-rider,LIB,map,,UNOBSERVED,,,,,,
-LIB-riderMap,LIB,map,,UNOBSERVED,,,,,,
-LIB-riderName,LIB,map,,UNOBSERVED,,,,,,
-LIB-riderTrack,LIB,map,,UNOBSERVED,,,,,,
-LIB-roles,LIB,map,,UNOBSERVED,,,,,,
-LIB-scrollEdges,LIB,map,,UNOBSERVED,,,,,,
-LIB-session,LIB,map,,UNOBSERVED,,,,,,
-LIB-shellBridge,LIB,map,,UNOBSERVED,,,,,,
-LIB-signals,LIB,map,,UNOBSERVED,,,,,,
-LIB-sim,LIB,map,,UNOBSERVED,,,,,,
-LIB-supabase,LIB,map,,UNOBSERVED,,,,,,
-LIB-supportPhone,LIB,map,,UNOBSERVED,,,,,,
-LIB-swapSetting,LIB,map,,UNOBSERVED,,,,,,
-LIB-theme,LIB,map,,UNOBSERVED,,,,,,
-LIB-trace,LIB,map,,UNOBSERVED,,,,,,
-LIB-trail,LIB,map,,UNOBSERVED,,,,,,
-LIB-updates,LIB,map,,UNOBSERVED,,,,,,
-LIB-useLiveOrders,LIB,map,,UNOBSERVED,,,,,,
-LIB-useNowOnline,LIB,map,,UNOBSERVED,,,,,,
-LIB-useOffers,LIB,map,,UNOBSERVED,,,,,,
-LIB-useOps,LIB,map,,UNOBSERVED,,,,,,
-LIB-validate,LIB,map,,UNOBSERVED,,,,,,
-LIB-zoomLock,LIB,map,,UNOBSERVED,,,,,,
+CMP-AdjustLines,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+CMP-CodeBoxes,CMP,map,,UNOBSERVED,,FND-0114,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-KadhaiIcon,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+CMP-ScooterIcon,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+CMP-OrderCapsule,CMP,map,,MISSING,,FND-0115,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+CMP-Styleguide,CMP,map,,UNOBSERVED,,FND-0116,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Thali,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+CMP-Button,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-AppBar,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-DishPlate,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Tile,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Chip,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-JoinedBar,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-ClearCross,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Stepper,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-StickyBar,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Timeline,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Sheet,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-DangerSheet,CMP,map,packages/ui-components/src/DangerSheet.tsx,UNOBSERVED,,FND-0117,,,2026-12-09,"a native file exists; web changed the file it sits in after the port, which part is not known yet"
+CMP-Empty,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Waiting,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Skeleton,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-VegMark,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Tabs,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-CUSTOMER_TABS,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-TabBar,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-Lockup,CMP,map,,UNOBSERVED,,FND-0117,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+CMP-StaffLanding,CMP,map,packages/ui-components/src/StaffLanding.tsx,UNOBSERVED,,FND-0117,,,2026-12-09,"a native file exists; web changed the file it sits in after the port, which part is not known yet"
+CMP-NoteBand,CMP,map,packages/ui-components/src/NoteBand.tsx,UNOBSERVED,,FND-0117,,,2026-12-09,"a native file exists; web changed the file it sits in after the port, which part is not known yet"
+CMP-TornTop,CMP,map,packages/ui-components/src/TornTop.tsx,UNOBSERVED,,FND-0117,,,2026-12-09,"a native file exists; web changed the file it sits in after the port, which part is not known yet"
+LIB-addresses,LIB,map,apps/customer/src/lib/addresses.ts,DIFFERS,,FND-0036; FND-0065,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+LIB-admin,LIB,map,packages/domain-models/src/admin.ts,DIFFERS,,FND-0066,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+LIB-afterMotion,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-alerts,LIB,map,,UNOBSERVED,,FND-0067,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-analytics,LIB,map,,UNOBSERVED,,FND-0068,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-area,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-arriving,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-asked,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-auth,LIB,map,packages/domain-models/src/auth.ts,DIFFERS,,FND-0069,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+LIB-autopilot,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-back,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-browse,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-capsule,LIB,map,,MISSING,,FND-0070,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+LIB-cart,LIB,map,packages/validation/src/cart.ts,UNOBSERVED,,,,,2026-12-09,a native file exists; nothing is known against it yet
+LIB-clock,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-deliveryCode,LIB,map,,UNOBSERVED,,FND-0071,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-deviceOwner,LIB,map,,UNOBSERVED,,FND-0072,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-doorMethods,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-draft,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-earlyFriend,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-errorLines,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-eta,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-feeLoaded,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-feeSetting,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-feedback,LIB,map,,UNOBSERVED,,FND-0073,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-feedbackForm,LIB,map,,MISSING,,FND-0074,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+LIB-founderLetter,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-handoverCode,LIB,map,,UNOBSERVED,,FND-0075,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-handoverSwitch,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-health,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-home,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-hours,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-incentive,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-kitchen,LIB,map,packages/domain-models/src/kitchen.ts,DIFFERS,,FND-0076,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+LIB-live,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-liveMenu,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-locate,LIB,map,,UNOBSERVED,,FND-0077,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-menu,LIB,map,packages/domain-models/src/menu.ts,UNOBSERVED,,,,,2026-12-09,a native file exists; nothing is known against it yet
+LIB-money,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-ops,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-orders,LIB,map,,UNOBSERVED,,FND-0078,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-ordersV2,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-otp,LIB,map,,UNOBSERVED,,FND-0079,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-otpGate,LIB,map,,UNOBSERVED,,FND-0080,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-otpSwitch,LIB,map,,UNOBSERVED,,FND-0081,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-pastDays,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-payGateway,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-payMethods,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-payments,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-photo,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-pinMap,LIB,map,,UNOBSERVED,,FND-0082,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-place,LIB,map,,UNOBSERVED,,FND-0083,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-placeSearch,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-platform,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-profile,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-push,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-pushNative,LIB,map,,UNOBSERVED,,FND-0084,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-quote,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-rating,LIB,map,,MISSING,,FND-0085,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+LIB-recents,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-resume,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-rider,LIB,map,packages/domain-models/src/rider.ts,UNOBSERVED,,,,,2026-12-09,a native file exists; nothing is known against it yet
+LIB-riderMap,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-riderName,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-riderTrack,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-roles,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-scrollEdges,LIB,map,,MISSING,,FND-0086,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+LIB-session,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-shellBridge,LIB,map,,MISSING,,FND-0087,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
+LIB-signals,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-sim,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-supabase,LIB,map,,UNOBSERVED,,FND-0088,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
+LIB-supportPhone,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-swapSetting,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-theme,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-trace,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-trail,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-updates,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-useLiveOrders,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-useNowOnline,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-useOffers,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-useOps,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-validate,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
+LIB-zoomLock,LIB,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
 CSS-app.css:.above-btn,CSS,pixel,,UNOBSERVED,,,,,,
 CSS-app.css:.accepted,CSS,pixel,,UNOBSERVED,,,,,,
 CSS-app.css:.actions,CSS,pixel,,UNOBSERVED,,,,,,
@@ -803,116 +803,116 @@ MOT-ui-spin,MOT,map,,UNOBSERVED,,,,,,
 MOT-ui-gust,MOT,map,,UNOBSERVED,,,,,,
 MOT-ui-turn,MOT,map,,UNOBSERVED,,,,,,
 MOT-ui-fade,MOT,map,,UNOBSERVED,,,,,,
-TOK-bar-h,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-action,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-card,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-cream,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-deep-green,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-disabled-bg,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-disabled-text,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-display-l,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-display-m,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-display-xl,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-earth-deep,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-earth-light,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-earth-mid,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-elev-1,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-elev-2,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-elev-up,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-error,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-field-line,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-first-top,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-font,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-font-display,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-font-mono,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-blur,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-blur-back,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-dark,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-edge,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-lip,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-glass-lip-h,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-gray,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-gutter,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-ink-green,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-lime,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-lime-soft,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-mono-base,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-mono-lg,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-mono-sm,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-mono-xl,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-mono-xs,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-nonveg,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-number-xl,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-off-white,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-olive,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-on-action,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-paper,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-card,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-l,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-m,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-none,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-pill,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-radius-s,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-raised,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-ring,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-roll-row,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-sage,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-shadow-m,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-shadow-s,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-1,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-2,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-3,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-4,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-5,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-6,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-7,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-8,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-space-9,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-stamp,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-accepted,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-cooking,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-delivered,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-failed-or-late,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-out-for-delivery,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-placed,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-status-ready,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-switch-edge,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-switch-knob,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-switch-off,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-tap,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-tap-big,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-base,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-lg,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-muted,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-sm,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-staff,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-xl,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-text-xs,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-tint-khaki,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-veg,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-warm-yellow,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-way-w,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-you-page,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-you-page-text,TOK,map,,UNOBSERVED,,,,,,
-TOK-gs-zigzag,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-background,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-error,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-background,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-error,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-primary,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-secondary-container,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-surface,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-tertiary,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-on-tertiary-container,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-outline,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-outline-variant,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-primary,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-secondary,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-secondary-container,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-surface,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-surface-variant,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-tertiary,TOK,map,,UNOBSERVED,,,,,,
-TOK-md-tertiary-container,TOK,map,,UNOBSERVED,,,,,,
+TOK-bar-h,TOK,map,,MISSING,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-action,TOK,map,packages/design-system/src/tokens.ts (color.primary),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-card,TOK,map,packages/design-system/src/tokens.ts (color.surface),DIFFERS,,FND-0011,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-cream,TOK,map,packages/design-system/src/tokens.ts (color.background),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-deep-green,TOK,map,packages/design-system/src/tokens.ts (alias.deepGreen),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-disabled-bg,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-disabled-text,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-display-l,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-display-m,TOK,map,packages/design-system/src/typography.ts (type.title),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-display-xl,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-earth-deep,TOK,map,packages/design-system/src/tokens.ts (color.earthDeep),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-earth-light,TOK,map,packages/design-system/src/tokens.ts (color.earthLight),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-earth-mid,TOK,map,packages/design-system/src/tokens.ts (color.earthMid),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-elev-1,TOK,map,,MISSING,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-elev-2,TOK,map,,MISSING,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-elev-up,TOK,map,,MISSING,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-error,TOK,map,packages/design-system/src/tokens.ts (color.error),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-field-line,TOK,map,,MISSING,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-first-top,TOK,map,,MISSING,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-font,TOK,map,packages/design-system/src/typography.ts (font.body),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-font-display,TOK,map,packages/design-system/src/typography.ts (font.display),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-font-mono,TOK,map,packages/design-system/src/typography.ts (font.mono),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-glass-blur,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-glass-blur-back,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-glass-dark,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-glass-edge,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-glass-lip,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-glass-lip-h,TOK,map,,MISSING,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-gray,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-gutter,TOK,map,packages/design-system/src/tokens.ts (space.gutter),DIFFERS,,FND-0009,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-ink-green,TOK,map,packages/design-system/src/tokens.ts (color.ink),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-lime,TOK,map,packages/design-system/src/tokens.ts (color.accentLime),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-lime-soft,TOK,map,packages/design-system/src/tokens.ts (color.accentLimeSoft),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-mono-base,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-mono-lg,TOK,map,packages/design-system/src/typography.ts (type.monoTimer),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-mono-sm,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-mono-xl,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-mono-xs,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-nonveg,TOK,map,packages/design-system/src/tokens.ts (color.nonveg),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-number-xl,TOK,map,packages/design-system/src/typography.ts (type.displayXl),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-off-white,TOK,map,packages/design-system/src/tokens.ts (color.surfaceVariant),DIFFERS,,FND-0011,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-olive,TOK,map,packages/design-system/src/tokens.ts (color.secondary),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-on-action,TOK,map,packages/design-system/src/tokens.ts (color.onPrimary),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-paper,TOK,map,packages/design-system/src/tokens.ts (color.paper),DIFFERS,,FND-0011,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-gs-radius-card,TOK,map,,MISSING,,FND-0007,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-radius-l,TOK,map,packages/design-system/src/tokens.ts (radius.l),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-radius-m,TOK,map,packages/design-system/src/tokens.ts (radius.m),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-radius-none,TOK,map,,MISSING,,FND-0007,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-radius-pill,TOK,map,packages/design-system/src/tokens.ts (radius.pill),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-radius-s,TOK,map,packages/design-system/src/tokens.ts (radius.s),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-raised,TOK,map,packages/design-system/src/tokens.ts (color.surfaceRaised),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-ring,TOK,map,,MISSING,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-roll-row,TOK,map,,MISSING,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-sage,TOK,map,packages/design-system/src/tokens.ts (color.sage),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-shadow-m,TOK,map,packages/design-system/src/tokens.ts (elev.modal),DIFFERS,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-shadow-s,TOK,map,packages/design-system/src/tokens.ts (elev.card),DIFFERS,,FND-0008,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-space-1,TOK,map,packages/design-system/src/tokens.ts (space.xs),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-2,TOK,map,packages/design-system/src/tokens.ts (space.sm),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-3,TOK,map,packages/design-system/src/tokens.ts (space.md),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-4,TOK,map,packages/design-system/src/tokens.ts (space.base),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-5,TOK,map,packages/design-system/src/tokens.ts (space.lg),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-6,TOK,map,packages/design-system/src/tokens.ts (space.xl),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-7,TOK,map,packages/design-system/src/tokens.ts (space.xxl),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-space-8,TOK,map,,MISSING,,FND-0009,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-space-9,TOK,map,,MISSING,,FND-0009,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-stamp,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-status-accepted,TOK,map,packages/design-system/src/tokens.ts (color.statusAccepted),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-cooking,TOK,map,packages/design-system/src/tokens.ts (color.statusCooking),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-delivered,TOK,map,packages/design-system/src/tokens.ts (color.statusDelivered),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-failed-or-late,TOK,map,packages/design-system/src/tokens.ts (color.statusFailed),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-out-for-delivery,TOK,map,packages/design-system/src/tokens.ts (color.statusOut),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-placed,TOK,map,packages/design-system/src/tokens.ts (color.statusPlaced),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-status-ready,TOK,map,packages/design-system/src/tokens.ts (color.statusReady),DIFFERS,,FND-0010,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-switch-edge,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-switch-knob,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-switch-off,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-tap,TOK,map,,MISSING,,FND-0009,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-tap-big,TOK,map,,MISSING,,FND-0009,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-text-base,TOK,map,packages/design-system/src/typography.ts (type.headline),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-text-lg,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-text-muted,TOK,map,packages/design-system/src/tokens.ts (color.textMuted),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-text-sm,TOK,map,packages/design-system/src/typography.ts (type.body),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-text-staff,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-text-xl,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-text-xs,TOK,map,,MISSING,,FND-0012,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-tint-khaki,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-veg,TOK,map,packages/design-system/src/tokens.ts (color.veg),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-warm-yellow,TOK,map,packages/design-system/src/tokens.ts (color.accentYellow),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-gs-way-w,TOK,map,,MISSING,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-you-page,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-you-page-text,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-gs-zigzag,TOK,map,packages/design-system/src/tokens.ts (color.zigzag),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-background,TOK,map,packages/design-system/src/tokens.ts (color.background),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-error,TOK,map,packages/design-system/src/tokens.ts (color.error),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-on-background,TOK,map,packages/design-system/src/tokens.ts (color.ink),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-on-error,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-md-on-primary,TOK,map,packages/design-system/src/tokens.ts (color.onPrimary),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-md-on-secondary-container,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-md-on-surface,TOK,map,packages/design-system/src/tokens.ts (color.ink),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-on-tertiary,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-md-on-tertiary-container,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-md-outline,TOK,map,packages/design-system/src/tokens.ts (color.outline),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-md-outline-variant,TOK,map,packages/design-system/src/tokens.ts (color.outlineVariant),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-primary,TOK,map,packages/design-system/src/tokens.ts (color.primary),DIFFERS,,FND-0006,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night differs"
+TOK-md-secondary,TOK,map,packages/design-system/src/tokens.ts (color.secondary),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-secondary-container,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
+TOK-md-surface,TOK,map,packages/design-system/src/tokens.ts (color.surface),DIFFERS,,FND-0011,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night same"
+TOK-md-surface-variant,TOK,map,packages/design-system/src/tokens.ts (color.surfaceVariant),DIFFERS,,FND-0011,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-md-tertiary,TOK,map,packages/design-system/src/tokens.ts (color.accentYellow),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day same, Night same"
+TOK-md-tertiary-container,TOK,map,,MISSING,,FND-0001,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day missing, Night missing"
 MQ-01,MQ,map,,UNOBSERVED,,,,,,
 MQ-02,MQ,map,,UNOBSERVED,,,,,,
 MQ-03,MQ,map,,UNOBSERVED,,,,,,
@@ -1074,28 +1074,72 @@ AST-icons/ops-maskable-512.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/rider-192.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/rider-512.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/rider-maskable-512.png,AST,map,,UNOBSERVED,,,,,,
-CAP-render,CAP,map,,UNOBSERVED,,,,,,
-CAP-map,CAP,map,,UNOBSERVED,,,,,,
-CAP-place-search,CAP,map,,UNOBSERVED,,,,,,
-CAP-location,CAP,map,,UNOBSERVED,,,,,,
-CAP-push,CAP,map,,UNOBSERVED,,,,,,
-CAP-auth,CAP,map,,UNOBSERVED,,,,,,
-CAP-data,CAP,map,,UNOBSERVED,,,,,,
-CAP-realtime,CAP,map,,UNOBSERVED,,,,,,
-CAP-storage,CAP,map,,UNOBSERVED,,,,,,
-CAP-network,CAP,map,,UNOBSERVED,,,,,,
-CAP-back,CAP,map,,UNOBSERVED,,,,,,
-CAP-keyboard,CAP,map,,UNOBSERVED,,,,,,
-CAP-insets,CAP,map,,UNOBSERVED,,,,,,
-CAP-theme,CAP,map,,UNOBSERVED,,,,,,
-CAP-call,CAP,map,,UNOBSERVED,,,,,,
-CAP-share,CAP,map,,UNOBSERVED,,,,,,
-CAP-clipboard,CAP,map,,UNOBSERVED,,,,,,
-CAP-haptics,CAP,map,,UNOBSERVED,,,,,,
-CAP-files,CAP,map,,UNOBSERVED,,,,,,
-CAP-analytics,CAP,map,,UNOBSERVED,,,,,,
-CAP-links,CAP,map,,UNOBSERVED,,,,,,
-CAP-legal,CAP,map,,UNOBSERVED,,,,,,
-CAP-updates,CAP,map,,UNOBSERVED,,,,,,
-CAP-text-size,CAP,map,,UNOBSERVED,,,,,,
-CAP-reduced-motion,CAP,map,,UNOBSERVED,,,,,,
+CAP-render,CAP,map,apps/customer/package.json:1; apps/customer/src/components/LeafletMap.native.tsx:1,DIFFERS,,FND-0013,,E3: 04-functions.csv (CAP-render),2026-12-09,state WEBVIEW
+CAP-map,CAP,map,apps/customer/src/components/leafletHtml.ts:7; apps/customer/src/components/LeafletMap.native.tsx:4; apps/customer/src/components/LeafletMap.tsx:4,DIFFERS,,FND-0014,DEC-06,E3: 04-functions.csv (CAP-map),2026-12-09,state WEBVIEW
+CAP-place-search,CAP,map,apps/customer/src/lib/geo.ts:3; apps/customer/src/App.tsx:2; apps/customer/src/lib/addresses.ts:2,DIFFERS,,FND-0015,,E3: 04-functions.csv (CAP-place-search),2026-12-09,state MOCK
+CAP-location,CAP,map,apps/customer/src/lib/addresses.ts:6; apps/rider/src/screens/RiderScreen.tsx:5; apps/rider/src/screens/RiderGate.tsx:3,DIFFERS,,FND-0016,DEC-20,E3: 04-functions.csv (CAP-location),2026-12-09,state PARTIAL
+CAP-push,CAP,map,,MISSING,,FND-0017,,E3: 04-functions.csv (CAP-push),2026-12-09,state MISSING
+CAP-auth,CAP,map,,DIFFERS,,FND-0018,,E3: 04-functions.csv (CAP-auth),2026-12-09,state MOCK
+CAP-data,CAP,map,apps/rider/src/screens/RiderScreen.tsx:7; apps/customer/src/screens/HomeScreen.tsx:5; apps/customer/src/screens/BillScreen.tsx:4,DIFFERS,,FND-0019,,E3: 04-functions.csv (CAP-data),2026-12-09,state MOCK
+CAP-realtime,CAP,map,packages/api-client/src/client.ts:23; apps/rider/src/screens/RiderGate.tsx:3; apps/admin-ops/src/screens/AdminOrders.tsx:2,DIFFERS,,FND-0020,,E3: 04-functions.csv (CAP-realtime),2026-12-09,state MOCK
+CAP-storage,CAP,map,apps/customer/src/App.tsx:1,MISSING,,FND-0021,,E3: 04-functions.csv (CAP-storage),2026-12-09,state MISSING
+CAP-network,CAP,map,apps/customer/src/App.tsx:2,DIFFERS,,FND-0022,,E3: 04-functions.csv (CAP-network),2026-12-09,state WEB-ONLY
+CAP-back,CAP,map,apps/rider/src/screens/RiderScreen.tsx:2,DIFFERS,,FND-0023,,E3: 04-functions.csv (CAP-back),2026-12-09,state PARTIAL
+CAP-keyboard,CAP,map,apps/customer/src/screens/OtpSheet.tsx:3; apps/customer/src/screens/PinMapScreen.tsx:3,DIFFERS,,FND-0024,,E3: 04-functions.csv (CAP-keyboard),2026-12-09,state PARTIAL
+CAP-insets,CAP,map,apps/admin-ops/src/App.tsx:3; apps/customer/src/App.tsx:3; apps/customer/src/screens/HomeScreen.tsx:3,UNOBSERVED,,,,E3: 04-functions.csv (CAP-insets),2026-12-09,state UNOBSERVED
+CAP-theme,CAP,map,apps/admin-ops/src/screens/AdminSettings.tsx:3; apps/admin-ops/src/screens/AdminGate.tsx:1; apps/kitchen/src/App.tsx:1,MISSING,,FND-0025,DEC-04,E3: 04-functions.csv (CAP-theme),2026-12-09,state MISSING
+CAP-call,CAP,map,apps/rider/src/screens/RiderScreen.tsx:6; apps/customer/src/screens/PlacedScreen.tsx:5; apps/admin-ops/src/screens/AdminCity.tsx:1,UNOBSERVED,,,,E3: 04-functions.csv (CAP-call),2026-12-09,state UNOBSERVED
+CAP-share,CAP,map,apps/admin-ops/src/screens/AdminCity.tsx:1; apps/customer/src/screens/NoKitchen.tsx:1,DIFFERS,,FND-0026,,E3: 04-functions.csv (CAP-share),2026-12-09,state PARTIAL
+CAP-clipboard,CAP,map,,MISSING,,FND-0027,,E3: 04-functions.csv (CAP-clipboard),2026-12-09,state MISSING
+CAP-haptics,CAP,map,,MISSING,,FND-0028,,E3: 04-functions.csv (CAP-haptics),2026-12-09,state MISSING
+CAP-files,CAP,map,,MISSING,,FND-0029,,E3: 04-functions.csv (CAP-files),2026-12-09,state MISSING
+CAP-analytics,CAP,map,,MISSING,,FND-0030,,E3: 04-functions.csv (CAP-analytics),2026-12-09,state MISSING
+CAP-links,CAP,map,,MISSING,,FND-0031,,E3: 04-functions.csv (CAP-links),2026-12-09,state MISSING
+CAP-legal,CAP,map,apps/customer/src/screens/AccountScreen.tsx:4; apps/customer/src/App.tsx:2,PENDING-OWNER,,FND-0032,DEC-07,E3: 04-functions.csv (CAP-legal),2026-12-09,state PENDING-OWNER
+CAP-updates,CAP,map,,MISSING,,FND-0033,,E3: 04-functions.csv (CAP-updates),2026-12-09,state MISSING
+CAP-text-size,CAP,map,,PENDING-OWNER,,FND-0034,DEC-19,E3: 04-functions.csv (CAP-text-size),2026-12-09,state PENDING-OWNER
+CAP-reduced-motion,CAP,map,,MISSING,,FND-0035,,E3: 04-functions.csv (CAP-reduced-motion),2026-12-09,state MISSING
+NAT-TOK-color.onSecondary,NAT,map,packages/design-system/src/tokens.ts (color.onSecondary),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.borderSubtle,NAT,map,packages/design-system/src/tokens.ts (color.borderSubtle),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusPlacedBg,NAT,map,packages/design-system/src/tokens.ts (color.statusPlacedBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusAcceptedBg,NAT,map,packages/design-system/src/tokens.ts (color.statusAcceptedBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusCookingBg,NAT,map,packages/design-system/src/tokens.ts (color.statusCookingBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusReadyBg,NAT,map,packages/design-system/src/tokens.ts (color.statusReadyBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusOutBg,NAT,map,packages/design-system/src/tokens.ts (color.statusOutBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusDeliveredBg,NAT,map,packages/design-system/src/tokens.ts (color.statusDeliveredBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-color.statusFailedBg,NAT,map,packages/design-system/src/tokens.ts (color.statusFailedBg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.forestGreen,NAT,map,packages/design-system/src/tokens.ts (alias.forestGreen),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.cream,NAT,map,packages/design-system/src/tokens.ts (alias.cream),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.parchment,NAT,map,packages/design-system/src/tokens.ts (alias.parchment),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.backgroundLight,NAT,map,packages/design-system/src/tokens.ts (alias.backgroundLight),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.white,NAT,map,packages/design-system/src/tokens.ts (alias.white),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.black,NAT,map,packages/design-system/src/tokens.ts (alias.black),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.muted,NAT,map,packages/design-system/src/tokens.ts (alias.muted),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.border,NAT,map,packages/design-system/src/tokens.ts (alias.border),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.borderMuted,NAT,map,packages/design-system/src/tokens.ts (alias.borderMuted),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.hairline,NAT,map,packages/design-system/src/tokens.ts (alias.hairline),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.lime,NAT,map,packages/design-system/src/tokens.ts (alias.lime),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.warmYellow,NAT,map,packages/design-system/src/tokens.ts (alias.warmYellow),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.vegGreen,NAT,map,packages/design-system/src/tokens.ts (alias.vegGreen),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-alias.nonVegBrown,NAT,map,packages/design-system/src/tokens.ts (alias.nonVegBrown),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.xs,NAT,map,packages/design-system/src/tokens.ts (radius.xs),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.sm,NAT,map,packages/design-system/src/tokens.ts (radius.sm),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.md,NAT,map,packages/design-system/src/tokens.ts (radius.md),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.lg,NAT,map,packages/design-system/src/tokens.ts (radius.lg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.xl,NAT,map,packages/design-system/src/tokens.ts (radius.xl),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-radius.full,NAT,map,packages/design-system/src/tokens.ts (radius.full),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-elev.floating,NAT,map,packages/design-system/src/tokens.ts (elev.floating),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.displayMedium,NAT,map,packages/design-system/src/typography.ts (font.displayMedium),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.serif,NAT,map,packages/design-system/src/typography.ts (font.serif),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.bodyMedium,NAT,map,packages/design-system/src/typography.ts (font.bodyMedium),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.bodyBold,NAT,map,packages/design-system/src/typography.ts (font.bodyBold),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.sans,NAT,map,packages/design-system/src/typography.ts (font.sans),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.sansMedium,NAT,map,packages/design-system/src/typography.ts (font.sansMedium),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.sansBold,NAT,map,packages/design-system/src/typography.ts (font.sansBold),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-font.sansSemiBold,NAT,map,packages/design-system/src/typography.ts (font.sansSemiBold),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.hero,NAT,map,packages/design-system/src/typography.ts (type.hero),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.display,NAT,map,packages/design-system/src/typography.ts (type.display),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.bodyLg,NAT,map,packages/design-system/src/typography.ts (type.bodyLg),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.caption,NAT,map,packages/design-system/src/typography.ts (type.caption),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.tiny,NAT,map,packages/design-system/src/typography.ts (type.tiny),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token
+NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.monoPrice),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,native-only token

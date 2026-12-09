@@ -82,6 +82,11 @@ def main():
         out.append("")
     out.append(table(["Status"] + [s for s in STATUS_ORDER], [["All items"] + [by_status[s] for s in STATUS_ORDER]]))
     out.append("")
+    nat = [t for t in trace if t["kind"] == "NAT" and "superseded" not in t["note"]]
+    if nat:
+        c = Counter(t["status"] for t in nat)
+        out.append(f"**Native-only items** (in native, with no source in web; not part of the counts above): {len(nat)}. " + ", ".join(f"{k} {v}" for k, v in c.most_common()) + ".")
+        out.append("")
 
     # By kind.
     kinds = defaultdict(Counter)
@@ -97,9 +102,29 @@ def main():
     out.append(table(["Kind", "Total"] + STATUS_ORDER, body))
     out.append("")
 
-    # Screens by stage.
+    # The four apps, side by side (REQ-13).
     scr = [t for t in live if t["kind"] == "SCR"]
     app_of = {r["id"]: r["app"] for r in inv}
+    shortcuts, upstream = rows("14-shortcuts.csv"), rows("15-upstream.csv")
+    folder = {"C": "customer", "K": "kitchen", "R": "rider", "A": "admin-ops"}
+    up_ids = {i for u in upstream for i in u["id"].split("; ") if i}
+    body = []
+    for code, name in APPS:
+        mine = [t for t in scr if app_of.get(t["id"]) == code]
+        states = [t for t in live if t["kind"] == "ST" and app_of.get(t["id"]) == code]
+        c = Counter(t["status"] for t in mine)
+        body.append([name, len(mine), len(states), sum(1 for t in states if "E2:" in t["evidence"]),
+                     c["UNOBSERVED"] or "", c["MISSING"] or "", c["DIFFERS"] or "", c["MATCHED"] or "", c["N-A"] or "",
+                     sum(1 for x in shortcuts if x["app"] == folder.get(code)) or "", sum(1 for t in mine if t["id"] in up_ids) or ""])
+    out.append("## The four apps")
+    out.append("")
+    out.append(table(["App", "Screens", "States listed", "States with a web picture", "Not looked at", "Missing", "Differs", "Matched", "Not ported",
+                      "Marked shortcuts", "Screens web changed since the port"], body))
+    out.append("")
+    out.append("A screen is a file; a state is one look of a screen (a sheet open, an error, an empty list). A state can be matched only when it is listed and has a web picture.")
+    out.append("")
+
+    # Screens by stage.
     body = []
     for code, name in APPS:
         mine = [t for t in scr if app_of.get(t["id"]) == code]
@@ -145,7 +170,7 @@ def main():
     out.append(f"Work items: {len(wrk)}" + (" (" + ", ".join(f"{k} {v}" for k, v in wc.items()) + ")" if wrk else "") + f". Checks on Android: {len(ver)}.")
     out.append("")
     if wrk:
-        out.append(table(["Work item", "Kind", "What", "Stage", "Commits"], [[w["id"], w["kind"], w["note"][:90], w["stage"], w["commits"]] for w in wrk]))
+        out.append(table(["Work item", "Kind", "What", "Closes", "Stage", "Commits", "Not checked yet"], [[w["id"], w["kind"], w["plan"], w["closes"], w["stage"], w["commits"], w["note"]] for w in wrk]))
         out.append("")
 
     # Decisions.

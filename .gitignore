@@ -59,3 +59,6 @@ shipquick_latest/
 *.MP4
 *.mov
 
+
+# Python caches of the ledger scripts
+__pycache__/
