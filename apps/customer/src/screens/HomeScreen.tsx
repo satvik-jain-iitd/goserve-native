@@ -9,7 +9,7 @@ import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper, InkButton, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -188,6 +188,7 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.sheetBack}>
+        <InkScrim />
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 0) + Spacing.lg }]} accessibilityViewIsModal accessibilityLabel={label}>{children}</View>
       </View>
@@ -527,7 +528,7 @@ const makeHomeStyles = (t: InkTokens) => {
   billNote: { paddingVertical: 6, paddingHorizontal: t.size.gutter, textAlign: "center", backgroundColor: c.mdBackground, ...inkType("mono", 400, 14, 20.3), color: c.mdOnSurface },
 
   // Sheets
-  sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },
+  sheetBack: { flex: 1, justifyContent: "flex-end" },   // web's .ui-sheet-back: the glass and the 0.5 dim (InkScrim)
   sheet: { maxHeight: "90%", backgroundColor: c.mdSurface, borderTopLeftRadius: Radius.sm, borderTopRightRadius: Radius.sm, overflow: "hidden" },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, padding: GUTTER },
   sheetTitle: { flexShrink: 1, fontFamily: FontFamilies.display, fontSize: 24, lineHeight: 26, letterSpacing: -0.5, color: c.mdOnSurface },

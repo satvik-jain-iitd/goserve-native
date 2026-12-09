@@ -8,11 +8,12 @@ import { Modal, Platform, Pressable, Text, TextInput, View, type TextInputProps,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
+import { InkScrim } from "./InkGlass";
 import { InkIcon } from "./InkIcons";
 
 export const dangerLayout = ({ color, size }: InkTokens) =>
   ({
-    back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.5)" },
+    back: { flex: 1, justifyContent: "flex-end" },
     sheet: { maxHeight: "92%", paddingTop: 20, paddingHorizontal: 20, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: 16, borderTopRightRadius: 16, backgroundColor: color.card },
     head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
     title: { ...inkType("display", 800, 24, 26.4), letterSpacing: -0.24, color: color.mdOnSurface },
@@ -53,6 +54,7 @@ export const InkDangerSheet: React.FC<{ title: string; kicker?: string; label?: 
   return (
     <Modal visible transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <Pressable style={s.back as ViewStyle} onPress={onClose}>
+        <InkScrim />
         <Pressable testID={testID} style={[s.sheet as ViewStyle, { paddingBottom: foot }]} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={label ?? title}>
           <View style={s.head as ViewStyle}>
             <View style={{ flex: 1, minWidth: 0 }}>

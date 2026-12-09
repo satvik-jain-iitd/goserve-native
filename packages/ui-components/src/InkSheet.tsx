@@ -6,11 +6,12 @@ import { Modal, Platform, Pressable, Text, View, type ViewStyle } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
+import { InkScrim } from "./InkGlass";
 import { InkIcon, type InkIconName } from "./InkIcons";
 
 export const sheetLayout = ({ color, size }: InkTokens) =>
   ({
-    back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.5)" },
+    back: { flex: 1, justifyContent: "flex-end" },
     sheet: { maxHeight: "90%", paddingTop: 24, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, borderTopLeftRadius: size.radiusS, borderTopRightRadius: size.radiusS, backgroundColor: color.card, gap: 12 },
     // a sheet's title: Bricolage 800 at 24 / 24, spacing -0.48
     title: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdOnSurface },
@@ -40,6 +41,7 @@ export const InkSheet: React.FC<{ label: string; onClose?: () => void; visible?:
   return (
     <Modal transparent animationType="slide" visible={visible} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose ?? (() => {})}>
       <Pressable style={s.back as ViewStyle} onPress={onClose} disabled={!onClose}>
+        <InkScrim />
         <Pressable testID={testID} style={[s.sheet as ViewStyle, { paddingBottom: sheetFoot(Platform.OS, insets.bottom) }]} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={label}>
           {children}
         </Pressable>

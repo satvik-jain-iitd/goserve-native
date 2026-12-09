@@ -10,6 +10,7 @@ const originalResolve = (Module as any)._resolveFilename;
   if (request.startsWith("react-native/Libraries/") || request === "react-native") {
     return require.resolve("react-native-web");
   }
+  if (request === "expo-blur") return require.resolve("./tests/expo-blur-stub.tsx");   // native code on load; a stand-in under node
   return originalResolve.apply(this, arguments);
 };
 

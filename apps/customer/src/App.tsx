@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks } from "@goserve/ui-components";
+import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
@@ -448,6 +448,7 @@ const CustomerAppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
+      <InkBlurRoot>
       {/* Day and Night by web's rule; a pinned theme is kept in the app's saved values under web's key (gs-theme). */}
       <InkThemeProvider store={appStore()}>
         <InkParityLinks />
@@ -461,6 +462,7 @@ export const App: React.FC = () => {
           </CartProvider>
         </InkMotionProvider>
       </InkThemeProvider>
+      </InkBlurRoot>
     </SafeAreaProvider>
   );
 };

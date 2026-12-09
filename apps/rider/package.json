@@ -16,6 +16,7 @@
     "@goserve/ui-components": "*",
     "@goserve/validation": "*",
     "expo": "~58.0.25",
+    "expo-blur": "~58.0.6",
     "expo-font": "~58.0.12",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",

@@ -27,3 +27,14 @@ appId: in.goserve.customer
     visible: "Saved addresses"
     timeout: 15000
 - takeScreenshot: 24-account
+# The glass behind a sheet (DEC-26): on Android 12 and newer the page behind is blurred 4 px under the half-dim.
+- scrollUntilVisible:
+    element:
+      id: "sign-out"
+    timeout: 10000
+- tapOn:
+    id: "sign-out"
+- extendedWaitUntil:
+    visible: "Sign out of this phone?"
+    timeout: 10000
+- takeScreenshot: 25-signout-sheet

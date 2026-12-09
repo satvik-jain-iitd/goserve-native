@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { Modal, Platform, Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, NoteBand, InkSlipRule, inkType, mixColor, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkScrim } from "@goserve/ui-components";
 import { Order } from "@goserve/domain-models";
 import { hhmm } from "@goserve/shared-utils";
 
@@ -83,7 +84,8 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = f
 
   return (
     <Modal transparent animationType="slide" visible statusBarTranslucent navigationBarTranslucent onRequestClose={deciding ? () => setDeciding(false) : onClose}>
-      <Pressable style={s.back as ViewStyle} onPress={onClose}>
+      <Pressable style={[s.back as ViewStyle, { backgroundColor: "transparent" }]} onPress={onClose}>
+        <InkScrim />
         <Pressable testID={testID} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={deciding ? `Decline order ${no}` : `Order ${no}`}
           style={[s.sheet as ViewStyle, { paddingBottom: Platform.OS === "ios" ? Math.max(28, insets.bottom) : 28 + insets.bottom }]}>
           {!deciding ? (

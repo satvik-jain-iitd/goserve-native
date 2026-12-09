@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, Modal, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkHead, InkIcon, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkHead, InkIcon, InkScrim, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { NEAR_M, goingBox, hereRow, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress, type Spot } from "../lib/addresses";
 import { SavedAddressesList } from "../components/SavedAddressesList";
 import { PlaceHits, RecentSearchesList } from "../components/RecentSearchesList";
@@ -184,6 +184,7 @@ export function MenuSheet({ a, onClose, onEdit, onRemove }: { a: SavedAddress; o
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={s.sheetBack as ViewStyle} onPress={onClose}>
+        <InkScrim />
         <Pressable style={s.sheet as ViewStyle} onPress={() => {}} accessibilityViewIsModal accessibilityLabel={`${a.label}, edit or remove`}>
           <Text style={s.sheetH} accessibilityRole="header">{a.label}</Text>
           <InkButton variant="ghost" label="Edit" onPress={onEdit} testID="menu-edit" />
@@ -225,7 +226,7 @@ export const deliverLayout = ({ color, size, shadow, theme }: InkTokens) =>
     undoSec: { ...inkType("mono", 400, 11, 15.95), opacity: 0.8, color: color.mdBackground },
     undoBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: size.radiusS },
     undoBtnText: { ...inkType("body", 600, 15, 21.75) },
-    sheetBack: { flex: 1, backgroundColor: "rgba(0,0,0,0.32)", justifyContent: "flex-end" },
+    sheetBack: { flex: 1, justifyContent: "flex-end" },   // web's .ui-sheet-back: the glass and the 0.5 dim (InkScrim)
     sheet: { backgroundColor: color.card, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20, paddingBottom: 32, gap: 12 },
     sheetH: { ...inkType("display", 800, 22, 24.2), color: color.mdOnSurface },
   }) as const;
