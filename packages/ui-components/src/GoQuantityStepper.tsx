@@ -1,6 +1,7 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp } from "react-native";
-import { Palette, Radius, FontFamilies } from "@goserve/design-system";
+import { View, Text, TouchableOpacity, ViewStyle, StyleProp } from "react-native";
+import { useInk } from "./InkTheme";
+import { controlsLayout } from "./InkControls";
 
 export interface GoQuantityStepperProps {
   quantity: number;
@@ -34,56 +35,38 @@ export const GoQuantityStepper: React.FC<GoQuantityStepperProps> = ({
 }) => {
   const noLess = disabled || quantity <= min;
   const noMore = disabled || quantity >= max;
+  const { tokens } = useInk();
+  const c = controlsLayout(tokens);
+  // Web's .ui-step (parity pass 1): the theme's colours and web's numbers.
   return (
-    <View style={[styles.box, style]} testID={testID}>
+    <View style={[c.step as ViewStyle, style]} testID={testID}>
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onDecrement}
         disabled={noLess}
-        style={[styles.part, styles.minus, noLess && styles.off]}
+        style={[c.stepSign as ViewStyle, { borderRightWidth: 1, borderRightColor: tokens.color.mdOutlineVariant }, noLess && { opacity: 0.4 }]}
         testID={testID ? `${testID}-minus` : undefined}
         accessibilityRole="button"
         accessibilityLabel={`Less ${label}`.trim()}
         accessibilityState={{ disabled: noLess }}
       >
-        <Text style={styles.sign}>−</Text>
+        <Text style={c.stepSignText}>−</Text>
       </TouchableOpacity>
-      <View style={styles.count} accessibilityLabel={`Quantity of ${label}`.trim()}>
-        <Text style={styles.countText}>{quantity}</Text>
+      <View style={c.stepCount as ViewStyle} accessibilityLabel={`Quantity of ${label}`.trim()}>
+        <Text style={c.stepCountText}>{quantity}</Text>
       </View>
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onIncrement}
         disabled={noMore}
-        style={[styles.part, styles.plus, noMore && styles.off]}
+        style={[c.stepSign as ViewStyle, { borderLeftWidth: 1, borderLeftColor: tokens.color.mdOutlineVariant }, noMore && { opacity: 0.4 }]}
         testID={testID ? `${testID}-plus` : undefined}
         accessibilityRole="button"
         accessibilityLabel={`More ${label}`.trim()}
         accessibilityState={{ disabled: noMore }}
       >
-        <Text style={styles.sign}>+</Text>
+        <Text style={c.stepSignText}>+</Text>
       </TouchableOpacity>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  box: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    alignSelf: "flex-start",
-    height: 44,
-    borderWidth: 1,
-    borderColor: Palette.outline,
-    borderRadius: Radius.sm,
-    backgroundColor: Palette.surface,
-    overflow: "hidden",
-  },
-  part: { width: 44, alignItems: "center", justifyContent: "center" },
-  minus: { borderRightWidth: 1, borderRightColor: Palette.outlineVariant },
-  plus: { borderLeftWidth: 1, borderLeftColor: Palette.outlineVariant },
-  off: { opacity: 0.4 },
-  sign: { color: Palette.primary, fontSize: 18, lineHeight: 22 },
-  count: { minWidth: 44, alignItems: "center", justifyContent: "center" },
-  countText: { fontFamily: FontFamilies.mono, fontSize: 15, color: Palette.ink },
-});

@@ -1,8 +1,11 @@
+// The customer's tab bar: web's TabBar (app/src/ui/index.tsx, CUSTOMER_TABS) with web's .ui-tabs numbers (ui.css 124 to
+// 128): Delivery and History, icon 24 and the word 13 / 18.85; the current one in the action colour, its icon 2.5 thick.
+// Parity pass 1 (10 Dec 2026), Day and Night. The bar sits at the foot of the screen, over the page.
+// Native only: a dot on History while an order is live (web has no such mark; kept from the port).
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Typography, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import { InkIcon, controlsLayout, useInk } from "@goserve/ui-components";
 import { CustomerScreen } from "../types";
 
 export interface BottomNavProps {
@@ -11,140 +14,29 @@ export interface BottomNavProps {
   hasActiveOrder?: boolean;
 }
 
-/**
- * Canonical Customer Bottom Navigation Bar
- * Reference: origin/main:app/src/ui/index.tsx:213-221 (story #975, board C1-HomeTop)
- * Strictly 2 tabs:
- * 1. Delivery (key: "home")
- * 2. History (key: "history")
- * (Profile avatar sits at top right of the home screen).
- */
-export const BottomNav: React.FC<BottomNavProps> = ({
-  currentScreen,
-  onNavigate,
-  hasActiveOrder = false,
-}) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ currentScreen, onNavigate, hasActiveOrder = false }) => {
   const insets = useSafeAreaInsets();
-
-  const tabs: Array<{
-    key: CustomerScreen;
-    label: string;
-    renderIcon: (isActive: boolean) => React.ReactNode;
-    badge?: boolean;
-  }> = [
-    {
-      key: "home",
-      label: "Delivery",
-      renderIcon: (isActive) => (
-        <GoIcon.Home
-          size={20}
-          color={isActive ? Palette.forestGreen : Palette.textMuted}
-        />
-      ),
-    },
-    {
-      key: "history",
-      label: "History",
-      renderIcon: (isActive) => (
-        <GoIcon.History
-          size={20}
-          color={isActive ? Palette.forestGreen : Palette.textMuted}
-        />
-      ),
-      badge: hasActiveOrder,
-    },
+  const { tokens } = useInk();
+  const s = controlsLayout(tokens);
+  const tabs: { key: CustomerScreen; label: string; icon: "tabHome" | "clock"; badge?: boolean }[] = [
+    { key: "home", label: "Delivery", icon: "tabHome" },
+    { key: "history", label: "History", icon: "clock", badge: hasActiveOrder },
   ];
-
   return (
-    <View
-      style={[
-        styles.navContainer,
-        { paddingBottom: Math.max(insets.bottom, 12) },
-      ]}
-      testID="customer-bottom-nav"
-    >
-      {tabs.map((tab) => {
-        const isActive = currentScreen === tab.key;
+    <View testID="customer-bottom-nav" accessibilityRole="tablist" accessibilityLabel="Main"
+      style={[s.tabs as ViewStyle, { position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: Math.max(8, insets.bottom) }]}>
+      {tabs.map((t) => {
+        const on = currentScreen === t.key;
         return (
-          <TouchableOpacity
-            key={tab.key}
-            activeOpacity={0.8}
-            style={styles.tabButton}
-            onPress={() => onNavigate(tab.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            testID={`tab-${tab.key}`}
-          >
-            <View style={styles.iconWrapper}>
-              {tab.renderIcon(isActive)}
-              {tab.badge && <View style={styles.badgeDot} testID="tab-badge-dot" />}
+          <Pressable key={t.key} testID={`tab-${t.key}`} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} onPress={() => onNavigate(t.key)} style={s.tab as ViewStyle}>
+            <View>
+              <InkIcon name={t.icon} size={24} stroke={on ? 2.5 : 2} color={on ? tokens.color.mdPrimary : tokens.color.textMuted} />
+              {t.badge ? <View testID="tab-badge-dot" style={{ position: "absolute", top: -2, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: tokens.color.mdPrimary }} /> : null}
             </View>
-            <Text
-              style={[
-                styles.tabLabel,
-                isActive ? styles.tabLabelActive : styles.tabLabelInactive,
-              ]}
-            >
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
+            <Text style={on ? s.tabTextOn : s.tabText}>{t.label}</Text>
+          </Pressable>
         );
       })}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  navContainer: {
-    flexDirection: "row",
-    backgroundColor: "#FDFCF7", // Parchment paper background
-    borderTopWidth: 1,
-    borderTopColor: "rgba(38, 53, 40, 0.08)",
-    paddingTop: 8,
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    elevation: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-  },
-  tabButton: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 4,
-  },
-  iconWrapper: {
-    position: "relative",
-    width: 28,
-    height: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 3,
-  },
-  badgeDot: {
-    position: "absolute",
-    top: 0,
-    right: 2,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: Palette.statusReady,
-  },
-  tabLabel: {
-    fontSize: 11,
-    fontFamily: FontFamilies.sans,
-    letterSpacing: 0.2,
-  },
-  tabLabelActive: {
-    color: Palette.forestGreen,
-    fontWeight: "600",
-  },
-  tabLabelInactive: {
-    color: Palette.textMuted,
-    fontWeight: "400",
-  },
-});

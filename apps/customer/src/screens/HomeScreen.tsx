@@ -1,7 +1,7 @@
 // The customer menu. Port of web origin/main:app/src/screens/MenuScreen.tsx (boards 02, 02a, 02b, 02c, 03):
 // header, greeting, thali hero, sections, filter sheet, dish sheet. Web's words and order, one to one.
 // Web's TabBar is the BottomNav that App.tsx draws under every screen.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -9,7 +9,7 @@ import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -75,8 +75,8 @@ export interface HomeScreenProps {
   slow?: boolean;
 }
 
-const VEG_FILL = "#D9E8DA";      // 18% of Palette.veg on white (web .ui-seg a.on)
-const NONVEG_FILL = "#EBD6D6";   // 18% of Palette.nonveg on white (web .ui-seg a.nonveg.on)
+const VEG_FILL = "#D9E8DA";      // 18% of C.veg on white (web .ui-seg a.on)
+const NONVEG_FILL = "#EBD6D6";   // 18% of C.nonveg on white (web .ui-seg a.nonveg.on)
 const GUTTER = Spacing.gutter;
 
 // A pressed control dims, so every tap is seen.
@@ -84,8 +84,15 @@ const tap = (style: object | null) => ({ pressed }: { pressed: boolean }) => [st
 
 // ---- Small parts ----
 
+// Web's FunnelIcon (MenuScreen.tsx), 20 in the filter button.
+function Funnel({ color }: { color: string }) {
+  return <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><Path d="M3 5h18l-7 8v6l-4-2v-4z" /></Svg>;
+}
+
 function VegMark({ veg, size = 12, grey }: { veg: boolean; size?: number; grey?: boolean }) {
-  const c = grey ? Palette.textMuted : veg ? Palette.veg : Palette.nonveg;
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
+  const c = grey ? C.textMuted : veg ? C.veg : C.nonveg;
   return (
     <View accessibilityRole="image" accessibilityLabel={veg ? "Veg" : "Non-veg"}>
       <Svg width={size} height={size} viewBox="0 0 12 12">
@@ -97,21 +104,27 @@ function VegMark({ veg, size = 12, grey }: { veg: boolean; size?: number; grey?:
 }
 
 function Stamp({ text, label, grey }: { text: string; label?: string; grey?: boolean }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   return (
-    <View style={[styles.stamp, grey && { borderColor: Palette.textMuted }]} accessibilityLabel={label ?? text}>
-      <Text style={[styles.stampText, grey && { color: Palette.textMuted }]}>{text}</Text>
+    <View style={[styles.stamp, grey && { borderColor: C.textMuted }]} accessibilityLabel={label ?? text}>
+      <Text style={[styles.stampText, grey && { color: C.textMuted }]}>{text}</Text>
     </View>
   );
 }
 
 // A missing photo shows the plate, never a broken picture.
 function Photo({ uri, style, plate = 40, dim }: { uri?: string; style: object; plate?: number; dim?: number }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const [failed, setFailed] = useState(false);
-  if (!uri || failed) return <View style={[style, styles.plate]}><GoIcon.ThaliPlate size={plate} color={Palette.outline} strokeWidth={1.6} /></View>;
+  if (!uri || failed) return <View style={[style, styles.plate]}><InkDishPlate size={plate} color={C.mdOutline} /></View>;   // web's DishPlate
   return <Image source={{ uri }} style={[style, dim !== undefined && { opacity: dim }]} onError={() => setFailed(true)} />;
 }
 
 function Loading() {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const bar = (w: string) => <View key={w} style={[styles.skel, { width: w as `${number}%` }]} />;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -129,6 +142,8 @@ function Loading() {
 type Qty = { of: (id: string) => number; add: (d: MenuItem) => void; less: (d: MenuItem) => void };
 
 function Hero({ veg, nonveg, closed, qty }: { veg?: MenuItem; nonveg?: MenuItem; closed: boolean; qty: Qty }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const [side, setSide] = useState<"veg" | "nonveg">("veg");
   const [w, setW] = useState(Dimensions.get("window").width - GUTTER * 2);
   const pager = useRef<React.ElementRef<typeof ScrollView>>(null);
@@ -167,6 +182,8 @@ function Hero({ veg, nonveg, closed, qty }: { veg?: MenuItem; nonveg?: MenuItem;
 }
 
 function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const insets = useSafeAreaInsets();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -180,12 +197,14 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
 
 // A checkbox per category (none ticked is all), the veg switch for the whole menu, the count of what matches, Show dishes.
 function FilterSheet({ count, total, vegOnly, onVeg, sections, ticked, onTick, onClear, onClose }: { count: number; total: number; vegOnly: boolean; onVeg: (v: boolean) => void; sections: Section[]; ticked: string[]; onTick: (key: string, on: boolean) => void; onClear: () => void; onClose: () => void }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   return (
     <Sheet label="Filter" onClose={onClose}>
       <View style={styles.sheetHead}><Text style={styles.sheetTitle}>Filter</Text><Text style={styles.count}>{count} of {total} dishes</Text></View>
       <View style={styles.switchRow}>
         <Text style={styles.switchLabel}>Veg only <Text style={styles.count}>· whole menu, thali too</Text></Text>
-        <Switch accessibilityLabel="Veg only" value={vegOnly} onValueChange={onVeg} trackColor={{ true: Palette.primary, false: Palette.outlineVariant }} />
+        <Switch accessibilityLabel="Veg only" value={vegOnly} onValueChange={onVeg} trackColor={{ true: C.mdPrimary, false: C.mdOutlineVariant }} />
       </View>
       <ScrollView style={styles.cats} accessibilityLabel="Categories">
         {sections.map((s) => {
@@ -193,7 +212,7 @@ function FilterSheet({ count, total, vegOnly, onVeg, sections, ticked, onTick, o
           const on = ticked.includes(key);
           return (
             <Pressable key={s.id} style={styles.catRow} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => onTick(key, !on)}>
-              <View style={[styles.check, on && styles.checkOn]}>{on && <GoIcon.Check size={16} color={Palette.onPrimary} strokeWidth={3} />}</View>
+              <View style={[styles.check, on && styles.checkOn]}>{on && <GoIcon.Check size={16} color={C.mdOnPrimary} strokeWidth={3} />}</View>
               <Text style={[styles.catName, on && styles.catNameOn]}>{s.title}</Text>
               <Text style={styles.count}>{s.dishes.length}</Text>
             </Pressable>
@@ -208,6 +227,8 @@ function FilterSheet({ count, total, vegOnly, onVeg, sections, ticked, onTick, o
 }
 
 function DishSheet({ dish, closed, onAdd, onClose }: { dish: MenuItem; closed: boolean; onAdd: (n: number) => void; onClose: () => void }) {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const [n, setN] = useState(1);
   return (
     <Sheet label={dish.name} onClose={onClose}>
@@ -239,6 +260,8 @@ function DishSheet({ dish, closed, onAdd, onClose }: { dish: MenuItem; closed: b
 // ---- The screen ----
 
 export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
+  const styles = useHomeStyles();
+  const C = useInk().tokens.color;
   const insets = useSafeAreaInsets();
   const { items: cartItems, addItem, updateQuantity, itemCount, address } = useCart();
 
@@ -293,41 +316,44 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
 
   const control = (d: MenuItem) => isSoldOut(d) ? <Stamp text="Sold out" label="Sold out for today" grey />
     : closed ? null   // a closed kitchen shows no way to add
-    : <GoQuantityStepper label={d.name} quantity={qty.of(d.id)} onIncrement={() => qty.add(d)} onDecrement={() => qty.less(d)} />;
+    : qty.of(d.id) > 0 ? <GoQuantityStepper label={d.name} quantity={qty.of(d.id)} onIncrement={() => qty.add(d)} onDecrement={() => qty.less(d)} />
+    : <InkSmallButton label="Add" accessibilityLabel={`Add ${d.name}`} onPress={() => qty.add(d)} />;   // web: Add until there is one, then the stepper
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <InkStatusBar />
 
-      <View style={[styles.top, { paddingTop: Math.max(insets.top, 54) + Spacing.md }]}>
+      {/* Web's .ui-top (parity pass 1, state menu at 62d2cf4): 12 at the top (or the status bar), the place, the You circle,
+          then the dish search with the filter and the Veg switch, a 1 px line under it all */}
+      <View style={[styles.top, { paddingTop: Math.max(insets.top, 12) }]}>
         <View style={styles.topRow}>
           <Pressable style={tap(styles.where)} accessibilityRole="button" accessibilityLabel="Change the delivery address" onPress={p.onOpenAreaModal}>
             <View style={styles.whereLabelRow}>
-              <GoIcon.Pin size={18} color={Palette.primary} strokeWidth={2.2} />
+              <InkIcon name="pin" size={18} stroke={2.2} color={C.mdPrimary} />
               <Text style={styles.whereLabel} numberOfLines={1}>{p.label ?? "Serving at"}</Text>
-              <GoIcon.ChevronDown size={18} color={Palette.primary} strokeWidth={2.5} />
+              <InkIcon name="down" size={18} stroke={2.2} color={C.mdPrimary} />
             </View>
             <Text style={styles.whereLine} numberOfLines={1}>{where}</Text>
           </Pressable>
           {/* ponytail: no Google profile in native yet, so no photo in the circle */}
           <Pressable style={tap(styles.circle)} accessibilityRole="button" accessibilityLabel="You: your details, alerts and account" onPress={p.onNavigateToAccount}>
-            {initial ? <Text style={styles.circleText}>{initial}</Text> : <GoIcon.User size={20} color={Palette.onPrimary} />}
+            {initial ? <Text style={styles.circleText}>{initial}</Text> : <InkIcon name="user" size={20} color={C.mdOnPrimary} />}
           </Pressable>
         </View>
         <View style={styles.searchRow}>
           <View style={[styles.searchBox, searchOn && styles.searchBoxOn]}>
-            <GoIcon.Search size={20} color={Palette.textMuted} strokeWidth={2.2} />
-            <TextInput style={styles.searchInput} accessibilityLabel="Search dishes" placeholder="Search dishes" placeholderTextColor={Palette.textMuted}
+            <InkIcon name="search" size={20} color={C.textMuted} />
+            <TextInput style={styles.searchInput} accessibilityLabel="Search dishes" placeholder="Search dishes" placeholderTextColor={C.textMuted}
               value={query} onChangeText={setQuery} onFocus={() => setSearchOn(true)} onBlur={() => setSearchOn(false)} returnKeyType="search" />
-            {query !== "" && <Pressable style={tap(styles.iconBtn)} accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery("")}><GoIcon.Close size={18} color={Palette.textMuted} /></Pressable>}
-            <Pressable style={tap(styles.iconBtn)} accessibilityRole="button" accessibilityLabel="Filter the menu" accessibilityState={{ selected: filterIsOn }} onPress={() => setFilterOpen(true)}>
-              <GoIcon.Filter size={22} color={Palette.ink} />
+            {query !== "" && <Pressable style={tap(styles.iconBtn)} accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery("")}><InkIcon name="close" size={18} color={C.textMuted} /></Pressable>}
+            <Pressable style={tap([styles.iconBtn, { marginRight: -6 }])} accessibilityRole="button" accessibilityLabel="Filter the menu" accessibilityState={{ selected: filterIsOn }} onPress={() => setFilterOpen(true)}>
+              <Funnel color={C.mdPrimary} />
               {filterIsOn && <View style={styles.filterMark} testID="filter-on" />}
             </Pressable>
           </View>
           <View style={styles.vegTop}>
             <Text style={styles.vegTopText}>Veg</Text>
-            <Switch accessibilityLabel="Veg only, whole menu" value={vegOnly} onValueChange={setVegOnly} trackColor={{ true: Palette.primary, false: Palette.outlineVariant }} />
+            <InkSwitch small label="Veg only, whole menu" value={vegOnly} onValueChange={setVegOnly} testID="veg-top" />
           </View>
         </View>
       </View>
@@ -378,7 +404,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
               {s.dishes.map((d) => {
                 const sold = isSoldOut(d);
                 return (
-                  <View key={d.id} style={styles.tile}>
+                  <View key={d.id} style={[styles.tile, d === s.dishes[s.dishes.length - 1] && styles.tileLast]}>
                     <Pressable style={tap(null)} accessibilityRole="button" accessibilityLabel={`${d.name} details`} onPress={() => setDish(d)}>
                       <Photo uri={d.imageUrl} style={styles.photo} dim={sold ? 0.45 : closed ? 0.75 : undefined} />
                     </Pressable>
@@ -418,105 +444,116 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   );
 };
 
-const line = { borderBottomWidth: 1, borderBottomColor: Palette.outlineVariant } as const;
-const mono = { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted } as const;
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Palette.background },
-  grey: { color: Palette.textMuted },
-  body: { ...Typography.body, color: Palette.ink },
-  meta: { ...Typography.body, fontSize: 13, lineHeight: 18, color: Palette.textMuted },
+const makeHomeStyles = (t: InkTokens) => {
+  const c = t.color;
+  const line = { borderBottomWidth: 1, borderBottomColor: c.mdOutlineVariant } as const;
+  const mono = { ...inkType("mono", 400, 12, 17.4), color: c.textMuted } as const;
+  return StyleSheet.create({
+  container: { flex: 1, backgroundColor: c.mdBackground },
+  grey: { color: c.textMuted },
+  body: { ...Typography.body, color: c.mdOnSurface },
+  meta: { ...Typography.body, fontSize: 13, lineHeight: 18, color: c.textMuted },
   kicker: { ...mono, letterSpacing: 0.5 },
   count: { ...mono },
-  price: { fontFamily: FontFamilies.mono, fontSize: 15, color: Palette.ink, marginTop: 2 },
+  price: { ...inkType("mono", 500, 15, 21.75), color: c.mdOnSurface, marginTop: 2 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
 
   // Header (web .ui-top)
-  top: { paddingHorizontal: GUTTER, paddingBottom: Spacing.md, backgroundColor: Palette.background, ...line },
-  topRow: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.md },
+  top: { paddingHorizontal: t.size.gutter, paddingBottom: 12, backgroundColor: c.mdBackground, ...line },
+  topRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   where: { flex: 1, minWidth: 0, gap: 2 },
   whereLabelRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  whereLabel: { flexShrink: 1, fontFamily: FontFamilies.display, fontSize: 22, lineHeight: 25, letterSpacing: -0.4, color: Palette.ink },
-  whereLine: { fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 18, color: Palette.textMuted },
-  circle: { width: 36, height: 36, marginTop: 2, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: Palette.primary },   // a photo circle, not a button shape
-  circleText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.onPrimary },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md, marginTop: Spacing.md },
-  searchBox: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingLeft: 14, paddingRight: 2, borderWidth: 1, borderColor: Palette.outline, borderRadius: Radius.sm, backgroundColor: Palette.surface },
-  searchBoxOn: { borderWidth: 2, paddingLeft: 13, paddingRight: 1 },   // the box's own border shows the tap, no ring; the box keeps its size
-  searchInput: { flex: 1, minWidth: 0, height: 44, padding: 0, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink },
-  iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  filterMark: { position: "absolute", top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.primary },
-  vegTop: { height: 48, alignItems: "center", justifyContent: "center", gap: 3 },
-  vegTopText: { fontFamily: FontFamilies.mono, fontSize: 11, letterSpacing: 0.7, color: Palette.textMuted },
+  whereLabel: { flexShrink: 1, ...inkType("display", 800, 22, 24.2), letterSpacing: -0.44, color: c.mdOnSurface },
+  whereLine: { ...inkType("body", 400, 14, 18.2), color: c.textMuted },
+  circle: { width: 36, height: 36, marginTop: 2, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: c.mdPrimary, overflow: "hidden" },
+  circleText: { ...inkType("display", 800, 16, 20), color: c.mdOnPrimary },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },
+  searchBox: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: c.mdOutline, borderRadius: t.size.radiusS, backgroundColor: c.mdSurface },
+  searchBoxOn: { borderWidth: 2, borderColor: c.mdPrimary, paddingHorizontal: 13 },
+  searchInput: { flex: 1, minWidth: 0, height: 44, padding: 0, ...inkType("body", 400, 16, 23.2), color: c.mdOnSurface },
+  iconBtn: { width: 32, height: 32, borderRadius: t.size.radiusS, alignItems: "center", justifyContent: "center" },
+  filterMark: { position: "absolute", top: 2, right: 2, width: 8, height: 8, borderRadius: 4, backgroundColor: c.mdPrimary },
+  vegTop: { width: 44, height: 48, alignItems: "center", justifyContent: "center", gap: 3 },
+  vegTopText: { ...inkType("mono", 500, 11, 15.95), letterSpacing: 0.66, color: c.textMuted },
 
   // Greeting, closed, offline
-  greet: { paddingTop: Spacing.base, paddingHorizontal: GUTTER },
+  greet: { paddingTop: 16, paddingHorizontal: t.size.gutter },
   greetLine: { ...mono },
-  closedNote: { marginHorizontal: GUTTER, marginTop: Spacing.md, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surface, fontFamily: FontFamilies.bodyBold, fontSize: 14, color: Palette.ink },
-  closed: { flexDirection: "row", alignItems: "center", gap: Spacing.md, marginTop: Spacing.md, marginHorizontal: GUTTER, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surface },
-  closedMain: { fontFamily: FontFamilies.bodyBold, fontSize: 14, lineHeight: 20, color: Palette.ink },
-  closedSub: { fontFamily: FontFamilies.body, fontSize: 12, lineHeight: 16, color: Palette.textMuted },
+  closedNote: { marginHorizontal: GUTTER, marginTop: Spacing.md, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: Radius.sm, backgroundColor: c.mdSurface, fontFamily: FontFamilies.bodyBold, fontSize: 14, color: c.mdOnSurface },
+  closed: { flexDirection: "row", alignItems: "center", gap: Spacing.md, marginTop: Spacing.md, marginHorizontal: GUTTER, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: Radius.sm, backgroundColor: c.mdSurface },
+  closedMain: { fontFamily: FontFamilies.bodyBold, fontSize: 14, lineHeight: 20, color: c.mdOnSurface },
+  closedSub: { fontFamily: FontFamilies.body, fontSize: 12, lineHeight: 16, color: c.textMuted },
   closedAsk: { alignItems: "flex-start", gap: Spacing.sm, padding: Spacing.md, paddingHorizontal: GUTTER },
-  offline: { marginTop: 12, paddingVertical: 10, paddingHorizontal: GUTTER, fontFamily: FontFamilies.body, fontSize: 14, color: Palette.ink, backgroundColor: Palette.surfaceVariant, ...line },
-  stamp: { paddingVertical: 4, paddingHorizontal: 10, borderWidth: 2, borderColor: Palette.statusPlaced, transform: [{ rotate: "-6deg" }] },
-  stampText: { fontFamily: FontFamilies.display, fontSize: 14, lineHeight: 16, letterSpacing: 0.8, color: Palette.statusPlaced },
+  offline: { marginTop: 12, paddingVertical: 10, paddingHorizontal: GUTTER, fontFamily: FontFamilies.body, fontSize: 14, color: c.mdOnSurface, backgroundColor: c.mdSurfaceVariant, ...line },
+  stamp: { paddingVertical: 4, paddingHorizontal: 10, borderWidth: 2, borderColor: c.statusPlaced, transform: [{ rotate: "-6deg" }] },
+  stampText: { fontFamily: FontFamilies.display, fontSize: 14, lineHeight: 16, letterSpacing: 0.8, color: c.statusPlaced },
 
   // Thali hero (web .ui-hero)
   hero: { marginTop: Spacing.base, marginHorizontal: GUTTER },
-  heroPhoto: { width: "100%", aspectRatio: 7 / 4, overflow: "hidden", borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surfaceVariant },
+  heroPhoto: { width: "100%", aspectRatio: 7 / 4, overflow: "hidden", borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: Radius.sm, backgroundColor: c.mdSurfaceVariant },
   heroImg: { width: "100%", height: "100%" },
   heroBody: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingTop: Spacing.md },
-  heroName: { flexShrink: 1, fontFamily: FontFamilies.displayMedium, fontSize: 20, lineHeight: 24, color: Palette.ink },
-  tag: { position: "absolute", top: 12, left: 12, paddingVertical: 3, paddingHorizontal: 8, backgroundColor: Palette.accentYellow },
-  tagText: { fontFamily: FontFamilies.display, fontSize: 12, lineHeight: 16, letterSpacing: 0.7, color: Palette.ink },
+  heroName: { flexShrink: 1, fontFamily: FontFamilies.displayMedium, fontSize: 20, lineHeight: 24, color: c.mdOnSurface },
+  tag: { position: "absolute", top: 12, left: 12, paddingVertical: 3, paddingHorizontal: 8, backgroundColor: c.warmYellow },
+  tagText: { fontFamily: FontFamilies.display, fontSize: 12, lineHeight: 16, letterSpacing: 0.7, color: c.mdOnSurface },
   // Two equal 44 px halves, marks only; the chosen half is filled. A rectangle with 6 px corners, no ring.
-  seg: { position: "absolute", top: 12, right: 12, flexDirection: "row", overflow: "hidden", borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surface },
+  seg: { position: "absolute", top: 12, right: 12, flexDirection: "row", overflow: "hidden", borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: Radius.sm, backgroundColor: c.mdSurface },
   segHalf: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 
   // Sections and tiles
-  section: { marginTop: Spacing.base, marginHorizontal: GUTTER, paddingBottom: 6, borderBottomWidth: 2, borderBottomColor: Palette.outline },
-  sectionTitle: { fontFamily: FontFamilies.displayMedium, fontSize: 18, lineHeight: 22, letterSpacing: -0.2, color: Palette.ink },
-  list: { paddingHorizontal: GUTTER },
-  tile: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingVertical: Spacing.md, ...line },
+  section: { marginTop: 16, marginHorizontal: t.size.gutter + 8, paddingBottom: 6 },
+  sectionTitle: { ...inkType("display", 600, 18, 26.1), letterSpacing: -0.18, color: c.mdOnSurface },
+  tileLast: { borderBottomWidth: 0 },
+  list: { marginTop: 8, marginHorizontal: 12, paddingVertical: 4, paddingHorizontal: 16, backgroundColor: c.card, borderRadius: t.size.radiusCard, boxShadow: [...t.shadow.elev1] },
+  tile: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, ...line },
   tileBody: { flex: 1, minWidth: 0, gap: 2 },
-  tileName: { flexShrink: 1, fontFamily: FontFamilies.bodyBold, fontSize: 16, lineHeight: 20, color: Palette.ink },
-  photo: { width: 76, height: 76, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surfaceVariant },
+  tileName: { flexShrink: 1, ...inkType("body", 600, 17, 20.4), color: c.mdOnSurface },
+  photo: { width: 76, height: 76, borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: t.size.radiusS, backgroundColor: c.mdSurfaceVariant, boxShadow: [...t.shadow.elev1] },
   plate: { alignItems: "center", justifyContent: "center" },
-  skel: { height: 16, borderRadius: 3, backgroundColor: Palette.surfaceVariant },
+  skel: { height: 16, borderRadius: 3, backgroundColor: c.mdSurfaceVariant },
   skelCol: { gap: Spacing.md, paddingTop: Spacing.md },
 
   // Empty states
-  menuEmpty: { gap: Spacing.md, marginTop: Spacing.md, marginHorizontal: GUTTER, padding: Spacing.md, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, backgroundColor: Palette.surface },
+  menuEmpty: { gap: Spacing.md, marginTop: Spacing.md, marginHorizontal: GUTTER, padding: Spacing.md, borderWidth: 1, borderColor: c.mdOutlineVariant, borderRadius: Radius.sm, backgroundColor: c.mdSurface },
   menuEmptyRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
   menuEmptyNote: { ...mono, marginTop: Spacing.md, marginHorizontal: GUTTER },
   nothing: { padding: GUTTER, paddingTop: Spacing.lg, gap: Spacing.xs },
 
   // The bottom part: one flat line across the full width cuts it off from the page
-  foot: { position: "absolute", left: 0, right: 0, gap: Spacing.sm, paddingVertical: Spacing.sm, paddingHorizontal: GUTTER, backgroundColor: Palette.background, borderTopWidth: 1, borderTopColor: Palette.outlineVariant },
+  foot: { position: "absolute", left: 0, right: 0, gap: Spacing.sm, paddingVertical: Spacing.sm, paddingHorizontal: GUTTER, backgroundColor: c.mdBackground, borderTopWidth: 1, borderTopColor: c.mdOutlineVariant },
   bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md },
-  barText: { flex: 1, fontFamily: FontFamilies.mono, fontSize: 15, color: Palette.ink },
+  barText: { flex: 1, fontFamily: FontFamilies.mono, fontSize: 15, color: c.mdOnSurface },
 
   // Sheets
   sheetBack: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(38, 53, 40, 0.45)" },
-  sheet: { maxHeight: "90%", backgroundColor: Palette.surface, borderTopLeftRadius: Radius.sm, borderTopRightRadius: Radius.sm, overflow: "hidden" },
+  sheet: { maxHeight: "90%", backgroundColor: c.mdSurface, borderTopLeftRadius: Radius.sm, borderTopRightRadius: Radius.sm, overflow: "hidden" },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, padding: GUTTER },
-  sheetTitle: { flexShrink: 1, fontFamily: FontFamilies.display, fontSize: 24, lineHeight: 26, letterSpacing: -0.5, color: Palette.ink },
+  sheetTitle: { flexShrink: 1, fontFamily: FontFamilies.display, fontSize: 24, lineHeight: 26, letterSpacing: -0.5, color: c.mdOnSurface },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, marginHorizontal: GUTTER, paddingVertical: Spacing.sm, ...line },
-  switchLabel: { flex: 1, fontFamily: FontFamilies.bodyMedium, fontSize: 16, color: Palette.ink },
+  switchLabel: { flex: 1, fontFamily: FontFamilies.bodyMedium, fontSize: 16, color: c.mdOnSurface },
   cats: { flexGrow: 0, paddingHorizontal: GUTTER },
   catRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, ...line },
-  check: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: Palette.outline, borderRadius: Radius.xs, backgroundColor: Palette.surface },
-  checkOn: { backgroundColor: Palette.primary },
-  catName: { flex: 1, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink },
+  check: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.mdOutline, borderRadius: Radius.xs, backgroundColor: c.mdSurface },
+  checkOn: { backgroundColor: c.mdPrimary },
+  catName: { flex: 1, fontFamily: FontFamilies.body, fontSize: 16, color: c.mdOnSurface },
   catNameOn: { fontFamily: FontFamilies.bodyBold },
   clear: { alignSelf: "flex-end", minHeight: 44, justifyContent: "center", marginHorizontal: GUTTER, marginBottom: 8 },
-  clearText: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.primary },
+  clearText: { fontFamily: FontFamilies.mono, fontSize: 12, color: c.mdPrimary },
   sheetBtn: { marginHorizontal: GUTTER },
-  dishPhoto: { width: "100%", height: 200, backgroundColor: Palette.surfaceVariant, ...line },
+  dishPhoto: { width: "100%", height: 200, backgroundColor: c.mdSurfaceVariant, ...line },
   dishBody: { gap: Spacing.md, paddingTop: Spacing.base, paddingHorizontal: GUTTER },
   dishHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: Spacing.md },
-  dishPrice: { fontFamily: FontFamilies.mono, fontSize: 18, color: Palette.ink },
-  dishCount: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: Palette.outlineVariant, borderStyle: "dashed" },
+  dishPrice: { fontFamily: FontFamilies.mono, fontSize: 18, color: c.mdOnSurface },
+  dishCount: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: c.mdOutlineVariant, borderStyle: "dashed" },
   pair: { flexDirection: "row", gap: Spacing.md, paddingTop: Spacing.base, paddingHorizontal: GUTTER },
   half: { flex: 1 },
 });
+};
+
+/** The menu's numbers, for a test. */
+export const homeLayout = makeHomeStyles;
+
+const useHomeStyles = () => {
+  const { tokens } = useInk();
+  return useMemo(() => makeHomeStyles(tokens), [tokens]);
+};

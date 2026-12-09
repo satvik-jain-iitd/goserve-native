@@ -18,12 +18,24 @@ export const INK_ICONS = {
   down: { stroke: 2.2, d: <Path d="M6 9l6 6 6-6" /> },
   dots: { fill: true, d: <><Circle cx={12} cy={5} r={2} /><Circle cx={12} cy={12} r={2} /><Circle cx={12} cy={19} r={2} /></> },
   close: { stroke: 2, d: <Path d="M6 6l12 12M18 6L6 18" /> },
+  tabHome: { stroke: 2, d: <><Path d="M4 11l8-7 8 7" /><Path d="M6 10v10h12V10" /><Path d="M10 20v-6h4v6" /></> },
+  user: { stroke: 2, d: <><Circle cx={12} cy={8} r={4} /><Path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></> },
 } satisfies Record<string, Mark>;
 export type InkIconName = keyof typeof INK_ICONS;
 
-export const InkIcon: React.FC<{ name: InkIconName; size?: number; color: string }> = ({ name, size = 20, color }) => {
-  const m: Mark = INK_ICONS[name];
+export const InkIcon: React.FC<{ name: InkIconName; size?: number; color: string; stroke?: number }> = ({ name, size = 20, color, stroke }) => {
+  const m: Mark = stroke ? { ...INK_ICONS[name], stroke } : INK_ICONS[name];
   return m.fill
     ? <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>{m.d}</Svg>
     : <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={m.stroke ?? 2} strokeLinecap="round" strokeLinejoin="round">{m.d}</Svg>;
+};
+
+/** Web's DishPlate (ui/index.tsx): a plate with a fork and a spoon, the placeholder for a dish with no photo. Stroke 1.6, the outline colour. */
+export const InkDishPlate: React.FC<{ size?: number; color: string }> = ({ size = 40, color }) => {
+  const fork = "M8 10v9a3 3 0 0 0 3 3v16M11 10v9M14 10v9", spoon = "M42 10c-3 0-4 4-4 8s1 5 3 5v15";
+  return (
+    <Svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round">
+      <Circle cx={26} cy={24} r={12} /><Circle cx={26} cy={24} r={6} /><Path d={fork} /><Path d={spoon} />
+    </Svg>
+  );
 };

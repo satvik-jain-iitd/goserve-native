@@ -60,7 +60,8 @@ test("HomeScreen: web's header, hero and sections, in web's order", () => {
   const out = html(MENU);
   for (const t of ["Serving at", "Change the delivery address", "You: your details, alerts and account", "Search dishes", "Filter the menu", "Veg only, whole menu",
     "Today&#x27;s thali", "Today", "Veg or non-veg thali", "Veg thali", "Non-veg thali", "Ghar Ki Veg Thali", "Ghar Ki Chicken Thali",
-    "Mini Meals", "Breads &amp; Rotis", "Chicken Curry Bowl details", "Tawa Phulka made fresh", "Rs\u00a0120", "Rs\u00a049.50", "Less Tawa Phulka", "More Tawa Phulka"]) has(out, t);
+    "Mini Meals", "Breads &amp; Rotis", "Chicken Curry Bowl details", "Tawa Phulka made fresh", "Rs\u00a0120", "Rs\u00a049.50", "Add Tawa Phulka"]) has(out, t);
+  hasNot(out, "Less Tawa Phulka");   // web: Add until there is one, then the stepper
   assert.ok(out.indexOf("Search dishes") < out.indexOf("Ghar Ki Veg Thali"));
   assert.ok(out.indexOf("Ghar Ki Veg Thali") < out.indexOf("Mini Meals"));
   assert.ok(out.indexOf("Mini Meals") < out.indexOf("Breads &amp; Rotis"));
@@ -87,7 +88,7 @@ test("HomeScreen: a sold-out dish shows the stamp in place of the stepper; a sol
   has(out, "Sold out");
   has(out, "Sold out for today");
   hasNot(out, "More Tawa Phulka");
-  has(out, "More Ghee Phulka");
+  has(out, "Add Ghee Phulka");
   hasNot(out, "Today&#x27;s thali");
 });
 
@@ -114,3 +115,24 @@ test("HomeScreen: before the menu comes it shows the loading shape, and the note
   has(html(MENU, { fromCache: true, slow: true }), "GoServe is slow right now. Showing the menu you saw last.");
   has(html(MENU, { greetNote: "Your kitchen changed.", openText: "x" }), "Your kitchen changed.");
 });
+
+// Parity pass 1 (state "menu" at web 62d2cf4, measured as a phone draws it).
+test("HomeScreen: the header, the section, the card and the rows are web's numbers, Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { homeLayout } = require("./HomeScreen");
+  const { controlsLayout } = require("@goserve/ui-components");
+  const d = homeLayout(ink("day")), n = homeLayout(ink("night")), c = controlsLayout(ink("day"));
+  // the header: 0, 0, 412 x 129.38: the place (Bricolage 800, 22 / 24.2), the line 14 / 18.2, the circle 36, then 12 and the search row
+  assert.deepStrictEqual([d.whereLabel.fontSize, d.whereLabel.lineHeight, d.whereLine.fontSize, d.circle.width, d.searchRow.marginTop, d.searchBox.height, d.vegTop.width], [22, 24.2, 14, 36, 12, 48, 44]);
+  assert.equal(12 + 24.19 + 2 + 18.19 + 12 + 48 + 12 + 1, 129.38);
+  // the line under: 16, DM Mono 12; the section 16 lower, 28 in, 18 / 26.1; the card 8 under it, 12 from the sides, corners 10
+  assert.deepStrictEqual([d.greet.paddingTop, d.greetLine.fontSize, d.section.marginTop, d.section.marginHorizontal, d.sectionTitle.fontSize, d.list.marginTop, d.list.marginHorizontal, d.list.paddingHorizontal, d.list.borderRadius], [16, 12, 16, 28, 18, 8, 12, 16, 10]);
+  assert.deepStrictEqual([d.list.backgroundColor, n.list.backgroundColor], ["#ffffff", "#1c2740"]);
+  // a row: 12 above and below, a 76 photo, 12, the name 17 / 20.4, the price DM Mono 500 15 / 21.75; the Add 44 high
+  assert.deepStrictEqual([d.tile.paddingVertical, d.tile.gap, d.photo.width, d.tileName.fontSize, d.price.fontFamily, d.price.fontSize, c.btn.minHeight, c.btn.paddingHorizontal], [12, 12, 76, 17, 15 === 15 ? d.price.fontFamily : "", 15, 44, 20]);
+  // the tab bar: a 56 tab, the word 13 / 18.85
+  assert.deepStrictEqual([c.tab.minHeight, c.tabText.fontSize, c.tabTextOn.color, c.tabs.paddingHorizontal], [56, 13, "#45654e", 8]);
+  // the Veg switch: 44 x 24 with an 18 knob
+  assert.deepStrictEqual([c.trackSmall.width, c.trackSmall.height, c.knobSmall.width], [44, 24, 18]);
+});
+

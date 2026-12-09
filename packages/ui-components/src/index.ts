@@ -24,3 +24,4 @@ export * from "./InkStore";
 export * from "./InkParity";
 export * from "./InkIcons";
 export * from "./InkHead";
+export * from "./InkControls";
