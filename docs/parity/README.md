@@ -33,6 +33,7 @@ The full rules are the two prompts in `prompts/`. The owner's architecture guide
 | `11-status.md` | The board | `scripts/status.py`. Never typed by hand. |
 | `12-risks.md` | Risks | Hand |
 | `13-stack.md` | The architecture guide, item by item | Hand |
+| `16-secrets.md` | Every secret and setting the repo needs in GitHub: names only, never a value. Set by `prompts/github-secrets-setup-prompt.md` | Hand |
 | `plans/` | One work order per screen | Hand |
 | `screens/` | One report per screen | Hand |
 | `evidence/` | Pictures and measured tables | Scripts |
