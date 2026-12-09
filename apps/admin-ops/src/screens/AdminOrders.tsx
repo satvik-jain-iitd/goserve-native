@@ -83,7 +83,8 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
     const look = st === "placed" || st === "accepted" ? { box: [a.tagOutline, { borderColor: tokens.color.textMuted }], text: { color: tokens.color.textMuted } }
       : st === "cancelled" ? { box: [a.tagOutline, { borderColor: tokens.color.mdError }], text: { color: tokens.color.mdError } }
       : st === "ready" ? { box: [{ backgroundColor: tokens.color.statusReady }], text: {} }
-      : st === "out_for_delivery" ? { box: [{ backgroundColor: tokens.color.statusOutForDelivery }], text: { color: tokens.color.paper } }
+      // story 2010 (web dev ab68460): at Night white on the earth fill was 2.55:1, so the words take the dark ink; Day as before
+      : st === "out_for_delivery" ? { box: [{ backgroundColor: tokens.color.statusOutForDelivery }], text: { color: tokens.theme === "night" ? tokens.color.mdOnTertiary : tokens.color.paper } }
       : st === "delivered" ? { box: [{ backgroundColor: tokens.color.statusDelivered }], text: { color: tokens.color.onAction } }
       : { box: [], text: {} };
     return <View style={[a.tag as ViewStyle, ...(look.box as ViewStyle[])]}><Text style={[a.tagText as TextStyle, look.text as TextStyle]}>{staffLabel(st)}</Text></View>;

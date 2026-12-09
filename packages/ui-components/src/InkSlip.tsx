@@ -2,7 +2,7 @@
 // and the order slip, Day and Night. Numbers measured as a phone draws it (state bill at 62d2cf4): the paper starts 18
 // under the head, 20 from the sides; 25 whole teeth, 10 high, sit on its top edge; a 1 px line on the sides and the
 // foot, none on top; square corners; the card colour and the small shadow. Inside: 6 at the top, 18 at the sides and
-// foot, 12 between parts. The teeth take web's md-surface (FND-0145: web's card layer missed them).
+// foot, 12 between parts. The teeth are the slip's own paper, the card colour (web story 2021, PR 2023, dev ab68460; FND-0145).
 import React from "react";
 import { Text, View, type ViewStyle } from "react-native";
 import Svg, { Line, Polygon, Polyline } from "react-native-svg";
@@ -42,7 +42,7 @@ export const InkSlip: React.FC<{ head?: string; headRight?: string; label?: stri
       {flat ? null : (
         <View style={s.torn as ViewStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Svg width="100%" height="100%" viewBox="0 0 350 10" preserveAspectRatio="none">
-            <Polygon points={`${TEETH} 0,10`} fill={tokens.color.mdSurface} />
+            <Polygon points={`${TEETH} 0,10`} fill={tokens.color.card} />
             <Polyline points={TEETH} fill="none" stroke={tokens.color.mdOutlineVariant} strokeWidth={1} vectorEffect="non-scaling-stroke" />
           </Svg>
         </View>
