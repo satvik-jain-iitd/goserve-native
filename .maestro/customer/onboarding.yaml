@@ -1,0 +1,27 @@
+# The two steps after sign-in: "Get order alerts" (state alerts-ask) and "Where does the food go?" (state first-open-ask).
+# The sign-in is still the app's stand-in (no account is asked), so this flow needs no test account. When the real
+# Google sign-in is built, this flow starts from a signed-in start instead.
+# No "wait for motion to end" on the second screen: its road, wheels and wind never stop.
+appId: in.goserve.customer
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Continue with Google"
+- tapOn: "Continue with Google"
+- assertVisible: "Get order alerts"
+# The two buttons show only after the sample alert has landed (web story 1524); seeing them proves that.
+- extendedWaitUntil:
+    visible: "Turn on alerts"
+    timeout: 15000
+- assertVisible: "I'll check the app myself"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 02-alerts-ask
+- tapOn: "I'll check the app myself"
+- assertVisible: "Where does the food go?"
+# The two buttons show only after the rider has stopped.
+- extendedWaitUntil:
+    visible: "Use my current location"
+    timeout: 15000
+- assertVisible: "Search for my address"
+- takeScreenshot: 03-first-open-ask
