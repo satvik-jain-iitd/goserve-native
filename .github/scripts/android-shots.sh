@@ -39,6 +39,7 @@ adb exec-out screencap -p > "$OUT/00-launch.png"
   echo "pid: ${PID:-none}"
   echo "top: $TOP"
   echo "screen: $(adb shell wm size | tr -d '\r' | tr '\n' ' ') $(adb shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "bars: $(adb shell dumpsys window | grep -m 2 -oE "(statusBars|navigationBars)[^)]*frame=\[[0-9,]+\]\[[0-9,]+\]" | tr -d '\r' | tr '\n' ' ')"
   echo "--- the first crash, if any"
   adb logcat -d -b crash 2>/dev/null | grep -m 1 -A 6 "FATAL EXCEPTION" | cut -c1-600
 } > "$OUT/app-state.txt" 2>&1

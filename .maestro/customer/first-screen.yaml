@@ -5,4 +5,7 @@ appId: in.goserve.customer
     clearState: true
 - waitForAnimationToEnd:
     timeout: 10000
+# The flow fails when the first screen is not there (the first run passed over a crashed app).
+- assertVisible: "Sign in to start"
+- assertVisible: "Continue with Google"
 - takeScreenshot: 01-first-screen
