@@ -27,8 +27,8 @@ Status words: `IN FORCE` (already true), `PLANNED` (adopt at the named step), `A
 | TEC-17 | Test on real phones early: a budget Xiaomi or Realme, a Samsung, an iPhone | The Android rig | No phone test | WAITS on DEC-09 |
 | TEC-18 | A clean prebuild after any native change | Every native change | | IN FORCE from the first native module |
 | TEC-19 | Over-the-air updates for JavaScript; store builds only when native code changes | `CAP-updates` | No update flow | WAITS on the owner (`CAP-updates`) |
-| TEC-20 | Android abilities in Kotlin: rider GPS foreground service; loud, screen-waking kitchen and rider alerts; a floating rider bubble; a thermal receipt printer; reading the SMS code | With the screen each belongs to | None | WAITS on DEC-20 |
-| TEC-21 | iPhone abilities in Swift: Live Activities and Dynamic Island; time-sensitive alerts; background uploads | After Android | None | WAITS on DEC-08 and DEC-20 |
+| TEC-20 | Android abilities in Kotlin: rider GPS foreground service; loud, screen-waking kitchen and rider alerts; a floating rider bubble; a thermal receipt printer; reading the SMS code | With the screen each belongs to | None | APPROVED 9 Dec 2026 (DEC-20): built with their screens, with the limits of the researched guide |
+| TEC-21 | iPhone abilities in Swift: Live Activities and Dynamic Island; time-sensitive alerts; background uploads | After Android | None | APPROVED 9 Dec 2026 (DEC-08): iPhone is in scope now; Live Activities through `expo-widgets` |
 | TEC-22 | Razorpay and UPI checkout in the React Native layer | The bill screen | Mock | WAITS on DEC-21 |
 
 ## Library checks

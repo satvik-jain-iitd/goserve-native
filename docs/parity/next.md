@@ -3,3 +3,4 @@
 3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
 4. The Android rig is approved (DEC-09) and pushed; nothing is MATCHED until its first pictures are compared.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
+6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. Needed from the owner first: the app id (DEC-05), then the three repo secrets of DEC-24.

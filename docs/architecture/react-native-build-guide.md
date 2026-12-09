@@ -2,7 +2,9 @@
 
 Written 9 Dec 2026 for Satvik (REQ-14). It is set beside the earlier guide in `docs/parity/refs/architecture-guide.md`; section 7 lists where research changed that guide.
 
-The project today: Expo SDK 58, React Native 0.88, four apps (customer, kitchen, rider, admin) in one monorepo, Android first.
+The project today: Expo SDK 58, React Native 0.88, four apps (customer, kitchen, rider, admin) in one monorepo.
+
+**Decided by Satvik on 9 Dec 2026, after this guide was first written:** iPhone is in scope now (DEC-08), and the five extra Kotlin abilities are wanted now, with their screens (DEC-20). Section 4 below is the order with those two decisions applied.
 
 How to read the proof marks: **(S)** checked today against the source listed in section 8. **(R)** measured in this repo. **(K)** long-known platform behaviour, not re-checked today; confirm on a device.
 
@@ -83,13 +85,15 @@ How to read the proof marks: **(S)** checked today against the source listed in 
 
 ## 4. The order to build in
 
-1. The frame: navigation, Day and Night, bars, insets, Back, keyboard, the shared `Text` and `Pressable`. Every screen stands on it.
-2. Data: a real server client, cached reads, saved values that survive a restart.
-3. Screens, one at a time, each proved on the Android rig against web's picture.
-4. Push and the order card (first Kotlin module), because the Play app already has it.
-5. Rider location in the background, measured on budget phones.
-6. The extras web does not have (loud alert, printer, bubble, SMS), in the order the business needs them (DEC-20).
-7. iPhone: the same app; add Sign in with Apple, the Live Activity, time-sensitive alerts; first build and review.
+Android and iPhone are built together at every step. A native ability is built with the screen it belongs to.
+
+1. The frame, on both platforms: navigation, Day and Night, bars, insets, Back, keyboard, the shared `Text` and `Pressable`. Every screen stands on it.
+2. Data: a real server client, cached reads, saved values that survive a restart. This needs the test server's address and public key.
+3. Customer app, one screen at a time, each proved on the Android rig against web's picture and then run on iPhone. With it: push and the live order card (Kotlin on Android, a Live Activity on iPhone), and the SMS code on the sign-in screen (Kotlin on Android, a field setting on iPhone).
+4. Kitchen app. With it: the loud alert for a new order and the receipt printer. The printer model is chosen first (I4).
+5. Rider app. With it: the location service, measured on budget phones, and the bubble (Android only).
+6. Admin app.
+7. Store readiness on both: Sign in with Apple, permission texts, Play's declarations for the location service, the first iPhone review.
 
 ## 5. Six habits that make one app work on both
 

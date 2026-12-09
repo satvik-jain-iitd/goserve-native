@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `cdc4a96` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `f698af1` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -88,7 +88,7 @@ Work items: 4 (BUILT 3, OPEN 1). Checks on Android: 0.
 
 ## Decisions for the owner
 
-Open: 17. Answered: 4. Assumed from his words: 2.
+Open: 15. Answered: 6. Assumed from his words: 3.
 
 | Open | Question | Findings that wait on it |
 |---|---|---|
@@ -99,7 +99,6 @@ Open: 17. Answered: 4. Assumed from his words: 2.
 | DEC-05 | The app id: keep `in.goserve.customer`, so the native app updates the app already on Google Play? |  |
 | DEC-06 | The map: same tiles as web for a matching look, or a native map engine with its own look? | 1 |
 | DEC-07 | Privacy and Terms: native screens, or the phone's browser? | 1 |
-| DEC-08 | Is iPhone in scope now, or Android only? |  |
 | DEC-10 | Web keeps changing. Freeze one web commit as the reference for the whole port, or follow web week by week? |  |
 | DEC-11 | Web's own known flaws: copy them as they are, or build the corrected version? |  |
 | DEC-12 | The board-first process of the design rules (M4): for this port, does the live web screen count as the approve... |  |
@@ -107,7 +106,6 @@ Open: 17. Answered: 4. Assumed from his words: 2.
 | DEC-17 | Findings: kept in the ledger, with one GitHub issue per screen? Or one GitHub issue per finding, as rule M45 s... |  |
 | DEC-18 | A screen whose look is proved, but one function waits on a key or an account: may the next screen start? |  |
 | DEC-19 | The guide and web differ in what a user sees: (a) the guide asks for an Android ripple on every press, web shr... | 1 |
-| DEC-20 | The guide lists abilities web does not have: a rider GPS service that survives battery savers, loud screen-wak... | 1 |
 | DEC-21 | The guide names Razorpay and UPI checkout. Web today is cash at the door, with the gateway switched off. |  |
 
 ## Blocked
@@ -121,14 +119,15 @@ Open: 17. Answered: 4. Assumed from his words: 2.
 3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
 4. The Android rig is approved (DEC-09) and pushed; nothing is MATCHED until its first pictures are compared.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
+6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. Needed from the owner first: the app id (DEC-05), then the three repo secrets of DEC-24.
 
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 18 | 2026-12-09 | agent | Builder | Milestone M6, foundation F1 (WRK-0003): 14 font files made from web's five, by script. Found while measuring: web's display font changes its drawing with the font size (optical size, left on auto), so one file per size is needed; with one file a 24 px heading is 9% narrower than web. Web's DM Mono at 600 and 700 is a bold the browser makes itself. Each of 51 measured uses checked in Chromium against web's drawing: 22 same, 29 letter edges only, 0 differ. Test written first and seen to fail. 298 of 298 pass. Commit `117b8a2`. | `packages/design-system/assets/fonts/`, `inkFonts.ts`, `scripts/fonts.py`, `evidence/fonts/62d2cf4/font-check.csv` | built, not verified on a phone |
-| 19 | 2026-12-09 | agent | Checker | `expo prebuild --platform android` run in a scratch copy for all four apps: each Android project is generated and holds the 14 font files. Read from the customer project: new architecture on, Hermes on, edge to edge on; permissions for location, none for notifications. Prebuild warns in all four: `userInterfaceStyle` needs `expo-system-ui`, which is not installed (noted under CAP-theme). Nothing was compiled: there is no Android SDK here. | scratch copy, not kept | reviewed |
 | 20 | 2026-12-09 | agent | Lead | Session end. M7 is planned, not started: how web's tests reach each staff screen is written in `plans/M7-staff-states.md`. One row of the Execution prompt corrected in the repo copy (`442dceb`). The owner asked for the best suggestion; given for DEC-09 (Android emulator in CI, pictures pushed to a results branch). Trace check passes; board rebuilt. | `plans/M7-staff-states.md`, `next.md`, `11-status.md` | reviewed |
 | 21 | 2026-12-09 | owner | Owner | DEC-09 answered: "haan lagao na bro". The Android emulator in GitHub Actions is approved. He also asked for research into where React Native goes wrong on Android and on iPhone, and then a full written guide: how to build, what stays in Kotlin, what in Swift, and how one app works on both. Recorded as REQ-14. | `06-decisions.md`, `08-requirements.md` | reviewed |
 | 22 | 2026-12-09 | agent | Builder | Foundation F6, first cut (WRK-0004): `.github/workflows/android-shots.yml` builds the customer app, starts an Android 14 emulator set to 412 x 915 dp at 3 pixels per dp, opens the app, takes a picture, runs the Maestro flows of `.maestro/customer/`, and pushes pictures and a report to the branch `parity/android-shots`, also when a step fails. Not run yet when this row was written: nothing here can run it. | `.github/workflows/android-shots.yml`, `.github/scripts/`, `.maestro/customer/first-screen.yaml` | built, first run not seen |
 | 23 | 2026-12-09 | agent | Lead | REQ-14: researched where React Native goes wrong on Android and iPhone (six searches, sources listed in the guide) and wrote `docs/architecture/react-native-build-guide.md`: 14 Android problems, 8 iPhone, 8 shared; what is written in React Native, Kotlin and Swift per ability; the build order; six habits for one app on both; where research changed the first guide. Each row is marked as checked today, measured in the repo, or long-known and not re-checked. | `docs/architecture/react-native-build-guide.md`, `13-stack.md` | reviewed |
+| 24 | 2026-12-09 | owner | Owner | Four answers in one message. DEC-09 yes (already built). DEC-20: the five extra Kotlin abilities now, with their screens (REQ-15). DEC-08: iPhone is in scope now (REQ-16). Keys: he will give them and offered chat; recorded as DEC-24 with the rule that nothing secret goes into chat or git. | `06-decisions.md`, `08-requirements.md`, `13-stack.md` | reviewed |
+| 25 | 2026-12-09 | agent | Checker | `expo prebuild --platform ios` in a scratch copy: the iPhone project of the customer app is generated, 14 fonts are registered in it, the lowest iPhone system is 16.4. Not built: that needs a Mac or a cloud builder. The Android rig's first report had not arrived when this row was written (the results branch did not exist yet). | scratch copy, not kept | reviewed |
