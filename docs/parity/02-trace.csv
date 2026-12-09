@@ -69,7 +69,7 @@ SCR-C-NoKitchen/founder-note,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFF
 SCR-A-AdminCity/kitchen-dishes,ST,map,,UNOBSERVED,,,,,,
 SCR-A-KitchenLocation/kitchen-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-pin/,,
 SCR-C-LocationOffSheet/location-off,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/location-off/,,
-SCR-C-MenuScreen/menu,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu/,,
+SCR-C-MenuScreen/menu,ST,map,apps/customer/src/screens/HomeScreen.tsx; apps/customer/src/components/BottomNav.tsx,DIFFERS,BUILT,FND-0141,,E2: evidence/web/62d2cf4/states/menu/,2026-12-10,"pass 1: header, section, card, rows, tab bar from web's phone-true numbers; pixel hint 0.88%; the hero, the sheets and the closed states are on the theme but not compared"
 SCR-C-WhereToDeliver/menu-far,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu-far/,,
 SCR-C-WhereToDeliver/menu-far-not-served,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/menu-far-not-served/,,
 SCR-C-NoKitchen/no-kitchen,ST,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,BUILT,FND-0137,,E2: evidence/web/62d2cf4/states/no-kitchen/,2026-12-09,pass 1 built from web's phone-true layout; pixel hint 0.23% Day and Night; not seen on Android
