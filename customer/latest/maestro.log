@@ -1,7 +1,10 @@
 
 Waiting for flows to complete...
-[Passed] first-screen (19s)
+[Passed] onboarding (16s)
+[Passed] first-screen (10s)
 
-1/1 Flow Passed in 19s
+2/2 Flows Passed in 27s
 
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_200239/first-screen/takeScreenshot/01-first-screen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_201910/first-screen/takeScreenshot/01-first-screen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_201910/onboarding/takeScreenshot/02-alerts-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-09_201910/onboarding/takeScreenshot/03-first-open-ask.png
