@@ -65,10 +65,10 @@ test("AlertsAskScreen: sizes, fonts and colours are web's, Day and Night", () =>
   assert.deepStrictEqual([d.said.fontFamily, d.said.fontSize, d.said.lineHeight, d.said.color, n.said.color], ["AnekLatin_600SemiBold", 14, 17.5, "#263528", "#e8ecf5"]);
   assert.deepStrictEqual([d.later.fontSize, d.later.lineHeight, d.later.marginBottom, d.gap.height], [13, 18.2, 8, 12]);
   // web moves the bell and the sample by the height of the phone (ui.css 899, 1046, 1177 to 1184)
-  assert.deepStrictEqual(alertsAskHero(915), { bellTop: 226, bellSize: 96, bellIcon: 48, sampleTop: 344, sampleShown: true });
-  assert.deepStrictEqual(alertsAskHero(780), { bellTop: 226, bellSize: 96, bellIcon: 48, sampleTop: 334, sampleShown: true });
-  assert.deepStrictEqual(alertsAskHero(740), { bellTop: 209, bellSize: 70, bellIcon: 36, sampleTop: 334, sampleShown: false });
-  assert.deepStrictEqual(alertsAskHero(568), { bellTop: 155, bellSize: 70, bellIcon: 36, sampleTop: 334, sampleShown: false });
+  assert.deepStrictEqual(alertsAskHero(915), { bellTop: 227, bellSize: 96, bellIcon: 48, sampleTop: 345, sampleShown: true });
+  assert.deepStrictEqual(alertsAskHero(780), { bellTop: 227, bellSize: 96, bellIcon: 48, sampleTop: 335, sampleShown: true });
+  assert.deepStrictEqual(alertsAskHero(740), { bellTop: 210, bellSize: 70, bellIcon: 36, sampleTop: 335, sampleShown: false });
+  assert.deepStrictEqual(alertsAskHero(568), { bellTop: 156, bellSize: 70, bellIcon: 36, sampleTop: 335, sampleShown: false });
   assert.deepStrictEqual(alertsAskHero(0), alertsAskHero(915));
 });
 

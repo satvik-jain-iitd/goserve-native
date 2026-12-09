@@ -10,7 +10,7 @@ import { StatusBar } from "expo-status-bar";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
 import { GoIcon, landingFrame, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
-import { ThaliVisualizer } from "../components/ThaliVisualizer";
+import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
 import { OtpSheet } from "./OtpSheet";
 
 export interface WelcomeScreenProps {
@@ -50,6 +50,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const { theme, tokens } = useInk();
   const s = useMemo(() => makeStyles(tokens), [tokens]);
   const [busy, setBusy] = useState(false);
+  const [thaliRoom, setThaliRoom] = useState<number | null>(null);   // the height of the thali's room, once laid out
+  const thaliTop = height > 0 && height <= 760 ? 0 : 48;
   const [showOtpSheet, setShowOtpSheet] = useState(false);
 
   const handleGoogleSignIn = () => {
@@ -76,8 +78,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <View testID="welcome-slip" style={[s.slip, { marginTop: frame.slipTop }]}>
         <Text accessibilityRole="header" style={s.title}>Sign in to start</Text>
         <Text style={s.sub}>Then: order alerts and your address.</Text>
-        <View testID="welcome-thali" style={s.thali}>
-          <ThaliVisualizer size={201} />
+        {/* .ui-welcome-thali: the room between the line above and the Terms line; the thali starts 48 into it (not on a phone
+            760 high or less) and is as high as the room left, never over 248 */}
+        <View testID="welcome-thali" onLayout={(e) => setThaliRoom(e.nativeEvent.layout.height)} style={[s.thali, { paddingTop: thaliTop }]}>
+          <Thali height={Math.max(0, Math.min(THALI_MAX_HEIGHT, (thaliRoom ?? THALI_MAX_HEIGHT + thaliTop) - thaliTop))} />
         </View>
 
         <View style={s.foot}>
@@ -151,15 +155,17 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     logo: { width: "100%", aspectRatio: 7 },                                        // web: a 7 to 1 box across the page, 372 x 53.14 at y 64
     // y 145; DM Mono 400 at 12 / 17.4, spacing 0.48 (412 wide); a narrower phone changes them: welcomeKicker
     kicker: { marginTop: 28, ...type("mono", 400, 12, 17.4), letterSpacing: 0.48, textAlign: "center", color: color.textMuted },
-    // Web's paper starts at y 195.5 and ends 24 above the bottom; a 1 px line on every side; no rounded corners.
+    // Web's paper starts at y 194.47 (its top line is drawn 8 above its box) and ends 24 above the bottom; a 1 px line on every side; no rounded corners.
     slip: {
       flex: 1, backgroundColor: color.card, borderWidth: 1, borderColor: color.mdOutlineVariant,
-      paddingTop: 12, paddingHorizontal: 18, paddingBottom: 18, boxShadow: [...shadow.elev1],
+      paddingTop: 13, paddingHorizontal: 18, paddingBottom: 18, boxShadow: [...shadow.elev1],
     },
     title: { ...type("display", 800, 24, 24), letterSpacing: -0.48, textAlign: "center", color: color.mdOnSurface },   // y 208.5
     sub: { marginTop: 8, ...type("body", 400, 14, 20.3), textAlign: "center", color: color.textMuted },                   // y 240.5
-    thali: { marginTop: 77, alignItems: "center" },                                                                         // web's plate: 201 wide, top at y 338
-    foot: { marginTop: "auto" },
+    // web: the room starts 16 under the line above (y 276.83) and ends 16 above the Terms line; the thali's box is
+    // 210.23 x 248, its top at y 324.83 (123 under the slip's top, as on the board)
+    thali: { flex: 1, minHeight: 0, marginTop: 16, alignItems: "center", overflow: "hidden" },
+    foot: { marginTop: 16 },
     error: { marginBottom: 12, ...type("body", 400, 14, 20.3), textAlign: "center", color: color.error },
     terms: { marginBottom: 16, ...type("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
     link: { color: color.mdOnSurface, textDecorationLine: "underline" },

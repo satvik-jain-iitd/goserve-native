@@ -43,8 +43,9 @@ export const usePageSize = () => {
  * page's (usePageSize), in dp, as web's are the viewport's in CSS px.
  *   - the kicker is 2.9% of the width, never under 10 or over 13 (11.948 at 412), with a 1.45 line and 0.04 em spacing
  *   - the logo starts 64 below the status bar; 45 on a phone 700 high or less; 24 at 600 or less
- *   - the paper starts 33 under the kicker (web's 40, less the 7 its paper is drawn above its box); 17 at 600 or less
- *   - the paper is never shorter than web's least height (plus that 7): 420, or with a hero 480, 430 at 760 or less,
+ *   - the paper starts 32 under the kicker: web's 40, less the 8 its paper's top edge is drawn above its box
+ *     (.ui-slip::before, ui.css 57 and 938; measured as a phone draws it: the line is at y 194.47); 16 at 600 or less
+ *   - the paper is never shorter than web's least height (plus that 8): 420, or with a hero 480, 430 at 760 or less,
  *     396 at 600 or less. A shorter phone scrolls the page, as web does.
  */
 export const landingFrame = (width: number, height: number, hero = false) => {
@@ -52,8 +53,8 @@ export const landingFrame = (width: number, height: number, hero = false) => {
   const kicker = Math.min(13, Math.max(10, 0.029 * w));
   return {
     firstTop: h <= 600 ? 24 : h <= 700 ? 45 : 64,
-    slipTop: (h <= 600 ? 24 : 40) - 7,
-    slipMin: (!hero ? 420 : h <= 600 ? 396 : h <= 760 ? 430 : 480) + 7,
+    slipTop: (h <= 600 ? 24 : 40) - 8,
+    slipMin: (!hero ? 420 : h <= 600 ? 396 : h <= 760 ? 430 : 480) + 8,
     kicker: { fontSize: kicker, lineHeight: kicker * 1.45, letterSpacing: kicker * 0.04 },
   };
 };
@@ -71,10 +72,10 @@ export const landingSlipHeight = (width: number, height: number, hero = false) =
 /**
  * Web's round disc with one icon (.ui-bellbadge, .ui-pinbadge with .ui-hero-abs), by the phone's height (ui.css 899, 1177 to
  * 1184): 96 wide with a 48 icon, 220 from the slip's top; on a phone 760 high or less 70 with a 36 icon at 203; at 600 or
- * less at 149. Web measures from the slip's box, which starts 7 below the paper's edge; native's slip starts at the edge
- * with a 1 px line, so 6 is added (WEB_TOP).
+ * less at 149. Web measures from the slip's box, which starts 8 below the paper's top edge; native's slip starts at the
+ * edge with a 1 px line, so 7 is added (WEB_TOP).
  */
-export const WEB_TOP = 6;
+export const WEB_TOP = 7;
 export const landingBadge = (height: number) => {
   const h = height > 0 ? height : 915;
   const short = h <= 760;
@@ -88,10 +89,10 @@ export const landingLayout = ({ color, size, shadow }: InkTokens) =>
     content: { flexGrow: 1, paddingHorizontal: size.gutter },
     // .ui-kicker: 20, 145, 372 x 17.5; DM Mono 400; its size, line and spacing come from landingFrame (the width)
     kicker: { marginTop: 28, ...inkType("mono", 400, 11.948, 17.3246), textAlign: "center", color: color.textMuted },
-    // .ui-slip: the paper runs from y 195.5 to 24 above the bottom; a 1 px line; square corners; shadow --gs-elev-1
+    // .ui-slip: the paper runs from y 194.47 to 24 above the bottom; a 1 px line; square corners; shadow --gs-elev-1
     slip: {
       flexGrow: 1, backgroundColor: color.card, borderWidth: 1, borderColor: color.mdOutlineVariant,
-      paddingTop: 12, paddingHorizontal: 18, paddingBottom: 18, boxShadow: [...shadow.elev1],
+      paddingTop: 13, paddingHorizontal: 18, paddingBottom: 18, boxShadow: [...shadow.elev1],
     },
     // .ui-slip-title: 39, 208.5, 334 x 24; Bricolage 800 at 24 / 24, spacing -0.48
     title: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, textAlign: "center", color: color.mdOnSurface },

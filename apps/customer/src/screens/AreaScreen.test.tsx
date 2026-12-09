@@ -64,16 +64,16 @@ test("AreaScreen: sizes, fonts and colours are web's; the lane and the pin follo
   assert.deepEqual([d.why.marginTop, d.why.fontFamily, d.why.fontSize, d.why.lineHeight, d.lane.left, d.lane.right], [6, "AnekLatin_400Regular", 14, 18.9, 18, 18]);
   assert.deepEqual([d.note.padding, d.note.gap, d.note.borderRadius, d.note.borderWidth, d.note.marginBottom, d.noteText.fontSize, d.noteText.lineHeight, d.noteText.minHeight], [12, 10, 8, 1, 12, 14, 19.6, 58.8]);
   assert.deepEqual([d.note.backgroundColor, d.note.borderColor, d.noteText.color, n.note.backgroundColor, n.noteText.color], ["#f7f3ef", "#bfcfb4", "#263528", "#141c2e", "#e8ecf5"]);
-  // measured at 412 x 915: the slip is 695.5 high edge to edge; the pin 220 and the lane 338 below web's slip box
+  // measured at 412 x 915 as a phone draws it: the paper is 696.5 high edge to edge; the pin 220 and the lane 338 below web's slip box
   const slip = landingSlipHeight(412, 915, true);
-  assert.ok(Math.abs(slip - 695.53) < 0.2, String(slip));
-  assert.deepEqual([landingBadge(915), areaLane(915, slip, true)], [{ top: 226, size: 96, icon: 48 }, { shown: true, top: 344 }]);
-  assert.deepEqual(areaLane(780, landingSlipHeight(412, 780, true), true), { shown: true, top: 334 });
+  assert.ok(Math.abs(slip - 696.53) < 0.2, String(slip));
+  assert.deepEqual([landingBadge(915), areaLane(915, slip, true)], [{ top: 227, size: 96, icon: 48 }, { shown: true, top: 345 }]);
+  assert.deepEqual(areaLane(780, landingSlipHeight(412, 780, true), true), { shown: true, top: 335 });
   // story 1998: on a phone 701 to 760 high the lane stays 202 above the slip's foot, so the road never runs through Search
   const s720 = landingSlipHeight(360, 720, true);
-  assert.deepEqual(areaLane(720, s720, true), { shown: true, top: s720 - 9 - 202 + 6 });
-  assert.ok(areaLane(720, s720, true).top < 334);
-  assert.deepEqual([areaLane(649, 437, true), areaLane(649, 437, false), areaLane(915, slip, false)], [{ shown: false, top: 0 }, { shown: true, top: 304 }, { shown: true, top: 344 }]);
+  assert.deepEqual(areaLane(720, s720, true), { shown: true, top: s720 - 9 - 202 + 7 });
+  assert.ok(areaLane(720, s720, true).top < 335);
+  assert.deepEqual([areaLane(649, 437, true), areaLane(649, 437, false), areaLane(915, slip, false)], [{ shown: false, top: 0 }, { shown: true, top: 305 }, { shown: true, top: 345 }]);
   // the lane itself (ui.css 1056 to 1071)
   const l = laneLayout(ink("day"));
   assert.deepEqual([l.lane.height, l.road.bottom, l.road.height, l.dash.width, l.dash.marginRight, l.ride.bottom, l.ride.width, l.ride.height, l.wind.left, l.wind.width], [52, 2, 2, 10, 8, 3, 53, 44, -28, 26]);

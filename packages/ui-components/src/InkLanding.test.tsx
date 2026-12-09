@@ -13,7 +13,7 @@ import { InkThemeProvider } from "./InkTheme";
 // Web's landing frame and big button, measured at 62d2cf4 (states alerts-ask, first-open-ask, no-kitchen, welcome).
 test("landing: the frame's numbers are web's", () => {
   const d = landingLayout(ink("day")), n = landingLayout(ink("night"));
-  assert.deepEqual([d.content.paddingHorizontal, d.kicker.marginTop, d.slip.borderWidth, d.slip.paddingTop, d.slip.paddingHorizontal, d.slip.paddingBottom], [20, 28, 1, 12, 18, 18]);
+  assert.deepEqual([d.content.paddingHorizontal, d.kicker.marginTop, d.slip.borderWidth, d.slip.paddingTop, d.slip.paddingHorizontal, d.slip.paddingBottom], [20, 28, 1, 13, 18, 18]);
   assert.equal(d.kicker.fontFamily, "DMMono_400Regular");
   assert.deepEqual([d.title.fontFamily, d.title.fontSize, d.title.lineHeight, d.title.letterSpacing], ["BricolageGrotesque_800ExtraBold_24", 24, 24, -0.48]);
   assert.deepEqual([d.page.backgroundColor, d.slip.backgroundColor, d.slip.borderColor, d.title.color, d.kicker.color], ["#e4e6d9", "#ffffff", "#bfcfb4", "#263528", "#46524a"]);
@@ -22,11 +22,11 @@ test("landing: the frame's numbers are web's", () => {
 
 test("landing: the frame follows the phone's size by web's rules", () => {
   const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.0005, `${a} is not ${b}`);
-  const f = landingFrame(412, 915, true);   // measured: logo at 64, kicker 11.948 / 17.3246 / 0.47792, paper 33 under the kicker
-  assert.deepEqual([f.firstTop, f.slipTop, f.slipMin], [64, 33, 487]);
+  const f = landingFrame(412, 915, true);   // measured as a phone draws it: logo at 64, kicker 11.948 / 17.3246 / 0.47792, the paper's top line at 194.47 (32 under the kicker)
+  assert.deepEqual([f.firstTop, f.slipTop, f.slipMin], [64, 32, 488]);
   near(f.kicker.fontSize, 11.948); near(f.kicker.lineHeight, 17.3246); near(f.kicker.letterSpacing, 0.47792);
-  assert.deepEqual([landingFrame(412, 915).slipMin, landingFrame(360, 740, true).slipMin, landingFrame(320, 568, true).slipMin], [427, 437, 403]);
-  assert.deepEqual([landingFrame(360, 649).firstTop, landingFrame(320, 568).firstTop, landingFrame(320, 568).slipTop], [45, 24, 17]);
+  assert.deepEqual([landingFrame(412, 915).slipMin, landingFrame(360, 740, true).slipMin, landingFrame(320, 568, true).slipMin], [428, 438, 404]);
+  assert.deepEqual([landingFrame(360, 649).firstTop, landingFrame(320, 568).firstTop, landingFrame(320, 568).slipTop], [45, 24, 16]);
   near(landingFrame(320, 568).kicker.fontSize, 10); near(landingFrame(360, 649).kicker.fontSize, 10.44); near(landingFrame(600, 900).kicker.fontSize, 13);
   assert.deepEqual(landingFrame(0, 0, true), landingFrame(412, 915, true));
 });

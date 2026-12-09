@@ -48,7 +48,7 @@ export const areaLane = (height: number, slipHeight: number, onAsk: boolean) => 
   const h = height > 0 ? height : 915;
   if (!onAsk) return { shown: true, top: (h <= 700 ? 298 : h <= 820 ? 328 : 338) + WEB_TOP };
   if (h <= 700) return { shown: false, top: 0 };
-  const webInside = slipHeight - 7 - 2;   // web's slip box starts 7 lower; its own two lines are not part of web's "100%"
+  const webInside = slipHeight - 8 - 1;   // web's slip box starts 8 under the paper's top edge; its bottom line is not part of web's "100%"
   return { shown: true, top: Math.min(h <= 820 ? 328 : 338, webInside - 202) + WEB_TOP };
 };
 
