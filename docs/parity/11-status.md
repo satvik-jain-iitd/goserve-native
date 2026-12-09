@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `1fbcc92` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `58ef9de` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 114, E2 5, E1 4, E4 1. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 22 (BUILT 21, VERIFIED 1). Checks on Android: 2.
+Work items: 22 (BUILT 21, VERIFIED 1). Checks on Android: 3.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -152,9 +152,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 54 | 2026-12-10 | agent | Checker | Rig at `727054a`: the logo and the thali are right (parity mode draws the thali whole), but Android's launcher showed "isn't responding" over the app and both flows failed (FND-0139); fixed in `bb223a1`. Also built: saved values on MMKV in all four apps (foundation F4), the theme pin kept, a parity link that pins Night, and a Night flow (`027b033`). | `evidence/android/727054a/` |
 | 55 | 2026-12-10 | agent | Builder | The co-founder's letter (WRK-0018, `6b7d03e`): pixel hint 0.54%, the only difference the amount (Rs, DEC-22). 340 of 340 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 56 | 2026-12-10 | agent | Builder | Serving at (WRK-0020, `5405ae0`): shared header, search box, tag and icons, then the page from web's numbers. The owner's stacked cards move the list 75 lower than web's (FND-0140). A correction of this session: an earlier change today dropped web's short line for the blocked causes on this page (story 1734); put back. 341 of 341 tests pass. | `apps/customer/src/screens/DeliverToScreen.tsx` |
 | 57 | 2026-12-10 | agent | Checker | VER-0002: the first full Android comparison. Welcome, Get order alerts and Where does the food go on Android (`0ef09d5`) against web as a phone draws it: once the status bar is set aside, 0.95% to 1.49% of pixels differ, all letter and line edges of at most 1 dp. Five findings closed. Night is next (the Night flow is in the following run). | `evidence/android/0ef09d5/` |
 | 58 | 2026-12-10 | agent | Builder | The menu (WRK-0021, `72f7df3`): header, section, card, rows and the tab bar from web's numbers; the whole screen on the theme; Add at 0 as web (FND-0141). Pixel hint 0.88% Day. 342 of 342 tests pass. | `apps/customer/src/screens/HomeScreen.tsx` |
 | 59 | 2026-12-10 | agent | Builder | Web's sheet as a shared part and the menu's two location sheets on it (WRK-0022, `e0ab071`); the bill bar by the owner's rule M146 (FND-0142). Behind a sheet web blurs 4 px; native has web's no-glass look (FND-0143, a question for the owner). 344 of 344 tests pass. | `packages/ui-components/src/InkSheet.tsx` |
+| 60 | 2026-12-10 | agent | QA | VER-0003: Night on Android (2cde365) agrees with web's phone-true Night in its top 700 dp, 0.90 to 1.74% of pixels; MMKV builds. The Night flow now also closes and opens the app to see the pin kept. scripts/android_compare.py saved for the next runs. | `docs/parity/10-verification.csv` |

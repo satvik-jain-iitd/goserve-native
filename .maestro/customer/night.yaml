@@ -21,3 +21,12 @@ appId: in.goserve.customer
     visible: "Use my current location"
     timeout: 15000
 - takeScreenshot: 13-first-open-ask-night
+# The pin outlives the app (MMKV): closed and opened again, with its saved values kept, the app is still at Night.
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn:
+    text: "Wait"
+    optional: true
+- assertVisible: "Continue with Google"
+- takeScreenshot: 14-welcome-night-again
