@@ -6,6 +6,9 @@
 #   PARITY_THEMES=day,night        (default)
 #   PARITY_SIZES=412x915           (default; add 390x844,360x780 when a screen is observed in depth)
 #   PARITY_ONLY=welcome,menu       (optional: only these states)
+#   PARITY_SCALE=3                 (optional: as a phone draws it: 3 pixels per CSS pixel and true letter widths; files end in @3x)
+#   PARITY_PICTURES=0              (optional: anchors only, no pictures)
+#   PARITY_RIG=/some/folder        (optional: keep the scratch copy of web between runs; a run then takes about a minute)
 #
 # The web repo is never changed: the commit is unpacked into a scratch folder with `git archive`,
 # and the capture spec is copied into that scratch folder only. Needs Node, npm and network for `npm ci`.
@@ -37,7 +40,8 @@ grep -E "passed|failed|flaky" "$RIG/run.log" | tail -3 || true
   echo "states captured: $(ls "$OUT/states" | wc -l | tr -d ' ')   pictures: $(find "$OUT/states" -name '*.png' | wc -l | tr -d ' ')"
   echo "set-up steps that failed at this commit (not captured):"
   grep -oE "parity [a-z0-9-]+ (day|night) [0-9]+x[0-9]+ ─" "$RIG/run.log" | sed 's/ ─//; s/^/  /' | sort -u || true
-} > "$OUT/CAPTURED.txt"
-cat "$OUT/CAPTURED.txt"
+  echo "scale:      ${PARITY_SCALE:-1}   pictures written: ${PARITY_PICTURES:-1}   only: ${PARITY_ONLY:-all}"
+} > "$OUT/CAPTURED${PARITY_SCALE:+@${PARITY_SCALE}x}.txt"
+cat "$OUT/CAPTURED${PARITY_SCALE:+@${PARITY_SCALE}x}.txt"
 echo "rig: $RIG (full log: $RIG/run.log)"
 exit $CODE
