@@ -1,1 +1,2 @@
 id,date,session,native_commit,web_commit,states,closed,reopened,new,tier,evidence,note
+VER-0001,2026-12-10,session_01WJ2UV4PujVZ2aBL7RNTft6,57df2cd,62d2cf4,welcome (the app's first screen),FND-0124; FND-0125,,FND-0130; FND-0131; FND-0132; FND-0133,E1,evidence/android/57df2cd/; parity/android-shots run 5312d95,"The first Android picture of the app. On screen: yes. Picture 1236 x 2745 at density 480 (412 x 915 dp). Frame, fonts and text widths agree with web as a phone draws it. Not a match: the thali and the late logo differ."

@@ -10,7 +10,7 @@ SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,DIFFERS,QUE
 SCR-A-AdminSettings,SCR,map,apps/admin-ops/src/screens/AdminSettings.tsx,DIFFERS,QUEUED,FND-0093,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminSim,SCR,map,apps/admin-ops/src/screens/AdminSim.tsx,DIFFERS,QUEUED,FND-0043,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0094; FND-0126; FND-0128,,E3: 15-upstream.csv,2026-12-10,state alerts-ask: pass 1 built (screens/SCR-C-AlertsAsk.md); not seen on Android
-SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; apps/customer/src/screens/RiderProgressAnimation.tsx,DIFFERS,QUEUED,FND-0095,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
+SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; packages/ui-components/src/InkRiderLane.tsx,DIFFERS,BUILT,FND-0095; FND-0126,,E3: 15-upstream.csv,2026-12-10,state first-open-ask: pass 1 built (screens/SCR-C-AreaScreen.md); not seen on Android
 SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,QUEUED,FND-0045; FND-0096,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
 SCR-C-CancelSheet,SCR,map,apps/customer/src/screens/CancelSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-DeliverToScreen,SCR,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,QUEUED,FND-0097,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
@@ -63,7 +63,7 @@ SCR-C-PinMapScreen/edit-on-map,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/st
 SCR-C-PlacedScreen/eta-big,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-big/,,
 SCR-C-PlacedScreen/eta-late,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-late/,,
 SCR-C-PlacedScreen/eta-working,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/eta-working/,,
-SCR-C-AreaScreen/first-open-ask,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/first-open-ask/,,
+SCR-C-AreaScreen/first-open-ask,ST,map,apps/customer/src/screens/AreaScreen.tsx,DIFFERS,BUILT,FND-0126,DEC-25,E2: evidence/web/62d2cf4/states/first-open-ask/,2026-12-10,pass 1 built from web's rules and phone-true layout; held by unit tests; pixel hint 0.38% Day; the pin at Night differs from web on purpose (DEC-25); not seen on Android
 SCR-C-PinMapScreen/first-open-pin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/first-open-pin/,,
 SCR-C-NoKitchen/founder-note,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/founder-note/,,
 SCR-A-AdminCity/kitchen-dishes,ST,map,,UNOBSERVED,,,,,,
@@ -86,7 +86,7 @@ SCR-C-OtpSheet/signin-email,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/state
 SCR-C-OtpSheet/signin-number,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-number/,,
 SCR-C-OtpSheet/signin-password,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/signin-password/,,
 SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/tracker-rider-row/,,
-SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122,,E2: evidence/web/62d2cf4/states/welcome/,2026-12-09,pass 1 built from web's measured layout; held by a unit test; seen in a browser hint; not seen on Android
+SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122; FND-0130; FND-0131; FND-0132; FND-0133,,E1: evidence/android/57df2cd/; E2: evidence/web/62d2cf4/states/welcome/,2026-12-10,"pass 1 built; seen on Android at 57df2cd (E1): frame, fonts and text widths agree with web as a phone draws it; the thali and the late logo differ (findings)"
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
 SCR-K-KitchenGate/kitchen-not-staff,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-not-staff/,,

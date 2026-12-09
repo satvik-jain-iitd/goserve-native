@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `57df2cd` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `b5bbf8f` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1126 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 547 items. Looked at: 181 (33%). Matched on a phone: 0 of 546. Not looked at: 366.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 547 items. Looked at: 182 (33%). Matched on a phone: 0 of 546. Not looked at: 365.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 945 | 17 | 46 | 0 | 2 | 115 | 0 | 1 |
+| All items | 944 | 17 | 47 | 0 | 2 | 115 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 76 | 74 |  | 2 |  |  |  |  |  |
+| States with a web picture | 76 | 73 |  | 3 |  |  |  |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -51,25 +51,25 @@ A screen is a file; a state is one look of a screen (a sheet open, an error, an 
 
 | App | Screens | Queued | Observed | Planned | Approved | Built | Verified | Accepted | Parked | Reopened |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Customer | 18 | 16 | 1 |  |  | 1 |  |  |  |  |
+| Customer | 18 | 15 | 1 |  |  | 2 |  |  |  |  |
 | Kitchen | 5 | 5 |  |  |  |  |  |  |  |  |
 | Rider | 4 | 4 |  |  |  |  |  |  |  |  |
 | Admin | 10 | 10 |  |  |  |  |  |  |  |  |
 | Other pages | 3 | 3 |  |  |  |  |  |  |  |  |
 
-In build now: SCR-C-AlertsAsk (the limit is one).
+In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 118. Closed: 0. Superseded: 11.
+Open: 119. Closed: 2. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 50 | 61 | 7 | 0 |
+| Open | 50 | 62 | 7 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 29, CAPABILITY 23, PLATFORM 6, TOKEN 3, ORPHAN 1, FONT 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 53, BEHAVIOUR 29, CAPABILITY 23, PLATFORM 5, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
 
-By proof: E3 112, E2 3, E1 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 112, E1 5, E2 2. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,20 +77,23 @@ By proof: E3 112, E2 3, E1 3. (E1 is a phone, E2 is web rendered, E3 is code rea
 
 ## Work and checks
 
-Work items: 10 (BUILT 9, OPEN 1). Checks on Android: 0.
+Work items: 13 (BUILT 11, VERIFIED 1, OPEN 1). Checks on Android: 1.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
 | WRK-0001 | owner-change | DEC-22: rs() in packages/shared-utils; the sign removed from apps/ and packages/ | REQ-12 | BUILT | 0d95649 | Unit tests and typecheck pass. Not verified on a phone: widths of rows that hold an amount. |
 | WRK-0002 | foundation | ink.ts generated from web's tokens by gen_ink.py; ink.test.ts keeps it equal | FND-0001; FND-0003; FND-0004; FND-0006; FND-0007; FND-0008; FND-0009; FND-0010; FND-0011; FND-0012 | BUILT | 8a4f996 | No screen reads ink.ts yet (FND-0118). boxShadow on Android is not seen on a phone. |
 | WRK-0003 | foundation | 14 font files made from web's by fonts.py; inkFont() picks the file; expo-font plugin in the four app.json files | FND-0002 | BUILT | 117b8a2 | Not compiled, not seen on a phone. Open after it: FND-0119 (screens still read the older roles), FND-0120 (Android's made bold for DM Mono). |
-| WRK-0004 | foundation | A GitHub Actions workflow: build, emulator at 412 x 915 dp, first picture, Maestro flows, results pushed to parity/android-shots | DEC-09; REQ-07; FND-0125; FND-0129 | OPEN | 946977b; 57df2cd | The emulator boots since 946977b (the runner's disk was nearly full; room is made first). First picture seen at 2213e9b: it showed the phone's home screen, because the app had crashed (FND-0124), and it was 1236 x 1920 (FND-0125). 57df2cd: a 1236 x 2745 screen, an 'app on screen' line, Maestro's pictures (FND-0129). Not seen to work yet. |
+| WRK-0004 | foundation | A GitHub Actions workflow: build, emulator at 412 x 915 dp, first picture, Maestro flows, results pushed to parity/android-shots | DEC-09; REQ-07; FND-0125; FND-0129 | BUILT | 946977b; 57df2cd | Works since 57df2cd: the emulator boots, the screen is 1236 x 2745 at density 480, the report says whether the app is on screen, Maestro's pictures arrive (VER-0001). Left: a Night picture, a way to reach screens behind sign-in, the flow's own check (FND-0129). |
 | WRK-0005 | foundation | InkThemeProvider and useInk with web's theme rule and key; barColor for the phone's bars | FND-0025 | BUILT | 6c0514c | No screen uses it yet; the pin is not saved across a restart until the saved-values store exists (CAP-storage); bars are not coloured yet. |
 | WRK-0006 | screen | screens/SCR-C-OtpSheet.md | REQ-01 | BUILT | 63d78f1 | Pass 1. Not seen on Android. Open: the thali's motion and size, the press look, text widths against a 3x web picture. |
 | WRK-0007 | screen | screens/SCR-C-AlertsAsk.md | REQ-01; FND-0094; FND-0128 | BUILT | 2de3caf | Pass 1. Not seen on Android. Open: text widths against a 3x web picture, the press look (DEC-19), the short-phone rules on a real size, iPhone's wrap. |
 | WRK-0008 | foundation | InkLanding, InkButton, InkBadge, InkLogo, landingFrame with web's rules for short and narrow phones; InkMotion (still) | REQ-13; FND-0123 | BUILT | 2de3caf | Used by Get order alerts. Welcome uses the frame rules. AreaScreen and StaffLanding are not moved onto it yet (they still fetch the logo). |
-| WRK-0009 | fix | Each app lists the native packages its code uses; tests/nativeLinks.test.ts asks Expo's autolinking per app, Android and iPhone | FND-0124 | BUILT | f0bdc32 | Root cause of the first-frame crash on Android. The test was seen to fail on the old code. Closes when an Android picture shows the app on screen. |
+| WRK-0009 | fix | Each app lists the native packages its code uses; tests/nativeLinks.test.ts asks Expo's autolinking per app, Android and iPhone | FND-0124 | VERIFIED | f0bdc32 | Root cause of the first-frame crash on Android. The test was seen to fail on the old code. Verified by VER-0001: the app is on screen at 57df2cd. |
 | WRK-0010 | decision | Native: badgeMarkColor in InkBadge. Web: prompts/web-night-badge-fix-prompt.md, for Claude Code in the web repo | DEC-25; FND-0126; FND-0127 | BUILT | 2de3caf | Native half built for the bell. The pin follows when Where to deliver is rebuilt on InkBadge. The web half waits for the owner to run the prompt; then web is pinned again. |
+| WRK-0011 | screen | screens/SCR-C-AreaScreen.md | REQ-01; FND-0095 | BUILT | 97ad270 | Pass 1. Pixel hint 0.38% Day. Not seen on Android: the rig cannot reach this screen yet. |
+| WRK-0012 | foundation | capture-web PARITY_SCALE=3: 3 pixels per CSS pixel and true letter widths; all 75 states measured again; preview.py compares pixel by pixel | FND-0133; FND-0122 | BUILT | b5bbf8f | Android's text widths agree with this capture to a pixel on the first screen. 3x pictures are stored per screen as it is built (welcome, alerts-ask, first-open-ask so far). |
+| WRK-0013 | screen | rebuild the thali from web's drawing and motion; logo without Android's fade | FND-0131; FND-0132 | OPEN | 97ad270 | Found on the first Android picture. The logo's fade is off; the thali is not started. |
 
 ## Decisions for the owner
 
@@ -115,7 +118,7 @@ Open: 14. Answered: 8. Assumed from his words: 3.
 
 ## Blocked
 
-- Nothing can be marked MATCHED: there is no Android capture yet (DEC-09, the owner).
+Nothing.
 
 ## Next
 
@@ -126,13 +129,21 @@ Open: 14. Answered: 8. Assumed from his words: 3.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
 6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. The app id is decided (DEC-05) and applied. Needed from the owner: run the secrets prompt (`prompts/github-secrets-setup-prompt.md`), and add the three missing Android apps and the four iPhone apps to the Firebase project.
 
+## Now (10 Dec 2026, after the second screen)
+
+1. Read the rig's report for `57df2cd`: is the app on screen (`customer/latest/run.json`: `app_on_screen`), is the picture 1236 x 2745, did Maestro's picture arrive. If the app shows, compare the Welcome picture with web's and close or correct FND-0124, FND-0125, FND-0129. If the emulator does not boot with `-skin`, go back to no skin and try a device profile.
+2. Web capture at 3 pixels per CSS pixel (FND-0121): the private web copy is at `/home/claude/web-rig` in this workspace (`PARITY_RIG`), so a capture takes about a minute per few states. Without it, text widths cannot be judged.
+3. Next screens, same method: `first-open-ask` and the rest of AreaScreen (it has the pin on `InkBadge`, DEC-25, and the rider lane), `no-kitchen`, then move `StaffLanding` onto `InkLanding`. Both still fetch the logo from a GitHub address (FND-0123).
+4. The rig should take a Night picture too (the theme pin needs the saved-values store, foundation F4).
+5. Web half of DEC-25: when the owner brings Claude Code's report (pull request and commit), pin web again, regenerate tokens, and switch `badgeMarkColor` to web's own value if it is the same.
+
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 38 | 2026-12-10 | agent | Checker | The rig's third report (commit `42fd02c`, run 48372252112): the five secrets are read; the address is the test server; the key is the public key of that server; the server answered HTTP 200. The emulator failed again in this run, as expected: it still had the old emulator settings. The run with the fix follows. | branch `parity/android-shots`, `customer/latest/settings.json` | reviewed |
-| 39 | 2026-12-10 | agent | Checker | The rig's first picture (commit `2213e9b`, run 48373274304). The emulator boots: the fix of `946977b` worked (the diagnostics show the runner's disk at 86% after room was made, so a full disk is the likely cause of the two failed boots; three things were changed at once, so this is not proved). The picture shows the phone's home screen, not the app: the app closed on its first frame, `Can't find ViewManager 'RNCSafeAreaProvider'` (FND-0124). The picture is 1236 x 1920, not 2745 (FND-0125). The Maestro flow passed although the app was gone (FND-0129). | `evidence/android/2213e9b/` |
-| 40 | 2026-12-10 | agent | Builder | Root cause of the crash, found and fixed (WRK-0009, `f0bdc32`): three native packages were listed only at the top of the repo, so Expo left them out of the app's build. Proved in two seconds with Expo's own autolinking, before and after. The same gap was in the three staff apps. A guard test asks the autolinking per app for Android and iPhone; seen to fail on the old code. This kind of fault now costs 6 seconds to find, not a 25 minute run. | `tests/nativeLinks.test.ts` |
 | 41 | 2026-12-10 | agent | Builder | Second screen: state `alerts-ask` of SCR-C-AlertsAsk, pass 1 (WRK-0007), on shared landing parts for every app (WRK-0008): `2de3caf`. Web's rules for short and narrow phones were read at `origin/main` and built in (`landingFrame`, `alertsAskHero`). A correction to this session's own first reading: it took the short-phone limits from ui.css 898 to 1053 (700 px); a later rule (1177 to 1184, issue 1849) widens them to 760 px, and that is what is built. Welcome's kicker has its own width rule on web (ui.css 515 to 520); built as `welcomeKicker`. 326 of 326 tests pass; typecheck clean. | `screens/SCR-C-AlertsAsk.md` |
 | 42 | 2026-12-10 | agent | Decider | The owner, on the side-by-side picture: the icon cannot be seen at Night; fix it in native and in web (DEC-25). Native: done (`badgeMarkColor`, 8.65 to 1). Web: the cause is two rules that use `--md-primary` on `--gs-lime-soft` (1.03 to 1 at Night) where web's own rule is `--md-on-tertiary`. A one-line fix was tried on a private copy of web at `62d2cf4`: Day, no pixel changed; Night, only the mark changed. This session does not change the web repo, so the fix is a prompt for Claude Code there. A scan of every rule with both colours found two more faint Night pairs (FND-0127). | `prompts/web-night-badge-fix-prompt.md`; `evidence/decisions/DEC-25/` |
 | 43 | 2026-12-10 | agent | Decider | The owner: when something fails again and again, find the root cause, and where Claude Code is needed, write it a prompt and keep working. Applied today: both failures (emulator boot, first-frame crash) were traced here without it. Standing limit noted: this session cannot read GitHub's run logs, so the rig writes what it sees into the results branch. | `12-risks.md` R19, R20 |
+| 44 | 2026-12-10 | agent | Checker | The first Android picture of the app (VER-0001, commit `57df2cd`): on screen, 1236 x 2745 at density 480. FND-0124 (the crash) and FND-0125 (the screen size) are closed. Beside web's picture: the logo starts 64 under the status bar; title, kicker, terms line and button words are the same width as web's to a pixel. Different: the thali (FND-0131), the logo 2 s after a cold start (FND-0132). Web's Android app does not draw under the bars on Android 14, so web's height rules now use the page between the bars (`usePageSize`); Android 15 and newer is not seen (FND-0130). | `evidence/android/57df2cd/` |
+| 45 | 2026-12-10 | agent | Checker | Root cause of the text-width gap (FND-0133, supersedes FND-0121): not the picture's size. Web's test config on Linux fits each letter's width to a whole pixel; a phone does not. Measured in the browser itself: 152 with web's config, 140.77 with `--font-render-hinting=none`, 141.97 by the font file before kerning; the font file web serves and the app's file give the same widths. The capture has a phone mode now (`PARITY_SCALE=3`); all 75 states were measured again (150 anchor files). The preview compares native with web pixel by pixel and prints the share that differs. | `scripts/capture-web/`; `scripts/preview/preview.py` |
+| 46 | 2026-12-10 | agent | Builder | Third screen: state `first-open-ask` of SCR-C-AreaScreen, pass 1 (WRK-0011), with web's rider lane as a shared part, web's ten causes and words for a phone that gives no place, and the tap's read as web's Android app does it. Three older tests held web's older words; brought to web's current words. The logo is a 7 to 1 box (53.14 high at 412), found by the pixel hint. The Google button's mark and words are a centred group as wide as the words; the fixed 214 belongs to the screen with two ways (a wrong reading of this session's first pass, put right). 330 of 330 tests pass; typecheck clean. Pixel hint: first-open-ask 0.38% Day, alerts-ask 0.89%, welcome 3.86% (the thali). | `screens/SCR-C-AreaScreen.md` |
