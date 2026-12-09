@@ -23,7 +23,7 @@ The full rules are the two prompts in `prompts/`. The owner's architecture guide
 | `01-inventory.csv` | Every web item with its ID | `scripts/inventory.py` |
 | `02-trace.csv` | Web ID → native counterpart → status → findings | Script seeds it; then by hand and by script |
 | `03-findings.csv` | One row per difference | Hand and script |
-| `04-functions.csv` | The 25 native functions and their state | `scripts/map_functions.py` |
+| `04-functions.csv` | The 25 native functions and their state | `scripts/functions.py` |
 | `05-tokens.csv` | Each web token against native | `scripts/tokens.py` |
 | `06-decisions.md` | Questions for the owner and his dated answers | Hand |
 | `07-log.md` | One row per step (the format of web's `docs/process-trace.md`) | Hand |
@@ -33,6 +33,8 @@ The full rules are the two prompts in `prompts/`. The owner's architecture guide
 | `11-status.md` | The board | `scripts/status.py`. Never typed by hand. |
 | `12-risks.md` | Risks | Hand |
 | `13-stack.md` | The architecture guide, item by item | Hand |
+| `14-shortcuts.csv` | Every `ponytail:` comment in native: what the builders left out, per app and per function | `scripts/codemap.py` |
+| `15-upstream.csv` | Every web file that changed between the port base and the web reference | `scripts/codemap.py` |
 | `16-secrets.md` | Every secret and setting the repo needs in GitHub: names only, never a value. Set by `prompts/github-secrets-setup-prompt.md` | Hand |
 | `plans/` | One work order per screen | Hand |
 | `screens/` | One report per screen | Hand |
