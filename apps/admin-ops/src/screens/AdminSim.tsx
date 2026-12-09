@@ -2,9 +2,9 @@
 // Two groups, Kitchens and Riders, each with its own seed button; Start over at the end. Every tap is one call.
 // Orders are placed by people, never by the simulator.
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Switch, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
-import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
-import { DangerSheet } from "@goserve/ui-components";
+import { View, Text, Pressable, ScrollView, type TextStyle, type ViewStyle } from "react-native";
+import { DangerSheet, InkButton, InkField, InkInput, InkSwitch, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 
 export type Knobs = { reject_pct: number; sold_out_pct: number; delay_pct: number; rider_drop_pct: number; demo?: boolean };
 export type SimAction = "status" | "seed_kitchens" | "seed_riders" | "reset" | "tick" | "enable" | "disable" | "knobs";
@@ -47,10 +47,14 @@ export interface AdminSimProps {
   callSim?: CallSim;
   /** For tests: the first answer, so the screen does not wait for a call. */
   initial?: SimAnswer;
+  /** web's dev city only (VITE_SIM_CLEAR and the database's own yes): Clear everything is shown. ponytail: native has no such flag yet. */
+  clearAllowed?: boolean;
+  /** A preview or a test: the Clear everything sheet open at the start. */
+  startClearing?: boolean;
   testID?: string;
 }
 
-export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, testID = "admin-sim" }) => {
+export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllowed = false, startClearing = false, testID = "admin-sim" }) => {
   const [call] = useState<CallSim>(() => callSim ?? memorySim());
   const [state, setState] = useState<SimAnswer | null>(initial ?? null);
   const [form, setForm] = useState(SEED_DEFAULTS);
@@ -62,6 +66,8 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, testID = "
   const [resetting, setResetting] = useState(false);
   const [resetWord, setResetWord] = useState("");
   const closeReset = () => { setResetting(false); setResetWord(""); };
+  const [clearing, setClearing] = useState(startClearing && clearAllowed);
+  const [clearWord, setClearWord] = useState("");
 
   const run = async (go: () => Promise<SimAnswer>, say: (a: SimAnswer) => string, apply: (a: SimAnswer) => void) => {
     setBusy(true); setError(null); setNote(null);
@@ -83,103 +89,119 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, testID = "
   const toggle = (on: boolean) => run(() => call(on ? "enable" : "disable", {}), (a) => (a.enabled ? "The city moves every minute." : "The city stands still."), (a) => counts({ ok: true, enabled: a.enabled }));
   const tick = () => run(() => call("tick", {}), tickLine, () => undefined);
 
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const m = simLayout(tokens);
   const field = (key: string, label: string, value: number, set: (n: number) => void, min: number, max: number) => (
-    <View key={key} style={s.field}>
-      <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput style={s.input} keyboardType="number-pad" value={String(value)} onChangeText={(t) => set(clamp(t, min, max))} accessibilityLabel={label} testID={`sim-${key}`} />
-    </View>
+    <InkField key={key} label={label}>
+      <InkInput plain mono keyboardType="number-pad" value={String(value)} onChangeText={(t) => set(clamp(t, min, max))} accessibilityLabel={label} testID={`sim-${key}`} />
+    </InkField>
   );
   const knobField = (f: { key: Exclude<keyof Knobs, "demo">; label: string }) => field(f.key, f.label, knobs[f.key], (n) => setKnobs({ ...knobs, [f.key]: n }), 0, 100);
-  const big = (label: string, onPress: () => void, ghost = false) => (
-    <TouchableOpacity style={[s.btn, ghost ? s.ghost : s.fill, busy && s.off]} disabled={busy} onPress={onPress} accessibilityRole="button">
-      <Text style={ghost ? s.ghostText : s.fillText}>{label}</Text>
-    </TouchableOpacity>
+  const small = (label: string, onPress: () => void, o: { danger?: boolean; testID?: string } = {}) => (
+    <Pressable style={[m.ghost as ViewStyle, o.danger && (m.ghostDanger as ViewStyle), busy && (m.off as ViewStyle)]} disabled={busy} onPress={onPress} accessibilityRole="button" testID={o.testID}>
+      <Text style={[m.ghostText as TextStyle, o.danger && { color: tokens.color.mdError }]}>{label}</Text>
+    </Pressable>
   );
   const sw = (label: string, sub: string, value: boolean, onChange: (v: boolean) => void, id: string) => (
-    <View style={s.row}>
-      <View style={s.rowLabel}><Text style={s.rowTitle}>{label}</Text><Text style={s.meta}>{sub}</Text></View>
-      <Switch value={value} disabled={busy || !state} onValueChange={onChange} trackColor={{ false: Palette.border, true: Palette.forestGreen }} thumbColor={Palette.white} accessibilityLabel={label} testID={id} />
+    <View style={a.row as ViewStyle}>
+      <View style={a.label as ViewStyle}><Text style={a.rowLabel as TextStyle}>{label}</Text><Text style={a.rowSub as TextStyle}>{sub}</Text></View>
+      <InkSwitch label={label} value={value} disabled={busy || !state} onValueChange={onChange} testID={id} />
     </View>
   );
   const details = (id: "kitchen" | "rider", title: string, summary: string, body: React.ReactNode) => (
-    <View style={s.details}>
-      <TouchableOpacity style={s.summary} onPress={() => setOpen(open === id ? null : id)} accessibilityRole="button" accessibilityState={{ expanded: open === id }} testID={`sim-${id}-scenario`}>
-        <Text style={s.rowTitle}>{title}</Text><Text style={s.meta}>{summary}</Text>
-      </TouchableOpacity>
-      {open === id && <View style={s.form}>{body}</View>}
+    <View>
+      <Pressable style={m.summary as ViewStyle} onPress={() => setOpen(open === id ? null : id)} accessibilityRole="button" accessibilityState={{ expanded: open === id }} testID={`sim-${id}-scenario`}>
+        <Text style={m.summaryTitle as TextStyle}>{title}</Text><Text style={m.summaryMeta as TextStyle}>{summary}</Text>
+        <Text style={[m.summaryGo as TextStyle, open === id && { transform: [{ rotate: "90deg" }] }]} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+      </Pressable>
+      {open === id && <View style={m.form as ViewStyle}>{body}</View>}
     </View>
   );
+  const groupHead = (word: string) => <Text style={a.h2 as TextStyle} accessibilityRole="header">{word}</Text>;
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad} testID={testID}>
-      <Text style={s.meta}>Synthetic only. Real kitchens, riders and orders never change.</Text>
-      {error && <Text style={s.error} accessibilityRole="alert">{error}</Text>}
-      {note && <Text style={s.note}>{note}</Text>}
-      {state ? <Text style={s.counts} testID="sim-counts">{countsLine(state)}</Text> : <Text style={s.meta}>Loading the simulator</Text>}
+    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
+      <Text style={a.metaText as TextStyle}>Synthetic only. Real kitchens, riders and orders never change.</Text>
+      {error && <Text style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]} accessibilityRole="alert">{error}</Text>}
+      {note && <Text style={m.note as TextStyle} accessibilityRole="summary">{note}</Text>}
+      {state ? <Text style={m.counts as TextStyle} testID="sim-counts">{countsLine(state)}</Text> : <Text style={a.metaText as TextStyle}>Loading the simulator</Text>}
       {sw("City moves every minute", "Riders walk, a few kitchens and dishes flip", state?.enabled === true, (v) => void toggle(v), "sim-on")}
       {sw("Demo mode", "No flips, no turned-away orders, quick kitchens and riders", knobs.demo === true, (v) => void demo(v), "sim-demo")}
-      <View style={s.padY}>{big("Tick now", () => void tick(), true)}</View>
+      <View style={m.padY as ViewStyle}>{small("Tick now", () => void tick(), { testID: "sim-tick" })}</View>
 
-      <Text style={s.h2} accessibilityRole="header">Kitchens</Text>
-      <Text style={s.meta}>{state ? groupLine(state.kitchens, state.kitchens_real) : ""}</Text>
-      {details("kitchen", "Kitchen scenario", `Turns away ${knobs.reject_pct}% · sold out ${knobs.sold_out_pct}% · slow ${knobs.delay_pct}%`, (
-        <>
-          {KNOBS.filter((f) => f.key !== "rider_drop_pct").map(knobField)}
-          {big("Save the kitchen scenario", () => void saveKnobs())}
-          <Text style={s.meta}>Orders are placed by people, never by the simulator. These numbers say how often a programmed kitchen turns one away or runs slow.</Text>
-        </>
-      ))}
-      <View style={s.padY}>{big("Seed the kitchens", () => void seedKitchens())}</View>
-      <Text style={s.meta}>Ten kitchens, menus and photos. Riders stay.</Text>
+      <View style={a.group as ViewStyle} accessibilityLabel="Kitchens">
+        {groupHead("Kitchens")}
+        <Text style={a.metaText as TextStyle}>{state ? groupLine(state.kitchens, state.kitchens_real) : ""}</Text>
+        {details("kitchen", "Kitchen scenario", `Turns away ${knobs.reject_pct}% · sold out ${knobs.sold_out_pct}% · slow ${knobs.delay_pct}%`, (
+          <>
+            {KNOBS.filter((f) => f.key !== "rider_drop_pct").map(knobField)}
+            <View style={m.acts as ViewStyle}><InkButton label="Save the kitchen scenario" onPress={() => void saveKnobs()} disabled={busy} /></View>
+            <Text style={a.metaText as TextStyle}>Orders are placed by people, never by the simulator. These numbers say how often a programmed kitchen turns one away or runs slow.</Text>
+          </>
+        ))}
+        <View style={m.flush as ViewStyle}>
+          <View style={m.acts as ViewStyle}><InkButton label="Seed the kitchens" onPress={() => void seedKitchens()} disabled={busy} testID="sim-seed-kitchens" /></View>
+          <Text style={a.metaText as TextStyle}>Ten Delhi kitchens, menus and photos. Riders stay.</Text>
+        </View>
+      </View>
 
-      <Text style={s.h2} accessibilityRole="header">Riders</Text>
-      <Text style={s.meta}>{state ? groupLine(state.riders, state.riders_real) : ""}</Text>
-      {details("rider", "Rider scenario", `${form.riders_per_kitchen} per kitchen · ${form.online_pct}% online · drops out ${knobs.rider_drop_pct}%`, (
-        <>
-          {FIELDS.map((f) => field(f.key, f.label, form[f.key], (n) => setForm({ ...form, [f.key]: n }), f.min, f.max))}
-          {KNOBS.filter((f) => f.key === "rider_drop_pct").map(knobField)}
-          {big("Save the rider scenario", () => void saveKnobs())}
-          <Text style={s.meta}>Riders per kitchen and the online share are used the next time you seed the riders. The drop-out number is saved with the scenario.</Text>
-        </>
-      ))}
-      <View style={s.padY}>{big("Seed the riders", () => void seedRiders(), true)}</View>
+      <View style={a.group as ViewStyle} accessibilityLabel="Riders">
+        {groupHead("Riders")}
+        <Text style={a.metaText as TextStyle}>{state ? groupLine(state.riders, state.riders_real) : ""}</Text>
+        {details("rider", "Rider scenario", `${form.riders_per_kitchen} per kitchen · ${form.online_pct}% online · drops out ${knobs.rider_drop_pct}%`, (
+          <>
+            {FIELDS.map((f) => field(f.key, f.label, form[f.key], (n) => setForm({ ...form, [f.key]: n }), f.min, f.max))}
+            {KNOBS.filter((f) => f.key === "rider_drop_pct").map(knobField)}
+            <View style={m.acts as ViewStyle}><InkButton label="Save the rider scenario" onPress={() => void saveKnobs()} disabled={busy} /></View>
+            <Text style={a.metaText as TextStyle}>Riders per kitchen and the online share are used the next time you seed the riders. The drop-out number is saved with the scenario.</Text>
+          </>
+        ))}
+        <View style={m.acts as ViewStyle}><InkButton variant="ghost" label="Seed the riders" onPress={() => void seedRiders()} disabled={busy} testID="sim-seed-riders" /></View>
+      </View>
 
-      <Text style={s.h2} accessibilityRole="header">Start over</Text>
-      <View style={s.padY}>{big("Reset the city", () => setResetting(true), true)}</View>
-      <Text style={s.meta}>Reset removes the synthetic kitchens, riders and dishes. Real ones stay.</Text>
-
+      <View style={a.group as ViewStyle} accessibilityLabel="Start over">
+        {groupHead("Start over")}
+        <View style={m.startActs as ViewStyle}>
+          {small("Reset the city", () => setResetting(true), { testID: "sim-reset" })}
+          {clearAllowed && small("Clear everything", () => setClearing(true), { danger: true, testID: "sim-clear" })}
+        </View>
+        <Text style={a.metaText as TextStyle}>{clearAllowed ? "Everything goes. Logs and accounts stay. Seed brings it back." : "Reset removes the synthetic kitchens, riders and dishes. Real ones stay."}</Text>
+      </View>
       {resetting && (
         <DangerSheet title="Reset the city?" kicker="Synthetic only · cannot be undone" sentence="Remove every synthetic kitchen, rider and dish? Real ones stay."
           facts={[["Goes", "Every synthetic kitchen, rider and dish."], ["Stays", "Real kitchens, riders and orders, and every account."]]}
           word="RESET" value={resetWord} onValue={setResetWord} confirmLabel="Reset" leaveLabel="Keep the city"
           busy={busy} onConfirm={reset} onClose={closeReset} />
       )}
+      {clearing && (
+        // ponytail: native's simulator keeps no server data, so Clear only empties its own counts; web's clearAll empties the dev city.
+        <DangerSheet title="Clear everything?" kicker="Dev only · cannot be undone" sentence="This empties the dev city. Seed the kitchens brings it back."
+          facts={[["Goes", "Every kitchen and dish, every rider, orders, order events, ratings, payments, tracking."], ["Stays", "Run log, decision log, and every account."]]}
+          word="CLEAR" value={clearWord} onValue={setClearWord} confirmLabel="Clear" leaveLabel="Keep the city"
+          busy={busy} onConfirm={() => { setClearing(false); setClearWord(""); reset(); }} onClose={() => { setClearing(false); setClearWord(""); }} />
+      )}
     </ScrollView>
   );
 };
 
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  pad: { padding: Spacing.base, paddingBottom: Spacing.xxl },
-  padY: { paddingVertical: Spacing.sm },
-  meta: { ...Typography.bodySmall, color: Palette.muted },
-  note: { ...Typography.bodyMedium, color: Palette.ink, marginTop: Spacing.sm },
-  error: { ...Typography.bodyMedium, color: Palette.error, marginTop: Spacing.sm },
-  counts: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 20, color: Palette.ink, marginVertical: Spacing.sm },
-  h2: { ...Typography.titleMedium, color: Palette.ink, marginTop: Spacing.lg, marginBottom: Spacing.xs },
-  row: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Palette.border },
-  rowLabel: { flex: 1, paddingRight: Spacing.md },
-  rowTitle: { ...Typography.bodyMedium, color: Palette.ink },
-  details: { borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.sm, marginTop: Spacing.sm, backgroundColor: Palette.surface },
-  summary: { padding: Spacing.md, minHeight: 56, justifyContent: "center" },
-  form: { padding: Spacing.md, paddingTop: 0, gap: Spacing.md },
-  field: { gap: Spacing.xs },
-  fieldLabel: { ...Typography.bodySmall, color: Palette.ink },
-  input: { height: 48, borderWidth: 1, borderColor: Palette.muted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.mono, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
-  btn: { height: 56, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center" },
-  fill: { backgroundColor: Palette.forestGreen },
-  fillText: { ...Typography.bodyMedium, color: Palette.white },
-  ghost: { borderWidth: 1, borderColor: Palette.forestGreen, backgroundColor: Palette.surface },
-  ghostText: { ...Typography.bodyMedium, color: Palette.forestGreen },
-  off: { opacity: 0.4 },
-});
+/** Web's simulator parts (ui.css 438, 446, 465, 335, 551 to 553): the counts line 8 under the first line, left; a closed
+ *  scenario row (12 above and below, 48 on the right for the arrow, a line under); buttons 8 under it; a ghost button keeps its width. */
+export const simLayout = ({ color, size }: InkTokens) =>
+  ({
+    counts: { marginTop: 8, ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
+    note: { marginTop: 8, ...inkType("body", 400, 12, 17.4), color: color.textMuted },
+    padY: { paddingVertical: 12, alignItems: "flex-start" },
+    ghost: { minHeight: 44, paddingHorizontal: 24, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    ghostDanger: { borderColor: color.mdError },
+    ghostText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
+    off: { opacity: 0.5 },
+    summary: { gap: 2, paddingTop: 12, paddingBottom: 12, paddingRight: 48, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    summaryTitle: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    summaryMeta: { ...inkType("body", 600, 14, 20.3), color: color.textMuted },
+    summaryGo: { position: "absolute", right: 8, top: "50%", marginTop: -13, ...inkType("body", 400, 18, 26), color: color.mdOnSurface },
+    form: { gap: 16, paddingTop: 16 },
+    flush: { gap: 16 },
+    acts: { gap: 8, paddingTop: 8 },
+    startActs: { gap: 8, paddingTop: 8, paddingBottom: 12 },
+  }) as const;

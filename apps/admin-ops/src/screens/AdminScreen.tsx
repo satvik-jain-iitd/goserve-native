@@ -26,10 +26,10 @@ const SAMPLE_CHECKS = [
 ];
 
 /** The inner Settings screen, as web SettingsInner; Ops and Health added here so the native app reaches them. */
-export function settingsInner(view: SettingsView): React.ReactNode {
+export function settingsInner(view: SettingsView, simProps?: React.ComponentProps<typeof AdminSim>): React.ReactNode {
   switch (view) {
     case "rules": return <AdminDecisions />;
-    case "sim": return <AdminSim />;
+    case "sim": return <AdminSim {...simProps} />;
     case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
     case "health": return <HealthScreen checks={SAMPLE_CHECKS} />;
     case "pay": return <PaymentSettings />;
@@ -51,6 +51,7 @@ export interface AdminScreenProps {
   initialSettings?: SettingsView | null;
   initialCity?: CityView;
   cityStart?: React.ComponentProps<typeof AdminCity>["start"];
+  simProps?: React.ComponentProps<typeof AdminSim>;
   testID?: string;
 }
 
@@ -79,6 +80,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   initialSettings,
   initialCity,
   cityStart,
+  simProps,
   testID = "admin-screen",
 }) => {
   const insets = useSafeAreaInsets();
@@ -103,7 +105,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   if (tab === "city" && cityView.kind !== "list") return <View style={a.screen as ViewStyle} testID={testID}><AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} start={cityStart} /></View>;
   // An inner Settings screen sits over the tabs with a Back button.
   const inner = tab === "settings" && setView
-    ? { title: settingsTitle(setView), body: settingsInner(setView), back: () => setSetView(null), label: "Back to settings" }
+    ? { title: settingsTitle(setView), body: settingsInner(setView, simProps), back: () => setSetView(null), label: "Back to settings" }
     : null;
   if (inner) {
     return (

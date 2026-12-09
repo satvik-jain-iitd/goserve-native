@@ -1,36 +1,36 @@
+// Port of web AdminDecisions (story #263, changed by story #1068; 62d2cf4). The database decides with the Rules; there is
+// nothing to switch. Parity pass 1 (state admin-rider-rules): web's inner Settings screen hides the group's own title
+// (app.css 108), then the line and one row with Chrome's 13 px radio, checked and asleep.
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
+import { ScrollView, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { useInk } from "@goserve/ui-components";
+import { adminLayout } from "./adminLayout";
 
-// Port of web AdminDecisions (story #263/#1068). Rules is the only engine: a checked, disabled radio.
 export interface AdminDecisionsProps {
   testID?: string;
 }
 
-export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions" }) => (
-  <View style={styles.group} testID={testID} accessibilityLabel="Decisions">
-    <Text style={styles.title} accessibilityRole="header">Decisions</Text>
-    <Text style={styles.meta}>Who picks the rider for each ready order.</Text>
-    <View style={styles.row} accessibilityRole="radio" accessibilityState={{ checked: true, disabled: true }} testID="engine-rules">
-      <View style={styles.label}>
-        <Text style={styles.rowLabel}>Rules</Text>
-        <Text style={styles.rowSub}>Free rider with the fewest trips, then the shortest way. No outside call. Cost zero.</Text>
+export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions" }) => {
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  const c = tokens.color;
+  return (
+    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle}>
+      <View style={a.group as ViewStyle} testID={testID} accessibilityLabel="Decisions">
+        <Text style={a.metaText as TextStyle}>Who picks the rider for each ready order.</Text>
+        <View style={a.row as ViewStyle} accessibilityRole="radio" accessibilityState={{ checked: true, disabled: true }} accessibilityLabel="Rules" testID="engine-rules">
+          <View style={a.label as ViewStyle}>
+            <Text style={a.rowLabel as TextStyle}>Rules</Text>
+            <Text style={a.rowSub as TextStyle}>Free rider with the fewest trips, then the shortest way. No outside call. Cost zero.</Text>
+          </View>
+          {/* Chrome's radio, 13 px with 5 before and 3 after, checked and asleep: a pale ring and a pale dot */}
+          <View style={{ width: 13, height: 13, marginLeft: 5, marginRight: 3, borderRadius: 6.5, borderWidth: 1, borderColor: c.mdOutlineVariant, alignItems: "center", justifyContent: "center", opacity: 0.6 }}>
+            <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: c.textMuted }} />
+          </View>
+        </View>
       </View>
-      <View style={styles.radio}><View style={styles.dot} /></View>
-    </View>
-  </View>
-);
-
-const styles = StyleSheet.create({
-  group: { backgroundColor: Palette.cream, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: Palette.borderMuted },
-  title: { fontFamily: FontFamilies.serif, fontSize: 20, color: Palette.forestGreen },
-  meta: { fontFamily: FontFamilies.sansMedium, fontSize: 13, color: Palette.textMuted, marginBottom: Spacing.md },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: Spacing.md },
-  label: { flex: 1, marginRight: Spacing.md },
-  rowLabel: { fontFamily: FontFamilies.sansMedium, fontSize: 15, color: Palette.forestGreen },
-  rowSub: { fontFamily: FontFamilies.sansMedium, fontSize: 13, color: Palette.textMuted },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: Palette.forestGreen, alignItems: "center", justifyContent: "center", opacity: 0.6 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Palette.forestGreen },
-});
+    </ScrollView>
+  );
+};
 
 export default AdminDecisions;

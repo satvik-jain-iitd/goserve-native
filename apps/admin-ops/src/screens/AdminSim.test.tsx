@@ -37,3 +37,20 @@ test("AdminSim lines", () => {
   assert.equal(tickLine({ ok: true, skipped: true }), "Tick: the city is off, nothing moved.");
   assert.equal(tickLine({ ok: true, riders_moved: 3, kitchens_flipped: 1, dishes_flipped: 2, riders_flipped: 1 }), "Tick: 3 riders moved, 1 kitchen flipped, 2 dishes flipped, 1 rider flipped.");
 });
+
+test("AdminSim: web's dev layout (state admin-simulator at 62d2cf4); Clear everything only where it is allowed; its sheet asks for CLEAR", () => {
+  const { stage } = require("../../../../tests/stage");
+  const { ink } = require("@goserve/design-system");
+  const { simLayout } = require("./AdminSim");
+  for (const theme of ["day", "night"]) {
+    const s = simLayout(ink(theme));
+    assert.deepEqual([s.counts.marginTop, s.counts.fontSize, s.padY.paddingVertical, s.summary.paddingRight, s.acts.paddingTop, s.startActs.gap], [8, 11, 12, 48, 8, 8]);
+  }
+  const answer = { ok: true, kitchens: 10, kitchens_real: 6, riders: 40, riders_real: 2, riders_online: 29, dishes: 137 };
+  assert.doesNotMatch(stage(React.createElement(AdminSim, { initial: answer })).html, /Clear everything/);
+  const on = stage(React.createElement(AdminSim, { initial: answer, clearAllowed: true, startClearing: true }));
+  assert.match(on.html, /Everything goes\. Logs and accounts stay\. Seed brings it back\./);
+  assert.match(on.html, /Clear everything\?/);
+  assert.match(on.html, /Run log, decision log, and every account\./);
+  assert.ok(on.off("danger-confirm"), "Clear sleeps until CLEAR is typed");
+});

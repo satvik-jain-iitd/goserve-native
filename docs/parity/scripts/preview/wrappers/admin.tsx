@@ -51,3 +51,21 @@ export const DishEditPreview: React.FC = () => {
   );
 };
 export const AddDishPreview: React.FC = () => { withDish(); return <AdminScreen gate={gate} initialTab="city" initialOrders={[]} initialCity={{ kind: "adddish", id: "k1" }} />; };
+
+// The Settings inner screens: Rider rules; the Simulator with web's dev counts and Clear everything shown.
+const simAnswer = { ok: true, enabled: false, kitchens: 10, kitchens_real: 6, kitchens_open: 10, riders: 40, riders_real: 2, riders_online: 29, dishes: 137, knobs: { reject_pct: 5, sold_out_pct: 3, delay_pct: 10, rider_drop_pct: 2, demo: false } };
+export const AdminRiderRulesPreview: React.FC = () => { city(); return <AdminScreen gate={gate} initialTab="settings" initialOrders={[]} initialSettings="rules" />; };
+export const AdminSimulatorPreview: React.FC = () => { city(); return <AdminScreen gate={gate} initialTab="settings" initialOrders={[]} initialSettings="sim" simProps={{ initial: simAnswer, clearAllowed: true }} />; };
+// The sheet opens inside the simulator's scrolling page; a real Modal leaves it, so here the same sheet is drawn at the root.
+import { DangerSheet } from "@goserve/ui-components";
+export const ClearEverythingPreview: React.FC = () => {
+  city(); RN.Modal = InPlace;
+  return (
+    <View style={{ flex: 1 }}>
+      <AdminScreen gate={gate} initialTab="settings" initialOrders={[]} initialSettings="sim" simProps={{ initial: simAnswer, clearAllowed: true }} />
+      <DangerSheet title="Clear everything?" kicker="Dev only · cannot be undone" sentence="This empties the dev city. Seed the kitchens brings it back."
+        facts={[["Goes", "Every kitchen and dish, every rider, orders, order events, ratings, payments, tracking."], ["Stays", "Run log, decision log, and every account."]]}
+        word="CLEAR" value="" onValue={() => {}} confirmLabel="Clear" leaveLabel="Keep the city" onConfirm={() => {}} onClose={() => {}} />
+    </View>
+  );
+};
