@@ -131,7 +131,8 @@ export interface InkLandingProps {
   head?: { app: string; right: string };
   /** What a screen reader calls the slip (web's aria-label). */
   label?: string;
-  kicker?: string;
+  /** The line under the logo; null: no line (web's founder letter), the paper then starts 50 under the logo. */
+  kicker?: string | null;
   /** The slip holds a hero placed from its top (web's .ui-hero-abs), so web keeps the paper taller. */
   hero?: boolean;
   testID?: string;
@@ -158,13 +159,13 @@ export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kick
       overScrollMode="never"
     >
       <InkLogo testID="landing-logo" />
-      <Text style={[s.kicker, f.kicker]}>{kicker}</Text>
+      {kicker === null ? <View style={{ height: 18 }} /> : <Text style={[s.kicker, f.kicker]}>{kicker}</Text>}
       <View testID="landing-slip" accessibilityLabel={label} style={[s.slip as ViewStyle, { marginTop: f.slipTop, minHeight: f.slipMin }]}>
         {head && (
           <>
             <View testID="landing-slip-head" style={s.head as ViewStyle}>
               <Text numberOfLines={1} style={[s.headText, { flexShrink: 1 }]}>{head.app}</Text>
-              <Text numberOfLines={1} style={s.headText}>{head.right}</Text>
+              {head.right ? <Text numberOfLines={1} style={s.headText}>{head.right}</Text> : null}
             </View>
             {title ? <View style={s.headGap} /> : null}
           </>

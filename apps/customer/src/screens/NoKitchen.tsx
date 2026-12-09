@@ -8,6 +8,7 @@ import {
   ScrollView,
   Share,
   Platform,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette, Radius, FontFamilies } from "@goserve/design-system";
@@ -25,6 +26,7 @@ export const FOUNDER_MOTTO = [
 ];
 export const FOUNDER_SIGN = "Satvik";
 export const FOUNDER_SITE = "https://letsdwelo.in/";
+export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/satvik-jain-iitd/";
 
 export interface NoKitchenProps {
   address: string;
@@ -49,7 +51,7 @@ export function NoKitchen({
   const [copied, setCopied] = useState(false);
   const [isAsking, setIsAsking] = useState(ask === "done");
 
-  const placeName = address.split(",")[0]?.trim() || "your area";
+  const placeName = cardWords(address.trim() || null).name;   // web: the first part of the place, as on the card
   const offText = offerPaise ? `${rs(Math.round(offerPaise / 100))} off` : null;
 
   const handleShare = async () => {
@@ -91,85 +93,73 @@ export function NoKitchen({
   };
 
   if (isAsking) {
-    return (
-      <View style={[styles.container, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 20 }]} testID="no-kitchen-founder-note">
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {/* Header Lockup */}
-          <View style={styles.header}>
-            <Text style={styles.brandTitle}>GoServe</Text>
-            <Text style={styles.kicker}>Hot meals from our kitchen for you in 20 mins</Text>
-          </View>
-
-          {/* Letter Slip (.ui-slip.ui-founder) */}
-          <View style={styles.letterSlip}>
-            <Text style={styles.founderKicker}>{FOUNDER_KICKER}</Text>
-
-            {/* Satvik Top Identity Lockup */}
-            <View style={styles.founderTop}>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitial}>SJ</Text>
-              </View>
-              <View>
-                <Text style={styles.founderHeading}>{FOUNDER_TITLE[0]}</Text>
-                <Text style={styles.founderSubheading}>{FOUNDER_TITLE[1]}</Text>
-              </View>
-            </View>
-
-            {/* Letter Text */}
-            <View style={styles.letterBody}>
-              <Text style={styles.letterPara}>
-                We don't reach {placeName} yet. I am sorry you came all this way for nothing today.
-              </Text>
-              <Text style={styles.letterPara}>
-                We are a small, new kitchen, and we are growing fast. You trusted us first. That means a lot to me.
-              </Text>
-              {offText && (
-                <Text style={styles.letterPara}>
-                  So here is my promise: the day we open in {placeName}, your first order is{" "}
-                  <Text style={styles.boldText}>{offText}</Text>. We will message you.
-                </Text>
-              )}
-
-              <View style={styles.divider} />
-
-              <Text style={styles.ruleText}>{FOUNDER_RULE}</Text>
-              <Text style={styles.mottoHindi}>{FOUNDER_MOTTO[0]}</Text>
-              <Text style={styles.mottoEnglish}>{FOUNDER_MOTTO[1]}</Text>
-
-              <Text style={styles.signText}>{FOUNDER_SIGN}</Text>
-              <Text style={styles.linksText}>LinkedIn · letsdwelo.in</Text>
-            </View>
-
-            {/* Actions */}
-            <TouchableOpacity
-              style={styles.btnPrimary}
-              onPress={handleShare}
-              activeOpacity={0.85}
-              testID="share-note-btn"
-            >
-              <Text style={styles.btnPrimaryText}>Share this note</Text>
-            </TouchableOpacity>
-
-            {copied && <Text style={styles.copiedNote}>Copied. Paste it anywhere.</Text>}
-
-            <TouchableOpacity
-              style={styles.btnGhost}
-              onPress={onChange}
-              activeOpacity={0.8}
-              testID="founder-change-location-btn"
-            >
-              <Text style={styles.btnGhostText}>Change location</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </View>
-    );
+    return <FounderNote place={cardWords(address.trim() || null).name} offText={offText} onShare={handleShare} copied={copied} onChange={onChange} />;
   }
 
   // State "no-kitchen" (parity pass 1, 10 Dec 2026): web's NoKitchen at 62d2cf4 on the shared landing parts, laid out from
   // web's phone-true measurements (evidence/web/62d2cf4/states/no-kitchen). The letter after "Tell me" is not rebuilt yet.
   return <NoKitchenAsk address={address} busy={ask === "busy"} error={error} onChange={onChange} onTell={handleTell} onSaved={onSaved} />;
 }
+
+/** The letter's numbers (ui.css 872 to 886), so a test can hold them against web's phone-true measurements. */
+export const founderLayout = ({ color }: InkTokens) =>
+  ({
+    // .ui-founder-top: 12 under the slip head; a 52 round photo, 12, the heading in two sentences (Bricolage 800, 22 / 24.2)
+    top: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+    heading: { flex: 1, flexDirection: "row", flexWrap: "wrap" },
+    headingText: { ...inkType("display", 800, 22, 24.2), letterSpacing: -0.44, color: color.mdOnSurface },
+    // .ui-founder-text: 12 under; paragraphs 8 apart, Anek Latin 400 at 15 / 21.75; a pause of 8 before the rule; the motto 4 lower
+    text: { marginTop: 12, gap: 8 },
+    para: { ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
+    bold: { ...inkType("body", 700, 15, 21.75) },
+    pause: { height: 8 },
+    motto: { marginTop: 4 },
+    // .ui-founder-by: the signature 16 under (12 + 4), Caveat 600 at 34 / 37.4; the links 2 under, DM Mono 12 / 17.4 muted
+    sign: { marginTop: 16, ...inkType("hand", 600, 34, 37.4), color: color.mdOnBackground },
+    links: { marginTop: 2, ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    link: { textDecorationLine: "underline" },
+    foot: { marginTop: "auto", paddingTop: 12, gap: 12 },
+    note: { ...inkType("body", 400, 14, 20.3), textAlign: "center", color: color.textMuted },
+  }) as const;
+
+const FounderNote: React.FC<{ place: string; offText: string | null; onShare: () => void; copied: boolean; onChange: () => void }> = ({ place, offText, onShare, copied, onChange }) => {
+  const { tokens } = useInk();
+  const s = founderLayout(tokens);
+  const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
+  return (
+    // State founder-note (parity pass 1): web's FounderNote on the shared landing, no kicker; the slip head is the letter's line.
+    <InkLanding kicker={null} head={{ app: FOUNDER_KICKER, right: "" }} label={FOUNDER_KICKER} testID="no-kitchen-founder-note">
+      <View style={s.top as ViewStyle}>
+        <Svg width={52} height={52} viewBox="0 0 52 52" accessibilityLabel="Photo of Satvik (placeholder)">
+          <Circle cx={26} cy={26} r={26} fill={tokens.color.mdSurfaceVariant} />
+          <Circle cx={26} cy={21} r={9} fill={tokens.color.textMuted} />
+          <Path d="M9 45c3-9 10-13 17-13s14 4 17 13" fill={tokens.color.textMuted} />
+        </Svg>
+        <View accessibilityRole="header" style={s.heading as ViewStyle}>
+          <Text style={s.headingText}>{FOUNDER_TITLE[0]} </Text>
+          <Text style={s.headingText}>{FOUNDER_TITLE[1]}</Text>
+        </View>
+      </View>
+      <View style={s.text as ViewStyle}>
+        <Text style={s.para}>We don't reach {place} yet. I am sorry you came all this way for nothing today.</Text>
+        <Text style={s.para}>We are a small, new kitchen, and we are growing fast. You trusted us first. That means a lot to me.</Text>
+        {offText ? <Text style={s.para}>So here is my promise: the day we open in {place}, your first order is <Text style={s.bold}>{offText}</Text>. We will message you.</Text> : null}
+        <View style={s.pause} />
+        <Text style={s.para}>{FOUNDER_RULE}</Text>
+        <Text style={[s.para, s.motto]}><Text style={s.bold}>{FOUNDER_MOTTO[0]}</Text>{"\n"}{FOUNDER_MOTTO[1]}</Text>
+      </View>
+      <Text style={s.sign}>{FOUNDER_SIGN}</Text>
+      <Text style={s.links}>
+        <Text accessibilityRole="link" style={s.link} onPress={() => open(FOUNDER_LINKEDIN)}>LinkedIn</Text> · <Text accessibilityRole="link" style={s.link} onPress={() => open(FOUNDER_SITE)}>letsdwelo.in</Text>
+      </Text>
+      <View style={s.foot as ViewStyle}>
+        <InkButton testID="share-note-btn" label="Share this note" onPress={onShare} />
+        {copied ? <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>Copied. Paste it anywhere.</Text> : null}
+        <InkButton testID="founder-change-location-btn" variant="ghost" label="Change location" onPress={onChange} />
+      </View>
+    </InkLanding>
+  );
+};
 
 /** The ask's numbers, so a test can hold them against web's (ui.css 858 to 861, 913, 233). */
 export const noKitchenLayout = ({ color }: InkTokens) =>

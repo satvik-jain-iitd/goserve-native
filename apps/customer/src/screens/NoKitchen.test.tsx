@@ -91,3 +91,23 @@ test("NoKitchen: the place block and the buttons are web's numbers, Day and Nigh
   assert.ok(busy.includes('aria-disabled="true"'), "web: Tell me is asleep while the ask is sent");
 });
 
+
+// Parity pass 1 (state "founder-note" at web 62d2cf4, measured as a phone draws it). Amounts read "Rs" (REQ-12, DEC-22).
+test("NoKitchen: the letter in web's order, with web's numbers", () => {
+  const h = renderToStaticMarkup(React.createElement(NoKitchen, { address: "Sector 62, Noida, Uttar Pradesh 201301", ask: "done", offerPaise: 10000, onChange: () => {} }));
+  const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+  const order = [at('data-testid="landing-logo"'), at("A letter from co-founder Satvik Jain"), at("Photo of Satvik (placeholder)"), at("You found us early."), at("Thank you."),
+    at("We don&#x27;t reach Sector 62 yet."), at("We are a small, new kitchen"), at("Rs 100 off"), at("At GoServe we have one rule."), at("Pahle banda, phir dhanda."), at("People first, business after."),
+    at(">Satvik<"), at(">LinkedIn<"), at(">letsdwelo.in<"), at("Share this note"), at("Change location")];
+  assert.deepStrictEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(!h.includes("Hot meals from our kitchen"), "web's letter has no kicker");
+  const { ink } = require("@goserve/design-system");
+  const { founderLayout } = require("./NoKitchen");
+  const d = founderLayout(ink("day")), n = founderLayout(ink("night"));
+  assert.deepStrictEqual([d.top.marginTop, d.top.gap, d.headingText.fontSize, d.headingText.lineHeight, d.headingText.letterSpacing, d.text.marginTop, d.text.gap, d.para.fontSize, d.para.lineHeight, d.pause.height, d.motto.marginTop],
+    [12, 12, 22, 24.2, -0.44, 12, 8, 15, 21.75, 8, 4]);
+  assert.deepStrictEqual([d.sign.fontFamily, d.sign.fontSize, d.sign.lineHeight, d.sign.marginTop, d.links.fontSize, d.links.marginTop, d.foot.gap], ["Caveat_600SemiBold", 34, 37.4, 16, 12, 2, 12]);
+  assert.deepStrictEqual([d.para.color, d.sign.color, d.links.color, n.para.color, n.sign.color], ["#263528", "#263528", "#46524a", "#e8ecf5", "#e8ecf5"]);
+  // measured: the text block starts 12 under the photo row (262.53 -> 274.53); the rule 16 under the promise (8 + 8 pause)
+  assert.ok(Math.abs(421.03 + d.text.gap + d.pause.height + d.text.gap - 445.03) < 0.01);
+});
