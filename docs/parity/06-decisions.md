@@ -14,7 +14,7 @@ Status words: `OPEN`, `ANSWERED`, `ASSUMED` (taken from his words, not a direct 
 | DEC-06 | The map: same tiles as web for a matching look, or a native map engine with its own look? | Ask on the pin screen | Not built | OPEN | |
 | DEC-07 | Privacy and Terms: native screens, or the phone's browser? | Ask on the You screen | Not linked | OPEN | |
 | DEC-08 | Is iPhone in scope now, or Android only? | Android first | Android only | OPEN | |
-| DEC-09 | Which phone or emulator is the reference, and how are Android pictures taken (CI emulator, or his own phone)? | CI emulator | Nothing can be `MATCHED` | OPEN | Asked 9 Dec 2026, twice. No answer yet. |
+| DEC-09 | Which phone or emulator is the reference, and how are Android pictures taken (CI emulator, or his own phone)? | CI emulator | Nothing can be `MATCHED` | ANSWERED | 9 Dec 2026: "haan lagao na bro", to the suggestion of an Android emulator in GitHub Actions that pushes its pictures to a results branch. Reference device: the CI emulator, Android 14, set to 412 x 915 dp. His own phone is for the final yes on a screen. Workflow: `.github/workflows/android-shots.yml`; results: branch `parity/android-shots`. |
 | DEC-10 | Web keeps changing. Freeze one web commit as the reference for the whole port, or follow web week by week? | Follow, through the upstream watch | Pinned at `62d2cf4` | OPEN | |
 | DEC-11 | Web's own known flaws: copy them as they are, or build the corrected version? | Copy as is | Copy as is, logged as `WEB-DEBT` | OPEN | |
 | DEC-12 | The board-first process of the design rules (M4): for this port, does the live web screen count as the approved board? | Yes | Yes | OPEN | |

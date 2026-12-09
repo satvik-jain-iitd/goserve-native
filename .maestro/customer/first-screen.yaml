@@ -1,0 +1,8 @@
+# The first screen a new customer sees. The first flow of the rig: it proves that Maestro can open the app and name a picture.
+appId: com.goserve.customer
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 01-first-screen

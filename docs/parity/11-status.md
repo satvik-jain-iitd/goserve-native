@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `442dceb` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `8b24ea1` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,17 +77,18 @@ By proof: E3 109. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Work and checks
 
-Work items: 3 (BUILT 3). Checks on Android: 0.
+Work items: 4 (BUILT 3, OPEN 1). Checks on Android: 0.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
 | WRK-0001 | owner-change | DEC-22: rs() in packages/shared-utils; the sign removed from apps/ and packages/ | REQ-12 | BUILT | 0d95649 | Unit tests and typecheck pass. Not verified on a phone: widths of rows that hold an amount. |
 | WRK-0002 | foundation | ink.ts generated from web's tokens by gen_ink.py; ink.test.ts keeps it equal | FND-0001; FND-0003; FND-0004; FND-0006; FND-0007; FND-0008; FND-0009; FND-0010; FND-0011; FND-0012 | BUILT | 8a4f996 | No screen reads ink.ts yet (FND-0118). boxShadow on Android is not seen on a phone. |
 | WRK-0003 | foundation | 14 font files made from web's by fonts.py; inkFont() picks the file; expo-font plugin in the four app.json files | FND-0002 | BUILT | 117b8a2 | Not compiled, not seen on a phone. Open after it: FND-0119 (screens still read the older roles), FND-0120 (Android's made bold for DM Mono). |
+| WRK-0004 | foundation | A GitHub Actions workflow: build, emulator at 412 x 915 dp, first picture, Maestro flows, results pushed to parity/android-shots | DEC-09; REQ-07 | OPEN |  | First run not seen. The exact picture size, the fonts on Android and the build time are read from the first report. |
 
 ## Decisions for the owner
 
-Open: 18. Answered: 3. Assumed from his words: 2.
+Open: 17. Answered: 4. Assumed from his words: 2.
 
 | Open | Question | Findings that wait on it |
 |---|---|---|
@@ -99,7 +100,6 @@ Open: 18. Answered: 3. Assumed from his words: 2.
 | DEC-06 | The map: same tiles as web for a matching look, or a native map engine with its own look? | 1 |
 | DEC-07 | Privacy and Terms: native screens, or the phone's browser? | 1 |
 | DEC-08 | Is iPhone in scope now, or Android only? |  |
-| DEC-09 | Which phone or emulator is the reference, and how are Android pictures taken (CI emulator, or his own phone)? |  |
 | DEC-10 | Web keeps changing. Freeze one web commit as the reference for the whole port, or follow web week by week? |  |
 | DEC-11 | Web's own known flaws: copy them as they are, or build the corrected version? |  |
 | DEC-12 | The board-first process of the design rules (M4): for this port, does the live web screen count as the approve... |  |
@@ -119,16 +119,16 @@ Open: 18. Answered: 3. Assumed from his words: 2.
 1. M7: the staff apps' states (plan and what was already read: `plans/M7-staff-states.md`). Web's picture list has 39 customer states, 9 admin, 2 kitchen, 0 rider. Write the state list for kitchen, rider and admin, take their web pictures in Day and Night, then run `fonts.py` again so any new display size gets its file (REQ-13).
 2. The rest of the map: 97 web parts and library files with no native file of the same name, 95 server calls, 21 stored values, 29 assets, 21 motions. Each gets a native address or a finding.
 3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
-4. From the owner: DEC-09, how Android pictures are taken. Until then nothing can be marked MATCHED. `expo prebuild` works here, so a CI emulator is one workflow file away (R15: his yes is needed).
-5. Suggested to the owner on 9 Dec 2026 for DEC-09: an Android emulator in GitHub Actions that takes the pictures and pushes them to a results branch; his own phone only for the final yes on each screen. Waits for his yes (R15).
+4. The Android rig is approved (DEC-09) and pushed; nothing is MATCHED until its first pictures are compared.
+5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
 
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 15 | 2026-12-09 | owner | Owner | Scope said again while M4 ran: all four apps, not the customer app alone. Recorded as REQ-13. Measured the same minute: the inventory holds 40 screens (customer 18, admin 10, kitchen 5, rider 4, shared 3), but web's picture list holds 39 customer states, 9 admin, 2 kitchen, 0 rider. A state list and web pictures for the staff apps become milestone M7. | `08-requirements.md`, `next.md` | reviewed |
-| 16 | 2026-12-09 | agent | Observer | Milestone M4, the first map, all by script. (a) Tokens: Chromium resolved web's 110 tokens for Day and Night; against native 39 are equal, 24 differ, 47 have no native token; 44 native tokens have no source in web. (b) Functions: 25, each with line counts in web and in native per app: 10 missing, 4 mock, 4 partial, 2 in a web view, 1 web-only, 2 wait on the owner, 2 to be observed. (c) Marked shortcuts: 99 `ponytail:` notes (customer 54, rider 19, admin 13, kitchen 11, packages 2), 65 tied to a function. (d) Upstream: 56 web files changed since the port base, 7 of them new. Screens: 28 differ by the code's own record, 1 is missing (`RateCard`), 1 is not ported (`DemoBar`, DEC-23), 10 are not looked at. 117 findings, all E3 (code read). Nothing is marked equal by code reading except token values. | `04-functions.csv`, `05-tokens.csv`, `14-shortcuts.csv`, `15-upstream.csv`, `03-findings.csv`, `evidence/web/62d2cf4/tokens.json` | reviewed |
 | 17 | 2026-12-09 | agent | Builder | Milestone M5, foundation F2 (WRK-0002): `ink.ts` is generated from web's 110 tokens, Day and Night; a test fails if any value leaves web's. Test written first and seen to fail. 293 of 293 tests pass, typecheck clean. Commit `8a4f996`. The old token set is untouched; 2,032 reads of it remain and are one finding, FND-0118. Ten token findings superseded. Token rows equal by code: 107 of 110 (the 3 font stacks wait for F1). | `packages/design-system/src/ink.ts`, `ink.test.ts`, `scripts/gen_ink.py`, `05-tokens.csv` | built, not verified on a phone |
 | 18 | 2026-12-09 | agent | Builder | Milestone M6, foundation F1 (WRK-0003): 14 font files made from web's five, by script. Found while measuring: web's display font changes its drawing with the font size (optical size, left on auto), so one file per size is needed; with one file a 24 px heading is 9% narrower than web. Web's DM Mono at 600 and 700 is a bold the browser makes itself. Each of 51 measured uses checked in Chromium against web's drawing: 22 same, 29 letter edges only, 0 differ. Test written first and seen to fail. 298 of 298 pass. Commit `117b8a2`. | `packages/design-system/assets/fonts/`, `inkFonts.ts`, `scripts/fonts.py`, `evidence/fonts/62d2cf4/font-check.csv` | built, not verified on a phone |
 | 19 | 2026-12-09 | agent | Checker | `expo prebuild --platform android` run in a scratch copy for all four apps: each Android project is generated and holds the 14 font files. Read from the customer project: new architecture on, Hermes on, edge to edge on; permissions for location, none for notifications. Prebuild warns in all four: `userInterfaceStyle` needs `expo-system-ui`, which is not installed (noted under CAP-theme). Nothing was compiled: there is no Android SDK here. | scratch copy, not kept | reviewed |
 | 20 | 2026-12-09 | agent | Lead | Session end. M7 is planned, not started: how web's tests reach each staff screen is written in `plans/M7-staff-states.md`. One row of the Execution prompt corrected in the repo copy (`442dceb`). The owner asked for the best suggestion; given for DEC-09 (Android emulator in CI, pictures pushed to a results branch). Trace check passes; board rebuilt. | `plans/M7-staff-states.md`, `next.md`, `11-status.md` | reviewed |
+| 21 | 2026-12-09 | owner | Owner | DEC-09 answered: "haan lagao na bro". The Android emulator in GitHub Actions is approved. He also asked for research into where React Native goes wrong on Android and on iPhone, and then a full written guide: how to build, what stays in Kotlin, what in Swift, and how one app works on both. Recorded as REQ-14. | `06-decisions.md`, `08-requirements.md` | reviewed |
+| 22 | 2026-12-09 | agent | Builder | Foundation F6, first cut (WRK-0004): `.github/workflows/android-shots.yml` builds the customer app, starts an Android 14 emulator set to 412 x 915 dp at 3 pixels per dp, opens the app, takes a picture, runs the Maestro flows of `.maestro/customer/`, and pushes pictures and a report to the branch `parity/android-shots`, also when a step fails. Not run yet when this row was written: nothing here can run it. | `.github/workflows/android-shots.yml`, `.github/scripts/`, `.maestro/customer/first-screen.yaml` | built, first run not seen |

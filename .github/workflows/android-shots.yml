@@ -1,0 +1,104 @@
+name: Android shots (parity rig)
+
+# Foundation F6 of docs/parity. Builds one app, starts an Android emulator, opens the app, takes pictures and pushes
+# them with a report to the branch parity/android-shots. It never writes to main or to parity/port.
+# The owner said yes to this on 9 Dec 2026 (docs/parity/06-decisions.md, DEC-09). It uses the repo's Actions allowance,
+# so it runs only when app code, a flow or this file changes; a push of ledger files alone does not start it.
+on:
+  push:
+    branches: [parity/port]
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - ".maestro/**"
+      - ".github/workflows/android-shots.yml"
+      - ".github/scripts/**"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App folder under apps/ (customer, kitchen, rider, admin-ops)"
+        default: "customer"
+
+concurrency:
+  group: android-shots
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      APP: ${{ github.event.inputs.app || 'customer' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Let the runner use hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests and type check
+        id: unit
+        continue-on-error: true
+        run: npm test && npm run typecheck
+
+      - name: Generate the Android project (never kept in git)
+        id: prebuild
+        working-directory: apps/${{ env.APP }}
+        run: npx expo prebuild --platform android --no-install
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the app (release, with the JavaScript inside, for the emulator's processor only)
+        id: build
+        working-directory: apps/${{ env.APP }}/android
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+      - name: Install Maestro
+        id: maestro
+        continue-on-error: true
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulator, open the app, take the pictures
+        id: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/scripts/android-shots.sh
+
+      - name: Push the pictures and the report to parity/android-shots
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+          UNIT_OUTCOME: ${{ steps.unit.outcome }}
+          PREBUILD_OUTCOME: ${{ steps.prebuild.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          EMULATOR_OUTCOME: ${{ steps.emulator.outcome }}
+        run: bash .github/scripts/push-shots.sh
