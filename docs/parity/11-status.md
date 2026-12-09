@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `46f45e5` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `5636fc2` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 115, E2 6, E1 5, E4 4. (E1 is a phone, E2 is web rendered, E3 is co
 
 ## Work and checks
 
-Work items: 27 (BUILT 26, VERIFIED 1). Checks on Android: 3.
+Work items: 27 (BUILT 26, VERIFIED 1). Checks on Android: 4.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -157,9 +157,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 61 | 2026-12-10 | agent | Builder | Story 1608 ported (WRK-0023, `f248eb3`, FND-0144): the saved row the phone is at says here and comes first. Found by the deliver-recents preview. 356 of 356 tests pass. | `apps/customer/src/lib/addresses.ts` |
 | 62 | 2026-12-10 | agent | Builder | The Bill rebuilt from web's phone-true numbers (WRK-0024, `c29dce4`): preview 0.17% Day. Web's teeth are md-surface on card paper (FND-0145, for web); the kitchen-changed data is not wired (FND-0146). The shared head now pads 12 below Android's status bar, as web. 350 of 350 tests pass. | `apps/customer/src/screens/BillScreen.tsx` |
 | 63 | 2026-12-10 | agent | QA | Android at 0ddfbaa reached Serving at (deliver-empty): the head sat 12 dp high (FND-0147, already fixed in e410ce3 by web's top rule); the two cards stack (FND-0140); the keyboard is up (the search opens focused); no 'Where you are now' row (native's place is always a saved row, a marked shortcut). Not a verification: the states' data differ. | `docs/parity/evidence/android/0ddfbaa/` |
 | 64 | 2026-12-10 | agent | Builder | History and You rebuilt (WRK-0025, `33a2cea`): previews 0.07% and 0.08%. Found on the way: web's .ui-btn has 24 inside, not 20 (every small button, the menu's Add included). The live capsule is not ported (FND-0148). 352 of 352 tests pass. | `apps/customer/src/screens/AccountScreen.tsx` |
 | 65 | 2026-12-10 | agent | Builder | The order page rebuilt (WRK-0026, `c7b0fe8`): six states previewed at 0.14 to 0.83%; the three-row window slides as web's. The rider's ping line waits for tracking data (FND-0149). 353 of 353 tests pass. | `apps/customer/src/screens/PlacedScreen.tsx` |
 | 66 | 2026-12-10 | agent | Builder | The sign-in steps rebuilt on the welcome page (WRK-0027, `46f45e5`): mobile, code, email and password, previews 0.23 to 0.25%. FND-0134 now needs only the switches and the real auth calls. 359 of 359 tests pass. | `apps/customer/src/screens/SignInSteps.tsx` |
+| 67 | 2026-12-10 | agent | QA | VER-0004: on Android the Night pin survives a restart (bf0bf21). The You page's Look chips now pin the app's theme (5636fc2). | `docs/parity/10-verification.csv` |
