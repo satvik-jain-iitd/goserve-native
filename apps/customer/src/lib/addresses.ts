@@ -11,8 +11,32 @@ export type Saved = { pin: string; address: string; label: string; from: Place; 
 
 export const isPin = (text: string): boolean => /^\d{6}$/.test(text);
 export const hasPoint = (a: Pick<SavedAddress, "lat" | "lng">): boolean => a.lat !== null && a.lng !== null;
+const byUsed = (a: SavedAddress, b: SavedAddress) => b.last_used_at.localeCompare(a.last_used_at);
 /** The row used last; null for an empty list. */
-export const lastUsed = (list: SavedAddress[]): SavedAddress | null => [...list].sort((a, b) => b.last_used_at.localeCompare(a.last_used_at))[0] ?? null;
+export const lastUsed = (list: SavedAddress[]): SavedAddress | null => [...list].sort(byUsed)[0] ?? null;
+
+// Story 1608 (web lib/addresses.ts at 62d2cf4): which saved address the phone is at. The distance is only used inside
+// this choice; the customer never sees a distance (owner rule), only the word "here" on that one row.
+const R = 6_371_000;
+/** Metres between two points (haversine: right to a metre or so over the distances that matter here). */
+export const distanceM = (a: Place, b: Place): number => {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+/** The start value of web's setting address_near_m: how near the phone must be to a saved address for it to be "here". */
+export const NEAR_M = 100;
+/** The phone's place, with how sure the phone is of it (metres), when it says. */
+export type Spot = Place & { accuracy?: number | null };
+const TIE_M = 5;
+/** The saved row the phone is at: within `near` metres (the phone's own doubt counts, up to `near`), the nearest. Rows
+ *  within 5 m of the nearest are as near as each other: the one used last wins, then the id. */
+export const hereRow = (list: SavedAddress[], at: Spot, near: number): SavedAddress | null => {
+  const slack = Math.min(at.accuracy ?? 0, near);
+  const inside = list.filter(hasPoint).map((a) => ({ a, m: distanceM(at, { lat: a.lat as number, lng: a.lng as number }) })).filter((x) => x.m - slack <= near);
+  const least = Math.min(...inside.map((x) => x.m));
+  return inside.filter((x) => x.m - least <= TIE_M).sort((x, y) => byUsed(x.a, y.a) || x.a.id.localeCompare(y.a.id))[0]?.a ?? null;
+};
 
 // Web lib/locate.ts at 62d2cf4 (stories 1526, 1530, 1989, 1995): why the phone did not give its place, and the true words for each cause.
 // The browser's error code says which it is: 1 not allowed for this app, 2 the phone's location is off or gives no fix, 3 too slow.
@@ -56,7 +80,7 @@ export type LocShell = {
   /** The phone's own location switch: "on", "off" or "unknown". */
   on: () => Promise<string | null>;
   /** One read. Rejects with { code: 3 } when no fix came in time, { code: 2 } when the phone gives none, { code: 1 } when not allowed. */
-  read: (timeoutMs: number) => Promise<Place>;
+  read: (timeoutMs: number) => Promise<Spot>;
 };
 
 type Geo = { getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void, no: (e: unknown) => void, o?: object) => void };
@@ -84,13 +108,13 @@ export const phoneShell = (): LocShell => {
       try { Loc = await loc(); } catch { throw {}; }   // no location code in this build: no cause is claimed
       try {
         const last = await Loc.getLastKnownPositionAsync({ maxAge: 60_000 });   // web: a fix up to a minute old is used
-        if (last) return { lat: last.coords.latitude, lng: last.coords.longitude };
+        if (last) return { lat: last.coords.latitude, lng: last.coords.longitude, accuracy: last.coords.accuracy };
       } catch { /* no kept fix: read a new one */ }
       let timer: ReturnType<typeof setTimeout> | undefined;
       const late = new Promise<never>((_, no) => { timer = setTimeout(() => no({ code: 3 }), timeout); });
       try {
         const p = await Promise.race([Loc.getCurrentPositionAsync({ accuracy: Loc.Accuracy.Balanced }), late]);
-        return { lat: p.coords.latitude, lng: p.coords.longitude };
+        return { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy };
       } catch (e) {
         throw (e as { code?: unknown } | null)?.code === 3 ? e : { code: 2 };
       } finally {
@@ -106,7 +130,7 @@ export const phoneShell = (): LocShell => {
  * Allowed but the phone's switch is off: said for sure, and the read that can only fail is skipped.
  * No fix in time with location on is often only a slow first fix, so it reads once more (5 s) before it gives up.
  */
-export const currentPlace = async (shell: LocShell = phoneShell()): Promise<Place> => {
+export const currentPlace = async (shell: LocShell = phoneShell()): Promise<Spot> => {
   if (shell.inShell && (await shell.state()) !== "granted" && (await shell.ask()) !== "granted") throw { code: 1, state: (await shell.state()) ?? "unknown", app: true };
   if (shell.inShell && (await shell.on()) === "off") throw { code: 2, switchOff: true };
   const code = (e: unknown) => (e as { code?: unknown } | null)?.code;

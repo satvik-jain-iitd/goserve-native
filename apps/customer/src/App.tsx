@@ -22,7 +22,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
-import { HUB, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress } from "./lib/addresses";
+import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -94,6 +94,7 @@ const CustomerAppContent: React.FC = () => {
   const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
   const [finding, setFinding] = useState(false);
+  const [here, setHere] = useState<Spot | null>(null);   // story 1608: the phone's last found place; the saved row it is at carries "here"
   const [settingUp, setSettingUp] = useState(false);   // the first Save address: "Finding your kitchen", then the menu
   const [noKitchenAt, setNoKitchenAt] = useState<string | null>(null);
   const [areaAsk, setAreaAsk] = useState<"idle" | "done">("idle");
@@ -162,9 +163,9 @@ const CustomerAppContent: React.FC = () => {
     usePlace(used);
   };
   // A tap asks the phone for its place. No place: the cause is kept and the screens say the true line.
-  const find = async (): Promise<Place | null> => {
+  const find = async (): Promise<Spot | null> => {
     setFinding(true);
-    try { const at = await currentPlace(); setWhy(null); return at; }
+    try { const at = await currentPlace(); setWhy(null); setHere(at); return at; }
     catch (e) { setWhy(locWhy(e, why)); return null; }
     finally { setFinding(false); }
   };
@@ -264,6 +265,8 @@ const CustomerAppContent: React.FC = () => {
           list={saved}
           selectedId={selectedId}
           current={null /* ponytail: the place is never "Where you are now" in native; a place is always a saved row. Upgrade with the location library */}
+          here={here}
+          near={NEAR_M /* ponytail: web reads the setting address_near_m from the server; native keeps its start value until the backend is wired */}
           why={why}
           finding={finding}
           onBack={pinMap || pin ? () => setShowDeliverTo(false) : undefined}

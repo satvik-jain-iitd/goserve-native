@@ -116,3 +116,16 @@ test("Deliver to: the page's numbers are web's, Day and Night", () => {
   assert.deepStrictEqual([d.undo.minHeight, d.undo.left, d.undo.borderRadius, d.undo.backgroundColor, d.undoText.color], [56, 16, 12, "#263528", "#e4e6d9"]);
 });
 
+
+test("story 1608: the row the phone is at comes first, with web's arrow and the word here; no distance anywhere", () => {
+  // the phone stands at Office's point: Office moves above Home, carries "here", and Home keeps Selected
+  const h = html({ list, selectedId: "a1", here: { lat: 25.612, lng: 85.1215 } });
+  // a1 (Home) and a2 (Office) share a point here, so used-last decides: a2, used at 12:00
+  assert.ok(h.indexOf("Serve at Office") < h.indexOf("Serve at Home"), "the here row is first");
+  assert.equal((h.match(/>here</g) ?? []).length, 1, "one row says here");
+  assert.ok(!/\d\s?(m|km)\b/.test(h.replace(/Rs \d+/g, "")), "no distance");
+  // far from every row: no row says here, and the order is the list's
+  const far = html({ list, selectedId: "a1", here: { lat: 26.5, lng: 85.1 } });
+  assert.ok(!far.includes(">here<"));
+  assert.ok(far.indexOf("Serve at Home") < far.indexOf("Serve at Office"));
+});

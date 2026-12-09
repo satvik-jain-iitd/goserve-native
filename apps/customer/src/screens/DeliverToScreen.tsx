@@ -9,7 +9,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, Modal, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
-import { goingBox, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress } from "../lib/addresses";
+import { NEAR_M, goingBox, hereRow, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress, type Spot } from "../lib/addresses";
 import { SavedAddressesList } from "../components/SavedAddressesList";
 import { RecentSearchesList } from "../components/RecentSearchesList";
 
@@ -31,12 +31,16 @@ export interface DeliverToScreenProps {
   onAddNew: (words?: string) => void;
   onEditOnMap: (a: SavedAddress) => void;
   onRemove: (id: string) => void;
+  /** The phone's last found place (story 1608): the saved row it is at carries "here" and comes first. */
+  here?: Spot | null;
+  /** How near counts as "here", in metres (web's setting address_near_m). */
+  near?: number;
 }
 
 const UNDO_S = 6;
 const SHORT = 2;   // two rows, then View all
 
-export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
+export function DeliverToScreen({ focusSearch, here = null, near = NEAR_M, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [menuFor, setMenuFor] = useState<SavedAddress | null>(null);
@@ -57,7 +61,16 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
   useEffect(() => () => { if (goneRef.current) removeRef.current(goneRef.current.a.id); }, []);
   const take = (a: SavedAddress) => { if (goneRef.current) removeRef.current(goneRef.current.a.id); setGone({ a, left: UNDO_S }); };
 
-  const rows = gone ? list.filter((a) => a.id !== gone.a.id) : list;
+  const left = gone ? list.filter((a) => a.id !== gone.a.id) : list;
+  // Story 1608: one row is "here" (the mark follows the phone). That row is first, then last used, as the list comes. The
+  // order is set when the screen opens and when a tap on "Use current location" has found the phone; it does not jump
+  // while the list is open (owner's rule 23).
+  const hereId = here ? hereRow(left, here, near)?.id ?? null : null;
+  const [first, setFirst] = useState(hereId);
+  const [wasFinding, setWasFinding] = useState(finding);
+  if (wasFinding !== finding) { setWasFinding(finding); if (!finding) setFirst(hereId); }
+  if (first === null && hereId !== null) setFirst(hereId);   // found after the screen opened, nothing was here before, so nothing jumps away
+  const rows = [...left.filter((a) => a.id === first), ...left.filter((a) => a.id !== first)];
   const picked = gone && gone.a.id === selectedId ? lastUsed(rows)?.id ?? null : selectedId;   // the row that takes over carries Selected while Undo is open
   const q = query.trim();
   const matches = matchRows(rows, q, (a) => `${a.label} ${a.address}`);
@@ -124,7 +137,7 @@ export function DeliverToScreen({ focusSearch, list, selectedId, recents = [], r
             {(!q || matches.length > 0) && <SavedAddressesList
               head={q ? `Saved · ${matches.length} match` : "Saved addresses"}
               rows={shown} pickedId={going?.here ? null : picked}
-              onSelect={onSelect} onMenu={setMenuFor}
+              onSelect={onSelect} onMenu={setMenuFor} hereId={hereId}
               onViewAll={!q && !all && matches.length > SHORT ? () => setAll(true) : undefined}
             />}
             {!!q && matches.length === 0 && (

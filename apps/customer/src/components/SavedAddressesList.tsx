@@ -1,12 +1,13 @@
 // The saved rows of "Serving at": port of web origin/main:app/src/screens/DeliverToScreen.tsx (ac13c7ab), the "Saved addresses" card.
 // Parity pass 1 (10 Dec 2026): web's numbers and icons, Day and Night.
-// Owner rule over web: no distance under the row icon (the customer never sees km or metres). The "here" mark needs the phone's place and is not ported.
+// Owner rule over web: no distance under the row icon (the customer never sees km or metres). The one word that can stand
+// there is web's "here" (story 1608), on the saved row the phone is at.
 import React from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { InkIcon, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { hasPoint, type SavedAddress } from "../lib/addresses";
 
-export type CardRow = { id: string; icon: React.ReactNode; title: string; sub: string; selected: boolean; label: string; dim?: boolean; onPress: () => void; menuLabel?: string; onMenu?: () => void };
+export type CardRow = { id: string; icon: React.ReactNode; caption?: string; title: string; sub: string; selected: boolean; label: string; dim?: boolean; onPress: () => void; menuLabel?: string; onMenu?: () => void };
 
 /** The card's numbers (ui.css 723 to 740), so a test can hold them against web's measurements (state deliver-to at 62d2cf4). */
 export const cardLayout = ({ color }: InkTokens) =>
@@ -18,9 +19,9 @@ export const cardLayout = ({ color }: InkTokens) =>
     // .ui-saved-row: 14 and 16 inside; a 56 box, 12, the words, 12, a 32 menu; a 1 px line under every row but the last
     row: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
     rule: { borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
-    // .ui-chip-box: 56 x 56, corners 6, the surface variant; the icon 20 and an empty 14 line under it (web's "here" line)
+    // .ui-chip-box: 56 x 56, corners 6, the surface variant; the icon 20 and a 14 line under it: "here", or empty
     chip: { width: 56, height: 56, borderRadius: 6, backgroundColor: color.mdSurfaceVariant, alignItems: "center", justifyContent: "center", gap: 2 },
-    chipLine: { height: 14 },
+    chipLine: { minHeight: 14, ...inkType("mono", 400, 11, 14), color: color.textMuted },
     main: { flex: 1, minWidth: 0, gap: 2 },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     title: { flexShrink: 1, ...inkType("body", 600, 17, 20.4), color: color.mdOnSurface },
@@ -42,7 +43,7 @@ export function AddressCard({ head, rows, onViewAll, viewAllLabel = "View all", 
         <View style={s.card as ViewStyle}>
           {rows.map((r, i) => (
             <View key={r.id} style={[s.row as ViewStyle, i < rows.length - 1 && s.rule]}>
-              <View style={s.chip as ViewStyle}>{r.icon}<View style={s.chipLine} /></View>
+              <View style={s.chip as ViewStyle}>{r.icon}<Text style={s.chipLine}>{r.caption ?? ""}</Text></View>
               <Pressable style={s.main as ViewStyle} onPress={r.onPress} accessibilityRole="button" accessibilityLabel={r.label} testID={`row-${r.id}`}>
                 <View style={s.titleRow as ViewStyle}>
                   <Text style={[s.title, r.dim && { color: tokens.color.textMuted }]} numberOfLines={1}>{r.title}</Text>
@@ -70,10 +71,10 @@ export function AddressCard({ head, rows, onViewAll, viewAllLabel = "View all", 
 }
 
 /** The row's icon by its label, as web picks it; in the on-surface colour, 20 (web: .ui-saved-card .ui-chip-box). */
-export const RowIcon: React.FC<{ label?: string; kind?: "clock" | "pin" }> = ({ label = "", kind }) => {
+export const RowIcon: React.FC<{ label?: string; kind?: "clock" | "pin"; here?: boolean }> = ({ label = "", kind, here = false }) => {
   const { tokens } = useInk();
   const muted = false;
-  const name = kind ?? (/home|ghar|nani|house/i.test(label) ? "home" : /office|work|shop/i.test(label) ? "briefcase" : "pin");
+  const name = kind ?? (here ? "send" : /home|ghar|nani|house/i.test(label) ? "home" : /office|work|shop/i.test(label) ? "briefcase" : "pin");
   return <InkIcon name={name} size={20} color={muted ? tokens.color.textMuted : tokens.color.mdOnSurface} />;
 };
 
@@ -84,9 +85,11 @@ export interface SavedAddressesListProps {
   onSelect: (id: string) => void;
   onMenu: (a: SavedAddress) => void;
   onViewAll?: () => void;
+  /** The row the phone is at (story 1608): its icon is web's arrow and "here" stands under it. */
+  hereId?: string | null;
 }
 
-export function SavedAddressesList({ head = "Saved addresses", rows, pickedId, onSelect, onMenu, onViewAll }: SavedAddressesListProps) {
+export function SavedAddressesList({ head = "Saved addresses", rows, pickedId, onSelect, onMenu, onViewAll, hereId = null }: SavedAddressesListProps) {
   return (
     <AddressCard
       testID="saved-addresses-list"
@@ -95,7 +98,7 @@ export function SavedAddressesList({ head = "Saved addresses", rows, pickedId, o
       rows={rows.map((a) => {
         const pinned = hasPoint(a);   // an old row with no pin cannot be picked; the tap sets its pin
         return {
-          id: a.id, icon: <RowIcon label={a.label} />, title: a.label, sub: pinned ? a.address : "Set the pin", dim: !pinned, selected: a.id === pickedId,
+          id: a.id, icon: <RowIcon label={a.label} here={a.id === hereId} />, caption: a.id === hereId ? "here" : "", title: a.label, sub: pinned ? a.address : "Set the pin", dim: !pinned, selected: a.id === pickedId,
           label: pinned ? `Serve at ${a.label}` : `${a.label} has no pin. Set the pin`,
           onPress: () => onSelect(a.id), menuLabel: `Edit or remove ${a.label}`, onMenu: () => onMenu(a),
         };
