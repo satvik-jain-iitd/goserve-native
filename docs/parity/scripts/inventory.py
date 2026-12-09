@@ -192,6 +192,21 @@ def build(web, commit):
                  "screen assigned from the set-up step's comment"]
         add(sid, "ST", "map", sid.split("-")[1], pictured.get(name, steps_file), "" if name in pictured else stepped.get(name, ""), "; ".join(facts))
 
+    # The port's own states for the staff apps (REQ-13): web's list has almost none for kitchen, rider and ops.
+    # They are read from this repo's capture-web/staffSteps.ts; each names the web screen it belongs to.
+    port_file = os.path.join(HERE, "capture-web", "staffSteps.ts")
+    if os.path.exists(port_file):
+        with open(port_file, encoding="utf-8") as f:
+            port_text = f.read()
+        for m in re.finditer(r'\{ name: "([a-z0-9-]+)", path: "([^"]+)", screen: "([A-Z])-(\w+)" \}', port_text):
+            name, path, app, screen = m.groups()
+            if name in pictured or name in stepped:
+                continue
+            if screen not in scr_id:
+                sys.exit(f"staffSteps.ts names a screen the inventory does not have: {screen}")
+            add(f"{scr_id[screen]}/{name}", "ST", "map", app, f"app/src/screens/{screen}.tsx", "",
+                f"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at {path}; not in web's picture list; no accepted picture")
+
     # Shared components.
     for f in walk(root, "app/src/ui", (".tsx",)):
         text = read(root, f)

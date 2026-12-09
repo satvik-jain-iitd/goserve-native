@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `4e7a10c` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `20176d7` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
-- **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
+- **Inventory:** 1126 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 521 items. Looked at: 178 (34%). Matched on a phone: 0 of 520. Not looked at: 343.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 547 items. Looked at: 178 (32%). Matched on a phone: 0 of 546. Not looked at: 369.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 922 | 17 | 43 | 0 | 2 | 115 | 0 | 1 |
+| All items | 948 | 17 | 43 | 0 | 2 | 115 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 50 | 50 |  |  |  |  |  |  |  |
+| States with a web picture | 76 | 76 |  |  |  |  |  |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -40,10 +40,10 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | App | Screens | States listed | States with a web picture | Not looked at | Missing | Differs | Matched | Not ported | Marked shortcuts | Screens web changed since the port |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Customer | 18 | 39 | 39 | 3 | 1 | 14 |  |  | 54 | 15 |
-| Kitchen | 5 | 2 | 2 | 2 |  | 3 |  |  | 11 | 3 |
-| Rider | 4 | 0 | 0 | 1 |  | 3 |  |  | 19 | 3 |
-| Admin | 10 | 9 | 8 | 2 |  | 8 |  |  | 13 | 4 |
-| Other pages | 3 | 0 | 0 | 2 |  |  |  | 1 |  |  |
+| Kitchen | 5 | 8 | 8 | 2 |  | 3 |  |  | 11 | 3 |
+| Rider | 4 | 11 | 11 | 1 |  | 3 |  |  | 19 | 3 |
+| Admin | 10 | 16 | 15 | 2 |  | 8 |  |  | 13 | 4 |
+| Other pages | 3 | 2 | 2 | 2 |  |  |  | 1 |  |  |
 
 A screen is a file; a state is one look of a screen (a sheet open, an error, an empty list). A state can be matched only when it is listed and has a web picture.
 
@@ -113,20 +113,20 @@ Open: 14. Answered: 7. Assumed from his words: 3.
 
 ## Next
 
-1. M7: the staff apps' states (plan and what was already read: `plans/M7-staff-states.md`). Web's picture list has 39 customer states, 9 admin, 2 kitchen, 0 rider. Write the state list for kitchen, rider and admin, take their web pictures in Day and Night, then run `fonts.py` again so any new display size gets its file (REQ-13).
+1. Staff states left open after M7: the health page, kitchen with alerts allowed, one state per admin settings block, the rider's door-code sheet, the ops screen with more than one order. Added when each screen is observed.
 2. The rest of the map: 97 web parts and library files with no native file of the same name, 95 server calls, 21 stored values, 29 assets, 21 motions. Each gets a native address or a finding.
 3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
 4. The Android rig is approved (DEC-09) and pushed; nothing is MATCHED until its first pictures are compared.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
-6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. Needed from the owner first: the app id (DEC-05), then the three repo secrets of DEC-24.
+6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. The app id is decided (DEC-05) and applied. Needed from the owner: run the secrets prompt (`prompts/github-secrets-setup-prompt.md`), and add the three missing Android apps and the four iPhone apps to the Firebase project.
 
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 22 | 2026-12-09 | agent | Builder | Foundation F6, first cut (WRK-0004): `.github/workflows/android-shots.yml` builds the customer app, starts an Android 14 emulator set to 412 x 915 dp at 3 pixels per dp, opens the app, takes a picture, runs the Maestro flows of `.maestro/customer/`, and pushes pictures and a report to the branch `parity/android-shots`, also when a step fails. Not run yet when this row was written: nothing here can run it. | `.github/workflows/android-shots.yml`, `.github/scripts/`, `.maestro/customer/first-screen.yaml` | built, first run not seen |
-| 23 | 2026-12-09 | agent | Lead | REQ-14: researched where React Native goes wrong on Android and iPhone (six searches, sources listed in the guide) and wrote `docs/architecture/react-native-build-guide.md`: 14 Android problems, 8 iPhone, 8 shared; what is written in React Native, Kotlin and Swift per ability; the build order; six habits for one app on both; where research changed the first guide. Each row is marked as checked today, measured in the repo, or long-known and not re-checked. | `docs/architecture/react-native-build-guide.md`, `13-stack.md` | reviewed |
-| 24 | 2026-12-09 | owner | Owner | Four answers in one message. DEC-09 yes (already built). DEC-20: the five extra Kotlin abilities now, with their screens (REQ-15). DEC-08: iPhone is in scope now (REQ-16). Keys: he will give them and offered chat; recorded as DEC-24 with the rule that nothing secret goes into chat or git. | `06-decisions.md`, `08-requirements.md`, `13-stack.md` | reviewed |
-| 25 | 2026-12-09 | agent | Checker | `expo prebuild --platform ios` in a scratch copy: the iPhone project of the customer app is generated, 14 fonts are registered in it, the lowest iPhone system is 16.4. Not built: that needs a Mac or a cloud builder. The Android rig's first report had not arrived when this row was written (the results branch did not exist yet). | scratch copy, not kept | reviewed |
-| 26 | 2026-12-09 | owner | Owner | DEC-05 answered: keep `in.goserve.customer`, so the native app updates the Play app. Said again: everything must work on Android and on iPhone. He also asked for a prompt that lets Claude Code on his computer set every GitHub secret with the GitHub CLI. | `06-decisions.md` | reviewed |
-| 27 | 2026-12-09 | agent | Builder | App ids set in all four apps, Android and iPhone: customer `in.goserve.customer`, rider `in.goserve.rider` (web's own ids), kitchen `in.goserve.kitchen`, admin `in.goserve.admin` (assumed, same family). 298 of 298 tests pass. Web's Firebase file lists only the customer app. Wrote `16-secrets.md`, the one list of secret names (no values), and `prompts/github-secrets-setup-prompt.md`, which reads that list, sets what is new through the GitHub CLI without showing a value, and can be run again. | `apps/*/app.json`, `16-secrets.md`, `prompts/github-secrets-setup-prompt.md` | built, not verified on a phone |
+| 28 | 2026-12-09 | agent | Checker | The Android rig's first run on GitHub (commit `cdc4a96`): unit tests passed, the Android project was generated, and the build was 84 tasks in when a later push cancelled it. The report still reached `parity/android-shots`, which proves the reporting path. The run for `fe1aa28` follows. | branch `parity/android-shots`, `customer/latest/run.json` | reviewed |
+| 29 | 2026-12-09 | agent | Checker | Claude Code on the owner's computer found five Group A values and asked whether the Supabase address starting `tmxyiz` is the test project. Checked in the web repo at `62d2cf4`: `tmxyiz` is `DEV_PROJECT` (goserve-dev), `vpuumn` is production, and web's integration tests refuse any other address than the first. Told the owner to say yes. Written into `16-secrets.md` with the rule that native refuses to talk to production in tests. | `16-secrets.md` | reviewed |
+| 30 | 2026-12-09 | owner | Owner | Five secrets set on GitHub by Claude Code on his computer, with his yes on the test project: the two Supabase values, the map tiles address, the web push public key, the Google web client id. | `16-secrets.md` | reviewed |
+| 31 | 2026-12-09 | agent | Builder | The rig now reports, by name only, which settings it can read; whether the address is the test server; whether the key is the public one and belongs to that server; and whether the test server answers one read-only call. Tried here with made-up values: a production-like address with a non-public key is flagged and no call is made. A newer push now waits for the run before it. | `.github/scripts/check-settings.sh`, `.github/workflows/android-shots.yml` | built, first run not seen |
+| 32 | 2026-12-09 | agent | Observer | Milestone M7 (REQ-13): the staff apps' states. 26 states written with web's own test helpers and captured at `62d2cf4` in Day and Night: kitchen 6, rider 11, admin 7, ops 2; 52 pictures with measured anchors. Each Day picture was looked at. Two were wrong on the first run and were fixed before anything was kept: every rider screen carried the "location is off" band (the capture phone gave no location), and a state named for the ops screen showed the "not allowed" gate. A page named health showed the landing page and was not kept. States in the inventory: 76 (customer 39, admin 16, rider 11, kitchen 8, ops 2); 75 have a web picture. | `scripts/capture-web/staffSteps.ts`, `evidence/web/62d2cf4/states/`, `evidence/web/README.md` | reviewed |
+| 33 | 2026-12-09 | agent | Builder | The staff screens draw the display font at two more sizes, 26 and 44, so `fonts.py` made two more files: 16 in all, 749 KB. 59 measured uses checked in Chromium: 23 same, 36 letter edges only, 0 differ. The script now writes the same bytes on every run (proved with two runs). 298 of 298 tests pass. | `packages/design-system/assets/fonts/`, `inkFonts.ts`, `evidence/fonts/62d2cf4/font-check.csv` | built, not verified on a phone |

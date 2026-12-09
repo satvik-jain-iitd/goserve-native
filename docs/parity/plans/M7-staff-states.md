@@ -2,7 +2,9 @@
 
 **Why:** REQ-13. Web's own picture list has 39 customer states, 9 admin, 2 kitchen and no rider state. A state can be matched only when it is listed and has a web picture, so the staff apps need their own list.
 
-**Status:** planned, not started. What is below was read from web's own tests at `62d2cf4` on 9 Dec 2026, so the next session does not have to find it again.
+**Status:** done on 9 Dec 2026 for the first list: 26 states captured in Day and Night (kitchen 6, rider 11, admin 7, ops 2). Left open: the health page, kitchen with alerts allowed, one state per admin settings block, the rider's door-code sheet. See `evidence/web/README.md`.
+
+What follows is the plan as it was written before the capture. What is below was read from web's own tests at `62d2cf4` on 9 Dec 2026, so the next session does not have to find it again.
 
 ## How web's tests reach a staff screen
 

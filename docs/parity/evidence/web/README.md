@@ -48,3 +48,16 @@ What this proves, and what it does not:
 
 - `docs/screens.txt` lists 39 states. Web's CI compares only these.
 - 9 more accepted pictures exist and have a set-up step, but no line in `docs/screens.txt`: `bill-far`, `bill-kitchen-changed`, `deliver-recents`, `menu-far-not-served`, `signin-code`, `signin-email`, `signin-number`, `signin-password`, `welcome-three`. They were rendered here like the rest.
+
+## Staff apps: the port's own states (9 Dec 2026, REQ-13)
+
+Web's picture list has 39 customer states, 9 admin, 2 kitchen and none for the rider or ops apps. `scripts/capture-web/staffSteps.ts` adds 26 states, each reached with web's own test helpers in the way web's own tests reach that screen: kitchen 6, rider 11, admin 7, ops 2. All 26 were captured in Day and Night at `62d2cf4`, and each Day picture was looked at.
+
+What to know when comparing against them:
+
+- **Kitchen states** carry the line "Alerts are blocked on this phone", because the capture browser has no permission for notifications. That is a real state of the screen, not the only one; the state with alerts allowed is still to be added.
+- **Rider states** are taken with the phone's location given, as a working rider's phone has it. `rider-location-off` is the same screen without it and shows the red band.
+- **`rider-delivered`** prints the time of delivery from the test server's own clock, so that one line differs from run to run.
+- **Not captured:** the health page. At this commit the address `/health` shows the site's landing page in the test set-up, so no picture was kept under that name. `kitchen-dishes` (web's own step) still fails at this commit.
+- These states have no accepted picture in web. They show web as it is at this commit; nobody on the web side has signed them off.
+

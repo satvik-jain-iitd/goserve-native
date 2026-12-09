@@ -7,12 +7,16 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { NINE, STEPS, screens } from "./screensSteps";
+import { STAFF, STAFF_STEPS } from "./zz-staffSteps";
 
 const OUT = process.env.PARITY_OUT ?? "parity-out";
 const SIZES = (process.env.PARITY_SIZES ?? "412x915").split(",").map((s) => s.split("x").map(Number) as [number, number]);
 const THEMES = (process.env.PARITY_THEMES ?? "day,night").split(",");
 const ONLY = (process.env.PARITY_ONLY ?? "").split(",").filter(Boolean);
 const PATH: Record<string, string> = Object.fromEntries(screens.map((s) => [s.name, s.path]));
+// The port's own states for the staff apps (REQ-13). A name web already has keeps web's step.
+const PORT_PATH: Record<string, string> = Object.fromEntries(STAFF.filter((s) => !(s.name in STEPS)).map((s) => [s.name, s.path]));
+const ALL = { ...STAFF_STEPS, ...STEPS };
 
 function measure() {
   const round = (n: number) => Math.round(n * 2) / 2;
@@ -64,7 +68,7 @@ function measure() {
   return { theme: document.documentElement.getAttribute("data-theme"), viewport: [vw, vh], title: document.title, url: location.pathname, anchors: out, animations: moving };
 }
 
-const names = Object.keys(STEPS).filter((n) => !ONLY.length || ONLY.includes(n));
+const names = Object.keys(ALL).filter((n) => !ONLY.length || ONLY.includes(n));
 for (const name of names) {
   for (const theme of THEMES) {
     for (const [w, h] of SIZES) {
@@ -72,7 +76,7 @@ for (const name of names) {
         await page.clock.install({ time: NINE });
         await page.setViewportSize({ width: w, height: h });
         if (theme === "night") await context.addInitScript(() => { try { window.localStorage.setItem("gs-theme", "night"); } catch { /* a page with no storage keeps Day */ } });
-        await STEPS[name](context, page, PATH[name] ?? "/customer/");
+        await ALL[name](context, page, PATH[name] ?? PORT_PATH[name] ?? "/customer/");
         await page.evaluate(() => document.fonts.ready);
         // The same rule as web's own picture test: shoot until two shots in a row are equal. A screen whose buttons wait for its
         // motion (story 1524) shows them only after the motion has ended, so one early shot would miss them.
@@ -90,7 +94,7 @@ for (const name of names) {
         const dir = `${OUT}/${name}`;
         mkdirSync(dir, { recursive: true });
         writeFileSync(`${dir}/web-${w}-${theme}.png`, shot);
-        writeFileSync(`${dir}/web-${w}-${theme}.anchors.json`, JSON.stringify({ state: name, listed: name in PATH, size: [w, h], shotsUntilStill: shots + 1, ...data }));
+        writeFileSync(`${dir}/web-${w}-${theme}.anchors.json`, JSON.stringify({ state: name, listed: name in PATH, list: name in PORT_PATH ? "port" : "web", size: [w, h], shotsUntilStill: shots + 1, ...data }));
       });
     }
   }

@@ -89,6 +89,32 @@ SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2
 SCR-C-OtpSheet/welcome,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome/,,
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
+SCR-K-KitchenGate/kitchen-not-staff,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-not-staff/,,
+SCR-K-KitchenScreen/kitchen-empty,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-empty/,,
+SCR-K-KitchenScreen/kitchen-new,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-new/,,
+SCR-K-KitchenScreen/kitchen-cooking,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-cooking/,,
+SCR-K-KitchenTools/kitchen-today,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-today/,,
+SCR-K-PickupCodeSheet/kitchen-enter-code,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-enter-code/,,
+SCR-R-RiderScreen/rider-location-off,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-location-off/,,
+SCR-R-RiderScreen/rider-empty,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-empty/,,
+SCR-R-RiderScreen/rider-pickup-one,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-pickup-one/,,
+SCR-R-RiderScreen/rider-pickup-many,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-pickup-many/,,
+SCR-R-RiderScreen/rider-on-the-way,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-on-the-way/,,
+SCR-R-RiderScreen/rider-at-door,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-at-door/,,
+SCR-R-RiderScreen/rider-collect,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-collect/,,
+SCR-R-MoneyNotCollectedSheet/rider-money-not-collected,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-money-not-collected/,,
+SCR-R-RiderScreen/rider-delivered,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-delivered/,,
+SCR-R-RiderScreen/rider-today,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-today/,,
+SCR-R-RiderScreen/rider-me,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-me/,,
+SCR-A-AdminGate/admin-not-admin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,,
+SCR-A-AdminScreen/admin-home,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-home/,,
+SCR-A-AdminCity/admin-city,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-city/,,
+SCR-A-AdminNumbers/admin-numbers,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-numbers/,,
+SCR-A-AdminSettings/admin-settings,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-settings/,,
+SCR-A-AdminDecisions/admin-rider-rules,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-rider-rules/,,
+SCR-A-AdminSim/admin-simulator,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-simulator/,,
+SCR-O-OpsScreen/ops-not-allowed,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/ops-not-allowed/,,
+SCR-O-OpsScreen/ops-ready-order,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/ops-ready-order/,,
 CMP-AdjustLines,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
 CMP-CodeBoxes,CMP,map,,UNOBSERVED,,FND-0114,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed; web changed its file after the port
 CMP-KadhaiIcon,CMP,map,,UNOBSERVED,,,,,2026-12-09,no native file of this name; it may live under another name. Settled when its screens are observed
@@ -1052,10 +1078,10 @@ AST-brand/thali/raita.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/rice.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/rotis.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/salad.png,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/anek-latin-latin-0.woff2,AST,map,packages/design-system/assets/fonts/AnekLatin_400Regular.ttf; packages/design-system/assets/fonts/AnekLatin_500Medium.ttf; packages/design-system/assets/fonts/AnekLatin_600SemiBold.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,3 files made from this web file; in Chromium 2 uses draw the same and 20 differ in letter edges only; not seen on a phone
-AST-fonts/bricolage-grotesque-latin-1.woff2,AST,map,packages/design-system/assets/fonts/BricolageGrotesque_600SemiBold_18.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_12.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_16.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_20.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_22.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_24.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_34.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_48.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,8 files made from this web file; in Chromium 0 uses draw the same and 9 differ in letter edges only; not seen on a phone
+AST-fonts/anek-latin-latin-0.woff2,AST,map,packages/design-system/assets/fonts/AnekLatin_400Regular.ttf; packages/design-system/assets/fonts/AnekLatin_500Medium.ttf; packages/design-system/assets/fonts/AnekLatin_600SemiBold.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,3 files made from this web file; in Chromium 2 uses draw the same and 25 differ in letter edges only; not seen on a phone
+AST-fonts/bricolage-grotesque-latin-1.woff2,AST,map,packages/design-system/assets/fonts/BricolageGrotesque_600SemiBold_18.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_12.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_16.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_20.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_22.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_24.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_26.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_34.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_44.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_48.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,10 files made from this web file; in Chromium 0 uses draw the same and 11 differ in letter edges only; not seen on a phone
 AST-fonts/caveat-600-latin.woff2,AST,map,packages/design-system/assets/fonts/Caveat_600SemiBold.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 1 uses draw the same and 0 differ in letter edges only; not seen on a phone
-AST-fonts/dm-mono-latin-2.woff2,AST,map,packages/design-system/assets/fonts/DMMono_400Regular.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 7 uses draw the same and 0 differ in letter edges only; not seen on a phone
+AST-fonts/dm-mono-latin-2.woff2,AST,map,packages/design-system/assets/fonts/DMMono_400Regular.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 8 uses draw the same and 0 differ in letter edges only; not seen on a phone
 AST-fonts/dm-mono-latin-3.woff2,AST,map,packages/design-system/assets/fonts/DMMono_500Medium.ttf,CODE-EQUAL,,FND-0120,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 12 uses draw the same and 0 differ in letter edges only; not seen on a phone
 AST-icons/admin-192.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/admin-512.png,AST,map,,UNOBSERVED,,,,,,
@@ -1144,4 +1170,4 @@ NAT-TOK-type.caption,NAT,map,packages/design-system/src/typography.ts (type.capt
 NAT-TOK-type.tiny,NAT,map,packages/design-system/src/typography.ts (type.tiny),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"native-only token, part of the old hand-typed set"
 NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.monoPrice),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"native-only token, part of the old hand-typed set"
 NAT-legacy-tokens,NAT,map,packages/design-system/src/tokens.ts,ORPHAN,,FND-0118,,E3: 05-tokens.csv,2026-12-09,"the old hand-typed token set, still read by the screens"
-NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native e6dfecf,2026-12-09,"the older font roles and type scale, still read by the screens"
+NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native 20176d7,2026-12-09,"the older font roles and type scale, still read by the screens"

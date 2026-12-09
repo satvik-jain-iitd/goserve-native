@@ -21,6 +21,7 @@ if [ ! -d "$RIG/app/node_modules" ]; then
   (cd "$RIG/app" && npm ci --ignore-scripts --no-audit --no-fund >/dev/null)
 fi
 cp "$HERE/parity-capture.spec.ts" "$RIG/app/tests/e2e/zz-parity-capture.spec.ts"
+cp "$HERE/staffSteps.ts" "$RIG/app/tests/e2e/zz-staffSteps.ts"
 cd "$RIG/app"
 npx --no-install playwright install chromium >/dev/null 2>&1 || true
 # A set-up step that fails at this commit does not stop the run: its state is listed as not captured.
