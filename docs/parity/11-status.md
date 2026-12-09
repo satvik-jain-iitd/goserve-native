@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `82e66d8` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `2c88a27` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 245 (44%). Matched on a phone: 0 of 549. Not looked at: 305.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 248 (45%). Matched on a phone: 0 of 549. Not looked at: 302.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 884 | 17 | 86 | 0 | 2 | 139 | 0 | 1 |
+| All items | 881 | 17 | 88 | 0 | 2 | 140 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 13 |  | 42 |  |  | 24 |  |  |
+| States with a web picture | 79 | 10 |  | 44 |  |  | 25 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -77,7 +77,7 @@ By proof: E3 115, E4 11, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 35 (BUILT 34, VERIFIED 1). Checks on Android: 5.
+Work items: 36 (BUILT 35, VERIFIED 1). Checks on Android: 5.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -116,6 +116,7 @@ Work items: 35 (BUILT 34, VERIFIED 1). Checks on Android: 5.
 | WRK-0033 | screen | riderLayout from web's phone-true numbers; the plain slip top; Pichhle din ported (story 1442); the money sheet and the location band on the shared parts | REQ-01 | BUILT | 8765dfc | Pixel hints 0.00 to 0.52%; the money sheet 1.28% (the blur). New: FND-0152, FND-0153. |
 | WRK-0034 | screen | adminLayout from web's phone-true numbers; the danger sheet frame shared; the server's default settings | REQ-01 | BUILT | 508b38d | Pixel hints 0.10 to 0.94%. New: FND-0154, FND-0155, FND-0156. |
 | WRK-0035 | fix | web dev ab68460 (stories 2021 and 2010) | REQ-01 | BUILT | 82e66d8 | FND-0145 follows web's fix; closes when main carries it. |
+| WRK-0036 | screen | the inner screen's hidden title; the simulator's rows, scenarios and Start over; Clear everything behind a flag | REQ-01 | BUILT | 2c88a27 | Pixel hints 0.02 to 0.24%; the clear sheet 1.88% (the blur). |
 
 ## Decisions for the owner
 
@@ -162,9 +163,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 72 | 2026-12-10 | agent | Builder | The kitchen's Today tab rebuilt (WRK-0031, `c2ce24e`): preview 0.39% Day, 0.80% Night, the rest the amount (Rs, DEC-22). Found on the way: web's `.ui-row` is content-box, so a row with its line is 53 high (65 tall), not 52. The small ghost button and web's veg mark are now shared. 366 of 366 tests pass. | `apps/kitchen/src/screens/KitchenScreen.tsx` |
 | 73 | 2026-12-10 | agent | Builder | The kitchen's Rider's code sheet rebuilt (WRK-0032, `8c73580`) to web as it is at 62d2cf4: 6 boxes now (FND-0107; 4 for an older order once the api says so). Preview 1.08% Day, 1.26% Night, the blur behind the sheet (FND-0143). Web's sheet head with its Close link and the code boxes are now shared parts (the rider's door code will use them). 368 of 368 tests pass. | `apps/kitchen/src/screens/PickupCodeSheet.tsx` |
 | 74 | 2026-12-10 | agent | Builder | The rider app rebuilt (WRK-0033, `8765dfc`): all eleven rider states, previews 0.00 to 0.52% (the rest the amount, Rs), the money sheet 1.28% (the blur behind it). Pichhle din (story 1442) was missing and is ported, with the server's default of 7 days (FND-0152). Found on the way: a browser's button row is border-box (52 with its line) while a div row is 53, and a radio in a form is 44 high (the Bill's 49 rows) but 20 elsewhere (46 rows). The slip top has had no zigzag since story 1163: the plain slip is now shared. 370 of 370 tests pass. | `apps/rider/src/screens/RiderScreen.tsx` |
 | 75 | 2026-12-10 | owner | Decider | The owner answered: build the blur behind sheets, with web's no-glass look below Android 12 (DEC-26); the pin map on a native map (DEC-06); and yes to the suggestions on DEC-19 (web's press look, font size capped at 1.3) and DEC-21 (pay at the door, as web). | `docs/parity/06-decisions.md` |
 | 76 | 2026-12-10 | agent | Builder | The admin app rebuilt (WRK-0034, `508b38d`): ten states, previews 0.10 to 0.94%. The kitchen page and the add forms draw their own head, as web. Native's settings now start from the server's own defaults (both ways at the door, 7 past days, the email code switch). New findings FND-0154 (Other pages), FND-0155 (typed times), FND-0156 (no photo picker). | `apps/admin-ops/src/screens/` |
 | 77 | 2026-12-10 | owner | Checker | The owner reports web's torn-top fix merged on dev (PR 2023, ab68460; story 2021 stays open until he sees prod). Checked through git: dev's head is ab68460 and main is still 62d2cf4. The same merge carries story 2009 (the Night bell and pin marks: the ink native already uses, DEC-25) and story 2010 (the Night On the way tag). Native follows both in `82e66d8` (WRK-0035). Web stays pinned at main until main carries them. | `packages/ui-components/src/InkSlip.tsx` |
+| 78 | 2026-12-10 | agent | Builder | Rider rules and the Simulator rebuilt (WRK-0036, `2c88a27`): previews 0.24% and 0.02%, Clear everything 1.88% (the blur behind it). Every admin state but the kitchen pin (a map, DEC-06) is now built. 373 of 373 tests pass. | `apps/admin-ops/src/screens/AdminSim.tsx` |
