@@ -106,7 +106,7 @@ SCR-R-MoneyNotCollectedSheet/rider-money-not-collected,ST,map,,UNOBSERVED,,,,E2:
 SCR-R-RiderScreen/rider-delivered,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-delivered/,,
 SCR-R-RiderScreen/rider-today,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-today/,,
 SCR-R-RiderScreen/rider-me,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-me/,,
-SCR-A-AdminGate/admin-not-admin,ST,map,apps/admin-ops/src/screens/AdminGate.tsx,DIFFERS,BUILT,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,2026-12-10,pass 1 built on StaffLanding from web's phone-true layout; pixel hint 0.25%; not seen on Android
+SCR-A-AdminGate/admin-not-admin,ST,map,apps/admin-ops/src/screens/AdminGate.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,2026-12-10,pass 1 built on StaffLanding from web's phone-true layout; pixel hint 0.25%; not seen on Android
 SCR-A-AdminScreen/admin-home,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-home/,,
 SCR-A-AdminCity/admin-city,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-city/,,
 SCR-A-AdminNumbers/admin-numbers,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-numbers/,,

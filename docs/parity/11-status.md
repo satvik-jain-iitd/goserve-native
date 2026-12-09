@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `e0bba21` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `c4552d0` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1126 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -14,7 +14,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 941 | 17 | 50 | 0 | 2 | 115 | 0 | 1 |
+| All items | 941 | 17 | 49 | 0 | 2 | 116 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 76 | 70 |  | 6 |  |  |  |  |  |
+| States with a web picture | 76 | 70 |  | 5 |  |  | 1 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
