@@ -1,0 +1,21 @@
+# Risks
+
+A row is never deleted. A risk that has passed is marked closed, with the date.
+
+| # | Risk | Early sign | Answer | State |
+|---|---|---|---|---|
+| R1 | No Android rig, so nothing can be `MATCHED` | Gate G3 cannot be reached | DEC-09. Until then the best status is `CODE-EQUAL`, and every report says so. | Open |
+| R2 | Web keeps moving (56 files in the six days after the port base) | The upstream watch lists changes at session start | Reset the touched rows. DEC-10. | Open |
+| R3 | A design review of the web screens is running at the same time | That review asks for changes to web | DEC-13 | Open |
+| R4 | Two builders in one repo | `origin/main` or `parity/port` moves between sessions | Fetch before every push. One writer at a time. | Open |
+| R5 | Text will not land within 1 dp, because the two engines draw letters differently | The type sheet of F1 shows a steady gap | Measure it in F1 on a phone, before any screen. Show the owner the limit once. | Open |
+| R6 | A native map cannot look like web's map | The first map capture | DEC-06 | Open |
+| R7 | Keys for the test backend, Firebase or Google sign-in are missing | A screen is parked at L5 | DEC-18. The owner creates and holds the keys. | Open |
+| R8 | The ledger is lost, because the workspace is temporary | The start ritual finds no ledger | Closed by DEC-14: the ledger is pushed to `parity/port` at every milestone. | Closed 9 Dec 2026 |
+| R9 | Old rule files in native steer another agent the wrong way | A new commit that follows `RULES.md` against web | Dated notes after DEC-01 to DEC-04 | Open |
+| R10 | The installed Expo and React Native are newer than what is remembered | A claim about what a style or a library can do | Read the documentation first; write the check in `13-stack.md` | Open |
+| R11 | The ledger grows too large to read | The owner cannot tell where things stand | He reads `11-status.md` and one screen at a time | Open |
+| R12 | The wrong app id or signing key makes an update on Google Play impossible | A release build is asked for | DEC-05 first | Open |
+| R13 | Building started before the map was finished and before the Android rig exists (REQ-09) | Fixes that cannot be checked on a phone pile up | Build only the shared foundations that code and tests can prove; mark each `CODE-EQUAL`, never `MATCHED`; get the rig before the first screen is closed | Open |
+| R14 | The guide's libraries may not fit Expo SDK 58, or may change what a user sees | A library check fails, or a press or a font looks unlike web | `13-stack.md` checks; DEC-19 | Open |
+| R15 | A CI emulator on a private repo uses paid minutes | A workflow file is proposed | The owner decides (DEC-09). No workflow is added without his yes. | Open |

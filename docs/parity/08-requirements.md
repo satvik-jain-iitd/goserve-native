@@ -1,0 +1,21 @@
+# Requirements: what the owner asked
+
+Traceability starts here. Each ask of the owner (Satvik) has an ID. Work that serves none of them is out of scope. His words were in Hinglish; they are given here in English.
+
+| ID | Date | His ask | Answered by | Proved when |
+|---|---|---|---|---|
+| REQ-01 | 9 Dec 2026 | Every screen of the web app, exactly as it is now, pixel by pixel, in React Native | The screen loop (Execution prompt, section 6) | Every state is `MATCHED` at L1 to L4 on Android, with web and Android pictures (E1 + E2) |
+| REQ-02 | 9 Dec 2026 | Fully native: no page opened in a shell, a WebView or a browser | Function map; foundations | No WebView package or import in the build (a scan), and `CAP-render` and `CAP-map` closed |
+| REQ-03 | 9 Dec 2026 | Use Android's native functions | The 25 `CAP` rows of `04-functions.csv` | Each `CAP` row closed on a phone, at L5 |
+| REQ-04 | 9 Dec 2026 | One screen at a time, with a full plan for each screen | Stages and the one-screen limit | One `plans/<SCR-ID>.md` per screen; never two screens in build at once |
+| REQ-05 | 9 Dec 2026 | First understand the goal and the current state; write a ledger: where each thing is and what is wrong | Phase 2, the map | Zero `UNOBSERVED` rows at map grain, in all four apps |
+| REQ-06 | 9 Dec 2026 | Work as a very sharp observer; define that person first | `prompts/observer-self-prompt.md` | Done 9 Dec 2026 |
+| REQ-07 | 9 Dec 2026 | Proper traceability, so that nothing is missed | The chain and `scripts/trace_check.py` | The trace check passes and the counters add up, every session |
+| REQ-08 | 9 Dec 2026 | Plan the execution, track the progress of everything, and write the execution prompt | `prompts/execution-self-prompt.md`; `11-status.md` | The board is made by script at the end of every session |
+| REQ-09 | 9 Dec 2026 | Build the native app now. Push the changes into the goserve-native repository at regular intervals, after every small milestone. Keep him informed. | Branch `parity/port`; one push and one short update per milestone | Every milestone in `07-log.md` names its pushed commit and the update sent |
+| REQ-10 | 9 Dec 2026 | Make no change to the existing PWA / TWA app in the GoServe main repo | Web is read only (Execution prompt, section 11) | No commit, branch or push by this work in `satvik-jain-iitd/GoServe` |
+| REQ-11 | 9 Dec 2026 | Follow the architecture guide he attached ("very important, you must follow it when building") | `refs/architecture-guide.md`; applied item by item in `13-stack.md` | Each `TEC` row of `13-stack.md` is adopted, or waits on a named decision |
+
+## Where two asks pull apart
+
+REQ-01 (exactly as web) and REQ-11 (the guide) agree on architecture and differ in a few visible places: press feedback, the font-size cap, features web does not have. These are not settled silently. They are DEC-19 to DEC-21 in `06-decisions.md`. Until he answers: what a user can see follows web (REQ-01); how it is built follows the guide (REQ-11).
