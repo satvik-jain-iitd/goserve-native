@@ -1,4 +1,4 @@
-# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at 81afbec
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at e6dfecf
 id,name,kind,scope,web_file,web_line,web_day,web_night,web_uses,ink_key,ink_day,ink_night,ink_result,native_token,native_day,native_night,result_day,result_night,native_uses,group,note
 TOK-bar-h,--bar-h,size,.ui-pending::after,app/src/ui/ui.css,1116,8px,8px,2,barH,8px,8px,same,,,,missing,missing,,local,"web declares it on .ui-pending::after only, read at 412x915"
 TOK-gs-action,--gs-action,colour,root,app/src/styles/tokens.css,2,#45654e,#c8d888,3,action,#45654e,#c8d888,same,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
@@ -20,7 +20,7 @@ TOK-gs-error,--gs-error,colour,root,app/src/styles/tokens.css,2,#b3261e,#ff8a80,
 TOK-gs-field-line,--gs-field-line,colour,.ui-bar,app/src/ui/ui.css,793,#848a84,#757e93,2,fieldLine,#848a84,#757e93,same,,,,missing,missing,,local,web declares it on .ui-bar only
 TOK-gs-first-top,--gs-first-top,size,.ui-landing,app/src/ui/ui.css,892,64px,64px,1,firstTop,64px,64px,same,,,,missing,missing,,local,"web declares it on .ui-landing only, read at 412x915; inside @media (max-height: 600px), @media (max-height: 700px)"
 TOK-gs-font,--gs-font,text,root,app/src/styles/tokens.css,7,"""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif","""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif",2,font,"""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif","""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif",same,font.body,AnekLatin_400Regular,AnekLatin_400Regular,differs,differs,62,font-family,native names one font face; files that load fonts in native: 0
-TOK-gs-font-display,--gs-font-display,text,root,app/src/styles/tokens.css,7,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",23,fontDisplay,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",same,font.display,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,differs,differs,71,font-family,native names one font face; files that load fonts in native: 0
+TOK-gs-font-display,--gs-font-display,text,root,app/src/styles/tokens.css,7,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",23,fontDisplay,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",same,font.display,BricolageGrotesque_800ExtraBold_24,BricolageGrotesque_800ExtraBold_24,differs,differs,71,font-family,native names one font face; files that load fonts in native: 0
 TOK-gs-font-mono,--gs-font-mono,text,root,app/src/styles/tokens.css,7,"""DM Mono"", ui-monospace, monospace","""DM Mono"", ui-monospace, monospace",44,fontMono,"""DM Mono"", ui-monospace, monospace","""DM Mono"", ui-monospace, monospace",same,font.mono,DMMono_500Medium,DMMono_500Medium,differs,differs,104,font-family,native names one font face; files that load fonts in native: 0
 TOK-gs-glass-blur,--gs-glass-blur,size,root,app/src/ui/ui.css,1228,10px,10px,6,glassBlur,10px,10px,same,,,,missing,missing,,glass,inside @layer gs-glass
 TOK-gs-glass-blur-back,--gs-glass-blur-back,size,root,app/src/ui/ui.css,1229,4px,4px,2,glassBlurBack,4px,4px,same,,,,missing,missing,,glass,inside @layer gs-glass
@@ -140,16 +140,16 @@ NAT-TOK-radius.lg,radius.lg,native-only,,,,,,,,,,,radius.lg,20px,20px,orphan,orp
 NAT-TOK-radius.xl,radius.xl,native-only,,,,,,,,,,,radius.xl,28px,28px,orphan,orphan,0,native-only,no web token has this value
 NAT-TOK-radius.full,radius.full,native-only,,,,,,,,,,,radius.full,999px,999px,orphan,orphan,1,native-only,same value as a mapped token
 NAT-TOK-elev.floating,elev.floating,native-only,,,,,,,,,,,elev.floating,"offset 0/4, radius 16, #263528 at 0.12, elevation 6","offset 0/4, radius 16, #263528 at 0.12, elevation 6",orphan,orphan,1,native-only,
-NAT-TOK-font.displayMedium,font.displayMedium,native-only,,,,,,,,,,,font.displayMedium,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,6,native-only,
-NAT-TOK-font.serif,font.serif,native-only,,,,,,,,,,,font.serif,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,orphan,orphan,5,native-only,
+NAT-TOK-font.displayMedium,font.displayMedium,native-only,,,,,,,,,,,font.displayMedium,BricolageGrotesque_600SemiBold_18,BricolageGrotesque_600SemiBold_18,orphan,orphan,6,native-only,
+NAT-TOK-font.serif,font.serif,native-only,,,,,,,,,,,font.serif,BricolageGrotesque_800ExtraBold_24,BricolageGrotesque_800ExtraBold_24,orphan,orphan,5,native-only,
 NAT-TOK-font.bodyMedium,font.bodyMedium,native-only,,,,,,,,,,,font.bodyMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,13,native-only,
-NAT-TOK-font.bodyBold,font.bodyBold,native-only,,,,,,,,,,,font.bodyBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,24,native-only,
+NAT-TOK-font.bodyBold,font.bodyBold,native-only,,,,,,,,,,,font.bodyBold,AnekLatin_600SemiBold,AnekLatin_600SemiBold,orphan,orphan,24,native-only,
 NAT-TOK-font.sans,font.sans,native-only,,,,,,,,,,,font.sans,AnekLatin_400Regular,AnekLatin_400Regular,orphan,orphan,3,native-only,
 NAT-TOK-font.sansMedium,font.sansMedium,native-only,,,,,,,,,,,font.sansMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,14,native-only,
-NAT-TOK-font.sansBold,font.sansBold,native-only,,,,,,,,,,,font.sansBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,5,native-only,
-NAT-TOK-font.sansSemiBold,font.sansSemiBold,native-only,,,,,,,,,,,font.sansSemiBold,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,
-NAT-TOK-type.hero,type.hero,native-only,,,,,,,,,,,type.hero,32px/38px BricolageGrotesque_700Bold,32px/38px BricolageGrotesque_700Bold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.display,type.display,native-only,,,,,,,,,,,type.display,22px/28px BricolageGrotesque_600SemiBold,22px/28px BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-font.sansBold,font.sansBold,native-only,,,,,,,,,,,font.sansBold,AnekLatin_600SemiBold,AnekLatin_600SemiBold,orphan,orphan,5,native-only,
+NAT-TOK-font.sansSemiBold,font.sansSemiBold,native-only,,,,,,,,,,,font.sansSemiBold,BricolageGrotesque_600SemiBold_18,BricolageGrotesque_600SemiBold_18,orphan,orphan,0,native-only,
+NAT-TOK-type.hero,type.hero,native-only,,,,,,,,,,,type.hero,32px/38px BricolageGrotesque_800ExtraBold_24,32px/38px BricolageGrotesque_800ExtraBold_24,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.display,type.display,native-only,,,,,,,,,,,type.display,22px/28px BricolageGrotesque_600SemiBold_18,22px/28px BricolageGrotesque_600SemiBold_18,orphan,orphan,0,native-only,no web size token has this size for this kind of text
 NAT-TOK-type.bodyLg,type.bodyLg,native-only,,,,,,,,,,,type.bodyLg,15px/22px AnekLatin_400Regular,15px/22px AnekLatin_400Regular,orphan,orphan,0,native-only,no web size token has this size for this kind of text
 NAT-TOK-type.caption,type.caption,native-only,,,,,,,,,,,type.caption,12px/16px AnekLatin_500Medium,12px/16px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
 NAT-TOK-type.tiny,type.tiny,native-only,,,,,,,,,,,type.tiny,11px/14px AnekLatin_500Medium,11px/14px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text

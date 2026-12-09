@@ -1,6 +1,7 @@
 export * from "./tokens";
 export * from "./typography";
 export * from "./ink";   // web's tokens, generated (docs/parity/scripts/gen_ink.py)
+export * from "./inkFonts";   // web's fonts as files, generated (docs/parity/scripts/fonts.py)
 
 
 // Web builds only: a tapped field shows it by its own border in the brand colour, never by the browser's blue ring

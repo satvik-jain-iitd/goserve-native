@@ -1,0 +1,53 @@
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; drawn by Chromium 158.0.8127.107; sample text: 'Hamburgefonstiv 0123456789 Rs\xa0320 GoServe Quality kitchen, 25 min.'; a pixel differs when its grey value differs by more than 24; solid pixels are those still different by more than 40 after a blur of 2 px; a made file is rounded to whole font units, the browser is not, so letter edges can differ by a part of a pixel
+family,asked_weight,size_px,anchors,example_state,made_file,drawn_weight,optical_size,browser_fakes_bold,web_width_px,made_width_px,different_pixels,solid_pixels,width_if_one_file_for_all_sizes_px,result
+Anek Latin,400,12,2,location-off,AnekLatin_400Regular.ttf,400,,,347.531,347.531,14,0,,letter edges only
+Anek Latin,400,13,28,bill,AnekLatin_400Regular.ttf,400,,,376.500,376.500,2,0,,letter edges only
+Anek Latin,400,14,174,order-sheet,AnekLatin_400Regular.ttf,400,,,405.453,405.453,9,0,,letter edges only
+Anek Latin,400,15,22,founder-note,AnekLatin_400Regular.ttf,400,,,434.406,434.406,1,0,,letter edges only
+Anek Latin,400,16,102,eta-working,AnekLatin_400Regular.ttf,400,,,463.375,463.375,62,0,,letter edges only
+Anek Latin,400,18,4,menu-far,AnekLatin_400Regular.ttf,400,,,521.297,521.297,59,0,,letter edges only
+Anek Latin,400,20,18,account,AnekLatin_400Regular.ttf,400,,,579.219,579.219,32,0,,letter edges only
+Anek Latin,400,22,6,remove-kitchen,AnekLatin_400Regular.ttf,400,,,637.141,637.141,7,0,,letter edges only
+Anek Latin,500,13,22,order-sheet,AnekLatin_500Medium.ttf,500,,,381.156,381.156,0,0,,same
+Anek Latin,500,16,24,eta-working,AnekLatin_500Medium.ttf,500,,,469.109,469.109,0,0,,same
+Anek Latin,600,13,14,order-sheet,AnekLatin_600SemiBold.ttf,600,,,391.281,391.281,28,0,,letter edges only
+Anek Latin,600,14,40,signin-password,AnekLatin_600SemiBold.ttf,600,,,421.375,421.391,74,0,,letter edges only
+Anek Latin,600,15,2,deliver-removed,AnekLatin_600SemiBold.ttf,600,,,451.469,451.484,35,0,,letter edges only
+Anek Latin,600,16,120,add-kitchen-location,AnekLatin_600SemiBold.ttf,600,,,481.578,481.578,37,0,,letter edges only
+Anek Latin,600,17,46,deliver-to,AnekLatin_600SemiBold.ttf,600,,,511.688,511.688,24,0,,letter edges only
+Anek Latin,600,18,120,add-kitchen-location,AnekLatin_600SemiBold.ttf,600,,,541.781,541.781,59,0,,letter edges only
+Anek Latin,600,20,2,deliver-empty,AnekLatin_600SemiBold.ttf,600,,,601.969,601.984,12,0,,letter edges only
+Anek Latin,600,22,10,pin-map,AnekLatin_600SemiBold.ttf,600,,,662.156,662.172,15,0,,letter edges only
+Anek Latin,700,14,6,orders,AnekLatin_600SemiBold.ttf,600,,,421.375,421.391,74,0,,letter edges only
+Anek Latin,700,15,4,founder-note,AnekLatin_600SemiBold.ttf,600,,,451.469,451.484,35,0,,letter edges only
+Anek Latin,700,16,10,pin-details,AnekLatin_600SemiBold.ttf,600,,,481.578,481.578,37,0,,letter edges only
+Anek Latin,900,17,4,deliver-to-search,AnekLatin_600SemiBold.ttf,600,,,511.688,511.688,24,0,,letter edges only
+Bricolage Grotesque,600,18,8,menu-far,BricolageGrotesque_600SemiBold_18.ttf,600,18,,604.969,604.938,102,0,544.766,letter edges only
+Bricolage Grotesque,800,11,18,deliver-to,BricolageGrotesque_800ExtraBold_12.ttf,800,12,,382.547,382.547,4,0,342.953,letter edges only
+Bricolage Grotesque,800,12,10,order-sheet,BricolageGrotesque_800ExtraBold_12.ttf,800,12,,417.328,417.328,1,0,374.141,letter edges only
+Bricolage Grotesque,800,16,18,eta-working,BricolageGrotesque_800ExtraBold_16.ttf,800,16,,553.625,553.609,58,0,498.844,letter edges only
+Bricolage Grotesque,800,20,2,account,BricolageGrotesque_800ExtraBold_20.ttf,800,20,,688.688,688.641,238,0,623.547,letter edges only
+Bricolage Grotesque,800,22,20,order-sheet,BricolageGrotesque_800ExtraBold_22.ttf,800,22,,755.703,755.734,144,0,685.906,letter edges only
+Bricolage Grotesque,800,24,94,add-kitchen-location,BricolageGrotesque_800ExtraBold_24.ttf,800,24,,822.141,822.125,175,0,748.250,letter edges only
+Bricolage Grotesque,800,34,12,eta-working,BricolageGrotesque_800ExtraBold_34.ttf,800,34,,1150.469,1150.469,521,0,1060.016,letter edges only
+Bricolage Grotesque,800,48,6,eta-big,BricolageGrotesque_800ExtraBold_48.ttf,800,48,,1594.969,1594.953,630,0,1496.500,letter edges only
+Caveat,600,34,2,founder-note,Caveat_600SemiBold.ttf,600,,,831.781,831.781,0,0,,same
+DM Mono,400,10,2,alerts-ask,DMMono_400Regular.ttf,400,,,396.000,396.000,0,0,,same
+DM Mono,400,11,36,pin-map,DMMono_400Regular.ttf,400,,,435.609,435.609,0,0,,same
+DM Mono,400,11.948,6,no-kitchen,DMMono_400Regular.ttf,400,,,472.734,472.734,0,0,,same
+DM Mono,400,12,306,add-kitchen-location,DMMono_400Regular.ttf,400,,,475.219,475.219,0,0,,same
+DM Mono,400,13,2,account,DMMono_400Regular.ttf,400,,,514.812,514.812,0,0,,same
+DM Mono,400,14,90,eta-working,DMMono_400Regular.ttf,400,,,554.406,554.406,0,0,,same
+DM Mono,400,20,6,order-sheet,DMMono_400Regular.ttf,400,,,792.000,792.000,0,0,,same
+DM Mono,500,11,8,menu-far,DMMono_500Medium.ttf,500,,,435.609,435.609,0,0,,same
+DM Mono,500,12,16,deliver-to,DMMono_500Medium.ttf,500,,,475.219,475.219,0,0,,same
+DM Mono,500,13,6,remove-kitchen,DMMono_500Medium.ttf,500,,,514.812,514.812,0,0,,same
+DM Mono,500,15,8,menu-far,DMMono_500Medium.ttf,500,,,594.016,594.016,0,0,,same
+DM Mono,500,16,2,menu-far,DMMono_500Medium.ttf,500,,,633.609,633.609,0,0,,same
+DM Mono,500,22,2,cancelled,DMMono_500Medium.ttf,500,,,871.203,871.203,0,0,,same
+DM Mono,500,28,18,eta-working,DMMono_500Medium.ttf,500,,,1108.812,1108.812,0,0,,same
+DM Mono,600,11,4,order-sheet,DMMono_500Medium.ttf,500,,yes,435.609,435.609,0,0,,same
+DM Mono,600,12,8,eta-working,DMMono_500Medium.ttf,500,,yes,475.219,475.219,0,0,,same
+DM Mono,600,14,6,remove-kitchen,DMMono_500Medium.ttf,500,,yes,554.406,554.406,0,0,,same
+DM Mono,700,12,42,remove-kitchen,DMMono_500Medium.ttf,500,,yes,475.219,475.219,0,0,,same
+DM Mono,700,16,6,bill,DMMono_500Medium.ttf,500,,yes,633.609,633.609,0,0,,same

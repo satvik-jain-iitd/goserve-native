@@ -23,6 +23,16 @@
       "ios",
       "android",
       "web"
+    ],
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "../../packages/design-system/assets/fonts"
+          ]
+        }
+      ]
     ]
   }
 }

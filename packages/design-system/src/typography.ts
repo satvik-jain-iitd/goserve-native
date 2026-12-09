@@ -1,14 +1,19 @@
+// Foundation F1 (docs/parity): every name here is a real font file in ../assets/fonts, made from web's own fonts by
+// docs/parity/scripts/fonts.py. Before, these names pointed at files no app loaded, so every text fell back to the phone's font.
+// Web has no Bricolage 700: its headings are 800, so `display` is the 800 file. Web holds Anek Latin at 600, so "bold" is 600.
+// The display font is drawn differently at each size; these older roles carry one size each (24 and 18). A rebuilt screen
+// asks `inkFont(kind, weight, size)` from ./inkFonts instead and gets the exact file.
 export const FontFamilies = {
-  display: "BricolageGrotesque_700Bold",
-  displayMedium: "BricolageGrotesque_600SemiBold",
-  serif: "BricolageGrotesque_700Bold",
+  display: "BricolageGrotesque_800ExtraBold_24",
+  displayMedium: "BricolageGrotesque_600SemiBold_18",
+  serif: "BricolageGrotesque_800ExtraBold_24",
   body: "AnekLatin_400Regular",
   bodyMedium: "AnekLatin_500Medium",
-  bodyBold: "AnekLatin_700Bold",
+  bodyBold: "AnekLatin_600SemiBold",
   sans: "AnekLatin_400Regular",
   sansMedium: "AnekLatin_500Medium",
-  sansBold: "AnekLatin_700Bold",
-  sansSemiBold: "BricolageGrotesque_600SemiBold",
+  sansBold: "AnekLatin_600SemiBold",
+  sansSemiBold: "BricolageGrotesque_600SemiBold_18",
   mono: "DMMono_500Medium"
 } as const;
 

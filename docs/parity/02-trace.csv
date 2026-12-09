@@ -822,9 +822,9 @@ TOK-gs-elev-up,TOK,map,packages/design-system/src/ink.ts (inkShadow.elevUp),CODE
 TOK-gs-error,TOK,map,packages/design-system/src/ink.ts (inkColor.error),CODE-EQUAL,,,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: color.error, Day same, Night same"
 TOK-gs-field-line,TOK,map,packages/design-system/src/ink.ts (inkColor.fieldLine),CODE-EQUAL,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: none"
 TOK-gs-first-top,TOK,map,packages/design-system/src/ink.ts (inkSize.firstTop),CODE-EQUAL,,FND-0004,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: none"
-TOK-gs-font,TOK,map,packages/design-system/src/typography.ts (font.body),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
-TOK-gs-font-display,TOK,map,packages/design-system/src/typography.ts (font.display),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
-TOK-gs-font-mono,TOK,map,packages/design-system/src/typography.ts (font.mono),DIFFERS,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"Day differs, Night differs"
+TOK-gs-font,TOK,map,packages/design-system/src/inkFonts.ts (inkFont); packages/design-system/src/ink.ts (inkFontStack.font),CODE-EQUAL,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,the families of this stack are font files made from web's own (foundation F1); a phone is not checked
+TOK-gs-font-display,TOK,map,packages/design-system/src/inkFonts.ts (inkFont); packages/design-system/src/ink.ts (inkFontStack.fontDisplay),CODE-EQUAL,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,the families of this stack are font files made from web's own (foundation F1); a phone is not checked
+TOK-gs-font-mono,TOK,map,packages/design-system/src/inkFonts.ts (inkFont); packages/design-system/src/ink.ts (inkFontStack.fontMono),CODE-EQUAL,,FND-0002,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,the families of this stack are font files made from web's own (foundation F1); a phone is not checked
 TOK-gs-glass-blur,TOK,map,packages/design-system/src/ink.ts (inkSize.glassBlur),CODE-EQUAL,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: none"
 TOK-gs-glass-blur-back,TOK,map,packages/design-system/src/ink.ts (inkSize.glassBlurBack),CODE-EQUAL,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: none"
 TOK-gs-glass-dark,TOK,map,packages/design-system/src/ink.ts (inkColor.glassDark),CODE-EQUAL,,FND-0003,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"equal in ink.ts, Day and Night, held by ink.test.ts; the old token: none"
@@ -1052,11 +1052,11 @@ AST-brand/thali/raita.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/rice.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/rotis.png,AST,map,,UNOBSERVED,,,,,,
 AST-brand/thali/salad.png,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/anek-latin-latin-0.woff2,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/bricolage-grotesque-latin-1.woff2,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/caveat-600-latin.woff2,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/dm-mono-latin-2.woff2,AST,map,,UNOBSERVED,,,,,,
-AST-fonts/dm-mono-latin-3.woff2,AST,map,,UNOBSERVED,,,,,,
+AST-fonts/anek-latin-latin-0.woff2,AST,map,packages/design-system/assets/fonts/AnekLatin_400Regular.ttf; packages/design-system/assets/fonts/AnekLatin_500Medium.ttf; packages/design-system/assets/fonts/AnekLatin_600SemiBold.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,3 files made from this web file; in Chromium 2 uses draw the same and 20 differ in letter edges only; not seen on a phone
+AST-fonts/bricolage-grotesque-latin-1.woff2,AST,map,packages/design-system/assets/fonts/BricolageGrotesque_600SemiBold_18.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_12.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_16.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_20.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_22.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_24.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_34.ttf; packages/design-system/assets/fonts/BricolageGrotesque_800ExtraBold_48.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,8 files made from this web file; in Chromium 0 uses draw the same and 9 differ in letter edges only; not seen on a phone
+AST-fonts/caveat-600-latin.woff2,AST,map,packages/design-system/assets/fonts/Caveat_600SemiBold.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 1 uses draw the same and 0 differ in letter edges only; not seen on a phone
+AST-fonts/dm-mono-latin-2.woff2,AST,map,packages/design-system/assets/fonts/DMMono_400Regular.ttf,CODE-EQUAL,,,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 7 uses draw the same and 0 differ in letter edges only; not seen on a phone
+AST-fonts/dm-mono-latin-3.woff2,AST,map,packages/design-system/assets/fonts/DMMono_500Medium.ttf,CODE-EQUAL,,FND-0120,,E2: evidence/fonts/62d2cf4/font-check.csv,2026-12-09,1 files made from this web file; in Chromium 12 uses draw the same and 0 differ in letter edges only; not seen on a phone
 AST-icons/admin-192.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/admin-512.png,AST,map,,UNOBSERVED,,,,,,
 AST-icons/admin-maskable-512.png,AST,map,,UNOBSERVED,,,,,,
@@ -1144,3 +1144,4 @@ NAT-TOK-type.caption,NAT,map,packages/design-system/src/typography.ts (type.capt
 NAT-TOK-type.tiny,NAT,map,packages/design-system/src/typography.ts (type.tiny),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"native-only token, part of the old hand-typed set"
 NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.monoPrice),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"native-only token, part of the old hand-typed set"
 NAT-legacy-tokens,NAT,map,packages/design-system/src/tokens.ts,ORPHAN,,FND-0118,,E3: 05-tokens.csv,2026-12-09,"the old hand-typed token set, still read by the screens"
+NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native e6dfecf,2026-12-09,"the older font roles and type scale, still read by the screens"

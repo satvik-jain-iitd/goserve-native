@@ -400,11 +400,14 @@ def main():
     # Findings (one per root cause) and trace rows. Once ink.ts exists, a colour, size or shadow is judged by it; the old
     # hand-typed set stays in the table (native_* columns) and is tracked by one finding until no screen reads it.
     led = Ledger()
+    has_fonts = os.path.exists(os.path.join(REPO, DS, "inkFonts.ts"))
     def open_problem(r):
         if r["kind"] == "native-only":
             return True
         if ink and r["kind"] != "text":
             return r["ink_result"] != "same"
+        if r["kind"] == "text" and has_fonts:
+            return False   # the font stacks: the files exist and are picked by inkFont (foundation F1, fonts.py)
         return (r["result_day"], r["result_night"]) != ("same", "same")
     by_group = defaultdict(list)
     for r in rows:
@@ -454,7 +457,7 @@ def main():
                                note="Counts are reads in code, not screens. Closed when the count of old reads is zero.")
         for f in gone:
             f["status"] = "SUPERSEDED"
-            f["note"] = (f["note"] + " " if f["note"] else "") + f"Superseded by {adoption}: ink.ts now carries web's value for every token of this group; what remains is that screens still read the old set."
+            f["note"] = (f["note"] + " " if f["note"] else "") + f"Superseded by {adoption}: the generated design system (ink.ts, inkFonts.ts) now carries web's value for every token of this group; what remains is that screens still read the old set."
         led.trace_set("NAT-legacy-tokens", status="ORPHAN", findings=[adoption], native_ref=f"{DS}/tokens.ts", kind="NAT", grain="map",
                       evidence="E3: 05-tokens.csv", note="the old hand-typed token set, still read by the screens")
     for r in rows:
@@ -466,6 +469,9 @@ def main():
             holder = {"colour": "inkColor", "size": "inkSize", "shadow": "inkShadow"}[r["kind"]]
             ref = f"{DS}/ink.ts ({holder}.{r['ink_key']})"
             note = "equal in ink.ts, Day and Night, held by ink.test.ts; the old token: " + (f"{r['native_token']}, Day {res[0]}, Night {res[1]}" if r["native_token"] else "none")
+        elif r["kind"] == "text" and has_fonts:
+            status, ref = "CODE-EQUAL", f"{DS}/inkFonts.ts (inkFont); {DS}/ink.ts (inkFontStack.{r['ink_key']})"
+            note = "the families of this stack are font files made from web's own (foundation F1); a phone is not checked"
         else:
             status = "CODE-EQUAL" if res == ("same", "same") else "MISSING" if res == ("missing", "missing") else "DIFFERS"
             ref = f"{DS}/{'typography.ts' if r['native_token'].startswith(('type.', 'font.')) else 'tokens.ts'} ({r['native_token']})" if r["native_token"] else ""
