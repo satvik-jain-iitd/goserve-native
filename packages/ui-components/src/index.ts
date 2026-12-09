@@ -16,3 +16,5 @@ export * from "./StaffLanding";
 export * from "./NoteBand";
 export * from "./DangerSheet";
 export * from "./InkTheme";
+export * from "./InkLanding";
+export * from "./InkMotion";

@@ -45,12 +45,16 @@ test("WelcomeScreen: every size, font and colour is web's measured one, in Day a
   assert.equal(day.screen.paddingHorizontal, 20);
   assert.equal(day.logo.height, 53);
   assert.equal(day.kicker.marginTop, 28);
-  assert.equal(day.slip.marginTop, 33);
+  // the paper starts 33 under the kicker (17 on a phone 600 high or less): landingFrame, held in InkLanding.test
   assert.deepEqual([day.slip.borderWidth, day.slip.paddingTop, day.slip.paddingHorizontal, day.slip.paddingBottom], [1, 12, 18, 18]);
   assert.deepEqual([day.google.height, day.google.borderRadius, day.way.width, day.chip.width, day.chip.marginRight], [56, 6, 214, 32, 12]);
   assert.deepEqual([day.sub.marginTop, day.thali.marginTop, day.terms.marginBottom], [8, 77, 16]);
   // type: family file, size, line box, letter spacing
   assert.deepEqual([day.kicker.fontFamily, day.kicker.fontSize, day.kicker.lineHeight, day.kicker.letterSpacing], ["DMMono_400Regular", 12, 17.4, 0.48]);
+  // a narrower phone (ui.css 515 to 520): the same line, smaller and with no spacing, so it still fits on one line
+  const { welcomeKicker } = require("./WelcomeScreen");
+  const k = (w: number) => { const x = welcomeKicker(w); return [x.fontSize, x.lineHeight, x.letterSpacing].map((n: number) => Math.round(n * 1000) / 1000); };
+  assert.deepEqual([k(412), k(390), k(389), k(360), k(354), k(320), k(0)], [[12, 17.4, 0.48], [12, 17.4, 0.48], [11.667, 16.917, 0], [11.667, 16.917, 0], [10, 14.5, 0], [10, 14.5, 0], [12, 17.4, 0.48]]);
   assert.deepEqual([day.title.fontFamily, day.title.fontSize, day.title.lineHeight, day.title.letterSpacing], ["BricolageGrotesque_800ExtraBold_24", 24, 24, -0.48]);
   assert.deepEqual([day.sub.fontFamily, day.sub.fontSize, day.sub.lineHeight], ["AnekLatin_400Regular", 14, 20.3]);
   assert.deepEqual([day.terms.fontFamily, day.terms.fontSize, day.terms.lineHeight], ["AnekLatin_400Regular", 13, 18.2]);

@@ -27,10 +27,10 @@ Module.prototype.require = function (this: any, request: string) {
 const [, , modPath, exportName, theme = "day", out = "preview.html"] = process.argv;
 const root = path.resolve(__dirname, "../../../..");
 const { AppRegistry } = require("react-native");
-const { InkThemeProvider } = require("@goserve/ui-components");
+const { InkThemeProvider, InkMotionProvider } = require("@goserve/ui-components");
 const Screen = require(path.resolve(root, modPath))[exportName];
 const store = { getItem: () => (theme === "night" ? "night" : null), setItem: () => {}, removeItem: () => {} };
-AppRegistry.registerComponent("Preview", () => () => React.createElement(InkThemeProvider, { store }, React.createElement(Screen, { onVerified: () => {} })));
+AppRegistry.registerComponent("Preview", () => () => React.createElement(InkThemeProvider, { store }, React.createElement(InkMotionProvider, { still: true }, React.createElement(Screen, new Proxy({}, { get: (_t, k) => (typeof k === "string" && /^on[A-Z]/.test(k) ? () => {} : undefined) })))));
 const { element, getStyleElement } = AppRegistry.getApplication("Preview");
 const body = renderToStaticMarkup(element);
 const css = renderToStaticMarkup(getStyleElement());

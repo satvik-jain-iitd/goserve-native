@@ -39,3 +39,46 @@ test("AlertsAskScreen: copy and action contracts match canonical origin/main", (
   mockOnNotNow();
   assert.strictEqual(action, "not_now");
 });
+
+// Parity pass 1 (docs/parity, state "alerts-ask" at web 62d2cf4, measured at 412 x 915).
+test("AlertsAskScreen: web's words in web's order", () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const React = require("react");
+  const h: string = renderToStaticMarkup(React.createElement(AlertsAskScreen, { onTurnOn: () => {}, onNotNow: () => {} }));
+  const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+  const order = [at("Hot meals from our kitchen for you in 20 mins"), at("Get order alerts"), at("We tell you when your food leaves the kitchen and when it is at your door."),
+    at('data-testid="alerts-bell"'), at("GOSERVE · now"), at("Your thali is at the door"), at("You can turn this on later in You."),
+    at("I&#x27;ll check the app myself"), at("Turn on alerts")];
+  assert.deepStrictEqual(order, [...order].sort((a, b) => a - b), "the parts are not in web's order");
+  assert.ok(!h.includes("githubusercontent"), "the logo is inside the app");
+});
+
+test("AlertsAskScreen: sizes, fonts and colours are web's, Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { alertsAskLayout, alertsAskHero } = require("./AlertsAskScreen");
+  const d = alertsAskLayout(ink("day")), n = alertsAskLayout(ink("night"));
+  assert.deepStrictEqual([d.why.marginTop, d.why.fontFamily, d.why.fontSize, d.why.lineHeight], [6, "AnekLatin_400Regular", 14, 18.9]);
+  assert.deepStrictEqual([d.sample.paddingVertical, d.sample.paddingHorizontal, d.sample.gap, d.sample.borderRadius, d.sample.borderWidth], [10, 14, 10, 14, 1]);
+  assert.deepStrictEqual([d.sample.backgroundColor, d.sample.borderColor, n.sample.backgroundColor, n.sample.borderColor], ["#ffffff", "#bfcfb4", "#1c2740", "#5e6b88"]);
+  assert.deepStrictEqual([d.tile.width, d.tile.borderRadius, d.tile.backgroundColor, n.tile.backgroundColor], [28, 8, "#45654e", "#c8d888"]);
+  assert.deepStrictEqual([d.from.fontFamily, d.from.fontSize, d.from.lineHeight, d.from.letterSpacing], ["DMMono_400Regular", 10, 12.5, 0.4]);
+  assert.deepStrictEqual([d.said.fontFamily, d.said.fontSize, d.said.lineHeight, d.said.color, n.said.color], ["AnekLatin_600SemiBold", 14, 17.5, "#263528", "#e8ecf5"]);
+  assert.deepStrictEqual([d.later.fontSize, d.later.lineHeight, d.later.marginBottom, d.gap.height], [13, 18.2, 8, 12]);
+  // web moves the bell and the sample by the height of the phone (ui.css 899, 1046, 1177 to 1184)
+  assert.deepStrictEqual(alertsAskHero(915), { bellTop: 226, bellSize: 96, bellIcon: 48, sampleTop: 344, sampleShown: true });
+  assert.deepStrictEqual(alertsAskHero(780), { bellTop: 226, bellSize: 96, bellIcon: 48, sampleTop: 334, sampleShown: true });
+  assert.deepStrictEqual(alertsAskHero(740), { bellTop: 209, bellSize: 70, bellIcon: 36, sampleTop: 334, sampleShown: false });
+  assert.deepStrictEqual(alertsAskHero(568), { bellTop: 155, bellSize: 70, bellIcon: 36, sampleTop: 334, sampleShown: false });
+  assert.deepStrictEqual(alertsAskHero(0), alertsAskHero(915));
+});
+
+test("AlertsAskScreen: the buttons wait for the sample alert; with motion off they are there at once", () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const React = require("react");
+  const { InkMotionProvider } = require("@goserve/ui-components");
+  const el = React.createElement(AlertsAskScreen, { onTurnOn: () => {}, onNotNow: () => {} });
+  const waiting = (h: string) => (h.match(/aria-disabled="true"/g) ?? []).length;
+  assert.strictEqual(waiting(renderToStaticMarkup(el)), 2, "first frame: both buttons keep their place and wait");
+  assert.strictEqual(waiting(renderToStaticMarkup(React.createElement(InkMotionProvider, { still: true }, el))), 0, "motion off: both buttons are ready");
+});
+

@@ -1,21 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Image,
-  StyleSheet,
-  Animated,
-  ActivityIndicator,
-  Platform,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { BellBadge } from "../components/BellBadge";
-import { AlertSampleDrop } from "../components/AlertSampleDrop";
-import { TornTop } from "@goserve/ui-components";
+// The customer's "Get order alerts" step, state "alerts-ask". Web: app/src/screens/AlertsAsk.tsx and ui.css
+// (.ui-slip-why, .ui-bellbadge, .ui-hero-abs, .ui-alert-sample, .ui-slip-later, .ui-await / .ui-arrive).
+// Parity pass 1 (docs/parity, 10 Dec 2026): rebuilt from web's rules and measured layout at 62d2cf4, 412 x 915,
+// Day and Night (docs/parity/evidence/web/62d2cf4/states/alerts-ask). The record is docs/parity/screens/SCR-C-AlertsAsk.md.
+import React, { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { InkBadge, InkButton, InkLanding, inkType, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 
 export interface AlertsAskScreenProps {
   busy?: boolean;
@@ -23,340 +13,124 @@ export interface AlertsAskScreenProps {
   onNotNow: () => void;
 }
 
-// Flat full-width hairline divider replacing bumpy sawtooth
-const FlatDivider: React.FC = () => {
-  return <View style={styles.flatDivider} />;
-};
+// Web's bell (AlertsAsk.tsx): two strokes on a 24 box, round ends.
+const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size, stroke, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <Path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+  </Svg>
+);
 
 /**
- * Story S1.2c (XS): AlertsAskScreen 1:1 Assembly & Parity
- * Modeled directly after canonical GoServe origin/main:app/src/screens/AlertsAsk.tsx:
- * 1. Brand header (lockup image, zigzag divider, kicker: "Hot meals from our kitchen for you in 20 mins")
- * 2. Torn-top paper slip card (.ui-slip) with perforation
- * 3. Title: "Get order alerts"
- * 4. Reason: "We tell you when your food leaves the kitchen and when it is at your door."
- * 5. BellBadge (96x96 soft lime circular badge with deep green bell)
- * 6. AlertSampleDrop (sample alert dropping in: "GOSERVE · now / Your thali is at the door")
- * 7. Later note: "You can turn this on later in You."
- * 8. Two action buttons:
- *    - Ghost: "I'll check the app myself" (onNotNow)
- *    - Primary pill: "Turn on alerts" (onTurnOn)
+ * Where web puts the bell and the sample alert, by the height of the phone (ui.css 899, 1040 to 1047, 1177 to 1184):
+ *   - the bell is 96 wide with a 48 icon, 220 from the slip's top; on a phone 760 high or less it is 70 with a 36
+ *     icon at 203; at 600 or less it sits at 149
+ *   - the sample alert sits at 338, at 328 on a phone 820 high or less, and is left out at 760 or less
+ * Web measures from the slip's box, which starts 7 below the paper's edge; native's slip starts at the edge with a
+ * 1 px line, so 6 is added to web's numbers.
  */
-export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({
-  busy = false,
-  onTurnOn,
-  onNotNow,
-}) => {
-  const insets = useSafeAreaInsets();
-  const [buttonsVisible, setButtonsVisible] = useState(true);
-
-  // Motion Animations
-  const riseAnim = useRef(new Animated.Value(24)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const buttonFadeAnim = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 350,
-        useNativeDriver: true,
-      }),
-      Animated.spring(riseAnim, {
-        toValue: 0,
-        tension: 50,
-        friction: 8,
-        useNativeDriver: true,
-      }),
-      Animated.timing(buttonFadeAnim, {
-        toValue: 1,
-        duration: 350,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
-  const handleAlertDropComplete = () => {
-    setButtonsVisible(true);
-    Animated.timing(buttonFadeAnim, {
-      toValue: 1,
-      duration: 250,
-      useNativeDriver: true,
-    }).start();
+export const alertsAskHero = (screenHeight: number) => {
+  const h = screenHeight > 0 ? screenHeight : 915;   // a height not known yet is taken as a tall phone
+  const short = h <= 760;
+  return {
+    bellTop: (h <= 600 ? 149 : short ? 203 : 220) + 6,
+    bellSize: short ? 70 : 96,
+    bellIcon: short ? 36 : 48,
+    sampleTop: (h <= 820 ? 328 : 338) + 6,
+    sampleShown: !short,
   };
-
-  return (
-    <View style={styles.screenContainer}>
-      <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContainer,
-          {
-            paddingTop: Math.max(insets.top, 20) + 12,
-            paddingBottom: 170, // Clearance for bottom docked thumb-zone CTA bar
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Brand Header */}
-        <View style={styles.header}>
-          <Image
-            source={{
-              uri: "https://raw.githubusercontent.com/satvik-jain-iitd/GoServe/dev/app/public/brand/lockup-day.png",
-            }}
-            style={styles.logoImage as any}
-            resizeMode="contain"
-          />
-          <FlatDivider />
-          <Text style={styles.kicker}>
-            Hot meals from our kitchen for you in 20 mins
-          </Text>
-        </View>
-
-        {/* Torn-top paper slip card */}
-        <Animated.View
-          style={[
-            styles.slipCard,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: riseAnim }],
-            },
-          ]}
-        >
-          {/* Signature Torn Top Perforated Sawtooth (origin/main:app/src/ui/index.tsx) */}
-          <TornTop style={styles.tornTop} fillColor="#FDFCFA" strokeColor="#D2D6CC" />
-
-          <View style={styles.slipBody}>
-            {/* Title & Reason */}
-            <Text style={styles.slipTitle}>Get order alerts</Text>
-            <Text style={styles.slipWhy}>
-              We tell you when your food leaves the kitchen and when it is at your door.
-            </Text>
-
-            {/* Circular 96px Bell Hero Badge */}
-            <View style={styles.badgeSection}>
-              <BellBadge size={96} />
-            </View>
-
-            {/* Drop-in sample alert card */}
-            <AlertSampleDrop
-              delayMs={500}
-              onDropComplete={handleAlertDropComplete}
-            />
-
-            {/* Later notice */}
-            <Text style={styles.slipLater}>
-              You can turn this on later in You.
-            </Text>
-          </View>
-        </Animated.View>
-      </ScrollView>
-
-      {/* Bottom Docked CTA Bar: Primary CTA at bottom (closest to thumb), Alternative on top */}
-      <Animated.View
-        style={[
-          styles.bottomCtaContainer,
-          {
-            paddingBottom: Math.max(insets.bottom, 16) + 4,
-            opacity: buttonsVisible ? buttonFadeAnim : 0,
-          },
-        ]}
-        pointerEvents={buttonsVisible ? "auto" : "none"}
-      >
-        {/* Alternative Option ON TOP: Ghost Button (Square 6px) */}
-        <TouchableOpacity
-          style={styles.ghostButton}
-          onPress={onNotNow}
-          disabled={busy}
-          activeOpacity={0.75}
-          testID="alerts-not-now-button"
-          accessibilityRole="button"
-          accessibilityLabel="I'll check the app myself"
-        >
-          <Text style={styles.ghostButtonText}>
-            I'll check the app myself
-          </Text>
-        </TouchableOpacity>
-
-        {/* Primary Action AT BOTTOM: Turn on alerts (Thumb Zone, Square 6px) */}
-        <TouchableOpacity
-          style={[styles.primaryButton, busy && styles.disabledButton]}
-          onPress={onTurnOn}
-          disabled={busy}
-          activeOpacity={0.88}
-          testID="alerts-turn-on-button"
-          accessibilityRole="button"
-          accessibilityLabel="Turn on alerts"
-        >
-          {busy ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Text style={styles.primaryButtonText}>Turn on alerts</Text>
-          )}
-        </TouchableOpacity>
-      </Animated.View>
-    </View>
-  );
 };
 
-const styles = StyleSheet.create({
-  screenContainer: {
-    flex: 1,
-    backgroundColor: Palette.cream,
-  },
-  scrollContainer: {
-    paddingHorizontal: Spacing.md,
-    alignItems: "center",
-  },
-  header: {
-    alignItems: "center",
-    width: "100%",
-    marginBottom: Spacing.sm,
-  },
-  logoImage: {
-    width: 260,
-    height: 42,
-  },
-  flatDivider: {
-    width: "100%",
-    maxWidth: 320,
-    height: 1,
-    backgroundColor: "rgba(38, 53, 40, 0.15)",
-    marginVertical: 10,
-  },
-  kicker: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 11,
-    color: Palette.textMuted,
-    letterSpacing: 0.4,
-    textAlign: "center",
-  },
-  slipCard: {
-    position: "relative",
-    width: "100%",
-    maxWidth: 390,
-    alignSelf: "center",
-    marginHorizontal: "auto",
-    backgroundColor: "#FDFCFA",
-    borderWidth: 1.5,
-    borderTopWidth: 0,
-    borderColor: "#D2D6CC",
-    borderBottomLeftRadius: Radius.sm,
-    borderBottomRightRadius: Radius.sm,
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
-    shadowColor: "#263528",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 6,
-    marginTop: 18,
-    marginBottom: Spacing.sm,
-  },
-  tornTop: {
-    position: "absolute",
-    top: -9.5,
-    left: -1.5,
-    right: -1.5,
-    height: 10,
-    ...(Platform.OS === "web" ? ({ width: "calc(100% + 3px)" } as any) : { width: undefined }),
-  },
-  slipBody: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg + 4,
-    alignItems: "center",
-  },
-  slipTitle: {
-    fontFamily: FontFamilies.display,
-    fontSize: 22,
-    fontWeight: "700",
-    color: Palette.ink,
-    letterSpacing: -0.4,
-    marginBottom: 6,
-    textAlign: "center",
-  },
-  slipWhy: {
-    fontFamily: FontFamilies.body,
-    fontSize: 14,
-    lineHeight: 19,
-    color: Palette.textMuted,
-    textAlign: "center",
-    marginBottom: Spacing.md,
-    paddingHorizontal: 8,
-  },
-  badgeSection: {
-    marginVertical: Spacing.xs,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  slipLater: {
-    fontFamily: FontFamilies.body,
-    fontSize: 13,
-    lineHeight: 18,
-    color: Palette.textMuted,
-    textAlign: "center",
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.sm,
-  },
-  bottomCtaContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    maxWidth: 440,
-    marginHorizontal: "auto",
-    backgroundColor: Palette.cream,
-    paddingHorizontal: Spacing.md,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(38, 53, 40, 0.08)",
-    shadowColor: Palette.ink,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 8,
-    gap: 8,
-  },
-  primaryButton: {
-    width: "100%",
-    backgroundColor: Palette.forestGreen,
-    height: 50,
-    borderRadius: Radius.sm, // Strict 6px square corners
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: Palette.forestGreen,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.22,
-    shadowRadius: 6,
-    elevation: 4,
-    ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as any) : {}),
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    fontFamily: FontFamilies.display,
-    fontSize: 15.5,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 0.2,
-  },
-  ghostButton: {
-    width: "100%",
-    height: 48,
-    backgroundColor: "#FFFFFF",
-    borderRadius: Radius.sm, // Strict 6px square corners
-    borderWidth: 1.5,
-    borderColor: "rgba(38, 53, 40, 0.22)",
-    justifyContent: "center",
-    alignItems: "center",
-    ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as any) : {}),
-  },
-  ghostButtonText: {
-    fontFamily: FontFamilies.body,
-    fontSize: 14.5,
-    fontWeight: "600",
-    color: Palette.ink,
-  },
-});
+/** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
+export const alertsAskLayout = ({ color, shadow }: InkTokens) =>
+  ({
+    // .ui-slip-why: 39, 238.5, 334 x 38 (two lines); Anek Latin 400 at 14 / 18.9
+    why: { marginTop: 6, ...inkType("body", 400, 14, 18.9), textAlign: "center", color: color.textMuted },
+    hero: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+    // .ui-alert-sample: 220 x 52 at 96, 540.5; padding 10 and 14; gap 10; corners 14; a 1 px line; shadow --gs-shadow-s
+    sample: {
+      flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14,
+      backgroundColor: color.raised, borderWidth: 1, borderColor: color.mdOutlineVariant, boxShadow: [...shadow.shadowS],
+    },
+    tile: { width: 28, height: 28, borderRadius: 8, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },
+    from: { ...inkType("mono", 400, 10, 12.5), letterSpacing: 0.4, color: color.textMuted },
+    said: { ...inkType("body", 600, 14, 17.5), color: color.inkGreen },
+    foot: { marginTop: "auto" },
+    // .ui-slip-later: 39, 722, 334 x 18; Anek Latin 400 at 13 / 18.2; the first button starts 8 below it
+    later: { marginBottom: 8, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },
+    gap: { height: 12 },
+  }) as const;
+
+// Web: ui-alert-drop, 450 ms, cubic-bezier(.2, .7, .2, 1), after 600 ms; from 14 above and clear, to its place.
+const DROP = { delay: 600, duration: 450, easing: Easing.bezier(0.2, 0.7, 0.2, 1), from: -14 };
+// Web: ui-fade-in on .ui-arrive, 250 ms, ease-out.
+const ARRIVE = { duration: 250, easing: Easing.bezier(0, 0, 0.58, 1) };
+
+export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, onTurnOn, onNotNow }) => {
+  const { tokens } = useInk();
+  const { height } = useWindowDimensions();
+  const s = alertsAskLayout(tokens);
+  const hero = alertsAskHero(height);
+  const { still } = useInkMotion();
+  const drop = useRef(new Animated.Value(still ? 1 : 0)).current;
+  const arrive = useRef(new Animated.Value(still ? 1 : 0)).current;
+  // Web (story 1524): the two buttons show when the sample alert has landed; their space is kept until then.
+  const [landed, setLanded] = useState(still);
+
+  useEffect(() => {
+    let gone = false;
+    // Web's .ui-arrive: the buttons fade in over 250 ms (ease-out); with motion off they are simply there.
+    const show = (fade: boolean) => {
+      if (gone) return;
+      setLanded(true);
+      if (fade) Animated.timing(arrive, { toValue: 1, duration: ARRIVE.duration, easing: ARRIVE.easing, useNativeDriver: true }).start();
+      else arrive.setValue(1);
+    };
+    const atOnce = () => { drop.setValue(1); show(false); };
+    if (still) { atOnce(); return; }
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (gone) return;
+      if (reduce) { atOnce(); return; }                   // web: no motion when the phone asks for less
+      if (!hero.sampleShown) { show(true); return; }      // a short phone has no sample alert to wait for
+      // The buttons come when the drop ends, however it ends (web waits for the motion's own end, never a second clock).
+      Animated.timing(drop, { toValue: 1, delay: DROP.delay, duration: DROP.duration, easing: DROP.easing, useNativeDriver: true }).start(() => show(true));
+    }).catch(atOnce);
+    return () => { gone = true; };
+  }, [arrive, drop, hero.sampleShown, still]);
+
+  return (
+    <InkLanding title="Get order alerts" label="Order alerts" hero testID="alerts-ask">
+      <Text style={s.why} textBreakStrategy="balanced">We tell you when your food leaves the kitchen and when it is at your door.</Text>
+
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.hero as ViewStyle, { top: hero.bellTop }]}>
+        {/* .ui-bellbadge: a round soft-lime disc; the bell's colour is InkBadge's (Night differs from web by the owner's rule, DEC-25) */}
+        <InkBadge testID="alerts-bell" size={hero.bellSize}>
+          {(mark) => <Bell size={hero.bellIcon} stroke={1.8} color={mark.color} />}
+        </InkBadge>
+      </View>
+      {hero.sampleShown && (
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.hero as ViewStyle, { top: hero.sampleTop }]}>
+          <Animated.View
+            testID="alerts-sample"
+            style={[s.sample as ViewStyle, { opacity: drop, transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [DROP.from, 0] }) }] }]}
+          >
+            <View style={s.tile}><Bell size={16} stroke={2.2} color={tokens.color.mdOnPrimary} /></View>
+            <View>
+              <Text style={s.from}>GOSERVE · now</Text>
+              <Text style={s.said}>Your thali is at the door</Text>
+            </View>
+          </Animated.View>
+        </View>
+      )}
+
+      <View style={s.foot}>
+        <Text style={s.later}>You can turn this on later in You.</Text>
+        <Animated.View style={{ opacity: arrive }}>
+          <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" disabled={busy} waiting={!landed} onPress={onNotNow} />
+          <View style={s.gap} />
+          <InkButton testID="alerts-turn-on-button" label="Turn on alerts" disabled={busy} waiting={!landed} onPress={onTurnOn} />
+        </Animated.View>
+      </View>
+    </InkLanding>
+  );
+};
