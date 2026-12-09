@@ -1,0 +1,50 @@
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f. different_pixels: a channel differs by more than 24. solid_pixels: still different after both pictures are softened (blur 2, gap 40). same: 10 pixels or fewer (web's own gate). letter edges only: 20 solid pixels or fewer.
+state,in_screens_txt,result,different_pixels,percent,solid_pixels,box,accepted
+account,yes,letter edges only,10527,2.792,0,,app/tests/e2e/screens-baseline/account.png
+add-dish,yes,letter edges only,60,0.016,0,,app/tests/e2e/screens-baseline/add-dish.png
+add-kitchen-location,yes,letter edges only,8786,2.331,0,,app/tests/e2e/screens-baseline/add-kitchen-location.png
+add-kitchen,yes,letter edges only,5334,1.415,0,,app/tests/e2e/screens-baseline/add-kitchen.png
+alerts-ask,yes,differs,6147,1.631,40,x150-280 y215-226,app/tests/e2e/screens-baseline/alerts-ask.png
+bill-far,no,differs,13093,3.473,81,x307-322 y204-218,app/tests/e2e/screens-baseline/bill-far.png
+bill-kitchen-changed,no,differs,1471,0.390,50,x307-321 y233-245,app/tests/e2e/screens-baseline/bill-kitchen-changed.png
+bill,yes,differs,11757,3.119,81,x307-322 y204-218,app/tests/e2e/screens-baseline/bill.png
+cancelled,yes,differs,6657,1.766,77,x341-356 y343-357,app/tests/e2e/screens-baseline/cancelled.png
+clear-everything,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/clear-everything.png
+declined,yes,differs,10675,2.832,77,x341-356 y299-313,app/tests/e2e/screens-baseline/declined.png
+deliver-all,yes,letter edges only,14686,3.896,0,,app/tests/e2e/screens-baseline/deliver-all.png
+deliver-empty,yes,letter edges only,5308,1.408,0,,app/tests/e2e/screens-baseline/deliver-empty.png
+deliver-five,yes,letter edges only,8009,2.125,0,,app/tests/e2e/screens-baseline/deliver-five.png
+deliver-recents,no,letter edges only,11671,3.096,0,,app/tests/e2e/screens-baseline/deliver-recents.png
+deliver-removed,yes,letter edges only,8106,2.150,0,,app/tests/e2e/screens-baseline/deliver-removed.png
+deliver-to-search,yes,letter edges only,6719,1.782,0,,app/tests/e2e/screens-baseline/deliver-to-search.png
+deliver-to,yes,letter edges only,6142,1.629,0,,app/tests/e2e/screens-baseline/deliver-to.png
+dish-edit,yes,letter edges only,73,0.019,0,,app/tests/e2e/screens-baseline/dish-edit.png
+edit-kitchen,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/edit-kitchen.png
+edit-on-map,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/edit-on-map.png
+eta-big,yes,differs,7377,1.957,73,x307-321 y405-419,app/tests/e2e/screens-baseline/eta-big.png
+eta-late,yes,differs,8020,2.127,73,x307-321 y405-419,app/tests/e2e/screens-baseline/eta-late.png
+eta-working,yes,differs,6959,1.846,73,x307-321 y335-349,app/tests/e2e/screens-baseline/eta-working.png
+first-open-ask,yes,differs,5843,1.550,32,x206-309 y215-226,app/tests/e2e/screens-baseline/first-open-ask.png
+first-open-pin,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/first-open-pin.png
+founder-note,yes,differs,17489,4.639,102,x76-322 y404-492,app/tests/e2e/screens-baseline/founder-note.png
+kitchen-pin,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/kitchen-pin.png
+location-off,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/location-off.png
+menu-far-not-served,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/menu-far-not-served.png
+menu-far,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/menu-far.png
+menu,yes,differs,3897,1.034,41,x126-153 y278-288,app/tests/e2e/screens-baseline/menu.png
+no-kitchen,yes,differs,5287,1.402,44,x162-337 y215-226,app/tests/e2e/screens-baseline/no-kitchen.png
+order-decline,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/order-decline.png
+order-sheet,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/order-sheet.png
+orders,yes,letter edges only,4942,1.311,17,x183-191 y90-100,app/tests/e2e/screens-baseline/orders.png
+pin-details,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/pin-details.png
+pin-map-far,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/pin-map-far.png
+pin-map,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/pin-map.png
+remove-kitchen,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/remove-kitchen.png
+signin-code,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/signin-code.png
+signin-email,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/signin-email.png
+signin-number,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/signin-number.png
+signin-password,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/signin-password.png
+tracker-rider-row,yes,differs,9555,2.535,77,x155-321 y405-515,app/tests/e2e/screens-baseline/tracker-rider-row.png
+welcome-phone,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/welcome-phone.png
+welcome-three,no,same,0,0.000,0,,app/tests/e2e/screens-baseline/welcome-three.png
+welcome,yes,same,0,0.000,0,,app/tests/e2e/screens-baseline/welcome.png

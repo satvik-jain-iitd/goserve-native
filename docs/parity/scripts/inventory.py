@@ -40,6 +40,7 @@ STATE_SCREEN = {
     "add-kitchen": "AdminCity", "add-kitchen-location": "AdminCity", "edit-kitchen": "AdminCity", "remove-kitchen": "AdminCity",
     "kitchen-pin": "KitchenLocation", "add-dish": "AdminMenu", "dish-edit": "AdminMenu", "clear-everything": "AdminSim",
     "order-sheet": "OrderSheet", "order-decline": "OrderSheet",
+    "pin-map-far-off": "PinMapScreen", "kitchen-dishes": "AdminCity",
 }
 
 # The 25 native functions (Observer prompt, section 7).
@@ -156,7 +157,7 @@ def screens_and_apps(root):
 
 
 def build(web, commit):
-    root = export_tree(web, commit, ["app/src", "app/public", "design", "docs/screens.txt", "app/tests/e2e/screens-baseline"])
+    root = export_tree(web, commit, ["app/src", "app/public", "design", "docs/screens.txt", "app/tests/e2e/screens-baseline", "app/tests/e2e/screensSteps.ts"])
     rows = []
 
     def add(id_, kind, grain, app, f, line, detail):
@@ -178,11 +179,18 @@ def build(web, commit):
         l = l.strip()
         if l and not l.startswith("#"):
             listed.add(l.split("|")[0].strip())
-    for png in walk(root, "app/tests/e2e/screens-baseline", (".png",)):
-        name = os.path.basename(png)[:-4]
+    pictured = {os.path.basename(p)[:-4]: p for p in walk(root, "app/tests/e2e/screens-baseline", (".png",))}
+    steps_file = "app/tests/e2e/screensSteps.ts"
+    steps_text = read(root, steps_file)
+    stepped = {m.group(1): line_of(steps_text, m.start()) for m in re.finditer(r'^\s+"?([a-z0-9-]+)"?: async \(', steps_text, flags=re.M)}
+    for name in sorted(set(pictured) | set(stepped)):
         screen = STATE_SCREEN.get(name)
         sid = f"{scr_id[screen]}/{name}" if screen in scr_id else f"SCR-?-unassigned/{name}"
-        add(sid, "ST", "map", sid.split("-")[1], png, "", ("listed in docs/screens.txt" if name in listed else "has an accepted picture and a set-up step, but no line in docs/screens.txt") + "; screen assigned from the set-up step's comment")
+        facts = ["listed in docs/screens.txt" if name in listed else "not listed in docs/screens.txt",
+                 "has an accepted picture" if name in pictured else "no accepted picture",
+                 "has a set-up step" if name in stepped else "no set-up step",
+                 "screen assigned from the set-up step's comment"]
+        add(sid, "ST", "map", sid.split("-")[1], pictured.get(name, steps_file), "" if name in pictured else stepped.get(name, ""), "; ".join(facts))
 
     # Shared components.
     for f in walk(root, "app/src/ui", (".tsx",)):

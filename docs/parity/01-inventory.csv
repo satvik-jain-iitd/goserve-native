@@ -40,54 +40,56 @@ SCR-R-RiderGate,SCR,map,R,app/src/screens/RiderGate.tsx,1,87 lines; imported by 
 SCR-R-RiderScreen,SCR,map,R,app/src/screens/RiderScreen.tsx,1,487 lines; imported by App.tsx
 SCR-C-SignIn,SCR,map,C,app/src/screens/SignIn.tsx,1,"48 lines; imported by App.tsx, screens/AccountScreen.tsx, screens/AdminScreen.tsx, screens/KitchenGate.tsx, screens/OtpSheet.tsx, screens/RiderGate.tsx; also used by: K,R,A"
 SCR-C-WhereToDeliver,SCR,map,C,app/src/screens/WhereToDeliver.tsx,1,25 lines; imported by App.tsx
-SCR-C-AccountScreen/account,ST,map,C,app/tests/e2e/screens-baseline/account.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminMenu/add-dish,ST,map,A,app/tests/e2e/screens-baseline/add-dish.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminCity/add-kitchen-location,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen-location.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminCity/add-kitchen,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-AlertsAsk/alerts-ask,ST,map,C,app/tests/e2e/screens-baseline/alerts-ask.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-BillScreen/bill-far,ST,map,C,app/tests/e2e/screens-baseline/bill-far.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-BillScreen/bill-kitchen-changed,ST,map,C,app/tests/e2e/screens-baseline/bill-kitchen-changed.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-BillScreen/bill,ST,map,C,app/tests/e2e/screens-baseline/bill.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PlacedScreen/cancelled,ST,map,C,app/tests/e2e/screens-baseline/cancelled.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminSim/clear-everything,ST,map,A,app/tests/e2e/screens-baseline/clear-everything.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PlacedScreen/declined,ST,map,C,app/tests/e2e/screens-baseline/declined.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-all,ST,map,C,app/tests/e2e/screens-baseline/deliver-all.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-empty,ST,map,C,app/tests/e2e/screens-baseline/deliver-empty.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-five,ST,map,C,app/tests/e2e/screens-baseline/deliver-five.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-recents,ST,map,C,app/tests/e2e/screens-baseline/deliver-recents.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-DeliverToScreen/deliver-removed,ST,map,C,app/tests/e2e/screens-baseline/deliver-removed.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-to-search,ST,map,C,app/tests/e2e/screens-baseline/deliver-to-search.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-DeliverToScreen/deliver-to,ST,map,C,app/tests/e2e/screens-baseline/deliver-to.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminMenu/dish-edit,ST,map,A,app/tests/e2e/screens-baseline/dish-edit.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminCity/edit-kitchen,ST,map,A,app/tests/e2e/screens-baseline/edit-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PinMapScreen/edit-on-map,ST,map,C,app/tests/e2e/screens-baseline/edit-on-map.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PlacedScreen/eta-big,ST,map,C,app/tests/e2e/screens-baseline/eta-big.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PlacedScreen/eta-late,ST,map,C,app/tests/e2e/screens-baseline/eta-late.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PlacedScreen/eta-working,ST,map,C,app/tests/e2e/screens-baseline/eta-working.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-AreaScreen/first-open-ask,ST,map,C,app/tests/e2e/screens-baseline/first-open-ask.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PinMapScreen/first-open-pin,ST,map,C,app/tests/e2e/screens-baseline/first-open-pin.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-NoKitchen/founder-note,ST,map,C,app/tests/e2e/screens-baseline/founder-note.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-KitchenLocation/kitchen-pin,ST,map,A,app/tests/e2e/screens-baseline/kitchen-pin.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-LocationOffSheet/location-off,ST,map,C,app/tests/e2e/screens-baseline/location-off.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-WhereToDeliver/menu-far-not-served,ST,map,C,app/tests/e2e/screens-baseline/menu-far-not-served.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-WhereToDeliver/menu-far,ST,map,C,app/tests/e2e/screens-baseline/menu-far.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-MenuScreen/menu,ST,map,C,app/tests/e2e/screens-baseline/menu.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-NoKitchen/no-kitchen,ST,map,C,app/tests/e2e/screens-baseline/no-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-K-OrderSheet/order-decline,ST,map,K,app/tests/e2e/screens-baseline/order-decline.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-K-OrderSheet/order-sheet,ST,map,K,app/tests/e2e/screens-baseline/order-sheet.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-OrdersScreen/orders,ST,map,C,app/tests/e2e/screens-baseline/orders.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PinMapScreen/pin-details,ST,map,C,app/tests/e2e/screens-baseline/pin-details.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PinMapScreen/pin-map-far,ST,map,C,app/tests/e2e/screens-baseline/pin-map-far.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-PinMapScreen/pin-map,ST,map,C,app/tests/e2e/screens-baseline/pin-map.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-A-AdminCity/remove-kitchen,ST,map,A,app/tests/e2e/screens-baseline/remove-kitchen.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-OtpSheet/signin-code,ST,map,C,app/tests/e2e/screens-baseline/signin-code.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-OtpSheet/signin-email,ST,map,C,app/tests/e2e/screens-baseline/signin-email.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-OtpSheet/signin-number,ST,map,C,app/tests/e2e/screens-baseline/signin-number.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-OtpSheet/signin-password,ST,map,C,app/tests/e2e/screens-baseline/signin-password.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-PlacedScreen/tracker-rider-row,ST,map,C,app/tests/e2e/screens-baseline/tracker-rider-row.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-OtpSheet/welcome-phone,ST,map,C,app/tests/e2e/screens-baseline/welcome-phone.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
-SCR-C-OtpSheet/welcome-three,ST,map,C,app/tests/e2e/screens-baseline/welcome-three.png,,"has an accepted picture and a set-up step, but no line in docs/screens.txt; screen assigned from the set-up step's comment"
-SCR-C-OtpSheet/welcome,ST,map,C,app/tests/e2e/screens-baseline/welcome.png,,listed in docs/screens.txt; screen assigned from the set-up step's comment
+SCR-C-AccountScreen/account,ST,map,C,app/tests/e2e/screens-baseline/account.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminMenu/add-dish,ST,map,A,app/tests/e2e/screens-baseline/add-dish.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminCity/add-kitchen,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminCity/add-kitchen-location,ST,map,A,app/tests/e2e/screens-baseline/add-kitchen-location.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-AlertsAsk/alerts-ask,ST,map,C,app/tests/e2e/screens-baseline/alerts-ask.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-BillScreen/bill,ST,map,C,app/tests/e2e/screens-baseline/bill.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-BillScreen/bill-far,ST,map,C,app/tests/e2e/screens-baseline/bill-far.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-BillScreen/bill-kitchen-changed,ST,map,C,app/tests/e2e/screens-baseline/bill-kitchen-changed.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/cancelled,ST,map,C,app/tests/e2e/screens-baseline/cancelled.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminSim/clear-everything,ST,map,A,app/tests/e2e/screens-baseline/clear-everything.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/declined,ST,map,C,app/tests/e2e/screens-baseline/declined.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-all,ST,map,C,app/tests/e2e/screens-baseline/deliver-all.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-empty,ST,map,C,app/tests/e2e/screens-baseline/deliver-empty.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-five,ST,map,C,app/tests/e2e/screens-baseline/deliver-five.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-recents,ST,map,C,app/tests/e2e/screens-baseline/deliver-recents.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-removed,ST,map,C,app/tests/e2e/screens-baseline/deliver-removed.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-to,ST,map,C,app/tests/e2e/screens-baseline/deliver-to.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-DeliverToScreen/deliver-to-search,ST,map,C,app/tests/e2e/screens-baseline/deliver-to-search.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminMenu/dish-edit,ST,map,A,app/tests/e2e/screens-baseline/dish-edit.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminCity/edit-kitchen,ST,map,A,app/tests/e2e/screens-baseline/edit-kitchen.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/edit-on-map,ST,map,C,app/tests/e2e/screens-baseline/edit-on-map.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-big,ST,map,C,app/tests/e2e/screens-baseline/eta-big.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-late,ST,map,C,app/tests/e2e/screens-baseline/eta-late.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/eta-working,ST,map,C,app/tests/e2e/screens-baseline/eta-working.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-AreaScreen/first-open-ask,ST,map,C,app/tests/e2e/screens-baseline/first-open-ask.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/first-open-pin,ST,map,C,app/tests/e2e/screens-baseline/first-open-pin.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-NoKitchen/founder-note,ST,map,C,app/tests/e2e/screens-baseline/founder-note.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminCity/kitchen-dishes,ST,map,A,app/tests/e2e/screensSteps.ts,197,not listed in docs/screens.txt; no accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-KitchenLocation/kitchen-pin,ST,map,A,app/tests/e2e/screens-baseline/kitchen-pin.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-LocationOffSheet/location-off,ST,map,C,app/tests/e2e/screens-baseline/location-off.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-MenuScreen/menu,ST,map,C,app/tests/e2e/screens-baseline/menu.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-WhereToDeliver/menu-far,ST,map,C,app/tests/e2e/screens-baseline/menu-far.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-WhereToDeliver/menu-far-not-served,ST,map,C,app/tests/e2e/screens-baseline/menu-far-not-served.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-NoKitchen/no-kitchen,ST,map,C,app/tests/e2e/screens-baseline/no-kitchen.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-K-OrderSheet/order-decline,ST,map,K,app/tests/e2e/screens-baseline/order-decline.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-K-OrderSheet/order-sheet,ST,map,K,app/tests/e2e/screens-baseline/order-sheet.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OrdersScreen/orders,ST,map,C,app/tests/e2e/screens-baseline/orders.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-details,ST,map,C,app/tests/e2e/screens-baseline/pin-details.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-map,ST,map,C,app/tests/e2e/screens-baseline/pin-map.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-map-far,ST,map,C,app/tests/e2e/screens-baseline/pin-map-far.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PinMapScreen/pin-map-far-off,ST,map,C,app/tests/e2e/screensSteps.ts,260,not listed in docs/screens.txt; no accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-A-AdminCity/remove-kitchen,ST,map,A,app/tests/e2e/screens-baseline/remove-kitchen.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/signin-code,ST,map,C,app/tests/e2e/screens-baseline/signin-code.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/signin-email,ST,map,C,app/tests/e2e/screens-baseline/signin-email.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/signin-number,ST,map,C,app/tests/e2e/screens-baseline/signin-number.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/signin-password,ST,map,C,app/tests/e2e/screens-baseline/signin-password.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-PlacedScreen/tracker-rider-row,ST,map,C,app/tests/e2e/screens-baseline/tracker-rider-row.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/welcome,ST,map,C,app/tests/e2e/screens-baseline/welcome.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/welcome-phone,ST,map,C,app/tests/e2e/screens-baseline/welcome-phone.png,,listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
+SCR-C-OtpSheet/welcome-three,ST,map,C,app/tests/e2e/screens-baseline/welcome-three.png,,not listed in docs/screens.txt; has an accepted picture; has a set-up step; screen assigned from the set-up step's comment
 CMP-AdjustLines,CMP,map,,app/src/ui/AdjustLines.tsx,6,
 CMP-CodeBoxes,CMP,map,,app/src/ui/CodeBoxes.tsx,5,
 CMP-KadhaiIcon,CMP,map,,app/src/ui/LineIcons.tsx,4,

@@ -2,26 +2,26 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `4ba43a6` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `7ad9b0d` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
-- **Inventory:** 1098 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
+- **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 519 items. Looked at: 0 (0%). Matched on a phone: 0 of 519. Not looked at: 519.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 521 items. Looked at: 0 (0%). Matched on a phone: 0 of 521. Not looked at: 521.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 1098 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| All items | 1100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## By kind
 
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 40 |  |  |  |  |  |  |  |
-| States with a web picture | 48 | 48 |  |  |  |  |  |  |  |
+| States with a web picture | 50 | 50 |  |  |  |  |  |  |  |
 | Shared parts | 30 | 30 |  |  |  |  |  |  |  |
 | Tokens | 110 | 110 |  |  |  |  |  |  |  |
 | Native functions | 25 | 25 |  |  |  |  |  |  |  |
@@ -93,9 +93,9 @@ Open: 18. Answered: 2. Assumed from his words: 1.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 6 | 2026-12-09 | agent | Observer | Cloned both repos; confirmed the commits by git; measured web's change since the port base (56 files); proved web captures run in the workspace (3 screens); ran native's tests (283 pass) and type check (clean); found no Android emulator can run in the workspace | `00-baseline.md` | none |
 | 7 | 2026-12-09 | agent | Observer | Wrote the Execution prompt with REQ-01 to REQ-08 and DEC-13 to DEC-18 | `prompts/execution-self-prompt.md` | none |
 | 8 | 2026-12-09 | owner | | Said: execute building now; push to goserve-native after every small milestone; keep him informed; make no change to the PWA / TWA app in the GoServe repo; follow the attached architecture guide | chat | volunteered |
 | 9 | 2026-12-09 | agent | Observer | Recorded REQ-09 to REQ-11; DEC-14 and DEC-15 answered, DEC-16 assumed; DEC-19 to DEC-21 opened for the places where the guide and web differ; the guide set out item by item | `08-requirements.md`, `06-decisions.md`, `13-stack.md`, `12-risks.md` | none |
 | 10 | 2026-12-09 | agent | Observer | Milestone M1: the ledger ground on branch `parity/port`. Pushed as `4ba43a6`. | `docs/parity/` | reviewed |
-| 11 | 2026-12-09 | agent | Observer | Milestone M2: the inventory script counted web at `62d2cf4`: 1,098 items (519 at map grain, 579 style classes). Every item has one trace row, all `UNOBSERVED`. The trace check passes. The board is made by script. | `01-inventory.csv`, `02-trace.csv`, `11-status.md`, `scripts/` | reviewed |
+| 11 | 2026-12-09 | agent | Observer | Milestone M2: the inventory script counted web at `62d2cf4`: 1,098 items (519 at map grain, 579 style classes). Every item has one trace row, all `UNOBSERVED`. The trace check passes. The board is made by script. Pushed as `7ad9b0d`. | `01-inventory.csv`, `02-trace.csv`, `11-status.md`, `scripts/` | reviewed |
+| 12 | 2026-12-09 | agent | Observer | Milestone M3: web truth captured at `62d2cf4` with web's own harness: 49 states, Day and Night, 98 pictures and 98 anchor files (boxes and computed styles). Set against web's 48 accepted pictures: 21 same, 13 differ in letter edges only, 14 differ in small boxes (11 on a ₹ amount, 3 on a heavy title). No layout difference. One set-up step (`kitchen-dishes`) fails at this commit. The inventory now holds all 50 states that have a set-up step: 1,100 items. | `evidence/web/62d2cf4/`, `scripts/capture-web/` | reviewed |
