@@ -15,8 +15,8 @@ if [ -z "${APK:-}" ]; then echo "no apk was built" >> "$OUT/device.txt"; exit 0;
 
 adb install -r "$APK" >> "$OUT/device.txt" 2>&1
 
-# Web's pictures are 412 x 915 CSS pixels. 1236 x 2745 at density 480 is the same screen at exactly 3 pixels per dp.
-adb shell wm size 1236x2745
+# Web's pictures are 412 x 915 CSS pixels. The emulator's screen is 1236 x 2745 pixels (the workflow's -skin); density 480
+# makes that the same screen at exactly 3 pixels per dp. If the screen is not that size, the report says so.
 adb shell wm density 480
 # A status bar that does not change from run to run; 09:00 is the clock web's pictures are taken at.
 adb shell settings put global sysui_demo_allowed 1
@@ -30,6 +30,18 @@ adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> "$OUT/device.txt" 2>&1
 sleep 25
 adb exec-out screencap -p > "$OUT/00-launch.png"
+
+# Is the app still there? A crash on the first frame leaves the phone's home screen in the picture, so say it in words.
+{
+  PID=$(adb shell pidof "$PKG" | tr -d '\r')
+  TOP=$(adb shell dumpsys activity activities | grep -m 1 -E "topResumedActivity" | tr -d '\r')
+  if [ -n "$PID" ] && echo "$TOP" | grep -q "$PKG"; then echo "app_on_screen: yes"; else echo "app_on_screen: no"; fi
+  echo "pid: ${PID:-none}"
+  echo "top: $TOP"
+  echo "screen: $(adb shell wm size | tr -d '\r' | tr '\n' ' ') $(adb shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "--- the first crash, if any"
+  adb logcat -d -b crash 2>/dev/null | grep -m 1 -A 6 "FATAL EXCEPTION" | cut -c1-600
+} > "$OUT/app-state.txt" 2>&1
 {
   echo "--- wm"; adb shell wm size; adb shell wm density
   echo "--- android"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk
@@ -40,7 +52,14 @@ adb exec-out screencap -p > "$OUT/00-launch.png"
 
 # The flows of this app, when there are any. Each flow names its own pictures; they are saved where Maestro runs.
 if command -v maestro >/dev/null 2>&1 && ls .maestro/"$APP"/*.yaml >/dev/null 2>&1; then
-  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test "$GITHUB_WORKSPACE/.maestro/$APP") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
+  touch "$OUT/.before-maestro"
+  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/.maestro/$APP") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
+  # Maestro's own pictures: the first run found none under the folder it ran in, so collect them from where it may put them.
+  find "$OUT/maestro" "$GITHUB_WORKSPACE/.maestro" "$GITHUB_WORKSPACE" "$HOME/.maestro/tests" -maxdepth 6 -name "*.png" -newer "$OUT/.before-maestro" -not -path "*/node_modules/*" -not -path "*/android/*" 2>/dev/null | sort -u | while read -r f; do
+    [ -e "$OUT/$(basename "$f")" ] || cp "$f" "$OUT/$(basename "$f")"
+    echo "picture from maestro: $f" >> "$OUT/maestro.log"
+  done
+  rm -f "$OUT/.before-maestro"
 else
   echo "maestro not installed, or no flows for $APP" > "$OUT/maestro.log"
 fi

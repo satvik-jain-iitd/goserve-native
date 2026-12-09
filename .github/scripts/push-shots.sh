@@ -19,6 +19,8 @@ cat > "$OUT/run.json" <<JSON
   "build": "${BUILD_OUTCOME:-}",
   "emulator": "${EMULATOR_OUTCOME:-}",
   "pictures": $PICTURES,
+  "app_on_screen": "$(grep -m1 '^app_on_screen:' "$OUT/app-state.txt" 2>/dev/null | cut -d' ' -f2)",
+  "screen": "$(grep -m1 '^screen:' "$OUT/app-state.txt" 2>/dev/null | cut -d' ' -f2- | tr -d '"')",
   "finished_utc": "$(date -u +%FT%TZ)"
 }
 JSON

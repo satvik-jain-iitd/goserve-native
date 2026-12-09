@@ -117,7 +117,9 @@ jobs:
           target: default
           emulator-boot-timeout: 900
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          # -skin: the screen is 1236 x 2745 pixels; with density 480 (set by the script) that is 412 x 915 dp at exactly 3 pixels per dp,
+          # the size of web's pictures. ("wm size" could not do it: Android capped the height at 1920 on the default 320 x 640 screen.)
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -skin 1236x2745
           script: bash .github/scripts/android-shots.sh
 
       - name: What the emulator step left behind (goes into the report)
