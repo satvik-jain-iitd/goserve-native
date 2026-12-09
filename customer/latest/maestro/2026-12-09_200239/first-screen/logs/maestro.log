@@ -1,10 +1,10 @@
-19:33:21.468 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
-19:33:21.483 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
-19:33:21.496 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
-19:33:21.497 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
-19:33:21.497 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.customer" with clear state RUNNING
-19:33:21.498 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state in.goserve.customer
-19:33:22.631 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+20:03:06.814 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+20:03:06.829 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+20:03:06.834 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+20:03:06.835 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+20:03:06.835 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.customer" with clear state RUNNING
+20:03:06.838 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state in.goserve.customer
+20:03:09.410 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.READ_EXTERNAL_STORAGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
@@ -23,7 +23,7 @@ java.lang.SecurityException: Package in.goserve.customer has not requested permi
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-19:33:23.123 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+20:03:09.464 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.WRITE_EXTERNAL_STORAGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
@@ -42,17 +42,21 @@ java.lang.SecurityException: Package in.goserve.customer has not requested permi
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-19:33:23.163 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.customer
-19:33:23.164 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.customer app during launch
-19:33:23.412 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.customer" with clear state COMPLETED
-19:33:23.415 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
-19:33:23.424 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
-19:33:23.436 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-19:33:23.436 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-19:33:25.550 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-19:33:25.550 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-19:33:26.923 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
-19:33:26.923 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 01-first-screen RUNNING
-19:33:26.930 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-19:33:26.935 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-19:33:27.394 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 01-first-screen COMPLETED
+20:03:09.486 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.customer
+20:03:09.487 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.customer app during launch
+20:03:09.594 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.customer" with clear state COMPLETED
+20:03:09.596 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
+20:03:09.608 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
+20:03:09.621 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+20:03:09.621 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+20:03:12.457 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+20:03:12.457 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+20:03:14.215 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
+20:03:14.217 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Sign in to start" is visible RUNNING
+20:03:17.021 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Sign in to start" is visible COMPLETED
+20:03:17.022 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue with Google" is visible RUNNING
+20:03:19.252 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue with Google" is visible COMPLETED
+20:03:19.254 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 01-first-screen RUNNING
+20:03:19.263 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+20:03:19.273 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+20:03:20.892 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 01-first-screen COMPLETED

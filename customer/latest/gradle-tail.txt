@@ -1,23 +1,23 @@
-> Task :react-native-safe-area-context:mergeReleaseAssets
-> Task :react-native-svg:generateReleaseAssets UP-TO-DATE
-> Task :react-native-svg:mergeReleaseAssets
-> Task :react-native-webview:generateReleaseAssets UP-TO-DATE
 > Task :react-native-webview:mergeReleaseAssets
-> Task :expo:createFullJarRelease
-> Task :app:mergeReleaseStartupProfile
-> Task :app:generateReleaseAssets UP-TO-DATE
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/java/in/goserve/customer/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
+
 > Task :app:mergeReleaseAssets
 > Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
+> Task :expo:createFullJarRelease
 > Task :expo:extractProguardFiles
 > Task :expo-constants:createFullJarRelease
 > Task :expo-constants:extractProguardFiles
 > Task :expo-modules-core:createFullJarRelease
 > Task :expo-modules-core:extractProguardFiles
-> Task :app:processReleaseResources
+> Task :app:compileReleaseJavaWithJavac
 > Task :app:expandReleaseArtProfileWildcards
 > Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
 > Task :expo-modules-core:generateReleaseLintModel
+> Task :app:extractReleaseVersionControlInfo
 > Task :expo-modules-core:prepareLintJarForPublish
 > Task :expo-constants:generateReleaseLintModel
 > Task :expo-constants:prepareLintJarForPublish
@@ -186,7 +186,7 @@
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796844120112.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796845572843.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 8m 47s
+BUILD SUCCESSFUL in 13m 57s
 413 actionable tasks: 413 executed

@@ -1,16 +1,19 @@
---------- beginning of main
-12-09 19:33:22.484   389   389 E BpTransactionCompletedListener: Failed to transact (-32)
-12-09 19:33:23.456  2666  2666 E oserve.customer: Not starting debugger since process cannot load the jdwp agent.
-12-09 19:33:25.289  2666  2691 I ReactNativeJS: Running "main"
 --------- beginning of system
-12-09 19:33:25.978   510  1838 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 19:33:29.519   510   542 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-09 19:33:29.535   510   542 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-09 19:33:30.214   510  1838 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 19:33:30.372   510   742 E AppOps  : attributionTag VCN not declared in manifest of android
-12-09 19:33:30.887   510   542 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-09 19:33:30.895   510   542 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-09 19:33:31.343   510  1838 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-09 19:33:31.356   510   566 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-09 19:33:31.356   510   566 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-09 19:33:31.379   510   742 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 20:03:07.287   510  1944 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+--------- beginning of main
+12-09 20:03:07.298   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 20:03:07.298   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+12-09 20:03:08.072   389   389 E BpTransactionCompletedListener: Failed to transact (-32)
+12-09 20:03:09.654  2677  2677 E oserve.customer: Not starting debugger since process cannot load the jdwp agent.
+12-09 20:03:11.421   510  1944 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 20:03:12.445  2677  2701 I ReactNativeJS: Running "main"
+12-09 20:03:23.834   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 20:03:23.860   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-09 20:03:25.263   510  1944 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 20:03:25.616   510   746 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 20:03:25.863   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 20:03:25.864   510   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-09 20:03:26.683   510  1944 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 20:03:26.924   510   568 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-09 20:03:26.938   510   568 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-09 20:03:27.553   510   746 E AppOps  : attributionTag VCN not declared in manifest of android
