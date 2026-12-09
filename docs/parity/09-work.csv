@@ -1,1 +1,2 @@
 id,kind,screen,closes,plan,branch,commits,pr,stage,opened,closed,note
+WRK-0001,owner-change,all screens with an amount,REQ-12,DEC-22: rs() in packages/shared-utils; the sign removed from apps/ and packages/,parity/port,0d95649,,BUILT,2026-12-09,,Unit tests and typecheck pass. Not verified on a phone: widths of rows that hold an amount.
