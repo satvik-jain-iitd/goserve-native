@@ -45,8 +45,11 @@ export const formLayout = ({ color, size, shadow }: InkTokens) => {
     // 12 inside; the radio keeps Chrome's margins (3 above, 5 before, 3 after) and the 44 box web's form gives it
     legend: { marginBottom: 8, ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
     pay: { gap: 8 },
-    payRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
-    radioBox: { width: 20, height: 44, marginTop: 3, marginLeft: 5, marginRight: 3, alignItems: "center", justifyContent: "center" },
+    payRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    // (web: min-height 44 inside, content-box, so 46 with the lines)
+    // the radio: 20 wide with the browser's 3 above, 5 left, 3 right; in a form (.ui-form input) it is 44 high, so the row is 49; elsewhere 20, so 46
+    radioBox: { width: 20, height: 20, marginTop: 3, marginLeft: 5, marginRight: 3, alignItems: "center", justifyContent: "center" },
+    radioBoxForm: { height: 44 },
     payText: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     paySub: { ...inkType("body", 400, 13, 18.85), color: color.textMuted },
   } as const;
@@ -99,12 +102,12 @@ export const InkRadio: React.FC<{ on: boolean }> = ({ on }) => {
 };
 
 /** One way to pay (web's .ui-pay-row): the radio, the words, and a small line under them. */
-export const InkPayRow: React.FC<{ label: string; sub?: string | null; on: boolean; onPick: () => void; testID?: string }> = ({ label, sub, on, onPick, testID }) => {
+export const InkPayRow: React.FC<{ label: string; sub?: string | null; on: boolean; onPick: () => void; inForm?: boolean; testID?: string }> = ({ label, sub, on, onPick, inForm = false, testID }) => {
   const { tokens } = useInk();
   const s = formLayout(tokens);
   return (
     <Pressable onPress={onPick} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label} style={s.payRow as ViewStyle} testID={testID}>
-      <View style={s.radioBox as ViewStyle}><InkRadio on={on} /></View>
+      <View style={[s.radioBox as ViewStyle, inForm && (s.radioBoxForm as ViewStyle)]}><InkRadio on={on} /></View>
       <View style={{ flex: 1 }}>
         <Text style={s.payText}>{label}</Text>
         {sub ? <Text style={s.paySub}>{sub}</Text> : null}

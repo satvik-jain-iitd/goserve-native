@@ -156,3 +156,49 @@ test("Me: rows only, no duty switch", () => {
   has(bare, "Not saved yet");
   hasNot(bare, "Kitchen ka raasta", "Kitchen ko call");
 });
+
+test("rider: web's numbers (states rider-* at 62d2cf4, as a phone draws them), Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  const { riderLayout } = require("./RiderScreen");
+  const { slipLayout } = require("@goserve/ui-components");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = riderLayout(t), sl = slipLayout(t);
+    assert.deepEqual([s.head.paddingBottom, s.h1.fontSize, s.back.width, s.back.marginVertical, s.dot.width, s.dotOn.backgroundColor], [12, 24, 44, -10, 8, t.color.mdPrimary], "the tight Back keeps the head 49");
+    assert.deepEqual([sl.flat.marginTop, sl.flat.borderTopWidth, sl.flatBody.paddingTop], [8, 1, 13], "the plain slip: an 8 high top with a hairline (story 1163)");
+    assert.deepEqual([s.bottom.paddingTop, s.bottom.gap, s.bottom.borderTopWidth, s.pair.gap, s.foot.fontSize, s.foot.marginTop], [12, 8, 1, 8, 11, 16]);
+    assert.deepEqual([s.pickNo.fontSize, s.pickNo.lineHeight, s.pickItems.marginTop, s.pickAddr.fontSize, s.kicker.letterSpacing], [44, 46.2, 8, 15, 0.48]);
+    assert.deepEqual([s.round.width, s.round.borderRadius, s.roundGhost.borderWidth, s.whoName.fontSize, s.cantRow.marginTop, s.cant.fontSize], [48, 24, 1.5, 17, -12, 14]);
+    assert.deepEqual([s.say.borderLeftWidth, s.say.paddingVertical, s.say.paddingHorizontal, s.say.marginTop, s.doorText.fontSize], [4, 12, 14, 12, 13]);
+    assert.deepEqual([s.tick.width, s.tick.borderWidth, s.tick.borderRadius, s.tickNo.fontSize, s.tickAddr.fontSize], [28, 2, 6, 26, 14]);
+    assert.deepEqual([s.stamp.borderWidth, s.stampText.fontSize, s.clock.lineHeight, s.clockB.fontSize, s.changeHit.marginTop], [3, 34, 20.3, 22, -10]);
+    assert.deepEqual([s.row.minHeight, s.rowButton.minHeight, s.rowTall.minHeight, s.cash.fontSize, s.due.color], [53, 52, 65, 22, t.color.mdError], "a div row 53, a button row 52");
+  }
+});
+
+test("past days (story 1442): the last n days with a delivery, newest first; the older cash still due; the Pichhle din row", () => {
+  const { pastDayList, olderDue, dayName, dayShort } = require("./RiderScreen");
+  const day = (n: number, h = 13) => { const d = new Date(NOW); d.setDate(d.getDate() - n); d.setHours(h, 0, 0, 0); return d.toISOString(); };
+  const all = [
+    order("T", "delivered", { actualDeliveryTime: day(0) }),
+    order("Y1", "delivered", { actualDeliveryTime: day(1) }),
+    order("Y2", "delivered", { actualDeliveryTime: day(1, 15), paymentMethod: "upi" as Order["paymentMethod"] }),
+    order("D3", "delivered", { actualDeliveryTime: day(3) }),
+    order("OLD", "delivered", { actualDeliveryTime: day(9) }),
+  ];
+  const days = pastDayList(all, 7, NOW);
+  assert.deepEqual(days.map((d: any) => d.orders.length), [2, 1], "today and days past the number are left out");
+  assert.deepEqual([days[0].cash, days[0].due], [250, 250], "cash of pay-at-door orders only");
+  const older = olderDue(all, NOW);
+  assert.equal(older.rupees, 750);
+  assert.equal(dayShort(older.from), dayShort(new Date(day(9))));
+  assert.match(dayName(new Date(2026, 11, 9)), /^Wed, 9 Dec$/);
+  const page = html(all, { initialTab: "today" });
+  has(page, "Purana cash baaki", "Pichhle din");
+  hasNot(html(all, { initialTab: "today", pastDays: 0 }), "Pichhle din");
+  const list = html(all, { initialTab: "today", initialPast: "list" });
+  has(list, "Pichhle din", "Back to Today", "1 delivery", "Baaki");
+  has(html(all, { initialTab: "today", initialPast: "list", pastDays: "fail" }), "Could not load the past days.", "Try again");
+  const one = html(all, { initialTab: "today", initialPast: new Date(day(1)).toDateString() });
+  has(one, "Back to Pichhle din", "2 delivered", "No. GS-Y1", "kitchen me jama karein");
+  hasNot(one, "Satvik Jain", "Boring Road");
+});

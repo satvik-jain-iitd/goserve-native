@@ -79,8 +79,8 @@ test("BillView: web's numbers (state bill at 62d2cf4, as a phone draws it), Day 
     assert.deepEqual([sl.lineText.fontSize, sl.lineText.lineHeight, sl.lines.gap, sl.totalWord.fontSize, sl.totalFigure.fontSize, sl.totalFigure.lineHeight], [14, 20.3, 8, 16, 28, 40.6]);
     // the form: 16 between fields, the box 45.2 high with web's mixed line; the note 68.4
     assert.deepEqual([f.form.paddingTop, f.form.gap, f.field.gap, f.box.height, f.area.height, f.box.borderColor], [16, 16, 4, 45.2, 68.4, mixColor(t.color.textMuted, t.color.mdSurface, 0.65)]);
-    // the pay rows: 49 high (the radio's 44 box and Chrome's 3 above), 12 inside, 8 apart
-    assert.deepEqual([f.payRow.paddingHorizontal, f.radioBox.height + f.radioBox.marginTop + 2, f.pay.gap, f.legend.marginBottom], [12, 49, 8, 8]);
+    // the pay rows: 49 high in the Bill's form (the radio's 44 box and Chrome's 3 above), 46 elsewhere (a 20 radio); 12 inside, 8 apart
+    assert.deepEqual([f.payRow.paddingHorizontal, f.radioBoxForm.height + f.radioBox.marginTop + 2, f.payRow.minHeight, f.pay.gap, f.legend.marginBottom], [12, 49, 46, 8, 8]);
     // the foot: 8 above the row, 8 under it, the 56 button, 24 under (Android)
     assert.deepEqual([b.foot.paddingTop, b.footRow.marginBottom, b.footTotal.fontSize, b.addMore.minHeight, b.addMore.paddingHorizontal], [8, 8, 16, 44, 16]);
   }

@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T22:13Z
+captured:   2026-12-09T22:48Z
 themes:     day,night   sizes: 412x915
-states captured: 78   pictures: 248
+states captured: 78   pictures: 270
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: kitchen-empty,kitchen-new,kitchen-cooking,kitchen-today,order-sheet,order-decline
+scale:      3   pictures written: 1   only: rider-location-off,rider-empty,rider-pickup-one,rider-pickup-many,rider-on-the-way,rider-at-door,rider-collect,rider-money-not-collected,rider-delivered,rider-today,rider-me

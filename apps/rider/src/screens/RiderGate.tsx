@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import Svg, { Path } from "react-native-svg";
 
@@ -14,6 +15,8 @@ export type RiderGateState = {
   online: boolean;
   flipOnline: () => Promise<void>;
   signOut: () => void;
+  /** A band (the location line or an error) sits above the screen and took the status bar's room. */
+  topTaken?: boolean;
 };
 
 /** Web's four doors: still reading, no Google sign-in yet (R1), signed in but not on the rider list (R2), a rider. */
@@ -139,12 +142,12 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     );
   }
 
+  // web's .ui-note.error over the screen (RiderGate.tsx 82): 8 and the gutter inside, 14 / 600 in the error colour, on the page
+  const bands = [error ? { text: error, role: "alert" as const } : null, noLocation && online ? { text: NO_LOCATION, role: "summary" as const } : null].filter(Boolean) as { text: string; role: "alert" | "summary" }[];
   return (
-    <View style={styles.container} testID={testID}>
-      {error ? <Text style={styles.note} accessibilityRole="alert">{error}</Text> : null}
-      {noLocation && online ? <Text style={styles.note} accessibilityRole="summary">{NO_LOCATION}</Text> : null}
-      {children({ riderId: initialRiderId, name: initialName, phone: "+91 98110 99887", online, flipOnline, signOut })}
-    </View>
+    <RiderBands bands={bands} testID={testID}>
+      {children({ riderId: initialRiderId, name: initialName, phone: "+91 98110 99887", online, flipOnline, signOut, topTaken: bands.length > 0 })}
+    </RiderBands>
   );
 };
 
@@ -164,3 +167,22 @@ const styles = StyleSheet.create({
   googleBtnText: { fontFamily: FontFamilies.sansMedium, fontSize: 16, color: Palette.ink },
   note: { fontFamily: FontFamilies.bodyMedium, fontSize: 14, lineHeight: 20, color: Palette.statusFailed, backgroundColor: Palette.statusFailedBg, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.base },
 });
+
+/** The lines over the rider screen. The first takes the status bar's room above it; the screen's head then sits 12 under them. */
+export const RiderBands: React.FC<{ bands: { text: string; role: "alert" | "summary" }[]; children: React.ReactNode; testID?: string }> = ({ bands, children, testID }) => {
+  const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
+  const note = bandLayout(tokens);
+  return (
+    <View style={[note.page, { backgroundColor: tokens.color.mdBackground }]} testID={testID}>
+      {bands.map((b, i) => <Text key={i} style={[note.band, i === 0 && { paddingTop: insets.top + 8 }]} accessibilityRole={b.role}>{b.text}</Text>)}
+      {children}
+    </View>
+  );
+};
+export const bandLayout = ({ color, size }: InkTokens) =>
+  ({
+    page: { flex: 1 },
+    band: { paddingVertical: 8, paddingHorizontal: size.gutter, ...inkType("body", 600, 14, 20.3), color: color.mdError },
+  }) as const;
+

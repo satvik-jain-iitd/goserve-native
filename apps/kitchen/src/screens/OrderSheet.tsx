@@ -117,7 +117,7 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = f
               {declineError ? <Text accessibilityRole="alert" style={s.error}>{declineError}</Text> : null}
               <View style={s.acts as ViewStyle}>
                 <View style={s.pair as ViewStyle}>   {/* web story 1703: red Decline left, Back last (right) */}
-                  <InkButton variant="danger" label="Decline" onPress={() => void decline()} disabled={!long || busy} style={s.half} testID="decline-confirm" />
+                  <InkButton variant="danger" offOpacity={0.4} label="Decline" onPress={() => void decline()} disabled={!long || busy} style={s.half} testID="decline-confirm" />
                   <InkButton variant="ghost" label="Back" onPress={() => setDeciding(false)} style={s.half} testID="decline-back" />
                 </View>
               </View>

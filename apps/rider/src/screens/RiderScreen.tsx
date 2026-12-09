@@ -2,15 +2,15 @@
 // one delivery in hand (Delivery), today's cash (Today), and Me.
 import { webStatus as sharedWebStatus } from "@goserve/domain-models";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Modal, Linking, Image, BackHandler, Platform } from "react-native";
+import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking, Image, BackHandler, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import Svg, { Path } from "react-native-svg";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { GoIcon } from "@goserve/ui-components";
+import {
+  InkButton, InkIcon, InkSheet, InkSheetHead, InkSlip, InkSlipRule, InkStatusBar, InkTabs, inkType, pageTop, sheetLayout, slipLayout, useInk,
+  type InkTab, type InkTokens,
+} from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import { formatRupees, hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
+import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
 import DoorCodeSheet from "./DoorCodeSheet";
@@ -56,6 +56,39 @@ export const cashInHand = (today: Order[], paid: Paid = {}): number =>
 export const paidLabel = (p: string | null | undefined) => (p === "upi_door" ? "Paid by UPI" : p === "cash" ? "Cash collected" : "Collected");   // never guess cash
 export const paidShort = (p: string | null | undefined) => (p === "upi_door" ? "UPI" : p === "cash" ? "Cash" : "Collected");
 
+// Story 1442 (boards PD1 to PD3), web lib/pastDays.ts: the rider's past days, from his own delivered orders.
+// ponytail: the day is the phone's calendar day (web: the kitchen's day, which ends at its closing time); the native kitchen card has no opening time.
+export type PastDay = { key: string; date: Date; orders: Order[]; cash: number; due: number };
+/** The last `n` days before today, newest first; only days that had a delivery. Cash and due in rupees. */
+export const pastDayList = (orders: Order[], n: number, now = new Date(), paid: Paid = {}): PastDay[] => {
+  const todayKey = now.toDateString();
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+  const byDay = new Map<string, Order[]>();
+  for (const o of orders) {
+    if (o.status !== "delivered") continue;
+    const at = new Date(deliveredAt(o));
+    const key = at.toDateString();
+    if (key === todayKey || new Date(key) < first) continue;
+    byDay.set(key, [...(byDay.get(key) ?? []), o]);
+  }
+  return [...byDay.entries()].map(([key, list]) => ({
+    key, date: new Date(key),
+    orders: list.sort((a, b) => deliveredAt(b).localeCompare(deliveredAt(a))),
+    cash: list.filter((o) => !paidOnline(o)).reduce((t, o) => t + total(o), 0),
+    // ponytail: the native Order has no hand-over stamp, so all of an earlier day's cash counts as still due (web: cash_handed_at unset).
+    due: cashInHand(list, paid),
+  })).sort((a, b) => b.date.getTime() - a.date.getTime());
+};
+/** Cash of an earlier day not handed over, in rupees, and the first day it is from (web's olderDue). */
+export const olderDue = (orders: Order[], now = new Date(), paid: Paid = {}): { rupees: number; from: Date | null } => {
+  const todayKey = now.toDateString();
+  const held = orders.filter((o) => o.status === "delivered" && !paidOnline(o) && paid[o.id] !== "upi_door" && new Date(deliveredAt(o)).toDateString() !== todayKey);
+  const from = held.length ? new Date(Math.min(...held.map((o) => new Date(new Date(deliveredAt(o)).toDateString()).getTime()))) : null;
+  return { rupees: held.reduce((t, o) => t + total(o), 0), from };
+};
+export const dayName = (d: Date): string => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(/^(\w+) /, "$1, ");
+export const dayShort = (d: Date): string => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
 export const DOOR_NEAR_M = 150;   // within this many metres of the pin the Arriving button shows
 export const DOOR_ASK_M = 300;    // "I am at the door" from farther than this asks first
 export function metres(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -79,7 +112,16 @@ export interface RiderScreenProps {
   initialOrders?: Order[];
   initialTab?: RiderTab;
   /** A warm start on the Delivered slip or on Collect payment (tests). */
-  initialView?: { doneId?: string; collectId?: string };
+  initialView?: { doneId?: string; collectId?: string; moneyOpen?: boolean };
+  /** How orders were paid at the door, and when Arriving was told (a preview or a test). */
+  initialPaid?: Paid;
+  initialTold?: Record<string, string>;
+  /** The admin's "Past days" number: 0 hides the row; "fail" when the read failed; null while it is on its way.
+   *  ponytail: native does not read it yet (web: rider_past_days), so the server's own default, 7. */
+  pastDays?: number | "fail" | null;
+  onRetryPastDays?: () => void;
+  /** Open on the past days list, or on one day (a preview or a test). */
+  initialPast?: "list" | string | null;
   // ponytail: the next six are not read from a server (the mock client has no settings); the app passes them when it has them.
   methods?: DoorMethod[];        // the ways to collect at the door that the admin has on
   qrUrl?: string | null;         // the UPI QR the admin uploaded
@@ -99,17 +141,15 @@ const getInitialRiderTab = (): RiderTab => {
   return "job";
 };
 
-const Tick = () => <Svg width={18} height={18} viewBox="0 0 24 24" fill="none"><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={Palette.onPrimary} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg>;
-const NavArrow = () => <Svg width={22} height={22} viewBox="0 0 24 24" fill="none"><Path d="M3 11 21 3l-8 18-2-8-8-2z" stroke={Palette.onPrimary} strokeWidth={2} strokeLinejoin="round" /></Svg>;
-
 const DEFAULT_METHODS: DoorMethod[] = ["cash"];
 const DEFAULT_KITCHEN: KitchenCard = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_HUB.longitude };   // ponytail: the sample kitchen, until the server gives the rider's kitchen (no phone, no hours)
 
 export const RiderScreen: React.FC<RiderScreenProps> = ({
-  gate = null, initialOrders, initialTab, initialView, methods = DEFAULT_METHODS, qrUrl = null, dropCodeOn = false, pickupCode = null,
+  gate = null, initialOrders, initialTab, initialView, initialPaid, initialTold, pastDays = 7, onRetryPastDays, initialPast = null, methods = DEFAULT_METHODS, qrUrl = null, dropCodeOn = false, pickupCode = null,
   kitchen = DEFAULT_KITCHEN, supportPhone = null, onFeedback, testID = "rider-screen",
 }) => {
   const insets = useSafeAreaInsets();
+  const { tokens } = useInk();
   const [tab, setTab] = useState<RiderTab>(() => initialTab ?? getInitialRiderTab());
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [loading, setLoading] = useState(!initialOrders);
@@ -119,10 +159,11 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [collectId, setCollectId] = useState<string | null>(initialView?.collectId ?? null);   // "Collect" opens Collect payment first
   const [changeId, setChangeId] = useState<string | null>(null);
   // ponytail: how it was paid at the door lives on this screen only (the native Order has no paid_by); it is lost when the app closes.
-  const [paid, setPaid] = useState<Paid>({});
-  const [toldAt, setToldAt] = useState<Record<string, string>>({});   // order id to when Arriving was sent
+  const [paid, setPaid] = useState<Paid>(initialPaid ?? {});
+  const [toldAt, setToldAt] = useState<Record<string, string>>(initialTold ?? {});   // order id to when Arriving was sent
   const [brokenQr, setBrokenQr] = useState<string | null>(null);
-  const [moneyOpen, setMoneyOpen] = useState(false);
+  const [moneyOpen, setMoneyOpen] = useState(initialView?.moneyOpen ?? false);
+  const [past, setPast] = useState<null | "list" | string>(initialPast);   // board PD2 ("list") or PD3 (a day's key)
   const [moneyCode, setMoneyCode] = useState(false);   // the customer's code sheet for Money not collected
   const [door, setDoor] = useState<{ id: string; method: DoorMethod } | null>(null);   // the customer's code sheet
   const [refuse, setRefuse] = useState<Order | null>(null);
@@ -232,60 +273,53 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const collecting = changing ?? (collectId ? jobs.find((o) => o.id === collectId) ?? null : null);
   const onPay = !!collecting && (!!changing || !done);
   const payBack = () => (changing ? setChangeId(null) : setCollectId(null));
+  useEffect(() => {   // story 1442: Back leaves a day for the list, and the list for Today
+    if (past === null) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { setPast(past === "list" ? null : "list"); return true; });
+    return () => sub.remove();
+  }, [past]);
+  const days = typeof pastDays === "number" ? pastDayList(orders, pastDays, new Date(), paid) : [];
+  const openDay = past && past !== "list" ? days.find((d) => d.key === past) ?? null : null;
+  const older = olderDue(orders, new Date(), paid);   // board PD1: the same rule as the kitchen's, so both screens show one number
+
   useEffect(() => {   // the phone's Back does what the header arrow does
     if (!onPay) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { payBack(); return true; });
     return () => sub.remove();
   }, [onPay, !!changing]);
 
-  const top = { paddingTop: Math.max(insets.top, Spacing.base) + 6 };
-  const bottom = { paddingBottom: Math.max(insets.bottom, Spacing.md) };
+  const L = riderLayout(tokens);
+  const slipL = slipLayout(tokens);
+  const footPad = { paddingBottom: Platform.OS === "ios" ? Math.max(24, insets.bottom) : 24 };   // web: max(24, the safe area); the tabs below take Android's bar
   const riderFirst = (gate?.name ?? "").trim().split(/\s+/)[0];
-  const todayLine = <Text style={[styles.mono, styles.foot]}>Today · {today.length} delivered</Text>;
-  const waiting = (n: number) => (n > 0 ? <Text style={[styles.mono, styles.foot]}>{n} more waiting</Text> : null);
-  const rule = <View style={styles.rule} />;
-  const totalRow = (label: string, amount: string, id?: string) => (
-    <View style={styles.totalRow}><Text style={styles.totalLabel}>{label}</Text><Text style={styles.totalAmount} testID={id}>{amount}</Text></View>
+  const foot = (words: string) => <Text style={L.foot}>{words}</Text>;
+  const todayLine = foot(`Today · ${today.length} delivered`);
+  const waiting = (n: number) => (n > 0 ? foot(`${n} more waiting`) : null);
+  const total$ = (label: string, amount: string, id?: string) => (
+    <View style={slipL.total as ViewStyle}><Text style={[slipL.totalWord, { flexShrink: 1 }]}>{label}</Text><Text style={slipL.totalFigure} testID={id}>{amount}</Text></View>
   );
-  const btn = (text: string, onPress: () => void, o: { ghost?: boolean; danger?: boolean; off?: boolean; grow?: boolean; label?: string } = {}) => (
-    <TouchableOpacity
-      style={[styles.btn, o.ghost && styles.btnGhost, o.danger && styles.btnDanger, o.off && styles.btnOff, o.grow && styles.grow]}
-      onPress={onPress} disabled={o.off} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={o.label ?? text}
-    >
-      <Text style={[styles.btnText, o.ghost && styles.btnGhostText]}>{text}</Text>
-    </TouchableOpacity>
-  );
-  const sheet = (open: boolean, title: string, onClose: () => void, children: React.ReactNode) => (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <TouchableOpacity style={styles.grow} activeOpacity={1} onPress={onClose} accessibilityLabel="Close" />
-        <View style={[styles.sheet, bottom]}>
-          <View style={styles.sheetHead}>
-            <Text style={[styles.h1, styles.grow]}>{title}</Text>
-            <TouchableOpacity style={styles.hit} onPress={onClose} accessibilityRole="button"><Text style={styles.link}>Close</Text></TouchableOpacity>
-          </View>
-          {children}
-        </View>
-      </View>
-    </Modal>
+  const bottom = (children: React.ReactNode) => <View style={[L.bottom, footPad]}>{children}</View>;
+  const next = (words: string) => <Text accessibilityRole="summary" style={L.next}>{words}</Text>;
+  const linkBtn = (words: string, onPress: () => void, o: { style?: object; text?: object; off?: boolean; testID?: string } = {}) => (
+    <Pressable testID={o.testID} onPress={onPress} disabled={o.off} accessibilityRole="button" style={[L.linkHit, o.style]}><Text style={[L.cant, o.text]}>{words}</Text></Pressable>
   );
   const tickRow = (o: Order, i: number) => (
     <React.Fragment key={o.id}>
-      {i > 0 && rule}
-      <TouchableOpacity style={styles.tickRow} onPress={() => toggle(o.id)} activeOpacity={0.8} accessibilityRole="checkbox" accessibilityState={{ checked: ticked.has(o.id) }}>
-        <View style={[styles.tick, ticked.has(o.id) && styles.tickOn]}>{ticked.has(o.id) && <Tick />}</View>
-        <View style={styles.grow}>
-          <View style={styles.tickTop}><Text style={styles.tickNo}>{orderNo(o)}</Text><Text style={styles.mono}>{money(total(o))}</Text></View>
-          <Text style={styles.body}>{o.items.map((x) => `${x.quantity} × ${x.name}`).join(", ")}</Text>
-          <Text style={styles.muted}>{addressLine(o)}</Text>
+      {i > 0 && <InkSlipRule />}
+      <Pressable style={L.tickRow} onPress={() => toggle(o.id)} accessibilityRole="checkbox" accessibilityState={{ checked: ticked.has(o.id) }} testID={`tick-${orderNo(o)}`}>
+        <View style={[L.tick, ticked.has(o.id) && L.tickOn]}>{ticked.has(o.id) && <InkIcon name="tickBold" size={18} color={tokens.color.mdOnPrimary} />}</View>
+        <View style={L.tickBody}>
+          <View style={L.tickTop}><Text style={L.tickNo}>{orderNo(o)}</Text><Text style={L.tickAmount}>{money(total(o))}</Text></View>
+          <Text style={L.body}>{o.items.map((x) => `${x.quantity} × ${x.name}`).join(", ")}</Text>
+          <Text style={L.tickAddr}>{addressLine(o)}</Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </React.Fragment>
   );
 
   const jobView = () => {
-    if (loading && orders.length === 0) return <ActivityIndicator style={styles.loading} color={Palette.primary} />;
-    if (collecting && onPay) {   // Collect payment: the rider says how it was paid, and that marks the order delivered
+    if (loading && orders.length === 0) return <ActivityIndicator style={L.loading} color={tokens.color.mdPrimary} />;
+    if (collecting && onPay) {   // R7 Collect payment: the rider says how it was paid, and that marks the order delivered
       const amount = money(total(collecting));
       const busy = busyId === collecting.id;
       const pick = (m: DoorMethod) => (changing ? (setPaid((cur) => ({ ...cur, [changing.id]: m })), setChangeId(null)) : void deliver(collecting, m));
@@ -295,181 +329,184 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       // ponytail: web's "Checking how this customer can pay…" and "We could not check how to collect. Try again." are not shown; nothing is read from a server here.
       return (
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
-            <View style={styles.slip} accessibilityLabel={`Collect payment ${orderNo(collecting)}`}>
-              <View style={styles.slipHead}><Text style={styles.mono}>Collect payment</Text><Text style={styles.mono}>{collecting.customerName || "The customer"}</Text></View>
-              {totalRow("To collect", amount, "collect-total")}
-              {upi && <Image source={{ uri: qrShown! }} style={styles.qr} accessibilityLabel="UPI QR to scan" onError={() => setBrokenQr(qrUrl)} />}
-              {upi && <Text style={styles.muted}>Pehle paisa, phir button.</Text>}
-              {upiOn && !upi && <Text style={styles.muted}>UPI at the door has no QR yet. Take cash, or ask the admin to upload the QR.</Text>}
-              {!changing && (
-                <TouchableOpacity style={styles.hit} onPress={() => setMoneyOpen(true)} accessibilityRole="button">
-                  <Text style={styles.link}>Money not collected?</Text>
-                </TouchableOpacity>
-              )}
-            </View>
+          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+            <InkSlip flat label={`Collect payment ${orderNo(collecting)}`} head="Collect payment" headRight={collecting.customerName || "The customer"}>
+              {total$("To collect", amount, "collect-total")}
+              {upi && <View style={L.qr}><Image source={{ uri: qrShown! }} style={L.qrImage} accessibilityLabel="UPI QR to scan" onError={() => setBrokenQr(qrUrl)} /></View>}
+              {upi && <Text style={L.slipMeta}>Pehle paisa, phir button.</Text>}
+              {upiOn && !upi && <Text style={L.slipMeta}>UPI at the door has no QR yet. Take cash, or ask the admin to upload the QR.</Text>}
+              {!changing && linkBtn("Money not collected?", () => setMoneyOpen(true), { testID: "money-not-collected" })}
+            </InkSlip>
           </ScrollView>
-          <View style={[styles.bottom, styles.pair]}>
-            {methods.includes("cash") && btn("Took cash", () => pick("cash"), { off: busy, grow: true })}
-            {upi && btn("Paid by UPI", () => pick("upi_door"), { off: busy, grow: true })}
-          </View>
+          {bottom(
+            <View style={L.pair}>
+              {methods.includes("cash") && <InkButton label="Took cash" onPress={() => pick("cash")} disabled={busy} style={L.half} testID="took-cash" />}
+              {upi && <InkButton label="Paid by UPI" onPress={() => pick("upi_door")} disabled={busy} style={L.half} testID="paid-upi" />}
+            </View>,
+          )}
         </>
       );
     }
-    if (done) return (   // the Delivered slip: the customer's name only, Change, the cash he holds, and a true next step
+    if (done) return (   // R7; boards DV1 and DV2: the customer's name only, Change, the cash he holds, and a true next step
       <>
-        <ScrollView contentContainerStyle={styles.scroll}>
-          <View style={styles.slip} accessibilityLabel={`Order ${orderNo(done)}`}>
-            <Text style={styles.mono}>{done.customerName || "Customer"}</Text>
-            <View style={styles.stamp}><Text style={styles.stampText}>Delivered</Text></View>
-            <Text style={styles.body}>At the door <Text style={styles.bold}>{hhmm(deliveredAt(done))}</Text></Text>
-            {rule}
-            {totalRow(paidLabel(paid[done.id]), money(total(done)))}
+        <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+          <InkSlip flat label={`Order ${orderNo(done)}`} head={done.customerName || "Customer"}>
+            <View style={L.stampRow}><View style={L.stamp}><Text style={L.stampText}>Delivered</Text></View></View>
+            <Text style={L.clock}>At the door <Text style={L.clockB}>{hhmm(deliveredAt(done))}</Text></Text>
+            <InkSlipRule />
+            {total$(paidLabel(paid[done.id]), money(total(done)))}
             {/* ponytail: Change is offered until the app closes; web closes it at the night's hand-over, which the mock client does not have. */}
-            {paid[done.id] && (
-              <TouchableOpacity style={styles.hit} onPress={() => setChangeId(done.id)} accessibilityRole="button"><Text style={styles.link}>Change</Text></TouchableOpacity>
-            )}
-          </View>
-          <Text style={[styles.mono, styles.foot]}>Cash aapke paas {money(cash)}</Text>
+            {paid[done.id] && linkBtn("Change", () => setChangeId(done.id), { style: L.changeHit, text: L.change, testID: "change-paid" })}
+          </InkSlip>
+          {foot(`Cash aapke paas ${money(cash)}`)}
         </ScrollView>
-        <View style={styles.bottom}>
-          {!job && <Text style={styles.next}>Koi order nahin · kitchen par lautein</Text>}
-          {btn(job ? "Next delivery" : "Done", () => setDoneId(null))}
-        </View>
+        {bottom(
+          <>
+            {!job && next("Koi order nahin · kitchen par lautein")}
+            <InkButton label={job ? "Next delivery" : "Done"} onPress={() => setDoneId(null)} testID="done-next" />
+          </>,
+        )}
       </>
     );
     if (job && isReady(job)) {
       // ponytail: the mock has one kitchen, so every Ready packet is one trip; group by kitchen id when there is a second one.
       const trip = jobs.filter(isReady);
-      if (trip.length > 1) {   // every ready packet goes in one trip; each is ticked into the bag
+      if (trip.length > 1) {   // boards RT1 and RT2: every ready packet goes in one trip; each is ticked into the bag
         // ponytail: web's code mode for a trip (one hand-over code per packet, no button) is not ported; it needs the pick-up code switch on a server.
         const left = trip.filter((o) => !ticked.has(o.id)).length;
         return (
           <>
-            <ScrollView contentContainerStyle={styles.scroll}>
-              <View style={styles.slip} accessibilityLabel="Pick up, this trip">
-                <Text style={styles.kicker}>This trip · {trip.length} packets</Text>
+            <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+              <InkSlip flat label="Pick up, this trip">
+                <Text style={L.kicker}>This trip · {trip.length} packets</Text>
                 {trip.map(tickRow)}
-                {rule}
-                {totalRow(`To collect, ${trip.length} doors`, money(trip.reduce((n, o) => n + total(o), 0)))}
-              </View>
+                <InkSlipRule />
+                {total$(`To collect, ${trip.length} doors`, money(trip.reduce((n, o) => n + total(o), 0)))}
+              </InkSlip>
               {waiting(jobs.length - trip.length)}
             </ScrollView>
-            <View style={styles.bottom}>
-              {left > 0 && <Text style={styles.next}>{left} packet baaki · thaile me rakh kar tick karein</Text>}
-              {btn("Picked up all", () => void pickAll(trip), { off: left > 0 || busyId !== null })}
-            </View>
+            {bottom(
+              <>
+                {left > 0 && next(`${left} packet baaki · thaile me rakh kar tick karein`)}
+                <InkButton label="Picked up all" onPress={() => void pickAll(trip)} disabled={left > 0 || busyId !== null} testID="picked-up-all" />
+              </>,
+            )}
           </>
         );
       }
-      return (   // one order alone
+      return (   // board RP3: one order alone
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
-            <View style={styles.slip} accessibilityLabel={`Pick up order ${orderNo(job)}`}>
-              <Text style={styles.kicker}>Order number</Text>
-              <Text style={styles.pickNo}>{orderNo(job)}</Text>
-              {job.items.map((x, n) => <Text key={x.id || n} style={styles.body}>{x.quantity} × {x.name}</Text>)}
-              {rule}
-              <Text style={styles.kicker}>Deliver to</Text>
-              <Text style={styles.body}>{addressLine(job)}</Text>
-              {rule}
-              {totalRow("To collect at door", money(total(job)))}
-            </View>
-            {pickupCode && (   // the code for the kitchen under the slip
-              <View style={styles.code} testID="pickup-code">
-                <Text style={styles.h2}>Code for the kitchen</Text>
-                <Text style={styles.codeDigits}>{pickupCode}</Text>
+          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+            <InkSlip flat label={`Pick up order ${orderNo(job)}`}>
+              <View style={L.pick}>
+                <Text style={L.kicker}>Order number</Text>
+                <Text style={L.pickNo}>{orderNo(job)}</Text>
+                <View style={L.pickItems}>{job.items.map((x, n) => <Text key={x.id || n} style={L.body}>{x.quantity} × {x.name}</Text>)}</View>
+              </View>
+              <InkSlipRule />
+              <View style={L.pick}><Text style={L.kicker}>Deliver to</Text><Text style={L.pickAddr}>{addressLine(job)}</Text></View>
+              <InkSlipRule />
+              {total$("To collect at door", money(total(job)))}
+            </InkSlip>
+            {pickupCode && (   // story 1666, board k1rider: the code for the kitchen under the slip; the digits are real text
+              <View style={L.dropcode} testID="pickup-code">
+                <Text style={L.dropcodeH}>Code for the kitchen</Text>
+                <Text style={L.dropcodeDigits}>{pickupCode}</Text>
               </View>
             )}
             {waiting(jobs.length - 1)}
           </ScrollView>
-          <View style={styles.bottom}>
-            {pickupCode
-              ? <Text style={styles.next}>Tell this code to the kitchen.{"\n"}The order goes On the way by itself.</Text>
-              : btn("Picked up", () => void pickUp(job), { off: busyId === job.id, label: `Pick up ${orderNo(job)}` })}
-          </View>
+          {bottom(pickupCode
+            ? next("Tell this code to the kitchen.\nThe order goes On the way by itself.")
+            : <InkButton label="Picked up" accessibilityLabel={`Picked up ${orderNo(job)}`} onPress={() => void pickUp(job)} disabled={busyId === job.id} testID="picked-up" />)}
         </>
       );
     }
-    if (job) {   // on the way
+    if (job) {   // R6, on the way
       const d = doorOf(job);
       const pin = pinOf(job);
       const name = firstName(job.customerName);
       const online = paidOnline(job);
       return (
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
-            <View style={styles.slip} accessibilityLabel={`Order ${orderNo(job)}`}>
-              <View style={styles.who}>
-                <View style={styles.grow}>
-                  <Text style={styles.whoName}>{job.customerName || "The customer"}</Text>
-                  <Text style={styles.body}>{addressLine(job)}</Text>
+          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+            <InkSlip flat label={`Order ${orderNo(job)}`}>
+              <View style={L.who}>
+                <View style={L.deliver}>
+                  <Text style={L.whoName}>{job.customerName || "The customer"}</Text>
+                  <Text style={L.whoAddr}>{addressLine(job)}</Text>
                 </View>
-                {!!job.customerPhone && (
-                  <TouchableOpacity style={[styles.round, styles.roundGhost]} onPress={() => void Linking.openURL(`tel:${job.customerPhone.replace(/\s+/g, "")}`)} accessibilityRole="button" accessibilityLabel={`Call ${name}`}>
-                    <GoIcon.Phone size={20} color={Palette.primary} />
-                  </TouchableOpacity>
-                )}
-                {pin && (
-                  <TouchableOpacity style={styles.round} onPress={() => void Linking.openURL(mapsTo(pin.lat, pin.lng))} accessibilityRole="button" accessibilityLabel="Navigate">
-                    <NavArrow />
-                  </TouchableOpacity>
-                )}
+                <View style={L.acts}>
+                  {!!job.customerPhone && (
+                    <Pressable style={[L.round, L.roundGhost]} onPress={() => void Linking.openURL(`tel:${job.customerPhone.replace(/\s+/g, "")}`)} accessibilityRole="button" accessibilityLabel={`Call ${name}`} testID="call-customer">
+                      <InkIcon name="call" size={20} color={tokens.color.mdPrimary} />
+                    </Pressable>
+                  )}
+                  {pin && (
+                    <Pressable style={L.round} onPress={() => void Linking.openURL(mapsTo(pin.lat, pin.lng))} accessibilityRole="button" accessibilityLabel="Navigate" testID="navigate">
+                      <InkIcon name="navigate" size={22} color={tokens.color.mdOnPrimary} />
+                    </Pressable>
+                  )}
+                </View>
               </View>
               {/* ponytail: nothing in the native app fills deliveryNotes yet (web: orders.instructions), so the note stays hidden until the customer app sends it. */}
-              {!!job.deliveryNotes?.trim() && <Text style={styles.body}><Text style={styles.kicker}>Note ·</Text> {job.deliveryNotes.trim()}</Text>}
-              {rule}
-              {totalRow(online ? "Paid online" : "To collect at door", money(total(job)))}
-              <View style={styles.cantRow}>
-                <TouchableOpacity style={styles.hit} disabled={busyId === job.id} onPress={() => setRefuse(job)} accessibilityRole="button"><Text style={styles.link}>Could not deliver?</Text></TouchableOpacity>
-                {supportPhone && d.step !== 3 && (
-                  <TouchableOpacity style={styles.hit} onPress={() => void Linking.openURL(`tel:${supportPhone}`)} accessibilityRole="button"><Text style={styles.link}>Call GoServe</Text></TouchableOpacity>
-                )}
+              {!!job.deliveryNotes?.trim() && <Text style={L.note}><Text style={L.noteK}>Note ·</Text> {job.deliveryNotes.trim()}</Text>}
+              <InkSlipRule />
+              {total$(online ? "Paid online" : "To collect at door", money(total(job)))}
+              <View style={L.cantRow}>
+                {linkBtn("Could not deliver?", () => setRefuse(job), { off: busyId === job.id, testID: "could-not-deliver" })}
+                {supportPhone && d.step !== 3 && linkBtn("Call GoServe", () => void Linking.openURL(`tel:${supportPhone}`))}
               </View>
-            </View>
+            </InkSlip>
             {d.step === 3 && (
-              <View style={styles.say} accessibilityLabel="Say at the door">
-                <Text style={styles.kicker}>Say at the door</Text>
-                <Text style={styles.body}>Namaste sir, main {riderFirst ? `${riderFirst}, ` : ""}GoServe kitchen team se. Thank you for ordering.</Text>
+              <View style={L.say} accessibilityLabel="Say at the door">
+                <Text style={L.sayK}>Say at the door</Text>
+                <Text style={L.body}>Namaste sir, main {riderFirst ? `${riderFirst}, ` : ""}GoServe kitchen team se. Thank you for ordering.</Text>
               </View>
             )}
             {waiting(jobs.length - 1)}
           </ScrollView>
-          <View style={styles.bottom}>
-            {d.step === 1 && (
-              <>
-                {d.awayText && <Text style={styles.next}>{d.awayText} to the door</Text>}
-                <TouchableOpacity style={[styles.hit, styles.centerSelf]} onPress={() => tapDoor(job, d.away, d.awayText)} accessibilityRole="button"><Text style={styles.link}>I am at the door</Text></TouchableOpacity>
-              </>
-            )}
-            {d.step === 2 && d.awayText && <Text style={styles.next}>{d.awayText} to the door</Text>}
-            {d.step === 2 && btn(`Arriving · tell ${name}`, () => void sayArriving(job), { off: busyId === job.id, label: `Arriving ${orderNo(job)}` })}
-            {d.step === 3 && toldAt[job.id] && <Text style={styles.next}>{name} was told at {hhmm(toldAt[job.id])}</Text>}
-            {d.step === 3 && supportPhone && btn("Call support", () => void Linking.openURL(`tel:${supportPhone}`), { ghost: true })}
-            {d.step === 3 && btn(online ? "Delivered" : "Collect", () => (online ? void deliver(job) : setCollectId(job.id)), { off: busyId === job.id })}
-          </View>
+          {bottom(
+            <>
+              {d.step === 1 && (
+                <View style={L.door}>
+                  {d.awayText && <Text style={L.doorText}>{d.awayText} to the door</Text>}
+                  {linkBtn("I am at the door", () => tapDoor(job, d.away, d.awayText), { testID: "at-the-door" })}
+                </View>
+              )}
+              {d.step === 2 && d.awayText && <Text style={[L.door, L.doorText]}>{d.awayText} to the door</Text>}
+              {d.step === 2 && <InkButton label={`Arriving · tell ${name}`} accessibilityLabel={`Arriving ${orderNo(job)}`} onPress={() => void sayArriving(job)} disabled={busyId === job.id} testID="arriving" />}
+              {d.step === 3 && toldAt[job.id] && <Text style={[L.door, L.doorText]}>{name} was told at {hhmm(toldAt[job.id])}</Text>}
+              {d.step === 3 && supportPhone && <InkButton variant="ghost" label="Call support" onPress={() => void Linking.openURL(`tel:${supportPhone}`)} testID="call-support" />}
+              {d.step === 3 && <InkButton label={online ? "Delivered" : "Collect"} onPress={() => (online ? void deliver(job) : setCollectId(job.id))} disabled={busyId === job.id} testID="collect" />}
+            </>,
+          )}
         </>
       );
     }
     // ponytail: web's "Order cancelled · OK" line for an admin's cancel is not shown; the native Order does not say who cancelled.
-    if (gate && !gate.online) return (
+    if (gate && !gate.online) return (   // R3
       <>
-        <View style={styles.center}>
-          <Text style={styles.emptyTitle}>You are offline</Text>
-          <Text style={styles.emptyText}>While online, this phone shares your location.</Text>
-          {todayLine}
+        <View style={L.center}>
+          <View style={L.empty}>
+            <Text style={L.emptyTitle} accessibilityRole="header">You are offline</Text>
+            <Text style={L.meta}>While online, this phone shares your location.</Text>
+            {todayLine}
+          </View>
         </View>
-        <View style={styles.bottom}>{btn("Go online", () => void gate.flipOnline())}</View>
+        {bottom(<InkButton label="Go online" onPress={() => void gate.flipOnline()} testID="go-online" />)}
       </>
     );
-    return (
+    return (   // R4
       <>
-        <View style={styles.center}>
-          <Text style={styles.emptyTitle}>Waiting for a delivery</Text>
-          <Text style={styles.emptyText}>No deliveries yet. Keep this page open.</Text>
-          {todayLine}
+        <View style={L.center}>
+          <View style={L.empty}>
+            <Text style={L.emptyTitle} accessibilityRole="header">Waiting for a delivery</Text>
+            <Text style={L.meta}>No deliveries yet. Keep this page open.</Text>
+            {todayLine}
+          </View>
         </View>
-        {gate && <View style={styles.bottom}>{btn("Go offline", () => void gate.flipOnline(), { ghost: true })}</View>}
+        {gate && bottom(<InkButton variant="ghost" label="Go offline" onPress={() => void gate.flipOnline()} testID="go-offline" />)}
       </>
     );
   };
@@ -479,107 +516,171 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       : job || done ? { h: job && !done ? "On the way" : "Delivery", meta: `No. ${orderNo((done ?? job)!)}` }
       : { h: "Deliveries", meta: gate ? (gate.online ? "Online" : "Offline") : "" })
     : tab === "today" ? { h: "Today", meta: `${today.length} delivered` } : { h: "Me", meta: gate?.name ?? "" };
-  const tabs: { key: RiderTab; label: string; Icon: typeof GoIcon.Scooter }[] = [
-    { key: "job", label: "Delivery", Icon: GoIcon.Scooter },
-    { key: "today", label: "Today", Icon: GoIcon.History },
-    { key: "me", label: "Me", Icon: GoIcon.User },
+  const tabs: InkTab<RiderTab>[] = [
+    { key: "job", label: "Delivery", icon: "tabJob" },
+    { key: "today", label: "Today", icon: "tabToday" },
+    { key: "me", label: "Me", icon: "tabYou" },
   ];
-  const row = (label: string, onPress?: () => void) => (
-    <TouchableOpacity style={styles.row} onPress={onPress} accessibilityRole="button">
-      <Text style={[styles.rowLabel, styles.grow]}>{label}</Text>
-      <Text style={styles.go}>›</Text>
-    </TouchableOpacity>
+  const row = (label: string, onPress?: () => void, testID?: string) => (   // a button row: 52 high (a button is border-box)
+    <Pressable style={[L.row, L.rowButton]} onPress={onPress} accessibilityRole="button" testID={testID}>
+      <Text style={L.rowText}>{label}</Text>
+      <Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+    </Pressable>
   );
   const moneyOrder = moneyOpen || moneyCode ? collecting : null;
   const doorOrder = door ? jobs.find((o) => o.id === door.id) ?? null : null;
   const asked = doorAsk ? jobs.find((o) => o.id === doorAsk.id) ?? null : null;
+  const headTop = gate?.topTaken ? 12 : pageTop(Platform.OS, insets.top);   // the location band above takes the status bar's room
+
+  if (tab === "today" && past) return (   // boards PD2 (the list) and PD3 (one day: the tally only; no name, no address, nothing opens)
+    <View style={L.screen} testID={testID}>
+      <InkStatusBar />
+      <View style={[L.head, { paddingTop: headTop }]}>
+        <Pressable style={[L.back, L.backLoose]} onPress={() => setPast(openDay ? "list" : null)} accessibilityRole="button" accessibilityLabel={openDay ? "Back to Pichhle din" : "Back to Today"} testID="past-back">
+          <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+        </Pressable>
+        <Text style={L.h1} numberOfLines={1} accessibilityRole="header">{openDay ? dayName(openDay.date) : "Pichhle din"}</Text>
+        {openDay ? <Text style={L.meta12}>{openDay.orders.length} delivered</Text> : null}
+      </View>
+      <ScrollView style={L.grow} contentContainerStyle={L.today}>
+        {!openDay && pastDays === "fail" && (
+          <Text accessibilityRole="alert" style={[L.errorNote, L.errorInPage]}>Could not load the past days. <Text style={L.retry} onPress={onRetryPastDays} accessibilityRole="link">Try again</Text></Text>
+        )}
+        {!openDay && pastDays === null && (
+          <View style={L.skel} accessibilityLabel="Loading">{[0, 1, 2].map((i) => <View key={i} style={[L.skelLine, { width: `${100 - i * 15}%` }]} />)}</View>
+        )}
+        {!openDay && typeof pastDays === "number" && days.length === 0 && <View style={L.empty}><Text style={L.emptyTitle} accessibilityRole="header">No deliveries in these days</Text></View>}
+        {!openDay && days.map((d) => (
+          <Pressable key={d.key} style={[L.row, L.rowButton]} onPress={() => setPast(d.key)} accessibilityRole="button" testID="past-day">
+            <View style={L.label}><Text style={L.rowLabel}>{dayName(d.date)}</Text><Text style={L.rowSub}>{d.orders.length} delivery</Text></View>
+            <View style={L.rowEnd}>
+              <Text style={L.rowAmount}>Cash {money(d.cash)}</Text>
+              <Text style={[L.rowSub, d.due > 0 && L.due]}>{d.due > 0 ? `Baaki ${money(d.due)}` : "Jama ho gaya"}</Text>
+            </View>
+            <Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+          </Pressable>
+        ))}
+        {openDay && (
+          <>
+            <View style={[L.row, L.rowTall]} testID="past-cash">
+              <View style={L.label}>
+                <Text style={L.rowLabel}>Cash</Text>
+                {openDay.due > 0 && <Text style={L.rowSub}>Baaki {money(openDay.due)} · kitchen me jama karein</Text>}
+              </View>
+              <Text style={L.cash}>{money(openDay.cash)}</Text>
+            </View>
+            {openDay.orders.map((o) => (
+              <View key={o.id} style={L.row} testID="past-order">
+                <View style={L.label}><Text style={[L.rowSub, L.rowSubFirst, L.rowNo]}>No. {orderNo(o)}</Text><Text style={L.rowSub}>{hhmm(deliveredAt(o))}</Text></View>
+                <View style={L.rowEnd}><Text style={L.rowAmount}>{money(total(o))}</Text><Text style={L.rowSub}>{paidShort(paid[o.id])}</Text></View>
+              </View>
+            ))}
+          </>
+        )}
+      </ScrollView>
+      <InkTabs current={tab} onPick={(t) => { setPast(null); setTab(t); }} tabs={tabs} />
+    </View>
+  );
 
   return (
-    <View style={styles.screen} testID={testID}>
-      <StatusBar style="dark" />
-      <View style={[styles.head, top]}>
+    <View style={L.screen} testID={testID}>
+      <InkStatusBar />
+      <View style={[L.head, { paddingTop: headTop }]}>
         {tab === "job" && onPay && (
-          <TouchableOpacity style={styles.back} onPress={payBack} accessibilityRole="button" accessibilityLabel="Back"><GoIcon.Back size={24} color={Palette.ink} /></TouchableOpacity>
+          <Pressable style={L.back} onPress={payBack} accessibilityRole="button" accessibilityLabel="Back" testID="pay-back">
+            <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
+          </Pressable>
         )}
-        <Text style={[styles.h1, styles.grow]}>{head.h}</Text>
+        <Text style={L.h1} numberOfLines={1} accessibilityRole="header">{head.h}</Text>
         {head.meta ? (
-          <View style={styles.metaRow}>
-            {tab === "job" && !job && !done && gate && <View style={[styles.dot, gate.online && styles.dotOn]} />}
-            <Text style={styles.meta}>{head.meta}</Text>
+          <View style={L.metaRow}>
+            {tab === "job" && !job && !done && gate && <View style={[L.dot, gate.online && L.dotOn]} />}
+            <Text style={L.meta12}>{head.meta}</Text>
           </View>
         ) : null}
       </View>
-      {error && <Text accessibilityRole="alert" style={styles.errorNote}>{error}</Text>}
+      {error && <Text accessibilityRole="alert" style={L.errorNote}>{error}</Text>}
 
       {tab === "job" && jobView()}
 
       {tab === "today" && (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView style={L.grow} contentContainerStyle={L.today}>
           {/* ponytail: web's "Purana cash baaki", "Aaj ka incentive", "Handed over" and "Pichhle din" rows are not shown; the mock client has no hand-over stamp, no incentive rate and no past days (web hides them too when their numbers are 0 or off). */}
-          <View style={styles.row} testID="cash">
-            <View style={styles.grow}>
-              <Text style={styles.rowLabel}>Cash aapke paas</Text>
-              <Text style={styles.rowSub}>Aaj raat kitchen me jama karein{kitchen?.closes ? ` · ${kitchen.closes} tak` : ""}</Text>
-            </View>
-            <Text style={styles.cash}>{money(cash)}</Text>
-          </View>
-          {today.length === 0 && (
-            <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>No deliveries yet today</Text>
-              <Text style={styles.emptyText}>Each delivery lands here with its cash.</Text>
+          {older.rupees > 0 && older.from && (   // board PD1: on top, only while cash is due
+            <View style={[L.row, L.rowTall]} testID="older-cash">
+              <View style={L.label}>
+                <Text style={L.rowLabel}>Purana cash baaki</Text>
+                <Text style={L.rowSub}>{dayShort(older.from)} ka · kitchen me jama karein</Text>
+              </View>
+              <Text style={[L.cash, L.due]}>{money(older.rupees)}</Text>
             </View>
           )}
-          {today.map((o) => (   // a row opens its Delivered slip
-            <TouchableOpacity key={o.id} style={styles.row} onPress={() => { setChangeId(null); setDoneId(o.id); setTab("job"); }} accessibilityRole="button">
-              <View style={styles.grow}>
-                <Text style={styles.rowSub}>No. {orderNo(o)} · {hhmm(deliveredAt(o))}</Text>
-                <Text style={styles.rowLabel}>{o.customerName || "Customer"} · {addressLine(o)}</Text>
+          <View style={[L.row, L.rowTall]} testID="cash">
+            <View style={L.label}>
+              <Text style={L.rowLabel}>Cash aapke paas</Text>
+              <Text style={L.rowSub}>Aaj raat kitchen me jama karein{kitchen?.closes ? ` · ${kitchen.closes} tak` : ""}</Text>
+            </View>
+            <Text style={L.cash}>{money(cash)}</Text>
+          </View>
+          {today.length === 0 && (
+            <View style={L.empty}>
+              <Text style={L.emptyTitle} accessibilityRole="header">No deliveries yet today</Text>
+              <Text style={L.meta}>Each delivery lands here with its cash.</Text>
+            </View>
+          )}
+          {today.map((o) => (   // story 1448, board TC2: a row opens its Delivered slip
+            <Pressable key={o.id} style={[L.row, L.rowButton]} onPress={() => { setChangeId(null); setDoneId(o.id); setTab("job"); }} accessibilityRole="button" testID={`today-${orderNo(o)}`}>
+              <View style={L.label}>
+                <Text style={[L.rowSub, L.rowSubFirst]}>No. {orderNo(o)} · {hhmm(deliveredAt(o))}</Text>
+                <Text style={L.rowText}>{o.customerName || "Customer"} · {addressLine(o)}</Text>
               </View>
-              <View style={styles.rowEnd}>
-                <Text style={styles.mono}>{money(total(o))}</Text>
-                <Text style={styles.rowSub}>{paidShort(paid[o.id])}</Text>
+              <View style={L.rowEnd}>
+                <Text style={L.rowAmount}>{money(total(o))}</Text>
+                <Text style={L.rowSub}>{paidShort(paid[o.id])}</Text>
               </View>
-              <Text style={styles.go}>›</Text>
-            </TouchableOpacity>
+              <Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+            </Pressable>
           ))}
+          {pastDays !== 0 && row("Pichhle din", () => setPast("list"), "past-days")}
         </ScrollView>
       )}
 
-      {tab === "me" && (   // rows only; going online or offline lives on the Delivery tab
-        <ScrollView contentContainerStyle={styles.scroll}>
-          <View style={styles.row}><Text style={[styles.rowLabel, styles.grow]}>Phone</Text><Text style={styles.rowSub}>{gate?.phone || "Not saved yet"}</Text></View>
-          {typeof kitchen?.lat === "number" && typeof kitchen?.lng === "number" && row("Kitchen ka raasta", () => void Linking.openURL(mapsTo(kitchen.lat!, kitchen.lng!)))}
-          {kitchen?.phone && row("Kitchen ko call", () => void Linking.openURL(`tel:${kitchen.phone}`))}
+      {tab === "me" && (   // board MC1: rows only; going online or offline lives on the Delivery tab
+        <ScrollView style={L.grow} contentContainerStyle={L.today}>
+          <View style={L.row}><Text style={L.rowText}>Phone</Text><Text style={L.rowSub}>{gate?.phone || "Not saved yet"}</Text></View>
+          {typeof kitchen?.lat === "number" && typeof kitchen?.lng === "number" && (
+            <Pressable style={L.row} onPress={() => void Linking.openURL(mapsTo(kitchen.lat!, kitchen.lng!))} accessibilityRole="link">
+              <Text style={L.rowText}>Kitchen ka raasta</Text><Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+            </Pressable>
+          )}
+          {kitchen?.phone && (
+            <Pressable style={L.row} onPress={() => void Linking.openURL(`tel:${kitchen.phone}`)} accessibilityRole="link">
+              <Text style={L.rowText}>Kitchen ko call</Text><Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
+            </Pressable>
+          )}
           {/* ponytail: Send feedback opens nothing unless the app passes onFeedback; the rider app has no feedback sheet yet. */}
           {row("Send feedback", onFeedback)}
-          {gate && row("Sign out", gate.signOut)}
+          {gate && row("Sign out", gate.signOut, "sign-out")}
         </ScrollView>
       )}
 
-      <View style={[styles.tabs, bottom]}>
-        {tabs.map(({ key, label, Icon }) => (
-          <TouchableOpacity key={key} style={styles.tab} onPress={() => setTab(key)} activeOpacity={0.75} accessibilityRole="tab" accessibilityState={{ selected: tab === key }} accessibilityLabel={label}>
-            <Icon size={20} color={tab === key ? Palette.primary : Palette.textMuted} />
-            <Text style={[styles.tabLabel, tab === key && styles.tabLabelOn]}>{label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <InkTabs current={tab} onPick={setTab} tabs={tabs} />
 
-      {sheet(!!asked, doorAsk ? `You are ${doorAsk.text} away. Still at the door?` : "", () => setDoorAsk(null), (
-        <View style={styles.pair}>
-          {btn("Back", () => setDoorAsk(null), { ghost: true, grow: true })}
-          {btn("Yes", () => { if (asked) setDoorTap(asked.id); setDoorAsk(null); }, { grow: true })}
+      <InkSheet label="Still at the door?" visible={!!asked} onClose={() => setDoorAsk(null)} testID="door-ask">
+        <InkSheetHead title={doorAsk ? `You are ${doorAsk.text} away. Still at the door?` : ""} onClose={() => setDoorAsk(null)} />
+        <View style={L.pair}>   {/* rule 29: two opposite answers, half the width each, forward (Yes) on the right */}
+          <InkButton variant="ghost" label="Back" onPress={() => setDoorAsk(null)} style={L.half} />
+          <InkButton label="Yes" onPress={() => { if (asked) setDoorTap(asked.id); setDoorAsk(null); }} style={L.half} />
         </View>
-      ))}
-      {sheet(!!refuse, `Mark order ${refuse ? orderNo(refuse) : ""} as not delivered?`, () => setRefuse(null), (
-        <>
-          <Text style={styles.body}>The customer refused it or was not there.</Text>
-          <View style={styles.pair}>
-            {btn("Not delivered", () => { const o = refuse!; setRefuse(null); void save(o, () => apiClient.cancelOrder(o.id, "refused_at_door")); }, { danger: true, grow: true })}
-            {btn("Go back", () => setRefuse(null), { ghost: true, grow: true })}
-          </View>
-        </>
-      ))}
+      </InkSheet>
+      <InkSheet label="Not delivered?" visible={!!refuse} onClose={() => setRefuse(null)} testID="refuse-sheet">
+        <InkSheetHead title={`Mark order ${refuse ? orderNo(refuse) : ""} as not delivered?`} onClose={() => setRefuse(null)} />
+        <Text style={sheetLayout(tokens).lead}>The customer refused it or was not there.</Text>
+        <View style={L.pair}>
+          <InkButton variant="danger" label="Not delivered" onPress={() => { const o = refuse!; setRefuse(null); void save(o, () => apiClient.cancelOrder(o.id, "refused_at_door")); }} style={L.half} />
+          <InkButton variant="ghost" label="Go back" onPress={() => setRefuse(null)} style={L.half} />
+        </View>
+      </InkSheet>
       {moneyOpen && moneyOrder && (
         <MoneyNotCollectedSheet short={orderNo(moneyOrder)} amount={money(total(moneyOrder))} busy={busyId === moneyOrder.id} error={error} onClose={() => setMoneyOpen(false)}
           // ponytail: the order is saved as Delivered, but the reason and the note are dropped; the native Order has no money-due fields (web: money_due_reason, money_due_note).
@@ -597,77 +698,114 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.cream },
-  grow: { flex: 1 },
-  head: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -Spacing.md },
-  h1: { fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
-  h2: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.ink },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  meta: { fontFamily: FontFamilies.mono, fontSize: 12, color: Palette.textMuted },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.sage },
-  dotOn: { backgroundColor: Palette.veg },
-  errorNote: { fontFamily: FontFamilies.bodyMedium, fontSize: 14, color: Palette.error, paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm },
-  loading: { marginTop: Spacing.lg },
-  scroll: { padding: Spacing.base, gap: Spacing.md },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.lg, gap: Spacing.sm },
-  centerSelf: { alignSelf: "center" },
-  empty: { alignItems: "center", paddingVertical: Spacing.xxl, gap: Spacing.sm },
-  emptyTitle: { fontFamily: FontFamilies.display, fontSize: 20, color: Palette.ink },
-  emptyText: { fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 20, color: Palette.textMuted, textAlign: "center", maxWidth: 300 },
-  mono: { fontFamily: FontFamilies.mono, fontSize: 13, color: Palette.ink },
-  foot: { fontSize: 12, color: Palette.textMuted, textAlign: "center" },
-  kicker: { fontFamily: FontFamilies.mono, fontSize: 11, letterSpacing: 0.5, color: Palette.textMuted, textTransform: "uppercase" },
-  body: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.ink },
-  bold: { fontFamily: FontFamilies.bodyBold },
-  muted: { fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 20, color: Palette.textMuted },
-  link: { fontFamily: FontFamilies.bodyMedium, fontSize: 15, color: Palette.primary, textDecorationLine: "underline" },
-  hit: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-  slip: { backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, padding: Spacing.base, gap: Spacing.sm },
-  slipHead: { flexDirection: "row", justifyContent: "space-between", gap: Spacing.md },
-  rule: { height: 1, backgroundColor: Palette.hairline, marginVertical: Spacing.xs },
-  totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: Spacing.md },
-  totalLabel: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.ink, flexShrink: 1 },
-  totalAmount: { fontFamily: FontFamilies.mono, fontSize: 18, color: Palette.ink },
-  pickNo: { fontFamily: FontFamilies.display, fontSize: 32, lineHeight: 38, color: Palette.ink },
-  code: { alignItems: "center", gap: Spacing.sm, backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, padding: Spacing.base },
-  codeDigits: { fontFamily: FontFamilies.mono, fontSize: 32, letterSpacing: 8, color: Palette.ink },
-  tickRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md, minHeight: 56 },
-  tick: { width: 28, height: 28, borderRadius: Radius.xs, borderWidth: 1.5, borderColor: Palette.primary, alignItems: "center", justifyContent: "center" },
-  tickOn: { backgroundColor: Palette.primary },
-  tickTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: Spacing.md },
-  tickNo: { fontFamily: FontFamilies.display, fontSize: 18, color: Palette.ink },
-  who: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-  whoName: { fontFamily: FontFamilies.display, fontSize: 18, color: Palette.ink },
-  round: { width: 48, height: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
-  roundGhost: { backgroundColor: "transparent" },
-  cantRow: { flexDirection: "row", justifyContent: "space-between", gap: Spacing.md },
-  say: { backgroundColor: Palette.paper, borderLeftWidth: 3, borderLeftColor: Palette.primary, borderRadius: Radius.sm, padding: Spacing.base, gap: Spacing.xs },
-  stamp: { alignSelf: "flex-start", paddingHorizontal: Spacing.sm, paddingVertical: 2, borderWidth: 1.5, borderColor: Palette.primary, borderRadius: Radius.xs },
-  stampText: { fontFamily: FontFamilies.display, fontSize: 13, letterSpacing: 0.5, color: Palette.primary, textTransform: "uppercase" },
-  qr: { width: 200, height: 200, alignSelf: "center" },
-  next: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 18, color: Palette.textMuted, textAlign: "center" },
-  // The bottom part is its own piece: one flat line across the full width, the same line as above the tabs.
-  bottom: { paddingHorizontal: Spacing.base, paddingVertical: Spacing.md, gap: Spacing.sm, borderTopWidth: 1, borderTopColor: Palette.hairline, backgroundColor: Palette.cream },
-  pair: { flexDirection: "row", gap: Spacing.md },
-  btn: { minHeight: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.base },
-  btnGhost: { backgroundColor: "transparent" },
-  btnDanger: { backgroundColor: Palette.error, borderColor: Palette.error },
-  btnOff: { opacity: 0.5 },
-  btnText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.onPrimary },
-  btnGhostText: { color: Palette.primary },
-  row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: Spacing.md, backgroundColor: Palette.paper, borderWidth: 1, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  rowLabel: { fontFamily: FontFamilies.display, fontSize: 15, color: Palette.ink },
-  rowSub: { fontFamily: FontFamilies.mono, fontSize: 11, color: Palette.textMuted, marginTop: 2 },
-  rowEnd: { alignItems: "flex-end" },
-  cash: { fontFamily: FontFamilies.mono, fontSize: 20, color: Palette.ink },
-  go: { fontFamily: FontFamilies.display, fontSize: 20, color: Palette.textMuted },
-  tabs: { flexDirection: "row", backgroundColor: Palette.cream, borderTopWidth: 1, borderTopColor: Palette.hairline, paddingTop: Spacing.sm },
-  tab: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2 },
-  tabLabel: { fontFamily: FontFamilies.displayMedium, fontSize: 12, color: Palette.textMuted },
-  tabLabelOn: { fontFamily: FontFamilies.display, color: Palette.primary },
-  backdrop: { flex: 1, backgroundColor: "rgba(38, 53, 40, 0.45)" },
-  sheet: { backgroundColor: Palette.paper, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: Spacing.base, gap: Spacing.md },
-  sheetHead: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-});
+/** Web's rider numbers (ui.css 56 to 80, 98 to 99, 163, 299, 348 to 410, 1102 to 1105, 1137 to 1141), measured as a phone draws them (states rider-* at 62d2cf4). */
+export const riderLayout = ({ color, size, shadow }: InkTokens) =>
+  ({
+    screen: { flex: 1, backgroundColor: color.mdBackground },
+    grow: { flex: 1 },
+    loading: { marginTop: 24 },
+    // .ui-head: 12 below the status bar, the 24 title, 12 under, a 1 px line; the meta at the right. The tight Back (44) sits in the 24 line.
+    head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: size.gutter, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    // .ui-back-tight (story 1747): the 44 arrow sits in the 24 title line, so the head keeps its 49
+    back: { width: 44, height: 44, marginVertical: -10, alignItems: "center", justifyContent: "center", borderRadius: 22 },
+    h1: { flex: 1, ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdPrimary },
+    metaRow: { flexDirection: "row", alignItems: "center" },
+    meta12: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    dot: { width: 8, height: 8, borderRadius: 4, marginRight: 6, backgroundColor: color.textMuted },
+    dotOn: { backgroundColor: color.mdPrimary },
+    // .ui-note.error: 8 and the gutter inside, 14 / 600 in the error colour
+    errorNote: { paddingVertical: 8, paddingHorizontal: size.gutter, ...inkType("body", 600, 14, 20.3), color: color.mdError },
+    // .ui-rx-scroll: 12 under the last part
+    scroll: { paddingBottom: 12 },
+    // .ui-mono.ui-foot: 16 above, centred, DM Mono 11, muted
+    foot: { marginTop: 16, ...inkType("mono", 400, 11, 15.95), color: color.textMuted, textAlign: "center" },
+    // .ui-bottom: 12 at the top, 8 between, the gutter at the sides, 24 under; a 1 px line on top, the page colour, the shadow upward
+    bottom: { gap: 8, paddingTop: 12, paddingHorizontal: size.gutter, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant, backgroundColor: color.mdBackground, boxShadow: [...shadow.elevUp] },
+    pair: { flexDirection: "row", gap: 8 },   // .ui-door-pay: equal halves 8 apart
+    half: { flex: 1, minWidth: 0, paddingHorizontal: 12 },
+    next: { ...inkType("body", 400, 14, 20.3), color: color.mdOnBackground, textAlign: "center" },   // .ui-rx-next
+    // .ui-center > .ui-empty: in the middle; 8 between; 48 above and below, the gutter at the sides
+    center: { flex: 1, justifyContent: "center" },
+    empty: { alignItems: "center", gap: 8, paddingVertical: 48, paddingHorizontal: size.gutter },
+    emptyTitle: { ...inkType("display", 800, 24, 24), letterSpacing: -0.48, color: color.mdOnSurface, textAlign: "center" },
+    meta: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, textAlign: "center" },
+    slipMeta: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    body: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    // .ui-kicker: DM Mono 12, spacing 0.48, muted
+    kicker: { ...inkType("mono", 400, 12, 17.4), letterSpacing: 0.48, color: color.textMuted },
+    // .ui-pick (board RP3): 2 between; the number Bricolage 800 44 / 46.2; the dishes 8 under it, 4 apart; the address 15
+    pick: { gap: 2 },
+    pickNo: { ...inkType("display", 800, 44, 46.2), letterSpacing: -0.88, color: color.mdOnBackground },
+    pickItems: { gap: 4, marginTop: 8 },
+    pickAddr: { ...inkType("body", 400, 15, 21.75), color: color.mdOnSurface },
+    // .ui-rx-who: the name and the address (17), and the round buttons 8 apart, 12 from the words
+    who: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+    deliver: { flex: 1, minWidth: 0, gap: 2 },
+    whoName: { ...inkType("body", 700, 17, 24.65), color: color.mdOnSurface },
+    whoAddr: { ...inkType("body", 400, 17, 24.65), color: color.mdOnSurface },
+    acts: { flexDirection: "row", gap: 8 },
+    round: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },
+    roundGhost: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: color.mdOutline },
+    // .ui-rx-note: the lime box, 8 and 12 inside, 14
+    note: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: size.radiusS, backgroundColor: color.limeSoft, ...inkType("body", 400, 14, 20.3), color: color.mdOnTertiary },
+    noteK: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    // .ui-rx-cant: a 44 tap, 14 muted, underlined; its row comes up 12 (it shares the slip's gap)
+    cantRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: -12 },
+    linkHit: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+    cant: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, textDecorationLine: "underline" },
+    // .ui-rx-say: 12 under the slip, in the gutter; 12 and 14 inside; the field paper, a 1 px line and a 4 px brand line at the left
+    say: { marginTop: 12, marginHorizontal: size.gutter, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: color.mdSurface, borderWidth: 1, borderLeftWidth: 4, borderColor: color.mdOutlineVariant, borderLeftColor: color.mdPrimary },
+    sayK: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted, marginBottom: 4 },
+    // .ui-rx-door: centred, 4 between; DM Mono 13 muted
+    door: { alignItems: "center", gap: 4 },
+    doorText: { ...inkType("mono", 400, 13, 18.85), color: color.textMuted, textAlign: "center" },
+    // .ui-tick-row (boards RT1, RT2): the 28 box (2 px brand line, 6 corners), 12 to the words; the number Bricolage 800 26
+    tickRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+    tick: { width: 28, height: 28, borderRadius: 6, borderWidth: 2, borderColor: color.mdPrimary, backgroundColor: color.mdSurface, alignItems: "center", justifyContent: "center" },
+    tickOn: { backgroundColor: color.mdPrimary },
+    tickBody: { flex: 1, minWidth: 0, gap: 2 },
+    tickTop: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+    tickNo: { ...inkType("display", 800, 26, 28.6), letterSpacing: -0.52, color: color.mdOnSurface },
+    tickAmount: { ...inkType("mono", 400, 16, 23.2), color: color.mdOnSurface },
+    tickAddr: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
+    // .ui-slip-stamp and .ui-stamp.delivered: 10 above, 4 under, centred; 8 and 16 inside, a 3 px line, Bricolage 800 34, turned -6 degrees
+    stampRow: { alignItems: "center", paddingTop: 10, paddingBottom: 4 },
+    stamp: { paddingVertical: 8, paddingHorizontal: 16, borderWidth: 3, borderColor: color.statusDelivered, transform: [{ rotate: "-6deg" }] },
+    stampText: { ...inkType("display", 800, 34, 34), letterSpacing: 2.04, color: color.statusDelivered },
+    // .ui-clock: DM Mono 14 centred; the time 22 / 500
+    // (the line keeps 20.3, as web's p; the bigger time sets the line's 31.9)
+    clock: { ...inkType("mono", 400, 14, 20.3), color: color.mdOnSurface, textAlign: "center" },
+    clockB: { ...inkType("mono", 500, 22, 31.9) },
+    // .ui-rx-change: at the right, 10 up into the gap, a 44 tap, 15 / 600 in the brand colour
+    changeHit: { alignSelf: "flex-end", marginTop: -10 },
+    change: { ...inkType("body", 600, 15, 21.75), color: color.mdPrimary, textDecorationLine: "none" },
+    qr: { alignItems: "center", gap: 8, paddingVertical: 16 },
+    qrImage: { width: 200, height: 200 },
+    // .ui-dropcode.ui-dropcode-flow: 12 under the slip in the gutter; 12 and 16 inside; the card, a 1 px line, 6 corners
+    dropcode: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12, marginHorizontal: size.gutter, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: color.card, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, boxShadow: [...shadow.elev1] },
+    dropcodeH: { ...inkType("body", 600, 18, 26.1), color: color.mdOnSurface },
+    dropcodeDigits: { ...inkType("body", 600, 18, 26.1), letterSpacing: 3.6, color: color.mdOnSurface },
+    // Today and Me (.ui-today, .ui-row): rows in the gutter with a line under; a div row is 53 (content-box), a button row 52
+    today: { paddingHorizontal: size.gutter, paddingBottom: 16 },
+    row: { minHeight: 53, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
+    rowButton: { minHeight: 52 },
+    rowTall: { minHeight: 65 },
+    label: { flex: 1, minWidth: 0, paddingVertical: 8, gap: 2 },
+    rowLabel: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    rowText: { flexShrink: 1, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    rowSub: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    rowSubFirst: { fontFamily: inkType("mono", 600, 12, 17.4).fontFamily, fontWeight: inkType("mono", 600, 12, 17.4).fontWeight },
+    rowEnd: { marginLeft: "auto", alignItems: "flex-end", gap: 2 },
+    rowAmount: { ...inkType("mono", 400, 16, 23.2), color: color.mdOnSurface },
+    cash: { ...inkType("mono", 500, 22, 31.9), color: color.mdOnSurface },
+    go: { ...inkType("body", 400, 20, 20), color: color.mdPrimary },
+    due: { color: color.mdError },   // .ui-due: cash still due
+    // the past day's order number: web's span.mono inside .ui-row-label > span:first-child, so DM Mono 600 at the body's 16
+    rowNo: { fontSize: 16, lineHeight: 23.2, color: color.mdOnSurface },
+    backLoose: { marginVertical: 0 },   // a plain .ui-back in the head (not the tight one): the head grows to 69
+    errorInPage: { paddingHorizontal: 0 },
+    retry: { color: color.mdPrimary, textDecorationLine: "underline" },
+    // .ui-skel: three bars 16 high, 12 apart, 3 corners, the surface-variant colour
+    skel: { gap: 12, paddingTop: 16 },
+    skelLine: { height: 16, borderRadius: 3, backgroundColor: color.mdSurfaceVariant },
+  }) as const;

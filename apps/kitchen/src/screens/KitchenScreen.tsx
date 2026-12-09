@@ -434,7 +434,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
                 </View>
               </View>
               {/* ponytail: Send feedback opens nothing unless the app passes onFeedback; the kitchen app has no feedback sheet yet. */}
-              <Pressable style={styles.row} onPress={onFeedback} accessibilityRole="button">
+              <Pressable style={[styles.row, styles.rowButton]} onPress={onFeedback} accessibilityRole="button">
                 <Text style={styles.rowText}>Send feedback</Text>
                 <Text style={styles.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
               </Pressable>
@@ -540,6 +540,7 @@ export const kitchenLayout = ({ color, size, shadow }: InkTokens) =>
     // web's rows are content-box: 52 (64) inside plus the 1 line, so 53 (65) in all
     row: { minHeight: 53, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: color.mdOutlineVariant },
     rowTall: { minHeight: 65 },
+    rowButton: { minHeight: 52 },   // a button row is border-box in a browser: 52 with its line
     label: { flex: 1, paddingVertical: 8, gap: 2 },
     rowLabel: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
     rowText: { flex: 1, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },

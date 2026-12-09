@@ -42,6 +42,11 @@ export const INK_ICONS = {
   list: { stroke: 2, d: <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /> },
   houseLine: { stroke: 1.8, d: <><Path d="M3 11l9-8 9 8" /><Path d="M5 10v10h14V10" /></> },
   tick: { stroke: 2.4, d: <Path d="M5 12l5 5 9-10" /> },
+  // the rider's (RiderScreen.tsx at 62d2cf4): Back in the header, Call and Navigate in the round buttons, the trip's tick
+  backRound: { stroke: 2, d: <Path d="M15 6l-6 6 6 6" /> },
+  call: { stroke: 2, d: <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /> },
+  navigate: { stroke: 2, d: <Path d="M3 11 21 3l-8 18-2-8-8-2z" /> },
+  tickBold: { stroke: 3, d: <Path d="M5 12.5l4.5 4.5L19 7.5" /> },
   user: { stroke: 2, d: <><Circle cx={12} cy={8} r={4} /><Path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></> },
 } satisfies Record<string, Mark>;
 export type InkIconName = keyof typeof INK_ICONS;

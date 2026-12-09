@@ -15,6 +15,10 @@ export const slipLayout = ({ color, size, shadow }: InkTokens) =>
   ({
     slip: { marginTop: 18, marginHorizontal: size.gutter, backgroundColor: color.card, borderWidth: 1, borderTopWidth: 0, borderColor: color.mdOutlineVariant, boxShadow: [...shadow.elev1] },
     torn: { position: "absolute", left: -1, right: -1, top: -10, height: 10 },
+    // the plain slip (ui.css 56 to 58, 937 to 938, 358): no zigzag since story 1163, an 8 high top with a straight hairline;
+    // it starts 8 under the part above (web: 16 of margin, the top drawn 8 up into it); inside starts 6 under the top's 8
+    flat: { marginTop: 8, borderTopWidth: 1 },
+    flatBody: { paddingTop: 13 },
     body: { paddingTop: 6, paddingHorizontal: 18, paddingBottom: 18, gap: 12 },
     // .ui-slip-head: DM Mono 12 / 17.4, muted, one line
     head: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
@@ -30,18 +34,20 @@ export const slipLayout = ({ color, size, shadow }: InkTokens) =>
 
 /** The paper with its torn top. `head` is the small line at its top (for example "Kitchen · 110016"), cut with dots;
  *  `headRight` stands at its right and is never cut (for example "No. 0f0f0f0f"). */
-export const InkSlip: React.FC<{ head?: string; headRight?: string; label?: string; children?: React.ReactNode; style?: ViewStyle; testID?: string }> = ({ head, headRight, label, children, style, testID }) => {
+export const InkSlip: React.FC<{ head?: string; headRight?: string; label?: string; flat?: boolean; children?: React.ReactNode; style?: ViewStyle; bodyStyle?: ViewStyle; testID?: string }> = ({ head, headRight, label, flat = false, children, style, bodyStyle, testID }) => {
   const { tokens } = useInk();
   const s = slipLayout(tokens);
   return (
-    <View testID={testID} accessibilityLabel={label} style={[s.slip as ViewStyle, style]}>
-      <View style={s.torn as ViewStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Svg width="100%" height="100%" viewBox="0 0 350 10" preserveAspectRatio="none">
-          <Polygon points={`${TEETH} 0,10`} fill={tokens.color.mdSurface} />
-          <Polyline points={TEETH} fill="none" stroke={tokens.color.mdOutlineVariant} strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        </Svg>
-      </View>
-      <View style={s.body as ViewStyle}>
+    <View testID={testID} accessibilityLabel={label} style={[s.slip as ViewStyle, flat && (s.flat as ViewStyle), style]}>
+      {flat ? null : (
+        <View style={s.torn as ViewStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Svg width="100%" height="100%" viewBox="0 0 350 10" preserveAspectRatio="none">
+            <Polygon points={`${TEETH} 0,10`} fill={tokens.color.mdSurface} />
+            <Polyline points={TEETH} fill="none" stroke={tokens.color.mdOutlineVariant} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          </Svg>
+        </View>
+      )}
+      <View style={[s.body as ViewStyle, flat && (s.flatBody as ViewStyle), bodyStyle]}>
         {head || headRight ? (
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
             <Text numberOfLines={1} style={[s.head, { flexShrink: 1 }]}>{head ?? ""}</Text>

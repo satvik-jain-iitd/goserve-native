@@ -202,7 +202,7 @@ export const BillView: React.FC<BillViewProps> = ({
               <View accessibilityRole="radiogroup">
                 <Text style={f.legend}>How you pay · nothing is charged now</Text>
                 <View style={f.pay as ViewStyle}>
-                  {DOOR_METHODS.filter((m) => methods.includes(m.id)).map((m) => <InkPayRow key={m.id} label={m.label} sub={m.sub} on={door === m.id} onPick={() => onDoor(m.id)} testID={`pay-${m.id}`} />)}
+                  {DOOR_METHODS.filter((m) => methods.includes(m.id)).map((m) => <InkPayRow inForm key={m.id} label={m.label} sub={m.sub} on={door === m.id} onPick={() => onDoor(m.id)} testID={`pay-${m.id}`} />)}
                   {methods.length === 0 && <Text style={f.paySub}>You pay at the door.</Text>}
                 </View>
               </View>

@@ -28,6 +28,12 @@ export const hhmm = (iso: string | Date): string => {
 
 export const formatTime = hhmm;
 
+/** Web's hhmm (lib/kitchen.ts): "19:00" today; "29 Nov 19:00" on another day. */
+export const hhmmDay = (iso: string, now: number = Date.now()): string => {
+  const d = new Date(iso);
+  return d.toDateString() === new Date(now).toDateString() ? hhmm(iso) : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${hhmm(iso)}`;
+};
+
 /**
  * The number of an amount in rupees, grouped the Indian way, with no unit (a bill row prints it bare).
  * Example: 165 -> "165", 1499.50 with decimals -> "1,499.50"
