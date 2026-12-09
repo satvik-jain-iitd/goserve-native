@@ -49,6 +49,7 @@ COMMIT=62d2cf4e73d738913f5cd27d453782ffecf3b65f
 python3 docs/parity/scripts/inventory.py --web "$WEB" --commit "$COMMIT"   # 01-inventory.csv, seeds 02-trace.csv
 python3 docs/parity/scripts/tokens.py    "$WEB"                            # 05-tokens.csv and evidence/web/<commit>/tokens.json (needs Python Playwright with Chromium)
 python3 docs/parity/scripts/gen_ink.py                                    # packages/design-system/src/ink.ts, from tokens.json (foundation F2)
+python3 docs/parity/scripts/fonts.py    "$WEB"                            # packages/design-system/assets/fonts, inkFonts.ts, evidence/fonts (foundation F1; needs fonttools, brotli, opencv)
 python3 docs/parity/scripts/functions.py "$WEB"                            # 04-functions.csv
 python3 docs/parity/scripts/codemap.py   "$WEB" ac13c7ab16b43ae69542c8d3cab35767f6763acb   # 14-shortcuts.csv, 15-upstream.csv (the second value is the port base)
 python3 docs/parity/scripts/trace_check.py                                 # the link rules; exit 1 on a broken link

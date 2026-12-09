@@ -2,21 +2,21 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `8a4f996` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `117b8a2` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1100 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 521 items. Looked at: 173 (33%). Matched on a phone: 0 of 520. Not looked at: 348.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 521 items. Looked at: 178 (34%). Matched on a phone: 0 of 520. Not looked at: 343.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 927 | 17 | 46 | 0 | 2 | 107 | 0 | 1 |
+| All items | 922 | 17 | 43 | 0 | 2 | 115 | 0 | 1 |
 
-**Native-only items** (in native, with no source in web; not part of the counts above): 45. ORPHAN 45.
+**Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
 ## By kind
 
@@ -25,12 +25,12 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
 | States with a web picture | 50 | 50 |  |  |  |  |  |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
-| Tokens | 110 |  |  | 3 |  |  | 107 |  |  |
+| Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
 | Server calls | 95 | 95 |  |  |  |  |  |  |  |
 | Stored values | 21 | 21 |  |  |  |  |  |  |  |
 | Library files | 84 | 75 | 5 | 4 |  |  |  |  |  |
-| Assets | 34 | 34 |  |  |  |  |  |  |  |
+| Assets | 34 | 29 |  |  |  |  | 5 |  |  |
 | Motions | 21 | 21 |  |  |  |  |  |  |  |
 | Size rules | 11 | 11 |  |  |  |  |  |  |  |
 | Style classes | 579 | 579 |  |  |  |  |  |  |  |
@@ -61,15 +61,15 @@ In build now: none (the limit is one).
 
 ## Findings
 
-Open: 108. Closed: 0. Superseded: 10.
+Open: 109. Closed: 0. Superseded: 11.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 47 | 57 | 4 | 0 |
+| Open | 47 | 57 | 5 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 29, CAPABILITY 23, FONT 1, ORPHAN 1, TOKEN 1.
+By cause: UPSTREAM 53, BEHAVIOUR 29, CAPABILITY 23, ORPHAN 1, TOKEN 1, FONT 1, PLATFORM 1.
 
-By proof: E3 108. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 109. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,12 +77,13 @@ By proof: E3 108. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Work and checks
 
-Work items: 2 (BUILT 2). Checks on Android: 0.
+Work items: 3 (BUILT 3). Checks on Android: 0.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
 | WRK-0001 | owner-change | DEC-22: rs() in packages/shared-utils; the sign removed from apps/ and packages/ | REQ-12 | BUILT | 0d95649 | Unit tests and typecheck pass. Not verified on a phone: widths of rows that hold an amount. |
 | WRK-0002 | foundation | ink.ts generated from web's tokens by gen_ink.py; ink.test.ts keeps it equal | FND-0001; FND-0003; FND-0004; FND-0006; FND-0007; FND-0008; FND-0009; FND-0010; FND-0011; FND-0012 | BUILT | 8a4f996 | No screen reads ink.ts yet (FND-0118). boxShadow on Android is not seen on a phone. |
+| WRK-0003 | foundation | 14 font files made from web's by fonts.py; inkFont() picks the file; expo-font plugin in the four app.json files | FND-0002 | BUILT | 117b8a2 | Not compiled, not seen on a phone. Open after it: FND-0119 (screens still read the older roles), FND-0120 (Android's made bold for DM Mono). |
 
 ## Decisions for the owner
 
@@ -115,18 +116,18 @@ Open: 18. Answered: 3. Assumed from his words: 2.
 
 ## Next
 
-2. M6: foundation F1. Fonts made from web's own font files, loaded in all four apps.
-3. M7: the staff apps' states. Web's picture list has 39 customer states, 9 admin, 2 kitchen, 0 rider. Write the state list for kitchen, rider and admin, and take their web pictures in Day and Night (REQ-13).
-4. The rest of the map: 97 web parts and library files with no native file of the same name, 95 server calls, 21 stored values, 34 assets, 21 motions. Each gets a native address or a finding.
-5. From the owner: DEC-09, how Android pictures are taken. Until then nothing can be marked MATCHED.
+1. M7: the staff apps' states. Web's picture list has 39 customer states, 9 admin, 2 kitchen, 0 rider. Write the state list for kitchen, rider and admin, take their web pictures in Day and Night, then run `fonts.py` again so any new display size gets its file (REQ-13).
+2. The rest of the map: 97 web parts and library files with no native file of the same name, 95 server calls, 21 stored values, 29 assets, 21 motions. Each gets a native address or a finding.
+3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
+4. From the owner: DEC-09, how Android pictures are taken. Until then nothing can be marked MATCHED. `expo prebuild` works here, so a CI emulator is one workflow file away (R15: his yes is needed).
 
 ## Last steps (from the log)
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 12 | 2026-12-09 | agent | Observer | Milestone M3: web truth captured at `62d2cf4` with web's own harness: 49 states, Day and Night, 98 pictures and 98 anchor files (boxes and computed styles). Set against web's 48 accepted pictures: 21 same, 13 differ in letter edges only, 14 differ in small boxes (11 on a ₹ amount, 3 on a heavy title). No layout difference. One set-up step (`kitchen-dishes`) fails at this commit. The inventory now holds all 50 states that have a set-up step: 1,100 items. | `evidence/web/62d2cf4/`, `scripts/capture-web/` | reviewed |
-| 13 | 2026-12-09 | owner | Owner | New ask while M4 ran: "Rs se replace krdo rupaya ka sign banane ki need nhin hai". Recorded as REQ-12 and DEC-22 (answered). | `08-requirements.md`, `06-decisions.md` | reviewed |
 | 14 | 2026-12-09 | agent | Builder | WRK-0001: every amount in native reads "Rs 165" through one function, `rs()`. A test fails if the sign returns. 288 of 288 tests pass, typecheck clean. Commit `0d95649`. Not seen on a phone. This is the first change to product code on `parity/port`. | `packages/shared-utils/src/formatting.ts`, `formatting.test.ts`, `09-work.csv` | built, not verified |
 | 15 | 2026-12-09 | owner | Owner | Scope said again while M4 ran: all four apps, not the customer app alone. Recorded as REQ-13. Measured the same minute: the inventory holds 40 screens (customer 18, admin 10, kitchen 5, rider 4, shared 3), but web's picture list holds 39 customer states, 9 admin, 2 kitchen, 0 rider. A state list and web pictures for the staff apps become milestone M7. | `08-requirements.md`, `next.md` | reviewed |
 | 16 | 2026-12-09 | agent | Observer | Milestone M4, the first map, all by script. (a) Tokens: Chromium resolved web's 110 tokens for Day and Night; against native 39 are equal, 24 differ, 47 have no native token; 44 native tokens have no source in web. (b) Functions: 25, each with line counts in web and in native per app: 10 missing, 4 mock, 4 partial, 2 in a web view, 1 web-only, 2 wait on the owner, 2 to be observed. (c) Marked shortcuts: 99 `ponytail:` notes (customer 54, rider 19, admin 13, kitchen 11, packages 2), 65 tied to a function. (d) Upstream: 56 web files changed since the port base, 7 of them new. Screens: 28 differ by the code's own record, 1 is missing (`RateCard`), 1 is not ported (`DemoBar`, DEC-23), 10 are not looked at. 117 findings, all E3 (code read). Nothing is marked equal by code reading except token values. | `04-functions.csv`, `05-tokens.csv`, `14-shortcuts.csv`, `15-upstream.csv`, `03-findings.csv`, `evidence/web/62d2cf4/tokens.json` | reviewed |
 | 17 | 2026-12-09 | agent | Builder | Milestone M5, foundation F2 (WRK-0002): `ink.ts` is generated from web's 110 tokens, Day and Night; a test fails if any value leaves web's. Test written first and seen to fail. 293 of 293 tests pass, typecheck clean. Commit `8a4f996`. The old token set is untouched; 2,032 reads of it remain and are one finding, FND-0118. Ten token findings superseded. Token rows equal by code: 107 of 110 (the 3 font stacks wait for F1). | `packages/design-system/src/ink.ts`, `ink.test.ts`, `scripts/gen_ink.py`, `05-tokens.csv` | built, not verified on a phone |
+| 18 | 2026-12-09 | agent | Builder | Milestone M6, foundation F1 (WRK-0003): 14 font files made from web's five, by script. Found while measuring: web's display font changes its drawing with the font size (optical size, left on auto), so one file per size is needed; with one file a 24 px heading is 9% narrower than web. Web's DM Mono at 600 and 700 is a bold the browser makes itself. Each of 51 measured uses checked in Chromium against web's drawing: 22 same, 29 letter edges only, 0 differ. Test written first and seen to fail. 298 of 298 pass. Commit `117b8a2`. | `packages/design-system/assets/fonts/`, `inkFonts.ts`, `scripts/fonts.py`, `evidence/fonts/62d2cf4/font-check.csv` | built, not verified on a phone |
+| 19 | 2026-12-09 | agent | Checker | `expo prebuild --platform android` run in a scratch copy for all four apps: each Android project is generated and holds the 14 font files. Read from the customer project: new architecture on, Hermes on, edge to edge on; permissions for location, none for notifications. Prebuild warns in all four: `userInterfaceStyle` needs `expo-system-ui`, which is not installed (noted under CAP-theme). Nothing was compiled: there is no Android SDK here. | scratch copy, not kept | reviewed |
