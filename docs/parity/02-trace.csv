@@ -89,7 +89,7 @@ SCR-C-PlacedScreen/tracker-rider-row,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2
 SCR-C-OtpSheet/welcome,ST,map,apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,BUILT,FND-0121; FND-0122; FND-0130; FND-0131; FND-0132; FND-0133,,E1: evidence/android/57df2cd/; E2: evidence/web/62d2cf4/states/welcome/,2026-12-10,"pass 1 built; seen on Android at 57df2cd (E1): frame, fonts and text widths agree with web as a phone draws it; the thali and the late logo differ (findings)"
 SCR-C-OtpSheet/welcome-phone,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-phone/,,
 SCR-C-OtpSheet/welcome-three,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/welcome-three/,,
-SCR-K-KitchenGate/kitchen-not-staff,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-not-staff/,,
+SCR-K-KitchenGate/kitchen-not-staff,ST,map,apps/kitchen/src/screens/KitchenGate.tsx,DIFFERS,BUILT,FND-0138,,E2: evidence/web/62d2cf4/states/kitchen-not-staff/,2026-12-10,pass 1 built on StaffLanding from web's phone-true layout; not seen on Android
 SCR-K-KitchenScreen/kitchen-empty,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-empty/,,
 SCR-K-KitchenScreen/kitchen-new,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-new/,,
 SCR-K-KitchenScreen/kitchen-cooking,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/kitchen-cooking/,,
@@ -106,7 +106,7 @@ SCR-R-MoneyNotCollectedSheet/rider-money-not-collected,ST,map,,UNOBSERVED,,,,E2:
 SCR-R-RiderScreen/rider-delivered,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-delivered/,,
 SCR-R-RiderScreen/rider-today,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-today/,,
 SCR-R-RiderScreen/rider-me,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/rider-me/,,
-SCR-A-AdminGate/admin-not-admin,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,,
+SCR-A-AdminGate/admin-not-admin,ST,map,apps/admin-ops/src/screens/AdminGate.tsx,DIFFERS,BUILT,,,E2: evidence/web/62d2cf4/states/admin-not-admin/,2026-12-10,pass 1 built on StaffLanding from web's phone-true layout; pixel hint 0.25%; not seen on Android
 SCR-A-AdminScreen/admin-home,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-home/,,
 SCR-A-AdminCity/admin-city,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-city/,,
 SCR-A-AdminNumbers/admin-numbers,ST,map,,UNOBSERVED,,,,E2: evidence/web/62d2cf4/states/admin-numbers/,,
