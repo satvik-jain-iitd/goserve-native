@@ -129,3 +129,28 @@ test("story 1608: the row the phone is at comes first, with web's arrow and the 
   assert.ok(!far.includes(">here<"));
   assert.ok(far.indexOf("Serve at Home") < far.indexOf("Serve at Office"));
 });
+
+test("the search (state deliver-to-search): the typed words bold in the rows, Saved · n match, Places · n found with web's tags", () => {
+  const found = [
+    { id: "p1", name: "Green Park", address: "Green Park, Delhi, 110016", pin: "110016", lat: 28.56, lng: 77.21, served: true },
+    { id: "p2", name: "Green Park Extension", address: "Green Park Extension, Delhi, 110049", pin: "110049", lat: 28.56, lng: 77.2, served: false },
+    { id: "p3", name: "Green Park Market", address: "Delhi", pin: "", lat: 28.5, lng: 77.2 },
+  ];
+  const saved = [row({ id: "s1", label: "Home", address: "Z-4, Green Park Extension, New Delhi" }), row({ id: "s2", label: "Office", address: "Tower B, Connaught Place" })];
+  const h = html({ list: saved, selectedId: "s1", start: { query: "Green Park", places: found } });
+  assert.ok(h.includes("Saved · 1 match") && h.includes("Places · 3 found"));
+  assert.ok(/Z-4, <span[^>]*>Green Park<\/span> Extension, New Delhi/.test(h), "the match in the address is drawn bold");
+  assert.ok(h.includes("We deliver here") && h.includes("Not yet"));
+  assert.equal((h.match(/We deliver here|Not yet/g) ?? []).length, 2, "a place whose answer is not known has no tag");
+  assert.ok(!h.includes("Use current location"), "while typing only the results show");
+});
+
+test("View all opened (state deliver-all) and a row removed with Undo open (state deliver-removed)", () => {
+  const five = [0, 1, 2, 3, 4].map((i) => row({ id: `a${i}`, label: `Place ${i}`, last_used_at: `2026-12-01T1${9 - i}:00:00Z` }));
+  assert.ok(!html({ list: five, selectedId: "a0" }).includes("Place 4"), "three rows, then View all");
+  assert.ok(html({ list: five, selectedId: "a0", start: { all: true } }).includes("Place 4"));
+  const r = html({ list: list.slice(0, 3), selectedId: "a1", start: { gone: { id: "a1", left: 6 } } });
+  assert.ok(r.includes("Home removed") && r.includes("6 sec") && r.includes("Undo"));
+  assert.ok(!r.includes("Serve at Home"), "the removed row leaves the list at once");
+  assert.ok(r.includes("2 saved"));
+});

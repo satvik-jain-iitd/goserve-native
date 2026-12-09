@@ -4,7 +4,8 @@ import { KITCHEN_HUB, haversineDistanceKm } from "@goserve/shared-utils";
 
 export type Place = { lat: number; lng: number };
 export type SavedAddress = { id: string; label: string; address: string; pin: string; lat: number | null; lng: number | null; last_used_at: string; house?: string | null; landmark?: string | null };
-export type Recent = { id: string; name: string; address: string; pin: string; lat: number; lng: number };
+/** A past search or a found place. `served`: a kitchen delivers there (web's place hit); unknown when not asked. */
+export type Recent = { id: string; name: string; address: string; pin: string; lat: number; lng: number; served?: boolean };
 export type Looked = { address: string; pin: string | null };
 /** What the details step hands to the save (web PinMapScreen `Saved`). */
 export type Saved = { pin: string; address: string; label: string; from: Place; house: string; landmark: string; area: string; pinTyped: boolean };
@@ -172,6 +173,11 @@ export const detailsReason = (d: { house: string; label: string; area: string; p
     : null;
 
 /** Deliver to: typing filters the rows by their words. */
+/** Web lib/placeSearch.ts: the words before the match, the match, and the words after (the match is drawn bold). */
+export const splitMatch = (text: string, q: string): [string, string, string] => {
+  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  return i < 0 ? [text, "", ""] : [text.slice(0, i), text.slice(i, i + q.length), text.slice(i + q.length)];
+};
 export const matchRows = <T,>(rows: T[], query: string, words: (r: T) => string): T[] => {
   const q = query.trim().toLowerCase();
   return q ? rows.filter((r) => words(r).toLowerCase().includes(q)) : rows;

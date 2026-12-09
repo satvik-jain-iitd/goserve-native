@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { NEAR_M, goingBox, hereRow, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress, type Spot } from "../lib/addresses";
 import { SavedAddressesList } from "../components/SavedAddressesList";
-import { RecentSearchesList } from "../components/RecentSearchesList";
+import { PlaceHits, RecentSearchesList } from "../components/RecentSearchesList";
 
 export interface DeliverToScreenProps {
   focusSearch?: boolean;   // the cursor starts in the search
@@ -35,19 +35,24 @@ export interface DeliverToScreenProps {
   here?: Spot | null;
   /** How near counts as "here", in metres (web's setting address_near_m). */
   near?: number;
+  /** Where the page opens. The app never sets it; tests and previews do (web's states deliver-all, deliver-removed, deliver-to-search). */
+  start?: { query?: string; all?: boolean; gone?: { id: string; left: number }; places?: Recent[] };
 }
 
 const UNDO_S = 6;
 const SHORT = 2;   // two rows, then View all
 
-export function DeliverToScreen({ focusSearch, here = null, near = NEAR_M, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
+export function DeliverToScreen({ focusSearch, start, here = null, near = NEAR_M, list, selectedId, recents = [], recentId = null, current = null, why = null, finding = false, onBack, onSelect, onRecent, search, onPlace, onUseLocation, onAddNew, onEditOnMap, onRemove }: DeliverToScreenProps) {
   const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(start?.query ?? "");
   const [menuFor, setMenuFor] = useState<SavedAddress | null>(null);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(start?.all ?? false);
   const [allRecent, setAllRecent] = useState(false);
   // A removed row leaves the list at once; the delete itself waits UNDO_S seconds so Undo can bring it back. Leaving the page does not lose it.
-  const [gone, setGone] = useState<{ a: SavedAddress; left: number } | null>(null);
+  const [gone, setGone] = useState<{ a: SavedAddress; left: number } | null>(() => {
+    const g = start?.gone && list.find((a) => a.id === start.gone!.id);
+    return g ? { a: g, left: start!.gone!.left } : null;
+  });
   const goneRef = useRef(gone);
   goneRef.current = gone;
   const removeRef = useRef(onRemove);
@@ -79,7 +84,7 @@ export function DeliverToScreen({ focusSearch, here = null, near = NEAR_M, list,
   const recentShown = !q && !allRecent && recentHits.length > SHORT ? recentHits.slice(0, SHORT) : recentHits;
   const going = goingBox(why, current);
   // Real places: three letters and a short pause ask the map service. An older answer never replaces a newer one.
-  const [places, setPlaces] = useState<{ q: string; rows: Recent[] | null } | null>(null);
+  const [places, setPlaces] = useState<{ q: string; rows: Recent[] | null } | null>(start?.places ? { q: (start.query ?? "").trim(), rows: start.places } : null);
   const searchRef = useRef(search);
   searchRef.current = search;   // the caller may pass a new function each time; only new words ask again
   useEffect(() => {
@@ -137,7 +142,7 @@ export function DeliverToScreen({ focusSearch, here = null, near = NEAR_M, list,
             {(!q || matches.length > 0) && <SavedAddressesList
               head={q ? `Saved · ${matches.length} match` : "Saved addresses"}
               rows={shown} pickedId={going?.here ? null : picked}
-              onSelect={onSelect} onMenu={setMenuFor} hereId={hereId}
+              onSelect={onSelect} onMenu={setMenuFor} hereId={hereId} query={q}
               onViewAll={!q && !all && matches.length > SHORT ? () => setAll(true) : undefined}
             />}
             {!!q && matches.length === 0 && (
@@ -152,10 +157,10 @@ export function DeliverToScreen({ focusSearch, here = null, near = NEAR_M, list,
           </>
         )}
 
-        {!!places?.rows?.length && <RecentSearchesList place head="Places" testID="place-hits-list" rows={places.rows} selectedId={null} onSelect={(r) => onPlace?.(r)} />}
+        {!!places?.rows?.length && <PlaceHits rows={places.rows} query={q} onSelect={(r) => onPlace?.(r)} />}
         {placeLine && <Text style={s.placeLine} accessibilityLiveRegion="polite">{placeLine}</Text>}
         <RecentSearchesList
-          rows={recentShown} selectedId={going?.here ? null : recentId} onSelect={(r) => onRecent?.(r)}
+          rows={recentShown} selectedId={going?.here ? null : recentId} onSelect={(r) => onRecent?.(r)} query={q}
           onViewAll={!q && !allRecent && recentHits.length > SHORT ? () => setAllRecent(true) : undefined}
         />
       </ScrollView>

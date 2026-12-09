@@ -21,3 +21,18 @@ const base = { selectedId: "a1", here: { lat: 28.55, lng: 77.2 },   // web's set
 
 export const DeliverRecentsPreview: React.FC = () => <DeliverToScreen {...base} list={SAVED.slice(0, 2)} recents={RECENTS} onRecent={noop} />;
 export const DeliverFivePreview: React.FC = () => <DeliverToScreen {...base} list={SAVED} />;
+
+// deliver-all: the five saved, View all tapped.
+export const DeliverAllPreview: React.FC = () => <DeliverToScreen {...base} list={SAVED} start={{ all: true }} />;
+// deliver-removed: Home, Office and Parents saved, Home removed with 6 seconds of Undo left; Office takes Selected.
+export const DeliverRemovedPreview: React.FC = () => <DeliverToScreen {...base} here={null} list={[SAVED[0], SAVED[1], SAVED[2]]} start={{ gone: { id: "a1", left: 6 } }} />;
+// deliver-to-search: "Green Park" typed; one saved match, two places found (one served, one not).
+const SEARCH_SAVED = [
+  { id: "s1", label: "Home", address: "Z-4, Green Park Extension, New Delhi", pin: "110016", lat: 28.55, lng: 77.2, last_used_at: at(20) },
+  { id: "s2", label: "Office", address: "Tower B, Connaught Place, New Delhi", pin: "110001", lat: 28.63, lng: 77.22, last_used_at: at(19) },
+];
+const FOUND = [
+  { id: "p1", name: "Green Park", address: "Green Park, Delhi, 110016", pin: "110016", lat: 28.56, lng: 77.21, served: true },
+  { id: "p2", name: "Green Park Extension", address: "Green Park Extension, Delhi, 110049", pin: "110049", lat: 28.56, lng: 77.2, served: false },
+];
+export const DeliverSearchPreview: React.FC = () => <DeliverToScreen {...base} here={null} selectedId="s1" list={SEARCH_SAVED} start={{ query: "Green Park", places: FOUND }} search={async () => FOUND} />;

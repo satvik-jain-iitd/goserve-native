@@ -5,7 +5,7 @@
 import React from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { InkIcon, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
-import { hasPoint, type SavedAddress } from "../lib/addresses";
+import { hasPoint, splitMatch, type SavedAddress } from "../lib/addresses";
 
 export type CardRow = { id: string; icon: React.ReactNode; caption?: string; title: string; sub: string; selected: boolean; label: string; dim?: boolean; onPress: () => void; menuLabel?: string; onMenu?: () => void };
 
@@ -33,7 +33,13 @@ export const cardLayout = ({ color }: InkTokens) =>
   }) as const;
 
 /** One card of rows under a small head, with "View all" as its last line. The recents use the same card. */
-export function AddressCard({ head, rows, onViewAll, viewAllLabel = "View all", testID }: { head: string; rows: CardRow[]; onViewAll?: () => void; viewAllLabel?: string; testID?: string }) {
+/** Words with the typed match drawn bold (web's <b>: the next weight up the font has, 600). */
+export const Matched: React.FC<{ text: string; query?: string; bold: object }> = ({ text, query = "", bold }) => {
+  const [a, m, b] = splitMatch(text, query.trim());
+  return m ? <>{a}<Text style={bold}>{m}</Text>{b}</> : <>{text}</>;
+};
+
+export function AddressCard({ head, rows, onViewAll, viewAllLabel = "View all", query, testID }: { head: string; rows: CardRow[]; onViewAll?: () => void; viewAllLabel?: string; query?: string; testID?: string }) {
   const { tokens } = useInk();
   const s = cardLayout(tokens);
   return (
@@ -46,10 +52,10 @@ export function AddressCard({ head, rows, onViewAll, viewAllLabel = "View all", 
               <View style={s.chip as ViewStyle}>{r.icon}<Text style={s.chipLine}>{r.caption ?? ""}</Text></View>
               <Pressable style={s.main as ViewStyle} onPress={r.onPress} accessibilityRole="button" accessibilityLabel={r.label} testID={`row-${r.id}`}>
                 <View style={s.titleRow as ViewStyle}>
-                  <Text style={[s.title, r.dim && { color: tokens.color.textMuted }]} numberOfLines={1}>{r.title}</Text>
+                  <Text style={[s.title, r.dim && { color: tokens.color.textMuted }]} numberOfLines={1}><Matched text={r.title} query={query} bold={inkType("body", 600, 17, 20.4)} /></Text>
                   {r.selected && <InkTag label="Selected" />}
                 </View>
-                <Text style={s.sub} numberOfLines={2}>{r.sub}</Text>
+                <Text style={s.sub} numberOfLines={2}><Matched text={r.sub} query={query} bold={inkType("body", 600, 14, 18.9)} /></Text>
               </Pressable>
               {r.onMenu ? (
                 <Pressable style={s.menu as ViewStyle} onPress={r.onMenu} accessibilityRole="button" accessibilityLabel={r.menuLabel} hitSlop={6} testID={`menu-${r.id}`}>
@@ -87,11 +93,14 @@ export interface SavedAddressesListProps {
   onViewAll?: () => void;
   /** The row the phone is at (story 1608): its icon is web's arrow and "here" stands under it. */
   hereId?: string | null;
+  /** The typed words: drawn bold where they match. */
+  query?: string;
 }
 
-export function SavedAddressesList({ head = "Saved addresses", rows, pickedId, onSelect, onMenu, onViewAll, hereId = null }: SavedAddressesListProps) {
+export function SavedAddressesList({ head = "Saved addresses", rows, pickedId, onSelect, onMenu, onViewAll, hereId = null, query }: SavedAddressesListProps) {
   return (
     <AddressCard
+      query={query}
       testID="saved-addresses-list"
       head={head}
       onViewAll={onViewAll}
