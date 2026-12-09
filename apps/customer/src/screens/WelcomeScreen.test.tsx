@@ -8,17 +8,42 @@ import { ink } from "@goserve/design-system";
 
 const html = (p: Partial<React.ComponentProps<typeof WelcomeScreen>> = {}) => renderToStaticMarkup(React.createElement(WelcomeScreen, { onVerified: () => {}, ...p }));
 
-test("WelcomeScreen: the phone code login is off by default, so only Google shows (web googleOnly)", () => {
+test("WelcomeScreen: both switches off, so only Google shows (web: the one-tap welcome)", () => {
   const h = html();
-  for (const w of ["Sign in to start", "Then: order alerts and your address.", "By continuing you agree to our", "Terms", "Privacy", "Continue with Google", "Hot meals from our kitchen for you in 20 mins"]) assert.ok(h.includes(w), `missing: ${w}`);
-  assert.ok(!h.includes("Sign in with mobile number"));
+  assert.ok(h.includes("Continue with Google"));
+  assert.ok(!h.includes("Continue with mobile") && !h.includes("Continue with email") && !h.includes('data-testid="welcome-ways"'));
 });
 
-test("WelcomeScreen: with the switch on both ways stack, Google (the main one) last", () => {
-  const h = html({ otpLoginOn: true });
-  assert.ok(h.includes("Sign in with mobile number"));
-  assert.ok(h.indexOf("Sign in with mobile number") < h.indexOf("Continue with Google"));
-  assert.ok(!h.includes(">Or<"));
+// Web OtpSheet.tsx, step "ways" (epic 1953), as the Play app showed it on 10 Dec 2026 (docs/parity/evidence/play-app).
+test("WelcomeScreen: web's ways in web's order: email, Google, mobile; the last one shown is the filled one", () => {
+  const { welcomeWays } = require("./WelcomeScreen");
+  assert.deepEqual(welcomeWays({ email: true, mobile: true }), { listed: ["email", "google", "mobile"], last: "mobile" });
+  assert.deepEqual(welcomeWays({ email: false, mobile: true }), { listed: ["google", "mobile"], last: "mobile" });
+  assert.deepEqual(welcomeWays({ email: true, mobile: false }), { listed: ["email", "google"], last: "google" });
+  assert.deepEqual(welcomeWays({ email: false, mobile: false }), { listed: ["google"], last: "google" });
+  const three = html({ ways: { email: true, mobile: true } });
+  const at = (x: string) => { const i = three.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+  for (const order of [
+    [at("By continuing you agree to our"), at('data-testid="email-signin-button"'), at('data-testid="google-signin-button"'), at('data-testid="phone-signin-button"')],
+    [at("By continuing you agree to our"), at("Continue with email"), at("Continue with Google"), at("Continue with mobile")],
+  ]) assert.deepEqual(order, [...order].sort((x, y) => x - y));
+  assert.ok(!three.includes("Sign in with mobile number"), "web's words are Continue with mobile");
+  const two = html({ otpLoginOn: true });   // the older switch name still means the mobile way
+  assert.ok(two.includes("Continue with mobile") && !two.includes("Continue with email") && two.indexOf("Continue with Google") < two.indexOf("Continue with mobile"));
+});
+
+test("WelcomeScreen: the ways' numbers are web's (measured: buttons at y 680, 748, 816; every mark from x 100, words from x 144)", () => {
+  const { ink } = require("@goserve/design-system");
+  const { welcomeLayout, welcomeWaysFrame, THALI_LEAST } = require("./WelcomeScreen");
+  const d = welcomeLayout(ink("day")), n = welcomeLayout(ink("night"));
+  assert.deepEqual([d.wayButton.height, d.wayButton.borderRadius, d.wayButton.borderWidth, d.wayButton.justifyContent, d.wayMark.width, d.wayMark.height, d.wayMark.marginRight], [56, 6, 1, "flex-start", 32, 32, 12]);
+  assert.deepEqual([d.wayLabel.fontFamily, d.wayLabel.fontSize, d.wayLabel.lineHeight], ["AnekLatin_600SemiBold", 18, 26.1]);
+  assert.deepEqual([d.wayGhost.borderColor, d.wayFilled.backgroundColor, d.wayFilled.borderColor, n.wayGhost.borderColor, n.wayFilled.backgroundColor], ["#45654e", "#45654e", "transparent", "#c8d888", "#c8d888"]);
+  // 412 wide: the buttons are 334 wide from x 39; the mark starts 1 (the line) + 60 inside: x 100; the words 44 later: x 144
+  assert.deepEqual(welcomeWaysFrame(334, 915, 3), { start: 60, gap: 12, mainOnly: false });
+  assert.equal(39 + 1 + welcomeWaysFrame(334, 915, 3).start + 32 + 12, 144);
+  assert.deepEqual([welcomeWaysFrame(282, 649, 3), welcomeWaysFrame(200, 540, 2), welcomeWaysFrame(282, 540, 3).mainOnly], [{ start: 34, gap: 8, mainOnly: false }, { start: 12, gap: 8, mainOnly: true }, false]);
+  assert.equal(THALI_LEAST, 96);
 });
 
 test("WelcomeScreen: a failed sign-in shows its line", () => {

@@ -24,13 +24,14 @@ Module.prototype.require = function (this: any, request: string) {
   return got;
 } as any;
 
-const [, , modPath, exportName, theme = "day", out = "preview.html"] = process.argv;
+const [, , modPath, exportName, theme = "day", out = "preview.html", propsJson = "{}"] = process.argv;
+const EXTRA: Record<string, unknown> = JSON.parse(propsJson);
 const root = path.resolve(__dirname, "../../../..");
 const { AppRegistry } = require("react-native");
 const { InkThemeProvider, InkMotionProvider } = require("@goserve/ui-components");
 const Screen = require(path.resolve(root, modPath))[exportName];
 const store = { getItem: () => (theme === "night" ? "night" : null), setItem: () => {}, removeItem: () => {} };
-AppRegistry.registerComponent("Preview", () => () => React.createElement(InkThemeProvider, { store }, React.createElement(InkMotionProvider, { still: true }, React.createElement(Screen, new Proxy({}, { get: (_t, k) => (typeof k === "string" && /^on[A-Z]/.test(k) ? () => {} : undefined) })))));
+AppRegistry.registerComponent("Preview", () => () => React.createElement(InkThemeProvider, { store }, React.createElement(InkMotionProvider, { still: true }, React.createElement(Screen, new Proxy(EXTRA, { get: (t, k) => (typeof k === "string" && k in t ? t[k] : typeof k === "string" && /^on[A-Z]/.test(k) ? () => {} : undefined) })))));
 const { element, getStyleElement } = AppRegistry.getApplication("Preview");
 const body = renderToStaticMarkup(element);
 const css = renderToStaticMarkup(getStyleElement());

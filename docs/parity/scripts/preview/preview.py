@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 state, mod, export = sys.argv[1:4]
 out = sys.argv[4] if len(sys.argv) > 4 else f"/tmp/preview-{state}.png"
+props = sys.argv[5] if len(sys.argv) > 5 else "{}"   # the state's own props, as JSON
 commit = open(os.path.join(REPO, "docs/parity/01-inventory.csv")).readline().split()[-1][:7]
 E = os.path.join(REPO, f"docs/parity/evidence/web/{commit}/states/{state}")
 # When web has a phone-true picture of this state (3 pixels per CSS pixel, true letter widths: capture-web with
@@ -27,7 +28,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--font-render-hinting=none"] if phone else [])
     for theme in ("day", "night"):
         html = os.path.join(tempfile.mkdtemp(), "p.html")
-        subprocess.check_call(["npx", "--no-install", "tsx", os.path.join(HERE, "render.tsx"), mod, export, theme, html], cwd=REPO, stdout=subprocess.DEVNULL)
+        subprocess.check_call(["npx", "--no-install", "tsx", os.path.join(HERE, "render.tsx"), mod, export, theme, html, props], cwd=REPO, stdout=subprocess.DEVNULL)
         page = b.new_page(viewport={"width": 412, "height": 915}, device_scale_factor=K)
         page.goto("file://" + html); page.evaluate("document.fonts.ready"); page.wait_for_timeout(400)
         shot = os.path.join(os.path.dirname(html), "n.png"); page.screenshot(path=shot); page.close()

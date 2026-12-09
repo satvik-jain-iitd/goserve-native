@@ -2,25 +2,57 @@
 // Parity pass 1 (docs/parity, 10 Dec 2026): rebuilt from web's measured layout at 62d2cf4, 412 x 915, Day and Night
 // (docs/parity/evidence/web/62d2cf4/states/welcome). Every size below is web's own number; colours, sizes and fonts
 // come from the generated tokens. What this pass does not settle is listed in docs/parity/screens/SCR-C-OtpSheet.md.
-// Owner rule that wins over web: with the phone-code switch on, the two ways stack full width, Google (the main one) last, no "Or" line.
+// The ways to sign in are web's (epic 1953, the owner's frames of 6 Dec 2026, live in the Play app on 10 Dec 2026): email,
+// Google, mobile, in that order; the last one shown is the filled button; every mark starts on one line. With only Google
+// it is the one-tap welcome. An older note here said Google is last; web's later design replaced it.
 import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
-import { GoIcon, landingFrame, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
-import Svg, { Path } from "react-native-svg";
+import { landingFrame, useInk, usePageSize, type InkTokens } from "@goserve/ui-components";
+import Svg, { Path, Rect } from "react-native-svg";
 import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
 import { OtpSheet } from "./OtpSheet";
 
 export interface WelcomeScreenProps {
   onVerified: (phone: string, name?: string) => void;
   onOpenPhoneAuth?: () => void;
-  /** Web's otp_login_on switch. Off (the default): only Google shows. */
+  onOpenEmail?: () => void;
+  /** Web's two switches (settings rows email_login_on and otp_login_on). Both off (the default): only Google shows. */
+  ways?: WelcomeWays;
+  /** The older name for ways.mobile. */
   otpLoginOn?: boolean;
   /** A sign-in that failed: one line over the buttons. */
   error?: string | null;
 }
+
+/** Web's Ways: which ways beside Google are switched on. */
+export type WelcomeWays = { email: boolean; mobile: boolean };
+export type WelcomeWay = "email" | "google" | "mobile";
+/** Web's order, and which button is the filled one: the last one shown (OtpSheet.tsx, step "ways"). */
+export const welcomeWays = (ways: WelcomeWays): { listed: WelcomeWay[]; last: WelcomeWay } => {
+  const listed = [ways.email && "email", "google", ways.mobile && "mobile"].filter(Boolean) as WelcomeWay[];
+  return { listed, last: listed[listed.length - 1] };
+};
+/**
+ * The ways' numbers by the page's size (ui.css 1266 to 1292): every mark starts 107 left of the button's middle (never
+ * less than 12 from its edge), inside the button's 1 px line; 12 between the buttons, 8 on a page 700 high or less; on a
+ * page 560 high or less a pair keeps only its main button. `inner` is the buttons' width (the slip's inside).
+ */
+export const welcomeWaysFrame = (inner: number, pageHeight: number, count: number) => {
+  const h = pageHeight > 0 ? pageHeight : 915;
+  return { start: Math.max(12, (inner > 0 ? inner : 334) / 2 - 107), gap: h <= 700 ? 8 : 12, mainOnly: h <= 560 && count === 2 };
+};
+/** On the screen with the ways, a thali that would be under 96 high is not drawn (ui.css 1290 to 1291). */
+export const THALI_LEAST = 96;
+
+// Web's two line marks, 22 in a 32 box, stroke 1.8, round ends.
+const WayMark: React.FC<{ color: string; children: React.ReactNode }> = ({ color, children }) => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{children}</Svg>
+);
+const MailMark = <><Rect x={3} y={5} width={18} height={14} rx={2} /><Path d="M3.5 7l8.5 6 8.5-6" /></>;
+const PhoneMark = <><Rect x={7} y={2.5} width={10} height={19} rx={2.2} /><Path d="M11 18.3h2" /></>;
 
 // The logo is inside the app, one file per theme, as on web (ui.css swaps the file at Night).
 const LOGO: Record<InkTheme, number> = {
@@ -41,9 +73,13 @@ const GoogleG: React.FC = () => (
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onVerified,
   onOpenPhoneAuth,
+  onOpenEmail,
+  ways,
   otpLoginOn = false,   // ponytail: no settings row read in native yet, so the caller's value (default off, as on web) stands. Upgrade: web lib/otpSwitch watchOtpSwitch.
   error = null,
 }) => {
+  const { listed, last } = welcomeWays(ways ?? { email: false, mobile: otpLoginOn });
+  const single = listed.length === 1;
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
@@ -52,6 +88,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [busy, setBusy] = useState(false);
   const [thaliRoom, setThaliRoom] = useState<number | null>(null);   // the height of the thali's room, once laid out
   const thaliTop = height > 0 && height <= 760 ? 0 : 48;
+  const thaliHeight = Math.max(0, Math.min(THALI_MAX_HEIGHT, (thaliRoom ?? THALI_MAX_HEIGHT + thaliTop) - thaliTop));
+  const waysFrame = welcomeWaysFrame(width - 78, height, listed.length);   // the slip's inside: the page less 2 x (20 + 1 + 18)
   const [showOtpSheet, setShowOtpSheet] = useState(false);
 
   const handleGoogleSignIn = () => {
@@ -81,7 +119,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         {/* .ui-welcome-thali: the room between the line above and the Terms line; the thali starts 48 into it (not on a phone
             760 high or less) and is as high as the room left, never over 248 */}
         <View testID="welcome-thali" onLayout={(e) => setThaliRoom(e.nativeEvent.layout.height)} style={[s.thali, { paddingTop: thaliTop }]}>
-          <Thali height={Math.max(0, Math.min(THALI_MAX_HEIGHT, (thaliRoom ?? THALI_MAX_HEIGHT + thaliTop) - thaliTop))} />
+          {(single || thaliHeight >= THALI_LEAST) && <Thali height={thaliHeight} />}
         </View>
 
         <View style={s.foot}>
@@ -90,33 +128,47 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             By continuing you agree to our <Text style={s.link}>Terms</Text> and <Text style={s.link}>Privacy</Text>
           </Text>
 
-          {otpLoginOn && (
+          {single ? (
+            // Web's button has no busy look; the tap is only held back so that a second tap does nothing.
             <Pressable
-              testID="phone-signin-button"
+              testID="google-signin-button"
               accessibilityRole="button"
-              accessibilityLabel="Sign in with mobile number"
-              onPress={handleTriggerPhoneAuth}
-              style={({ pressed }) => [s.phone, pressed && s.pressed]}
+              accessibilityLabel="Continue with Google"
+              onPress={handleGoogleSignIn}
+              disabled={busy}
+              style={({ pressed }) => [s.google, pressed && s.pressed]}
             >
-              <GoIcon.Phone size={18} color={tokens.color.mdPrimary} />
-              <Text style={s.phoneLabel}>Sign in with mobile number</Text>
+              <View style={s.way}>
+                <View style={s.chip}><GoogleG /></View>
+                <Text style={s.googleLabel}>Continue with Google</Text>
+              </View>
             </Pressable>
-          )}
-
-          {/* Web's button has no busy look; the tap is only held back so that a second tap does nothing. */}
-          <Pressable
-            testID="google-signin-button"
-            accessibilityRole="button"
-            accessibilityLabel="Continue with Google"
-            onPress={handleGoogleSignIn}
-            disabled={busy}
-            style={({ pressed }) => [s.google, pressed && s.pressed]}
-          >
-            <View style={s.way}>
-              <View style={s.chip}><GoogleG /></View>
-              <Text style={s.googleLabel}>Continue with Google</Text>
+          ) : (
+            <View testID="welcome-ways" style={{ gap: waysFrame.gap }}>
+              {listed.map((k) => {
+                const filled = k === last;
+                if (waysFrame.mainOnly && !filled) return null;   // a very short page keeps only the main button of a pair
+                const words = k === "email" ? "Continue with email" : k === "google" ? "Continue with Google" : "Continue with mobile";
+                const ink = filled ? tokens.color.mdOnPrimary : tokens.color.mdPrimary;
+                return (
+                  <Pressable
+                    key={k}
+                    testID={k === "email" ? "email-signin-button" : k === "google" ? "google-signin-button" : "phone-signin-button"}
+                    accessibilityRole="button"
+                    accessibilityLabel={words}
+                    onPress={k === "google" ? handleGoogleSignIn : k === "mobile" ? handleTriggerPhoneAuth : onOpenEmail}
+                    disabled={k === "google" && busy}
+                    style={({ pressed }) => [s.wayButton, filled ? s.wayFilled : s.wayGhost, { paddingLeft: waysFrame.start }, pressed && s.pressed]}
+                  >
+                    <View style={[s.wayMark, k === "google" && filled && s.wayChip]}>
+                      {k === "google" ? <GoogleG /> : <WayMark color={ink}>{k === "email" ? MailMark : PhoneMark}</WayMark>}
+                    </View>
+                    <Text numberOfLines={1} style={[s.wayLabel, { color: ink }]}>{words}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
-          </Pressable>
+          )}
         </View>
       </View>
 
@@ -175,11 +227,14 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     way: { flexDirection: "row", alignItems: "center" },
     chip: { width: 32, height: 32, borderRadius: 16, backgroundColor: color.paper, alignItems: "center", justifyContent: "center", marginRight: 12 },
     googleLabel: { ...type("body", 600, 18, 26.1), color: color.mdOnPrimary },
-    phone: {
-      height: size.tapBig, marginBottom: 12, borderRadius: size.radiusS, borderWidth: 1, borderColor: color.mdOutline,
-      flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12,
-    },
-    phoneLabel: { ...type("body", 600, 18, 26.1), color: color.mdPrimary },
+    // The screen with the ways (.ui-ways): 56 high, a 1 px line on every button (clear on the filled one) so all marks
+    // start on one line; the mark in a 32 box, 12, then the words. Measured: buttons at y 680, 748, 816; words from x 144.
+    wayButton: { height: size.tapBig, borderRadius: size.radiusS, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-start" },
+    wayGhost: { borderColor: color.mdOutline },
+    wayFilled: { borderColor: "transparent", backgroundColor: color.mdPrimary },
+    wayMark: { width: 32, height: 32, marginRight: 12, alignItems: "center", justifyContent: "center" },
+    wayChip: { borderRadius: 16, backgroundColor: color.paper },   // Google as the filled button keeps its white round chip
+    wayLabel: { ...type("body", 600, 18, 26.1) },
     pressed: { transform: [{ scale: 0.97 }] },                                                                               // web: shrink to 0.97 (and 94% brightness, not applied yet)
   }) as const;
 
