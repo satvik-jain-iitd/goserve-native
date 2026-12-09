@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `4b63dd0` on branch `parity/port`
+- **Made:** 9 Dec 2026, at native commit `bb223a1` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 124. Closed: 2. Superseded: 12.
+Open: 125. Closed: 2. Superseded: 12.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 64 | 8 | 0 |
+| Open | 52 | 65 | 8 | 0 |
 
-By cause: UPSTREAM 53, BEHAVIOUR 32, CAPABILITY 23, PLATFORM 7, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
+By cause: UPSTREAM 53, BEHAVIOUR 32, CAPABILITY 23, PLATFORM 8, TOKEN 3, FONT 2, MOTION 2, ORPHAN 1, ASSET 1.
 
-By proof: E3 113, E1 8, E2 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 113, E1 9, E2 3. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -147,9 +147,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 48 | 2026-12-10 | owner | Checker | The owner sent the Play app on a Pixel 9 Pro (Android 15 and 16). Top: the logo 64 under the status bar on both, as native. Bottom: on Android 16 web's page runs under the gesture bar and its lowest button is about 5 dp behind it; native does not copy this (FND-0130). The live Welcome has three ways (email, Google, mobile). | `evidence/play-app/2026-12-10/` |
 | 49 | 2026-12-10 | agent | Builder | Welcome: web's ways built (email, Google, mobile; the last shown is filled; every mark on one start line; web's short-page rules). Pixel hint against web's own states as a phone draws them: welcome-three 0.25% / 0.23%, welcome-phone 0.24% / 0.23%. The app does not read the switches yet, so it still shows Google only (FND-0134). | `apps/customer/src/screens/WelcomeScreen.tsx` |
 | 50 | 2026-12-10 | agent | Checker | The rig's picture of commit `1844a09`: the logo is about 250 high and runs off the screen (FND-0135). Cause: an Image with a percent width and aspectRatio, which a browser draws right and Android does not; this session's own change, found only because the rig exists. Fixed with a numeric box (`logoBox`) and a guard test. Maestro's picture caught the thali half faded (FND-0136); the rig's build now draws screens still (`EXPO_PUBLIC_PARITY=1`, foundation F5 part 1). | `evidence/android/1844a09/` |
 | 51 | 2026-12-10 | agent | Builder | Fourth screen: state `no-kitchen` (WRK-0014, `dd8e3bf`), on the shared landing parts. Web's buttons here follow the place block, not the slip's foot; built so. Pixel hint 0.23% Day and Night. 335 of 335 tests pass. | `apps/customer/src/screens/NoKitchen.tsx` |
 | 52 | 2026-12-10 | agent | Builder | The staff landing rebuilt on the shared parts (WRK-0016, `e0bba21`): kitchen, rider and admin now share the customer's frame. Pixel hint: admin-not-admin 0.25%; kitchen-not-staff equal but for the button order, where the owner's rule (main last) wins over web (FND-0138). No app fetches the logo from a network address any more. 336 of 336 tests pass. | `packages/ui-components/src/StaffLanding.tsx` |
 | 53 | 2026-12-10 | agent | Builder | The staff sign-in pages (WRK-0017, `4b63dd0`). Three web states were missing from the truth (web has no accepted picture of them); they were added to the capture with web's own test set-ups and captured at both scales (inventory 1,129 items). The welcome frame moved into ui-components so the kitchen and rider sign-in share every pixel with the customer's. Pixel hint under 0.4% for all three. | `packages/ui-components/src/InkWelcome.tsx` |
+| 54 | 2026-12-10 | agent | Checker | Rig at `727054a`: the logo and the thali are right (parity mode draws the thali whole), but Android's launcher showed "isn't responding" over the app and both flows failed (FND-0139); fixed in `bb223a1`. Also built: saved values on MMKV in all four apps (foundation F4), the theme pin kept, a parity link that pins Night, and a Night flow (`027b033`). | `evidence/android/727054a/` |
