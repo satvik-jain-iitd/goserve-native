@@ -29,3 +29,9 @@ appId: in.goserve.customer
     timeout: 15000
 - assertVisible: "Search for my address"
 - takeScreenshot: 03-first-open-ask
+# "Search for my address" opens Serving at (state deliver-empty: no saved address yet).
+- tapOn: "Search for my address"
+- extendedWaitUntil:
+    visible: "No saved address yet"
+    timeout: 15000
+- takeScreenshot: 04-deliver-empty
