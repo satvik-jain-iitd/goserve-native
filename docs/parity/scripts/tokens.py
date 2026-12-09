@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ledger import LEDGER, REPO, Ledger, export_tree, git, web_commit, write_csv  # noqa: E402
+from gen_ink import key as ink_key  # noqa: E402
 
 VIEW = (412, 915)
 CSS = ["app/src/styles/tokens.css", "app/src/styles/app.css", "app/src/ui/ui.css"]   # web's own order (main.tsx, then ui/index.tsx)
@@ -222,11 +223,14 @@ def read_web(web, commit):
 
 def read_native():
     """Native's tokens, read by running the two source files (no parsing by hand)."""
+    has_ink = os.path.exists(os.path.join(REPO, DS, "ink.ts"))
     code = f"""
 import * as t from {json.dumps(os.path.join(REPO, DS, "tokens.ts"))};
 import * as y from {json.dumps(os.path.join(REPO, DS, "typography.ts"))};
+{"import * as k from " + json.dumps(os.path.join(REPO, DS, "ink.ts")) + ";" if has_ink else "const k: any = null;"}
 console.log(JSON.stringify({{ Palette: t.Palette, Spacing: t.Spacing, Radius: t.Radius, Elevation: t.Elevation,
-  FontFamilies: y.FontFamilies, TypographyScale: y.TypographyScale, Typography: y.Typography }}));
+  FontFamilies: y.FontFamilies, TypographyScale: y.TypographyScale, Typography: y.Typography,
+  Ink: k ? {{ commit: k.INK_WEB_COMMIT, color: k.inkColor, size: k.inkSize, shadow: k.inkShadow, stack: k.inkFontStack }} : null }}));
 """
     with tempfile.NamedTemporaryFile("w", suffix=".ts", dir=os.path.join(REPO, "docs/parity/scripts"), delete=False) as f:
         f.write(code); path = f.name
@@ -275,6 +279,9 @@ def main():
     font_loads = len([l for l in subprocess.run(["git", "-C", REPO, "grep", "-I", "-l", "-E", r"useFonts|Font\.loadAsync|from ['\"]expo-font",
                                                  "HEAD", "--", "apps", "packages"], capture_output=True, text=True).stdout.split() if l])
     table = dict(pair.split() for pair in re.split(r"[|\n]", MAP) if pair.strip())
+    ink = nat.get("Ink")
+    if ink and ink["commit"] != commit:
+        sys.exit("ink.ts was made from another web commit: run gen_ink.py")
     scale = nat["TypographyScale"]
 
     def fam_class(family):
@@ -322,13 +329,28 @@ def main():
                 return "differs"
             return "same" if w == n else "differs"
         rd, rn = verdict(wd, nd), verdict(wn, nn)
+        ik = idv = inv_ = ires = ""
+        if ink:
+            ik = ink_key(name)
+            def ink_value(th):
+                if kind == "colour":
+                    return ink["color"][th].get(ik, "")
+                if kind == "shadow":
+                    layers = ink["shadow"][th].get(ik)
+                    return ", ".join(f"{l['color']} {l['offsetX']:g}px {l['offsetY']:g}px {l['blurRadius']:g}px {l['spreadDistance']:g}px" + (" inset" if l.get("inset") else "") for l in layers) if layers else ""
+                if kind == "size":
+                    return f"{ink['size'][ik]:g}px" if ik in ink["size"] else ""
+                return ink["stack"].get(ik, "")
+            idv, inv_ = ink_value("day"), ink_value("night")
+            ires = "missing" if not idv else "same" if (idv, inv_) == (wd, wn) else "differs"
         if t["scope"] != "root":
             note = (note + "; " if note else "") + f"web declares it on {t['scope']} only" + (f", read at {VIEW[0]}x{VIEW[1]}" if kind == "size" else "")
         if t["layer"]:
             note = (note + "; " if note else "") + "inside " + ", ".join(t["layer"])
         rows.append(dict(id=f"TOK-{name}", name="--" + name, kind=kind, scope=t["scope"], web_file=t["file"], web_line=t["line"],
                          web_day=wd, web_night=wn, web_uses=t["uses"], native_token=ntok, native_day=nd, native_night=nn,
-                         result_day=rd, result_night=rn, native_uses="", group=group_of(name, kind, (rd, rn)), note=note))
+                         result_day=rd, result_night=rn, native_uses="", ink_key=ik, ink_day=idv, ink_night=inv_, ink_result=ires,
+                         group=group_of(name, kind, (rd, rn)), note=note))
 
     # Native tokens that no web token maps to.
     web_colours = {t["day"]["value"] for t in data["tokens"].values() if t["kind"] == "colour"} | \
@@ -336,7 +358,7 @@ def main():
     def nat_row(space, key, day, night, note):
         rows.append(dict(id=f"NAT-TOK-{space}.{key}", name=f"{space}.{key}", kind="native-only", scope="", web_file="", web_line="",
                          web_day="", web_night="", web_uses="", native_token=f"{space}.{key}", native_day=day, native_night=night,
-                         result_day="orphan", result_night="orphan",
+                         result_day="orphan", result_night="orphan", ink_key="", ink_day="", ink_night="", ink_result="",
                          native_uses=used.get(({"color": "Palette", "alias": "Palette", "space": "Spacing", "radius": "Radius", "elev": "Elevation",
                                                 "font": "FontFamilies", "type": "TypographyScale"}[space], key), 0),
                          group="native-only", note=note))
@@ -370,16 +392,23 @@ def main():
             holder = {"color": "Palette", "alias": "Palette", "space": "Spacing", "radius": "Radius", "elev": "Elevation", "font": "FontFamilies", "type": "TypographyScale"}[space]
             r["native_uses"] = used.get((holder, key), 0) + (used.get(("Typography", key), 0) if space == "type" else 0)
 
-    cols = ["id", "name", "kind", "scope", "web_file", "web_line", "web_day", "web_night", "web_uses", "native_token", "native_day",
-            "native_night", "result_day", "result_night", "native_uses", "group", "note"]
+    cols = ["id", "name", "kind", "scope", "web_file", "web_line", "web_day", "web_night", "web_uses", "ink_key", "ink_day", "ink_night", "ink_result",
+            "native_token", "native_day", "native_night", "result_day", "result_night", "native_uses", "group", "note"]
     native_head = git(REPO, "rev-parse", "--short", "HEAD").strip()
     write_csv("05-tokens.csv", cols, rows, f"web commit {commit}; web values resolved by {data['browser']} at {VIEW[0]}x{VIEW[1]}; native read at {native_head}")
 
-    # Findings (one per root cause) and trace rows.
+    # Findings (one per root cause) and trace rows. Once ink.ts exists, a colour, size or shadow is judged by it; the old
+    # hand-typed set stays in the table (native_* columns) and is tracked by one finding until no screen reads it.
     led = Ledger()
+    def open_problem(r):
+        if r["kind"] == "native-only":
+            return True
+        if ink and r["kind"] != "text":
+            return r["ink_result"] != "same"
+        return (r["result_day"], r["result_night"]) != ("same", "same")
     by_group = defaultdict(list)
     for r in rows:
-        if (r["result_day"], r["result_night"]) != ("same", "same"):
+        if open_problem(r):
             by_group[r["group"]].append(r)
     fid = {}
     for g, rs in sorted(by_group.items()):
@@ -403,12 +432,46 @@ def main():
                              native_ref=f"{DS}/{'typography.ts' if typo else 'tokens.ts'}", difference=diff, severity=sev, cause=cause,
                              tier="E3", evidence=f"05-tokens.csv (group {g}); {ev}", level="L3",
                              note="Web side resolved by a browser (E2). Native side read from code. What a phone draws is not checked.")
+    adoption = None
+    if ink:
+        def reads(pattern):
+            r = subprocess.run(["git", "-C", REPO, "grep", "-I", "-o", "-E", pattern, "HEAD", "--", "apps", "packages", f":!{DS}"], capture_output=True, text=True)
+            c = Counter()
+            for line in r.stdout.splitlines():
+                path = line.split(":", 2)[1]
+                c[path.split("/")[1] if path.startswith("apps/") else "packages"] += 1
+            return c
+        old = reads(r"\b(Palette|Colors|Spacing|Radius|Elevation)\.[A-Za-z]+")
+        new = reads(r"\bink(Color|Size|Shadow)\b|\bink\(")
+        gone = [f for f in led.findings if f["dimension"].startswith("token.") and f["dimension"][6:] not in by_group and f["status"] == "OPEN" and f["dimension"] != "token.adoption"]
+        adoption = led.finding(f"{DS}/tokens.ts", "token.adoption",
+                               expected="Every screen reads its colours, sizes and shadows from ink.ts, which holds web's values (ink.test.ts keeps them equal)",
+                               web_ref=f"app/src/styles/tokens.css; app/src/ui/ui.css @ {commit[:7]}",
+                               observed=f"{sum(old.values())} reads of the old hand-typed set outside the design system (" + ", ".join(f"{a} {n}" for a, n in sorted(old.items())) + f"); reads of ink.ts: {sum(new.values())}",
+                               native_ref=f"{DS}/tokens.ts; {DS}/ink.ts",
+                               difference="The old set differs from web in " + str(sum(1 for r in rows if r['kind'] != 'native-only' and (r['result_day'], r['result_night']) != ('same', 'same'))) + " tokens and has 44 with no web source (05-tokens.csv, native_* columns). A screen leaves it when that screen is rebuilt.",
+                               severity="S2", cause="TOKEN", tier="E3", evidence=f"05-tokens.csv; git grep at native {git(REPO, 'rev-parse', '--short', 'HEAD').strip()}", level="L3",
+                               note="Counts are reads in code, not screens. Closed when the count of old reads is zero.")
+        for f in gone:
+            f["status"] = "SUPERSEDED"
+            f["note"] = (f["note"] + " " if f["note"] else "") + f"Superseded by {adoption}: ink.ts now carries web's value for every token of this group; what remains is that screens still read the old set."
+        led.trace_set("NAT-legacy-tokens", status="ORPHAN", findings=[adoption], native_ref=f"{DS}/tokens.ts", kind="NAT", grain="map",
+                      evidence="E3: 05-tokens.csv", note="the old hand-typed token set, still read by the screens")
     for r in rows:
         res = (r["result_day"], r["result_night"])
-        status = "CODE-EQUAL" if res == ("same", "same") else "ORPHAN" if "orphan" in res else "MISSING" if res == ("missing", "missing") else "DIFFERS"
-        ref = f"{DS}/{'typography.ts' if r['native_token'].startswith(('type.', 'font.')) else 'tokens.ts'} ({r['native_token']})" if r["native_token"] else ""
-        led.trace_set(r["id"], status=status, findings=[] if status == "CODE-EQUAL" else [fid[r["group"]]], native_ref=ref,
-                      evidence=f"E3: 05-tokens.csv; E2: {ev}", note=("Day " + r["result_day"] + ", Night " + r["result_night"]) if status != "ORPHAN" else "native-only token",
+        if r["kind"] == "native-only":
+            status, note, ref = "ORPHAN", "native-only token, part of the old hand-typed set", f"{DS}/{'typography.ts' if r['native_token'].startswith(('type.', 'font.')) else 'tokens.ts'} ({r['native_token']})"
+        elif ink and r["kind"] != "text":
+            status = "CODE-EQUAL" if r["ink_result"] == "same" else "MISSING" if r["ink_result"] == "missing" else "DIFFERS"
+            holder = {"colour": "inkColor", "size": "inkSize", "shadow": "inkShadow"}[r["kind"]]
+            ref = f"{DS}/ink.ts ({holder}.{r['ink_key']})"
+            note = "equal in ink.ts, Day and Night, held by ink.test.ts; the old token: " + (f"{r['native_token']}, Day {res[0]}, Night {res[1]}" if r["native_token"] else "none")
+        else:
+            status = "CODE-EQUAL" if res == ("same", "same") else "MISSING" if res == ("missing", "missing") else "DIFFERS"
+            ref = f"{DS}/{'typography.ts' if r['native_token'].startswith(('type.', 'font.')) else 'tokens.ts'} ({r['native_token']})" if r["native_token"] else ""
+            note = "Day " + res[0] + ", Night " + res[1]
+        fids = [] if status == "CODE-EQUAL" else [fid[r["group"]]]
+        led.trace_set(r["id"], status=status, findings=fids, native_ref=ref, evidence=f"E3: 05-tokens.csv; E2: {ev}", note=note,
                       kind="NAT" if r["kind"] == "native-only" else None, grain="map")
     led.save()
     c = Counter((r["result_day"], r["result_night"]) for r in rows)

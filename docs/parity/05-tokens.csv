@@ -1,156 +1,156 @@
-# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at 4dc6eca
-id,name,kind,scope,web_file,web_line,web_day,web_night,web_uses,native_token,native_day,native_night,result_day,result_night,native_uses,group,note
-TOK-bar-h,--bar-h,size,.ui-pending::after,app/src/ui/ui.css,1116,8px,8px,2,,,,missing,missing,,local,"web declares it on .ui-pending::after only, read at 412x915"
-TOK-gs-action,--gs-action,colour,root,app/src/styles/tokens.css,2,#45654e,#c8d888,3,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
-TOK-gs-card,--gs-card,colour,root,app/src/ui/ui.css,1198,#ffffff,#1c2740,4,color.surface,#ffffff,#141c2e,same,differs,86,surface,inside @layer gs-depth
-TOK-gs-cream,--gs-cream,colour,root,app/src/styles/tokens.css,2,#e4e6d9,#0b1220,3,color.background,#e4e6d9,#0b1220,same,same,11,colour-missing,
-TOK-gs-deep-green,--gs-deep-green,colour,root,app/src/styles/tokens.css,2,#45654e,#9fc2a6,5,alias.deepGreen,#45654e,#45654e,same,differs,21,night-action,a native alias with one value: it has no Night
-TOK-gs-disabled-bg,--gs-disabled-bg,colour,root,app/src/styles/tokens.css,23,#dcdfd6,#1c2740,1,,,,missing,missing,,colour-missing,
-TOK-gs-disabled-text,--gs-disabled-text,colour,root,app/src/styles/tokens.css,23,#4f5a50,#a9b3c9,1,,,,missing,missing,,colour-missing,
-TOK-gs-display-l,--gs-display-l,size,root,app/src/styles/tokens.css,8,24px,24px,9,,,,missing,missing,,type-size,
-TOK-gs-display-m,--gs-display-m,size,root,app/src/styles/tokens.css,8,18px,18px,6,type.title,18px,18px,same,same,12,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
-TOK-gs-display-xl,--gs-display-xl,size,root,app/src/styles/tokens.css,8,30px,30px,1,,,,missing,missing,,type-size,
-TOK-gs-earth-deep,--gs-earth-deep,colour,root,app/src/styles/tokens.css,2,#654e3a,#a8865f,0,color.earthDeep,#654e3a,#a8865f,same,same,0,colour-missing,
-TOK-gs-earth-light,--gs-earth-light,colour,root,app/src/styles/tokens.css,2,#c17d46,#d9a06a,0,color.earthLight,#c17d46,#d9a06a,same,same,0,colour-missing,
-TOK-gs-earth-mid,--gs-earth-mid,colour,root,app/src/styles/tokens.css,2,#966e3a,#c89a5e,3,color.earthMid,#966e3a,#c89a5e,same,same,1,colour-missing,
-TOK-gs-elev-1,--gs-elev-1,shadow,root,app/src/ui/ui.css,1199,"rgba(38, 53, 40, 0.12) 0px 1px 2px 0px, rgba(38, 53, 40, 0.18) 0px 6px 16px -6px","rgba(232, 236, 245, 0.12) 0px 1px 2px 0px, rgba(232, 236, 245, 0.18) 0px 6px 16px -6px",3,,,,missing,missing,,shadow,inside @layer gs-depth
-TOK-gs-elev-2,--gs-elev-2,shadow,root,app/src/ui/ui.css,1200,"rgba(38, 53, 40, 0.14) 0px 2px 4px 0px, rgba(38, 53, 40, 0.3) 0px 12px 24px -8px","rgba(232, 236, 245, 0.14) 0px 2px 4px 0px, rgba(232, 236, 245, 0.3) 0px 12px 24px -8px",2,,,,missing,missing,,shadow,inside @layer gs-depth
-TOK-gs-elev-up,--gs-elev-up,shadow,root,app/src/ui/ui.css,1201,"rgba(38, 53, 40, 0.08) 0px -1px 2px 0px, rgba(38, 53, 40, 0.26) 0px -8px 20px -10px","rgba(232, 236, 245, 0.08) 0px -1px 2px 0px, rgba(232, 236, 245, 0.26) 0px -8px 20px -10px",1,,,,missing,missing,,shadow,inside @layer gs-depth
-TOK-gs-error,--gs-error,colour,root,app/src/styles/tokens.css,2,#b3261e,#ff8a80,3,color.error,#b3261e,#ff8a80,same,same,64,colour-missing,
-TOK-gs-field-line,--gs-field-line,colour,.ui-bar,app/src/ui/ui.css,793,#848a84,#757e93,2,,,,missing,missing,,local,web declares it on .ui-bar only
-TOK-gs-first-top,--gs-first-top,size,.ui-landing,app/src/ui/ui.css,892,64px,64px,1,,,,missing,missing,,local,"web declares it on .ui-landing only, read at 412x915; inside @media (max-height: 600px), @media (max-height: 700px)"
-TOK-gs-font,--gs-font,text,root,app/src/styles/tokens.css,7,"""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif","""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif",2,font.body,AnekLatin_400Regular,AnekLatin_400Regular,differs,differs,62,font-family,native names one font face; files that load fonts in native: 0
-TOK-gs-font-display,--gs-font-display,text,root,app/src/styles/tokens.css,7,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",23,font.display,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,differs,differs,71,font-family,native names one font face; files that load fonts in native: 0
-TOK-gs-font-mono,--gs-font-mono,text,root,app/src/styles/tokens.css,7,"""DM Mono"", ui-monospace, monospace","""DM Mono"", ui-monospace, monospace",44,font.mono,DMMono_500Medium,DMMono_500Medium,differs,differs,104,font-family,native names one font face; files that load fonts in native: 0
-TOK-gs-glass-blur,--gs-glass-blur,size,root,app/src/ui/ui.css,1228,10px,10px,6,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-glass-blur-back,--gs-glass-blur-back,size,root,app/src/ui/ui.css,1229,4px,4px,2,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-glass-dark,--gs-glass-dark,colour,root,app/src/ui/ui.css,1232,"rgba(38, 53, 40, 0.86)","rgba(232, 236, 245, 0.86)",1,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-glass-edge,--gs-glass-edge,colour,root,app/src/ui/ui.css,1233,"rgba(0, 0, 0, 0)","rgba(232, 236, 245, 0.22)",1,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-glass-lip,--gs-glass-lip,colour,root,app/src/ui/ui.css,1231,"rgba(228, 230, 217, 0.55)","rgba(11, 18, 32, 0.55)",2,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-glass-lip-h,--gs-glass-lip-h,size,root,app/src/ui/ui.css,1230,12px,12px,2,,,,missing,missing,,glass,inside @layer gs-glass
-TOK-gs-gray,--gs-gray,colour,root,app/src/styles/tokens.css,2,#706f70,#9da6b8,1,,,,missing,missing,,colour-missing,
-TOK-gs-gutter,--gs-gutter,size,root,app/src/styles/tokens.css,6,20px,20px,56,space.gutter,16px,16px,differs,differs,1,space,
-TOK-gs-ink-green,--gs-ink-green,colour,root,app/src/styles/tokens.css,2,#263528,#e8ecf5,15,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
-TOK-gs-lime,--gs-lime,colour,root,app/src/styles/tokens.css,2,#c8d888,#c8d888,4,color.accentLime,#c8d888,#c8d888,same,same,1,colour-missing,
-TOK-gs-lime-soft,--gs-lime-soft,colour,root,app/src/styles/tokens.css,2,#cfd998,#cfd998,8,color.accentLimeSoft,#cfd998,#cfd998,same,same,9,colour-missing,
-TOK-gs-mono-base,--gs-mono-base,size,root,app/src/styles/tokens.css,9,14px,14px,4,,,,missing,missing,,type-size,native has this size only as body (body); web uses it for mono
-TOK-gs-mono-lg,--gs-mono-lg,size,root,app/src/styles/tokens.css,9,22px,22px,3,type.monoTimer,22px,22px,same,same,0,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
-TOK-gs-mono-sm,--gs-mono-sm,size,root,app/src/styles/tokens.css,9,12px,12px,26,,,,missing,missing,,type-size,native has this size only as caption (body); web uses it for mono
-TOK-gs-mono-xl,--gs-mono-xl,size,root,app/src/styles/tokens.css,9,28px,28px,3,,,,missing,missing,,type-size,native has this size only as displayXl (display); web uses it for mono
-TOK-gs-mono-xs,--gs-mono-xs,size,root,app/src/styles/tokens.css,9,11px,11px,8,,,,missing,missing,,type-size,native has this size only as tiny (body); web uses it for mono
-TOK-gs-nonveg,--gs-nonveg,colour,root,app/src/styles/tokens.css,2,#8e1b1b,#ff6b66,2,color.nonveg,#8e1b1b,#ff6b66,same,same,2,colour-missing,
-TOK-gs-number-xl,--gs-number-xl,size,root,app/src/styles/tokens.css,18,28px,28px,1,type.displayXl,28px,28px,same,same,0,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
-TOK-gs-off-white,--gs-off-white,colour,root,app/src/styles/tokens.css,2,#f7f3ef,#141c2e,2,color.surfaceVariant,#f7f3ef,#1e293b,same,differs,10,surface,
-TOK-gs-olive,--gs-olive,colour,root,app/src/styles/tokens.css,2,#7f9743,#a3bd5a,2,color.secondary,#7f9743,#a3bd5a,same,same,0,colour-missing,
-TOK-gs-on-action,--gs-on-action,colour,root,app/src/styles/tokens.css,2,#ffffff,#263528,3,color.onPrimary,#ffffff,#0b1220,same,differs,25,night-action,
-TOK-gs-paper,--gs-paper,colour,root,app/src/styles/tokens.css,2,#ffffff,#ffffff,3,color.paper,#ffffff,#141c2e,same,differs,21,surface,
-TOK-gs-radius-card,--gs-radius-card,size,root,app/src/styles/tokens.css,14,10px,10px,1,,,,missing,missing,,radius,
-TOK-gs-radius-l,--gs-radius-l,size,root,app/src/styles/tokens.css,14,20px,20px,2,radius.l,20px,20px,same,same,2,radius,
-TOK-gs-radius-m,--gs-radius-m,size,root,app/src/styles/tokens.css,14,12px,12px,7,radius.m,12px,12px,same,same,0,radius,
-TOK-gs-radius-none,--gs-radius-none,size,root,app/src/styles/tokens.css,6,0px,0px,2,,,,missing,missing,,radius,
-TOK-gs-radius-pill,--gs-radius-pill,size,root,app/src/styles/tokens.css,6,999px,999px,13,radius.pill,999px,999px,same,same,1,radius,
-TOK-gs-radius-s,--gs-radius-s,size,root,app/src/styles/tokens.css,6,6px,6px,39,radius.s,6px,6px,same,same,2,radius,
-TOK-gs-raised,--gs-raised,colour,root,app/src/styles/tokens.css,2,#ffffff,#1c2740,11,color.surfaceRaised,#ffffff,#1c2740,same,same,0,surface,
-TOK-gs-ring,--gs-ring,shadow,root,app/src/styles/tokens.css,6,"rgba(69, 101, 78, 0.45) 0px 0px 0px 3px","rgba(69, 101, 78, 0.45) 0px 0px 0px 3px",2,,,,missing,missing,,shadow,
-TOK-gs-roll-row,--gs-roll-row,size,.ui-roll,app/src/ui/ui.css,1081,44px,44px,3,,,,missing,missing,,local,"web declares it on .ui-roll only, read at 412x915"
-TOK-gs-sage,--gs-sage,colour,root,app/src/styles/tokens.css,2,#bfcfb4,#5e6b88,4,color.sage,#bfcfb4,#5e6b88,same,same,11,colour-missing,
-TOK-gs-shadow-m,--gs-shadow-m,shadow,root,app/src/styles/tokens.css,6,"rgba(38, 53, 40, 0.12) 0px 8px 24px 0px","rgba(38, 53, 40, 0.12) 0px 8px 24px 0px",3,elev.modal,"offset 0/8, radius 24, #263528 at 0.14, elevation 8","offset 0/8, radius 24, #263528 at 0.14, elevation 8",differs,differs,1,shadow,"native sets the iOS shadow fields and Android elevation; web sets one CSS box-shadow. Not the same model, so never equal by value"
-TOK-gs-shadow-s,--gs-shadow-s,shadow,root,app/src/styles/tokens.css,14,"rgba(38, 53, 40, 0.08) 0px 1px 2px 0px","rgba(38, 53, 40, 0.08) 0px 1px 2px 0px",3,elev.card,"offset 0/2, radius 8, #263528 at 0.06, elevation 2","offset 0/2, radius 8, #263528 at 0.06, elevation 2",differs,differs,4,shadow,"native sets the iOS shadow fields and Android elevation; web sets one CSS box-shadow. Not the same model, so never equal by value"
-TOK-gs-space-1,--gs-space-1,size,root,app/src/styles/tokens.css,6,4px,4px,9,space.xs,4px,4px,same,same,44,space,
-TOK-gs-space-2,--gs-space-2,size,root,app/src/styles/tokens.css,6,8px,8px,64,space.sm,8px,8px,same,same,157,space,
-TOK-gs-space-3,--gs-space-3,size,root,app/src/styles/tokens.css,6,12px,12px,112,space.md,12px,12px,same,same,245,space,
-TOK-gs-space-4,--gs-space-4,size,root,app/src/styles/tokens.css,6,16px,16px,62,space.base,16px,16px,same,same,95,space,
-TOK-gs-space-5,--gs-space-5,size,root,app/src/styles/tokens.css,6,24px,24px,26,space.lg,24px,24px,same,same,63,space,
-TOK-gs-space-6,--gs-space-6,size,root,app/src/styles/tokens.css,6,32px,32px,7,space.xl,32px,32px,same,same,6,space,
-TOK-gs-space-7,--gs-space-7,size,root,app/src/styles/tokens.css,6,48px,48px,5,space.xxl,48px,48px,same,same,7,space,
-TOK-gs-space-8,--gs-space-8,size,root,app/src/styles/tokens.css,14,64px,64px,0,,,,missing,missing,,space,
-TOK-gs-space-9,--gs-space-9,size,root,app/src/styles/tokens.css,14,96px,96px,1,,,,missing,missing,,space,
-TOK-gs-stamp,--gs-stamp,size,root,app/src/styles/tokens.css,8,34px,34px,1,,,,missing,missing,,type-size,
-TOK-gs-status-accepted,--gs-status-accepted,colour,root,app/src/styles/tokens.css,5,#6b7f2e,#a3bd5a,2,color.statusAccepted,#15803d,#4ade80,differs,differs,0,status,
-TOK-gs-status-cooking,--gs-status-cooking,colour,root,app/src/styles/tokens.css,5,#ffde59,#ffde59,4,color.statusCooking,#854d0e,#fde047,differs,differs,7,status,
-TOK-gs-status-delivered,--gs-status-delivered,colour,root,app/src/styles/tokens.css,5,#45654e,#9fc2a6,2,color.statusDelivered,#14532d,#4ade80,differs,differs,0,status,
-TOK-gs-status-failed-or-late,--gs-status-failed-or-late,colour,root,app/src/styles/tokens.css,5,#b3261e,#ff8a80,0,color.statusFailed,#991b1b,#f87171,differs,differs,2,status,
-TOK-gs-status-out-for-delivery,--gs-status-out-for-delivery,colour,root,app/src/styles/tokens.css,5,#966e3a,#c89a5e,2,color.statusOut,#9a3412,#fb923c,differs,differs,0,status,
-TOK-gs-status-placed,--gs-status-placed,colour,root,app/src/styles/tokens.css,5,#706f70,#9da6b8,2,color.statusPlaced,#4b5563,#9ca3af,differs,differs,2,status,
-TOK-gs-status-ready,--gs-status-ready,colour,root,app/src/styles/tokens.css,5,#c8d888,#c8d888,3,color.statusReady,#15803d,#4ade80,differs,differs,4,status,
-TOK-gs-switch-edge,--gs-switch-edge,colour,root,app/src/styles/tokens.css,21,#7d8576,#5e6b88,1,,,,missing,missing,,colour-missing,
-TOK-gs-switch-knob,--gs-switch-knob,colour,root,app/src/styles/tokens.css,21,#ffffff,#ffffff,1,,,,missing,missing,,colour-missing,
-TOK-gs-switch-off,--gs-switch-off,colour,root,app/src/styles/tokens.css,21,#c9cfc3,#5e6b88,1,,,,missing,missing,,colour-missing,
-TOK-gs-tap,--gs-tap,size,root,app/src/styles/tokens.css,6,44px,44px,39,,,,missing,missing,,space,
-TOK-gs-tap-big,--gs-tap-big,size,root,app/src/styles/tokens.css,6,56px,56px,8,,,,missing,missing,,space,
-TOK-gs-text-base,--gs-text-base,size,root,app/src/styles/tokens.css,8,16px,16px,4,type.headline,16px,16px,same,same,2,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
-TOK-gs-text-lg,--gs-text-lg,size,root,app/src/styles/tokens.css,8,17px,17px,6,,,,missing,missing,,type-size,
-TOK-gs-text-muted,--gs-text-muted,colour,root,app/src/styles/tokens.css,2,#46524a,#a9b3c9,133,color.textMuted,#46524a,#a9b3c9,same,same,121,colour-missing,
-TOK-gs-text-sm,--gs-text-sm,size,root,app/src/styles/tokens.css,8,14px,14px,27,type.body,14px,14px,same,same,6,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
-TOK-gs-text-staff,--gs-text-staff,size,root,app/src/styles/tokens.css,17,18px,18px,0,,,,missing,missing,,type-size,native has this size only as title (display); web uses it for body
-TOK-gs-text-xl,--gs-text-xl,size,root,app/src/styles/tokens.css,14,26px,26px,1,,,,missing,missing,,type-size,
-TOK-gs-text-xs,--gs-text-xs,size,root,app/src/styles/tokens.css,8,13px,13px,8,,,,missing,missing,,type-size,
-TOK-gs-tint-khaki,--gs-tint-khaki,colour,root,app/src/styles/tokens.css,2,#cbb68c,#3e4256,1,,,,missing,missing,,colour-missing,
-TOK-gs-veg,--gs-veg,colour,root,app/src/styles/tokens.css,2,#2e7d32,#58b35c,2,color.veg,#2e7d32,#58b35c,same,same,5,colour-missing,
-TOK-gs-warm-yellow,--gs-warm-yellow,colour,root,app/src/styles/tokens.css,2,#ffde59,#ffde59,5,color.accentYellow,#ffde59,#ffde59,same,same,3,colour-missing,
-TOK-gs-way-w,--gs-way-w,size,.ui-ways,app/src/ui/ui.css,1266,214px,214px,1,,,,missing,missing,,local,"web declares it on .ui-ways only, read at 412x915"
-TOK-gs-you-page,--gs-you-page,colour,root,app/src/styles/tokens.css,19,#eeefe6,#0b1220,2,,,,missing,missing,,colour-missing,
-TOK-gs-you-page-text,--gs-you-page-text,colour,root,app/src/styles/tokens.css,19,#263528,#e8ecf5,1,,,,missing,missing,,colour-missing,
-TOK-gs-zigzag,--gs-zigzag,colour,root,app/src/styles/tokens.css,2,#bfcfb4,#4b5f8a,1,color.zigzag,#bfcfb4,#4b5f8a,same,same,0,colour-missing,
-TOK-md-background,--md-background,colour,root,app/src/styles/tokens.css,4,#e4e6d9,#0b1220,12,color.background,#e4e6d9,#0b1220,same,same,11,colour-missing,
-TOK-md-error,--md-error,colour,root,app/src/styles/tokens.css,4,#b3261e,#ff8a80,38,color.error,#b3261e,#ff8a80,same,same,64,colour-missing,
-TOK-md-on-background,--md-on-background,colour,root,app/src/styles/tokens.css,4,#263528,#e8ecf5,15,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
-TOK-md-on-error,--md-on-error,colour,root,app/src/styles/tokens.css,4,#ffffff,#263528,6,,,,missing,missing,,colour-missing,
-TOK-md-on-primary,--md-on-primary,colour,root,app/src/styles/tokens.css,4,#ffffff,#263528,21,color.onPrimary,#ffffff,#0b1220,same,differs,25,night-action,
-TOK-md-on-secondary-container,--md-on-secondary-container,colour,root,app/src/styles/tokens.css,4,#263528,#263528,1,,,,missing,missing,,colour-missing,
-TOK-md-on-surface,--md-on-surface,colour,root,app/src/styles/tokens.css,4,#263528,#e8ecf5,52,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
-TOK-md-on-tertiary,--md-on-tertiary,colour,root,app/src/styles/tokens.css,4,#263528,#263528,11,,,,missing,missing,,colour-missing,
-TOK-md-on-tertiary-container,--md-on-tertiary-container,colour,root,app/src/styles/tokens.css,4,#263528,#263528,6,,,,missing,missing,,colour-missing,
-TOK-md-outline,--md-outline,colour,root,app/src/styles/tokens.css,4,#45654e,#c8d888,17,color.outline,#45654e,#9fc2a6,same,differs,9,night-action,
-TOK-md-outline-variant,--md-outline-variant,colour,root,app/src/styles/tokens.css,4,#bfcfb4,#5e6b88,94,color.outlineVariant,#bfcfb4,#5e6b88,same,same,42,colour-missing,
-TOK-md-primary,--md-primary,colour,root,app/src/styles/tokens.css,4,#45654e,#c8d888,105,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
-TOK-md-secondary,--md-secondary,colour,root,app/src/styles/tokens.css,4,#7f9743,#a3bd5a,0,color.secondary,#7f9743,#a3bd5a,same,same,0,colour-missing,
-TOK-md-secondary-container,--md-secondary-container,colour,root,app/src/styles/tokens.css,15,#c8d888,#c8d888,1,,,,missing,missing,,colour-missing,
-TOK-md-surface,--md-surface,colour,root,app/src/styles/tokens.css,4,#f7f3ef,#141c2e,69,color.surface,#ffffff,#141c2e,differs,same,86,surface,
-TOK-md-surface-variant,--md-surface-variant,colour,root,app/src/styles/tokens.css,4,#bfcfb4,#5e6b88,17,color.surfaceVariant,#f7f3ef,#1e293b,differs,differs,10,surface,
-TOK-md-tertiary,--md-tertiary,colour,root,app/src/styles/tokens.css,4,#ffde59,#ffde59,0,color.accentYellow,#ffde59,#ffde59,same,same,3,colour-missing,
-TOK-md-tertiary-container,--md-tertiary-container,colour,root,app/src/styles/tokens.css,15,#cfd998,#cfd998,1,,,,missing,missing,,colour-missing,
-NAT-TOK-color.onSecondary,color.onSecondary,native-only,,,,,,,color.onSecondary,#ffffff,#0b1220,orphan,orphan,0,native-only,value is one of web's colours
-NAT-TOK-color.borderSubtle,color.borderSubtle,native-only,,,,,,,color.borderSubtle,"rgba(38, 53, 40, 0.08)","rgba(232, 236, 245, 0.12)",orphan,orphan,0,native-only,value is not a web colour
-NAT-TOK-color.statusPlacedBg,color.statusPlacedBg,native-only,,,,,,,color.statusPlacedBg,#f3f4f6,#1f2937,orphan,orphan,0,native-only,value is not a web colour
-NAT-TOK-color.statusAcceptedBg,color.statusAcceptedBg,native-only,,,,,,,color.statusAcceptedBg,#dcfce7,#064e3b,orphan,orphan,0,native-only,value is not a web colour
-NAT-TOK-color.statusCookingBg,color.statusCookingBg,native-only,,,,,,,color.statusCookingBg,#fef9c3,#713f12,orphan,orphan,2,native-only,value is not a web colour
-NAT-TOK-color.statusReadyBg,color.statusReadyBg,native-only,,,,,,,color.statusReadyBg,#dcfce7,#064e3b,orphan,orphan,3,native-only,value is not a web colour
-NAT-TOK-color.statusOutBg,color.statusOutBg,native-only,,,,,,,color.statusOutBg,#ffedd5,#7c2d12,orphan,orphan,0,native-only,value is not a web colour
-NAT-TOK-color.statusDeliveredBg,color.statusDeliveredBg,native-only,,,,,,,color.statusDeliveredBg,#dcfce7,#064e3b,orphan,orphan,0,native-only,value is not a web colour
-NAT-TOK-color.statusFailedBg,color.statusFailedBg,native-only,,,,,,,color.statusFailedBg,#fee2e2,#7f1d1d,orphan,orphan,2,native-only,value is not a web colour
-NAT-TOK-alias.forestGreen,alias.forestGreen,native-only,,,,,,,alias.forestGreen,#45654e,#45654e,orphan,orphan,164,native-only,value is one of web's colours
-NAT-TOK-alias.cream,alias.cream,native-only,,,,,,,alias.cream,#e4e6d9,#e4e6d9,orphan,orphan,44,native-only,value is one of web's colours
-NAT-TOK-alias.parchment,alias.parchment,native-only,,,,,,,alias.parchment,#faf8f5,#faf8f5,orphan,orphan,2,native-only,value is not a web colour
-NAT-TOK-alias.backgroundLight,alias.backgroundLight,native-only,,,,,,,alias.backgroundLight,#e4e6d9,#e4e6d9,orphan,orphan,0,native-only,value is one of web's colours
-NAT-TOK-alias.white,alias.white,native-only,,,,,,,alias.white,#ffffff,#ffffff,orphan,orphan,43,native-only,value is one of web's colours
-NAT-TOK-alias.black,alias.black,native-only,,,,,,,alias.black,#000000,#000000,orphan,orphan,8,native-only,value is not a web colour
-NAT-TOK-alias.muted,alias.muted,native-only,,,,,,,alias.muted,#46524a,#46524a,orphan,orphan,62,native-only,value is one of web's colours
-NAT-TOK-alias.border,alias.border,native-only,,,,,,,alias.border,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,44,native-only,value is not a web colour
-NAT-TOK-alias.borderMuted,alias.borderMuted,native-only,,,,,,,alias.borderMuted,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,14,native-only,value is not a web colour
-NAT-TOK-alias.hairline,alias.hairline,native-only,,,,,,,alias.hairline,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,17,native-only,value is not a web colour
-NAT-TOK-alias.lime,alias.lime,native-only,,,,,,,alias.lime,#c8d888,#c8d888,orphan,orphan,7,native-only,value is one of web's colours
-NAT-TOK-alias.warmYellow,alias.warmYellow,native-only,,,,,,,alias.warmYellow,#ffde59,#ffde59,orphan,orphan,2,native-only,value is one of web's colours
-NAT-TOK-alias.vegGreen,alias.vegGreen,native-only,,,,,,,alias.vegGreen,#2e7d32,#2e7d32,orphan,orphan,7,native-only,value is one of web's colours
-NAT-TOK-alias.nonVegBrown,alias.nonVegBrown,native-only,,,,,,,alias.nonVegBrown,#8e1b1b,#8e1b1b,orphan,orphan,3,native-only,value is one of web's colours
-NAT-TOK-radius.xs,radius.xs,native-only,,,,,,,radius.xs,4px,4px,orphan,orphan,19,native-only,no web token has this value
-NAT-TOK-radius.sm,radius.sm,native-only,,,,,,,radius.sm,6px,6px,orphan,orphan,155,native-only,same value as a mapped token
-NAT-TOK-radius.md,radius.md,native-only,,,,,,,radius.md,12px,12px,orphan,orphan,32,native-only,same value as a mapped token
-NAT-TOK-radius.lg,radius.lg,native-only,,,,,,,radius.lg,20px,20px,orphan,orphan,0,native-only,same value as a mapped token
-NAT-TOK-radius.xl,radius.xl,native-only,,,,,,,radius.xl,28px,28px,orphan,orphan,0,native-only,no web token has this value
-NAT-TOK-radius.full,radius.full,native-only,,,,,,,radius.full,999px,999px,orphan,orphan,1,native-only,same value as a mapped token
-NAT-TOK-elev.floating,elev.floating,native-only,,,,,,,elev.floating,"offset 0/4, radius 16, #263528 at 0.12, elevation 6","offset 0/4, radius 16, #263528 at 0.12, elevation 6",orphan,orphan,1,native-only,
-NAT-TOK-font.displayMedium,font.displayMedium,native-only,,,,,,,font.displayMedium,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,6,native-only,
-NAT-TOK-font.serif,font.serif,native-only,,,,,,,font.serif,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,orphan,orphan,5,native-only,
-NAT-TOK-font.bodyMedium,font.bodyMedium,native-only,,,,,,,font.bodyMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,13,native-only,
-NAT-TOK-font.bodyBold,font.bodyBold,native-only,,,,,,,font.bodyBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,24,native-only,
-NAT-TOK-font.sans,font.sans,native-only,,,,,,,font.sans,AnekLatin_400Regular,AnekLatin_400Regular,orphan,orphan,3,native-only,
-NAT-TOK-font.sansMedium,font.sansMedium,native-only,,,,,,,font.sansMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,14,native-only,
-NAT-TOK-font.sansBold,font.sansBold,native-only,,,,,,,font.sansBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,5,native-only,
-NAT-TOK-font.sansSemiBold,font.sansSemiBold,native-only,,,,,,,font.sansSemiBold,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,
-NAT-TOK-type.hero,type.hero,native-only,,,,,,,type.hero,32px/38px BricolageGrotesque_700Bold,32px/38px BricolageGrotesque_700Bold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.display,type.display,native-only,,,,,,,type.display,22px/28px BricolageGrotesque_600SemiBold,22px/28px BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.bodyLg,type.bodyLg,native-only,,,,,,,type.bodyLg,15px/22px AnekLatin_400Regular,15px/22px AnekLatin_400Regular,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.caption,type.caption,native-only,,,,,,,type.caption,12px/16px AnekLatin_500Medium,12px/16px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.tiny,type.tiny,native-only,,,,,,,type.tiny,11px/14px AnekLatin_500Medium,11px/14px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
-NAT-TOK-type.monoPrice,type.monoPrice,native-only,,,,,,,type.monoPrice,16px/20px DMMono_500Medium,16px/20px DMMono_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+# web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f; web values resolved by Chromium 158.0.8127.107 at 412x915; native read at 81afbec
+id,name,kind,scope,web_file,web_line,web_day,web_night,web_uses,ink_key,ink_day,ink_night,ink_result,native_token,native_day,native_night,result_day,result_night,native_uses,group,note
+TOK-bar-h,--bar-h,size,.ui-pending::after,app/src/ui/ui.css,1116,8px,8px,2,barH,8px,8px,same,,,,missing,missing,,local,"web declares it on .ui-pending::after only, read at 412x915"
+TOK-gs-action,--gs-action,colour,root,app/src/styles/tokens.css,2,#45654e,#c8d888,3,action,#45654e,#c8d888,same,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
+TOK-gs-card,--gs-card,colour,root,app/src/ui/ui.css,1198,#ffffff,#1c2740,4,card,#ffffff,#1c2740,same,color.surface,#ffffff,#141c2e,same,differs,86,surface,inside @layer gs-depth
+TOK-gs-cream,--gs-cream,colour,root,app/src/styles/tokens.css,2,#e4e6d9,#0b1220,3,cream,#e4e6d9,#0b1220,same,color.background,#e4e6d9,#0b1220,same,same,11,colour-missing,
+TOK-gs-deep-green,--gs-deep-green,colour,root,app/src/styles/tokens.css,2,#45654e,#9fc2a6,5,deepGreen,#45654e,#9fc2a6,same,alias.deepGreen,#45654e,#45654e,same,differs,21,night-action,a native alias with one value: it has no Night
+TOK-gs-disabled-bg,--gs-disabled-bg,colour,root,app/src/styles/tokens.css,23,#dcdfd6,#1c2740,1,disabledBg,#dcdfd6,#1c2740,same,,,,missing,missing,,colour-missing,
+TOK-gs-disabled-text,--gs-disabled-text,colour,root,app/src/styles/tokens.css,23,#4f5a50,#a9b3c9,1,disabledText,#4f5a50,#a9b3c9,same,,,,missing,missing,,colour-missing,
+TOK-gs-display-l,--gs-display-l,size,root,app/src/styles/tokens.css,8,24px,24px,9,displayL,24px,24px,same,,,,missing,missing,,type-size,
+TOK-gs-display-m,--gs-display-m,size,root,app/src/styles/tokens.css,8,18px,18px,6,displayM,18px,18px,same,type.title,18px,18px,same,same,12,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
+TOK-gs-display-xl,--gs-display-xl,size,root,app/src/styles/tokens.css,8,30px,30px,1,displayXl,30px,30px,same,,,,missing,missing,,type-size,
+TOK-gs-earth-deep,--gs-earth-deep,colour,root,app/src/styles/tokens.css,2,#654e3a,#a8865f,0,earthDeep,#654e3a,#a8865f,same,color.earthDeep,#654e3a,#a8865f,same,same,0,colour-missing,
+TOK-gs-earth-light,--gs-earth-light,colour,root,app/src/styles/tokens.css,2,#c17d46,#d9a06a,0,earthLight,#c17d46,#d9a06a,same,color.earthLight,#c17d46,#d9a06a,same,same,0,colour-missing,
+TOK-gs-earth-mid,--gs-earth-mid,colour,root,app/src/styles/tokens.css,2,#966e3a,#c89a5e,3,earthMid,#966e3a,#c89a5e,same,color.earthMid,#966e3a,#c89a5e,same,same,1,colour-missing,
+TOK-gs-elev-1,--gs-elev-1,shadow,root,app/src/ui/ui.css,1199,"rgba(38, 53, 40, 0.12) 0px 1px 2px 0px, rgba(38, 53, 40, 0.18) 0px 6px 16px -6px","rgba(232, 236, 245, 0.12) 0px 1px 2px 0px, rgba(232, 236, 245, 0.18) 0px 6px 16px -6px",3,elev1,"rgba(38, 53, 40, 0.12) 0px 1px 2px 0px, rgba(38, 53, 40, 0.18) 0px 6px 16px -6px","rgba(232, 236, 245, 0.12) 0px 1px 2px 0px, rgba(232, 236, 245, 0.18) 0px 6px 16px -6px",same,,,,missing,missing,,shadow,inside @layer gs-depth
+TOK-gs-elev-2,--gs-elev-2,shadow,root,app/src/ui/ui.css,1200,"rgba(38, 53, 40, 0.14) 0px 2px 4px 0px, rgba(38, 53, 40, 0.3) 0px 12px 24px -8px","rgba(232, 236, 245, 0.14) 0px 2px 4px 0px, rgba(232, 236, 245, 0.3) 0px 12px 24px -8px",2,elev2,"rgba(38, 53, 40, 0.14) 0px 2px 4px 0px, rgba(38, 53, 40, 0.3) 0px 12px 24px -8px","rgba(232, 236, 245, 0.14) 0px 2px 4px 0px, rgba(232, 236, 245, 0.3) 0px 12px 24px -8px",same,,,,missing,missing,,shadow,inside @layer gs-depth
+TOK-gs-elev-up,--gs-elev-up,shadow,root,app/src/ui/ui.css,1201,"rgba(38, 53, 40, 0.08) 0px -1px 2px 0px, rgba(38, 53, 40, 0.26) 0px -8px 20px -10px","rgba(232, 236, 245, 0.08) 0px -1px 2px 0px, rgba(232, 236, 245, 0.26) 0px -8px 20px -10px",1,elevUp,"rgba(38, 53, 40, 0.08) 0px -1px 2px 0px, rgba(38, 53, 40, 0.26) 0px -8px 20px -10px","rgba(232, 236, 245, 0.08) 0px -1px 2px 0px, rgba(232, 236, 245, 0.26) 0px -8px 20px -10px",same,,,,missing,missing,,shadow,inside @layer gs-depth
+TOK-gs-error,--gs-error,colour,root,app/src/styles/tokens.css,2,#b3261e,#ff8a80,3,error,#b3261e,#ff8a80,same,color.error,#b3261e,#ff8a80,same,same,64,colour-missing,
+TOK-gs-field-line,--gs-field-line,colour,.ui-bar,app/src/ui/ui.css,793,#848a84,#757e93,2,fieldLine,#848a84,#757e93,same,,,,missing,missing,,local,web declares it on .ui-bar only
+TOK-gs-first-top,--gs-first-top,size,.ui-landing,app/src/ui/ui.css,892,64px,64px,1,firstTop,64px,64px,same,,,,missing,missing,,local,"web declares it on .ui-landing only, read at 412x915; inside @media (max-height: 600px), @media (max-height: 700px)"
+TOK-gs-font,--gs-font,text,root,app/src/styles/tokens.css,7,"""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif","""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif",2,font,"""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif","""Anek Latin"", ""Anek Devanagari"", system-ui, sans-serif",same,font.body,AnekLatin_400Regular,AnekLatin_400Regular,differs,differs,62,font-family,native names one font face; files that load fonts in native: 0
+TOK-gs-font-display,--gs-font-display,text,root,app/src/styles/tokens.css,7,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",23,fontDisplay,"""Bricolage Grotesque"", ""Anek Latin"", sans-serif","""Bricolage Grotesque"", ""Anek Latin"", sans-serif",same,font.display,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,differs,differs,71,font-family,native names one font face; files that load fonts in native: 0
+TOK-gs-font-mono,--gs-font-mono,text,root,app/src/styles/tokens.css,7,"""DM Mono"", ui-monospace, monospace","""DM Mono"", ui-monospace, monospace",44,fontMono,"""DM Mono"", ui-monospace, monospace","""DM Mono"", ui-monospace, monospace",same,font.mono,DMMono_500Medium,DMMono_500Medium,differs,differs,104,font-family,native names one font face; files that load fonts in native: 0
+TOK-gs-glass-blur,--gs-glass-blur,size,root,app/src/ui/ui.css,1228,10px,10px,6,glassBlur,10px,10px,same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-glass-blur-back,--gs-glass-blur-back,size,root,app/src/ui/ui.css,1229,4px,4px,2,glassBlurBack,4px,4px,same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-glass-dark,--gs-glass-dark,colour,root,app/src/ui/ui.css,1232,"rgba(38, 53, 40, 0.86)","rgba(232, 236, 245, 0.86)",1,glassDark,"rgba(38, 53, 40, 0.86)","rgba(232, 236, 245, 0.86)",same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-glass-edge,--gs-glass-edge,colour,root,app/src/ui/ui.css,1233,"rgba(0, 0, 0, 0)","rgba(232, 236, 245, 0.22)",1,glassEdge,"rgba(0, 0, 0, 0)","rgba(232, 236, 245, 0.22)",same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-glass-lip,--gs-glass-lip,colour,root,app/src/ui/ui.css,1231,"rgba(228, 230, 217, 0.55)","rgba(11, 18, 32, 0.55)",2,glassLip,"rgba(228, 230, 217, 0.55)","rgba(11, 18, 32, 0.55)",same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-glass-lip-h,--gs-glass-lip-h,size,root,app/src/ui/ui.css,1230,12px,12px,2,glassLipH,12px,12px,same,,,,missing,missing,,glass,inside @layer gs-glass
+TOK-gs-gray,--gs-gray,colour,root,app/src/styles/tokens.css,2,#706f70,#9da6b8,1,gray,#706f70,#9da6b8,same,,,,missing,missing,,colour-missing,
+TOK-gs-gutter,--gs-gutter,size,root,app/src/styles/tokens.css,6,20px,20px,56,gutter,20px,20px,same,space.gutter,16px,16px,differs,differs,1,space,
+TOK-gs-ink-green,--gs-ink-green,colour,root,app/src/styles/tokens.css,2,#263528,#e8ecf5,15,inkGreen,#263528,#e8ecf5,same,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
+TOK-gs-lime,--gs-lime,colour,root,app/src/styles/tokens.css,2,#c8d888,#c8d888,4,lime,#c8d888,#c8d888,same,color.accentLime,#c8d888,#c8d888,same,same,1,colour-missing,
+TOK-gs-lime-soft,--gs-lime-soft,colour,root,app/src/styles/tokens.css,2,#cfd998,#cfd998,8,limeSoft,#cfd998,#cfd998,same,color.accentLimeSoft,#cfd998,#cfd998,same,same,9,colour-missing,
+TOK-gs-mono-base,--gs-mono-base,size,root,app/src/styles/tokens.css,9,14px,14px,4,monoBase,14px,14px,same,,,,missing,missing,,type-size,native has this size only as body (body); web uses it for mono
+TOK-gs-mono-lg,--gs-mono-lg,size,root,app/src/styles/tokens.css,9,22px,22px,3,monoLg,22px,22px,same,type.monoTimer,22px,22px,same,same,0,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
+TOK-gs-mono-sm,--gs-mono-sm,size,root,app/src/styles/tokens.css,9,12px,12px,26,monoSm,12px,12px,same,,,,missing,missing,,type-size,native has this size only as caption (body); web uses it for mono
+TOK-gs-mono-xl,--gs-mono-xl,size,root,app/src/styles/tokens.css,9,28px,28px,3,monoXl,28px,28px,same,,,,missing,missing,,type-size,native has this size only as displayXl (display); web uses it for mono
+TOK-gs-mono-xs,--gs-mono-xs,size,root,app/src/styles/tokens.css,9,11px,11px,8,monoXs,11px,11px,same,,,,missing,missing,,type-size,native has this size only as tiny (body); web uses it for mono
+TOK-gs-nonveg,--gs-nonveg,colour,root,app/src/styles/tokens.css,2,#8e1b1b,#ff6b66,2,nonveg,#8e1b1b,#ff6b66,same,color.nonveg,#8e1b1b,#ff6b66,same,same,2,colour-missing,
+TOK-gs-number-xl,--gs-number-xl,size,root,app/src/styles/tokens.css,18,28px,28px,1,numberXl,28px,28px,same,type.displayXl,28px,28px,same,same,0,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
+TOK-gs-off-white,--gs-off-white,colour,root,app/src/styles/tokens.css,2,#f7f3ef,#141c2e,2,offWhite,#f7f3ef,#141c2e,same,color.surfaceVariant,#f7f3ef,#1e293b,same,differs,10,surface,
+TOK-gs-olive,--gs-olive,colour,root,app/src/styles/tokens.css,2,#7f9743,#a3bd5a,2,olive,#7f9743,#a3bd5a,same,color.secondary,#7f9743,#a3bd5a,same,same,0,colour-missing,
+TOK-gs-on-action,--gs-on-action,colour,root,app/src/styles/tokens.css,2,#ffffff,#263528,3,onAction,#ffffff,#263528,same,color.onPrimary,#ffffff,#0b1220,same,differs,25,night-action,
+TOK-gs-paper,--gs-paper,colour,root,app/src/styles/tokens.css,2,#ffffff,#ffffff,3,paper,#ffffff,#ffffff,same,color.paper,#ffffff,#141c2e,same,differs,21,surface,
+TOK-gs-radius-card,--gs-radius-card,size,root,app/src/styles/tokens.css,14,10px,10px,1,radiusCard,10px,10px,same,,,,missing,missing,,radius,
+TOK-gs-radius-l,--gs-radius-l,size,root,app/src/styles/tokens.css,14,20px,20px,2,radiusL,20px,20px,same,radius.l,20px,20px,same,same,2,radius,
+TOK-gs-radius-m,--gs-radius-m,size,root,app/src/styles/tokens.css,14,12px,12px,7,radiusM,12px,12px,same,radius.m,12px,12px,same,same,0,radius,
+TOK-gs-radius-none,--gs-radius-none,size,root,app/src/styles/tokens.css,6,0px,0px,2,radiusNone,0px,0px,same,,,,missing,missing,,radius,
+TOK-gs-radius-pill,--gs-radius-pill,size,root,app/src/styles/tokens.css,6,999px,999px,13,radiusPill,999px,999px,same,radius.pill,999px,999px,same,same,1,radius,
+TOK-gs-radius-s,--gs-radius-s,size,root,app/src/styles/tokens.css,6,6px,6px,39,radiusS,6px,6px,same,radius.s,6px,6px,same,same,2,radius,
+TOK-gs-raised,--gs-raised,colour,root,app/src/styles/tokens.css,2,#ffffff,#1c2740,11,raised,#ffffff,#1c2740,same,color.surfaceRaised,#ffffff,#1c2740,same,same,0,surface,
+TOK-gs-ring,--gs-ring,shadow,root,app/src/styles/tokens.css,6,"rgba(69, 101, 78, 0.45) 0px 0px 0px 3px","rgba(69, 101, 78, 0.45) 0px 0px 0px 3px",2,ring,"rgba(69, 101, 78, 0.45) 0px 0px 0px 3px","rgba(69, 101, 78, 0.45) 0px 0px 0px 3px",same,,,,missing,missing,,shadow,
+TOK-gs-roll-row,--gs-roll-row,size,.ui-roll,app/src/ui/ui.css,1081,44px,44px,3,rollRow,44px,44px,same,,,,missing,missing,,local,"web declares it on .ui-roll only, read at 412x915"
+TOK-gs-sage,--gs-sage,colour,root,app/src/styles/tokens.css,2,#bfcfb4,#5e6b88,4,sage,#bfcfb4,#5e6b88,same,color.sage,#bfcfb4,#5e6b88,same,same,11,colour-missing,
+TOK-gs-shadow-m,--gs-shadow-m,shadow,root,app/src/styles/tokens.css,6,"rgba(38, 53, 40, 0.12) 0px 8px 24px 0px","rgba(38, 53, 40, 0.12) 0px 8px 24px 0px",3,shadowM,"rgba(38, 53, 40, 0.12) 0px 8px 24px 0px","rgba(38, 53, 40, 0.12) 0px 8px 24px 0px",same,elev.modal,"offset 0/8, radius 24, #263528 at 0.14, elevation 8","offset 0/8, radius 24, #263528 at 0.14, elevation 8",differs,differs,1,shadow,"native sets the iOS shadow fields and Android elevation; web sets one CSS box-shadow. Not the same model, so never equal by value"
+TOK-gs-shadow-s,--gs-shadow-s,shadow,root,app/src/styles/tokens.css,14,"rgba(38, 53, 40, 0.08) 0px 1px 2px 0px","rgba(38, 53, 40, 0.08) 0px 1px 2px 0px",3,shadowS,"rgba(38, 53, 40, 0.08) 0px 1px 2px 0px","rgba(38, 53, 40, 0.08) 0px 1px 2px 0px",same,elev.card,"offset 0/2, radius 8, #263528 at 0.06, elevation 2","offset 0/2, radius 8, #263528 at 0.06, elevation 2",differs,differs,4,shadow,"native sets the iOS shadow fields and Android elevation; web sets one CSS box-shadow. Not the same model, so never equal by value"
+TOK-gs-space-1,--gs-space-1,size,root,app/src/styles/tokens.css,6,4px,4px,9,space1,4px,4px,same,space.xs,4px,4px,same,same,44,space,
+TOK-gs-space-2,--gs-space-2,size,root,app/src/styles/tokens.css,6,8px,8px,64,space2,8px,8px,same,space.sm,8px,8px,same,same,157,space,
+TOK-gs-space-3,--gs-space-3,size,root,app/src/styles/tokens.css,6,12px,12px,112,space3,12px,12px,same,space.md,12px,12px,same,same,245,space,
+TOK-gs-space-4,--gs-space-4,size,root,app/src/styles/tokens.css,6,16px,16px,62,space4,16px,16px,same,space.base,16px,16px,same,same,95,space,
+TOK-gs-space-5,--gs-space-5,size,root,app/src/styles/tokens.css,6,24px,24px,26,space5,24px,24px,same,space.lg,24px,24px,same,same,63,space,
+TOK-gs-space-6,--gs-space-6,size,root,app/src/styles/tokens.css,6,32px,32px,7,space6,32px,32px,same,space.xl,32px,32px,same,same,6,space,
+TOK-gs-space-7,--gs-space-7,size,root,app/src/styles/tokens.css,6,48px,48px,5,space7,48px,48px,same,space.xxl,48px,48px,same,same,7,space,
+TOK-gs-space-8,--gs-space-8,size,root,app/src/styles/tokens.css,14,64px,64px,0,space8,64px,64px,same,,,,missing,missing,,space,
+TOK-gs-space-9,--gs-space-9,size,root,app/src/styles/tokens.css,14,96px,96px,1,space9,96px,96px,same,,,,missing,missing,,space,
+TOK-gs-stamp,--gs-stamp,size,root,app/src/styles/tokens.css,8,34px,34px,1,stamp,34px,34px,same,,,,missing,missing,,type-size,
+TOK-gs-status-accepted,--gs-status-accepted,colour,root,app/src/styles/tokens.css,5,#6b7f2e,#a3bd5a,2,statusAccepted,#6b7f2e,#a3bd5a,same,color.statusAccepted,#15803d,#4ade80,differs,differs,0,status,
+TOK-gs-status-cooking,--gs-status-cooking,colour,root,app/src/styles/tokens.css,5,#ffde59,#ffde59,4,statusCooking,#ffde59,#ffde59,same,color.statusCooking,#854d0e,#fde047,differs,differs,7,status,
+TOK-gs-status-delivered,--gs-status-delivered,colour,root,app/src/styles/tokens.css,5,#45654e,#9fc2a6,2,statusDelivered,#45654e,#9fc2a6,same,color.statusDelivered,#14532d,#4ade80,differs,differs,0,status,
+TOK-gs-status-failed-or-late,--gs-status-failed-or-late,colour,root,app/src/styles/tokens.css,5,#b3261e,#ff8a80,0,statusFailedOrLate,#b3261e,#ff8a80,same,color.statusFailed,#991b1b,#f87171,differs,differs,2,status,
+TOK-gs-status-out-for-delivery,--gs-status-out-for-delivery,colour,root,app/src/styles/tokens.css,5,#966e3a,#c89a5e,2,statusOutForDelivery,#966e3a,#c89a5e,same,color.statusOut,#9a3412,#fb923c,differs,differs,0,status,
+TOK-gs-status-placed,--gs-status-placed,colour,root,app/src/styles/tokens.css,5,#706f70,#9da6b8,2,statusPlaced,#706f70,#9da6b8,same,color.statusPlaced,#4b5563,#9ca3af,differs,differs,2,status,
+TOK-gs-status-ready,--gs-status-ready,colour,root,app/src/styles/tokens.css,5,#c8d888,#c8d888,3,statusReady,#c8d888,#c8d888,same,color.statusReady,#15803d,#4ade80,differs,differs,4,status,
+TOK-gs-switch-edge,--gs-switch-edge,colour,root,app/src/styles/tokens.css,21,#7d8576,#5e6b88,1,switchEdge,#7d8576,#5e6b88,same,,,,missing,missing,,colour-missing,
+TOK-gs-switch-knob,--gs-switch-knob,colour,root,app/src/styles/tokens.css,21,#ffffff,#ffffff,1,switchKnob,#ffffff,#ffffff,same,,,,missing,missing,,colour-missing,
+TOK-gs-switch-off,--gs-switch-off,colour,root,app/src/styles/tokens.css,21,#c9cfc3,#5e6b88,1,switchOff,#c9cfc3,#5e6b88,same,,,,missing,missing,,colour-missing,
+TOK-gs-tap,--gs-tap,size,root,app/src/styles/tokens.css,6,44px,44px,39,tap,44px,44px,same,,,,missing,missing,,space,
+TOK-gs-tap-big,--gs-tap-big,size,root,app/src/styles/tokens.css,6,56px,56px,8,tapBig,56px,56px,same,,,,missing,missing,,space,
+TOK-gs-text-base,--gs-text-base,size,root,app/src/styles/tokens.css,8,16px,16px,4,textBase,16px,16px,same,type.headline,16px,16px,same,same,2,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
+TOK-gs-text-lg,--gs-text-lg,size,root,app/src/styles/tokens.css,8,17px,17px,6,textLg,17px,17px,same,,,,missing,missing,,type-size,
+TOK-gs-text-muted,--gs-text-muted,colour,root,app/src/styles/tokens.css,2,#46524a,#a9b3c9,133,textMuted,#46524a,#a9b3c9,same,color.textMuted,#46524a,#a9b3c9,same,same,121,colour-missing,
+TOK-gs-text-sm,--gs-text-sm,size,root,app/src/styles/tokens.css,8,14px,14px,27,textSm,14px,14px,same,type.body,14px,14px,same,same,6,type-size,matched on size and kind of font only: a web size token carries no weight and no line height
+TOK-gs-text-staff,--gs-text-staff,size,root,app/src/styles/tokens.css,17,18px,18px,0,textStaff,18px,18px,same,,,,missing,missing,,type-size,native has this size only as title (display); web uses it for body
+TOK-gs-text-xl,--gs-text-xl,size,root,app/src/styles/tokens.css,14,26px,26px,1,textXl,26px,26px,same,,,,missing,missing,,type-size,
+TOK-gs-text-xs,--gs-text-xs,size,root,app/src/styles/tokens.css,8,13px,13px,8,textXs,13px,13px,same,,,,missing,missing,,type-size,
+TOK-gs-tint-khaki,--gs-tint-khaki,colour,root,app/src/styles/tokens.css,2,#cbb68c,#3e4256,1,tintKhaki,#cbb68c,#3e4256,same,,,,missing,missing,,colour-missing,
+TOK-gs-veg,--gs-veg,colour,root,app/src/styles/tokens.css,2,#2e7d32,#58b35c,2,veg,#2e7d32,#58b35c,same,color.veg,#2e7d32,#58b35c,same,same,5,colour-missing,
+TOK-gs-warm-yellow,--gs-warm-yellow,colour,root,app/src/styles/tokens.css,2,#ffde59,#ffde59,5,warmYellow,#ffde59,#ffde59,same,color.accentYellow,#ffde59,#ffde59,same,same,3,colour-missing,
+TOK-gs-way-w,--gs-way-w,size,.ui-ways,app/src/ui/ui.css,1266,214px,214px,1,wayW,214px,214px,same,,,,missing,missing,,local,"web declares it on .ui-ways only, read at 412x915"
+TOK-gs-you-page,--gs-you-page,colour,root,app/src/styles/tokens.css,19,#eeefe6,#0b1220,2,youPage,#eeefe6,#0b1220,same,,,,missing,missing,,colour-missing,
+TOK-gs-you-page-text,--gs-you-page-text,colour,root,app/src/styles/tokens.css,19,#263528,#e8ecf5,1,youPageText,#263528,#e8ecf5,same,,,,missing,missing,,colour-missing,
+TOK-gs-zigzag,--gs-zigzag,colour,root,app/src/styles/tokens.css,2,#bfcfb4,#4b5f8a,1,zigzag,#bfcfb4,#4b5f8a,same,color.zigzag,#bfcfb4,#4b5f8a,same,same,0,colour-missing,
+TOK-md-background,--md-background,colour,root,app/src/styles/tokens.css,4,#e4e6d9,#0b1220,12,mdBackground,#e4e6d9,#0b1220,same,color.background,#e4e6d9,#0b1220,same,same,11,colour-missing,
+TOK-md-error,--md-error,colour,root,app/src/styles/tokens.css,4,#b3261e,#ff8a80,38,mdError,#b3261e,#ff8a80,same,color.error,#b3261e,#ff8a80,same,same,64,colour-missing,
+TOK-md-on-background,--md-on-background,colour,root,app/src/styles/tokens.css,4,#263528,#e8ecf5,15,mdOnBackground,#263528,#e8ecf5,same,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
+TOK-md-on-error,--md-on-error,colour,root,app/src/styles/tokens.css,4,#ffffff,#263528,6,mdOnError,#ffffff,#263528,same,,,,missing,missing,,colour-missing,
+TOK-md-on-primary,--md-on-primary,colour,root,app/src/styles/tokens.css,4,#ffffff,#263528,21,mdOnPrimary,#ffffff,#263528,same,color.onPrimary,#ffffff,#0b1220,same,differs,25,night-action,
+TOK-md-on-secondary-container,--md-on-secondary-container,colour,root,app/src/styles/tokens.css,4,#263528,#263528,1,mdOnSecondaryContainer,#263528,#263528,same,,,,missing,missing,,colour-missing,
+TOK-md-on-surface,--md-on-surface,colour,root,app/src/styles/tokens.css,4,#263528,#e8ecf5,52,mdOnSurface,#263528,#e8ecf5,same,color.ink,#263528,#e8ecf5,same,same,241,colour-missing,
+TOK-md-on-tertiary,--md-on-tertiary,colour,root,app/src/styles/tokens.css,4,#263528,#263528,11,mdOnTertiary,#263528,#263528,same,,,,missing,missing,,colour-missing,
+TOK-md-on-tertiary-container,--md-on-tertiary-container,colour,root,app/src/styles/tokens.css,4,#263528,#263528,6,mdOnTertiaryContainer,#263528,#263528,same,,,,missing,missing,,colour-missing,
+TOK-md-outline,--md-outline,colour,root,app/src/styles/tokens.css,4,#45654e,#c8d888,17,mdOutline,#45654e,#c8d888,same,color.outline,#45654e,#9fc2a6,same,differs,9,night-action,
+TOK-md-outline-variant,--md-outline-variant,colour,root,app/src/styles/tokens.css,4,#bfcfb4,#5e6b88,94,mdOutlineVariant,#bfcfb4,#5e6b88,same,color.outlineVariant,#bfcfb4,#5e6b88,same,same,42,colour-missing,
+TOK-md-primary,--md-primary,colour,root,app/src/styles/tokens.css,4,#45654e,#c8d888,105,mdPrimary,#45654e,#c8d888,same,color.primary,#45654e,#9fc2a6,same,differs,74,night-action,
+TOK-md-secondary,--md-secondary,colour,root,app/src/styles/tokens.css,4,#7f9743,#a3bd5a,0,mdSecondary,#7f9743,#a3bd5a,same,color.secondary,#7f9743,#a3bd5a,same,same,0,colour-missing,
+TOK-md-secondary-container,--md-secondary-container,colour,root,app/src/styles/tokens.css,15,#c8d888,#c8d888,1,mdSecondaryContainer,#c8d888,#c8d888,same,,,,missing,missing,,colour-missing,
+TOK-md-surface,--md-surface,colour,root,app/src/styles/tokens.css,4,#f7f3ef,#141c2e,69,mdSurface,#f7f3ef,#141c2e,same,color.surface,#ffffff,#141c2e,differs,same,86,surface,
+TOK-md-surface-variant,--md-surface-variant,colour,root,app/src/styles/tokens.css,4,#bfcfb4,#5e6b88,17,mdSurfaceVariant,#bfcfb4,#5e6b88,same,color.surfaceVariant,#f7f3ef,#1e293b,differs,differs,10,surface,
+TOK-md-tertiary,--md-tertiary,colour,root,app/src/styles/tokens.css,4,#ffde59,#ffde59,0,mdTertiary,#ffde59,#ffde59,same,color.accentYellow,#ffde59,#ffde59,same,same,3,colour-missing,
+TOK-md-tertiary-container,--md-tertiary-container,colour,root,app/src/styles/tokens.css,15,#cfd998,#cfd998,1,mdTertiaryContainer,#cfd998,#cfd998,same,,,,missing,missing,,colour-missing,
+NAT-TOK-color.onSecondary,color.onSecondary,native-only,,,,,,,,,,,color.onSecondary,#ffffff,#0b1220,orphan,orphan,0,native-only,value is one of web's colours
+NAT-TOK-color.borderSubtle,color.borderSubtle,native-only,,,,,,,,,,,color.borderSubtle,"rgba(38, 53, 40, 0.08)","rgba(232, 236, 245, 0.12)",orphan,orphan,0,native-only,value is not a web colour
+NAT-TOK-color.statusPlacedBg,color.statusPlacedBg,native-only,,,,,,,,,,,color.statusPlacedBg,#f3f4f6,#1f2937,orphan,orphan,0,native-only,value is not a web colour
+NAT-TOK-color.statusAcceptedBg,color.statusAcceptedBg,native-only,,,,,,,,,,,color.statusAcceptedBg,#dcfce7,#064e3b,orphan,orphan,0,native-only,value is not a web colour
+NAT-TOK-color.statusCookingBg,color.statusCookingBg,native-only,,,,,,,,,,,color.statusCookingBg,#fef9c3,#713f12,orphan,orphan,2,native-only,value is not a web colour
+NAT-TOK-color.statusReadyBg,color.statusReadyBg,native-only,,,,,,,,,,,color.statusReadyBg,#dcfce7,#064e3b,orphan,orphan,3,native-only,value is not a web colour
+NAT-TOK-color.statusOutBg,color.statusOutBg,native-only,,,,,,,,,,,color.statusOutBg,#ffedd5,#7c2d12,orphan,orphan,0,native-only,value is not a web colour
+NAT-TOK-color.statusDeliveredBg,color.statusDeliveredBg,native-only,,,,,,,,,,,color.statusDeliveredBg,#dcfce7,#064e3b,orphan,orphan,0,native-only,value is not a web colour
+NAT-TOK-color.statusFailedBg,color.statusFailedBg,native-only,,,,,,,,,,,color.statusFailedBg,#fee2e2,#7f1d1d,orphan,orphan,2,native-only,value is not a web colour
+NAT-TOK-alias.forestGreen,alias.forestGreen,native-only,,,,,,,,,,,alias.forestGreen,#45654e,#45654e,orphan,orphan,164,native-only,value is one of web's colours
+NAT-TOK-alias.cream,alias.cream,native-only,,,,,,,,,,,alias.cream,#e4e6d9,#e4e6d9,orphan,orphan,44,native-only,value is one of web's colours
+NAT-TOK-alias.parchment,alias.parchment,native-only,,,,,,,,,,,alias.parchment,#faf8f5,#faf8f5,orphan,orphan,2,native-only,value is not a web colour
+NAT-TOK-alias.backgroundLight,alias.backgroundLight,native-only,,,,,,,,,,,alias.backgroundLight,#e4e6d9,#e4e6d9,orphan,orphan,0,native-only,value is one of web's colours
+NAT-TOK-alias.white,alias.white,native-only,,,,,,,,,,,alias.white,#ffffff,#ffffff,orphan,orphan,43,native-only,value is one of web's colours
+NAT-TOK-alias.black,alias.black,native-only,,,,,,,,,,,alias.black,#000000,#000000,orphan,orphan,8,native-only,value is not a web colour
+NAT-TOK-alias.muted,alias.muted,native-only,,,,,,,,,,,alias.muted,#46524a,#46524a,orphan,orphan,62,native-only,value is one of web's colours
+NAT-TOK-alias.border,alias.border,native-only,,,,,,,,,,,alias.border,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,44,native-only,value is not a web colour
+NAT-TOK-alias.borderMuted,alias.borderMuted,native-only,,,,,,,,,,,alias.borderMuted,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,14,native-only,value is not a web colour
+NAT-TOK-alias.hairline,alias.hairline,native-only,,,,,,,,,,,alias.hairline,"rgba(38, 53, 40, 0.12)","rgba(38, 53, 40, 0.12)",orphan,orphan,17,native-only,value is not a web colour
+NAT-TOK-alias.lime,alias.lime,native-only,,,,,,,,,,,alias.lime,#c8d888,#c8d888,orphan,orphan,7,native-only,value is one of web's colours
+NAT-TOK-alias.warmYellow,alias.warmYellow,native-only,,,,,,,,,,,alias.warmYellow,#ffde59,#ffde59,orphan,orphan,2,native-only,value is one of web's colours
+NAT-TOK-alias.vegGreen,alias.vegGreen,native-only,,,,,,,,,,,alias.vegGreen,#2e7d32,#2e7d32,orphan,orphan,7,native-only,value is one of web's colours
+NAT-TOK-alias.nonVegBrown,alias.nonVegBrown,native-only,,,,,,,,,,,alias.nonVegBrown,#8e1b1b,#8e1b1b,orphan,orphan,3,native-only,value is one of web's colours
+NAT-TOK-radius.xs,radius.xs,native-only,,,,,,,,,,,radius.xs,4px,4px,orphan,orphan,19,native-only,no web token has this value
+NAT-TOK-radius.sm,radius.sm,native-only,,,,,,,,,,,radius.sm,6px,6px,orphan,orphan,155,native-only,same value as a mapped token
+NAT-TOK-radius.md,radius.md,native-only,,,,,,,,,,,radius.md,12px,12px,orphan,orphan,32,native-only,same value as a mapped token
+NAT-TOK-radius.lg,radius.lg,native-only,,,,,,,,,,,radius.lg,20px,20px,orphan,orphan,0,native-only,same value as a mapped token
+NAT-TOK-radius.xl,radius.xl,native-only,,,,,,,,,,,radius.xl,28px,28px,orphan,orphan,0,native-only,no web token has this value
+NAT-TOK-radius.full,radius.full,native-only,,,,,,,,,,,radius.full,999px,999px,orphan,orphan,1,native-only,same value as a mapped token
+NAT-TOK-elev.floating,elev.floating,native-only,,,,,,,,,,,elev.floating,"offset 0/4, radius 16, #263528 at 0.12, elevation 6","offset 0/4, radius 16, #263528 at 0.12, elevation 6",orphan,orphan,1,native-only,
+NAT-TOK-font.displayMedium,font.displayMedium,native-only,,,,,,,,,,,font.displayMedium,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,6,native-only,
+NAT-TOK-font.serif,font.serif,native-only,,,,,,,,,,,font.serif,BricolageGrotesque_700Bold,BricolageGrotesque_700Bold,orphan,orphan,5,native-only,
+NAT-TOK-font.bodyMedium,font.bodyMedium,native-only,,,,,,,,,,,font.bodyMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,13,native-only,
+NAT-TOK-font.bodyBold,font.bodyBold,native-only,,,,,,,,,,,font.bodyBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,24,native-only,
+NAT-TOK-font.sans,font.sans,native-only,,,,,,,,,,,font.sans,AnekLatin_400Regular,AnekLatin_400Regular,orphan,orphan,3,native-only,
+NAT-TOK-font.sansMedium,font.sansMedium,native-only,,,,,,,,,,,font.sansMedium,AnekLatin_500Medium,AnekLatin_500Medium,orphan,orphan,14,native-only,
+NAT-TOK-font.sansBold,font.sansBold,native-only,,,,,,,,,,,font.sansBold,AnekLatin_700Bold,AnekLatin_700Bold,orphan,orphan,5,native-only,
+NAT-TOK-font.sansSemiBold,font.sansSemiBold,native-only,,,,,,,,,,,font.sansSemiBold,BricolageGrotesque_600SemiBold,BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,
+NAT-TOK-type.hero,type.hero,native-only,,,,,,,,,,,type.hero,32px/38px BricolageGrotesque_700Bold,32px/38px BricolageGrotesque_700Bold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.display,type.display,native-only,,,,,,,,,,,type.display,22px/28px BricolageGrotesque_600SemiBold,22px/28px BricolageGrotesque_600SemiBold,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.bodyLg,type.bodyLg,native-only,,,,,,,,,,,type.bodyLg,15px/22px AnekLatin_400Regular,15px/22px AnekLatin_400Regular,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.caption,type.caption,native-only,,,,,,,,,,,type.caption,12px/16px AnekLatin_500Medium,12px/16px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.tiny,type.tiny,native-only,,,,,,,,,,,type.tiny,11px/14px AnekLatin_500Medium,11px/14px AnekLatin_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
+NAT-TOK-type.monoPrice,type.monoPrice,native-only,,,,,,,,,,,type.monoPrice,16px/20px DMMono_500Medium,16px/20px DMMono_500Medium,orphan,orphan,0,native-only,no web size token has this size for this kind of text
