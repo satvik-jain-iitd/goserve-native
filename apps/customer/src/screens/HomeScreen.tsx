@@ -2,6 +2,7 @@
 // header, greeting, thali hero, sections, filter sheet, dish sheet. Web's words and order, one to one.
 // Web's TabBar is the BottomNav that App.tsx draws under every screen.
 import { followClosed } from "../lib/closedTick";
+import { followMenu } from "../lib/menuWatch";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet, Dimensions, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,7 +10,7 @@ import { StatusBar } from "expo-status-bar";
 import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
-import { apiClient, realtimeBus } from "@goserve/api-client";
+import { apiClient, realtimeBus, watchMenu } from "@goserve/api-client";
 import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
@@ -279,6 +280,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const [searchOn, setSearchOn] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [dish, setDish] = useState<MenuItem | null>(null);
+  const [watchId, setWatchId] = useState<string | null>(null);
   const [clientClosed, setClientClosed] = useState<{ main: string; sub: string } | null>(null);
   const [tellMe, setTellMe] = useState<"idle" | "done">("idle");   // ponytail: no push is set up; the tap only shows the answer line
 
@@ -287,6 +289,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
       setError(false);
       setMenu(await apiClient.getMenu());
       setClientClosed(apiClient.closedWords());   // S17d: live, the place's kitchen is closed (its menu still loads, grey)
+      setWatchId(apiClient.watchedKitchen());
     } catch (err) {
       console.error("Failed to load menu", err);
       setError(true);
@@ -297,7 +300,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
     // The kitchen marks a dish sold out: the open menu shows it at once.
     return realtimeBus.subscribe<MenuItem[]>("menu:updated", (items) => setMenu([...items]));
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => followClosed(() => apiClient.closedWords(), setClientClosed), []);   // S17f-4: closing time closes the open menu, no reload
+  useEffect(() => followClosed(() => apiClient.closedWords(), setClientClosed), []);
+  // S17f-2: the kitchen's switch, hours and dishes follow live; the menu is read again quietly. A new kitchen restarts the watch.
+  useEffect(() => {
+    if (!watchId) return;
+    return followMenu(watchId, watchMenu, () => apiClient.rereadMenu(), (items) => { setMenu(items); setClientClosed(apiClient.closedWords()); });
+  }, [watchId]);   // S17f-4: closing time closes the open menu, no reload
 
   const closedWords = closedOf(p.closed, clientClosed);
   const closed = !!closedWords;

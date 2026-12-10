@@ -302,6 +302,12 @@ export class GoServeApiClient {
     return placed;
   }
 
+  /** S17f-2: the kitchen whose menu is open, to watch live (web areaKitchenId). None when not live or no kitchen yet. */
+  watchedKitchen(): string | null { return this.live ? menuKitchenId(this.area) : null; }
+  /** S17f-2 (web App.tsx 484-488): the kitchen changed: read the area and its menu again. A failed area read throws and keeps the
+   *  last area, so the screen keeps its menu. */
+  async rereadMenu(): Promise<MenuItem[]> { await this.getArea(); return this.getMenu(); }
+
   async getMenu(): Promise<MenuItem[]> {
     if (!this.live) return [...this.menu];
     if (this.staff?.column === "kitchen_id") return (await fetchMenuRows(this.staff.value)).map(dishToMenuItem);   // the kitchen's own dishes (web KitchenTools)
