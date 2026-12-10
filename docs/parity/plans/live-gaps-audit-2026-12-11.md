@@ -9,13 +9,13 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 3 | App.tsx 532, HomeScreen.tsx 69, 357 | No Google photo; the name in the circle may be stale | open |
 | 4 | OtpSheet.tsx 32, 125 | The OTP sheet is a stand-in: every code passes and nothing is signed in. Checked by QA: App.tsx 600-603 passes no api, and onVerified only closes the sheet. A customer sees "verified" for nothing | story S22b, before the phone build |
 | 5 | App.tsx 189 | Stale note: addresses are live now | delete the note |
-| 6 | App.tsx 433 | near is fixed; liveAddresses.nearM() is unused | open |
+| 6 | App.tsx 433 | near is fixed; liveAddresses.nearM() is unused. True (read 11 Dec) but nothing a customer sees changes until row 7 | waits for row 7 |
 | 7 | App.tsx 431, place.ts 49 | The place is never "Where you are now"; an unconfirmed point comes back confirmed | open |
 | 8 | place.ts 5 | gs-pin is not kept; gs-kitchen is not forgotten with the place | open |
 | 9 | addresses.ts 47 | No geocoder: only the kitchen's own point has words | open |
 | 10 | RecentSearchesList.tsx 49 | The place search does not ask if a kitchen delivers there | open |
 | 11 | HomeScreen.tsx 70 | No saved-address label; always "Serving at" | open |
-| 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests) | open |
+| 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests). True (read 11 Dec, checked by QA), and worse: the screen promises Rs 100 off by default (NoKitchen.tsx 45) that no server stored. The server's area_request_add_v2 needs no web push, so a native phone can use it | stories S27-0, S27a, S27b |
 | 13 | HomeScreen.tsx 285 | "Tell me when it opens" is not stored | FND-0190, parked on the server |
 | 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | built: 921904d, reviewed |
 | 15 | HomeScreen.tsx 76 | "Showing the menu you saw last" never shows: fromCache is not passed | built: 16f61de, reviewed. The line pushes the menu down one line, as web; the owner looks at it in the live run |

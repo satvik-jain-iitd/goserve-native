@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 11 Dec 2026, at native commit `79d9308` on branch `parity/port`
+- **Made:** 11 Dec 2026, at native commit `81f39a0` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 165. Closed: 14. Superseded: 16.
+Open: 166. Closed: 14. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 59 | 84 | 22 | 0 |
+| Open | 60 | 84 | 22 | 0 |
 
-By cause: BEHAVIOUR 61, UPSTREAM 52, CAPABILITY 35, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: BEHAVIOUR 62, UPSTREAM 52, CAPABILITY 35, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 140, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 141, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 140, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 68 (BUILT 65, VERIFIED 3). Checks on Android: 21.
+Work items: 69 (BUILT 65, VERIFIED 3, OPEN 1). Checks on Android: 21.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -149,6 +149,7 @@ Work items: 68 (BUILT 65, VERIFIED 3). Checks on Android: 21.
 | WRK-0066 | fix | S20a: the kitchen's catches. S20b: one shared rule, the rider's catch, and web's line for an admin cancel. | FND-0189 | BUILT | f436aa1; e37b070 | Reviewed; 521 unit tests pass; kitchen and rider typechecks pass. Proof: a live run where a refused step shows the server's line. |
 | WRK-0067 | fix | S19c: a late phone fills the Bill. S22b: the name and a real Sign out. S22c: Continue with Google is the wall's Google sign-in; no stand-in sheet in live. | FND-0194; FND-0188 | BUILT | 73cf12f; 390f40d; 615a2af | Reviewed; 528 unit tests pass and the customer typecheck passes. Proof: a phone run of Account. |
 | WRK-0068 | fix | S24a: the live order carries cancelled_by. S24b: cancelKind as web, and the words from it. | FND-0195 | BUILT | 8979442; 79d9308 | Reviewed; 532 unit tests pass and the customer typecheck passes. Proof: a live run where the admin cancels an order. |
+| WRK-0069 | fix | S27-0: no money promise without the server's offer. S27a: the reader for area_request_add_v2. S27b: the screen uses it (busy, error, the server's offer). | FND-0196 | OPEN | 81f39a0 | S27-0 reviewed; 536 unit tests pass. S27a and S27b are with the implementer. |
 
 ## Decisions for the owner
 
@@ -195,9 +196,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 131 | 2026-12-11 | agent | Implementer, Reviewer | A refused kitchen or rider step now shows the server's own line, and a second tap the server calls already done is a success (f436aa1, e37b070). The rider gets web's line when the admin cancelled the order a moment before. Reviewed. New work row WRK-0066. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
-| 132 | 2026-12-11 | agent | Implementer, Reviewer | Closing time closes the open menu and Order again with no reload (548e1b6, f50f9e6). Tell me (FND-0190) was traced and parked: the server's open_alert_add_v2 accepts only web push phones, so a native phone would always be told to allow alerts first; that needs a change in the web repo, the owner's call. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | FND-0190 waits for the owner |
-| 133 | 2026-12-11 | agent | Implementer, Reviewer | The open menu follows the kitchen live: its switch, hours and dishes (e699986, a631dce). A failed re-read keeps the old menu. Reviewed; 525 unit tests pass. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
-| 134 | 2026-12-11 | agent | Implementer, Reviewer | An audit listed 25 live gaps in the customer app (plans/live-gaps-audit-2026-12-11.md). The worst, a stand-in sign-in sheet reachable from Account in a live build, is fixed: Account shows who is signed in, Sign out works, Continue with Google is real (390f40d, 615a2af). A late phone fills the Bill (73cf12f). New finding FND-0194, work row WRK-0067. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv`, `docs/parity/plans/live-gaps-audit-2026-12-11.md` | 22 audit rows still open |
 | 135 | 2026-12-11 | agent | Implementer, Reviewer | Audit row 20 was wrong (a stale note); the implementer caught it before code. The real gap is fixed: the order's step times and Arriving are kept by order id (e6eb3da) and Arriving heals every 30 s on the way (66eb11e). Reviewed; 530 unit tests pass. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv`, `docs/parity/plans/live-gaps-audit-2026-12-11.md` | none |
 | 136 | 2026-12-11 | agent | Implementer, Reviewer | A cancelled order's words now follow who cancelled it: GoServe's own cancel says Cancelled, the kitchen's says Declined (8979442, 79d9308). New finding FND-0195, work row WRK-0068. Reviewed; 532 unit tests pass. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
+| 137 | 2026-12-11 | agent | Implementer, Reviewer | Audit row 15 was true and is built: the live menu read tells the screen when it shows the saved copy, so 'Showing the menu you saw last' appears, with web's second read (16f61de). Reviewed; 533 unit tests pass. For the owner to see in a live run: the line pushes the menu down by one line, as on web; his rule says a message should not push the page. | `docs/parity/plans/live-gaps-audit-2026-12-11.md` | the owner's look at the banner |
+| 138 | 2026-12-11 | agent | Implementer, Reviewer | Audit row 14 was true and is built: an open kitchen's menu says 'Open till 10:30 pm', as web lib/browse.ts 19, and the line goes at closing time (921904d). Reviewed; 534 unit tests pass. | `docs/parity/plans/live-gaps-audit-2026-12-11.md` | none |
+| 139 | 2026-12-11 | agent | Implementer, Reviewer | Audit rows 17 and 18 were read again: both are stale for live builds (the server quote checks the coupon; a refused order shows web's line per code). One small gap is built: a refused coupon shows the quote's own words, as web lib/useOffers.ts 30 (380c536). Reviewed; 535 unit tests pass. Three of the 25 audit rows were wrong or stale so far (17, 18, 20). | `docs/parity/plans/live-gaps-audit-2026-12-11.md` | none |
+| 140 | 2026-12-11 | agent | Implementer, Reviewer | The audit found a false promise: with no kitchen at the place, a live build's letter said the first order would be Rs 100 off, though nothing was stored. A live build now promises no money unless the server gave an offer (81f39a0). New finding FND-0196 (S1), work row WRK-0069. Storing the ask comes next. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv`, `docs/parity/plans/live-gaps-audit-2026-12-11.md` | S27a, S27b |
