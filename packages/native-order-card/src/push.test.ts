@@ -42,5 +42,17 @@ test("order push: one Firebase messaging version, the one expo-notifications use
   const gradle = read(`${MINE}/build.gradle`);
   assert.ok(version(gradle), "no firebase-messaging in the order card's build.gradle");
   assert.equal(version(gradle), version(read(`${EXPO}/build.gradle`)));
-  assert.match(gradle, /project\(':expo-notifications'\)/);
+});
+
+test("order push: expo-notifications is found the way Expo 58 links it, a prebuilt library unless built from source (FND-0191)", () => {
+  const gradle = read(`${MINE}/build.gradle`);
+  // expo-modules-autolinking (SettingsManager.kt, linkLocalMavenRepository) adds this folder to every project, by exact version.
+  const version = JSON.parse(read("node_modules/expo-notifications/package.json")).version;
+  const repo = "node_modules/expo-notifications/local-maven-repo/host/exp/exponent/expo.modules.notifications";
+  assert.ok(fs.existsSync(path.join(ROOT, repo, version)), `no prebuilt ${version} where the build looks for it`);
+  assert.match(gradle, /"host\.exp\.exponent:expo\.modules\.notifications:\$\{\w+\}"/, "the prebuilt's Maven name, the version filled in at build time");
+  assert.match(gradle, /require\('expo-notifications\/package\.json'\)\.version/, "the version is expo-notifications' own");
+  assert.match(gradle, /findProject\(':expo-notifications'\)/, "the Gradle project only when it exists");
+  assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/,
+    "no bare project(':expo-notifications'): Expo 58 has none (run 48582026533)");
 });

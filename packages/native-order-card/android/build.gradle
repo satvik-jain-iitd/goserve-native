@@ -18,5 +18,15 @@ dependencies {
   // The push service (OrderPushService): Firebase's messaging at the version expo-notifications uses, and Expo's own
   // service, which it extends.
   implementation 'com.google.firebase:firebase-messaging:25.0.1'
-  implementation project(':expo-notifications')
+  // FND-0191: Expo 58 links expo-notifications as a prebuilt library, host.exp.exponent:expo.modules.notifications, from
+  // node_modules/expo-notifications/local-maven-repo, which expo-modules-autolinking adds to every project by exact version
+  // (SettingsManager.kt, linkLocalMavenRepository). A ':expo-notifications' project exists only when it is built from source.
+  def notifications = findProject(':expo-notifications')
+  if (notifications != null) {
+    implementation notifications
+  } else {
+    def v = ["node", "--print", "require('expo-notifications/package.json').version"].execute(null, projectDir).text.trim()
+    if (!v) throw new GradleException("expo-notifications was not found from ${projectDir}")
+    implementation "host.exp.exponent:expo.modules.notifications:${v}"
+  }
 }
