@@ -205,3 +205,11 @@ test("S25a copyOf (web App.tsx 92, 1288; MenuScreen.tsx 126, d7bd130): the scree
   assert.deepEqual(later, [{ fromCache: true, slow: true }]);                       // the second read failed too: "GoServe is slow right now"
   assert.deepEqual(copyOf(await loadMenu(async () => { throw new Error("net"); }, s, undefined, { offline: true })), { fromCache: true, slow: false });   // "No connection"
 });
+
+test("S29a: a live order carries its kitchen's id (OrderRow kitchen_id), so the orders list can group by kitchen", async () => {
+  const { rowToOrder } = await import("./liveOrders");
+  const row = { id: "0f0f0f0f-cccc", session_id: "u1", status: "delivered", address: "HSR Layout", items: [], total_paise: 0, created_at: "2026-12-10T06:00:00Z", updated_at: "2026-12-10T06:05:00Z", kitchen_id: "k-hsr" };
+  assert.equal(rowToOrder(row).kitchenId, "k-hsr");
+  const { kitchen_id: _, ...old } = row;
+  assert.equal(rowToOrder(old).kitchenId, undefined);
+});

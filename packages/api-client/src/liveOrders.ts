@@ -33,7 +33,7 @@ export function rowToOrder(r: OrderRow, before?: Order): Order {
     pricing: before?.pricing ? { ...before.pricing, grandTotal: total } : { itemTotal, deliveryFee: Math.max(0, total - itemTotal), packagingFee: 0, platformFee: 0, gstAmount: 0, tipAmount: 0, discountAmount: 0, grandTotal: total },
     status: statusFromWeb(r.status), paymentMethod: r.payment_method && r.payment_method !== "cod" ? "upi_intent" : "cod", paymentStatus: r.paid_by ? "success" : "pending",
     createdAt: r.created_at, estimatedDeliveryTime: before?.estimatedDeliveryTime ?? "", actualDeliveryTime: r.delivered_at ?? undefined, riderId: r.rider_id ?? undefined,
-    kitchenNotes: r.instructions ?? undefined, cancellationReason: r.cancel_reason ?? undefined, cancelledBy: r.cancelled_by ?? undefined,
+    kitchenNotes: r.instructions ?? undefined, cancellationReason: r.cancel_reason ?? undefined, cancelledBy: r.cancelled_by ?? undefined, kitchenId: r.kitchen_id ?? undefined,
   };
 }
 
