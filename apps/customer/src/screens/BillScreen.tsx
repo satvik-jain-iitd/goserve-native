@@ -20,6 +20,9 @@ export const TRY_LATER = "We could not place your order. Nothing was charged. Tr
 export const CODE_INVALID = "That code is not valid.";
 export const NOTE_MAX = 200;
 export const isPhone = (text: string): boolean => /^[6-9]\d{9}$/.test(text);   // web lib/profile.ts
+/** Web App.tsx `dead` (story 619): the first dish on the Bill, in the Bill's order, that the menu marks sold out. */
+export const firstSoldOut = (items: { menuItemId: string }[], menu: { id: string; stockStatus: string }[]): string | undefined =>
+  items.find((i) => menu.some((m) => m.id === i.menuItemId && m.stockStatus === "sold_out"))?.menuItemId;
 
 export type DoorPaymentType = "upi_door" | "cash";
 // Web lib/doorMethods.ts: cash first, then UPI.
@@ -155,7 +158,7 @@ export const BillView: React.FC<BillViewProps> = ({
   const verb = sending ? "Placing…" : soldOut ? "Fix the bill first" : noPrice ? "Try again" : needPhone ? (phone.trim() ? "Check your phone number ›" : "Add your phone number ›") : needMap ? "Confirm on the map ›" : "Place order ›";
   // Story 1785: no internet and no price yet: the whole Bill is the shared no-internet screen; its state stays in the cart.
   if (failure === "offline" && !quoted && !loading && !empty && !soldOut && onRetry) return <OfflineEmpty onRetry={onRetry} />;
-  // ponytail: web also has the swap sheet (a sold-out dish with one to swap in) and a "Sign in" way out. Upgrade: port them.
+  // ponytail: web also has the swap sheet (a sold-out dish with one to swap in; only with the offers on). Upgrade: port it.
   return (
     <View style={s.screen as ViewStyle} testID={testID}>
       <InkHead title="Your bill" onBack={onBack} backLabel="Back to menu" chevron under={under} testID="bill-head" />
@@ -279,7 +282,7 @@ export interface BillScreenProps {
 }
 
 export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", testID }) => {
-  const { items, pricing, clearCart, address, couponCode, setCouponCode, setActiveOrder } = useCart();
+  const { items, pricing, clearCart, removeItem, address, couponCode, setCouponCode, setActiveOrder } = useCart();
   const saved = (address.contactPhone ?? "").replace(/\D/g, "").slice(-10); // "+91 98765 43210" -> the ten digits
   const [phone, setPhone] = useState(saved);
   // Web App.tsx: the methods Admin has on are read when the Bill opens; the pick holds while it stays on, else the first on.
@@ -311,6 +314,15 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
   };
   useEffect(() => { if (live) void apiClient.loadFee().then(setFee); }, [live]);
   useEffect(() => { if (live && items.length > 0) ask(); }, [live, bag, couponCode]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Web App.tsx (story 619, the offers off): the first dish on the Bill that is sold out leaves the bag, and the menu opens with it
+  // stamped Sold out. The menu is read when the Bill opens and again after a "sold_out" refusal.
+  const [menuRead, setMenuRead] = useState(0);
+  useEffect(() => {
+    if (!live || items.length === 0) return;
+    let on = true;
+    void apiClient.getMenu().then((menu) => { const id = firstSoldOut(items, menu); if (on && id) { removeItem(id); onBack(); } }, () => {});
+    return () => { on = false; };
+  }, [live, menuRead]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const apply = (raw: string) => {
     const code = raw.trim().toUpperCase();
@@ -337,6 +349,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
         clearCart();
         onOrderPlaced();
       } catch (e) {
+        if (e instanceof liveOrder.PlaceError && e.code === "sold_out") setMenuRead((n) => n + 1);   // story 619: read the menu again; the sold-out dish leaves the bag
         if (e instanceof liveOrder.PriceChanged) { setQuote({ ok: true, pricing: quoteToPricing(e.quote), paise: e.quote.to_pay_paise }); void apiClient.loadFee().then(setFee); }   // story 1775: the Bill shows the new To pay
         if (e instanceof liveOrder.PlaceError && e.code === "point_required") { (onChangeAddress ?? onBack)(); return; }   // story 1528: set the place on the map again
         if (e instanceof liveAuth.SessionEnded) { apiClient.sessionEnded(); return; }   // story 1586: the wall shows; no error line, the bag and the draft stay

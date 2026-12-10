@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
 import { liveOrder } from "@goserve/api-client";
-import { BillScreen, BillView, BillViewProps, TRY_LATER } from "./BillScreen";
+import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
 
 // Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
@@ -145,4 +145,13 @@ test("BillView: the sign-in line carries its own way out, a Sign in button under
   assert.ok(tap, "the button has a handler");
   tap();
   assert.equal(n, 1, "a tap calls onSignIn once");
+});
+
+test("firstSoldOut: the first dish on the Bill that the menu marks sold out (web App.tsx dead, story 619)", () => {
+  const bag = [{ menuItemId: "a" }, { menuItemId: "b" }, { menuItemId: "c" }];
+  const dish = (id: string, out = false) => ({ id, stockStatus: out ? "sold_out" : "in_stock" });
+  assert.equal(firstSoldOut(bag, [dish("c", true), dish("b", true), dish("a")]), "b", "the Bill's order, not the menu's");
+  assert.equal(firstSoldOut(bag, [dish("a"), dish("b"), dish("c")]), undefined, "nothing sold out");
+  assert.equal(firstSoldOut([{ menuItemId: "x" }], [dish("a", true)]), undefined, "a dish not on the menu is not sold out");
+  assert.equal(firstSoldOut([], [dish("a", true)]), undefined, "an empty bag");
 });
