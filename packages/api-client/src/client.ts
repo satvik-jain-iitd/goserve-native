@@ -25,6 +25,7 @@ import {
 import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession } from "./liveAuth";
+import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow } from "./liveOrders";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
@@ -58,6 +59,30 @@ export class GoServeApiClient {
   private place: { pin: string; from?: { lat: number; lng: number } } | null = null;
   private area: Area | null = null;
   private fee: LoadedFee | null = null;
+  // Live: the customer's orders as last read or heard, the people listening to one order, and the one watch on the session.
+  private mine = new Map<string, Order>();
+  private hear = new Map<string, Set<(o: Order) => void>>();
+  private stopWatch: (() => void) | null = null;
+  private heard(r: OrderRow): Order {
+    const o = rowToOrder(r, this.mine.get(r.id));
+    this.mine.set(r.id, o);
+    this.hear.get(r.id)?.forEach((f) => f(o));
+    return o;
+  }
+  private async readMine(): Promise<Order[]> {
+    const uid = await ensureSession();
+    return (await fetchOrders({ column: "session_id", value: uid })).map((r) => this.heard(r));
+  }
+  /** Web lib/live.ts: one watch on the session's orders, with a read when it (re)joins and every 30 s under it. */
+  private async watchMine(): Promise<void> {
+    if (this.stopWatch) return;
+    this.stopWatch = () => {};
+    const uid = await ensureSession();
+    const reload = async () => { await this.readMine(); };
+    const stopChannel = watchOrders({ column: "session_id", value: uid }, (r) => { this.heard(r); }, { onReady: () => void reload().catch(() => {}), onDown: () => void reload().catch(() => {}) });
+    const stopTimer = rereadEvery(reload);
+    this.stopWatch = () => { stopChannel(); stopTimer(); };
+  }
 
   /** The app's saved values: the sign-in and the menu's saved copy live there. Call once at start. */
   useStore(store: KeyValue): void {
@@ -203,7 +228,9 @@ export class GoServeApiClient {
       kitchenId: area.kitchen.id, pin, items: p.items.map((i) => ({ menu_item_id: i.menuItemId, qty: i.quantity })), address: text, key: p.key, expectedPaise: p.expectedPaise,
       feeAsOf: this.fee?.as_of ?? null, code: p.code ?? null, none: !p.code, drop: { lat: p.address.location.latitude, lng: p.address.location.longitude }, instructions: p.note,
     }, { renew: async () => { const r = await renewSession(true); return r === "same" || (r === "guest" && await saveProfile(await ensureCustomerSession(), profile)); } });
-    return placedToOrder(order, p);
+    const placed = placedToOrder(order, p);
+    this.mine.set(placed.id, placed);
+    return placed;
   }
 
   async getMenu(): Promise<MenuItem[]> {
@@ -264,13 +291,23 @@ export class GoServeApiClient {
   }
 
   async getCustomerOrders(): Promise<Order[]> {
+    if (this.live) return this.readMine();
     return Array.from(this.orders.values()).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }
 
   subscribeToOrder(orderId: string, callback: (order: Order) => void): () => void {
-    return realtimeBus.subscribe<Order>(`order:${orderId}`, callback);
+    if (!this.live) return realtimeBus.subscribe<Order>(`order:${orderId}`, callback);
+    const set = this.hear.get(orderId) ?? new Set();
+    set.add(callback);
+    this.hear.set(orderId, set);
+    void this.watchMine().catch(() => {});
+    return () => {
+      set.delete(callback);
+      if (set.size === 0) this.hear.delete(orderId);
+      if (this.hear.size === 0 && this.stopWatch) { this.stopWatch(); this.stopWatch = null; }
+    };
   }
 
   // --- Kitchen APIs ---
@@ -339,6 +376,11 @@ export class GoServeApiClient {
   }
 
   async cancelOrder(orderId: string, reason?: string): Promise<void> {
+    if (this.live) {   // the customer's cancel (web App.tsx cancelOrder); a refusal throws CancelError with our line
+      const row = await cancelMyOrder(orderId);
+      if (row) this.heard(row);
+      return;
+    }
     this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
     if (!order) return;

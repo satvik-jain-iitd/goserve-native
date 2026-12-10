@@ -1,0 +1,88 @@
+// The customer's own orders on the test server, live. Port of web at 62d2cf4: lib/live.ts (read the list, then listen with
+// Supabase Realtime; a 30 s read under the channel, story 967), lib/session.ts scopeFor (a customer's orders are those of
+// their own session, the user id), App.tsx cancelOrder (rpc cancel_order) and lib/errorLines.ts cancelLine (story 904/1227).
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DeliveryAddress, Order, OrderItem, OrderStatus } from "@goserve/domain-models";
+import { getClient } from "./live";
+
+export type OrderLine = { menu_item_id: string; name: string; qty: number; price_paise: number; extras_paise?: number };
+export type OrderRow = {
+  id: string; session_id: string; status: string; address: string; items: OrderLine[]; total_paise: number; created_at: string; updated_at: string; paid_by?: string | null;
+  bill?: Record<string, unknown> | null; payment_method?: string | null; customer_name?: string | null; customer_phone?: string | null; kitchen_id?: string; rider_id?: string | null;
+  delivered_at?: string | null; promised_at?: string | null; cancel_reason?: string | null; cancelled_by?: string | null; instructions?: string | null; drop_lat?: number | null; drop_lng?: number | null;
+};
+export type Scope = { column: "kitchen_id" | "session_id" | "rider_id"; value: string };
+
+/** Web's seven steps as the apps' order status (the other way of domain-models WEB_STATUS). */
+const FROM_WEB: Record<string, OrderStatus> = { placed: "confirmed", accepted: "kitchen_accepted", preparing: "preparing", ready: "ready_for_pickup", out_for_delivery: "out_for_delivery", delivered: "delivered", cancelled: "cancelled" };
+export const statusFromWeb = (s: string): OrderStatus => FROM_WEB[s] ?? "confirmed";
+
+/** A row of `orders` as the apps' Order. The server keeps paise and one address line; the slip's rows come from its bill. */
+export function rowToOrder(r: OrderRow, before?: Order): Order {
+  const items: OrderItem[] = (r.items ?? []).map((l) => ({ id: l.menu_item_id, menuItemId: l.menu_item_id, name: l.name, price: l.price_paise / 100, quantity: l.qty, isVeg: true, totalItemPrice: (l.price_paise * l.qty + (l.extras_paise ?? 0)) / 100 }));
+  const itemTotal = items.reduce((n, i) => n + i.totalItemPrice, 0);
+  const total = r.total_paise / 100;
+  const address: DeliveryAddress = before?.address ?? {
+    id: r.id, label: "Other", houseNumber: "", streetName: r.address, pincode: "", city: "", state: "", location: { latitude: r.drop_lat ?? 0, longitude: r.drop_lng ?? 0 },
+    contactName: r.customer_name ?? "", contactPhone: r.customer_phone ?? "", deliveryInstructions: r.instructions ?? undefined,
+  };
+  return {
+    ...(before ?? {}),
+    id: r.id, displayId: r.id.slice(0, 8), customerId: r.session_id, customerName: r.customer_name ?? before?.customerName ?? "", customerPhone: r.customer_phone ?? before?.customerPhone ?? "",
+    address, items: before?.items?.length ? before.items : items,
+    pricing: before?.pricing ? { ...before.pricing, grandTotal: total } : { itemTotal, deliveryFee: Math.max(0, total - itemTotal), packagingFee: 0, platformFee: 0, gstAmount: 0, tipAmount: 0, discountAmount: 0, grandTotal: total },
+    status: statusFromWeb(r.status), paymentMethod: r.payment_method && r.payment_method !== "cod" ? "upi_intent" : "cod", paymentStatus: r.paid_by ? "success" : "pending",
+    createdAt: r.created_at, estimatedDeliveryTime: before?.estimatedDeliveryTime ?? "", actualDeliveryTime: r.delivered_at ?? undefined, riderId: r.rider_id ?? undefined,
+    kitchenNotes: r.instructions ?? undefined, cancellationReason: r.cancel_reason ?? undefined,
+  };
+}
+
+export async function fetchOrders(scope: Scope, c: SupabaseClient = getClient()): Promise<OrderRow[]> {
+  const { data, error } = await c.from("orders").select("*").eq(scope.column, scope.value).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as OrderRow[];
+}
+
+/** Listen for changes. onReady fires each time the server confirms (after every reconnect): the caller reads the list again then. */
+export function watchOrders(scope: Scope, onOrder: (row: OrderRow, event: string) => void, o: { onReady?: () => void; onGone?: (id: string) => void; onDown?: () => void; c?: SupabaseClient } = {}): () => void {
+  const c = o.c ?? getClient();
+  let stopped = false;   // story 967: our own stop makes supabase-js say CLOSED; that is not a break
+  const channel = c
+    .channel(`orders-${scope.value}`)
+    .on("postgres_changes" as never, { event: "*", schema: "public", table: "orders", filter: `${scope.column}=eq.${scope.value}` } as never, (p: { new?: Record<string, unknown>; eventType: string }) => {
+      if (p.new && "id" in p.new) onOrder(p.new as OrderRow, p.eventType);
+    })
+    .on("postgres_changes" as never, { event: "DELETE", schema: "public", table: "orders" } as never, (p: { old?: { id?: string } }) => { if (p.old?.id) o.onGone?.(p.old.id); })
+    .subscribe((status: string) => {
+      if (status === "SUBSCRIBED") o.onReady?.();
+      else if (!stopped && (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED")) o.onDown?.();
+    });
+  return () => { stopped = true; void c.removeChannel(channel); };
+}
+
+/** Story 967: the safety net under the channel, one read in flight at a time. `awake` says whether to read now (a phone in the background waits). */
+export function rereadEvery(reload: () => Promise<void>, everyMs = 30_000, awake: () => boolean = () => true): () => void {
+  let busy = false;
+  const timer = setInterval(() => {
+    if (busy || !awake()) return;
+    busy = true;
+    reload().catch(() => {}).finally(() => { busy = false; });
+  }, everyMs);
+  return () => clearInterval(timer);
+}
+
+/** Story 904/1227: the line matches the error, and is true for the customer (another phone may have cancelled first). */
+export const cancelLine = (message?: string): string => {
+  if (!message?.startsWith("cannot_cancel")) return "Could not reach GoServe. Check your connection and try again.";
+  const now = message.split(":")[1]?.trim();
+  if (now === "cancelled") return "This order is already cancelled.";
+  if (now === "delivered") return "This order was already delivered.";
+  return "The kitchen has started cooking, so this order cannot be cancelled now. Call the kitchen if you need to.";
+};
+export class CancelError extends Error {}
+/** The customer cancels until cooking starts (placed or accepted); the database checks the rule. Throws CancelError with our line. */
+export async function cancelMyOrder(orderId: string, c: SupabaseClient = getClient()): Promise<OrderRow | null> {
+  const { data, error } = await c.rpc("cancel_order", { p_order: orderId, p_reason: null });
+  if (error) throw new CancelError(cancelLine(error.message));
+  return (data as { order?: OrderRow } | null)?.order ?? null;
+}

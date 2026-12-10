@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
-import { apiClient } from "@goserve/api-client";
+import { apiClient, liveOrders } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 
 export interface PlacedScreenProps {
@@ -254,7 +254,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     setCancelling(true);
     setError(null);
     try { await apiClient.cancelOrder(order.id); }
-    catch { setError("Could not reach GoServe. Check your connection and try again."); }
+    catch (e) { setError(e instanceof liveOrders.CancelError ? e.message : "Could not reach GoServe. Check your connection and try again."); }   // web cancelLine (story 904/1227)
     setCancelling(false);
   };
 

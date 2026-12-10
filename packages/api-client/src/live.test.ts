@@ -75,3 +75,23 @@ test("the server's bill becomes the slip's rows: what it took off is the one dis
   assert.equal(inc.discountAmount, 0);
   assert.equal(inc.grandTotal, 320);
 });
+
+test("an order row from the server becomes the apps' order: web's steps, paise to rupees, what the app knew kept", async () => {
+  const { rowToOrder, statusFromWeb, cancelLine } = await import("./liveOrders");
+  assert.equal(statusFromWeb("accepted"), "kitchen_accepted");
+  assert.equal(statusFromWeb("out_for_delivery"), "out_for_delivery");
+  const row = { id: "0f0f0f0f-aaaa", session_id: "u1", status: "preparing", address: "Flat 4, Green Park", items: [{ menu_item_id: "d1", name: "Butter Chicken", qty: 2, price_paise: 32000 }], total_paise: 66500, created_at: "2026-12-10T06:00:00Z", updated_at: "2026-12-10T06:05:00Z", paid_by: null, customer_name: "Asha", customer_phone: "9876543210", drop_lat: 28.5, drop_lng: 77.2 };
+  const o = rowToOrder(row);
+  assert.equal(o.displayId, "0f0f0f0f");
+  assert.equal(o.status, "preparing");
+  assert.equal(o.items[0].totalItemPrice, 640);
+  assert.equal(o.pricing.grandTotal, 665);
+  assert.equal(o.pricing.deliveryFee, 25);
+  assert.equal(o.address.streetName, "Flat 4, Green Park");
+  const later = rowToOrder({ ...row, status: "delivered", delivered_at: "2026-12-10T06:30:00Z" }, o);
+  assert.equal(later.status, "delivered");
+  assert.equal(later.address, o.address);
+  assert.equal(cancelLine("cannot_cancel: preparing"), "The kitchen has started cooking, so this order cannot be cancelled now. Call the kitchen if you need to.");
+  assert.equal(cancelLine("cannot_cancel: cancelled"), "This order is already cancelled.");
+  assert.equal(cancelLine("JWT expired"), "Could not reach GoServe. Check your connection and try again.");
+});
