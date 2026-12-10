@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `0e46ec5` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `4db2b61` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 147. Closed: 10. Superseded: 16.
+Open: 148. Closed: 10. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 54 | 72 | 21 | 0 |
+| Open | 54 | 72 | 22 | 0 |
 
-By cause: UPSTREAM 52, BEHAVIOUR 43, CAPABILITY 34, PLATFORM 6, ORPHAN 4, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: UPSTREAM 52, BEHAVIOUR 44, CAPABILITY 34, PLATFORM 6, ORPHAN 4, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 122, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 123, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -137,7 +137,7 @@ Work items: 57 (BUILT 55, VERIFIED 2). Checks on Android: 17.
 | WRK-0054 | behaviour | Web story 1580: a Sign in button under the line that says the sign-in ended. Web story 619 with the offers off: the first sold-out dish leaves the Bill and the menu opens with it stamped Sold out; the menu is read when the Bill opens and after a sold_out refusal. | FND-0045 | BUILT | 8098c22; c16262c | Tests: BillScreen.test.tsx (firstSoldOut, the button). Not seen on Android yet. |
 | WRK-0055 | capability | packages/native-order-card: OrderPushService takes Firebase's data message first and draws the order card from it (status, minutes, kitchen, line, phones); any other push goes on to Expo's service. Web's GoServeFCMService.java is the model. | FND-0017 | BUILT | e33c7a4 | Not compiled on CI until a customer build runs. Not seen: a real push on a phone. FND-0173 lists two small differences from web. |
 | WRK-0056 | fix | setDutyBubble takes every null out of the state before it crosses to Kotlin (Expo's converter throws on a null inside an object) and writes the error's message if the call still fails. bubble.yaml waits for the bubble, taps it by its own words, waits for Open GoServe and for the app to come back; no step is optional. | FND-0167 | BUILT | 54d5e85; cd0aff0 | Run 48577278720 (caa54a7) is the proof. |
-| WRK-0057 | fix | liveMap.serveAt calls web's serviceability function. Two pure helpers hold web's rules for Confirm (serveAfterLookup, confirmStep). PinMapScreen asks at each rest and on Confirm, and shows web's 'We could not check this place' with Try again. | FND-0168 | BUILT | 68d94cf; 0e46ec5 | The screen's own change (story S11c) and the strict live flow (S12) follow. Proof: a live run that places and cancels an order. |
+| WRK-0057 | fix | liveMap.serveAt calls web's serviceability function. Two pure helpers hold web's rules for Confirm (serveAfterLookup, confirmStep). PinMapScreen asks at each rest and on Confirm, and shows web's 'We could not check this place' with Try again. | FND-0168 | BUILT | 68d94cf; 0e46ec5; 2f7adb9; 4db2b61 | The screen's own change (2f7adb9) and the strict live flow (4db2b61) are reviewed: 457 of 457 tests, no type error. One small difference is left, FND-0174. Proof: a live run that places and cancels an order. |
 
 ## Decisions for the owner
 
@@ -184,9 +184,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 111 | 2026-12-10 | agent | Implementer, Reviewer | The Bill: the Sign in button under the sign-in line (8098c22) and a sold-out dish leaves the Bill and the menu opens (c16262c). WRK-0054. Reviewed against web d7bd130. | `apps/customer/src/screens/BillScreen.tsx` | none |
-| 112 | 2026-12-10 | agent | Implementer, Reviewer | The order card from a push with the app closed: `OrderPushService` in `native-order-card` (e33c7a4, WRK-0055). FND-0173 lists two small differences from web's Java service. Not compiled on CI yet; no real push seen yet. | `OrderPushService.kt` | none |
 | 113 | 2026-12-10 | agent | Checker, Implementer | The rider bubble was never drawn on the rig: run 48563785337 passed with pictures 55 to 57 showing only the home screen. Cause: a null inside the state makes Expo's converter throw, and a catch hid it. Fix 54d5e85; the flow now fails without the bubble (cd0aff0). WRK-0056. Picture 54 (the ask) differs from the canvas: FND-0169. Pushed as caa54a7; run 48577278720 is the proof. | `packages/native-rider-location/src/index.ts`; `.maestro/rider-bubble/bubble.yaml` | none |
 | 114 | 2026-12-10 | agent | Checker | A closed kitchen app cannot ring: the server sends a kitchen alert by web push only. Native cannot fix this alone, so a prompt for the web repo was written (FND-0151). Nothing in the web repo was changed. | `prompts/web-kitchen-alert-native-prompt.md` (caa54a7) | none |
 | 115 | 2026-12-10 | owner, agent | Owner, Checker | The owner asked if Cowork's list of what is built is true. Answer: mostly, with four corrections: the release page was made by hand, not by the build; 52 of the 141 open findings are S1; the push card and the sold-out dish were built after the phone build; the SMS code cannot fill by itself on the test server, and a closed kitchen app cannot ring. | chat | volunteered |
 | 116 | 2026-12-10 | agent | Checker | VER-0017, the other half: the live run said passed but placed no order. Every step after sign-in was optional. The path stops at the place: FND-0168 (S1), the pin map checks a fixed point in Patna, so the test kitchen's own door in Delhi is 'Not in our area yet'. Fix in work: 68d94cf, 0e46ec5 (WRK-0057), then the screen and a strict flow. New risks R21 to R25. Three alerts differences found by reading: FND-0170, FND-0171, FND-0172. The owner was told not to start his test on the old build. | `parity/android-shots` 5f298c4: `customer/live-latest/commands.json` | none |
+| 117 | 2026-12-10 | agent | Implementer, Reviewer | The pin map asks the server if a kitchen serves the place, at each rest and on Confirm, with web's yellow line and Try again (2f7adb9). The live order flow is strict from Confirm on, types the area and the pin code when the look-up gives none, and waits for 'We deliver here' (4db2b61). Both reviewed against web d7bd130: 457 of 457 tests, no type error. One small difference: FND-0174. WRK-0057. Pushed with a live customer run; the proof is an order placed and cancelled. | `apps/customer/src/screens/PinMapScreen.tsx`; `.maestro/live/customer/sub/order.yaml` | none |
+| 118 | 2026-12-10 | owner, agent | Owner, Checker | The owner said he is in Bangalore and does not know where the kitchen in the app's database is. What is known: the phone builds use the test server; its test kitchen is Thali Ghar CP at Connaught Place, Delhi (staff rights were written there today, row 100). Web's seed function was changed on 30 Nov to the 12 kitchens of prod, two of them in HSR Layout, Bengaluru, open all day; the test server holds those only if the Simulator's Seed ran after that. The server was not read. Item B2 stays open: his area, then his yes for a test kitchen there, or the pin set by hand at Connaught Place. New risk R26. | web `supabase/migrations/20261130100000_sim_seed_12_kitchens.sql` @ d7bd130 | volunteered |
