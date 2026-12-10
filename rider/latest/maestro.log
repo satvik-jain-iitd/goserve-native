@@ -1,9 +1,12 @@
 
 Waiting for flows to complete...
-[Failed] screens (40s) (Assertion is false: ".*Sign in to ride.*" is visible)
+[Failed] screens (46s) (Assertion is false: ".*Deliver to.*" is visible)
 
 1/1 Flow Failed
 
 MAESTRO FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_062741/screens/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_062741/screens/screenshots/step-005-assertCondition-Sign_in_to_ride.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_073520/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_073520/screens/screenshots/step-016-assertCondition-Deliver_to.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_073520/screens/takeScreenshot/41-rider-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_073520/screens/takeScreenshot/42-rider-empty.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_073520/screens/takeScreenshot/43-rider-location-off.png
