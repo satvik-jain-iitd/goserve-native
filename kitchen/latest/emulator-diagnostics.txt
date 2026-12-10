@@ -1,0 +1,38 @@
+--- disk
+/dev/root        72G   65G  7.2G  90% /
+--- memory
+Mem:            7931         855        1029          44        6404        7075
+--- kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 10 05:30 /dev/kvm
+runner adm users docker systemd-journal
+--- apk
+-rw-r--r-- 1 runner runner 27370081 Dec 10 05:44 app-release.apk
+drwxr-xr-x 4 runner runner     4096 Dec 10 05:44 baselineProfiles
+-rw-r--r-- 1 runner runner      708 Dec 10 05:44 output-metadata.json
+--- sdk folders
+build-tools cmake cmdline-tools emulator extras licenses ndk packages-list.txt platform-tools platforms system-images 
+--- emulator
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64: error while loading shared libraries: libpulse.so.0: cannot open shared object file: No such file or directory
+0
+KVM (version 12) is installed and usable.
+accel
+--- system images
+/usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+--- avds
+test.avd
+test.ini
+abi.type=x86_64
+disk.dataPartition.path=<temp>
+disk.dataPartition.size=6G
+hw.lcd.backlight=yes
+hw.lcd.circular=false
+hw.lcd.density=160
+hw.lcd.depth=32
+hw.lcd.height=640
+hw.lcd.transparent=false
+hw.lcd.vsync=60
+--- adb
+List of devices attached
+
+--- maestro
+/home/runner/.maestro/bin/maestro
