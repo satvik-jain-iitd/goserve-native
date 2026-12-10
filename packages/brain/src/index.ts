@@ -2,6 +2,7 @@
 export * from "./changeLine";
 export * from "./changeSpans";
 export * from "./factAt";
+export * from "./rideSummary";
 export * from "./shownLine";
 export * from "./shownSummary";
 export * from "./stageMinutes";
