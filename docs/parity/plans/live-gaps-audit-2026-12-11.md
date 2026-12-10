@@ -22,7 +22,7 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 16 | BillScreen.tsx 169 | No swap sheet for a sold-out dish (web: only with offers on) | open |
 | 17 | BillScreen.tsx 343 | The coupon may be checked only by the local price maker | to check |
 | 18 | BillScreen.tsx 387 | One TRY_LATER line; web has one line per refusal code | to check |
-| 19 | PlacedScreen.tsx 93 | No cancelled_by: GoServe's own cancel reads "Declined" | open |
+| 19 | PlacedScreen.tsx 93 | No cancelled_by: GoServe's own cancel reads "Declined" | built: FND-0195 |
 | 20 | App.tsx 511, PlacedScreen.tsx 395 | WRONG ROW (corrected 11 Dec): the step times are read live (PlacedScreen.tsx 229-239); the note in App was stale. The real gap: the times are not keyed by order id, so order A's times can show on order B (web App.tsx 926-935, 1319) | story S23a |
 | 21 | PlacedScreen.tsx 359 | No "updated N sec ago" | open |
 | 22 | eta.ts 31 | The minutes are re-read every 30 s only, no live listen | open |
