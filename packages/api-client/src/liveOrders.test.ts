@@ -2,7 +2,7 @@
 // order_tracking keeps eta_lo_min, eta_late and eta_floor_min; no row, or a failed read, is no answer (null), never a made-up number.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { etaOf, readEta } from "./liveOrders";
+import { etaOf, fetchRiderCard, readEta, riderCardOf } from "./liveOrders";
 import { apiClient } from "./client";
 
 const AT = "2026-12-10T14:00:00Z";
@@ -34,4 +34,28 @@ test("readEta asks order_tracking for this order's four columns; a read error is
 test("with the sample data there are no server minutes", async () => {
   assert.equal(apiClient.live, false);
   assert.equal(await apiClient.eta("o-1"), null);
+});
+
+// FND-0178 (S16b-1): the rider on the customer's own order, as web lib/supabase.ts fetchRiderCard (d7bd1305, story D2).
+test("the rider's row gives the card; no name is Your rider; no phone, no row or no list is no card", () => {
+  assert.deepEqual(riderCardOf([{ name: "Ravi Kumar", phone: "9811012345" }]), { name: "Ravi Kumar", phone: "9811012345" });
+  assert.deepEqual(riderCardOf([{ name: "", phone: "9811012345" }]), { name: "Your rider", phone: "9811012345" });
+  assert.deepEqual(riderCardOf([{ name: null, phone: "9811012345" }]), { name: "Your rider", phone: "9811012345" });
+  assert.equal(riderCardOf([{ name: "Ravi Kumar", phone: null }]), null);
+  assert.equal(riderCardOf([{ name: "Ravi Kumar", phone: "" }]), null);
+  assert.equal(riderCardOf([]), null);
+  assert.equal(riderCardOf(null), null);
+  assert.equal(riderCardOf({ name: "Ravi Kumar", phone: "9811012345" }), null, "an answer that is not a list");
+});
+
+test("fetchRiderCard asks order_rider for this order; an error is no card", async () => {
+  const asked: unknown[] = [];
+  const fake = (data: unknown, error: unknown = null) => ({ rpc: async (fn: string, args: unknown) => { asked.push(fn, args); return { data, error }; } });
+  assert.deepEqual(await fetchRiderCard("o-1", fake([{ name: "Ravi Kumar", phone: "9811012345" }]) as never), { name: "Ravi Kumar", phone: "9811012345" });
+  assert.deepEqual(asked, ["order_rider", { p_order: "o-1" }]);
+  assert.equal(await fetchRiderCard("o-1", fake([{ name: "Ravi Kumar", phone: "9811012345" }], { message: "denied" }) as never), null);
+});
+
+test("with the sample data there is no rider card from the server", async () => {
+  assert.equal(await apiClient.riderCard("o-1"), null);
 });

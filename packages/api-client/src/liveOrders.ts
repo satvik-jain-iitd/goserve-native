@@ -139,3 +139,15 @@ export async function readEta(orderId: string, c: Pick<SupabaseClient, "from"> =
   const { data, error } = await c.from("order_tracking").select("eta_lo_min, eta_late, eta_floor_min, updated_at").eq("order_id", orderId).maybeSingle();
   return error ? null : etaOf(data as EtaRow | null);
 }
+
+// ---- the rider on the customer's own order (web lib/supabase.ts fetchRiderCard, d7bd1305, story D2; FND-0178) ----
+// The database answers only for the caller's own order. No phone is no card; a rider with no name is "Your rider".
+export type RiderCard = { name: string; phone: string };
+export const riderCardOf = (data: unknown): RiderCard | null => {
+  const r = Array.isArray(data) ? (data[0] as { name?: string | null; phone?: string | null } | undefined) : undefined;
+  return r?.phone ? { name: r.name || "Your rider", phone: r.phone } : null;
+};
+export async function fetchRiderCard(orderId: string, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<RiderCard | null> {
+  const { data, error } = await c.rpc("order_rider", { p_order: orderId });
+  return error ? null : riderCardOf(data);
+}

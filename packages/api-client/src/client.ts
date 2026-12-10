@@ -26,7 +26,7 @@ import {
 import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
-import { cancelMyOrder, fetchOrders, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type Scope } from "./liveOrders";
+import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
@@ -221,6 +221,8 @@ export class GoServeApiClient {
   async supportPhone(): Promise<string | null> { return this.live ? readSupportPhone().catch(() => null) : null; }
   /** The order's minutes from the server (live, web readEta; FND-0178). With the sample data: none, so null. */
   async eta(orderId: string): Promise<Eta | null> { return this.live ? readEta(orderId).catch(() => null) : null; }
+  /** The rider on this order, name and phone (live, web fetchRiderCard; FND-0178). With the sample data: none, so null. */
+  async riderCard(orderId: string): Promise<RiderCard | null> { return this.live ? fetchRiderCard(orderId).catch(() => null) : null; }
   /** The name of the kitchen that serves the place, once known (live); null keeps the screen's own. */
   kitchenName(): string | null {
     return this.live && this.area?.kind === "ok" ? this.area.kitchen.name : null;
