@@ -28,7 +28,7 @@ import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
-import { readWho } from "./lib/who";
+import { accountName, readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
 import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
@@ -128,7 +128,7 @@ const CustomerAppContent: React.FC = () => {
   const forgetMe = async () => {
     if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
     clearPlace();   // web forgetMe: the kept place goes with the login (FND-0177)
-    setCustomerName(""); setSignInName(""); setCustomerPhone(""); setOnboardingStep("welcome");
+    setCustomerName(""); setSignInName(""); setSignedEmail(null); setCustomerPhone(""); setOnboardingStep("welcome");
   };
   const deleteAccount = async (): Promise<string | null> => {
     if (!apiClient.live) return "We could not delete your account. Try again.";
@@ -542,9 +542,9 @@ const CustomerAppContent: React.FC = () => {
             onMenu={() => setCurrentScreen("home")}
             onAddresses={() => setShowDeliverTo(true)}
             onOrders={() => setCurrentScreen("history")}
-            signedInName={null /* ponytail: no auth session; always shows "Continue with Google" */}
+            signedInName={apiClient.live ? accountName({ signedIn: signedIn === true, name: signInName || null, email: signedEmail }) : null /* S22b: web SignIn "Signed in as" */}
             onContinueWithGoogle={() => setShowOtpSheet(true) /* ponytail: no Google link; opens the OtpSheet like the old sign-in card */}
-            onSignOut={() => {} /* ponytail: never shown while signedInName is null */}
+            onSignOut={() => void forgetMe() /* S22b: web SignIn Sign out (forgetNative, signOutHere); mock builds never show it */}
             onFeedback={() => setShowFeedbackModal(true)}
             onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
             onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}

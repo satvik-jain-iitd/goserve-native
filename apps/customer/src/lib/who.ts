@@ -29,3 +29,8 @@ export function readWho(api: Api, apply: Apply, again: boolean): () => void {
   });
   return () => { alive = false; };
 }
+
+/** S22b, web lib/auth.ts 6-7 (d7bd130, signedInName): the name Account shows as "Signed in as": the Google name, else the
+ *  email. A guest, or a phone sign-in with neither, has none (Account then offers Continue with Google). */
+export const accountName = (w: Pick<liveAuth.Who, "signedIn" | "name" | "email">): string | null =>
+  w.signedIn ? w.name || w.email || null : null;
