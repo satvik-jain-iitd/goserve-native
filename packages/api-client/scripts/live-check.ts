@@ -5,6 +5,7 @@ import { appendFileSync } from "node:fs";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, isOpenNow, readFee, readSupportPhone, useServer, type Dish } from "../src/live";
 import { readMobileReady, readSwitch } from "../src/liveAuth";
 import { fetchQuote } from "../src/liveOrder";
+import { getRider, isAdmin, kitchenRow, myKitchen, readAdminSettings, staffWho } from "../src/liveStaff";
 
 const TEST_HOST = /^tmxyiz/;   // the test project; production must never be used here (owner's rule)
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -57,6 +58,22 @@ async function main() {
   else lines.push({ call: "support number", ok: true, says: "skipped: read only when signed in" });
   await step("delivery fee", async () => ((await readFee()) ? "read, with the server's time" : "no answer"));
   await getClient().auth.signOut({ scope: "local" }).catch(() => undefined);
+
+  // The three staff test accounts (the E2E_* secrets): each signs in and its own door is read, as each app's gate reads it.
+  // Read only: no invite is claimed, nothing is switched or saved.
+  const staff: Array<[string, string, (userId: string) => Promise<string>]> = [
+    ["kitchen", "KITCHEN", async (id) => { const k = await myKitchen(id); if (!k) throw new Error("not on any kitchen's staff"); const row = await kitchenRow(k); return `staff of one kitchen (${row.open === null ? "open unread" : row.open ? "open" : "closed"})`; }],
+    ["rider", "RIDER", async (id) => { const r = await getRider(id); if (!r) throw new Error("not on the rider list"); return `on the rider list, ${r.online ? "online" : "offline"}`; }],
+    ["admin", "ADMIN", async () => { if (!(await isAdmin())) throw new Error("not an admin"); const st = await readAdminSettings(); return `an admin; settings ${st ? "read" : "not read"}`; }],
+  ];
+  for (const [who, name, door] of staff) {
+    const e = process.env[`E2E_${name}_EMAIL`] ?? "", pw = process.env[`E2E_${name}_PASSWORD`] ?? "";
+    if (!e || !pw) { lines.push({ call: `test ${who} signs in`, ok: true, says: `skipped: the E2E ${who} secrets are not set` }); continue; }
+    const me = { id: "" };
+    await step(`test ${who} signs in`, async () => { const { error } = await getClient().auth.signInWithPassword({ email: e, password: pw }); if (error) throw new Error(`refused (${error.status ?? "?"})`); me.id = (await staffWho()).userId; return "signed in"; });
+    if (me.id) await step(`the ${who} app's door`, () => door(me.id));
+    await getClient().auth.signOut({ scope: "local" }).catch(() => undefined);
+  }
 
   const table = ["| Call | Answered | What it says |", "|---|---|---|", ...lines.map((l) => `| ${l.call} | ${l.ok ? "yes" : "no"} | ${l.says} |`)].join("\n");
   console.log(table);
