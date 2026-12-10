@@ -1,5 +1,5 @@
-// The live order card, drawn from the app (an order on screen, or a push the app hears). Web's Play app draws the same card
-// from its push service; here the push arrives through expo-notifications, and the app calls show.
+// The live order card, drawn from the app (an order on screen) and from a push, with the app open or closed
+// (OrderPushService, the port of web's push service).
 package expo.modules.goserveordercard
 
 import expo.modules.kotlin.modules.Module

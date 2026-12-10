@@ -1,1 +1,14 @@
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- With the app closed, the server's push becomes the order card (OrderPushService). Firebase gives a push to one
+         service only, the one with the highest priority: Expo's own has -1, so this one (0) gets it, and hands Expo
+         what it does not draw. -->
+    <service
+      android:name="expo.modules.goserveordercard.OrderPushService"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>
