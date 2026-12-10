@@ -15,7 +15,7 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 9 | addresses.ts 47 | No geocoder: only the kitchen's own point has words | open |
 | 10 | RecentSearchesList.tsx 49 | The place search does not ask if a kitchen delivers there | open |
 | 11 | HomeScreen.tsx 70 | No saved-address label; always "Serving at" | open |
-| 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests). True (read 11 Dec, checked by QA), and worse: the screen promises Rs 100 off by default (NoKitchen.tsx 45) that no server stored. The server's area_request_add_v2 needs no web push, so a native phone can use it | stories S27-0, S27a, S27b |
+| 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests). True (read 11 Dec, checked by QA), and worse: the screen promises Rs 100 off by default (NoKitchen.tsx 45) that no server stored. The server's area_request_add_v2 needs no web push, so a native phone can use it | built: 81f39a0, d9183a4, d67f290, reviewed (FND-0196) |
 | 13 | HomeScreen.tsx 285 | "Tell me when it opens" is not stored | FND-0190, parked on the server |
 | 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | built: 921904d, reviewed |
 | 15 | HomeScreen.tsx 76 | "Showing the menu you saw last" never shows: fromCache is not passed | built: 16f61de, reviewed. The line pushes the menu down one line, as web; the owner looks at it in the live run |
