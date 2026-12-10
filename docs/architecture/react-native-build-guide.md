@@ -77,7 +77,7 @@ How to read the proof marks: **(S)** checked today against the source listed in 
 | Rider's position while the app is in the background | Start, stop, show state | **Yes, from the start (decided 9 Dec 2026).** A foreground service of type `location` that reads positions and sends them itself, so it does not depend on the JavaScript side staying alive | Expo's background location mode; Swift only if measurement demands it |
 | Loud alert for a new order (kitchen, rider) | The in-app alert | **Yes, small.** A channel with its own sound and a repeating alert. Full-screen only when the user has granted it (A11) | Time-sensitive notification through config |
 | Rider bubble over the map app | None | Yes, and last. It needs the "display over other apps" permission | Does not exist |
-| Receipt printer | The print button and the ticket text | Yes. Bluetooth to the printer | Depends on the printer (I4) |
+| Receipt printer | **Dropped (DEC-28, 10 Dec 2026): GoServe does not print slips** | — | — |
 | Code from SMS without typing | The field | Yes, small. Google's consent-based SMS API, no SMS permission | None: a field setting |
 | Payments | The gateway's React Native library | None of our own | None of our own |
 
