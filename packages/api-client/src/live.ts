@@ -137,6 +137,13 @@ const metresApart = (a: { lat: number; lng: number }, b: { lat: number; lng: num
 export const servesPlace = (k: AreaKitchen, pin: string, from?: { lat: number; lng: number }): boolean =>
   k.pin_codes.includes(pin) || (!!from && k.lat !== null && k.lng !== null && metresApart(from, { lat: k.lat, lng: k.lng }) <= (k.radius_m ?? 3000));
 
+/** S17f-3, web lib/area.ts 36-40 (d7bd130): the area as it stands now. An open kitchen whose hours ended, or whose switch went
+ *  off, reads closed (paused while still inside its hours), with no new read. */
+export function shownArea(area: Area | null, now: Date): Area | null {
+  if (area?.kind !== "ok" || isOpenNow(area.kitchen, now)) return area;
+  const k = area.kitchen;
+  return { kind: "closed", id: k.id, name: k.name, opens_at: k.opens_at ?? null, ...(insideHours(k, now) ? { paused: true as const } : {}) };
+}
 export function chooseKitchen(kitchens: AreaKitchen[], pin: string, from?: { lat: number; lng: number }, now: Date = new Date()): Area {
   const serving = kitchens.filter((k) => servesPlace(k, pin, from)).sort((a, b) => a.name.localeCompare(b.name));
   if (serving.length === 0) return { kind: "none" };

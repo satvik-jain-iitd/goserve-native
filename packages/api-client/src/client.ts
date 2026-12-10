@@ -29,7 +29,7 @@ import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./
 import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, kitchenNameOf, menuKitchenId, type Area, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, kitchenNameOf, menuKitchenId, shownArea, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
 export const quoteToPricing = (q: Quote): PricingBreakdown => {
@@ -228,8 +228,8 @@ export class GoServeApiClient {
     return this.live ? kitchenNameOf(this.area) : null;
   }
   /** The closed kitchen's words for the menu (live, web closedCopy); null while it is open or unknown (S17c). */
-  closedWords(): { main: string; sub: string } | null {
-    return this.live ? closedWordsOf(this.area) : null;
+  closedWords(now: Date = new Date()): { main: string; sub: string } | null {
+    return this.live ? closedWordsOf(shownArea(this.area, now)) : null;   // S17f-3: closing time closes the menu with no new read
   }
 
   /** Live staff: the kitchen this phone works in (web scopeFor), or the rider's own jobs (riderScope). */

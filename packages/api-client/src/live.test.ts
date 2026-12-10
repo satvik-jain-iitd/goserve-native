@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -156,4 +156,15 @@ test("kitchenNameOf: the serving kitchen's name, or the closed one's; none gives
   assert.equal(kitchenNameOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "10:00:00" }), "Thali Ghar CP");
   assert.equal(kitchenNameOf({ kind: "none" }), null);
   assert.equal(kitchenNameOf(null), null);
+});
+
+test("S17f-3 shownArea (web lib/area.ts 36-40, d7bd130): an ok area past its hours reads closed; inside its hours and switched off reads paused", () => {
+  const hours = k({ opens_at: "11:00:00", closes_at: "22:00:00" });
+  const ok = { kind: "ok" as const, kitchen: hours };
+  assert.equal(shownArea(ok, at("12:00")), ok);
+  assert.deepEqual(shownArea(ok, at("22:00")), { kind: "closed", id: "k1", name: "Hauz Khas Kitchen", opens_at: "11:00:00" });
+  assert.deepEqual(shownArea({ kind: "ok", kitchen: { ...hours, open: false } }, at("12:00")), { kind: "closed", id: "k1", name: "Hauz Khas Kitchen", opens_at: "11:00:00", paused: true });
+  const closed = { kind: "closed" as const, id: "k1", name: "Hauz Khas Kitchen", opens_at: null };
+  assert.equal(shownArea(closed, at("12:00")), closed);
+  assert.equal(shownArea(null, at("12:00")), null);
 });
