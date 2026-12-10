@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import { AppState, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
@@ -14,7 +14,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient } from "@goserve/api-client";
+import { apiClient, liveFeedback, liveOrder } from "@goserve/api-client";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
@@ -83,6 +83,20 @@ const CustomerAppContent: React.FC = () => {
   useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
   const loginWays = useLoginWays(apiClient.live);
   const [supportPhone, setSupportPhone] = useState<string | null>(null);
+  // Web lib/feedback + orders.sendFeedback (live builds): the note goes to feedback_save_v3; with no network it is kept on the
+  // phone ("saved") and sent when the app comes back. The stand-in takes every note.
+  const sendFeedback = async (r: { text: string; topic: string; screen: string; order: { id: string; status: string } | null }): Promise<"sent" | "saved"> => {
+    if (!apiClient.live) return "sent";
+    const report = liveFeedback.buildReport({ text: r.text, doing: "other", topic: r.topic, role: "customer", screen: r.screen, order: null, build: "native", online: isOnline(), now: new Date() });
+    try { await liveFeedback.sendFeedback(report); return "sent"; }
+    catch (e) { if (e instanceof liveOrder.PlaceError && e.code === "network" && liveFeedback.queueReport(report)) return "saved"; throw e; }
+  };
+  useEffect(() => {
+    if (!apiClient.live) return;
+    void liveFeedback.flushQueue().catch(() => {});
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") void liveFeedback.flushQueue().catch(() => {}); });
+    return () => sub.remove();
+  }, []);
   // Live: is a real person signed in? null while it is read (web signedIn).
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
@@ -458,7 +472,7 @@ const CustomerAppContent: React.FC = () => {
         onClose={() => setShowFeedbackModal(false)}
         screen={currentScreen}
         order={activeOrder ? { id: activeOrder.displayId, status: String(activeOrder.status) } : null}
-        send={async () => undefined /* ponytail: no feedback API wired in native yet */}
+        send={sendFeedback}
       />
 
       {/* Sign-in sheet: the web OtpSheet (Google or phone code) */}

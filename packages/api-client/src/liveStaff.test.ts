@@ -98,3 +98,25 @@ test("the codes (web handoverCode/deliveryCode): only a 4 to 6 digit code is a c
   assert.equal(got, "654321");
   assert.equal(n, 3);
 });
+
+test("feedback (web story S-B, 2004): a note with no network is kept and sent later; a named refusal is dropped for good", async () => {
+  const { buildReport, sendFeedback, queueReport, flushQueue } = await import("./liveFeedback");
+  const m = new Map<string, string>(); const s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } };
+  const r = buildReport({ text: "  The rider was very kind  ", doing: "other", role: "customer", screen: "home", order: null, build: "native", online: false, now: new Date("2026-12-10T07:00:00Z"), topic: "Something else" });
+  assert.equal(r.text, "The rider was very kind");
+  assert.match(r.note_id, /^[0-9a-f-]{36}$/);
+  assert.throws(() => buildReport({ text: "   ", doing: "other", role: "customer", screen: "home", order: null, build: "n", online: true, now: new Date() }));
+  const down = { rpc: async () => { throw new TypeError("offline"); } };
+  await assert.rejects(sendFeedback(r, down as never), (e: unknown) => (e as { code?: string }).code === "network");
+  const busy = { rpc: async () => ({ data: null, error: { message: "x" }, status: 503 }) };
+  await assert.rejects(sendFeedback(r, busy as never), (e: unknown) => (e as { code?: string }).code === "network");
+  const ok = { rpc: async () => ({ data: { ok: true, id: "n1" }, error: null, status: 200 }) };
+  assert.equal(await sendFeedback(r, ok as never), "n1");
+  assert.equal(queueReport(r, s), true);
+  assert.equal(queueReport({ ...r, note_id: "b" }, s), true);
+  assert.equal(await flushQueue(async () => { throw Object.assign(new (await import("./liveOrder")).PlaceError("x", "network")); }, s), 2);   // offline: both stay
+  let sent = 0;
+  assert.equal(await flushQueue(async () => { sent++; }, s), 0);
+  assert.equal(sent, 2);
+  assert.equal(m.has("gs-feedback-queue"), false);
+});

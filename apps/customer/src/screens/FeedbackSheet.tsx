@@ -4,8 +4,8 @@
 // Parity pass 1 (state feedback-sheet), from web's numbers as a phone draws them: the shared sheet with its glass, the shared
 // form field (.ui-field: a 12 mono label 4 over a box of 4 rows, 115 high, with the form's own line), the pair of 44 high
 // buttons 28 under the box (the sheet's 12 plus 16).
-// ponytail: web keeps a report made offline on the phone and sends it later (queueReport, SAVED_CARD); native has no
-// feedback api yet (App passes a stub), so a failed send shows its error and nothing is kept. Upgrade with the api.
+// A note made with no network is kept on the phone and sent later (web queueReport, SAVED_CARD): the app's send answers
+// "saved" then, and the card says so. ponytail: web's card also goes at the next tap anywhere; here it goes after 6 s or a tap on it.
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { InkField, InkInput, InkSheet, InkSmallButton, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
@@ -14,6 +14,7 @@ export const TEXT_MAX = 300;
 export const CUSTOMER_MAX = 500;   // story 2004 (owner, 7 Dec 2026): "maximum 500 characters"
 export const CUSTOMER_TOPICS = ["Ordering", "Tracking my order", "Paying the rider", "Something else"];
 export const SENT_CARD = { title: "Sent. Thank you.", line: "The GoServe team reads every note. Yours makes the app better for everyone." };
+export const SAVED_CARD = { title: "Saved on this phone.", line: "It goes to the team the moment you are back online." };
 export const EMPTY_LINE = "Write a few words first.";
 
 export type FeedbackReport = { text: string; topic: string; screen: string; order: { id: string; status: string } | null };
@@ -59,8 +60,8 @@ export default function FeedbackSheet({ open, onClose, screen, send }: Props) {
     if (!text.trim()) { setError(EMPTY_LINE); return; }
     setBusy(true); setError(null); setCard(null);
     try {
-      await send({ text: text.trim().slice(0, CUSTOMER_MAX), topic: "Something else", screen, order: null });
-      setCard(SENT_CARD); setText(""); onClose();
+      const got = await send({ text: text.trim().slice(0, CUSTOMER_MAX), topic: "Something else", screen, order: null });
+      setCard(got === "saved" ? SAVED_CARD : SENT_CARD); setText(""); onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally { setBusy(false); }
