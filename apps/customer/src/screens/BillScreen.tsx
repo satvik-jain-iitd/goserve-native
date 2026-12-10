@@ -9,8 +9,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PricingBreakdown } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
 import { calculateCartPricing } from "@goserve/validation";
-import { apiClient } from "@goserve/api-client";
-import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { apiClient, liveAuth, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
+import { generateUUID } from "@goserve/shared-utils";
+import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
 
 // Web lib/errorLines.ts: the server's words never reach the screen.
@@ -61,8 +62,23 @@ export interface BillViewProps {
   error: string | null;
   onBack: () => void;
   onPlace: () => void;
+  /** Story 1775: the price (the server's quote) is on its way: grey bars stand in the total's place. */
+  loading?: boolean;
+  /** Story 1766: the price could not be had ("offline": no internet; "server": reached, no price). Try again asks again. */
+  failure?: "offline" | "server" | null;
+  onRetry?: () => void;
+  /** False until the server's price is in (live data); the sample data's price is always in. */
+  quoted?: boolean;
+  /** The delivery fee this app loaded (rupees), shown in the Delivery row until the price comes (story 1775). */
+  fee?: number | null;
   testID?: string;
 }
+
+// Web's bar text is the rupee sign and three spaces, drawn clear (ui.css 1115); the product never writes the sign, and in
+// the mono face every letter is one width, so four clear spaces keep the same size (web: 4 x 16.8 at 28).
+const CLEAR4 = "\u00a0".repeat(4);
+/** Web lib/errorLines.ts NO_PRICE (story 1766). */
+export const NO_PRICE = "We could not get your price. Try again in a minute.";
 
 /** The Bill's own numbers from web's ui.css, as plain values so a test can hold them against what a phone draws. */
 export const billLayout = ({ color, size, shadow }: InkTokens) =>
@@ -98,11 +114,23 @@ export const billLayout = ({ color, size, shadow }: InkTokens) =>
     footRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 8 },
     footWords: { ...inkType("body", 400, 14, 20.3), color: color.mdOnSurface },
     footTotal: { ...inkType("mono", 700, 16, 23.2), color: color.mdOnSurface },
+    // .ui-slip-total span.ui-noprice (ui.css 1127-1129): small, mono 500, muted, in the total's slot (28 x 1.46 high);
+    // the row's items start at the top and "To pay" keeps its top (11.7)
+    noPrice: { ...inkType("mono", 500, 14, 20.3), color: color.textMuted, minHeight: 28 * 1.46, textAlignVertical: "center", lineHeight: 28 * 1.46 },
+    noPriceWord: { marginTop: 11.7 },
+    // .ui-sticky .ui-bar-note.ui-bar-fail (ui.css 508, 1125-1126): over the foot, 6 above and under, the gutter at the
+    // sides, centred; the page colour, a 1 px sage line on top; Anek 600 14 in full ink; the mark 18 round in a 2 px ring
+    // web sets it at bottom: 100% of the foot's padding box, so it covers the foot's 1 px top line: -1 under, drawn over the foot
+    failNote: { marginBottom: -1, zIndex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 6, paddingHorizontal: size.gutter, backgroundColor: color.mdBackground, borderTopWidth: 1, borderTopColor: color.mdOutlineVariant },
+    failText: { ...inkType("body", 600, 14, 20.3), color: color.mdOnSurface, textAlign: "center", flexShrink: 1 },
+    failMark: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.mdOnSurface, alignItems: "center", justifyContent: "center" },
+    failMarkText: { ...inkType("body", 700, 12, 12), color: color.mdOnSurface, textAlign: "center" },
   }) as const;
 
 export const BillView: React.FC<BillViewProps> = ({
   lines, pricing, kitchenName, pin, address, far = false, confirmed, onChangePlace, onConfirmPlace, note, onNote, phone, savedPhone, onPhone,
   codeError, onApply, onRemove, door, methods = ["cash", "upi_door"], onDoor, under, soldOut, sending, error, onBack, onPlace, testID = "bill-screen",
+  loading = false, failure = null, onRetry, quoted = true, fee = null,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -117,14 +145,14 @@ export const BillView: React.FC<BillViewProps> = ({
   const needPhone = !empty && !soldOut && !phoneOk;   // story 1574: phone first, then the map, then Place order
   const needMap = !empty && !soldOut && phoneOk && !confirmed;
   const ready = !empty && !soldOut && confirmed && phoneOk;
-  const off = !(ready || needMap || needPhone) || sending;
+  const noPrice = !!failure && !quoted && !loading && !empty && !soldOut;   // story 1766: no price, no Place order; the total says so, one line says why, the button asks again
+  const off = !(ready || needMap || needPhone || noPrice) || sending || (loading && !needPhone && !needMap);
   const savedRow = !!savedPhone && isPhone(savedPhone) && phone === savedPhone && !changing;
   const coupon = pricing.appliedCoupon;
   const head = [kitchenName, pin].filter(Boolean).join(" · ");
-  const verb = sending ? "Placing…" : soldOut ? "Fix the bill first" : needPhone ? (phone.trim() ? "Check your phone number ›" : "Add your phone number ›") : needMap ? "Confirm on the map ›" : "Place order ›";
-  // ponytail: web also has "Try again" / "No price yet" (the quote failed), grey loading bars, the whole-screen OfflineEmpty,
-  // the swap sheet (a sold-out dish with one to swap in) and a "Sign in" way out. The mock client has no quote, no
-  // sold-out answer and no sign-in refusal, so none of them can happen here. Port them with the real quote call.
+  const verb = sending ? "Placing…" : soldOut ? "Fix the bill first" : noPrice ? "Try again" : needPhone ? (phone.trim() ? "Check your phone number ›" : "Add your phone number ›") : needMap ? "Confirm on the map ›" : "Place order ›";
+  // ponytail: web also has the whole-screen OfflineEmpty (failure "offline", story 1785), the swap sheet (a sold-out dish
+  // with one to swap in) and a "Sign in" way out. With no internet the Bill shows "No price yet" here. Upgrade: port them.
   return (
     <View style={s.screen as ViewStyle} testID={testID}>
       <InkHead title="Your bill" onBack={onBack} backLabel="Back to menu" chevron under={under} testID="bill-head" />
@@ -139,18 +167,21 @@ export const BillView: React.FC<BillViewProps> = ({
           ) : (
             <View style={sl.lines as ViewStyle}>
               {lines.map((l) => <InkSlipLine key={l.id} words={`${l.quantity} × ${l.name}`} figure={plain(l.price * l.quantity)} was={l.was !== undefined ? plain(l.was * l.quantity) : undefined} gone={l.gone} />)}
-              <InkSlipLine words="Delivery" figure={pricing.deliveryFee > 0 ? plain(pricing.deliveryFee) : "Free"} />
-              {pricing.packagingFee > 0 && <InkSlipLine words="Packaging" figure={plain(pricing.packagingFee)} />}
+              {/* web: the quote's fee, else the fee this app loaded, else a bar while the price comes, else a dash with no price */}
+              <InkSlipLine words="Delivery" figure={quoted ? (pricing.deliveryFee > 0 ? plain(pricing.deliveryFee) : "Free") : fee !== null ? (fee > 0 ? plain(fee) : "Free") : noPrice ? "—" : "Free"} pending={!quoted && fee === null && loading ? 2 : undefined} />
+              {quoted && pricing.packagingFee > 0 && <InkSlipLine words="Packaging" figure={plain(pricing.packagingFee)} />}
               {/* ponytail: web has no platform fee; native's price maker (packages/validation) adds one, so it is listed: what is counted is listed. Drop the row when the fee goes. */}
-              {pricing.platformFee > 0 && <InkSlipLine words="Platform fee" figure={plain(pricing.platformFee)} />}
-              {pricing.gstAmount > 0 && <InkSlipLine words="Tax" figure={plain(pricing.gstAmount)} />}
-              {pricing.discountAmount > 0 && <InkSlipLine words={coupon ? `Discount · ${coupon}` : "Discount"} figure={`−${plain(pricing.discountAmount)}`} />}
+              {quoted && pricing.platformFee > 0 && <InkSlipLine words="Platform fee" figure={plain(pricing.platformFee)} />}
+              {quoted && pricing.gstAmount > 0 && <InkSlipLine words="Tax" figure={plain(pricing.gstAmount)} />}
+              {quoted && pricing.discountAmount > 0 && <InkSlipLine words={coupon ? `Discount · ${coupon}` : "Discount"} figure={`−${plain(pricing.discountAmount)}`} />}
             </View>
           )}
           <InkSlipRule />
-          <View style={sl.total as ViewStyle}>
-            <Text style={[sl.totalWord, empty && { color: tokens.color.textMuted }]}>To pay</Text>
-            <Text style={[sl.totalFigure, empty && { color: tokens.color.textMuted }]} testID="bill-total">{money(pricing.grandTotal)}</Text>
+          <View style={[sl.total as ViewStyle, noPrice && { alignItems: "flex-start" }]}>
+            <Text style={[sl.totalWord, empty && { color: tokens.color.textMuted }, noPrice && s.noPriceWord]}>To pay</Text>
+            {loading ? <InkPending text={CLEAR4} style={sl.totalFigure as TextStyle} fontSize={28} testID="bill-total" />
+              : noPrice ? <Text style={s.noPrice as TextStyle} testID="bill-total">No price yet</Text>
+              : <Text style={[sl.totalFigure, empty && { color: tokens.color.textMuted }]} testID="bill-total">{money(pricing.grandTotal)}</Text>}
           </View>
           {!empty && (
             <Pressable style={s.addMore as ViewStyle} onPress={onBack} accessibilityRole="button" testID="bill-add-more">
@@ -212,13 +243,24 @@ export const BillView: React.FC<BillViewProps> = ({
         )}
       </ScrollView>
       {!empty && (
+        <>
+        {noPrice && (
+          <View style={s.failNote as ViewStyle} accessibilityRole="alert" testID="bill-no-price">
+            <View style={s.failMark as ViewStyle} importantForAccessibility="no-hide-descendants"><Text style={s.failMarkText as TextStyle}>!</Text></View>
+            <Text style={s.failText as TextStyle}>{NO_PRICE}</Text>
+          </View>
+        )}
         <View style={[s.foot as ViewStyle, { paddingBottom: sheetFoot(Platform.OS, insets.bottom) }]}>
           {/* The total sits near the button; the button says only the action (owner rule M146). */}
-          <View style={s.footRow as ViewStyle}><Text style={s.footWords}>To pay at the door</Text><Text style={s.footTotal} testID="bill-foot-total">{money(pricing.grandTotal)}</Text></View>
+          <View style={s.footRow as ViewStyle}><Text style={s.footWords}>To pay at the door</Text>
+            {loading ? <InkPending text={CLEAR4} style={s.footTotal as TextStyle} fontSize={16} mix={0.7} testID="bill-foot-total" />
+              : <Text style={s.footTotal} testID="bill-foot-total">{noPrice ? "—" : money(pricing.grandTotal)}</Text>}
+          </View>
           {/* web: .ui-btn.bar carries the larger shadow; an off button has none (ui.css 948) */}
           <InkButton label={verb} testID="bill-place" disabled={off} style={off ? undefined : { boxShadow: [...tokens.shadow.elev2] }}
-            onPress={needPhone ? () => phoneRef.current?.focus() : needMap ? onConfirmPlace : onPlace} />
+            onPress={noPrice ? onRetry : needPhone ? () => phoneRef.current?.focus() : needMap ? onConfirmPlace : onPlace} />
         </View>
+        </>
       )}
     </View>
   );
@@ -246,8 +288,29 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Live data (web App.tsx): the server's price (POST /quote) when the Bill opens and when the bag or the code changes; the fee
+  // the app loaded shows in the Delivery row until it comes. With the sample data the local price maker stands, as before.
+  const live = apiClient.live;
+  const bag = JSON.stringify(items.map((i) => [i.menuItemId, i.quantity]));
+  const [quote, setQuote] = useState<LiveQuote | null>(null);   // null: asking
+  const [fee, setFee] = useState<number | null>(null);
+  const asked = useRef(0);
+  const keyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const ask = () => {
+    const n = ++asked.current;
+    setQuote(null);
+    void apiClient.quote(items, couponCode).then((q) => {
+      if (n !== asked.current) return;
+      if (!q.ok && q.error === "coupon_invalid") { setCodeError(CODE_INVALID); setCouponCode(undefined); return; }   // the next ask goes with no code
+      setQuote(q);
+    });
+  };
+  useEffect(() => { if (live) void apiClient.loadFee().then(setFee); }, [live]);
+  useEffect(() => { if (live && items.length > 0) ask(); }, [live, bag, couponCode]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   const apply = (raw: string) => {
     const code = raw.trim().toUpperCase();
+    if (live) { setCodeError(null); setCouponCode(code); return; }   // the server says whether it is good (the next quote)
     // ponytail: web asks the server (the quote) if a code is good; here the local price maker is asked, so only the codes it knows pass.
     const ok = calculateCartPricing(items, 0, code).discountAmount > 0;
     setCodeError(ok ? null : CODE_INVALID);
@@ -257,6 +320,28 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
   const place = async () => {
     setSending(true);
     setError(null);
+    if (live) {
+      try {
+        if (!quote?.ok) return;
+        const text = [address.houseNumber, address.streetName].filter(Boolean).join(", ");
+        const fingerprint = JSON.stringify([bag, text]);   // one key per bag and place: a retry is the same order
+        if (keyRef.current?.fingerprint !== fingerprint) keyRef.current = { fingerprint, key: generateUUID() };
+        const order = await apiClient.placeLive({ items, address, phone, name: address.contactName ?? "", note, expectedPaise: quote.paise, key: keyRef.current.key, code: couponCode,
+          paymentMethod: door === "upi_door" ? "upi_intent" : "cod", pricing: quote.pricing });
+        keyRef.current = null;
+        setActiveOrder(order);
+        clearCart();
+        onOrderPlaced();
+      } catch (e) {
+        if (e instanceof liveOrder.PriceChanged) { setQuote({ ok: true, pricing: quoteToPricing(e.quote), paise: e.quote.to_pay_paise }); void apiClient.loadFee().then(setFee); }   // story 1775: the Bill shows the new To pay
+        if (e instanceof liveOrder.PlaceError && e.code === "point_required") { (onChangeAddress ?? onBack)(); return; }   // story 1528: set the place on the map again
+        // ponytail: web shows the sign-in wall for a lost sign-in (SessionEnded); here the line says so. Upgrade: the wall.
+        setError(e instanceof liveAuth.SessionEnded ? liveOrder.SIGN_IN_LINE : e instanceof Error ? e.message : TRY_LATER);
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
     try {
       const order = await apiClient.createOrder({
         items,
@@ -280,7 +365,12 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
     <BillView
       testID={testID}
       lines={items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price }))}
-      pricing={pricing}
+      pricing={live && quote?.ok ? quote.pricing : pricing}
+      quoted={!live || !!quote?.ok}
+      loading={live && quote === null && items.length > 0}
+      failure={live && quote && !quote.ok ? quote.failure : null}
+      onRetry={ask}
+      fee={live ? fee : null}
       kitchenName={apiClient.kitchenName() ?? kitchenName}
       pin={address.pincode}
       address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}

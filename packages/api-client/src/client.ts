@@ -11,6 +11,7 @@ import {
   DeliveryAddress,
   OrderItem,
   PaymentMethod,
+  PricingBreakdown,
 } from "@goserve/domain-models";
 import { isPincodeServiceable, calculateCartPricing } from "@goserve/validation";
 import { generateShortId, generateUUID } from "@goserve/shared-utils";
@@ -22,7 +23,26 @@ import {
   MOCK_HUB_METRICS,
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
+import { ensureCustomerSession } from "./liveAuth";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+
+/** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
+export const quoteToPricing = (q: Quote): PricingBreakdown => {
+  const itemTotal = q.item_total_paise / 100, deliveryFee = q.fees.delivery_paise / 100, packagingFee = q.fees.packaging_paise / 100;
+  const gstAmount = q.tax_mode === "exclusive" ? q.tax_paise / 100 : 0, grandTotal = q.to_pay_paise / 100;
+  const discountAmount = Math.max(0, Math.round((itemTotal + deliveryFee + packagingFee + gstAmount - grandTotal) * 100) / 100);
+  return { itemTotal, deliveryFee, packagingFee, platformFee: 0, gstAmount, tipAmount: 0, discountAmount, appliedCoupon: q.coupon?.code, grandTotal };
+};
+/** The bill as the server priced it, or why there is none ("offline": no internet; "server": reached, no price). */
+export type LiveQuote = { ok: true; pricing: PricingBreakdown; paise: number } | { ok: false; failure: "offline" | "server"; error: string };
+
+/** The server's placed order as the apps' Order: the bill the server keeps, the lines the customer had. */
+export const placedToOrder = (o: PlacedOrder, p: { items: OrderItem[]; address: DeliveryAddress; phone: string; name: string; note: string; paymentMethod: PaymentMethod; pricing: PricingBreakdown }): Order => ({
+  id: o.id, displayId: o.id.slice(0, 8), customerId: "", customerName: p.name, customerPhone: p.phone, address: { ...p.address, contactPhone: p.phone, deliveryInstructions: p.note },
+  items: p.items, pricing: { ...p.pricing, grandTotal: o.total_paise / 100 }, status: "confirmed", paymentMethod: p.paymentMethod, paymentStatus: "pending",
+  createdAt: o.updated_at, estimatedDeliveryTime: "",
+});
 
 /** A dish of the server (menu_items) as the apps' MenuItem. The server keeps paise; a sold-out dish stays, marked (story 619). */
 export const dishToMenuItem = (d: Dish): MenuItem => ({
@@ -37,6 +57,7 @@ export class GoServeApiClient {
   private store: KeyValue | null = null;
   private place: { pin: string; from?: { lat: number; lng: number } } | null = null;
   private area: Area | null = null;
+  private fee: LoadedFee | null = null;
 
   /** The app's saved values: the sign-in and the menu's saved copy live there. Call once at start. */
   useStore(store: KeyValue): void {
@@ -153,6 +174,36 @@ export class GoServeApiClient {
   /** The name of the kitchen that serves the place, once known (live); null keeps the screen's own. */
   kitchenName(): string | null {
     return this.live && this.area?.kind === "ok" ? this.area.kitchen.name : null;
+  }
+
+  /** Story 1775: the delivery fee as the app loaded it (rupees), shown until the price comes; null with the sample data or no answer. */
+  async loadFee(): Promise<number | null> {
+    if (!this.live) return null;
+    this.fee = await readFee();
+    return this.fee ? this.fee.amount_paise / 100 : null;
+  }
+  /** Story 588: the server's bill for these dishes at this place (live only). Story 995: with no code, the question is "no coupon". */
+  async quote(items: OrderItem[], code?: string): Promise<LiveQuote> {
+    const area = this.area ?? (await this.getArea());
+    if (area.kind !== "ok" || !this.place) return { ok: false, failure: "server", error: "not_served" };
+    const r = await fetchQuote({ kitchenId: area.kitchen.id, pin: this.place.pin, items: items.map((i) => ({ menu_item_id: i.menuItemId, qty: i.quantity })), code: code ?? null, none: !code, feeAsOf: this.fee?.as_of ?? null });
+    return r.ok ? { ok: true, pricing: quoteToPricing(r.quote), paise: r.quote.to_pay_paise } : { ok: false, failure: r.error === "network" ? "offline" : "server", error: r.error };
+  }
+  /** Place the order on the server (web App.tsx place): a real sign-in, the profile the kitchen and the rider read, then
+   *  POST /orders with the price the customer saw and one key per bag. Throws PlaceError, PriceChanged or SessionEnded. */
+  async placeLive(p: { items: OrderItem[]; address: DeliveryAddress; phone: string; name: string; note: string; expectedPaise: number; key: string; code?: string; paymentMethod: PaymentMethod; pricing: PricingBreakdown }): Promise<Order> {
+    const area = this.area ?? (await this.getArea());
+    const pin = this.place?.pin ?? p.address.pincode;
+    const text = [p.address.houseNumber, p.address.streetName].filter(Boolean).join(", ");
+    const profile = { name: p.name, phone: p.phone, address: text, pin };
+    const uid = await ensureCustomerSession();
+    if (!(await saveProfile(uid, profile))) throw new Error("Could not save your details. Try again.");
+    if (area.kind !== "ok") throw new Error("Choose where the food goes first.");
+    const { order } = await placeOrder({
+      kitchenId: area.kitchen.id, pin, items: p.items.map((i) => ({ menu_item_id: i.menuItemId, qty: i.quantity })), address: text, key: p.key, expectedPaise: p.expectedPaise,
+      feeAsOf: this.fee?.as_of ?? null, code: p.code ?? null, none: !p.code, drop: { lat: p.address.location.latitude, lng: p.address.location.longitude }, instructions: p.note,
+    }, { renew: async () => { const r = await renewSession(true); return r === "same" || (r === "guest" && await saveProfile(await ensureCustomerSession(), profile)); } });
+    return placedToOrder(order, p);
   }
 
   async getMenu(): Promise<MenuItem[]> {

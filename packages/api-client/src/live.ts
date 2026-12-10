@@ -29,6 +29,10 @@ export function useServer(url: string, key: string): void { made = { url, key };
 
 /** The server the client talks to (its address and public key), for the server's functions (web import.meta.env). */
 export const server = (): { url: string; key: string } => ({ url: made?.url ?? URL_, key: made?.key ?? KEY_ });
+// The server's functions are reached with fetch; tests hand in their own.
+let fetchFn: typeof fetch = (...a) => fetch(...a);
+export function useFetch(f: typeof fetch): void { fetchFn = f; }
+export const serverFetch: typeof fetch = (...a) => fetchFn(...a);
 /** The app's saved values, where the sign-in lives (null before keepSessionIn). */
 export const savedValues = (): KeyValue | null => saved ?? null;
 

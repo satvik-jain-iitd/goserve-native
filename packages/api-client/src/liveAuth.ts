@@ -3,7 +3,8 @@
 // user's lost sign-in shows the wall, never a guest). Web keeps its marks in localStorage; the app keeps them in its
 // saved values. The words of a refusal are the server's; only a lost network or an answer that is not JSON gets ours.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ensureSession, getClient, savedValues, server, type KeyValue } from "./live";
+import { ensureSession, getClient, savedValues, server, serverFetch, type KeyValue } from "./live";
+export { useFetch } from "./live";
 
 type Session = { access_token: string; refresh_token: string };
 export type OtpResult = { ok: true; phone?: string; session?: Session } | { ok: false; error: string; message: string };
@@ -58,15 +59,11 @@ export async function ensureCustomerSession(c: SupabaseClient = getClient()): Pr
 }
 
 // ---- the otp function (verify_jwt is on: every call carries a bearer token) ----
-type Fetch = typeof fetch;
-let fetchFn: Fetch = (...a) => fetch(...a);
-/** Tests hand in their own fetch. */
-export function useFetch(f: Fetch): void { fetchFn = f; }
 
 async function otpFetch(route: string, body: object, token?: string): Promise<Response> {
   const { url, key } = server();
   const t = token || (await getClient().auth.getSession().catch(() => null))?.data.session?.access_token || key;
-  return fetchFn(`${url}/functions/v1/otp/${route}`, { method: "POST", headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${t}` }, body: JSON.stringify(body) });
+  return serverFetch(`${url}/functions/v1/otp/${route}`, { method: "POST", headers: { "content-type": "application/json", apikey: key, authorization: `Bearer ${t}` }, body: JSON.stringify(body) });
 }
 async function call(route: "send" | "verify" | "claim" | "email-signup", body: object, token?: string): Promise<OtpResult> {
   try {

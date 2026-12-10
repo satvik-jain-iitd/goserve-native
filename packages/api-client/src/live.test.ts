@@ -65,3 +65,13 @@ test("with no server set the client keeps the sample data: both door methods, th
   assert.equal(c.kitchenName(), null);                // the screen keeps its own name
   assert.ok((await c.getMenu()).length > 0);
 });
+
+test("the server's bill becomes the slip's rows: what it took off is the one discount row; the total is the server's", async () => {
+  const { quoteToPricing } = await import("./client");
+  const p = quoteToPricing({ item_total_paise: 64000, fees: { delivery_paise: 2500, packaging_paise: 1000, total_paise: 3500 }, discount_paise: 5000, coupon: { code: "WELCOME50", title: "" }, tax_paise: 3200, tax_mode: "exclusive", to_pay_paise: 61700, offers: [], early_friend_paise: 2000 });
+  assert.deepEqual(p, { itemTotal: 640, deliveryFee: 25, packagingFee: 10, platformFee: 0, gstAmount: 32, tipAmount: 0, discountAmount: 90, appliedCoupon: "WELCOME50", grandTotal: 617 });
+  const inc = quoteToPricing({ item_total_paise: 32000, fees: { delivery_paise: 0, packaging_paise: 0, total_paise: 0 }, discount_paise: 0, coupon: null, tax_paise: 1524, tax_mode: "inclusive", to_pay_paise: 32000, offers: [] });
+  assert.equal(inc.gstAmount, 0);       // tax inside the price: no row
+  assert.equal(inc.discountAmount, 0);
+  assert.equal(inc.grandTotal, 320);
+});

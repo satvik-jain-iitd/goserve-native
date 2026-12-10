@@ -4,10 +4,13 @@
 // foot, none on top; square corners; the card colour and the small shadow. Inside: 6 at the top, 18 at the sides and
 // foot, 12 between parts. The teeth are the slip's own paper, the card colour (web story 2021, PR 2023, dev ab68460; FND-0145).
 import React from "react";
-import { Text, View, type ViewStyle } from "react-native";
+import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import Svg, { Line, Polygon, Polyline } from "react-native-svg";
 import { inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
+
+// color-mix(in srgb, <ink> p%, transparent) is the ink at alpha p.
+const inkAlpha = (hex: string, a: number): string => { const n = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${n[0]}, ${n[1]}, ${n[2]}, ${a})`; };
 
 const TEETH = Array.from({ length: 25 }, (_, i) => `${i * 14},10 ${i * 14 + 7},0`).join(" ") + " 350,10";
 
@@ -70,18 +73,36 @@ export const InkSlipRule: React.FC = () => {
   );
 };
 
-/** One row of the slip: the words left, the figure right. `was` is the old figure, struck, one space (8.4, web 8) before it; `gone` strikes the row. */
-export const InkSlipLine: React.FC<{ words: string; figure: string; was?: string; gone?: boolean }> = ({ words, figure, was, gone = false }) => {
+/** A figure that has not come yet (web .ui-pending, ui.css 1115-1118): the text is kept, drawn clear, so the line keeps its
+ *  size, and a grey bar sits across its middle: max(8, 0.4em) high, 4 round, the muted ink at `mix` (24% on the slip,
+ *  70% on the page under the foot, story 1852). A screen reader hears "Price loading". */
+export const pendingBar = (fontSize: number) => Math.max(8, 0.4 * fontSize);
+export const InkPending: React.FC<{ text: string; style: TextStyle | TextStyle[]; fontSize: number; mix?: number; testID?: string }> = ({ text, style, fontSize, mix = 0.24, testID }) => {
+  const { tokens } = useInk();
+  const h = pendingBar(fontSize);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel="Price loading" testID={testID}>
+      <Text style={[...(Array.isArray(style) ? style : [style]), { color: "transparent" }]}>{text}</Text>
+      <View style={{ position: "absolute", left: 0, right: 0, top: "50%", height: h, marginTop: -h / 2, borderRadius: 4, backgroundColor: inkAlpha(tokens.color.textMuted, mix) }} />
+    </View>
+  );
+};
+
+/** One row of the slip: the words left, the figure right. `was` is the old figure, struck, one space (8.4, web 8) before it; `gone` strikes the row.
+ *  `pending` (a count of spaces) draws the figure as a price on its way. */
+export const InkSlipLine: React.FC<{ words: string; figure: string; was?: string; gone?: boolean; pending?: number }> = ({ words, figure, was, gone = false, pending }) => {
   const { tokens } = useInk();
   const s = slipLayout(tokens);
   const off = gone ? { color: tokens.color.textMuted, textDecorationLine: "line-through" as const } : null;
   return (
     <View style={s.line as ViewStyle}>
       <Text style={[s.lineText, { flexShrink: 1 }, off]}>{words}</Text>
+      {pending ? <InkPending text={"\u00a0".repeat(pending)} style={s.lineText as TextStyle} fontSize={14} /> : (
       <Text style={[s.lineText, off]}>
         {was ? <Text style={{ color: tokens.color.textMuted, textDecorationLine: "line-through" }}>{was}</Text> : null}
         {was ? " " : ""}{figure}
       </Text>
+      )}
     </View>
   );
 };
