@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { OrdersScreen, againOffOf, when, dishes, word } from "./OrdersScreen";
+import { OrdersScreen, againOffOf, groups, when, dishes, word } from "./OrdersScreen";
 
 const order = (id: string, status: Order["status"], createdAt: string, grandTotal = 320): Order =>
   ({ id, displayId: `GS-${id}`, status, createdAt, items: [{ id: "i1", menuItemId: "m1", name: "Thali", quantity: 2, price: 100, isVeg: true, totalItemPrice: 200 }, { id: "i2", menuItemId: "m2", name: "Roti", quantity: 1, price: 20, isVeg: true, totalItemPrice: 20 }], pricing: { grandTotal } } as unknown as Order);
@@ -82,4 +82,20 @@ test("againOffOf: off when the kitchen is closed or an Order again is running; o
   assert.equal(againOffOf(words, false), true);
   assert.equal(againOffOf(null, true), true);
   assert.equal(againOffOf(null, false), false);
+});
+
+test("S29b groups (web OrdersScreen.tsx 21-26, d7bd130): newest first, one group per kitchen; the kitchen cooking now first, the others by their newest order, no kitchen last", () => {
+  const o = (id: string, at: string, kitchenId?: string) => ({ id, createdAt: at, kitchenId }) as never;
+  const list = [
+    o("a1", "2026-12-01T10:00:00Z", "kA"),
+    o("n1", "2026-12-09T10:00:00Z"),            // an old row with no kitchen
+    o("b1", "2026-12-05T10:00:00Z", "kB"),
+    o("c1", "2026-12-07T10:00:00Z", "kC"),
+    o("b2", "2026-12-08T10:00:00Z", "kB"),
+    o("a2", "2026-12-03T10:00:00Z", "kA"),
+  ];
+  const ids = (g: [string, { id: string }[]][]) => g.map(([k, os]) => [k, os.map((x) => x.id)]);
+  assert.deepEqual(ids(groups(list, "kA")), [["kA", ["a2", "a1"]], ["kB", ["b2", "b1"]], ["kC", ["c1"]], ["", ["n1"]]]);
+  assert.deepEqual(ids(groups(list, null)), [["kB", ["b2", "b1"]], ["kC", ["c1"]], ["kA", ["a2", "a1"]], ["", ["n1"]]]);
+  assert.deepEqual(ids(groups([], "kA")), []);
 });

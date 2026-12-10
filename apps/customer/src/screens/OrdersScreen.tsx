@@ -94,6 +94,14 @@ export const ordersLayout = ({ theme, color, size }: InkTokens) =>
   }) as const;
 
 /** Web App.tsx 1297 (d7bd1305, S17e): Order again is off while the kitchen is closed, or while one Order again runs. */
+/** S29b, web OrdersScreen.tsx 21-26 (d7bd130): newest first, one group per kitchen (no kitchen is ""). The kitchen that cooks
+ *  for the place now comes first; the others follow, the one with the newest order first; orders with no kitchen sit last. */
+export function groups<O extends Pick<Order, "createdAt" | "kitchenId">>(orders: O[], now: string | null): [string, O[]][] {
+  const by = new Map<string, O[]>();
+  for (const o of [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) by.set(o.kitchenId ?? "", [...(by.get(o.kitchenId ?? "") ?? []), o]);
+  const rank = (id: string) => (id === now ? 0 : id === "" ? 2 : 1);
+  return [...by.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));   // a stable sort keeps the newest-first order among the others
+}
 export const againOffOf = (closed: { main: string; sub: string } | null, busy: boolean): boolean => !!closed || busy;
 
 export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = false, kitchenName, onOpen, onAgain, againOff = false, onMenu }) => {
