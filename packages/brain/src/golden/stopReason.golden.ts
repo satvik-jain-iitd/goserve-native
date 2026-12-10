@@ -11,6 +11,7 @@ const rows = (actor: StopActor, code: StopCode, en: Two, hiLatn: Two, hiDeva: Tw
   ...hiLatn.map((words) => ({ words, actor, code, script: "hi-Latn" as const, hard: false, madeUp: true })),
   ...hiDeva.map((words) => ({ words, actor, code, script: "hi-Deva" as const, hard: false, madeUp: true })),
 ];
+const hard = (words: string, actor: StopActor, code: StopCode, script: ReasonScript): ReasonGoldenRow => ({ words, actor, code, script, hard: true, madeUp: true });
 const junk = (words: string, actor: StopActor, script: ReasonScript): ReasonGoldenRow => ({ words, actor, code: "unknown", script, hard: false, madeUp: true });
 
 export const STOP_REASON_GOLDEN: readonly ReasonGoldenRow[] = Object.freeze([
@@ -43,4 +44,38 @@ export const STOP_REASON_GOLDEN: readonly ReasonGoldenRow[] = Object.freeze([
   junk("ठीक है", "customer", "hi-Deva"),
   junk("हम्म", "kitchen", "hi-Deva"),
   junk("अच्छा", "rider", "hi-Deva"),
+  // A2-S29: hard rows. A "not", two reasons in one line, or a spelling slip. Coded as a careful person would; "unknown" when no one could tell.
+  hard("Paneer is not finished, the gas is off", "kitchen", "kitchen_problem", "en"),
+  hard("Not busy at all, but no power since noon", "kitchen", "kitchen_problem", "en"),
+  hard("Too many orders and the dal is also over", "kitchen", "unknown", "en"),
+  hard("kichen bizy, cant take", "kitchen", "too_busy", "en"),
+  hard("I did not order this, my son pressed it", "customer", "ordered_by_mistake", "en"),
+  hard("Not late, I just dont want it now", "customer", "changed_mind", "en"),
+  hard("its takin forevr", "customer", "too_slow", "en"),
+  hard("Customer was home but said no to the food", "rider", "refused_at_door", "en"),
+  hard("adress wrng, could not reach", "rider", "address_not_found", "en"),
+  hard("No rider, and the customer also called to cancel", "admin", "unknown", "en"),
+  hard("Not a test, the customer wants it cancelled", "admin", "customer_asked", "en"),
+  hard("Paneer hai, par gas khatam ho gayi", "kitchen", "kitchen_problem", "hi-Latn"),
+  hard("Paneer khatam nahi hua, gas band hai", "kitchen", "kitchen_problem", "hi-Latn"),
+  hard("roti khtm ho gyi", "kitchen", "dish_finished", "hi-Latn"),
+  hard("rush nahi hai, bas aaj jaldi band kar rahe", "kitchen", "closing", "hi-Latn"),
+  hard("der bhi ho gayi aur mann bhi badal gaya", "customer", "unknown", "hi-Latn"),
+  hard("galti se nahi, soch samajh ke cancel kiya, ab nahi chahiye", "customer", "changed_mind", "hi-Latn"),
+  hard("bht late ho gya", "customer", "too_slow", "hi-Latn"),
+  hard("ghar pe tha, par lene se mana kar diya", "rider", "refused_at_door", "hi-Latn"),
+  hard("darwaza band, phone bhi nahi utha raha", "rider", "not_at_home", "hi-Latn"),
+  hard("rider mil gaya tha, par kitchen nahi bana payega", "admin", "kitchen_cannot_cook", "hi-Latn"),
+  hard("ordr nakli lag raha", "admin", "not_a_real_order", "hi-Latn"),
+  hard("पनीर खत्म नहीं हुआ, गैस बंद है", "kitchen", "kitchen_problem", "hi-Deva"),
+  hard("बिजी नहीं हैं, बस आज जल्दी बंद कर रहे", "kitchen", "closing", "hi-Deva"),
+  hard("दाल ख़तम", "kitchen", "dish_finished", "hi-Deva"),
+  hard("बहुत ऑर्डर हैं और गैस भी नहीं है", "kitchen", "unknown", "hi-Deva"),
+  hard("गलती से नहीं किया, बस अब नहीं चाहिए", "customer", "changed_mind", "hi-Deva"),
+  hard("बहोत देर हो गयी", "customer", "too_slow", "hi-Deva"),
+  hard("ग्राहक घर पर था पर खाना नहीं लिया", "rider", "refused_at_door", "hi-Deva"),
+  hard("पता सही था पर कोई दरवाज़ा नहीं खोला", "rider", "not_at_home", "hi-Deva"),
+  hard("राइडर है, पर ग्राहक ने फोन करके मना किया", "admin", "customer_asked", "hi-Deva"),
+  hard("टेस्ट नहीं है, किचन ने मना कर दिया", "admin", "kitchen_cannot_cook", "hi-Deva"),
+  hard("गड़बड़ है", "rider", "unknown", "hi-Deva"),
 ]);
