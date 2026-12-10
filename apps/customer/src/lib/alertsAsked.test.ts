@@ -3,7 +3,7 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
-import { loadAsked, markAsked, readOff, turnOnFailed, writeOff } from "./alertsAsked";
+import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./alertsAsked";
 
 test("the ask is marked once under web's key and stays marked", () => {
   const store = memoryStore();
@@ -45,4 +45,14 @@ test("turnOnFailed: on and saved (or on in the stand-in) is a success; anything 
   assert.equal(turnOnFailed("on", true, null), true, "no device token");
   assert.equal(turnOnFailed("blocked", true, null), true);
   assert.equal(turnOnFailed("ask", false, null), true);
+});
+
+// S10d: a tap is answered where the eye is. Web App.tsx 329 (d7bd1305) ALERTS_FAILED when the phone said on but the turn-on failed;
+// a blocked phone keeps native's own blocked words; anything else says nothing.
+test("turnOnLine: web's failure words when the phone said on; the blocked words on a blocked phone; else none", () => {
+  const BLOCKED = "Alerts are blocked on this phone. Allow notifications in the phone's settings.";
+  assert.equal(turnOnLine(true, "on", false), "Could not turn alerts on. Try again in a minute.");
+  assert.equal(turnOnLine(true, "blocked", true), BLOCKED);
+  assert.equal(turnOnLine(true, "ask", false), null);
+  assert.equal(turnOnLine(false, "on", false), null);
 });

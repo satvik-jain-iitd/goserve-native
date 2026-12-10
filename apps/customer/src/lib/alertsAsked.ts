@@ -24,3 +24,10 @@ export const writeOff = (off: boolean, store: InkStore = appStore()): void => {
 /** S10c, web App.tsx 425, 428 (d7bd1305): a turn-on fails unless the phone said on and, in a live build, the server saved this
  *  phone's device (`saved`: null when there was no device token). A failed turn-on writes "off" back. */
 export const turnOnFailed = (st: string, live: boolean, saved: boolean | null): boolean => st !== "on" || (live && saved !== true);
+
+/** S10d: the words under the Account switch after a turn-on. Web App.tsx 329 (d7bd1305) ALERTS_FAILED when the phone said on but
+ *  the turn-on failed; native's own blocked words when the phone was blocked before the tap; else none. */
+export const ALERTS_FAILED = "Could not turn alerts on. Try again in a minute.";
+const BLOCKED = "Alerts are blocked on this phone. Allow notifications in the phone's settings.";
+export const turnOnLine = (failed: boolean, st: string, wasBlocked: boolean): string | null =>
+  !failed ? null : st === "on" ? ALERTS_FAILED : wasBlocked ? BLOCKED : null;

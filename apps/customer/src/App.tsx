@@ -29,7 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
-import { loadAsked, markAsked, readOff, turnOnFailed, writeOff } from "./lib/alertsAsked";
+import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -101,7 +101,7 @@ const CustomerAppContent: React.FC = () => {
   const [alertsError, setAlertsError] = useState<string | null>(null);
   const [pushToken, setPushToken] = useState<string | null>(null);
   useEffect(() => { void alertsState().then((st) => setAlertsNow(st === "on" ? (readOff() ? "ask" : "on") : st === "blocked" ? "off" : "ask")); }, []);   // FND-0171: turned off here stays off
-  const turnOnAlerts = async (): Promise<boolean> => {
+  const turnOnAlerts = async (): Promise<{ failed: boolean; st: string }> => {
     writeOff(false);   // web allowReminder: on clears the mark first
     const st = await askAlerts();
     setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask");
@@ -113,11 +113,11 @@ const CustomerAppContent: React.FC = () => {
     const failed = turnOnFailed(st, apiClient.live, saved);
     if (failed) writeOff(true);   // S10c (web App.tsx 425, 428): no device row saved, so the next start does not show on
     if (failed && st === "on") setAlertsNow("ask");
-    return !failed;
+    return { failed, st };
   };
   const toggleAlerts = async () => {
     setAlertsError(null);
-    if (alertsNow !== "on") { if (!(await turnOnAlerts()) && alertsNow === "off") setAlertsError("Alerts are blocked on this phone. Allow notifications in the phone's settings."); return; }
+    if (alertsNow !== "on") { const r = await turnOnAlerts(); setAlertsError(turnOnLine(r.failed, r.st, alertsNow === "off")); return; }   // S10d: the tap is answered
     if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
     writeOff(true);   // FND-0171: "off" is kept on the phone (web writeOff)
     setAlertsNow("ask");
