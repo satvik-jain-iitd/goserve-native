@@ -14,7 +14,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient, liveFeedback, liveOrder } from "@goserve/api-client";
+import { apiClient, liveAddresses, liveFeedback, liveOrder } from "@goserve/api-client";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
@@ -80,7 +80,6 @@ const CustomerAppContent: React.FC = () => {
   // Live data (the test server, when the build has it): the sign-in and the menu's saved copy live in the app's saved
   // values, and the place decides the kitchen and its menu (web resolveArea). With the sample data both are no-ops.
   useState(() => apiClient.useStore(appStore()));
-  useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
   const loginWays = useLoginWays(apiClient.live);
   const [supportPhone, setSupportPhone] = useState<string | null>(null);
   // Web lib/feedback + orders.sendFeedback (live builds): the note goes to feedback_save_v3; with no network it is kept on the
@@ -102,7 +101,14 @@ const CustomerAppContent: React.FC = () => {
   useEffect(() => {
     if (!apiClient.live) return;
     let alive = true;
-    void apiClient.signedIn().then((w) => { if (!alive || !w) return; setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); if (w.signedIn) void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); }); });
+    void apiClient.signedIn().then((w) => {
+      if (!alive || !w) return;
+      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name);
+      if (!w.signedIn) return;
+      void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); });
+      // Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
+      void liveAddresses.listAddresses().then((list) => { if (!alive || !list) return; setSaved(list); });
+    });
     const stop = apiClient.onSessionEnded(() => setSignedIn(false));
     return () => { alive = false; stop(); };
   }, []);
@@ -164,6 +170,12 @@ const CustomerAppContent: React.FC = () => {
   }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
+  // The place decides the kitchen: its pin code, and its point when it has one (a kitchen's reach, web servesPlace).
+  useEffect(() => {
+    if (!pin) return;
+    const at = address.location;
+    apiClient.setPlace(pin, at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude) && (at.latitude !== 0 || at.longitude !== 0) ? { lat: at.latitude, lng: at.longitude } : undefined);
+  }, [pin, address.location?.latitude, address.location?.longitude]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Parity builds only (the Android picture rig): a link opens a screen past sign-in, with a place and, for the Bill,
   // one dish, so a flow can photograph it. A shipped build ignores the link (useParityLinks is off there).
@@ -200,6 +212,7 @@ const CustomerAppContent: React.FC = () => {
     if (!hasPoint(row)) { setShowDeliverTo(false); setPinMap({ center: HUB, edit: row }); return; }
     const used = { ...row, last_used_at: new Date().toISOString() };
     setSaved((list) => list.map((x) => (x.id === used.id ? used : x)));
+    if (apiClient.live) void liveAddresses.touchAddress(used.id).catch(() => {});   // web touchAddress: the row is the newest used
     setShowDeliverTo(false);
     setPinMap(null);
     usePlace(used);
@@ -220,6 +233,11 @@ const CustomerAppContent: React.FC = () => {
     const e = pinMap?.edit;
     const row: SavedAddress = { id: e?.id ?? `addr-${Date.now()}`, label: a.label, address: a.address, pin: a.pin, lat: a.from.lat, lng: a.from.lng, last_used_at: new Date().toISOString(), house: a.house, landmark: a.landmark };
     setSaved((list) => (e ? list.map((x) => (x.id === e.id ? row : x)) : [row, ...list]));
+    if (apiClient.live) {   // web addAddress / editAddress: the server's row (and its id) replaces the one made here
+      const input = { label: a.label, address: a.address, pin: a.pin, lat: a.from.lat, lng: a.from.lng, house: a.house, landmark: a.landmark };
+      if (e) void liveAddresses.editAddress(e.id, input).catch(() => false);
+      else void liveAddresses.addAddress(input).then((got) => { if (got) { setSaved((list) => list.map((x) => (x.id === row.id ? got : x))); setSelectedId((cur) => (cur === row.id ? got.id : cur)); } }).catch(() => {});
+    }
     setPinMap(null);
     if (e && e.id !== selectedId) { setShowDeliverTo(true); return; }   // an edit of a row that is not the place: back to the list
     setShowDeliverTo(false);
@@ -229,6 +247,7 @@ const CustomerAppContent: React.FC = () => {
   const dropSaved = (id: string) => {
     const rest = saved.filter((x) => x.id !== id);
     setSaved(rest);
+    if (apiClient.live) void liveAddresses.removeAddress(id).catch(() => false);
     if (id === selectedId) { const next = lastUsed(rest.filter(hasPoint)); if (next) usePlace(next); else setSelectedId(null); }
   };
 
