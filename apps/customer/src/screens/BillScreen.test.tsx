@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
 import { liveOrder } from "@goserve/api-client";
-import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName, startPhone } from "./BillScreen";
+import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName, shownPhone, startPhone } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
 
 // Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
@@ -169,4 +169,11 @@ test("startPhone: the address phone, else the customer's phone, ten digits", () 
   assert.equal(startPhone("", "9811012345"), "9811012345");
   assert.equal(startPhone(undefined, "919811012345"), "9811012345");
   assert.equal(startPhone("", ""), "");
+});
+
+test("S19c shownPhone: a phone that comes late fills the field until the customer types; then the typed one stays", () => {
+  assert.equal(shownPhone("", "", false), "");                     // the Bill opens before the phone is known
+  assert.equal(shownPhone("", "9811012345", false), "9811012345"); // it comes late: it fills the field
+  assert.equal(shownPhone("98", "9811012345", true), "98");        // the customer typed: theirs stays
+  assert.equal(shownPhone("", "9811012345", true), "");            // they cleared it: it stays empty
 });

@@ -300,12 +300,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
     // The kitchen marks a dish sold out: the open menu shows it at once.
     return realtimeBus.subscribe<MenuItem[]>("menu:updated", (items) => setMenu([...items]));
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => followClosed(() => apiClient.closedWords(), setClientClosed), []);
+  useEffect(() => followClosed(() => apiClient.closedWords(), setClientClosed), []);   // S17f-4: closing time closes the open menu, no reload
   // S17f-2: the kitchen's switch, hours and dishes follow live; the menu is read again quietly. A new kitchen restarts the watch.
   useEffect(() => {
     if (!watchId) return;
     return followMenu(watchId, watchMenu, () => apiClient.rereadMenu(), (items) => { setMenu(items); setClientClosed(apiClient.closedWords()); });
-  }, [watchId]);   // S17f-4: closing time closes the open menu, no reload
+  }, [watchId]);
 
   const closedWords = closedOf(p.closed, clientClosed);
   const closed = !!closedWords;

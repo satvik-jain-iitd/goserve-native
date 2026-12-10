@@ -29,6 +29,8 @@ export const orderName = (name: string, signInName: string): string => name.trim
  *  customer's own phone, as ten digits ("+91 98765 43210" -> "9876543210"). */
 export const startPhone = (addressPhone: string | undefined, customerPhone: string): string =>
   ((addressPhone ?? "").replace(/\D/g, "") || customerPhone.replace(/\D/g, "")).slice(-10);
+/** S19c: the field shows the saved phone (which may come after the Bill opened) until the customer types; then what they typed. */
+export const shownPhone = (typed: string, saved: string, touched: boolean): string => (touched ? typed : saved);
 
 export type DoorPaymentType = "upi_door" | "cash";
 // Web lib/doorMethods.ts: cash first, then UPI.
@@ -294,7 +296,8 @@ export interface BillScreenProps {
 export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", name, signInName, customerPhone = "", testID }) => {
   const { items, pricing, clearCart, removeItem, address, couponCode, setCouponCode, setActiveOrder } = useCart();
   const saved = startPhone(address.contactPhone, customerPhone);
-  const [phone, setPhone] = useState(saved);
+  const [typed, setTyped] = useState<string | null>(null);   // null: not typed yet (S19c)
+  const phone = shownPhone(typed ?? "", saved, typed !== null);
   // Web App.tsx: the methods Admin has on are read when the Bill opens; the pick holds while it stays on, else the first on.
   const [methods, setMethods] = useState<DoorPaymentType[] | null>(null);   // null: the read has not answered yet
   useEffect(() => { let on = true; void apiClient.getDoorMethods().then((m) => { if (on) setMethods(m); }); return () => { on = false; }; }, []);
@@ -405,7 +408,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       onChangePlace={onChangeAddress ?? onBack}
       onConfirmPlace={onChangeAddress ?? onBack}
       note={note} onNote={setNote}
-      phone={phone} savedPhone={saved} onPhone={setPhone}
+      phone={phone} savedPhone={saved} onPhone={setTyped}
       codeError={codeError} onApply={apply} onRemove={() => { setCodeError(null); setCouponCode(undefined); }}
       door={door} methods={methods ?? []} onDoor={setDoor}
       sending={sending} error={error} onSignIn={() => { setError(null); apiClient.sessionEnded(); }}
