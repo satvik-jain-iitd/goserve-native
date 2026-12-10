@@ -1,0 +1,31 @@
+# Live gaps in the customer app (audit of 11 Dec 2026)
+
+Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` note in `apps/customer/src` and `packages/api-client/src` that names a missing live behaviour. 25 of 46 notes. QA checked row 4 by hand; the rest are the implementer's read (confidence 0.7).
+
+| # | Where | What is missing in a live build | State |
+|---|---|---|---|
+| 1 | App.tsx 69, WelcomeScreen.tsx 63 | The admin's otp_login_on switch is not read (liveAuth.watchSwitch exists, unused) | open |
+| 2 | App.tsx 545-547 | Account gets no live sign-in: no name, Sign out does nothing, Continue with Google opens the OTP sheet | story S22a |
+| 3 | App.tsx 532, HomeScreen.tsx 69, 357 | No Google photo; the name in the circle may be stale | open |
+| 4 | OtpSheet.tsx 32, 125 | The OTP sheet is a stand-in: every code passes and nothing is signed in. Checked by QA: App.tsx 600-603 passes no api, and onVerified only closes the sheet. A customer sees "verified" for nothing | story S22b, before the phone build |
+| 5 | App.tsx 189 | Stale note: addresses are live now | delete the note |
+| 6 | App.tsx 433 | near is fixed; liveAddresses.nearM() is unused | open |
+| 7 | App.tsx 431, place.ts 49 | The place is never "Where you are now"; an unconfirmed point comes back confirmed | open |
+| 8 | place.ts 5 | gs-pin is not kept; gs-kitchen is not forgotten with the place | open |
+| 9 | addresses.ts 47 | No geocoder: only the kitchen's own point has words | open |
+| 10 | RecentSearchesList.tsx 49 | The place search does not ask if a kitchen delivers there | open |
+| 11 | HomeScreen.tsx 70 | No saved-address label; always "Serving at" | open |
+| 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests) | open |
+| 13 | HomeScreen.tsx 285 | "Tell me when it opens" is not stored | FND-0190, parked on the server |
+| 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | open |
+| 15 | HomeScreen.tsx 76 | "Showing the menu you saw last" never shows: fromCache is not passed | open |
+| 16 | BillScreen.tsx 169 | No swap sheet for a sold-out dish (web: only with offers on) | open |
+| 17 | BillScreen.tsx 343 | The coupon may be checked only by the local price maker | to check |
+| 18 | BillScreen.tsx 387 | One TRY_LATER line; web has one line per refusal code | to check |
+| 19 | PlacedScreen.tsx 93 | No cancelled_by: GoServe's own cancel reads "Declined" | open |
+| 20 | App.tsx 511, PlacedScreen.tsx 395 | Step times are not read; the reader exists but is not passed | open |
+| 21 | PlacedScreen.tsx 359 | No "updated N sec ago" | open |
+| 22 | eta.ts 31 | The minutes are re-read every 30 s only, no live listen | open |
+| 23 | PlacedScreen.tsx 263, 423 | No online pay; cash or UPI at the door | open, by design for now |
+| 24 | OrdersScreen.tsx 105, AccountScreen.tsx 126 | Orders are not grouped by kitchen; no live-order capsule | open |
+| 25 | App.tsx 233, 250, 549-550 | No online/offline events; the closed-app card waits for the Firebase file; Privacy and Terms are not linked | open |
