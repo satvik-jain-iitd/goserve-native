@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 11 Dec 2026, at native commit `64c4fa3` on branch `parity/port`
+- **Made:** 11 Dec 2026, at native commit `e37b070` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 138, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 65 (BUILT 62, VERIFIED 3). Checks on Android: 21.
+Work items: 66 (BUILT 63, VERIFIED 3). Checks on Android: 21.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -146,6 +146,7 @@ Work items: 65 (BUILT 62, VERIFIED 3). Checks on Android: 21.
 | WRK-0063 | fix | Small stories: the closed words (S17a), the closed kitchen's menu loads (S17b), the client's closed words (S17c), the menu shows closed (S17d), Order again is off (S17e), the Bill's phone (S19b). | FND-0193; FND-0188 | BUILT | 350f903; 4676deb; a2e1134; bbbbbbb; 0c4af3d; 773ba4b | Reviewed; all 512 unit tests pass and the customer typecheck passes. The S17 set ships together: 4676deb alone would show Add on a closed kitchen. Proof: one live run on a closed kitchen, and one Bill that shows the customer's phone. |
 | WRK-0064 | fix | Small stories: the ask is kept (S10a), off is kept (S10b), a failed turn-on writes off back (S10c), the switch shows the failure words (S10d). | FND-0170; FND-0171 | BUILT | f8ea3d4; d4a4129; 5c23cd1; 9c6da12 | Reviewed; all 518 unit tests pass and the customer typecheck passes. Proof: one run on a phone: restart shows no second ask; off stays off after a restart. |
 | WRK-0065 | fix | S5b: the push's pin reaches the card. S9: the bubble ask stacks its buttons. T1: the kitchen and rider screen tests hold the clock at one fixed noon. | FND-0173; FND-0169 | BUILT | 4c61d86; 8cf5168; 64c4fa3 | Reviewed; all 520 unit tests pass at 00:02 IST, when 6 failed before T1. Proof still needed: an Android rig run that compiles the Kotlin, and a rider picture of the ask. |
+| WRK-0066 | fix | S20a: the kitchen's catches. S20b: one shared rule, the rider's catch, and web's line for an admin cancel. | FND-0189 | BUILT | f436aa1; e37b070 | Reviewed; 521 unit tests pass; kitchen and rider typechecks pass. Proof: a live run where a refused step shows the server's line. |
 
 ## Decisions for the owner
 
@@ -192,9 +193,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 125 | 2026-12-10 | agent | Checker, Reviewer | VER-0021: the rider bubble works end to end on the rig (run 48590199234, 084a006): the bubble over the home screen, the card with its money row and both buttons, and 'Open GoServe' back to the app at 'Pick up'. FND-0167 and FND-0175 are closed; WRK-0056 is verified. `run.json` says `flows: passed`, so risk R21 is closed. Still open: the ask is a sheet with two buttons side by side (FND-0169, story S9); the drag to the cross and a real phone are not seen (WRK-0051). | `parity/android-shots b5500c3`: `rider/latest`, `docs/parity/10-verification.csv`, `docs/parity/03-findings.csv`, `docs/parity/09-work.csv`, `docs/parity/12-risks.md` | none |
 | 126 | 2026-12-10 | agent | Implementer, Reviewer | The customer app reads its kept place at the start (115c294, S15c-2), and the live flow now proves a restart: stop, open again, the place's words on the menu with no tap (8049df0, d106698, S15d). Who is signed in, the help number and the saved rows are read again after each sign-in at the wall (221a61c, S19, WRK-0061). All reviewed; all 481 unit tests pass. Nothing closes yet: FND-0177 and FND-0192 wait for one live run, and the test kitchen is closed until morning. FND-0188 stays open for the Bill's phone. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 127 | 2026-12-10 | agent | Implementer, Reviewer | The customer app reads the order's minutes from the server (d2f11e9, S16a), draws them with web's floor and hold rules (05603f9, S16a-2) and follows the open order: now, on each status change and every 30 s (91b8ae4, S16a-3). The rider's name and phone can be read for the customer's own order (db179d9, S16b-1). All reviewed; all 500 unit tests pass. New work row WRK-0062. Nothing closes yet: FND-0178 waits for the order screen to use the rider's card (S16b-2) and for one live run. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 128 | 2026-12-10 | agent | Implementer, Reviewer | The order screen uses the rider's card and a pushed order keeps it (1d815c7, adb030b). A closed kitchen: its menu loads, shows the closed words, has no Add, and Order again is off (350f903, 4676deb, a2e1134, bbbbbbb, 0c4af3d). The Bill's phone starts from the customer's phone (773ba4b). All reviewed; all 512 unit tests pass. New finding FND-0193 and work row WRK-0063. Nothing closes: all wait for one live run. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 129 | 2026-12-10 | agent | Implementer, Reviewer | The order card calls the server's rider (33229d3; it reached the remote before its review, by the reviewer's slip, and was reviewed right after: pass). Alerts: the ask is kept (f8ea3d4), off is kept (d4a4129), a failed turn-on writes off back (5c23cd1) and is said under the switch (9c6da12). All reviewed; all 518 unit tests pass. New work row WRK-0064. Nothing closes: all wait for a live run. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 130 | 2026-12-11 | agent | Implementer, Reviewer | The push card takes the push's door PIN (4c61d86). The rider's bubble ask stacks its buttons (8cf5168). The implementer found that 6 kitchen and rider tests failed just after midnight, because their orders made '10 minutes ago' fell into yesterday; the tests now hold the clock at a fixed noon (64c4fa3). All reviewed; 520 of 520 pass at 00:02 IST. New work row WRK-0065. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
+| 131 | 2026-12-11 | agent | Implementer, Reviewer | A refused kitchen or rider step now shows the server's own line, and a second tap the server calls already done is a success (f436aa1, e37b070). The rider gets web's line when the admin cancelled the order a moment before. Reviewed. New work row WRK-0066. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
