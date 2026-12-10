@@ -35,3 +35,13 @@ appId: in.goserve.customer
     visible: "No saved address yet"
     timeout: 15000
 - takeScreenshot: 04-deliver-empty
+# The pin map on the phone's own map (DEC-06): Google Maps on Android once the build has the maps key, else the tile map.
+- tapOn: "Add new address"
+- extendedWaitUntil:
+    visible: "Confirm & proceed"
+    timeout: 15000
+- assertVisible: "Move the map to set the pin"
+# The map's tiles come over the network; give them time before the picture.
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 05-pin-map

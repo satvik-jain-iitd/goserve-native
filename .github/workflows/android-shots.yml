@@ -82,9 +82,14 @@ jobs:
         continue-on-error: true
         run: npm test && npm run typecheck
 
+      # The Google Maps key (DEC-06) is read twice: by prebuild, which writes it into the Android project, and by the
+      # build, which bundles the app's settings (extra.nativeMapAndroid) into the JavaScript. Without it in both, the
+      # app keeps the tile map. The key never leaves the runner: the app file is not kept.
       - name: Generate the Android project (never kept in git)
         id: prebuild
         working-directory: apps/${{ env.APP }}
+        env:
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
         run: npx expo prebuild --platform android --no-install
 
       - uses: gradle/actions/setup-gradle@v4
@@ -92,6 +97,8 @@ jobs:
       - name: Build the app (release, with the JavaScript inside, for the emulator's processor only)
         id: build
         working-directory: apps/${{ env.APP }}/android
+        env:
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
         run: |
           set -o pipefail
           ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
@@ -118,7 +125,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: default
+          # google_apis: Google Maps needs Google Play services, which the plain image lacks (DEC-06, 10 Dec 2026).
+          target: google_apis
           emulator-boot-timeout: 900
           disable-animations: true
           # -skin: the screen is 1236 x 2745 pixels; with density 480 (set by the script) that is 412 x 915 dp at exactly 3 pixels per dp,
