@@ -1,0 +1,11 @@
+{
+  "name": "@goserve/native-google",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sign in with Google through Android's own account sheet (Credential Manager). Port of web's Play app shell, W6 / ADR-029.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  }
+}

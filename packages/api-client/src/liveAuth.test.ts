@@ -59,3 +59,19 @@ test("the otp function: the server's words on a refusal, ours only for a lost ne
   useFetch(answer(200, {}));
   assert.equal(await readMobileReady(), null);
 });
+
+test("Google in the app (web W6): the sheet's answer becomes the true line, with the way out where the mobile way is shown", async () => {
+  const { googleSignIn } = await import("./liveAuth");
+  assert.deepEqual(await googleSignIn("link", async () => "cancelled"), { ok: false, message: null });
+  assert.deepEqual(await googleSignIn("link", async () => "noaccount", true), { ok: false, message: "There is no Google account on this phone. Continue with your mobile number instead." });
+  assert.deepEqual(await googleSignIn("signin", async () => "noservices"), { ok: false, message: "Google sign-in does not work on this phone." });
+  assert.deepEqual(await googleSignIn("signin", async () => null), { ok: false, message: "Google sign-in does not work on this phone." });
+  assert.deepEqual(await googleSignIn("link", async () => "token-only"), { ok: false, message: "Could not sign in with Google. Try again." });
+  assert.deepEqual(await googleSignIn("link", async () => "a b c"), { ok: false, message: "Could not sign in with Google. Try again." });
+  // one at a time: a second tap while the sheet is open hears the same answer
+  let asked = 0;
+  const slow = () => new Promise<string>((r) => { asked++; setTimeout(() => r("cancelled"), 20); });
+  const [a, b] = await Promise.all([googleSignIn("link", slow), googleSignIn("link", slow)]);
+  assert.equal(asked, 1);
+  assert.deepEqual(a, b);
+});

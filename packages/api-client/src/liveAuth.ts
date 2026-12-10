@@ -191,3 +191,32 @@ export function watchSignOut(onEnded: () => void, c: SupabaseClient = getClient(
   const { data } = c.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT" && wasSignedIn()) onEnded(); });
   return () => data.subscription.unsubscribe();
 }
+
+// ---- Google (web lib/auth.ts googleInApp, W6 / ADR-029) ----
+// Android's own account sheet gives an ID token with the raw nonce whose hash Google signed (the native module answers
+// "token nonce" or a cause word; null where the module is not in the build). "link" (the customer app) keeps the guest, so
+// the guest's orders stay; "signin" (kitchen, rider, admin) becomes the Google user. One sign-in at a time.
+export type GoogleResult = { ok: true } | { ok: false; message: string | null };   // message null: the sheet was closed
+let googleInFlight: Promise<GoogleResult> | null = null;
+export function googleSignIn(mode: "link" | "signin", ask: () => Promise<string | null>, orMobile = false): Promise<GoogleResult> {
+  return (googleInFlight ??= googleOnce(mode, ask, orMobile ? " Continue with your mobile number instead." : "").finally(() => { googleInFlight = null; }));
+}
+async function googleOnce(mode: "link" | "signin", ask: () => Promise<string | null>, way: string): Promise<GoogleResult> {
+  const fail: GoogleResult = { ok: false, message: "Could not sign in with Google. Try again." };
+  const got = await ask();
+  if (got === "cancelled") return { ok: false, message: null };
+  if (got === "noaccount") return { ok: false, message: `There is no Google account on this phone.${way}` };
+  if (got === null || got === "noservices") return { ok: false, message: `Google sign-in does not work on this phone.${way}` };
+  const [token, nonce, extra] = got.split(" ");
+  if (!token || !nonce || extra !== undefined) return fail;
+  const creds = { provider: "google" as const, token, nonce };
+  const c = getClient();
+  try {
+    if (mode === "link") markGuest();   // story 1139: the guest finishing their own sign-in keeps the area and draft
+    let { error } = mode === "signin" ? await c.auth.signInWithIdToken(creds) : await c.auth.linkIdentity(creds);
+    if (error && mode === "link" && (error.code === "identity_already_exists" || /already linked/i.test(error.message))) ({ error } = await c.auth.signInWithIdToken(creds));   // story 635: that Google account is another user's: this phone becomes it
+    if (error) return fail;
+  } catch { return fail; }
+  claimDevice(await who(c), marks(), true);
+  return { ok: true };
+}

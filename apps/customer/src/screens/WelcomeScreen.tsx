@@ -12,6 +12,8 @@ import { GoogleG, InkGoogleButton, InkWelcome, useInk, usePageSize, welcomeKicke
 import Svg, { Path, Rect } from "react-native-svg";
 import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
 import { SignInSteps, showPhone } from "./SignInSteps";
+import { apiClient, googleWebClientId, liveAuth } from "@goserve/api-client";
+import { askGoogle } from "@goserve/native-google";
 
 export interface WelcomeScreenProps {
   onVerified: (phone: string, name?: string) => void;
@@ -70,9 +72,19 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const waysFrame = welcomeWaysFrame(width - 78, height, listed.length);   // the slip's inside: the page less 2 x (20 + 1 + 18)
   const [way, setWay] = useState<"mobile" | "email" | null>(null);   // web: the steps replace the ways on the same page
 
-  const handleGoogleSignIn = () => {
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const handleGoogleSignIn = async () => {
     setBusy(true);
-    // ponytail: no Google sign-in in native yet; the tap always passes with a sample customer. Upgrade: web lib/auth linkGoogle.
+    if (apiClient.live) {
+      // Web lib/auth googleInApp (W6, ADR-029): Android's own account sheet, linked to the guest so their orders stay.
+      setGoogleError(null);
+      const r = await liveAuth.googleSignIn("link", () => askGoogle(googleWebClientId()), listed.includes("mobile"));
+      setBusy(false);
+      if (r.ok) { const w = await apiClient.signedIn(); onVerified(w?.phone ? showPhone(w.phone) : "", w?.name ?? undefined); }
+      else if (r.message) setGoogleError(r.message);
+      return;
+    }
+    // The stand-in for picture builds: the tap passes with a sample customer.
     setTimeout(() => {
       setBusy(false);
       onVerified("+91 98110 12345", "Satvik");
@@ -99,7 +111,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <InkWelcome
         title="Sign in to start"
         sub="Then: order alerts and your address."
-        error={error}
+        error={googleError ?? error}
         art={(room) => {
           // .ui-welcome-thali: the thali is as high as the room left after its gap, never over 248; on the screen with
           // the ways a thali under 96 high is not drawn

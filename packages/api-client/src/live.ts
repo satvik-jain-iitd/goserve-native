@@ -12,6 +12,8 @@ export type KeyValue = { getItem(key: string): string | null; setItem(key: strin
 const URL_ = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const KEY_ = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const PICTURES = process.env.EXPO_PUBLIC_PARITY === "1";
+/** The Google web client (the audience the auth server checks on a Google ID token; web VITE_GOOGLE_CLIENT_ID). */
+export const googleWebClientId = (): string => process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? "";
 
 /** Real data is used: the server is set and this is not a picture build. */
 export const liveOn = (o: { url?: string; key?: string; pictures?: boolean } = {}): boolean =>
