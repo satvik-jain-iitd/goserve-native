@@ -65,6 +65,14 @@ export function pinStrips(o: { served: boolean | null; here: Place | null; pin: 
   else if (o.served === false) out.push({ kind: "error", text: "Not in our area yet" });
   return out.slice(0, 2);
 }
+/** Web PinMapScreen confirm (d7bd1305, line 128; stories 1102, 1426): the pin the lookup read goes with the place. When that
+ *  answer does not come, only a place-only yes stands; with no pin read, the place-only answer stands, whatever it is. */
+export const serveAfterLookup = <S extends { serviceable: boolean }>(placeOnly: S | null, withPin: S | null, pinRead: boolean): S | null =>
+  pinRead ? withPin ?? (placeOnly?.serviceable ? placeOnly : null) : placeOnly;
+/** Web PinMapScreen confirm (lines 133 to 136): no answer asks again (story 1426); a no with a pin read offers the invite
+ *  (board C6d), never in Edit; anything else goes on to the details. */
+export const confirmStep = (serve: { serviceable: boolean } | null, o: { edit: boolean; canInvite: boolean; pinRead: boolean }): "again" | "invite" | "details" =>
+  !serve ? "again" : !serve.serviceable && !o.edit && o.canInvite && o.pinRead ? "invite" : "details";
 /** What the rider reads: the house, a landmark as "near ...", then the words the pin gave. Empty parts are left out. */
 export const addressText = (house: string, landmark: string, words: string): string => {
   const near = landmark.trim().replace(/^near\s+(?=\S)/i, "").trim();

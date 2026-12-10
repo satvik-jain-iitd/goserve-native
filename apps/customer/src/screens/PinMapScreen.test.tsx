@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PinMapScreen, DetailsSheet, pinLayout, pinPoint } from "./PinMapScreen";
-import { HUB, addressText, boxOf, cardWords, detailsReason, isPin, locLine, locWhy, lookAt, pinStrips } from "../lib/addresses";
+import { HUB, addressText, boxOf, cardWords, confirmStep, detailsReason, isPin, locLine, locWhy, lookAt, pinStrips, serveAfterLookup } from "../lib/addresses";
 import { ink } from "@goserve/design-system";
 
 const noop = () => {};
@@ -141,4 +141,30 @@ test("the place: only the kitchen's own point has words; why the phone was not f
   assert.equal(locWhy({ code: 3 }), "slow");
   assert.equal(locWhy({}), "none");
   assert.equal(locLine("none", "move the map to your place"), "We could not find where you are. Try again, or move the map to your place.");
+});
+
+test("Confirm's answer (web PinMapScreen confirm, story 1102, 1426): the pin read wins; a failed pin answer keeps only a place-only yes", () => {
+  const yes = { serviceable: true, kitchenM: 900 }, no = { serviceable: false, kitchenM: null }, pinNo = { serviceable: false, kitchenM: null };
+  // a pin was read: its answer goes, a no too
+  assert.equal(serveAfterLookup(no, yes, true), yes);
+  assert.equal(serveAfterLookup(yes, pinNo, true), pinNo);
+  // the pin's answer did not come: only a place-only yes stands
+  assert.equal(serveAfterLookup(yes, null, true), yes);
+  assert.equal(serveAfterLookup(no, null, true), null);
+  assert.equal(serveAfterLookup(null, null, true), null);
+  // no pin read: the place-only answer stands, whatever it is
+  assert.equal(serveAfterLookup(yes, pinNo, false), yes);
+  assert.equal(serveAfterLookup(no, yes, false), no);
+  assert.equal(serveAfterLookup(null, yes, false), null);
+});
+
+test("Confirm's next step (web PinMapScreen confirm, board C6d): no answer asks again; a no with a read pin invites, never in Edit; else the details", () => {
+  const yes = { serviceable: true }, no = { serviceable: false };
+  const all = { edit: false, canInvite: true, pinRead: true };
+  assert.equal(confirmStep(null, all), "again");
+  assert.equal(confirmStep(no, all), "invite");
+  assert.equal(confirmStep(yes, all), "details");
+  assert.equal(confirmStep(no, { ...all, edit: true }), "details");
+  assert.equal(confirmStep(no, { ...all, canInvite: false }), "details");
+  assert.equal(confirmStep(no, { ...all, pinRead: false }), "details");
 });
