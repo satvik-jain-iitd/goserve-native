@@ -45,3 +45,20 @@ test("an empty day is an empty list", async () => {
 test("a row with no error text is dropped", async () => {
   assert.deepEqual(await readRefusalCodes("2026-12-14", fake({ data: [{ error: "", created_at: at("13:10") }] }).client), []);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null", async () => {
+  const rows = [{ error: "sold_out", created_at: at("13:10") }];
+  assert.equal((await readRefusalCodes("2026-12-14", bothAtOnce([rows], -1)))?.length, 1);
+  assert.equal(await readRefusalCodes("2026-12-14", bothAtOnce([rows], 0)), null);
+});

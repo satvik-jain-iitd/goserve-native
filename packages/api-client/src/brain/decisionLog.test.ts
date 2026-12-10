@@ -73,3 +73,19 @@ test("a bad row is skipped", async () => {
   const bad = { ...r(2), decision: "x" };
   assert.equal((await readDecisionLog({}, fakeLog({ data: [r(3), bad, r(1)], error: null }).client))?.length, 2);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null", async () => {
+  assert.equal((await readDecisionLog({}, bothAtOnce([[row()]], -1)))?.length, 1);
+  assert.equal(await readDecisionLog({}, bothAtOnce([[row()]], 0)), null);
+});

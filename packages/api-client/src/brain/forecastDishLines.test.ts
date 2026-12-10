@@ -39,3 +39,19 @@ test("an order with no items gives no line", async () => {
   const d = fakeDb({ orders: { data: [{ kitchen_id: "k1", created_at: "2026-12-11T13:05:00+05:30", items: null }] } });
   assert.deepEqual(await readForecastDishLines(FROM, TO, d.client), []);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null", async () => {
+  assert.notEqual(await readForecastDishLines(FROM, TO, bothAtOnce([orders], -1)), null);
+  assert.equal(await readForecastDishLines(FROM, TO, bothAtOnce([orders], 0)), null);
+});
