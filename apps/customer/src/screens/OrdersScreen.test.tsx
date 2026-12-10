@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { OrdersScreen, when, dishes, word } from "./OrdersScreen";
+import { OrdersScreen, againOffOf, when, dishes, word } from "./OrdersScreen";
 
 const order = (id: string, status: Order["status"], createdAt: string, grandTotal = 320): Order =>
   ({ id, displayId: `GS-${id}`, status, createdAt, items: [{ id: "i1", menuItemId: "m1", name: "Thali", quantity: 2, price: 100, isVeg: true, totalItemPrice: 200 }, { id: "i2", menuItemId: "m2", name: "Roti", quantity: 1, price: 20, isVeg: true, totalItemPrice: 20 }], pricing: { grandTotal } } as unknown as Order);
@@ -74,4 +74,12 @@ test("OrdersScreen: web's numbers (state orders at 62d2cf4, as a phone draws it)
     assert.deepEqual([s.again.width, s.again.minHeight, s.again.paddingHorizontal, s.againText.fontSize], [112, 44, 8, 14]);
     assert.equal(s.bad.color, t.color.mdError);
   }
+});
+
+// S17e: web App.tsx 1297 (d7bd1305): Order again is off while the place's kitchen is closed, or while one Order again runs.
+test("againOffOf: off when the kitchen is closed or an Order again is running; on otherwise", () => {
+  const words = { main: "Kitchen closed.", sub: "Please look again soon." };
+  assert.equal(againOffOf(words, false), true);
+  assert.equal(againOffOf(null, true), true);
+  assert.equal(againOffOf(null, false), false);
 });

@@ -17,7 +17,7 @@ import { PlacedScreen } from "./screens/PlacedScreen";
 import { apiClient, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
-import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
+import { OrdersScreen, againOffOf, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { searchPlaces } from "./lib/geo";
@@ -204,13 +204,20 @@ const CustomerAppContent: React.FC = () => {
   }, [currentScreen]);
 
   // Order again: the same dishes go into the bill. A dish that left the menu is skipped.
+  // S17e (web App.tsx 1297): nothing is added while the kitchen is closed, or while one Order again runs.
+  const [againBusy, setAgainBusy] = useState(false);
   const handleOrderAgain = async (o: Order) => {
-    const menu = await apiClient.getMenu();
-    for (const line of o.items) {
-      const dish = menu.find((m) => m.id === line.menuItemId);
-      if (dish) for (let n = 0; n < line.quantity; n++) addItem(dish);
-    }
-    setCurrentScreen("cart");
+    if (againOffOf(apiClient.closedWords(), againBusy)) return;
+    setAgainBusy(true);
+    try {
+      const menu = await apiClient.getMenu();
+      if (apiClient.closedWords()) return;   // the read found the kitchen closed
+      for (const line of o.items) {
+        const dish = menu.find((m) => m.id === line.menuItemId);
+        if (dish) for (let n = 0; n < line.quantity; n++) addItem(dish);
+      }
+      setCurrentScreen("cart");
+    } finally { setAgainBusy(false); }
   };
 
   // ponytail: web online/offline events only; native needs @react-native-community/netinfo (not installed).
@@ -500,6 +507,7 @@ const CustomerAppContent: React.FC = () => {
             kitchenName="GoServe Central Patna"
             onOpen={(o) => { setOpenOrderId(o.id); setCurrentScreen("tracking"); }}
             onAgain={handleOrderAgain}
+            againOff={againOffOf(apiClient.closedWords(), againBusy)}
             onMenu={() => setCurrentScreen("home")}
           />
         )}

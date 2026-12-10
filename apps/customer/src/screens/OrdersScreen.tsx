@@ -93,6 +93,9 @@ export const ordersLayout = ({ theme, color, size }: InkTokens) =>
     allText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
   }) as const;
 
+/** Web App.tsx 1297 (d7bd1305, S17e): Order again is off while the kitchen is closed, or while one Order again runs. */
+export const againOffOf = (closed: { main: string; sub: string } | null, busy: boolean): boolean => !!closed || busy;
+
 export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = false, kitchenName, onOpen, onAgain, againOff = false, onMenu }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
