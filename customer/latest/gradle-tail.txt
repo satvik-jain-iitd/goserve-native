@@ -44,7 +44,6 @@
 > Task :expo-dom-webview:mergeReleaseConsumerProguardFiles
 > Task :expo-dom-webview:mergeReleaseJavaResource
 > Task :expo-dom-webview:syncReleaseLibJars
-> Task :app:minifyReleaseWithR8
 > Task :expo-dom-webview:bundleReleaseLocalLintAar
 > Task :goserve-native-google:checkReleaseAarMetadata
 > Task :goserve-native-google:stripReleaseDebugSymbols NO-SOURCE
@@ -108,6 +107,7 @@
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-webview:writeReleaseLintModelMetadata
+> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
 > Task :expo:generateReleaseLintVitalModel
 > Task :expo-constants:generateReleaseLintVitalModel
@@ -186,7 +186,7 @@
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796895040107.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796901683710.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 13m 48s
-623 actionable tasks: 623 executed
+BUILD SUCCESSFUL in 18m 29s
+624 actionable tasks: 624 executed

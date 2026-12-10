@@ -2,6 +2,9 @@
   "command" : {
     "defineVariablesCommand" : {
       "env" : {
+        "E2E_CUSTOMER_EMAIL" : "[test account]",
+        "E2E_CUSTOMER_PASSWORD" : "[test account]",
+        "E2E_ON" : "1",
         "MAESTRO_CLI_NO_ANALYTICS" : "1",
         "MAESTRO_FILENAME" : "first-screen",
         "MAESTRO_DEVICE_UDID" : "emulator-5554",
@@ -13,13 +16,16 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896118557,
-    "duration" : 11,
+    "timestamp" : 1796903150540,
+    "duration" : 0,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
         "env" : {
+          "E2E_CUSTOMER_EMAIL" : "[test account]",
+          "E2E_CUSTOMER_PASSWORD" : "[test account]",
+          "E2E_ON" : "1",
           "MAESTRO_CLI_NO_ANALYTICS" : "1",
           "MAESTRO_FILENAME" : "first-screen",
           "MAESTRO_DEVICE_UDID" : "emulator-5554",
@@ -41,8 +47,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896118572,
-    "duration" : 1,
+    "timestamp" : 1796903150543,
+    "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -64,8 +70,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896118573,
-    "duration" : 9469,
+    "timestamp" : 1796903150543,
+    "duration" : 7177,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +97,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796896128042,
-    "duration" : 7667,
+    "timestamp" : 1796903157720,
+    "duration" : 7420,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -124,8 +130,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896138090,
-    "duration" : 3892,
+    "timestamp" : 1796903165885,
+    "duration" : 1793,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -149,8 +155,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896141983,
-    "duration" : 329,
+    "timestamp" : 1796903167678,
+    "duration" : 108,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -179,8 +185,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896142313,
-    "duration" : 433,
+    "timestamp" : 1796903167786,
+    "duration" : 111,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -204,8 +210,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796896142747,
-    "duration" : 1096,
+    "timestamp" : 1796903167898,
+    "duration" : 699,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
