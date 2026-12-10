@@ -3,7 +3,7 @@
     "defineVariablesCommand" : {
       "env" : {
         "MAESTRO_CLI_NO_ANALYTICS" : "1",
-        "MAESTRO_FILENAME" : "onboarding",
+        "MAESTRO_FILENAME" : "night",
         "MAESTRO_DEVICE_UDID" : "emulator-5554",
         "MAESTRO_SHARD_ID" : "1",
         "MAESTRO_SHARD_INDEX" : "0"
@@ -13,15 +13,15 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863461687,
-    "duration" : 4,
+    "timestamp" : 1796864808270,
+    "duration" : 1,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
         "env" : {
           "MAESTRO_CLI_NO_ANALYTICS" : "1",
-          "MAESTRO_FILENAME" : "onboarding",
+          "MAESTRO_FILENAME" : "night",
           "MAESTRO_DEVICE_UDID" : "emulator-5554",
           "MAESTRO_SHARD_ID" : "1",
           "MAESTRO_SHARD_INDEX" : "0"
@@ -41,7 +41,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863461693,
+    "timestamp" : 1796864808272,
     "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863461693,
-    "duration" : 1986,
+    "timestamp" : 1796864808272,
+    "duration" : 1592,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +91,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796863463680,
-    "duration" : 7226,
+    "timestamp" : 1796864809865,
+    "duration" : 7146,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -117,6 +117,30 @@
   }
 }, {
   "command" : {
+    "openLinkCommand" : {
+      "link" : "goserve-customer://parity?theme=night",
+      "autoVerify" : false,
+      "browser" : false,
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1796864817436,
+    "duration" : 827,
+    "sequenceNumber" : 4,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "openLinkCommand" : {
+        "link" : "goserve-customer://parity?theme=night",
+        "autoVerify" : false,
+        "browser" : false,
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
@@ -129,9 +153,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863471779,
-    "duration" : 137,
-    "sequenceNumber" : 4,
+    "timestamp" : 1796864818264,
+    "duration" : 68,
+    "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -144,6 +168,30 @@
         "optional" : false
       }
     }
+  }
+}, {
+  "command" : {
+    "takeScreenshotCommand" : {
+      "path" : "11-welcome-night",
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1796864818332,
+    "duration" : 318,
+    "sequenceNumber" : 6,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "takeScreenshotCommand" : {
+        "path" : "11-welcome-night",
+        "optional" : false
+      }
+    },
+    "artifacts" : [ {
+      "type" : "TAKE_SCREENSHOT",
+      "path" : "takeScreenshot/11-welcome-night.png"
+    } ]
   }
 }, {
   "command" : {
@@ -160,9 +208,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863471917,
-    "duration" : 3352,
-    "sequenceNumber" : 5,
+    "timestamp" : 1796864818651,
+    "duration" : 3037,
+    "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -173,36 +221,6 @@
         "retryIfNoChange" : false,
         "waitUntilVisible" : false,
         "longPress" : false,
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "assertConditionCommand" : {
-      "condition" : {
-        "visible" : {
-          "textRegex" : "Get order alerts",
-          "optional" : false
-        }
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1796863475270,
-    "duration" : 56,
-    "sequenceNumber" : 6,
-    "depth" : 0,
-    "evaluatedCommand" : {
-      "assertConditionCommand" : {
-        "condition" : {
-          "visible" : {
-            "textRegex" : "Get order alerts",
-            "optional" : false
-          }
-        },
         "optional" : false
       }
     }
@@ -222,9 +240,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863475326,
-    "duration" : 118,
-    "sequenceNumber" : 7,
+    "timestamp" : 1796864821689,
+    "duration" : 80,
+    "sequenceNumber" : 8,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -241,76 +259,26 @@
   }
 }, {
   "command" : {
-    "assertConditionCommand" : {
-      "condition" : {
-        "visible" : {
-          "textRegex" : "I'll check the app myself",
-          "optional" : false
-        }
-      },
+    "takeScreenshotCommand" : {
+      "path" : "12-alerts-ask-night",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863475445,
-    "duration" : 125,
-    "sequenceNumber" : 8,
-    "depth" : 0,
-    "evaluatedCommand" : {
-      "assertConditionCommand" : {
-        "condition" : {
-          "visible" : {
-            "textRegex" : "I'll check the app myself",
-            "optional" : false
-          }
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "waitForAnimationToEndCommand" : {
-      "timeout" : "5000",
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1796863475571,
-    "duration" : 1556,
+    "timestamp" : 1796864821770,
+    "duration" : 341,
     "sequenceNumber" : 9,
     "depth" : 0,
     "evaluatedCommand" : {
-      "waitForAnimationToEndCommand" : {
-        "timeout" : "5000",
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "takeScreenshotCommand" : {
-      "path" : "02-alerts-ask",
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1796863477128,
-    "duration" : 209,
-    "sequenceNumber" : 10,
-    "depth" : 0,
-    "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "02-alerts-ask",
+        "path" : "12-alerts-ask-night",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/02-alerts-ask.png"
+      "path" : "takeScreenshot/12-alerts-ask-night.png"
     } ]
   }
 }, {
@@ -328,9 +296,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863477337,
-    "duration" : 2555,
-    "sequenceNumber" : 11,
+    "timestamp" : 1796864822111,
+    "duration" : 2417,
+    "sequenceNumber" : 10,
     "depth" : 0,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -341,36 +309,6 @@
         "retryIfNoChange" : false,
         "waitUntilVisible" : false,
         "longPress" : false,
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "assertConditionCommand" : {
-      "condition" : {
-        "visible" : {
-          "textRegex" : "Where does the food go?",
-          "optional" : false
-        }
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1796863479892,
-    "duration" : 131,
-    "sequenceNumber" : 12,
-    "depth" : 0,
-    "evaluatedCommand" : {
-      "assertConditionCommand" : {
-        "condition" : {
-          "visible" : {
-            "textRegex" : "Where does the food go?",
-            "optional" : false
-          }
-        },
         "optional" : false
       }
     }
@@ -390,9 +328,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863480024,
-    "duration" : 212,
-    "sequenceNumber" : 13,
+    "timestamp" : 1796864824528,
+    "duration" : 143,
+    "sequenceNumber" : 11,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -409,118 +347,135 @@
   }
 }, {
   "command" : {
-    "assertConditionCommand" : {
-      "condition" : {
-        "visible" : {
-          "textRegex" : "Search for my address",
-          "optional" : false
-        }
-      },
+    "takeScreenshotCommand" : {
+      "path" : "13-first-open-ask-night",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863480237,
-    "duration" : 168,
-    "sequenceNumber" : 14,
+    "timestamp" : 1796864824671,
+    "duration" : 213,
+    "sequenceNumber" : 12,
     "depth" : 0,
     "evaluatedCommand" : {
-      "assertConditionCommand" : {
-        "condition" : {
-          "visible" : {
-            "textRegex" : "Search for my address",
-            "optional" : false
-          }
-        },
+      "takeScreenshotCommand" : {
+        "path" : "13-first-open-ask-night",
+        "optional" : false
+      }
+    },
+    "artifacts" : [ {
+      "type" : "TAKE_SCREENSHOT",
+      "path" : "takeScreenshot/13-first-open-ask-night.png"
+    } ]
+  }
+}, {
+  "command" : {
+    "stopAppCommand" : {
+      "appId" : "in.goserve.customer",
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1796864824884,
+    "duration" : 40,
+    "sequenceNumber" : 13,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "stopAppCommand" : {
+        "appId" : "in.goserve.customer",
         "optional" : false
       }
     }
   }
 }, {
   "command" : {
-    "takeScreenshotCommand" : {
-      "path" : "03-first-open-ask",
+    "launchAppCommand" : {
+      "appId" : "in.goserve.customer",
+      "clearState" : false,
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863480406,
-    "duration" : 233,
-    "sequenceNumber" : 15,
+    "timestamp" : 1796864824924,
+    "duration" : 1381,
+    "sequenceNumber" : 14,
     "depth" : 0,
     "evaluatedCommand" : {
-      "takeScreenshotCommand" : {
-        "path" : "03-first-open-ask",
+      "launchAppCommand" : {
+        "appId" : "in.goserve.customer",
+        "clearState" : false,
         "optional" : false
       }
-    },
-    "artifacts" : [ {
-      "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/03-first-open-ask.png"
-    } ]
+    }
   }
 }, {
   "command" : {
     "tapOnElement" : {
       "selector" : {
-        "textRegex" : "Search for my address",
-        "optional" : false
+        "textRegex" : "Wait",
+        "optional" : true
       },
       "retryIfNoChange" : false,
       "waitUntilVisible" : false,
       "longPress" : false,
-      "optional" : false
+      "optional" : true
     }
   },
   "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1796863480640,
-    "duration" : 3122,
-    "sequenceNumber" : 16,
+    "status" : "WARNED",
+    "timestamp" : 1796864826305,
+    "duration" : 7187,
+    "sequenceNumber" : 15,
     "depth" : 0,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
-          "textRegex" : "Search for my address",
-          "optional" : false
+          "textRegex" : "Wait",
+          "optional" : true
         },
         "retryIfNoChange" : false,
         "waitUntilVisible" : false,
         "longPress" : false,
-        "optional" : false
+        "optional" : true
       }
-    }
+    },
+    "artifacts" : [ {
+      "type" : "SCREEN_HIERARCHY",
+      "path" : "screen-hierarchy/step-016-tapOnElement-Wait.json"
+    }, {
+      "type" : "SCREENSHOT",
+      "path" : "screenshots/step-016-tapOnElement-Wait.png"
+    } ]
   }
 }, {
   "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
-          "textRegex" : "No saved address yet",
+          "textRegex" : "Continue with Google",
           "optional" : false
         }
       },
-      "timeout" : "15000",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863483762,
-    "duration" : 1038,
-    "sequenceNumber" : 17,
+    "timestamp" : 1796864833912,
+    "duration" : 104,
+    "sequenceNumber" : 16,
     "depth" : 0,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
           "visible" : {
-            "textRegex" : "No saved address yet",
+            "textRegex" : "Continue with Google",
             "optional" : false
           }
         },
-        "timeout" : "15000",
         "optional" : false
       }
     }
@@ -528,25 +483,25 @@
 }, {
   "command" : {
     "takeScreenshotCommand" : {
-      "path" : "04-deliver-empty",
+      "path" : "14-welcome-night-again",
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796863484806,
-    "duration" : 454,
-    "sequenceNumber" : 18,
+    "timestamp" : 1796864834017,
+    "duration" : 359,
+    "sequenceNumber" : 17,
     "depth" : 0,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
-        "path" : "04-deliver-empty",
+        "path" : "14-welcome-night-again",
         "optional" : false
       }
     },
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
-      "path" : "takeScreenshot/04-deliver-empty.png"
+      "path" : "takeScreenshot/14-welcome-night-again.png"
     } ]
   }
 } ]

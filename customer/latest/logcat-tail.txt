@@ -1,16 +1,15 @@
 --------- beginning of main
-12-10 00:45:45.752  3487  3509 I ReactNativeJS: Running "main"
+12-10 01:07:08.030  3422  3443 I ReactNativeJS: Running "main"
 --------- beginning of system
-12-10 00:45:46.563   512  1852 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 00:45:51.822   512   544 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-10 00:45:51.847   512   544 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
-12-10 00:45:51.897   512  3419 E IPCThreadState: Binder transaction failure: 167667/29189/-3
-12-10 00:45:52.130   512  1852 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 00:45:52.285   512   744 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 00:45:52.342   512   544 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-10 00:45:52.345   512   544 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
-12-10 00:45:52.414   512  1852 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 00:45:52.446   512   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-10 00:45:52.454   512   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
-12-10 00:45:52.488   512  3419 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml
-12-10 00:45:52.569   512   744 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 01:07:09.278   512  1907 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 01:07:14.375   512   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-10 01:07:14.397   512   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877438/cgroup.freeze
+12-10 01:07:14.409   512   545 E IPCThreadState: Binder transaction failure: 167604/29189/-22
+12-10 01:07:14.520   512  1907 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 01:07:14.577   512   751 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 01:07:14.657   512   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-10 01:07:14.658   512   545 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877439/cgroup.freeze
+12-10 01:07:14.711   512  1907 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 01:07:14.722   512   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-10 01:07:14.728   512   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10143/cgroup.freeze
+12-10 01:07:14.830   512   751 E AppOps  : attributionTag VCN not declared in manifest of android
