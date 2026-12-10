@@ -772,10 +772,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
         <InkSheetHead title="Keep GoServe on top of your map" onClose={() => answerAsk(false)} />
         <Text style={sheetLayout(tokens).lead}>While you are online, a small GoServe button stays over your map. Tap it to see the trip or to come back here.</Text>
         <Text style={L.askNote}>Android opens a list of apps. Find GoServe there, turn it on, then come back.</Text>
-        <View style={L.pair}>
-          <InkButton variant="ghost" label="Not now" onPress={() => answerAsk(false)} style={L.half} testID="bubble-not-now" />
-          <InkButton label="Open the setting" onPress={() => answerAsk(true)} style={L.half} testID="bubble-open-setting" />
-        </View>
+        <BubbleAskActions onAnswer={answerAsk} />
       </InkSheet>
       <InkSheet label="Not delivered?" visible={!!refuse} onClose={() => setRefuse(null)} testID="refuse-sheet">
         <InkSheetHead title={`Mark order ${refuse ? orderNo(refuse) : ""} as not delivered?`} onClose={() => setRefuse(null)} />
@@ -803,6 +800,15 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
 };
 
 /** Web's rider numbers (ui.css 56 to 80, 98 to 99, 163, 299, 348 to 410, 1102 to 1105, 1137 to 1141), measured as a phone draws them (states rider-* at 62d2cf4). */
+/** FND-0169 (S9, board 07 Ask): the bubble ask's two buttons stack full width, "Not now" (outline) above "Open the setting"
+ *  (filled, last). The owner's rule: an ask the business wants answered yes stacks its buttons, so one is the clear choice. */
+export const BubbleAskActions: React.FC<{ onAnswer: (yes: boolean) => void }> = ({ onAnswer }) => (
+  <View style={{ gap: 8 }}>
+    <InkButton variant="ghost" label="Not now" onPress={() => onAnswer(false)} testID="bubble-not-now" />
+    <InkButton label="Open the setting" onPress={() => onAnswer(true)} testID="bubble-open-setting" />
+  </View>
+);
+
 export const riderLayout = ({ color, size, shadow }: InkTokens) =>
   ({
     screen: { flex: 1, backgroundColor: color.mdBackground },

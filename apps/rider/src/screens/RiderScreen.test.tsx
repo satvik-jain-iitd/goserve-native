@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Order, OrderStatus } from "@goserve/domain-models";
 import {
-  RiderScreen, webStatus, riderJobs, deliveredToday, cashInHand, paidLabel, paidShort, firstName, addressLine, orderNo, metres, distanceText,
+  RiderScreen, BubbleAskActions, webStatus, riderJobs, deliveredToday, cashInHand, paidLabel, paidShort, firstName, addressLine, orderNo, metres, distanceText,
 } from "./RiderScreen";
 import { RiderGateState } from "./RiderGate";
 
@@ -201,4 +201,17 @@ test("past days (story 1442): the last n days with a delivery, newest first; the
   const one = html(all, { initialTab: "today", initialPast: new Date(day(1)).toDateString() });
   has(one, "Back to Pichhle din", "2 delivered", "No. GS-Y1", "kitchen me jama karein");
   hasNot(one, "Satvik Jain", "Boring Road");
+});
+
+// FND-0169 (S9): the bubble ask (board 07 Ask) stacks its two buttons full width, "Not now" (outline) above "Open the setting"
+// (filled, last). The owner's rule: an ask the business wants answered yes stacks its buttons so one is the clear choice.
+test("bubble ask: the two buttons stack full width, Not now above Open the setting", () => {
+  const out = renderToStaticMarkup(<BubbleAskActions onAnswer={() => {}} />);
+  const no = out.indexOf('data-testid="bubble-not-now"'), yes = out.indexOf('data-testid="bubble-open-setting"');
+  assert.ok(no >= 0 && yes > no, "Not now first, Open the setting last");
+  const wrap = out.slice(0, out.indexOf(">") + 1);
+  assert.ok(!wrap.includes("flex-direction:row"), "the two are not side by side");
+  const buttons = out.match(/<button[^>]*>/g) ?? [];
+  assert.equal(buttons.length, 2);
+  buttons.forEach((b) => assert.ok(!/flex:1|min-width:0/.test(b), "each button fills the width, not a half"));
 });
