@@ -9,6 +9,7 @@ import { NoteBand, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmall
 import { MenuItem, Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
+import { startRing } from "@goserve/native-loud-alert";
 import { OrderSheet } from "./OrderSheet";
 import { KitchenTools } from "./KitchenTools";
 import { PickupCodeSheet, LINES, PickupAnswer, PickupKind } from "./PickupCodeSheet";
@@ -186,6 +187,10 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   }, [load, initialOrders]);
 
   const fresh = newTickets(orders);
+  // Web (owner, 1 Dec 2026): while an order waits for Accept, a loud ring now and every 4 s, until Accept or Decline leaves none
+  // waiting. On Android the phone rings itself, on the alarm volume, and keeps on with the app behind another (native-loud-alert).
+  const waiting = !!gate && fresh.length > 0;
+  useEffect(() => (waiting ? startRing() ?? undefined : undefined), [waiting]);
   const cooking = cookingTickets(orders);
   const ready = readyTickets(orders);
   cooking.forEach((o) => seen.current.add(o.id));
