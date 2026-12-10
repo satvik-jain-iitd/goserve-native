@@ -102,3 +102,28 @@ export async function cancelMyOrder(orderId: string, c: SupabaseClient = getClie
   if (error) throw new CancelError(cancelLine(error.message));
   return (data as { order?: OrderRow } | null)?.order ?? null;
 }
+
+// ---- the order's events (web lib/arriving.ts, story 922 and 1507) ----
+/** The rider's Arriving tap is a row in order_events; the customer reads their own rows. */
+export async function readArriving(orderId: string, c: SupabaseClient = getClient()): Promise<boolean> {
+  const { data, error } = await c.from("order_events").select("id").eq("order_id", orderId).eq("event", "order.arriving").limit(1);
+  return !error && Array.isArray(data) && data.length > 0;
+}
+const STEP_OF: Record<string, string> = { "order.placed": "placed", "order.accepted": "accepted", "order.preparing": "preparing", "order.ready": "ready", "order.picked_up": "out_for_delivery", "order.delivered": "delivered" };
+export type StepTimes = Record<string, string>;
+/** When each step of the customer's own order happened (the first event of its kind); null when the read failed. */
+export async function readStepTimes(orderId: string, c: SupabaseClient = getClient()): Promise<StepTimes | null> {
+  const { data, error } = await c.from("order_events").select("event, created_at").eq("order_id", orderId).order("created_at", { ascending: true });
+  if (error || !Array.isArray(data)) return null;
+  return stepTimesOf(data as { event: string; created_at: string }[]);
+}
+export const stepTimesOf = (rows: { event: string; created_at: string }[]): StepTimes => {
+  const out: StepTimes = {};
+  for (const r of rows) { const s = STEP_OF[r.event]; if (s && r.created_at && !out[s]) out[s] = r.created_at; }
+  return out;
+};
+/** A new event of the order: the caller reads again (the event only says something changed). */
+export function watchEvents(orderId: string, onChange: () => void, c: SupabaseClient = getClient()): () => void {
+  const channel = c.channel(`arriving-${orderId}`).on("postgres_changes" as never, { event: "INSERT", schema: "public", table: "order_events", filter: `order_id=eq.${orderId}` } as never, onChange).subscribe();
+  return () => { void c.removeChannel(channel); };
+}

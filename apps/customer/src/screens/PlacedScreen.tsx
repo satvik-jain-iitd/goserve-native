@@ -210,7 +210,19 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   if (!order) return <View style={s.screen as ViewStyle} testID="placed-screen"><InkHead title="Your order" chevron onBack={onBackToHome} backLabel={backLabel ?? "Back to menu"} right={help} testID="placed-back-button" /></View>;
 
   const status = webStatus(order.status);
-  const atDoor = order.status === "arriving";
+  // Live builds (web lib/arriving.ts): the step times and the rider's Arriving come from the order's own events, read again on
+  // each new one. The stand-in gives them through the props and the order's status.
+  const [heard, setHeard] = useState<{ times: Record<string, string> | null; arriving: boolean }>({ times: null, arriving: false });
+  useEffect(() => {
+    if (!apiClient.live || !order.id) return;
+    let on = true;
+    const read = () => { void Promise.all([liveOrders.readStepTimes(order.id), liveOrders.readArriving(order.id)]).then(([t, a]) => { if (on) setHeard((cur) => ({ times: t ?? cur.times, arriving: a })); }).catch(() => {}); };
+    read();
+    const stop = liveOrders.watchEvents(order.id, read);
+    return () => { on = false; stop(); };
+  }, [order.id, order.status]);
+  times = times ?? heard.times ?? undefined;
+  const atDoor = order.status === "arriving" || (heard.arriving && order.status === "out_for_delivery");
   const delivered = status === "delivered";
   const cancelled = status === "cancelled";
   const why = declinedReason(order);

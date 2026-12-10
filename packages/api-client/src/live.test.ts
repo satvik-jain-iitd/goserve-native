@@ -95,3 +95,12 @@ test("an order row from the server becomes the apps' order: web's steps, paise t
   assert.equal(cancelLine("cannot_cancel: cancelled"), "This order is already cancelled.");
   assert.equal(cancelLine("JWT expired"), "Could not reach GoServe. Check your connection and try again.");
 });
+
+test("the order's step times (web story 1507): the first event of each kind; the rider's pickup is On the way", async () => {
+  const { stepTimesOf } = await import("./liveOrders");
+  assert.deepEqual(stepTimesOf([
+    { event: "order.placed", created_at: "2026-12-10T06:00:00Z" }, { event: "order.accepted", created_at: "2026-12-10T06:01:00Z" },
+    { event: "order.accepted", created_at: "2026-12-10T06:09:00Z" }, { event: "order.arriving", created_at: "2026-12-10T06:20:00Z" },
+    { event: "order.picked_up", created_at: "2026-12-10T06:15:00Z" },
+  ]), { placed: "2026-12-10T06:00:00Z", accepted: "2026-12-10T06:01:00Z", out_for_delivery: "2026-12-10T06:15:00Z" });
+});
