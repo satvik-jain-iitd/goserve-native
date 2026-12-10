@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `9262869` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `f810637` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 114, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 8.
+Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 9.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -166,9 +166,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 82 | 2026-12-10 | agent | Builder | The admin kitchen pin (WRK-0039, `91c5d8a`): the map parts and the pin map frame now live in ui-components, shared by both apps; the Location row opens its own pin map as web. Preview 0.04%. 381 of 381 tests pass. | `apps/admin-ops/src/screens/KitchenPin.tsx`, `packages/ui-components/src/InkPinMap.tsx` |
 | 83 | 2026-12-10 | agent | QA | VER-0006: the glass shows on Android 14, but measured 2.25 times too strong with a light tint. Root cause: Dimezis BlurView blurs a quarter-size copy (its radius counts 4 device px) and expo-blur tints by intensity. Fixed: radius from web's spread (dimezisRadius), intensity 1. Also the rig's one red unit test: a 10-minute-old order just after midnight shows its day ("Placed 9 Dec 23:53"); the test now allows that, as the screen rightly does. 382 of 382 tests pass. | `packages/ui-components/src/InkGlass.tsx`, `docs/parity/10-verification.csv` |
 | 84 | 2026-12-10 | owner | Owner | The Google Maps key is set (Claude Code on the owner's Mac): project `goserve-512412`, key "GoServe Android maps", only Maps SDK for Android and `in.goserve.customer`, `in.goserve.admin` with SHA-1 5E:8F:16:...:F6:25; budget Rs 1 with mails at 50, 90 and 100%; Street View and map-ID quotas 0; Cloud Quotas service turned on for that; secret `GOOGLE_MAPS_ANDROID_KEY` set. No key was found before in any of the owner's Google accounts. | `docs/parity/16-secrets.md` |
 | 85 | 2026-12-10 | agent | QA | Before the first build with the key: the workflow read the key only in its names check, so the app would have kept the tile map. Now prebuild and build both get it; the emulator is the google_apis image (Google Maps needs Play services); the onboarding flow photographs the pin map (05-pin-map). Reminder kept: Play's signing SHA-1 must be added to the key before a store build. | `.github/workflows/android-shots.yml`, `.maestro/customer/onboarding.yaml` |
 | 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
 | 87 | 2026-12-10 | agent | QA | VER-0008: Google Maps draws on Android with the new key. Fixed after it: the Current Location button's place (16 dp into the card on Android) and Google's logo under the card. | `packages/ui-components/src/InkPinMap.tsx`, `packages/ui-components/src/GoMap.native.tsx` |
+| 88 | 2026-12-10 | agent | QA | VER-0009: on Android the pin card and Current Location now keep web's 16 dp gap, and Google's logo shows whole. The owner had asked why they overlapped: that was the first picture, before the fix. | `docs/parity/evidence/android/60bca71/` |
