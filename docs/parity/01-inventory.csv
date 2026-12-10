@@ -117,6 +117,9 @@ SCR-A-AdminNumbers/admin-numbers,ST,map,A,app/src/screens/AdminNumbers.tsx,,"the
 SCR-A-AdminSettings/admin-settings,ST,map,A,app/src/screens/AdminSettings.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /admin/; not in web's picture list; no accepted picture"
 SCR-A-AdminDecisions/admin-rider-rules,ST,map,A,app/src/screens/AdminDecisions.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /admin/; not in web's picture list; no accepted picture"
 SCR-A-AdminSim/admin-simulator,ST,map,A,app/src/screens/AdminSim.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /admin/; not in web's picture list; no accepted picture"
+SCR-C-CancelSheet/cancel-sheet,ST,map,C,app/src/screens/CancelSheet.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /customer/; not in web's picture list; no accepted picture"
+SCR-C-FeedbackSheet/feedback-sheet,ST,map,C,app/src/screens/FeedbackSheet.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /customer/; not in web's picture list; no accepted picture"
+SCR-R-DoorCodeSheet/rider-door-code,ST,map,R,app/src/screens/DoorCodeSheet.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /rider/; not in web's picture list; no accepted picture"
 SCR-O-OpsScreen/ops-not-allowed,ST,map,O,app/src/screens/OpsScreen.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /ops/; not in web's picture list; no accepted picture"
 SCR-O-OpsScreen/ops-ready-order,ST,map,O,app/src/screens/OpsScreen.tsx,,"the port's own state list (docs/parity/scripts/capture-web/staffSteps.ts), opened at /ops/; not in web's picture list; no accepted picture"
 CMP-AdjustLines,CMP,map,,app/src/ui/AdjustLines.tsx,6,

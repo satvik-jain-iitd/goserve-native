@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `f810637` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `e4cd889` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
-- **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
+- **Inventory:** 1132 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 255 (46%). Matched on a phone: 0 of 549. Not looked at: 295.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 553 items. Looked at: 259 (46%). Matched on a phone: 0 of 552. Not looked at: 294.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 874 | 17 | 91 | 0 | 2 | 144 | 0 | 1 |
+| All items | 873 | 17 | 93 | 0 | 2 | 146 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -22,8 +22,8 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
-| Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 3 |  | 47 |  |  | 29 |  |  |
+| Screens | 40 | 9 | 1 | 28 |  |  | 1 |  | 1 |
+| States with a web picture | 82 | 3 |  | 49 |  |  | 30 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -39,9 +39,9 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
 | App | Screens | States listed | States with a web picture | Not looked at | Missing | Differs | Matched | Not ported | Marked shortcuts | Screens web changed since the port |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Customer | 18 | 39 | 39 | 3 | 1 | 14 |  |  | 54 | 15 |
+| Customer | 18 | 41 | 41 | 2 | 1 | 14 |  |  | 54 | 15 |
 | Kitchen | 5 | 9 | 9 | 2 |  | 3 |  |  | 11 | 3 |
-| Rider | 4 | 12 | 12 | 1 |  | 3 |  |  | 19 | 3 |
+| Rider | 4 | 13 | 13 | 1 |  | 3 |  |  | 19 | 3 |
 | Admin | 10 | 17 | 16 | 2 |  | 8 |  |  | 13 | 4 |
 | Other pages | 3 | 2 | 2 | 2 |  |  |  | 1 |  |  |
 
@@ -51,25 +51,25 @@ A screen is a file; a state is one look of a screen (a sheet open, an error, an 
 
 | App | Screens | Queued | Observed | Planned | Approved | Built | Verified | Accepted | Parked | Reopened |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Customer | 18 | 15 | 1 |  |  | 2 |  |  |  |  |
+| Customer | 18 | 13 | 1 |  |  | 4 |  |  |  |  |
 | Kitchen | 5 | 5 |  |  |  |  |  |  |  |  |
-| Rider | 4 | 4 |  |  |  |  |  |  |  |  |
+| Rider | 4 | 3 |  |  |  | 1 |  |  |  |  |
 | Admin | 10 | 10 |  |  |  |  |  |  |  |  |
 | Other pages | 3 | 3 |  |  |  |  |  |  |  |  |
 
-In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
+In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCodeSheet, SCR-C-FeedbackSheet (the limit is one).
 
 ## Findings
 
-Open: 135. Closed: 9. Superseded: 14.
+Open: 134. Closed: 9. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 68 | 15 | 0 |
+| Open | 52 | 66 | 16 | 0 |
 
-By cause: UPSTREAM 52, BEHAVIOUR 38, CAPABILITY 32, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 50, BEHAVIOUR 38, CAPABILITY 33, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 114, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 113, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 114, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 9.
+Work items: 40 (BUILT 39, VERIFIED 1). Checks on Android: 9.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -120,6 +120,7 @@ Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 9.
 | WRK-0037 | feature | InkScrim and InkGlassBack (expo-blur), InkBlurRoot in each app; web's 0.5 dim everywhere | REQ-01 | BUILT | e9ccd77 | DEC-26; FND-0143 waits on the Android picture. |
 | WRK-0038 | screen | GoMap (Apple Maps, Google Maps with a key, the tile map otherwise); the pin map and details from web's numbers and story 1500's flow | REQ-01 | BUILT | b98ea5f | DEC-06; previews 0.09 to 0.80%. Google Maps on Android needs the GOOGLE_MAPS_ANDROID_KEY secret. The admin's kitchen pin is next. |
 | WRK-0039 | screen | map parts to ui-components (GoMap, InkPinMap); phone place and address words to shared-utils; KitchenLocation owns its pin map as web | REQ-01 | BUILT | 91c5d8a | DEC-06; preview kitchen-pin 0.04%. The Maps key prompt for the owner is in docs/parity/prompts. |
+| WRK-0040 | screen | three new web states captured (cancel-sheet, feedback-sheet, rider-door-code); the sheets rebuilt on the shared sheet with its glass; GoBottomSheet removed (unused) | REQ-01 | BUILT |  | previews 0.16 to 0.20% |
 
 ## Decisions for the owner
 
@@ -166,9 +167,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 83 | 2026-12-10 | agent | QA | VER-0006: the glass shows on Android 14, but measured 2.25 times too strong with a light tint. Root cause: Dimezis BlurView blurs a quarter-size copy (its radius counts 4 device px) and expo-blur tints by intensity. Fixed: radius from web's spread (dimezisRadius), intensity 1. Also the rig's one red unit test: a 10-minute-old order just after midnight shows its day ("Placed 9 Dec 23:53"); the test now allows that, as the screen rightly does. 382 of 382 tests pass. | `packages/ui-components/src/InkGlass.tsx`, `docs/parity/10-verification.csv` |
 | 84 | 2026-12-10 | owner | Owner | The Google Maps key is set (Claude Code on the owner's Mac): project `goserve-512412`, key "GoServe Android maps", only Maps SDK for Android and `in.goserve.customer`, `in.goserve.admin` with SHA-1 5E:8F:16:...:F6:25; budget Rs 1 with mails at 50, 90 and 100%; Street View and map-ID quotas 0; Cloud Quotas service turned on for that; secret `GOOGLE_MAPS_ANDROID_KEY` set. No key was found before in any of the owner's Google accounts. | `docs/parity/16-secrets.md` |
 | 85 | 2026-12-10 | agent | QA | Before the first build with the key: the workflow read the key only in its names check, so the app would have kept the tile map. Now prebuild and build both get it; the emulator is the google_apis image (Google Maps needs Play services); the onboarding flow photographs the pin map (05-pin-map). Reminder kept: Play's signing SHA-1 must be added to the key before a store build. | `.github/workflows/android-shots.yml`, `.maestro/customer/onboarding.yaml` |
 | 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
 | 87 | 2026-12-10 | agent | QA | VER-0008: Google Maps draws on Android with the new key. Fixed after it: the Current Location button's place (16 dp into the card on Android) and Google's logo under the card. | `packages/ui-components/src/InkPinMap.tsx`, `packages/ui-components/src/GoMap.native.tsx` |
 | 88 | 2026-12-10 | agent | QA | VER-0009: on Android the pin card and Current Location now keep web's 16 dp gap, and Google's logo shows whole. The owner had asked why they overlapped: that was the first picture, before the fix. | `docs/parity/evidence/android/60bca71/` |
+| 89 | 2026-12-10 | agent | Builder | The cancel, feedback and door code sheets (WRK-0040, `e4cd889`): three web states captured that web's own list lacks, and the sheets rebuilt from web's numbers on the shared sheet with its glass. Previews 0.16 to 0.20%. New: FND-0159 (feedback kept offline, with the api); FND-0098 and FND-0099 superseded. GoBottomSheet removed (unused). The old sign-in sheet behind You's Continue with Google is a stand-in web does not have (web goes to Google): left until Google sign-in is built. 385 of 385 tests pass. | `apps/customer/src/screens/CancelSheet.tsx`, `apps/customer/src/screens/FeedbackSheet.tsx`, `apps/rider/src/screens/DoorCodeSheet.tsx` |
