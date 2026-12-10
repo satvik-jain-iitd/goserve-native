@@ -1180,3 +1180,4 @@ NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.mo
 NAT-legacy-tokens,NAT,map,packages/design-system/src/tokens.ts,ORPHAN,,FND-0118,,E3: 05-tokens.csv,2026-12-09,"the old hand-typed token set, still read by the screens"
 NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native 20176d7,2026-12-09,"the older font roles and type scale, still read by the screens"
 NAT-rider-duty-note,NAT,map,packages/native-rider-location (RiderLocationService.note); apps/rider/src/lib/dutyPlace.ts (DUTY_NOTE),ORPHAN,,FND-0163,DEC-20,E3: code at native 1d607c9,2026-12-10,native-only: the Android notice while the rider shares the place
+NAT-rider-bubble,NAT,map,packages/native-rider-location (Bubble.kt); apps/rider/src/lib/bubble.ts,ORPHAN,,FND-0167,DEC-30,E3: code at native f6f5dce,2026-12-10,native-only: the rider bubble over other apps

@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `2d912c2` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `f6f5dce` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -16,7 +16,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 |---|---|---|---|---|---|---|---|---|
 | All items | 873 | 17 | 93 | 0 | 2 | 148 | 0 | 1 |
 
-**Native-only items** (in native, with no source in web; not part of the counts above): 47. ORPHAN 47.
+**Native-only items** (in native, with no source in web; not part of the counts above): 48. ORPHAN 48.
 
 ## By kind
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 140. Closed: 10. Superseded: 16.
+Open: 141. Closed: 10. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 69 | 19 | 0 |
+| Open | 52 | 69 | 20 | 0 |
 
-By cause: UPSTREAM 52, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, TOKEN 3, ORPHAN 2, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: UPSTREAM 52, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 117, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 118, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 117, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 50 (BUILT 49, VERIFIED 1). Checks on Android: 15.
+Work items: 51 (BUILT 50, VERIFIED 1). Checks on Android: 15.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -131,10 +131,11 @@ Work items: 50 (BUILT 49, VERIFIED 1). Checks on Android: 15.
 | WRK-0048 | capability | packages/native-loud-alert: Kotlin, web's tone (lib/push.ts ringOnce: 988 and 1319 Hz square tones with web's envelope, the 300-150-300 ms buzz) made by the phone on the alarm volume and repeated every 4 s by the phone itself; KitchenScreen rings while a signed-in kitchen has an order waiting for Accept, as web | REQ-03 | BUILT | b8cf155 | To hear on a phone: a new order on the test server rings on silent and with the app behind another; Accept stops it. |
 | WRK-0049 | capability | packages/native-sms-code: Kotlin, Google's SMS User Consent API (no SMS permission): after each code sent the app listens; Google's sheet asks to allow the one message; its six digits fill the boxes and the user taps Verify, as web; the older code sheet now asks Android's autofill with sms-otp | REQ-03 | BUILT | ca7daff | To try on a phone once the test accounts exist: Continue with mobile, the SMS arrives, Google's sheet, Allow, the boxes fill. |
 | WRK-0050 | rig | android-shots.yml writes the owner's GOOGLE_SERVICES_JSON_BASE64 next to app.json only when it lists the app, and each app's config (apps/withFirebase.js) gives it to prebuild; never kept in git. The owner's prompt reuses web's Firebase project goserve-1b31a (the customer id is already there) and adds kitchen, rider and admin | REQ-03 | BUILT | 8cd5aca | Waits for the owner's Firebase prompt (docs/parity/prompts/firebase-android-apps-prompt.md). |
+| WRK-0051 | feature | Kotlin overlay in native-rider-location (Bubble.kt; setBubble, bubbleAllowed, openBubbleSetting; events onBubbleOpen, onBubbleHidden); rider app feed (lib/bubble.ts) from RiderGate and RiderScreen; the one ask; Me row; rig flow .maestro/rider-bubble with Android's switch set by appops | DEC-29 | BUILT | f6f5dce | Waits for the rider rig run's pictures 54 to 57 and a phone check (Samsung 'Appear on top', Android Go). |
 
 ## Decisions for the owner
 
-Open: 11. Answered: 14. Assumed from his words: 3.
+Open: 11. Answered: 15. Assumed from his words: 3.
 
 | Open | Question | Findings that wait on it |
 |---|---|---|
@@ -177,9 +178,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 101 | 2026-12-10 | owner | Owner | Firebase: the three staff Android apps added to web's project `goserve-1b31a` and `GOOGLE_SERVICES_JSON_BASE64` set (09:35 UTC). The run of `16b7413`: kitchen and rider passed; the customer job timed out booting the emulator (the runner, not the app); the customer is photographed again in the run of `ca7daff`, the first build with the Firebase file. |
 | 102 | 2026-12-10 | agent | Builder | Google sign-in on Android: four Android OAuth clients made in the owner's Chrome (Claude in Chrome, with his yes) in Google Cloud project `goserve-512412`, the project of web's Google client: "GoServe native customer/kitchen/rider/admin (test builds)" for `in.goserve.customer`, `.kitchen`, `.rider`, `.admin`, each with the test builds' SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (ids 838054932946-9qi3…, -d2hs…, -1jfh…, -tji4…). The existing clients (web client, "GoServe customer Play", "GoServe customer debug" with SHA-1 85:5F:…:4F:F9) were not touched. Consent screen read only: In production, External, 0 of 100 user cap. A Play release needs Play's signing SHA-1 added later, as for the maps key. Google says new clients can take minutes to hours to work. |
 | 103 | 2026-12-10 | agent | Builder | Web main moved one release past native's pin: #2037 (`62d2cf4` → `d7bd130`). Its app changes ported in `df289be`: the Night ring on a disabled button (story 2031, FND-0164) and the map credit above the details sheet (story 2029, FND-0165); story 2033's settle race cannot happen in native (FND-0166, closed); stories 2009 and 2010 were already in native. The rest of the release is server and tests (the feedback Telegram bell works for native through the same call). The ledger's pictures stay at `62d2cf4` until the next full re-capture. The owner asked that web's improvements keep moving to native: each web release on main is diffed and ported this way. |
 | 104 | 2026-12-10 | owner | Owner | DEC-28: no receipt printer (GoServe does not print slips); dropped from DEC-20's native abilities. The owner asked what the rider bubble does before deciding on it. |
 | 105 | 2026-12-10 | owner, agent | Owner, Designer | DEC-29: the rider bubble is wanted before launch, design first. The design canvas "GoServe rider bubble" (GoServe design system, Day and Night): online, a new trip, on a trip, the trip card, drag down to hide, the card by Night, the rider app's one ask, and the setting in Me. Waits for the owner's yes before the Kotlin overlay is built. |
 | 106 | 2026-12-10 | agent | Reviewer | The rider bubble design audited against the rider app (Android pictures 41 to 53) and the GoServe design system: 13 rider journeys defined, 8 inconsistencies (A1 to A8) and 9 missing states (M1 to M9), Android's rules (the permission's settings list, Android Go cannot have it, Samsung's name), and how it plugs into the place service (DEC-20). Doc "Rider bubble: journeys, audit and integration" (https://claude.ai/artifact/7UfPPEfgZ1qmWW5BCTTLe3). A2 to A7 fixed on the canvas; six decisions wait for the owner. |
+| 107 | 2026-12-10 | agent | Implementer | DEC-30 and WRK-0051: the rider bubble built (f6f5dce). Kotlin overlay Bubble.kt (paper button, pill, square card, drag to the edge, the cross, one buzz) and the module's setBubble, bubbleAllowed, openBubbleSetting; the rider app's feed (lib/bubble.ts, 20 tests), the one ask before the first Go online and the Me row. 444 of 444 tests pass, types clean. The rider rig run photographs the ask (54) and the bubble over the home screen, its card and the way back (55 to 57). FND-0167 (ORPHAN), trace NAT-rider-bubble. |
