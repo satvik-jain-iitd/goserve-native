@@ -1,0 +1,31 @@
+import type { liveAuth } from "@goserve/api-client";
+import type { SavedAddress } from "./addresses";
+
+type Api = {
+  signedIn(): Promise<liveAuth.Who | null>;
+  supportPhone(): Promise<string | null>;
+  listAddresses(): Promise<SavedAddress[] | null>;
+};
+type Apply = {
+  signedIn(v: boolean): void;
+  who(w: liveAuth.Who): void;
+  supportPhone(p: string | null): void;
+  saved(list: SavedAddress[]): void;
+};
+
+/** Who is signed in (web App.tsx 1088-1104), then for a real customer the help number and the saved rows (web 651-671).
+ *  Runs at the start and again after each sign-in at the wall (FND-0188). After a sign-in (`again`) a read that says
+ *  "guest" is a failed read (client.ts signedIn turns an error into a guest): it changes nothing, so the customer who just
+ *  signed in is not sent back to the wall. Returns the stop function for the effect's cleanup. */
+export function readWho(api: Api, apply: Apply, again: boolean): () => void {
+  let alive = true;
+  void api.signedIn().then((w) => {
+    if (!alive || !w || (again && !w.signedIn)) return;
+    apply.signedIn(w.signedIn);
+    apply.who(w);
+    if (!w.signedIn) return;
+    void api.supportPhone().then((p) => { if (alive) apply.supportPhone(p); });
+    void api.listAddresses().then((list) => { if (alive && list) apply.saved(list); });
+  });
+  return () => { alive = false; };
+}

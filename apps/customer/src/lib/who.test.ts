@@ -1,0 +1,73 @@
+// FND-0188 (S19): who is signed in is read at the start and again after each sign-in at the wall (web App.tsx 1088-1104
+// reads it at each page load; 651-671 reads the saved rows when signedIn turns true). Then come the help number and the saved rows.
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { liveAuth } from "@goserve/api-client";
+import type { SavedAddress } from "./addresses";
+import { readWho } from "./who";
+
+const ROW: SavedAddress = { id: "a1", label: "Home", address: "C-4, Green Park Extension", pin: "110016", lat: 28.5677, lng: 77.2432, last_used_at: "2026-12-10T10:00:00Z" };
+const PRIYA: liveAuth.Who = { signedIn: true, phone: "9876543210", name: "Priya Sharma", email: "priya@example.com" };
+const GUEST: liveAuth.Who = { signedIn: false, phone: null, name: null, email: null };
+const settle = () => new Promise((r) => setImmediate(r));
+
+function rig(who: liveAuth.Who | null) {
+  const got: string[] = [];
+  const asked: string[] = [];
+  const api = {
+    signedIn: async () => who,
+    supportPhone: async () => { asked.push("help"); return "1800111222"; },
+    listAddresses: async () => { asked.push("rows"); return [ROW]; },
+  };
+  const apply = {
+    signedIn: (v: boolean) => got.push(`signedIn ${v}`),
+    who: (w: liveAuth.Who) => got.push(`who ${w.phone} ${w.name} ${w.email}`),
+    supportPhone: (p: string | null) => got.push(`help ${p}`),
+    saved: (list: SavedAddress[]) => got.push(`rows ${list.map((r) => r.id).join(",")}`),
+  };
+  return { api, apply, got, asked };
+}
+
+test("a signed-in customer at the start gets who, then the help number and the saved rows", async () => {
+  const r = rig(PRIYA);
+  readWho(r.api, r.apply, false);
+  await settle();
+  assert.deepEqual(r.got, ["signedIn true", "who 9876543210 Priya Sharma priya@example.com", "help 1800111222", "rows a1"]);
+});
+
+test("a guest at the start is told no, and nothing more is read", async () => {
+  const r = rig(GUEST);
+  readWho(r.api, r.apply, false);
+  await settle();
+  assert.deepEqual(r.got, ["signedIn false", "who null null null"]);
+  assert.deepEqual(r.asked, []);
+});
+
+test("after a sign-in at the wall the read runs again and fills the phone, name, help number and saved rows", async () => {
+  const r = rig(PRIYA);
+  readWho(r.api, r.apply, true);
+  await settle();
+  assert.deepEqual(r.got, ["signedIn true", "who 9876543210 Priya Sharma priya@example.com", "help 1800111222", "rows a1"]);
+});
+
+test("after a sign-in a failed read changes nothing: the customer is not sent back to the wall", async () => {
+  const r = rig(GUEST);   // signedIn() gives a guest when the read fails (client.ts signedIn catch)
+  readWho(r.api, r.apply, true);
+  await settle();
+  assert.deepEqual(r.got, []);
+  assert.deepEqual(r.asked, []);
+});
+
+test("a read stopped before it ends changes nothing", async () => {
+  const r = rig(PRIYA);
+  readWho(r.api, r.apply, false)();
+  await settle();
+  assert.deepEqual(r.got, []);
+});
+
+test("the stand-in (no live login) reads nothing", async () => {
+  const r = rig(null);
+  readWho(r.api, r.apply, false);
+  await settle();
+  assert.deepEqual(r.got, []);
+});

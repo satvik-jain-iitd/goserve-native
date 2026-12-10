@@ -27,6 +27,7 @@ import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
+import { readWho } from "./lib/who";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -144,20 +145,24 @@ const CustomerAppContent: React.FC = () => {
   }, []);
   // Live: is a real person signed in? null while it is read (web signedIn).
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  // FND-0188: each sign-in at the wall reads who is signed in again (web reads it at each page load, and the saved rows when
+  // signedIn turns true). Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
+  const [signIns, setSignIns] = useState(0);
   useEffect(() => {
     if (!apiClient.live) return;
-    let alive = true;
-    void apiClient.signedIn().then((w) => {
-      if (!alive || !w) return;
-      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) { setCustomerName(w.name); setSignInName(w.name); } setSignedEmail(w.email);
-      if (!w.signedIn) return;
-      void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); });
-      // Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
-      void liveAddresses.listAddresses().then((list) => { if (!alive || !list) return; setSaved(list); });
-    });
-    const stop = apiClient.onSessionEnded(() => setSignedIn(false));
-    return () => { alive = false; stop(); };
-  }, []);
+    return readWho(
+      { signedIn: () => apiClient.signedIn(), supportPhone: () => apiClient.supportPhone(), listAddresses: () => liveAddresses.listAddresses() },
+      {
+        signedIn: setSignedIn,
+        // web App.tsx 1099: a name the customer typed stays; the sign-in name only fills an empty one
+        who: (w) => { if (w.phone) setCustomerPhone(w.phone); const n = w.name; if (n) { setCustomerName((cur) => cur || n); setSignInName(n); } setSignedEmail(w.email); },
+        supportPhone: setSupportPhone,
+        saved: setSaved,
+      },
+      signIns > 0,
+    );
+  }, [signIns]);
+  useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
@@ -329,7 +334,7 @@ const CustomerAppContent: React.FC = () => {
           ways={loginWays ?? undefined}
           onVerified={(verifiedPhone, verifiedName) => {
             if (verifiedName) setSignInName(verifiedName);   // web App.tsx 1100: a lost sign-in that comes back brings its name too
-            if (apiClient.live) { setSignedIn(true); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was
+            if (apiClient.live) { setSignedIn(true); setSignIns((n) => n + 1); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was; who is read again (FND-0188)
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);
             setOnboardingStep(alertsAsked ? "location" : "alerts");
