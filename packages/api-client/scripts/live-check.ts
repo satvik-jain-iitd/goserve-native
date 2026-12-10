@@ -2,7 +2,9 @@
 // yes/no only, never a value of the server's, a phone number or a key. It refuses any server but the test one.
 //   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... npx tsx packages/api-client/scripts/live-check.ts
 import { appendFileSync } from "node:fs";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, isOpenNow, readFee, readSupportPhone, useServer } from "../src/live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, isOpenNow, readFee, readSupportPhone, useServer, type Dish } from "../src/live";
+import { readMobileReady, readSwitch } from "../src/liveAuth";
+import { fetchQuote } from "../src/liveOrder";
 
 const TEST_HOST = /^tmxyiz/;   // the test project; production must never be used here (owner's rule)
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -30,8 +32,24 @@ async function main() {
   if (first) {
     const pin = first.pin_codes[0] ?? "";
     await step("which kitchen serves its own pin code", async () => chooseKitchen(kitchens, pin).kind);
-    await step("menu of one kitchen", async () => { const d = await fetchMenuRows(first.id); return `${d.length} dishes, ${d.filter((x) => x.available === false).length} sold out`; });
+    let dishes: Dish[] = [];
+    await step("menu of one kitchen", async () => { dishes = await fetchMenuRows(first.id); return `${dishes.length} dishes, ${dishes.filter((x) => x.available === false).length} sold out`; });
+    const dish = dishes.find((d) => d.available !== false);
+    const price = async () => {
+      if (!dish) return "no dish on";
+      const q = await fetchQuote({ kitchenId: first.id, pin, items: [{ menu_item_id: dish.id, qty: 1 }], code: null, none: true });
+      return q.ok ? "a price, with its fee and total" : `no price: ${q.error}`;
+    };
+    await step("the price of one dish (no sign-in)", price);
+    // With the test customer's account (the E2E_* secrets), the same question as a signed-in customer; nothing is ordered.
+    const email = process.env.E2E_CUSTOMER_EMAIL ?? "", password = process.env.E2E_CUSTOMER_PASSWORD ?? "";
+    if (email && password) {
+      await step("test customer signs in (email and password)", async () => { const { error } = await getClient().auth.signInWithPassword({ email, password }); if (error) throw new Error(`refused (${error.status ?? "?"})`); return "signed in"; });
+      await step("the price of one dish (signed in)", price);
+    } else lines.push({ call: "test customer signs in", ok: true, says: "skipped: the E2E customer secrets are not set" });
   }
+  await step("sign-in switches", async () => { const [otp, email] = await Promise.all([readSwitch("otp_login_on"), readSwitch("email_login_on")]); return `phone code ${otp === null ? "unread" : otp ? "on" : "off"}, email ${email === null ? "unread" : email ? "on" : "off"}`; });
+  await step("can a code reach a number", async () => { const r = await readMobileReady(); return r === null ? "no answer" : r ? "yes" : "no"; });
   await step("ways to pay at the door", async () => { const m = await fetchDoorMethods(); return m.length ? m.join(", ") : "none on"; });
   await step("support number", async () => ((await readSupportPhone()) ? "set" : "not set"));
   await step("delivery fee", async () => ((await readFee()) ? "read, with the server's time" : "no answer"));
