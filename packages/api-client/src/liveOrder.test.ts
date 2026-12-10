@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSessionIn, useFetch, useServer, type KeyValue } from "./live";
-import { closedCopy, closedWordsOf, fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
+import { closedCopy, closedWordsOf, openTextOf, fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const input: PlaceInput = { kitchenId: "k1", pin: "800001", items: [{ menu_item_id: "d1", qty: 2 }], address: " Flat 4, Boring Road ", key: "key-1", expectedPaise: 29800, code: null, none: true, drop: { lat: 25.6, lng: 85.1 }, instructions: "  ring twice " };
@@ -78,4 +78,14 @@ test("closedWordsOf: a closed kitchen gives closedCopy of its opening time and p
   assert.equal(closedWordsOf({ kind: "ok", kitchen: { id: "k9", name: "Thali Ghar CP", pin_codes: ["110001"], lat: 28.63, lng: 77.22, open: true, active: true } }), null);
   assert.equal(closedWordsOf({ kind: "none" }), null);
   assert.equal(closedWordsOf(null), null);
+});
+
+test("S25b openTextOf (web lib/browse.ts 19 openTill, App.tsx 1291, d7bd130): an open kitchen with a closing time says Open till; closed, past its hours or none says nothing", () => {
+  const at = (hhmmIst: string) => { const [h, m] = hhmmIst.split(":").map(Number); const d = new Date("2026-12-10T00:00:00Z"); d.setUTCMinutes(h * 60 + m - 330); return d; };
+  const kitchen = { id: "k9", name: "Thali Ghar CP", pin_codes: ["110001"], lat: 28.63, lng: 77.22, open: true, active: true, opens_at: "11:00:00", closes_at: "22:30:00" };
+  assert.equal(openTextOf({ kind: "ok", kitchen }, at("12:00")), "Open till 10:30 pm");
+  assert.equal(openTextOf({ kind: "ok", kitchen }, at("22:30")), "");                                   // closing time came: nothing (S17f-3)
+  assert.equal(openTextOf({ kind: "ok", kitchen: { ...kitchen, opens_at: null, closes_at: null } }, at("12:00")), "");
+  assert.equal(openTextOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "11:00:00" }, at("12:00")), "");
+  assert.equal(openTextOf(null, at("12:00")), "");
 });

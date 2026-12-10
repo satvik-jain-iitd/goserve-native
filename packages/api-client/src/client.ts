@@ -24,7 +24,7 @@ import {
   MOCK_HUB_METRICS,
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
-import { closedWordsOf, fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
+import { closedWordsOf, openTextOf, fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
@@ -228,6 +228,8 @@ export class GoServeApiClient {
     return this.live ? kitchenNameOf(this.area) : null;
   }
   /** The closed kitchen's words for the menu (live, web closedCopy); null while it is open or unknown (S17c). */
+  /** S25b: the menu's "Open till" words for the place's kitchen; none when not live. */
+  openText(now: Date = new Date()): string { return this.live ? openTextOf(this.area, now) : ""; }
   closedWords(now: Date = new Date()): { main: string; sub: string } | null {
     return this.live ? closedWordsOf(shownArea(this.area, now)) : null;   // S17f-3: closing time closes the menu with no new read
   }

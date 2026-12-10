@@ -2,7 +2,7 @@
 // lib/ordersV2.ts (POST /orders, story 590/940/1580), lib/errorLines.ts customerLine for "place" (story 659: the
 // server's words never reach the screen), lib/profile.ts saveProfile, lib/area.ts openingClock.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ensureSession, getClient, server, serverFetch, type Area } from "./live";
+import { ensureSession, getClient, server, serverFetch, shownArea, type Area } from "./live";
 import { ensureCustomerSession, SessionEnded } from "./liveAuth";
 
 export type Offer = { code: string; title: string; saves_paise: number };
@@ -66,6 +66,12 @@ export const closedCopy = (opensAt: string | null, paused = false): { main: stri
 /** The words the menu shows while the place's kitchen is closed; none while it is open or unknown (S17c). */
 export const closedWordsOf = (area: Area | null | undefined): { main: string; sub: string } | null =>
   area?.kind === "closed" ? closedCopy(area.opens_at, area.paused === true) : null;
+/** S25b, web lib/browse.ts 19 openTill and App.tsx 1291 (d7bd130): the menu's "Open till 10:30 pm", for an open kitchen with a
+ *  closing time, as it stands now (shownArea); nothing otherwise. */
+export const openTextOf = (area: Area | null | undefined, now: Date): string => {
+  const a = shownArea(area ?? null, now);
+  return a?.kind === "ok" && a.kitchen.closes_at ? `Open till ${openingClock(a.kitchen.closes_at)}` : "";
+};
 /** One line of ours for a refusal of Place order. */
 export function placeLine(code: string, message: string, opensAt?: string | null, status?: number): string {
   if (code === "kill_switch") return "Orders are paused. Please try again soon.";

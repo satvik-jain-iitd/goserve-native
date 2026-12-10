@@ -69,7 +69,7 @@ export interface HomeScreenProps {
   name?: string;          // ponytail: App.tsx does not pass the customer's name yet, so the circle shows the person mark
   label?: string;         // ponytail: no saved-address labels in native; always web's fallback "Serving at"
   kitchenName?: string;
-  openText?: string;      // ponytail: the mock kitchen has no closing time, so no "Open till" line
+  openText?: string;      // a picture build's words; live builds read the client's (S25b)
   greetNote?: string | null;
   closed?: { main: string; sub: string } | null;   // given: wins over the client's words (S17d)
   closedNote?: string | null;
@@ -330,7 +330,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const empty = ready && all.length === 0;
   const where = (address?.streetName ?? "").trim() || (address?.pincode ? `Pin code ${address.pincode}` : "Choose where to deliver");
   const initial = (p.name ?? "").trim().charAt(0).toUpperCase();
-  const greet = p.greetNote || [p.openText].filter(Boolean).join(" · ");   // web hides the kitchen's name here (SHOW_KITCHEN_NAME is false)
+  const greet = p.greetNote || [p.openText ?? apiClient.openText()].filter(Boolean).join(" · ");   // web hides the kitchen's name here; S25b: live, read at each render (the S17f-4 tick renders at closing time)
   const filterIsOn = vegOnly || cats.length > 0;
   const showBar = itemCount > 0 && !closed;   // no View bill bar while the kitchen is closed
   const tabsHeight = 1 + 56 + Math.max(8, insets.bottom);   // the tab bar under the menu (BottomNav, web's .ui-tabs)
