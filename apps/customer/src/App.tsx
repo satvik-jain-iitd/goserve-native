@@ -29,6 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
+import { loadAsked, markAsked } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -167,8 +168,8 @@ const CustomerAppContent: React.FC = () => {
   useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
-  // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
-  const [alertsAsked, setAlertsAsked] = useState(false);
+  // FND-0170 (S10a): kept in the app's saved values under web's key, so it is never asked again after a restart.
+  const [alertsAsked, setAlertsAsked] = useState(() => loadAsked());
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
   const [showWhereModal, setShowWhereModal] = useState(false);
@@ -361,7 +362,7 @@ const CustomerAppContent: React.FC = () => {
   }
 
   // 2. Step 2 of 4: Order Alerts Permission (Board N0)
-  const answerAlerts = () => { setAlertsAsked(true); setOnboardingStep("location"); };
+  const answerAlerts = () => { markAsked(); setAlertsAsked(true); setOnboardingStep("location"); };
   if (onboardingStep === "alerts" && !alertsAsked) {
     return (
       <View style={styles.container}>
