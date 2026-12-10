@@ -13,6 +13,7 @@ import { apiClient, liveAuth, liveOrder, quoteToPricing, type LiveQuote } from "
 import { generateUUID } from "@goserve/shared-utils";
 import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
+import OfflineEmpty from "./OfflineEmpty";
 
 // Web lib/errorLines.ts: the server's words never reach the screen.
 export const TRY_LATER = "We could not place your order. Nothing was charged. Try again in a minute.";
@@ -151,8 +152,9 @@ export const BillView: React.FC<BillViewProps> = ({
   const coupon = pricing.appliedCoupon;
   const head = [kitchenName, pin].filter(Boolean).join(" · ");
   const verb = sending ? "Placing…" : soldOut ? "Fix the bill first" : noPrice ? "Try again" : needPhone ? (phone.trim() ? "Check your phone number ›" : "Add your phone number ›") : needMap ? "Confirm on the map ›" : "Place order ›";
-  // ponytail: web also has the whole-screen OfflineEmpty (failure "offline", story 1785), the swap sheet (a sold-out dish
-  // with one to swap in) and a "Sign in" way out. With no internet the Bill shows "No price yet" here. Upgrade: port them.
+  // Story 1785: no internet and no price yet: the whole Bill is the shared no-internet screen; its state stays in the cart.
+  if (failure === "offline" && !quoted && !loading && !empty && !soldOut && onRetry) return <OfflineEmpty onRetry={onRetry} />;
+  // ponytail: web also has the swap sheet (a sold-out dish with one to swap in) and a "Sign in" way out. Upgrade: port them.
   return (
     <View style={s.screen as ViewStyle} testID={testID}>
       <InkHead title="Your bill" onBack={onBack} backLabel="Back to menu" chevron under={under} testID="bill-head" />

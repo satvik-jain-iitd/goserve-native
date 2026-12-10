@@ -108,3 +108,13 @@ test("BillView: the place far from the phone says so, with no distance (state bi
   assert.ok(html.includes("Far from your current location"));
   assert.ok(!/\d\s?(km|m)\b/.test(html.replace(/Rs [\d,.]+/g, "")), "no distance");
 });
+
+test("BillView: no internet and no price: the whole Bill is the no-internet screen (web story 1785)", () => {
+  const html = view({ failure: "offline", quoted: false, onRetry: noop });
+  for (const w of ["Could not connect to the internet.", "Check your network, then try again.", "Try again"]) assert.ok(html.includes(w), w);
+  for (const w of ["Your bill", "Place order", "To pay"]) assert.ok(!html.includes(w), `no "${w}"`);
+  // reached but no price, a price still on its way, or a price in hand: the Bill itself
+  for (const over of [{ failure: "server" as const, quoted: false }, { failure: "offline" as const, quoted: false, loading: true }, { failure: "offline" as const, quoted: true }]) {
+    assert.ok(view({ ...over, onRetry: noop }).includes("Your bill"), JSON.stringify(over));
+  }
+});
