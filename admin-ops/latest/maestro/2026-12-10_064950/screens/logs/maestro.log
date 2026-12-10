@@ -1,0 +1,287 @@
+06:50:05.522 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+06:50:05.545 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+06:50:05.550 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+06:50:05.551 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+06:50:05.551 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.admin" with clear state RUNNING
+06:50:05.554 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state in.goserve.admin
+06:50:09.596 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.admin: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.admin has not requested permission android.permission.READ_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+06:50:09.939 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.admin: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.admin has not requested permission android.permission.WRITE_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+06:50:10.176 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.admin
+06:50:10.176 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.admin app during launch
+06:50:10.915 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.admin" with clear state COMPLETED
+06:50:10.922 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Wait" RUNNING
+06:50:18.423 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Wait
+06:50:19.446 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:19.454 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:20.462 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Wait" WARNED
+06:50:20.463 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
+06:50:20.472 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
+06:50:20.474 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:20.476 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:21.396 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:21.396 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:22.876 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
+06:50:22.877 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 61-admin-start RUNNING
+06:50:22.878 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:22.879 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:23.295 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 61-admin-start COMPLETED
+06:50:23.296 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=home RUNNING
+06:50:23.301 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=home for app: in.goserve.admin with autoVerify config as false
+06:50:24.733 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=home COMPLETED
+06:50:24.734 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Live.*" is visible RUNNING
+06:50:24.948 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Live.*" is visible COMPLETED
+06:50:24.949 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:50:24.950 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:50:24.950 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:24.950 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:25.948 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:25.950 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:26.754 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:50:26.756 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 62-admin-home RUNNING
+06:50:26.758 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:26.759 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:27.034 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 62-admin-home COMPLETED
+06:50:27.035 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=city RUNNING
+06:50:27.035 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=city for app: in.goserve.admin with autoVerify config as false
+06:50:29.662 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=city COMPLETED
+06:50:29.663 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*\+ Add a kitchen.*" is visible RUNNING
+06:50:30.503 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*\+ Add a kitchen.*" is visible COMPLETED
+06:50:30.511 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:50:30.514 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:50:30.514 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:30.514 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:31.452 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:31.452 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:33.092 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:50:33.095 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 63-admin-city RUNNING
+06:50:33.096 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:33.097 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:33.677 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 63-admin-city COMPLETED
+06:50:33.677 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=edit-kitchen RUNNING
+06:50:33.678 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=edit-kitchen for app: in.goserve.admin with autoVerify config as false
+06:50:42.509 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=edit-kitchen COMPLETED
+06:50:42.511 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Pin codes.*" is visible RUNNING
+06:50:42.778 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Pin codes.*" is visible COMPLETED
+06:50:42.778 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:50:42.779 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:50:42.779 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:42.780 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:43.887 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:43.888 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:45.314 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:50:45.314 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 64-edit-kitchen RUNNING
+06:50:45.315 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:45.316 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:46.151 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 64-edit-kitchen COMPLETED
+06:50:46.153 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=remove-kitchen RUNNING
+06:50:46.153 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=remove-kitchen for app: in.goserve.admin with autoVerify config as false
+06:50:50.150 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=remove-kitchen COMPLETED
+06:50:50.150 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Remove Hauz Khas Kitchen\?.*" is visible RUNNING
+06:50:50.304 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Remove Hauz Khas Kitchen\?.*" is visible COMPLETED
+06:50:50.306 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:50:50.307 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:50:50.307 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:50.307 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:51.455 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:51.456 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:53.866 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:50:53.869 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 65-remove-kitchen RUNNING
+06:50:53.869 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:50:53.872 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:50:54.715 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 65-remove-kitchen COMPLETED
+06:50:54.716 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=dish-edit RUNNING
+06:50:54.716 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=dish-edit for app: in.goserve.admin with autoVerify config as false
+06:50:59.354 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=dish-edit COMPLETED
+06:50:59.354 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Dish name.*" is visible RUNNING
+06:50:59.740 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Dish name.*" is visible COMPLETED
+06:50:59.740 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:50:59.743 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:50:59.743 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:50:59.743 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:01.453 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:01.455 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:02.917 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:02.917 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 66-dish-edit RUNNING
+06:51:02.918 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:02.919 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:03.846 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 66-dish-edit COMPLETED
+06:51:03.846 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=add-dish RUNNING
+06:51:03.846 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=add-dish for app: in.goserve.admin with autoVerify config as false
+06:51:05.098 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=add-dish COMPLETED
+06:51:05.098 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Short line \(optional\).*" is visible RUNNING
+06:51:05.316 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Short line \(optional\).*" is visible COMPLETED
+06:51:05.321 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:05.323 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:05.323 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:05.323 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:06.417 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:06.418 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:07.211 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:07.212 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 67-add-dish RUNNING
+06:51:07.216 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:07.217 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:07.582 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 67-add-dish COMPLETED
+06:51:07.583 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=add-kitchen RUNNING
+06:51:07.583 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=add-kitchen for app: in.goserve.admin with autoVerify config as false
+06:51:08.463 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=add-kitchen COMPLETED
+06:51:08.463 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Kitchen name.*" is visible RUNNING
+06:51:08.599 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Kitchen name.*" is visible COMPLETED
+06:51:08.599 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:08.602 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:08.602 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:08.602 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:09.031 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:09.031 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:10.328 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:10.329 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 68-add-kitchen RUNNING
+06:51:10.331 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:10.334 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:10.647 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 68-add-kitchen COMPLETED
+06:51:10.647 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=add-kitchen-location RUNNING
+06:51:10.647 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=add-kitchen-location for app: in.goserve.admin with autoVerify config as false
+06:51:11.900 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=add-kitchen-location COMPLETED
+06:51:11.900 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Sample Garden Colony, Sample Road.*" is visible RUNNING
+06:51:12.021 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Sample Garden Colony, Sample Road.*" is visible COMPLETED
+06:51:12.021 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:12.022 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:12.022 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:12.022 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:12.639 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:12.639 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:13.763 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:13.764 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 69-add-kitchen-location RUNNING
+06:51:13.764 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:13.765 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:14.092 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 69-add-kitchen-location COMPLETED
+06:51:14.092 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=kitchen-pin RUNNING
+06:51:14.092 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=kitchen-pin for app: in.goserve.admin with autoVerify config as false
+06:51:18.306 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=kitchen-pin COMPLETED
+06:51:18.307 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Save location.*" is visible RUNNING
+06:51:18.660 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Save location.*" is visible COMPLETED
+06:51:18.660 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:18.664 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:18.664 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:18.664 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:19.394 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:19.394 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:26.183 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:26.184 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 70-kitchen-pin RUNNING
+06:51:26.190 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:26.193 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:29.886 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 70-kitchen-pin COMPLETED
+06:51:29.886 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=numbers RUNNING
+06:51:29.886 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=numbers for app: in.goserve.admin with autoVerify config as false
+06:51:30.958 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=numbers COMPLETED
+06:51:30.958 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*0 live.*" is visible RUNNING
+06:51:31.102 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*0 live.*" is visible COMPLETED
+06:51:31.103 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:31.106 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:31.106 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:31.106 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:31.570 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:31.571 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:32.787 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:32.788 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 71-admin-numbers RUNNING
+06:51:32.788 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:32.788 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:33.086 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 71-admin-numbers COMPLETED
+06:51:33.086 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=settings RUNNING
+06:51:33.086 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=settings for app: in.goserve.admin with autoVerify config as false
+06:51:34.617 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=settings COMPLETED
+06:51:34.618 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Payment methods.*" is visible RUNNING
+06:51:35.576 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Payment methods.*" is visible COMPLETED
+06:51:35.576 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:35.577 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:35.577 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:35.577 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:36.008 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:36.008 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:36.618 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:36.619 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 72-admin-settings RUNNING
+06:51:36.621 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:36.622 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:36.999 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 72-admin-settings COMPLETED
+06:51:36.999 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=rider-rules RUNNING
+06:51:36.999 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=rider-rules for app: in.goserve.admin with autoVerify config as false
+06:51:37.852 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=rider-rules COMPLETED
+06:51:37.855 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Rules.*" is visible RUNNING
+06:51:37.963 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Rules.*" is visible COMPLETED
+06:51:37.963 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:37.967 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:37.967 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:37.967 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:38.396 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:38.396 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:39.504 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:39.505 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 73-admin-rider-rules RUNNING
+06:51:39.506 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:39.507 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:39.824 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 73-admin-rider-rules COMPLETED
+06:51:39.824 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=simulator RUNNING
+06:51:39.824 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=simulator for app: in.goserve.admin with autoVerify config as false
+06:51:40.692 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=simulator COMPLETED
+06:51:40.692 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Tick now.*" is visible RUNNING
+06:51:40.823 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Tick now.*" is visible COMPLETED
+06:51:40.825 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:40.826 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:40.826 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:40.826 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:41.230 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:41.231 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:42.516 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:42.517 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 74-admin-simulator RUNNING
+06:51:42.518 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:42.518 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:42.896 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 74-admin-simulator COMPLETED
+06:51:42.897 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-admin://parity?screen=clear-everything RUNNING
+06:51:42.899 [ INFO] maestro.Maestro.openLink: Opening link goserve-admin://parity?screen=clear-everything for app: in.goserve.admin with autoVerify config as false
+06:51:46.170 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-admin://parity?screen=clear-everything COMPLETED
+06:51:46.171 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Clear everything\?.*" is visible RUNNING
+06:51:46.370 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Clear everything\?.*" is visible COMPLETED
+06:51:46.370 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+06:51:46.371 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+06:51:46.371 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:46.371 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:47.288 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+06:51:47.288 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:48.698 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+06:51:48.698 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 75-clear-everything RUNNING
+06:51:48.699 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+06:51:48.699 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+06:51:50.101 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 75-clear-everything COMPLETED

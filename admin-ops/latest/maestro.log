@@ -1,9 +1,22 @@
 
 Waiting for flows to complete...
-[Failed] screens (30s) (Assertion is false: ".*Sign in to run the city.*" is visible)
+[Passed] screens (1m 47s)
 
-1/1 Flow Failed
+1/1 Flow Passed in 1m 47s
 
-MAESTRO FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_052901/screens/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_052901/screens/screenshots/step-005-assertCondition-Sign_in_to_run_the_city.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/61-admin-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/62-admin-home.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/63-admin-city.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/64-edit-kitchen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/65-remove-kitchen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/66-dish-edit.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/67-add-dish.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/68-add-kitchen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/69-add-kitchen-location.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/70-kitchen-pin.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/71-admin-numbers.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/72-admin-settings.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/73-admin-rider-rules.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/74-admin-simulator.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_064950/screens/takeScreenshot/75-clear-everything.png
