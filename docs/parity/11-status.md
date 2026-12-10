@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `3b7824a` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `3eb89a8` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1132 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 113, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 40 (BUILT 39, VERIFIED 1). Checks on Android: 9.
+Work items: 41 (BUILT 40, VERIFIED 1). Checks on Android: 9.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -121,6 +121,7 @@ Work items: 40 (BUILT 39, VERIFIED 1). Checks on Android: 9.
 | WRK-0038 | screen | GoMap (Apple Maps, Google Maps with a key, the tile map otherwise); the pin map and details from web's numbers and story 1500's flow | REQ-01 | BUILT | b98ea5f | DEC-06; previews 0.09 to 0.80%. Google Maps on Android needs the GOOGLE_MAPS_ANDROID_KEY secret. The admin's kitchen pin is next. |
 | WRK-0039 | screen | map parts to ui-components (GoMap, InkPinMap); phone place and address words to shared-utils; KitchenLocation owns its pin map as web | REQ-01 | BUILT | 91c5d8a | DEC-06; preview kitchen-pin 0.04%. The Maps key prompt for the owner is in docs/parity/prompts. |
 | WRK-0040 | screen | three new web states captured (cancel-sheet, feedback-sheet, rider-door-code); the sheets rebuilt on the shared sheet with its glass; GoBottomSheet removed (unused) | REQ-01 | BUILT | e4cd889 | previews 0.16 to 0.20% |
+| WRK-0041 | rig | each staff app's states in one list in the app (src/parity.tsx), shared with the previews; parity links; flows for the three apps; the workflow photographs the apps a commit names | REQ-01 | BUILT | 3eb89a8 | first run started at 3eb89a8; its pictures are read next |
 
 ## Decisions for the owner
 
@@ -167,9 +168,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 84 | 2026-12-10 | owner | Owner | The Google Maps key is set (Claude Code on the owner's Mac): project `goserve-512412`, key "GoServe Android maps", only Maps SDK for Android and `in.goserve.customer`, `in.goserve.admin` with SHA-1 5E:8F:16:...:F6:25; budget Rs 1 with mails at 50, 90 and 100%; Street View and map-ID quotas 0; Cloud Quotas service turned on for that; secret `GOOGLE_MAPS_ANDROID_KEY` set. No key was found before in any of the owner's Google accounts. | `docs/parity/16-secrets.md` |
 | 85 | 2026-12-10 | agent | QA | Before the first build with the key: the workflow read the key only in its names check, so the app would have kept the tile map. Now prebuild and build both get it; the emulator is the google_apis image (Google Maps needs Play services); the onboarding flow photographs the pin map (05-pin-map). Reminder kept: Play's signing SHA-1 must be added to the key before a store build. | `.github/workflows/android-shots.yml`, `.maestro/customer/onboarding.yaml` |
 | 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
 | 87 | 2026-12-10 | agent | QA | VER-0008: Google Maps draws on Android with the new key. Fixed after it: the Current Location button's place (16 dp into the card on Android) and Google's logo under the card. | `packages/ui-components/src/InkPinMap.tsx`, `packages/ui-components/src/GoMap.native.tsx` |
 | 88 | 2026-12-10 | agent | QA | VER-0009: on Android the pin card and Current Location now keep web's 16 dp gap, and Google's logo shows whole. The owner had asked why they overlapped: that was the first picture, before the fix. | `docs/parity/evidence/android/60bca71/` |
 | 89 | 2026-12-10 | agent | Builder | The cancel, feedback and door code sheets (WRK-0040, `e4cd889`): three web states captured that web's own list lacks, and the sheets rebuilt from web's numbers on the shared sheet with its glass. Previews 0.16 to 0.20%. New: FND-0159 (feedback kept offline, with the api); FND-0098 and FND-0099 superseded. GoBottomSheet removed (unused). The old sign-in sheet behind You's Continue with Google is a stand-in web does not have (web goes to Google): left until Google sign-in is built. 385 of 385 tests pass. | `apps/customer/src/screens/CancelSheet.tsx`, `apps/customer/src/screens/FeedbackSheet.tsx`, `apps/rider/src/screens/DoorCodeSheet.tsx` |
+| 90 | 2026-12-10 | agent | Builder | The kitchen, rider and admin apps get Android pictures (WRK-0041, `3eb89a8`): their states live in the apps (src/parity.tsx) and the previews take them from there, so both draw the same; a parity build opens a state with a link; three flows (8, 13 and 15 pictures); the workflow photographs the apps a commit message names in [shots: ...], else the customer app, to keep the Actions allowance. The staff apps now have the theme and motion wrappers too. | `apps/*/src/parity.tsx`, `.maestro/`, `.github/workflows/android-shots.yml` |
