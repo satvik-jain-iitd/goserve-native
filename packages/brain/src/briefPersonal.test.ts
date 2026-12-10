@@ -24,6 +24,7 @@ test("a name or phone on a row never reaches a line", () => {
 
 test("a 10 digit number is caught", () => {
   assert.deepEqual(briefPersonalCheck(withCameIn("Call 9800000010.")), ["phone:came_in:0"]);
+  for (const t of ["Call +919800000010.", "Call +91 9800000010", "Call 09800000010", "Call 919800000010"]) assert.deepEqual(briefPersonalCheck(withCameIn(t)), ["phone:came_in:0"], t);
 });
 
 test("a map point is caught", () => {

@@ -3,7 +3,7 @@
 import type { Brief } from "./brief";
 
 const BRIEF_PERSONAL_PATTERNS: Readonly<Record<"phone" | "point", RegExp>> = Object.freeze({
-  phone: /(^|\D)\d{10}(\D|$)/,
+  phone: /(^|\D)(\+?91[\s-]?|0)?\d{10}(\D|$)/, // ten digits, with or without +91, 91 or 0 in front
   point: /-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}/,
 });
 
