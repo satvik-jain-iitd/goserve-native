@@ -27,6 +27,7 @@ export * from "./stopEvents";
 export * from "./stopPicks";
 export * from "./stopReasonSave";
 export * from "./stops";
+export * from "./voiceLines";
 export * from "./wasteCounts";
 export * from "./wasteDayRead";
 export * from "./wasteOrders";
