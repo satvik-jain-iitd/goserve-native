@@ -4,8 +4,7 @@
 // The rpc with a jsonb answer copies riderMoneyNotCollected in ../liveStaff.ts. Nothing calls it until a screen story
 // (A2-S18 to A2-S21) gets the owner's yes.
 import type { SupabaseClient } from "@supabase/supabase-js";
-// ponytail: deep import until `export * from "./stopReason";` is in packages/brain/src/index.ts; then import from "@goserve/brain".
-import { stopCodeFits, type StopCode } from "@goserve/brain/src/stopReason";
+import { stopCodeFits, type StopCode } from "@goserve/brain";
 import { getClient } from "../live";
 
 const MAX_WORDS = 200;
