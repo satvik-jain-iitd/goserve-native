@@ -12,3 +12,4 @@ export * as liveFeedback from "./liveFeedback";
 export * as liveAddresses from "./liveAddresses";
 export * as liveMap from "./liveMap";
 export * as livePush from "./livePush";
+export * as liveBrain from "./brain";
