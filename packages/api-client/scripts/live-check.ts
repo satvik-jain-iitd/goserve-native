@@ -22,6 +22,7 @@ async function main() {
   if (!TEST_HOST.test(host)) { console.log("live check: refused, this is not the test server"); process.exit(1); }
   useServer(url, key);
   let kitchens: Awaited<ReturnType<typeof fetchKitchens>> = [];
+  let signedIn = false;
   await step("kitchens (no sign-in)", async () => { kitchens = await fetchKitchens(); return `${kitchens.length} kitchens, ${kitchens.filter((k) => isOpenNow(k, new Date())).length} open now`; });
   if (!lines[0].ok) {
     await step("guest sign-in", async () => { await ensureSession(); return "a guest session"; });
@@ -44,14 +45,16 @@ async function main() {
     // With the test customer's account (the E2E_* secrets), the same question as a signed-in customer; nothing is ordered.
     const email = process.env.E2E_CUSTOMER_EMAIL ?? "", password = process.env.E2E_CUSTOMER_PASSWORD ?? "";
     if (email && password) {
-      await step("test customer signs in (email and password)", async () => { const { error } = await getClient().auth.signInWithPassword({ email, password }); if (error) throw new Error(`refused (${error.status ?? "?"})`); return "signed in"; });
+      await step("test customer signs in (email and password)", async () => { const { error } = await getClient().auth.signInWithPassword({ email, password }); if (error) throw new Error(`refused (${error.status ?? "?"})`); signedIn = true; return "signed in"; });
       await step("the price of one dish (signed in)", price);
     } else lines.push({ call: "test customer signs in", ok: true, says: "skipped: the E2E customer secrets are not set" });
   }
   await step("sign-in switches", async () => { const [otp, email] = await Promise.all([readSwitch("otp_login_on"), readSwitch("email_login_on")]); return `phone code ${otp === null ? "unread" : otp ? "on" : "off"}, email ${email === null ? "unread" : email ? "on" : "off"}`; });
   await step("can a code reach a number", async () => { const r = await readMobileReady(); return r === null ? "no answer" : r ? "yes" : "no"; });
   await step("ways to pay at the door", async () => { const m = await fetchDoorMethods(); return m.length ? m.join(", ") : "none on"; });
-  await step("support number", async () => ((await readSupportPhone()) ? "set" : "not set"));
+  // The support number is read only by a signed-in phone (web reads it after the app's login; no sign-in answers 42501).
+  if (signedIn) await step("support number (signed in)", async () => ((await readSupportPhone()) ? "set" : "not set"));
+  else lines.push({ call: "support number", ok: true, says: "skipped: read only when signed in" });
   await step("delivery fee", async () => ((await readFee()) ? "read, with the server's time" : "no answer"));
   await getClient().auth.signOut({ scope: "local" }).catch(() => undefined);
 
