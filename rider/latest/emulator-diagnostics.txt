@@ -1,14 +1,14 @@
 --- disk
 /dev/root        72G   66G  6.3G  92% /
 --- memory
-Mem:            7931         847        4552          43        2888        7084
+Mem:            7931         854        4896          43        2538        7077
 --- kvm
-crw-rw-rw- 1 root kvm 10, 232 Dec 10 09:28 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 10 10:40 /dev/kvm
 runner adm users docker systemd-journal
 --- apk
--rw-r--r-- 1 runner runner 28694288 Dec 10 09:21 app-release.apk
-drwxr-xr-x 4 runner runner     4096 Dec 10 09:21 baselineProfiles
--rw-r--r-- 1 runner runner      706 Dec 10 09:21 output-metadata.json
+-rw-r--r-- 1 runner runner 28702912 Dec 10 10:33 app-release.apk
+drwxr-xr-x 4 runner runner     4096 Dec 10 10:33 baselineProfiles
+-rw-r--r-- 1 runner runner      706 Dec 10 10:33 output-metadata.json
 --- sdk folders
 build-tools cmake cmdline-tools emulator extras licenses ndk packages-list.txt platform-tools platforms system-images 
 --- emulator

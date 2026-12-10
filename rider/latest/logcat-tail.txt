@@ -1,15 +1,127 @@
 --------- beginning of main
-12-10 09:28:10.258   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 09:28:10.339   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 09:28:10.497   536   567 E IPCThreadState: Binder transaction failure: 692838/29189/-22
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: Exception in upload method
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-10 10:40:00.122  1779  2430 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-10 10:40:00.126  1779  1779 E A       : onError
+12-10 10:40:00.126  1779  1779 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-10 10:40:00.126  1779  1779 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-10 10:40:00.126  1779  1779 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-10 10:40:00.126  1779  1779 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-10 10:40:00.126  1779  1779 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-10 10:40:00.126  1779  1779 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-10 10:40:00.126  1779  1779 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-10 10:40:00.126  1779  1779 E A       : 	... 15 more
+12-10 10:40:00.126  1779  1779 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-10 10:40:00.126  1779  1779 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-10 10:40:00.126  1779  1779 E A       : 	... 12 more
+12-10 10:40:01.823   534   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 10:40:01.846   534   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 10:40:01.854   534   567 E IPCThreadState: Binder transaction failure: 693077/29189/-3
 --------- beginning of system
-12-10 09:28:11.433   536  3759 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 09:28:11.802   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 09:28:11.813   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 09:28:11.822  3669  6518 E IPCThreadState: Binder transaction failure: 694136/29202/0
-12-10 09:28:11.822  3669  6518 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
-12-10 09:28:11.830   536  2087 E IPCThreadState: Binder transaction failure: 694142/29202/0
-12-10 09:28:11.950   536  3759 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 09:28:11.965   536   593 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 09:28:11.966   536   593 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 09:28:12.096   536   801 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 10:40:02.479   534  3564 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 10:40:02.610   534   796 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 10:40:02.676   534   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 10:40:02.678   534   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: Error locating SCO method
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: java.lang.NoSuchMethodException: android.bluetooth.BluetoothHeadset.startScoUsingVirtualVoiceCall [class android.bluetooth.BluetoothDevice]
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at java.lang.Class.getMethod(Class.java:2937)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at java.lang.Class.getMethod(Class.java:2449)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at com.google.android.apps.gsa.speech.audio.a.l.<clinit>(PG:1)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at com.google.android.apps.gsa.speech.audio.a.i.onServiceConnected(PG:1)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at android.bluetooth.BluetoothProfileConnector$3.handleMessage(BluetoothProfileConnector.java:234)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at android.os.Looper.loop(Looper.java:294)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-10 10:40:02.692  1708  1708 E VS.BluetoothShim: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-10 10:40:02.862   534  3564 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 10:40:02.880  3362  7056 E IPCThreadState: Binder transaction failure: 694611/29202/0
+12-10 10:40:02.880  3362  7056 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
+12-10 10:40:02.933   534  1632 E IPCThreadState: Binder transaction failure: 694829/29202/0
+12-10 10:40:02.979   534   590 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 10:40:02.980   534   590 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 10:40:03.057   861  6328 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 10:40:03.073   861  6328 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 10:40:03.168   534   796 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 10:40:03.572  7088  7088 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
