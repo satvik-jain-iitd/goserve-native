@@ -14,6 +14,7 @@
     "@goserve/domain-models": "*",
     "@goserve/native-google": "*",
     "@goserve/native-order-card": "*",
+    "@goserve/native-sms-code": "*",
     "@goserve/shared-utils": "*",
     "@goserve/ui-components": "*",
     "@goserve/validation": "*",

@@ -1,0 +1,11 @@
+{
+  "name": "@goserve/native-sms-code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The sign-in code from the SMS without typing: Google's SMS User Consent API (the phone asks once per message, no SMS permission). Web's code box only offers the code through the keyboard (autocomplete one-time-code).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  }
+}

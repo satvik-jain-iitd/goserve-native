@@ -217,7 +217,8 @@ export const OtpSheet: React.FC<OtpSheetProps> = ({
                         ref={(el) => { digitInputRefs.current[idx] = el; }}
                         style={styles.otpDigitInput}
                         keyboardType="number-pad"
-                        autoComplete={idx === 0 ? "one-time-code" : "off"}
+                        autoComplete={idx === 0 ? (Platform.OS === "android" ? "sms-otp" : "one-time-code") : "off"}
+                        textContentType={idx === 0 ? "oneTimeCode" : "none"}
                         accessibilityLabel={`Digit ${idx + 1}`}
                         value={digit}
                         editable={!busy}

@@ -1,0 +1,19 @@
+// The sign-in code from the SMS (build guide section 3): Google's SMS User Consent API, no SMS permission.
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'in.goserve'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.goservesmscode"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  implementation 'androidx.core:core-ktx:1.13.1'
+  implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
+}

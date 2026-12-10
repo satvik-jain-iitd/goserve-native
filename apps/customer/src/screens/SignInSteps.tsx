@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, type TextStyle, type ViewStyle } from "react-native";
 import { InkButton, InkWelcomeFrame, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { apiClient, liveAuth } from "@goserve/api-client";
+import { readSmsCode, stopSmsCode } from "@goserve/native-sms-code";
 
 export type OtpResult = { ok: true } | { ok: false; error: string; message: string };
 export type OtpFail = OtpResult & { ok: false };
@@ -104,6 +105,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const [focus, setFocus] = useState<string | null>(null);
   const boxes = useRef<(React.ElementRef<typeof TextInput> | null)[]>([]);
   const inFlight = useRef(0);
+  const [sent, setSent] = useState(0);
   const code = digits.join("");
   const email1 = cleanEmail(email);
 
@@ -126,7 +128,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     if (me !== inFlight.current) return;
     setBusy(false);
     if (!r.ok) return setError(r);
-    setDigits(Array(6).fill("")); setStep("code"); setWait(RESEND_S);
+    setDigits(Array(6).fill("")); setStep("code"); setWait(RESEND_S); setSent((n) => n + 1);
     setTimeout(() => boxes.current[0]?.focus(), 100);
   };
   const verify = async () => {
@@ -162,6 +164,14 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     if (r.ok) return onVerified(null);
     setError(r);
   };
+  // Native over web (build guide section 3): on Android, after each code sent, Google's sheet offers the SMS's code with one tap
+  // (SMS User Consent, no SMS permission); it fills the boxes as the keyboard's offer does. The user still taps Verify, as on web.
+  useEffect(() => {
+    if (step !== "code" || sent === 0) return;
+    let open = true;
+    void readSmsCode().then((c) => { if (open && c) typeAt(0, c); });
+    return () => { open = false; stopSmsCode(); };
+  }, [step, sent]);   // eslint-disable-line react-hooks/exhaustive-deps
   const typeAt = (i: number, value: string) => {
     const only = cleanCode(value);
     if (!only) return setDigits((d) => d.map((x, j) => (j === i ? "" : x)));
