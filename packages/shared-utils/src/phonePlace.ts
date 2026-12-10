@@ -128,3 +128,26 @@ export const watchPlace = (onSpot: (p: PhoneSpot) => void, onError: (denied: boo
   })();
   return () => { stopped = true; sub?.remove(); };
 };
+
+// ---- order alerts on the phone (web story 554 / 1991; the phone's own permission and device token) ----
+export type AlertsState = "on" | "ask" | "blocked";
+const alertsOf = (p: { granted?: boolean; canAskAgain?: boolean; status?: string } | null | undefined): AlertsState => (p?.granted || p?.status === "granted" ? "on" : p?.canAskAgain === false ? "blocked" : "ask");
+/** The phone's alert permission now; "ask" where it cannot be read (a browser, a test). */
+export async function alertsState(): Promise<AlertsState> {
+  if ((globalThis as { navigator?: { product?: string } }).navigator?.product !== "ReactNative") return "ask";
+  try { return alertsOf(await (await import("expo-notifications")).getPermissionsAsync()); } catch { return "ask"; }
+}
+/** Ask the phone (Android 13 and later shows its popup; before, alerts are on). */
+export async function askAlerts(): Promise<AlertsState> {
+  if ((globalThis as { navigator?: { product?: string } }).navigator?.product !== "ReactNative") return "ask";
+  try { return alertsOf(await (await import("expo-notifications")).requestPermissionsAsync()); } catch { return "ask"; }
+}
+/** The phone's own push token (FCM on Android, APNs on an iPhone); null when the build has no push service (no Firebase file yet). */
+export async function deviceToken(): Promise<{ platform: "android" | "ios"; token: string } | null> {
+  if ((globalThis as { navigator?: { product?: string } }).navigator?.product !== "ReactNative") return null;
+  try {
+    const t = await (await import("expo-notifications")).getDevicePushTokenAsync();
+    const token = typeof t.data === "string" ? t.data.trim() : "";
+    return token && (t.type === "android" || t.type === "ios") ? { platform: t.type, token } : null;
+  } catch { return null; }
+}

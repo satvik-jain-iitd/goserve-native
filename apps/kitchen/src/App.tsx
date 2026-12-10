@@ -2,7 +2,8 @@ import React from "react";
 import { AppState, View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
-import { apiClient, liveCodes } from "@goserve/api-client";
+import { apiClient, liveCodes, livePush } from "@goserve/api-client";
+import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
@@ -17,6 +18,14 @@ export const App: React.FC = () => {
   React.useState(() => apiClient.useStore(appStore()));
   // Live builds read the admin's code switch (web useCodeSwitch: at start and when the app comes back to the front); any failed read is off.
   const [codeOn, setCodeOn] = React.useState(codesOn);
+  // Order alerts (web story 554): the phone's own permission; in live builds the device token goes to the server.
+  const [alerts, setAlerts] = React.useState<"ask" | "blocked" | "on" | null>(null);
+  React.useEffect(() => { void alertsState().then(setAlerts); }, []);
+  const turnOn = async () => {
+    const st = await askAlerts();
+    setAlerts(st);
+    if (st === "on" && apiClient.live) { const d = await deviceToken(); if (d) await livePush.registerDevice(d); }
+  };
   React.useEffect(() => {
     if (!apiClient.live) return;
     const read = () => void liveCodes.codeSwitch("pickup_code_on").then(setCodeOn);
@@ -36,7 +45,7 @@ export const App: React.FC = () => {
         <InkStatusBar />
         <InkParityScreens screens={KITCHEN_PARITY}>
           <KitchenGate>
-            {(gate) => <KitchenScreen gate={gate} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
+            {(gate) => <KitchenScreen gate={gate} alerts={alerts} onTurnOnAlerts={() => void turnOn()} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
           </KitchenGate>
         </InkParityScreens>
       </View>

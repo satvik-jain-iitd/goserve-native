@@ -14,7 +14,8 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient, liveAddresses, liveFeedback, liveMap, liveOrder } from "@goserve/api-client";
+import { apiClient, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
+import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
@@ -82,6 +83,41 @@ const CustomerAppContent: React.FC = () => {
   useState(() => apiClient.useStore(appStore()));
   const loginWays = useLoginWays(apiClient.live);
   const [supportPhone, setSupportPhone] = useState<string | null>(null);
+  // Order alerts (web story 554 / 1991): the phone's own permission; in live builds its device token goes to the server
+  // (push/register) and alerts off removes this phone's row. Without the Firebase file a build has no token; the ask still works.
+  const [alertsNow, setAlertsNow] = useState<"ask" | "on" | "off" | "none">("ask");
+  const [alertsError, setAlertsError] = useState<string | null>(null);
+  const [pushToken, setPushToken] = useState<string | null>(null);
+  useEffect(() => { void alertsState().then((st) => setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask")); }, []);
+  const turnOnAlerts = async (): Promise<boolean> => {
+    const st = await askAlerts();
+    setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask");
+    if (st !== "on" || !apiClient.live) return st === "on";
+    const d = await deviceToken();
+    if (d) { setPushToken(d.token); await livePush.registerDevice(d); }
+    return true;
+  };
+  const toggleAlerts = async () => {
+    setAlertsError(null);
+    if (alertsNow !== "on") { if (!(await turnOnAlerts()) && alertsNow === "off") setAlertsError("Alerts are blocked on this phone. Allow notifications in the phone's settings."); return; }
+    if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
+    setAlertsNow("ask");
+  };
+  const [signedEmail, setSignedEmail] = useState<string | null>(null);
+  // "Forget me on this phone" and "Delete my account" (web forgetMe, deleteAccount): the phone's push row goes first, then the login.
+  const forgetMe = async () => {
+    if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
+    setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome");
+  };
+  const deleteAccount = async (): Promise<string | null> => {
+    if (!apiClient.live) return "We could not delete your account. Try again.";
+    const token = pushToken ?? (await deviceToken())?.token ?? null;
+    const line = await liveAuth.deleteMyAccount();
+    if (line) return line;
+    void livePush.forgetDevice(token);
+    setSignedIn(false); setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome");
+    return null;
+  };
   // Web lib/feedback + orders.sendFeedback (live builds): the note goes to feedback_save_v3; with no network it is kept on the
   // phone ("saved") and sent when the app comes back. The stand-in takes every note.
   const sendFeedback = async (r: { text: string; topic: string; screen: string; order: { id: string; status: string } | null }): Promise<"sent" | "saved"> => {
@@ -103,7 +139,7 @@ const CustomerAppContent: React.FC = () => {
     let alive = true;
     void apiClient.signedIn().then((w) => {
       if (!alive || !w) return;
-      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name);
+      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); setSignedEmail(w.email);
       if (!w.signedIn) return;
       void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); });
       // Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
@@ -281,7 +317,7 @@ const CustomerAppContent: React.FC = () => {
       <View style={styles.container}>
         <InkStatusBar />
         <AlertsAskScreen
-          onTurnOn={answerAlerts /* ponytail: the phone's alert permission is not asked; the answer only moves on */}
+          onTurnOn={() => { void turnOnAlerts(); answerAlerts(); }}
           onNotNow={answerAlerts}
         />
       </View>
@@ -428,15 +464,16 @@ const CustomerAppContent: React.FC = () => {
             name={customerName}
             phone={customerPhone}
             address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}
-            photo={null /* ponytail: no Google profile in native yet, so no photo */}
-            email={null /* ponytail: no signed-in user in native yet, so no email */}
+            photo={null /* ponytail: the Google profile photo is not shown yet */}
+            email={signedEmail}
             onName={setCustomerName}
             onPhone={setCustomerPhone}
-            alerts="ask" /* ponytail: the phone's alert permission is not read; the switch stays off */
-            onAlerts={() => {} /* ponytail: no push permission ask wired */}
+            alerts={alertsNow}
+            onAlerts={() => void toggleAlerts()}
+            alertsError={alertsError}
             live={activeOrder ? { label: orderWord(activeOrder) || String(activeOrder.status), no: activeOrder.displayId, onOpen: () => setCurrentScreen("tracking") } : null}
-            onForget={() => { setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome"); } /* ponytail: no real sign-out; clears the name and phone in memory and shows Welcome */}
-            onDeleteAccount={async () => "We could not delete your account. Try again." /* ponytail: no delete-account API in the mock client; always refused */}
+            onForget={() => void forgetMe()}
+            onDeleteAccount={deleteAccount}
             onMenu={() => setCurrentScreen("home")}
             onAddresses={() => setShowDeliverTo(true)}
             onOrders={() => setCurrentScreen("history")}

@@ -220,3 +220,18 @@ async function googleOnce(mode: "link" | "signin", ask: () => Promise<string | n
   claimDevice(await who(c), marks(), true);
   return { ok: true };
 }
+
+/** Story 771 (Google Play): the database function deletes this person's data and the login. Null when it worked, else the line. */
+export async function deleteMyAccount(c: SupabaseClient = getClient()): Promise<string | null> {
+  const { data, error } = await c.rpc("delete_my_account");
+  if (error) return "Could not delete the account. Check your connection and try again.";
+  const d = data as { ok?: boolean; message?: unknown } | null;
+  if (d && d.ok === false) return String(d.message ?? "Could not delete the account.");
+  try { await c.auth.signOut(); } catch { /* the login is already gone on the server */ }
+  return null;
+}
+/** "Forget me on this phone" (web forgetMe): the session ends; the caller wipes what the phone remembers. */
+export async function signOutCustomer(c: SupabaseClient = getClient()): Promise<void> {
+  leaveDevice();
+  try { await c.auth.signOut({ scope: "local" }); } catch { /* offline: the local wipe still runs */ }
+}
