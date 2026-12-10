@@ -277,7 +277,9 @@ object Bubble {
     val moneyLabel = k.moneyLabel
     val money = k.money
     if (moneyLabel != null && money != null) {
-      gap(dashed(c, ink), 12f)
+      // FND-0175: a bare View with WRAP_CONTENT takes all the height left (View.getDefaultSize), and the buttons fell off
+      // the screen (run 48577278720). So the dashed line has a fixed height.
+      slip.addView(dashed(c, ink), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 3f)).apply { topMargin = dp(c, 12f) })
       val m = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
       m.addView(text(c, moneyLabel, R.font.goserve_anek_600, 16f, ink.ink), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
       m.addView(text(c, money, R.font.goserve_mono_500, 24f, ink.ink))
