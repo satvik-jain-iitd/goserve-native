@@ -1,15 +1,15 @@
 {
-  "commit": "1afa37498b0bad1d8a623ae01dc4219207920897",
+  "commit": "e014e9aece33c7aa2951d6213467c3fb129be7ac",
   "branch": "parity/port",
   "app": "customer",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48432260495",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48434725664",
   "job": "success",
-  "unit_tests": "success",
+  "unit_tests": "failure",
   "prebuild": "success",
   "build": "success",
   "emulator": "success",
-  "pictures": 32,
+  "pictures": 34,
   "app_on_screen": "yes",
   "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
-  "finished_utc": "2026-12-10T00:02:30Z"
+  "finished_utc": "2026-12-10T00:24:01Z"
 }
