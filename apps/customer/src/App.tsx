@@ -19,7 +19,7 @@ import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveFeedback, li
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
 import { OrdersScreen, againOffOf, word as orderWord } from "./screens/OrdersScreen";
-import { NoKitchen } from "./screens/NoKitchen";
+import { NoKitchen, shownOffer } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { searchPlaces } from "./lib/geo";
 import { AccountScreen } from "./screens/AccountScreen";
@@ -403,6 +403,7 @@ const CustomerAppContent: React.FC = () => {
         <NoKitchen
           address={noKitchenAt}
           ask={areaAsk}
+          offerPaise={shownOffer(apiClient.live, null) /* S27-0: no false Rs 100; S27b passes the server's offer */}
           onChange={() => { setNoKitchenAt(null); if (!pinMap) setPinMap({ center: mapStart() }); }}
           onTell={() => setAreaAsk("done") /* ponytail: no "tell me" API in native yet; the ask is not stored */}
         />

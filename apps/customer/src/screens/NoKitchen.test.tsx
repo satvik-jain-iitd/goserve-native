@@ -3,7 +3,7 @@ import React from "react";
 import test from "node:test";
 import assert from "node:assert";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NoKitchen } from "./NoKitchen";
+import { NoKitchen, shownOffer } from "./NoKitchen";
 
 test("NoKitchen: component instantiates cleanly as React component", () => {
   assert.strictEqual(typeof NoKitchen, "function");
@@ -110,4 +110,13 @@ test("NoKitchen: the letter in web's order, with web's numbers", () => {
   assert.deepStrictEqual([d.para.color, d.sign.color, d.links.color, n.para.color, n.sign.color], ["#263528", "#263528", "#46524a", "#e8ecf5", "#e8ecf5"]);
   // measured: the text block starts 12 under the photo row (262.53 -> 274.53); the rule 16 under the promise (8 + 8 pause)
   assert.ok(Math.abs(421.03 + d.text.gap + d.pause.height + d.text.gap - 445.03) < 0.01);
+});
+
+test("S27-0 shownOffer (web App.tsx 375, 380, d7bd130): a live build promises money only when the server stored it; a mock build keeps its sample", () => {
+  assert.strictEqual(shownOffer(true, null), null);        // live, no answer yet: no promise
+  assert.strictEqual(shownOffer(true, 0), null);
+  assert.strictEqual(shownOffer(true, 10000), 10000);      // the server stored Rs 100
+  assert.strictEqual(shownOffer(false, null), 10000);      // picture builds: the sample
+  const h = renderToStaticMarkup(React.createElement(NoKitchen, { address: "Sector 62, Noida, Uttar Pradesh 201301", ask: "done", offerPaise: shownOffer(true, null), onChange: () => {} }));
+  assert.ok(!h.includes("off"), "no Rs off line in a live build with no server offer");
 });

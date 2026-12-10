@@ -38,6 +38,11 @@ export interface NoKitchenProps {
   onSaved?: () => void;
 }
 
+/** S27-0, web App.tsx 375 and 380 (d7bd130): the letter promises money only when the server stored the ask with an offer.
+ *  A live build with no answer promises nothing; a picture build keeps the sample Rs 100. */
+export const shownOffer = (live: boolean, server: number | null): number | null =>
+  live ? (server && server > 0 ? server : null) : 10000;
+
 export function NoKitchen({
   address,
   ask = "idle",
