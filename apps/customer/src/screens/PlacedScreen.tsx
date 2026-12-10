@@ -196,9 +196,11 @@ const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
 /** S23a, web App.tsx 926-935 and 1319 (d7bd130): what the order's events said, kept with the order's id. */
 type Heard = { id: string; times: Record<string, string> | null; arriving: boolean };
-/** A new read: a failed times read keeps the last times of the same order only. */
+/** A new read: a failed times read keeps the last times of the same order only; Arriving once heard stays (web App.tsx 941). */
 export const nextHeard = (cur: Heard | null, id: string, times: Record<string, string> | null, arriving: boolean): Heard =>
-  ({ id, times: times ?? (cur?.id === id ? cur.times : null), arriving });
+  ({ id, times: times ?? (cur?.id === id ? cur.times : null), arriving: arriving || (cur?.id === id && cur.arriving) });   // S23b: web sets Arriving only on yes
+/** S23b, web App.tsx 902 and 937-945: while the order is on the way, Arriving is read again every 30 s (a missed event heals). */
+export const rereadArriving = (status: string): boolean => status === "out_for_delivery";
 /** The times and Arriving of this order; another order's never show. */
 export const heardFor = (heard: Heard | null, id: string): { times: Record<string, string> | null; arriving: boolean } =>
   heard?.id === id ? { times: heard.times, arriving: heard.arriving } : { times: null, arriving: false };
@@ -243,7 +245,8 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     const read = () => { void Promise.all([liveOrders.readStepTimes(order.id), liveOrders.readArriving(order.id)]).then(([t, a]) => { if (on) setHeard((cur) => nextHeard(cur, order.id, t, a)); }).catch(() => {}); };
     read();
     const stop = liveOrders.watchEvents(order.id, read);
-    return () => { on = false; stop(); };
+    const tick = rereadArriving(order.status) ? setInterval(read, 30_000) : undefined;   // S23b
+    return () => { on = false; stop(); clearInterval(tick); };
   }, [order.id, order.status]);
   const mine = heardFor(heard, order.id);
   times = times ?? mine.times ?? undefined;

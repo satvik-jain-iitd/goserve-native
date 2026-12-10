@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { PlacedScreen, dueAt, heardFor, nextHeard, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
+import { PlacedScreen, dueAt, heardFor, nextHeard, rereadArriving, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
 
 const T0 = Date.parse("2026-12-01T20:00:00");
 const order = (over: Partial<Order> = {}): Order => ({
@@ -237,4 +237,12 @@ test("S23a heardFor (web App.tsx 926-935, 1319, d7bd130): the step times and Arr
   assert.deepEqual(heardFor(nextHeard(heardA, "A", null, true), "A"), { times: a, arriving: true });   // a failed read keeps A's times
   assert.deepEqual(heardFor(nextHeard(heardA, "B", null, false), "B"), { times: null, arriving: false });   // B's read failed: A's never move to B
   assert.deepEqual(heardFor(null, "A"), { times: null, arriving: false });
+});
+
+test("S23b (web App.tsx 902, 937-945, d7bd130): Arriving is read again every 30 s only while on the way; once heard it stays, a failed read never takes it back", () => {
+  assert.equal(rereadArriving("out_for_delivery"), true);
+  for (const s of ["placed", "accepted", "preparing", "ready", "arriving", "delivered", "cancelled"]) assert.equal(rereadArriving(s), false, s);
+  const heard = nextHeard(null, "A", null, true);
+  assert.equal(heardFor(nextHeard(heard, "A", null, false), "A").arriving, true);   // a failed or late read keeps what is shown
+  assert.equal(heardFor(nextHeard(heard, "B", null, false), "B").arriving, false);  // another order starts from none
 });
