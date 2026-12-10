@@ -1,31 +1,16 @@
 --------- beginning of main
-12-10 14:30:10.693  6439  6497 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
-12-10 14:30:10.693  6439  6497 E constellation: acwp: Stored private key deleted
-12-10 14:30:10.693  6439  6497 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-10 14:30:10.693  6439  6497 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-10 14:30:10.693  6439  6497 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
-12-10 14:30:10.693  6439  6497 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
-12-10 14:30:10.693  6439  6497 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-10 14:30:10.693  6439  6497 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
-12-10 14:30:10.693  6439  6497 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-10 14:30:10.693  6439  6497 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-10 14:30:10.693  6439  6497 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-10 14:30:10.693  6439  6497 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-10 14:30:10.693  6439  6497 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-10 14:30:10.693  6439  6497 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-10 14:30:10.693  6439  6497 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
-12-10 14:30:22.428   530   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
-12-10 14:30:22.455   530   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-10 15:38:16.666   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-10 15:38:16.701   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
 --------- beginning of system
-12-10 14:30:23.002   530  3775 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 14:30:23.202   530   790 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 14:30:23.251   530   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-10 14:30:23.255   530   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-10 14:30:23.390   530  3775 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 14:30:23.523   530   588 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-10 14:30:23.524   530   588 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-10 14:30:23.550   869  7862 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 14:30:23.554   869  7862 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-10 14:30:23.688   530   790 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 14:30:24.377   869  7862 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 14:30:24.378   869  7862 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 15:38:17.158   529  3534 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 15:38:17.329   529   796 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 15:38:17.562   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-10 15:38:17.563   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-10 15:38:17.596   529  3534 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 15:38:17.607   529   589 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-10 15:38:17.609   529   589 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-10 15:38:17.722   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 15:38:17.730   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 15:38:18.009   529   796 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 15:38:18.425   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 15:38:18.427   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING

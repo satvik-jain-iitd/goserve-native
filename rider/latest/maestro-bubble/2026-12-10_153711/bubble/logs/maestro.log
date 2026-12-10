@@ -1,9 +1,9 @@
-14:29:34.337 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
-14:29:34.342 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
-14:29:34.344 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
-14:29:34.345 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
-14:29:34.345 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.rider" RUNNING
-14:29:34.903 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:29.483 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+15:37:29.494 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+15:37:29.496 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+15:37:29.498 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+15:37:29.499 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.rider" RUNNING
+15:37:30.236 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.SecurityException: Package in.goserve.rider has not requested permission android.permission.READ_EXTERNAL_STORAGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
@@ -22,7 +22,7 @@ java.lang.SecurityException: Package in.goserve.rider has not requested permissi
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.000 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:30.422 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.SecurityException: Package in.goserve.rider has not requested permission android.permission.WRITE_EXTERNAL_STORAGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
@@ -41,7 +41,7 @@ java.lang.SecurityException: Package in.goserve.rider has not requested permissi
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.185 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:30.960 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -60,7 +60,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.google.android.finsk
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.201 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sec.android.provider.badge.permission.READ for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.001 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sec.android.provider.badge.permission.READ for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.sec.android.provider.badge.permission.READ
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -79,7 +79,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.sec.android.provider
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.215 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sec.android.provider.badge.permission.WRITE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.045 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sec.android.provider.badge.permission.WRITE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.sec.android.provider.badge.permission.WRITE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -98,7 +98,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.sec.android.provider
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.231 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.htc.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.114 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.htc.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.htc.launcher.permission.READ_SETTINGS
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -117,7 +117,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.htc.launcher.permiss
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.245 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.htc.launcher.permission.UPDATE_SHORTCUT for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.183 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.htc.launcher.permission.UPDATE_SHORTCUT for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.htc.launcher.permission.UPDATE_SHORTCUT
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -136,7 +136,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.htc.launcher.permiss
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.261 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sonyericsson.home.permission.BROADCAST_BADGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.225 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sonyericsson.home.permission.BROADCAST_BADGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.sonyericsson.home.permission.BROADCAST_BADGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -155,7 +155,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.sonyericsson.home.pe
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.276 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sonymobile.home.permission.PROVIDER_INSERT_BADGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.310 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.sonymobile.home.permission.PROVIDER_INSERT_BADGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.sonymobile.home.permission.PROVIDER_INSERT_BADGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -174,7 +174,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.sonymobile.home.perm
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.291 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.anddoes.launcher.permission.UPDATE_COUNT for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.391 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.anddoes.launcher.permission.UPDATE_COUNT for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.anddoes.launcher.permission.UPDATE_COUNT
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -193,7 +193,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.anddoes.launcher.per
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.307 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.majeur.launcher.permission.UPDATE_BADGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.457 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.majeur.launcher.permission.UPDATE_BADGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.majeur.launcher.permission.UPDATE_BADGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -212,7 +212,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.majeur.launcher.perm
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.326 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.CHANGE_BADGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.555 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.CHANGE_BADGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launcher.permission.CHANGE_BADGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -231,7 +231,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launc
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.342 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.634 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launcher.permission.READ_SETTINGS
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -250,7 +250,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launc
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.358 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.WRITE_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.720 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.huawei.android.launcher.permission.WRITE_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launcher.permission.WRITE_SETTINGS
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -269,7 +269,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.huawei.android.launc
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.375 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_APP_BADGE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.859 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_APP_BADGE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: android.permission.READ_APP_BADGE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -288,7 +288,7 @@ java.lang.IllegalArgumentException: Unknown permission: android.permission.READ_
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.393 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.oppo.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
+15:37:31.997 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.oppo.launcher.permission.READ_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.oppo.launcher.permission.READ_SETTINGS
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -307,7 +307,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.oppo.launcher.permis
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.410 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.oppo.launcher.permission.WRITE_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
+15:37:32.120 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission com.oppo.launcher.permission.WRITE_SETTINGS for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: com.oppo.launcher.permission.WRITE_SETTINGS
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -326,7 +326,7 @@ java.lang.IllegalArgumentException: Unknown permission: com.oppo.launcher.permis
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.428 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission me.everything.badger.permission.BADGE_COUNT_READ for app in.goserve.rider: shell command failed (exit -1): 
+15:37:32.440 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission me.everything.badger.permission.BADGE_COUNT_READ for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: me.everything.badger.permission.BADGE_COUNT_READ
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -345,7 +345,7 @@ java.lang.IllegalArgumentException: Unknown permission: me.everything.badger.per
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.445 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission me.everything.badger.permission.BADGE_COUNT_WRITE for app in.goserve.rider: shell command failed (exit -1): 
+15:37:32.524 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission me.everything.badger.permission.BADGE_COUNT_WRITE for app in.goserve.rider: shell command failed (exit -1): 
 Exception occurred while executing 'grant':
 java.lang.IllegalArgumentException: Unknown permission: me.everything.badger.permission.BADGE_COUNT_WRITE
 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
@@ -364,96 +364,63 @@ java.lang.IllegalArgumentException: Unknown permission: me.everything.badger.per
 	at android.os.Binder.execTransactInternal(Binder.java:1344)
 	at android.os.Binder.execTransact(Binder.java:1275)
 
-14:29:35.447 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.rider
-14:29:35.448 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.rider app during launch
-14:29:36.139 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.rider" COMPLETED
-14:29:36.144 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Wait" RUNNING
-14:29:43.258 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Wait
-14:29:43.589 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-14:29:43.594 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:44.059 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Wait" WARNED
-14:29:44.060 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*(Waiting for a delivery|You are offline|Deliveries).*" is visible RUNNING
-14:29:44.217 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*(Waiting for a delivery|You are offline|Deliveries).*" is visible COMPLETED
-14:29:44.218 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
-14:29:44.221 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
-14:29:44.223 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:44.224 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:44.609 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:44.609 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:45.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
-14:29:45.748 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-rider://parity?screen=bubble RUNNING
-14:29:45.752 [ INFO] maestro.Maestro.openLink: Opening link goserve-rider://parity?screen=bubble for app: in.goserve.rider with autoVerify config as false
-14:29:47.117 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-rider://parity?screen=bubble COMPLETED
-14:29:47.117 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Deliver to.*" is visible RUNNING
-14:29:47.252 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Deliver to.*" is visible COMPLETED
-14:29:47.252 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
-14:29:47.254 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
-14:29:47.254 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:47.254 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:47.574 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:47.575 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:48.765 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
-14:29:48.766 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Home key RUNNING
-14:29:48.766 [ INFO] maestro.Maestro.pressKey: Pressing key HOME
-14:29:51.864 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Home key COMPLETED
-14:29:51.864 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
-14:29:51.866 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
-14:29:51.866 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:51.866 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:53.387 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:53.387 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:55.017 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:55.017 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:56.000 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:56.000 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:57.328 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
-14:29:57.328 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 55-rider-bubble RUNNING
-14:29:57.332 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-14:29:57.332 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:58.106 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 55-rider-bubble COMPLETED
-14:29:58.107 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (89%,39%) RUNNING
-14:29:58.155 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (1100, 1070) using hierarchy based logic for wait
-14:29:58.695 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (89%,39%) COMPLETED
-14:29:58.696 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
-14:29:58.696 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
-14:29:58.696 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:58.697 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:29:59.573 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:29:59.573 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:00.970 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:00.971 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:01.895 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:01.896 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:03.315 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:03.315 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:04.232 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:04.232 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:05.641 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
-14:30:05.642 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 56-rider-bubble-card RUNNING
-14:30:05.643 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-14:30:05.643 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:06.393 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 56-rider-bubble-card COMPLETED
-14:30:06.394 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Open GoServe" RUNNING
-14:30:12.725 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Open GoServe
-14:30:12.820 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-14:30:12.820 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:13.715 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Open GoServe" WARNED
-14:30:13.716 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
-14:30:13.716 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
-14:30:13.717 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:13.717 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:14.702 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:14.703 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:15.828 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:15.828 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:16.846 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:16.846 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:18.138 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:18.138 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:19.073 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
-14:30:19.074 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:20.548 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
-14:30:20.548 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 57-rider-bubble-open RUNNING
-14:30:20.548 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
-14:30:20.549 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
-14:30:21.296 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 57-rider-bubble-open COMPLETED
+15:37:32.527 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.rider
+15:37:32.529 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.rider app during launch
+15:37:34.376 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.rider" COMPLETED
+15:37:34.383 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Wait" RUNNING
+15:37:41.969 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Wait
+15:37:42.608 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+15:37:42.616 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:43.337 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Wait" WARNED
+15:37:43.338 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*(Waiting for a delivery|You are offline|Deliveries).*" is visible RUNNING
+15:37:43.974 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*(Waiting for a delivery|You are offline|Deliveries).*" is visible COMPLETED
+15:37:43.976 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
+15:37:43.984 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
+15:37:43.987 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:43.988 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:44.800 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:44.800 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:46.062 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
+15:37:46.063 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-rider://parity?screen=bubble RUNNING
+15:37:46.072 [ INFO] maestro.Maestro.openLink: Opening link goserve-rider://parity?screen=bubble for app: in.goserve.rider with autoVerify config as false
+15:37:47.446 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-rider://parity?screen=bubble COMPLETED
+15:37:47.447 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that ".*Deliver to.*" is visible RUNNING
+15:37:47.662 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that ".*Deliver to.*" is visible COMPLETED
+15:37:47.664 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+15:37:47.665 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+15:37:47.665 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:47.665 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:48.110 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:48.111 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:49.831 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+15:37:49.834 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Press Home key RUNNING
+15:37:49.836 [ INFO] maestro.Maestro.pressKey: Pressing key HOME
+15:37:54.685 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Press Home key COMPLETED
+15:37:54.685 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "GoServe: .*" is visible RUNNING
+15:37:54.831 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "GoServe: .*" is visible COMPLETED
+15:37:54.832 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+15:37:54.833 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+15:37:54.833 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:54.833 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:55.787 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:55.787 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:57.663 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:57.663 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:37:58.546 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+15:37:58.546 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:38:00.791 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+15:38:00.792 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 55-rider-bubble RUNNING
+15:38:00.795 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+15:38:00.796 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:38:01.751 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 55-rider-bubble COMPLETED
+15:38:01.751 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "GoServe: .*" RUNNING
+15:38:01.909 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=, accessibilityText=GoServe: Pick up at Thali Ghar CP, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[984,1032][1224,1272], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.FrameLayout, important-for-accessibility=true, error=}, children=[TreeNode(attributes={text=, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[984,1032][1224,1272], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.view.View, important-for-accessibility=false, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), TreeNode(attributes={text=, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[1014,1062][1194,1242], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.FrameLayout, important-for-accessibility=false, error=}, children=[TreeNode(attributes={text=, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[1050,1098][1158,1206], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.ImageView, important-for-accessibility=false, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false)], clickable=false, enabled=true, focused=false, checked=false, selected=false), TreeNode(attributes={text=1, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[1140,1050][1206,1116], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false)], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=984, y=1032, width=240, height=240))
+15:38:02.820 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+15:38:02.826 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (1104, 1152) using hierarchy based logic for wait
+15:38:04.527 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+15:38:04.527 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "GoServe: .*" COMPLETED
+15:38:04.528 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Open GoServe" is visible RUNNING
+15:38:14.764 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: "Open GoServe" is visible
+15:38:14.930 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+15:38:14.933 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+15:38:15.675 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Open GoServe" is visible FAILED
