@@ -1,5 +1,5 @@
 import "../../../../test-setup";
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,6 +15,10 @@ const {
 } = require("./KitchenScreen") as typeof import("./KitchenScreen");
 import { KitchenGateState } from "./KitchenGate";
 
+// T1: one fixed noon is "now" for the fixtures and for the screen's own clock (it reads new Date() while it draws), so a run
+// just after midnight no longer moves orders made "10 minutes ago" into yesterday. Only Date is held; timers run as normal.
+const NOON = new Date(2026, 11, 10, 12, 0, 0).getTime();
+mock.timers.enable({ apis: ["Date"], now: NOON });
 const NOW = new Date();
 const ago = (min: number) => new Date(NOW.getTime() - min * 60_000).toISOString();
 const order = (id: string, status: OrderStatus, more: Partial<Order> = {}): Order => ({
