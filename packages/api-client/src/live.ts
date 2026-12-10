@@ -175,6 +175,15 @@ export async function fetchKitchens(c: SupabaseClient = getClient()): Promise<Ar
   if (error) throw error;
   return (data ?? []) as AreaKitchen[];
 }
+/** S29c, web App.tsx 1004-1011 (d7bd130, story 1589): each kitchen's name by its id, for the orders list. Null when the read
+ *  failed (the list then names the place's kitchen only). */
+export async function kitchenNamesOf(c: Pick<SupabaseClient, "from"> = getClient()): Promise<Record<string, string> | null> {
+  try {
+    const { data, error } = await c.from("kitchens").select("id, name");
+    if (error || !Array.isArray(data)) return null;
+    return Object.fromEntries((data as { id: string; name: string }[]).map((k) => [k.id, k.name]));
+  } catch { return null; }
+}
 
 // ---- the settings a customer reads ----
 

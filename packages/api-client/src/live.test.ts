@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, copyOf, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, watchMenu, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, copyOf, kitchenNamesOf, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, watchMenu, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -212,4 +212,13 @@ test("S29a: a live order carries its kitchen's id (OrderRow kitchen_id), so the 
   assert.equal(rowToOrder(row).kitchenId, "k-hsr");
   const { kitchen_id: _, ...old } = row;
   assert.equal(rowToOrder(old).kitchenId, undefined);
+});
+
+test("S29c kitchenNamesOf (web App.tsx 1004-1011, d7bd130): one read of the kitchens gives each kitchen's name by its id; a failed read gives none", async () => {
+  let asked = "";
+  const fake = (data: unknown, error: unknown = null) => ({ from: (t: string) => { asked = t; return { select: async () => ({ data, error }) }; } });
+  assert.deepEqual(await kitchenNamesOf(fake([{ id: "k-hsr", name: "HSR Sector 7 Test Kitchen" }, { id: "k-cp", name: "Thali Ghar CP" }]) as never), { "k-hsr": "HSR Sector 7 Test Kitchen", "k-cp": "Thali Ghar CP" });
+  assert.equal(asked, "kitchens");
+  assert.deepEqual(await kitchenNamesOf(fake([]) as never), {});
+  assert.equal(await kitchenNamesOf(fake(null, { message: "denied" }) as never), null);
 });
