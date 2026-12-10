@@ -73,7 +73,7 @@ export interface HomeScreenProps {
   greetNote?: string | null;
   closed?: { main: string; sub: string } | null;   // given: wins over the client's words (S17d)
   closedNote?: string | null;
-  fromCache?: boolean;    // ponytail: no saved copy of the menu on the phone, so this is never true
+  fromCache?: boolean;    // a picture build's state; live builds take it from the client (S25a)
   slow?: boolean;
 }
 
@@ -281,13 +281,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [dish, setDish] = useState<MenuItem | null>(null);
   const [watchId, setWatchId] = useState<string | null>(null);
+  const [copy, setCopy] = useState<{ fromCache: boolean; slow: boolean }>({ fromCache: false, slow: false });
   const [clientClosed, setClientClosed] = useState<{ main: string; sub: string } | null>(null);
   const [tellMe, setTellMe] = useState<"idle" | "done">("idle");   // ponytail: no push is set up; the tap only shows the answer line
 
   const loadMenu = async () => {
     try {
       setError(false);
-      setMenu(await apiClient.getMenu());
+      setMenu(await apiClient.getMenu((items) => { setMenu(items); setCopy(apiClient.menuCopy()); }));
+      setCopy(apiClient.menuCopy());   // S25a: the saved copy's banner (web MenuScreen.tsx 126)
       setClientClosed(apiClient.closedWords());   // S17d: live, the place's kitchen is closed (its menu still loads, grey)
       setWatchId(apiClient.watchedKitchen());
     } catch (err) {
@@ -304,7 +306,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   // S17f-2: the kitchen's switch, hours and dishes follow live; the menu is read again quietly. A new kitchen restarts the watch.
   useEffect(() => {
     if (!watchId) return;
-    return followMenu(watchId, watchMenu, () => apiClient.rereadMenu(), (items) => { setMenu(items); setClientClosed(apiClient.closedWords()); });
+    return followMenu(watchId, watchMenu, () => apiClient.rereadMenu(), (items) => { setMenu(items); setClientClosed(apiClient.closedWords()); setCopy(apiClient.menuCopy()); });
   }, [watchId]);
 
   const closedWords = closedOf(p.closed, clientClosed);
@@ -393,7 +395,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
               : <GoButton title="Tell me when it opens" size="sm" onPress={() => setTellMe("done")} />}
           </View>
         )}
-        {p.fromCache && <Text style={styles.offline}>{p.slow ? "GoServe is slow right now. Showing the menu you saw last." : "No connection. Showing the menu you saw last."}</Text>}
+        {(p.fromCache || copy.fromCache) && <Text style={styles.offline}>{(p.fromCache ? p.slow : copy.slow) ? "GoServe is slow right now. Showing the menu you saw last." : "No connection. Showing the menu you saw last."}</Text>}
         {!ready && <Loading />}
         {ready && (thali.veg || thali.nonveg) && <Hero veg={thali.veg} nonveg={thali.nonveg} closed={closed} qty={qty} />}
         {empty && (

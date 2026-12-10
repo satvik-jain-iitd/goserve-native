@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, watchMenu, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, copyOf, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, watchMenu, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -192,4 +192,16 @@ test("S24a: a cancelled order carries who cancelled it (web cancelKind reads can
   assert.equal(rowToOrder(row).cancelledBy, "admin");
   assert.equal(rowToOrder(row).cancellationReason, "We ran out of gas");
   assert.equal(rowToOrder({ ...row, cancelled_by: null }).cancelledBy, undefined);   // an old row: the screen reads its words
+});
+
+test("S25a copyOf (web App.tsx 92, 1288; MenuScreen.tsx 126, d7bd130): the screen hears when the menu is the saved copy; a failed read shows the copy with no banner, then the slow banner", async () => {
+  const dish: Dish = { id: "d1", name: "Dal", price_paise: 9000 } as Dish;
+  const s = mem();
+  assert.deepEqual(copyOf(await loadMenu(async () => [dish], s)), { fromCache: false, slow: false });
+  const later: ReturnType<typeof copyOf>[] = [];
+  const first = await loadMenu(async () => { throw new Error("net"); }, s, undefined, { delayMs: 1, onLater: (m) => later.push(copyOf(m)) });
+  assert.deepEqual(copyOf(first), { fromCache: false, slow: false });             // the copy shows at once, with no banner (story 930)
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(later, [{ fromCache: true, slow: true }]);                       // the second read failed too: "GoServe is slow right now"
+  assert.deepEqual(copyOf(await loadMenu(async () => { throw new Error("net"); }, s, undefined, { offline: true })), { fromCache: true, slow: false });   // "No connection"
 });

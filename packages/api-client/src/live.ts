@@ -81,6 +81,9 @@ const readCopy = (storage: KeyValue, key: string): Dish[] | null => {
   } catch { return null; }
 };
 export type Loaded = { dishes: Dish[]; fromCache: boolean; slow?: boolean };
+export type MenuCopy = { fromCache: boolean; slow: boolean };
+/** S25a (web App.tsx 92, MenuScreen.tsx 126): whether the screen shows the saved copy, and why: no connection, or slow. */
+export const copyOf = (l: Loaded): MenuCopy => ({ fromCache: l.fromCache, slow: !!l.slow });
 
 /** Web's loadMenu: the server's answer is kept as a copy; with no answer the copy shows (story 48); "No internet" only when
  *  there is neither (story 930: a slow moment keeps the copy with no banner and reads once more). An empty answer is real. */

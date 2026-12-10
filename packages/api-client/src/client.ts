@@ -29,7 +29,7 @@ import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./
 import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, kitchenNameOf, menuKitchenId, shownArea, type Area, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, kitchenNameOf, menuKitchenId, shownArea, copyOf, type MenuCopy, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
 export const quoteToPricing = (q: Quote): PricingBreakdown => {
@@ -308,7 +308,11 @@ export class GoServeApiClient {
    *  last area, so the screen keeps its menu. */
   async rereadMenu(): Promise<MenuItem[]> { await this.getArea(); return this.getMenu(); }
 
-  async getMenu(): Promise<MenuItem[]> {
+  /** S25a: the last live menu read was the saved copy (web's banner, MenuScreen.tsx 126). */
+  private copy: MenuCopy = { fromCache: false, slow: false };
+  menuCopy(): MenuCopy { return this.live ? this.copy : { fromCache: false, slow: false }; }
+  /** onLater: web loadMenu's second read landed after the first answer (story 930); the screen takes the new menu. */
+  async getMenu(onLater?: (items: MenuItem[]) => void): Promise<MenuItem[]> {
     if (!this.live) return [...this.menu];
     if (this.staff?.column === "kitchen_id") return (await fetchMenuRows(this.staff.value)).map(dishToMenuItem);   // the kitchen's own dishes (web KitchenTools)
     // Live: the menu of the kitchen that serves the place, with web's saved copy per kitchen (story 48, 930). A closed kitchen's
@@ -316,7 +320,8 @@ export class GoServeApiClient {
     const id = menuKitchenId(this.area ?? (await this.getArea()));
     if (!id) return [];
     const store = this.store ?? { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-    const got = await loadMenu(() => fetchMenuRows(id), store, `${MENU_KEY}.${id}`);
+    const got = await loadMenu(() => fetchMenuRows(id), store, `${MENU_KEY}.${id}`, { onLater: (m) => { this.copy = copyOf(m); onLater?.(m.dishes.map(dishToMenuItem)); } });
+    this.copy = copyOf(got);
     return got.dishes.map(dishToMenuItem);
   }
 
