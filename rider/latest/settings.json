@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "EXPO_PUBLIC_SUPABASE_URL": "set",
+    "EXPO_PUBLIC_SUPABASE_ANON_KEY": "set",
+    "EXPO_PUBLIC_MAP_TILES": "set",
+    "EXPO_PUBLIC_VAPID_PUBLIC_KEY": "set",
+    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "set",
+    "GOOGLE_SERVICES_JSON_BASE64": "missing",
+    "E2E_CUSTOMER_EMAIL": "missing",
+    "E2E_CUSTOMER_PASSWORD": "missing",
+    "E2E_KITCHEN_EMAIL": "missing",
+    "E2E_KITCHEN_PASSWORD": "missing",
+    "E2E_RIDER_EMAIL": "missing",
+    "E2E_RIDER_PASSWORD": "missing",
+    "E2E_ADMIN_EMAIL": "missing",
+    "E2E_ADMIN_PASSWORD": "missing"
+  },
+  "server": "test",
+  "key_is_for_this_server": "yes",
+  "key_role": "anon (public, as it must be)",
+  "server_answers": "yes (HTTP 200)"
+}

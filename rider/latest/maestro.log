@@ -1,0 +1,9 @@
+
+Waiting for flows to complete...
+[Failed] screens (40s) (Assertion is false: ".*Sign in to ride.*" is visible)
+
+1/1 Flow Failed
+
+MAESTRO FAILED
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_062741/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_062741/screens/screenshots/step-005-assertCondition-Sign_in_to_ride.png

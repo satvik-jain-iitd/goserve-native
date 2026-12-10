@@ -1,0 +1,39 @@
+--------- beginning of main
+12-10 06:28:53.754  3615  3697 E ModelDnldProcssHelpr: pending download info for pending_xgoogle_hotword_model_download_info is null
+12-10 06:28:53.774  3615  3716 E DownloadManagerWrapper: Can't find downloadId=5
+12-10 06:28:53.922   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:28:53.926   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:28:54.722   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:28:54.732   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:28:54.835   533   569 E system_server: No package ID 7f found for resource ID 0x7f08038b.
+12-10 06:28:54.835   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-10 06:28:54.835   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-10 06:28:54.835   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be4.
+12-10 06:28:55.516   533   569 E system_server: No package ID 7f found for resource ID 0x7f08038b.
+12-10 06:28:55.517   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-10 06:28:55.517   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-10 06:28:55.517   533   569 E system_server: No package ID 7f found for resource ID 0x7f150be4.
+12-10 06:28:55.634   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:28:55.651   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:28:56.973   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:28:56.980   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:28:57.896  3615  3725 E HotwordModelPopulator: Failed to add hotword file group for 'hotword_model_en-US_okg' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-10 06:28:57.896  3615  3725 E HotwordModelPopulator: Failed to add hotword file group for 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-10 06:28:57.933  3615  3716 E HotwordModelPopulator: Failed to add hotword file group for 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-10 06:28:57.977   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:28:58.123   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:28:58.740   533  2018 E ActivityManager: Cannot find package for uid: 1013
+12-10 06:28:58.745   472   911 E MediaPlayerService: Couldn't open fd for content://settings/system/notification_sound
+12-10 06:28:58.751  3900  6708 E MediaPlayerNative: Unable to create media player
+12-10 06:29:00.433   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 06:29:00.435   871  1053 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 06:29:00.533   533   570 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 06:29:00.701   533   570 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+--------- beginning of system
+12-10 06:29:01.217   533  4064 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 06:29:01.785   533   807 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 06:29:02.055   533   570 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 06:29:02.057   533   570 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 06:29:02.104   533  4064 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 06:29:02.678   533   594 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 06:29:02.685   533   594 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
