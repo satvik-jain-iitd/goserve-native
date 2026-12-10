@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `0ce42c4` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `65e2295` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 134. Closed: 9. Superseded: 16.
+Open: 136. Closed: 9. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 66 | 16 | 0 |
+| Open | 52 | 66 | 18 | 0 |
 
-By cause: UPSTREAM 50, BEHAVIOUR 38, CAPABILITY 33, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 50, BEHAVIOUR 38, CAPABILITY 33, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 113, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 113, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 113, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 42 (BUILT 41, VERIFIED 1). Checks on Android: 9.
+Work items: 42 (BUILT 41, VERIFIED 1). Checks on Android: 11.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -169,9 +169,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
-| 87 | 2026-12-10 | agent | QA | VER-0008: Google Maps draws on Android with the new key. Fixed after it: the Current Location button's place (16 dp into the card on Android) and Google's logo under the card. | `packages/ui-components/src/InkPinMap.tsx`, `packages/ui-components/src/GoMap.native.tsx` |
 | 88 | 2026-12-10 | agent | QA | VER-0009: on Android the pin card and Current Location now keep web's 16 dp gap, and Google's logo shows whole. The owner had asked why they overlapped: that was the first picture, before the fix. | `docs/parity/evidence/android/60bca71/` |
 | 89 | 2026-12-10 | agent | Builder | The cancel, feedback and door code sheets (WRK-0040, `e4cd889`): three web states captured that web's own list lacks, and the sheets rebuilt from web's numbers on the shared sheet with its glass. Previews 0.16 to 0.20%. New: FND-0159 (feedback kept offline, with the api); FND-0098 and FND-0099 superseded. GoBottomSheet removed (unused). The old sign-in sheet behind You's Continue with Google is a stand-in web does not have (web goes to Google): left until Google sign-in is built. 385 of 385 tests pass. | `apps/customer/src/screens/CancelSheet.tsx`, `apps/customer/src/screens/FeedbackSheet.tsx`, `apps/rider/src/screens/DoorCodeSheet.tsx` |
 | 90 | 2026-12-10 | agent | Builder | The kitchen, rider and admin apps get Android pictures (WRK-0041, `3eb89a8`): their states live in the apps (src/parity.tsx) and the previews take them from there, so both draw the same; a parity build opens a state with a link; three flows (8, 13 and 15 pictures); the workflow photographs the apps a commit message names in [shots: ...], else the customer app, to keep the Actions allowance. The staff apps now have the theme and motion wrappers too. | `apps/*/src/parity.tsx`, `.maestro/`, `.github/workflows/android-shots.yml` |
 | 91 | 2026-12-10 | agent | Builder | The customer app reads the test server (WRK-0042, `d011a91` to `0ce42c4`): kitchen and menu by place, door methods, sign-in by phone code or email with the admin's switches, the server's price on the Bill with its no-price and loading states (two web states captured and built), and Place order. Sample data stays for pictures. Placing for real waits on a signed-in test account |
+| 92 | 2026-12-10 | agent | Checker | The first live check against the test server (VER-0010, run 48487964641): every customer read answered (kitchens, menu, price, switches, door methods, fee); the support number needs a sign-in, as on web. Orders: the list, live updates and cancel ported (`ebee9ad`) |
+| 93 | 2026-12-10 | agent | Builder, Checker | The staff apps on the test server (`335eba1` kitchen, `f5d8b34` rider, `65e2295` admin) and the first native module, Google sign-in (`58b37be`). The admin app's Android pictures read for the first time (VER-0011): all 14 states match web; two small findings (FND-0160, FND-0161) |
