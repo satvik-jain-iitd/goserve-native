@@ -14,12 +14,13 @@ class OrderPushService : ExpoFirebaseMessagingService() {
   }
 
   companion object {
-    /** The server's push data as the card. No Android types. The server sends no door PIN and no support phone. */
+    /** The server's push data as the card. No Android types. The door PIN is the push's "pin" (web line 62, FND-0173); the
+     *  server sends none today. No support phone comes in a push. */
     fun cardOf(data: Map<String, String>): Card {
       val s = { k: String -> data[k]?.takeIf { it.isNotEmpty() } }
       // Web: the minutes rounded up, and only when there are some.
       val minutes = s("eta_min")?.toDoubleOrNull()?.let { ceil(it).toInt() }?.takeIf { it > 0 }?.let { "$it min" }
-      return Card(s("order_id") ?: "", s("status") ?: "", minutes, s("kitchen"), s("line") ?: s("body"), null, s("rider_phone"), s("kitchen_phone"), null)
+      return Card(s("order_id") ?: "", s("status") ?: "", minutes, s("kitchen"), s("line") ?: s("body"), s("pin"), s("rider_phone"), s("kitchen_phone"), null)
     }
   }
 }

@@ -56,3 +56,16 @@ test("order push: expo-notifications is found the way Expo 58 links it, a prebui
   assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/,
     "no bare project(':expo-notifications'): Expo 58 has none (run 48582026533)");
 });
+
+// FND-0173 (S5b): web GoServeFCMService.java line 62 (d7bd1305) gives the push's "pin" to the card. The Kotlin cannot run here,
+// so this reads cardOf's Card(...) call and checks its sixth argument, the pin (OrderCard.kt Card: orderId, status, minutes,
+// kitchen, line, pin, ...). The Android runner compiles it.
+test("order push: cardOf gives the push's pin to the card (FND-0173)", () => {
+  const kt = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderPushService.kt`);
+  const call = /return Card\(([^\n]*)\)\s*\n/.exec(kt)?.[1] ?? "";
+  const args = call.split(/,\s*(?![^()]*\))/).map((a) => a.trim());
+  assert.equal(args.length, 9, `Card has nine arguments: ${call}`);
+  assert.equal(args[5], 's("pin")');
+  const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
+  assert.match(card, /data class Card\(val orderId: String, val status: String, val minutes: String\?, val kitchen: String\?, val line: String\?, val pin: String\?/);
+});
