@@ -12,7 +12,9 @@ import { GoLeaflet } from "./GoLeaflet";
 import type { LeafletMapProps } from "./leafletHtml";
 import { LIFT_WAIT_MS, mapGesture, nativeMapFor } from "./goMapGesture";
 
-export type GoMapProps = LeafletMapProps & { here?: { lat: number; lng: number } | null };
+/** `padding`: dp kept clear at the top and the foot, the same both ends so the middle stays put; Google's logo then
+ *  sits above the pin card. Apple Maps in expo-maps takes no padding (its logo stays at the foot; FND-0014). */
+export type GoMapProps = LeafletMapProps & { here?: { lat: number; lng: number } | null; padding?: number };
 const ZOOM = 17;   // web's pin map opens at 17 for a known place (12 for a city with no place yet)
 
 export const nativeMapShown = (): boolean =>
@@ -26,7 +28,7 @@ export function GoMap(props: GoMapProps) {
   return <NativeMap {...props} />;
 }
 
-function NativeMap({ center, zoom = ZOOM, here, onStart, onMove }: GoMapProps) {
+function NativeMap({ center, zoom = ZOOM, here, padding = 0, onStart, onMove }: GoMapProps) {
   const map = useRef<{ setCameraPosition: (c: Camera) => Promise<void> } | null>(null);
   const live = useRef({ onStart, onMove });
   live.current = { onStart, onMove };
@@ -58,6 +60,7 @@ function NativeMap({ center, zoom = ZOOM, here, onStart, onMove }: GoMapProps) {
           uiSettings={{ compassEnabled: false, myLocationButtonEnabled: false, scaleBarEnabled: false, togglePitchEnabled: false }} />
       ) : (
         <GoogleMaps.View ref={map as never} style={{ flex: 1 }} cameraPosition={first} onCameraMove={onCameraMove} properties={{ isMyLocationEnabled: !!here }}
+          contentPadding={{ top: padding, bottom: padding }}
           uiSettings={{ compassEnabled: false, myLocationButtonEnabled: false, zoomControlsEnabled: false, mapToolbarEnabled: false, tiltGesturesEnabled: false, rotationGesturesEnabled: false }} />
       )}
     </View>

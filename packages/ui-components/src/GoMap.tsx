@@ -6,7 +6,7 @@ import { GoLeaflet } from "./GoLeaflet";
 import type { LeafletMapProps } from "./leafletHtml";
 
 /** `here`: the phone's place when it is already known; the native map shows its own dot there. The tile map draws none. */
-export type GoMapProps = LeafletMapProps & { here?: { lat: number; lng: number } | null };
+export type GoMapProps = LeafletMapProps & { here?: { lat: number; lng: number } | null; padding?: number };
 export const GoMap: React.FC<GoMapProps> = ({ center, zoom, onStart, onMove }) => <GoLeaflet center={center} zoom={zoom} onStart={onStart} onMove={onMove} />;
 /** The tile map's own credit line is shown only where the tile map is drawn. */
 export const nativeMapShown = (): boolean => false;

@@ -42,7 +42,8 @@ export const pinLayout = ({ color, size, shadow }: InkTokens) => {
     // .ui-pinmap-card: 16 from the sides and the foot, 24 / 20 inside, 12 between, corners 16
     card: { position: "absolute", left: 16, right: 16, gap: 12, paddingVertical: 24, paddingHorizontal: 20, borderRadius: 16, backgroundColor: color.mdSurface, boxShadow: float, zIndex: 700 },
     // .ui-pinmap-here: centred, 16 above the card, 48 high, 20 inside, corners 10, 16 / 600
-    here: { position: "absolute", alignSelf: "center", bottom: "100%", marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 20, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 10, backgroundColor: color.mdSurface, boxShadow: float },
+    // its place in fixed numbers: on Android, bottom "100%" of a card with no set height put it 16 into the card (rig, a3e1dce)
+    here: { position: "absolute", alignSelf: "center", top: -(48 + 16), flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 20, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 10, backgroundColor: color.mdSurface, boxShadow: float },
     hereText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
     kicker: { ...inkType("mono", 400, 12, 17.4), letterSpacing: 0.72, color: color.textMuted },
     place: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -146,10 +147,13 @@ export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBo
     : { position: "absolute", left: 0, right: 0, top: 2 * pinY - box.height, height: box.height ? 2 * box.height - 2 * pinY : "100%" };
   const top = insets.top + 12;
   const cramped = box.height > 0 && pinY - 72 - 34 < top + 48 + 8;   // web story 1389: no room for the bubble under the top row
+  // The map's own logo (Google's must stay in sight) sits above the card: as much room kept clear at the top as at the foot,
+  // so the middle of the map, where the pin points, does not move.
+  const padding = !open && box.height > 0 && box.hereTop !== null ? Math.max(0, box.height - (box.hereTop + 64) + 4) : 0;
   return (
     <View style={s.root as ViewStyle} testID="pin-map-screen" accessibilityLabel="Pin map" onLayout={(e) => { const h = e.nativeEvent.layout.height; setBox((b) => (b.height === h ? b : { ...b, height: h })); }}>
       <View style={mapStyle} testID="map-surface" accessibilityLabel="Map" pointerEvents={open ? "none" : "auto"}>
-        <MapBox center={goTo} zoom={zoom} here={here} onStart={onStart} onMove={onMove} />
+        <MapBox center={goTo} zoom={zoom} here={here} onStart={onStart} onMove={onMove} padding={padding} />
         <View style={s.pin as ViewStyle} pointerEvents="none" testID="map-pin" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <WebPin color={tokens.color.mdPrimary} ink={tokens.color.mdOnSurface} />
         </View>
