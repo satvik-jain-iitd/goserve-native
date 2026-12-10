@@ -5,6 +5,7 @@ set -uo pipefail
 APP="${APP:-customer}"
 OUT="$RUNNER_TEMP/shots"
 mkdir -p "$OUT"
+touch "$OUT/.script-started"   # the emulator booted: the workflow's second try is only for a boot that never came
 PKG=$(node -p "require('./apps/$APP/app.json').expo.android.package")
 APK=$(ls apps/"$APP"/android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
 {

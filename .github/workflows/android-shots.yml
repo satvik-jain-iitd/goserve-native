@@ -189,6 +189,38 @@ jobs:
 
       - name: Emulator, open the app, take the pictures
         id: emulator
+        # The job's result is decided after the second try below, so a runner whose emulator never boots gets one more go.
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          # google_apis: Google Maps needs Google Play services, which the plain image lacks (DEC-06, 10 Dec 2026).
+          target: google_apis
+          emulator-boot-timeout: 900
+          disable-animations: true
+          # -skin: the screen is 1236 x 2745 pixels; with density 480 (set by the script) that is 412 x 915 dp at exactly 3 pixels per dp,
+          # the size of web's pictures. ("wm size" could not do it: Android capped the height at 1920 on the default 320 x 640 screen.)
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -skin 1236x2745
+          script: bash .github/scripts/android-shots.sh
+        env:
+          # Live flows sign in with the test accounts when they are set (names only in this file).
+          E2E_CUSTOMER_EMAIL: ${{ secrets.E2E_CUSTOMER_EMAIL }}
+          E2E_CUSTOMER_PASSWORD: ${{ secrets.E2E_CUSTOMER_PASSWORD }}
+
+      # Twice on 10 Dec 2026 the emulator never booted (no device after 15 minutes): the runner's fault, not the app's. The
+      # pictures script marks its start; when it never started, the emulator gets one more try. A failure after the boot
+      # (a flow, a crash) is not tried again.
+      - name: Did the emulator boot?
+        id: booted
+        if: always() && steps.emulator.outcome == 'failure'
+        run: |
+          if [ -f "$RUNNER_TEMP/shots/.script-started" ]; then echo "again=no" >> "$GITHUB_OUTPUT"
+          else echo "The emulator never booted; one more try."; echo "again=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Emulator, second try (the first never booted)
+        id: emulator2
+        if: always() && steps.booted.outputs.again == 'yes'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -214,9 +246,15 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          JOB_STATUS: ${{ job.status }}
+          JOB_STATUS: ${{ (steps.booted.outputs.again == 'yes' && steps.emulator2.outcome || steps.emulator.outcome) == 'success' && job.status || 'failure' }}
           UNIT_OUTCOME: ${{ steps.unit.outcome }}
           PREBUILD_OUTCOME: ${{ steps.prebuild.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
-          EMULATOR_OUTCOME: ${{ steps.emulator.outcome }}
+          EMULATOR_OUTCOME: ${{ steps.booted.outputs.again == 'yes' && steps.emulator2.outcome || steps.emulator.outcome }}
         run: bash .github/scripts/push-shots.sh
+
+      - name: The emulator's result decides the job
+        if: always()
+        env:
+          RESULT: ${{ steps.booted.outputs.again == 'yes' && steps.emulator2.outcome || steps.emulator.outcome }}
+        run: '[ "$RESULT" = success ] || [ "$RESULT" = skipped ] || { echo "the emulator step: $RESULT"; exit 1; }' 
