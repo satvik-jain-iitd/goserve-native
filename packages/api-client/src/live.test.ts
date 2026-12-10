@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, insideHours, isOpenNow, liveOn, loadMenu, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, insideHours, isOpenNow, liveOn, loadMenu, menuKitchenId, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -138,4 +138,14 @@ test("does a kitchen serve this place (web pinMap.ts serveAt, story 1102): the s
   assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(502, "bad gateway")), null);
   assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(200, { ok: true, serviceable: "yes", kitchens: [] })), null);
   assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(200, "not json")), null);
+});
+
+// S17b: web App.tsx 1012 (d7bd1305): the menu loads for the serving kitchen, and for a closed one too (story 1160: the menu shows
+// in grey with no Add). No kitchen: no menu.
+test("menuKitchenId: the serving kitchen, or the closed one; none gives null", () => {
+  assert.equal(menuKitchenId({ kind: "ok", kitchen: k({ id: "k7" }) }), "k7");
+  assert.equal(menuKitchenId({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "10:00:00" }), "k9");
+  assert.equal(menuKitchenId({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: null, paused: true }), "k9");
+  assert.equal(menuKitchenId({ kind: "none" }), null);
+  assert.equal(menuKitchenId(null), null);
 });

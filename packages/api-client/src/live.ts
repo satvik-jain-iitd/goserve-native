@@ -123,6 +123,10 @@ export function insideHours(k: Pick<Hours, "opens_at" | "closes_at">, now: Date)
 
 export type AreaKitchen = { id: string; name: string; pin_codes: string[]; radius_m?: number; synthetic?: boolean; lat: number | null; lng: number | null; phone?: string | null; open: boolean; active: boolean; opens_at?: string | null; closes_at?: string | null };
 export type Area = { kind: "ok"; kitchen: AreaKitchen } | { kind: "closed"; id: string; name: string; opens_at: string | null; paused?: true } | { kind: "none" };
+/** The kitchen whose menu is loaded (web App.tsx 1012, d7bd1305): the serving kitchen, or a closed one, whose menu shows in grey
+ *  with no Add (story 1160). No kitchen: none. */
+export const menuKitchenId = (area: Area | null | undefined): string | null =>
+  area?.kind === "ok" ? area.kitchen.id : area?.kind === "closed" ? area.id : null;
 const R = 6371008.8;
 const rad = (d: number) => (d * Math.PI) / 180;
 const metresApart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2));

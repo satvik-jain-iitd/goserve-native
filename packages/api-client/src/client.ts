@@ -29,7 +29,7 @@ import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./
 import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, menuKitchenId, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
 export const quoteToPricing = (q: Quote): PricingBreakdown => {
@@ -301,10 +301,10 @@ export class GoServeApiClient {
   async getMenu(): Promise<MenuItem[]> {
     if (!this.live) return [...this.menu];
     if (this.staff?.column === "kitchen_id") return (await fetchMenuRows(this.staff.value)).map(dishToMenuItem);   // the kitchen's own dishes (web KitchenTools)
-    // Live: the menu of the kitchen that serves the place, with web's saved copy per kitchen (story 48, 930).
-    const area = this.area ?? (await this.getArea());
-    if (area.kind !== "ok") return [];
-    const id = area.kitchen.id;
+    // Live: the menu of the kitchen that serves the place, with web's saved copy per kitchen (story 48, 930). A closed kitchen's
+    // menu loads too (web App.tsx 1012; the menu shows it in grey with no Add, story 1160).
+    const id = menuKitchenId(this.area ?? (await this.getArea()));
+    if (!id) return [];
     const store = this.store ?? { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     const got = await loadMenu(() => fetchMenuRows(id), store, `${MENU_KEY}.${id}`);
     return got.dishes.map(dishToMenuItem);
