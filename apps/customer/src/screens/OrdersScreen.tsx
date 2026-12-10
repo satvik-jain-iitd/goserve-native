@@ -46,6 +46,10 @@ export interface OrdersScreenProps {
   orders: Order[];
   loading?: boolean;
   kitchenName: string;
+  /** S29d: the kitchen that cooks for the place now (ordersNow); "" in a picture build, whose orders carry no kitchen. */
+  kitchenId?: string | null;
+  /** S29d: each kitchen's name by id (client kitchenNames); empty until read. */
+  kitchenNames?: Record<string, string>;
   onOpen: (o: Order) => void;
   onAgain: (o: Order) => void;
   againOff?: boolean;
@@ -102,19 +106,21 @@ export function groups<O extends Pick<Order, "createdAt" | "kitchenId">>(orders:
   const rank = (id: string) => (id === now ? 0 : id === "" ? 2 : 1);
   return [...by.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));   // a stable sort keeps the newest-first order among the others
 }
+/** S29d, web OrdersScreen.tsx 48-55 (d7bd130): a group's name and its line. */
+export function groupHead(id: string, now: string | null, names: Record<string, string>, kitchenName: string): { name: string; line: string | null } {
+  if (id === now) return { name: names[id] ?? kitchenName, line: "cooks for you now" };
+  return id ? { name: names[id] ?? "Another kitchen", line: "your older orders" } : { name: "Older orders", line: null };
+}
+/** S29d: live builds group by the place's kitchen; a picture build's orders carry no kitchen, so "" is the kitchen now. */
+export const ordersNow = (live: boolean, watched: string | null): string | null => (live ? watched : "");
 export const againOffOf = (closed: { main: string; sub: string } | null, busy: boolean): boolean => !!closed || busy;
 
-export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = false, kitchenName, onOpen, onAgain, againOff = false, onMenu }) => {
+export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = false, kitchenName, kitchenId = "", kitchenNames = {}, onOpen, onAgain, againOff = false, onMenu }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const s = ordersLayout(tokens);
-  const [open, setOpen] = useState(false); // opened on this visit only; not saved anywhere
+  const [open, setOpen] = useState<string[]>([]); // the kitchens opened on this visit only; not saved anywhere
   const empty = !loading && orders.length === 0;
-  // ponytail: the native Order has no kitchen id, so every order sits in one card. Group by kitchen when the model carries it (web groups()).
-  const list = [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const shown = open || list.length <= SHORT ? list : list.slice(0, SHORT);
-  const more = !open && list.length > SHORT;
-
   return (
     <View style={s.screen as ViewStyle} testID="orders-screen">
       <View style={[s.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
@@ -129,11 +135,15 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = fa
             <InkSmallButton label="See the menu" onPress={onMenu} testID="orders-see-menu" />
           </View>
         )}
-        {list.length > 0 && (
-          <View style={s.card as ViewStyle} accessibilityLabel={kitchenName}>
+        {groups(orders, kitchenId).map(([id, list]) => {
+          const { name, line } = groupHead(id, kitchenId, kitchenNames, kitchenName);
+          const more = !open.includes(id) && list.length > SHORT;
+          const shown = more ? list.slice(0, SHORT) : list;
+          return (
+          <View key={id} style={s.card as ViewStyle} accessibilityLabel={name}>
             <View style={s.group as ViewStyle} accessibilityRole="header">
-              <Text style={s.groupName as TextStyle}>{kitchenName}</Text>
-              <Text style={s.groupLine}>cooks for you now</Text>
+              <Text style={s.groupName as TextStyle}>{name}</Text>
+              {line && <Text style={s.groupLine}>{line}</Text>}
             </View>
             {shown.map((o, i) => {
               const bad = o.status === "cancelled";
@@ -163,13 +173,14 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = fa
               );
             })}
             {more && (
-              <Pressable style={s.all as ViewStyle} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`View all orders of ${kitchenName}`} testID="orders-view-all">
+              <Pressable style={s.all as ViewStyle} onPress={() => setOpen([...open, id])} accessibilityRole="button" accessibilityLabel={`View all orders of ${name}`} testID={`orders-view-all${id ? `-${id}` : ""}`}>
                 <Text style={s.allText}>View all</Text>
                 <InkIcon name="down" size={18} color={tokens.color.mdPrimary} />
               </Pressable>
             )}
           </View>
-        )}
+          );
+        })}
       </ScrollView>
     </View>
   );

@@ -227,11 +227,11 @@ export class GoServeApiClient {
   kitchenName(): string | null {
     return this.live ? kitchenNameOf(this.area) : null;
   }
-  /** The closed kitchen's words for the menu (live, web closedCopy); null while it is open or unknown (S17c). */
   /** S29c: each kitchen's name by id, for the orders list (live only; null when not live or the read failed). */
   kitchenNames(): Promise<Record<string, string> | null> { return this.live ? kitchenNamesOf() : Promise.resolve(null); }
   /** S25b: the menu's "Open till" words for the place's kitchen; none when not live. */
   openText(now: Date = new Date()): string { return this.live ? openTextOf(this.area, now) : ""; }
+  /** The closed kitchen's words for the menu (live, web closedCopy); null while it is open or unknown (S17c). */
   closedWords(now: Date = new Date()): { main: string; sub: string } | null {
     return this.live ? closedWordsOf(shownArea(this.area, now)) : null;   // S17f-3: closing time closes the menu with no new read
   }

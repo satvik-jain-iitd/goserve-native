@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { OrdersScreen, againOffOf, groups, when, dishes, word } from "./OrdersScreen";
+import { OrdersScreen, againOffOf, groups, groupHead, ordersNow, when, dishes, word } from "./OrdersScreen";
 
 const order = (id: string, status: Order["status"], createdAt: string, grandTotal = 320): Order =>
   ({ id, displayId: `GS-${id}`, status, createdAt, items: [{ id: "i1", menuItemId: "m1", name: "Thali", quantity: 2, price: 100, isVeg: true, totalItemPrice: 200 }, { id: "i2", menuItemId: "m2", name: "Roti", quantity: 1, price: 20, isVeg: true, totalItemPrice: 20 }], pricing: { grandTotal } } as unknown as Order);
@@ -98,4 +98,30 @@ test("S29b groups (web OrdersScreen.tsx 21-26, d7bd130): newest first, one group
   assert.deepEqual(ids(groups(list, "kA")), [["kA", ["a2", "a1"]], ["kB", ["b2", "b1"]], ["kC", ["c1"]], ["", ["n1"]]]);
   assert.deepEqual(ids(groups(list, null)), [["kB", ["b2", "b1"]], ["kC", ["c1"]], ["kA", ["a2", "a1"]], ["", ["n1"]]]);
   assert.deepEqual(ids(groups([], "kA")), []);
+});
+
+test("S29d groupHead (web OrdersScreen.tsx 48-55): a known name wins; the kitchen now cooks for you; another; older orders", () => {
+  const names = { kA: "HSR Sector 7 Test Kitchen" };
+  assert.deepEqual(groupHead("kA", "kA", names, "Here"), { name: "HSR Sector 7 Test Kitchen", line: "cooks for you now" });
+  assert.deepEqual(groupHead("kB", "kA", names, "Here"), { name: "Another kitchen", line: "your older orders" });
+  assert.deepEqual(groupHead("kB", "kB", {}, "Here"), { name: "Here", line: "cooks for you now" });
+  assert.deepEqual(groupHead("", "kA", names, "Here"), { name: "Older orders", line: null });
+  assert.deepEqual(groupHead("", "", {}, "Here"), { name: "Here", line: "cooks for you now" }, "a picture build: its orders have no kitchen and are the kitchen now");
+});
+
+test("S29d ordersNow: live takes the place's kitchen; a picture build counts its no-kitchen orders as now", () => {
+  assert.equal(ordersNow(true, "kA"), "kA");
+  assert.equal(ordersNow(true, null), null);
+  assert.equal(ordersNow(false, null), "");
+});
+
+test("S29d OrdersScreen: one card per kitchen, each with its own View all", () => {
+  const o = (id: string, k: string, day: number) => ({ ...order(id, "delivered", `2026-11-0${day}T10:00:00Z`, 100 + day), kitchenId: k }) as Order;
+  const list = [o("a1", "kA", 1), o("a2", "kA", 2), o("a3", "kA", 3), o("a4", "kA", 4), o("b1", "kB", 5)];
+  const out = html(list, { kitchenId: "kA", kitchenNames: { kA: "HSR Sector 7 Test Kitchen" } });
+  assert.ok(out.includes("HSR Sector 7 Test Kitchen"));
+  assert.ok(out.includes("Another kitchen"));
+  assert.ok(out.includes("your older orders"));
+  assert.equal(out.split("View all orders of").length - 1, 1, "only the kitchen with four orders has View all");
+  assert.ok(out.includes("View all orders of HSR Sector 7 Test Kitchen"));
 });

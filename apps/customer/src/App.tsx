@@ -18,7 +18,7 @@ import { PlacedScreen } from "./screens/PlacedScreen";
 import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
-import { OrdersScreen, againOffOf, word as orderWord } from "./screens/OrdersScreen";
+import { OrdersScreen, againOffOf, ordersNow, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen, areaAnswer, shownOffer } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { searchPlaces } from "./lib/geo";
@@ -220,6 +220,7 @@ const CustomerAppContent: React.FC = () => {
   };
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [kitchenNames, setKitchenNames] = useState<Record<string, string>>({});   // S29d: names for the History cards
   const [openOrderId, setOpenOrderId] = useState<string | undefined>(undefined);
 
   // History reads the orders each time it opens.
@@ -231,6 +232,7 @@ const CustomerAppContent: React.FC = () => {
       .then((list) => { if (alive) setOrders(list); })
       .catch(() => {})
       .finally(() => { if (alive) setOrdersLoading(false); });
+    void apiClient.kitchenNames().then((n) => { if (alive && n) setKitchenNames(n); });   // S29d, web App.tsx 1006-1010
     return () => { alive = false; };
   }, [currentScreen]);
 
@@ -542,7 +544,9 @@ const CustomerAppContent: React.FC = () => {
           <OrdersScreen
             orders={orders}
             loading={ordersLoading}
-            kitchenName="GoServe Central Patna"
+            kitchenName={apiClient.kitchenName() ?? "GoServe Central Patna"}
+            kitchenId={ordersNow(apiClient.live, apiClient.watchedKitchen())}
+            kitchenNames={kitchenNames}
             onOpen={(o) => { setOpenOrderId(o.id); setCurrentScreen("tracking"); }}
             onAgain={handleOrderAgain}
             againOff={againOffOf(apiClient.closedWords(), againBusy)}
