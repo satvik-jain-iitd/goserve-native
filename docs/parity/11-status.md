@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `b8cf155` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `ca7daff` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 115, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 48 (BUILT 47, VERIFIED 1). Checks on Android: 13.
+Work items: 50 (BUILT 49, VERIFIED 1). Checks on Android: 13.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -129,6 +129,8 @@ Work items: 48 (BUILT 47, VERIFIED 1). Checks on Android: 13.
 | WRK-0046 | capability | Alerts: the phone's permission asked at web's moment, the device token registered and forgotten (livePush); You: sign out and delete account by web's calls. packages/native-order-card: Kotlin, port of web's Play app shell (OrderNotificationHelper, OrderStage, its layout and icon); the iPhone side draws nothing until its Live Activity | REQ-03 | BUILT | 7b3e251; 16b7413 | The card is drawn from the app while an order is on screen; drawn with the app closed only once push works (Firebase, owner). |
 | WRK-0047 | capability | packages/native-rider-location: a Kotlin foreground service of type location that reads the place (fused location, high accuracy, 10 s) and sends web's rider_ping itself with web's rules; the rider's token handed in by the app, a new one asked for before it ends; apps/rider/src/lib/dutyPlace.ts chooses the service on Android and the screen's watch elsewhere; web story 1497's retry on coming back to the front | REQ-03 | BUILT | 1d607c9 | To prove on a phone: online with the screen off for 15 minutes, places keep arriving every 10 s; then on a budget Xiaomi or Realme with its battery saver (build guide A9). |
 | WRK-0048 | capability | packages/native-loud-alert: Kotlin, web's tone (lib/push.ts ringOnce: 988 and 1319 Hz square tones with web's envelope, the 300-150-300 ms buzz) made by the phone on the alarm volume and repeated every 4 s by the phone itself; KitchenScreen rings while a signed-in kitchen has an order waiting for Accept, as web | REQ-03 | BUILT | b8cf155 | To hear on a phone: a new order on the test server rings on silent and with the app behind another; Accept stops it. |
+| WRK-0049 | capability | packages/native-sms-code: Kotlin, Google's SMS User Consent API (no SMS permission): after each code sent the app listens; Google's sheet asks to allow the one message; its six digits fill the boxes and the user taps Verify, as web; the older code sheet now asks Android's autofill with sms-otp | REQ-03 | BUILT | ca7daff | To try on a phone once the test accounts exist: Continue with mobile, the SMS arrives, Google's sheet, Allow, the boxes fill. |
+| WRK-0050 | rig | android-shots.yml writes the owner's GOOGLE_SERVICES_JSON_BASE64 next to app.json only when it lists the app, and each app's config (apps/withFirebase.js) gives it to prebuild; never kept in git. The owner's prompt reuses web's Firebase project goserve-1b31a (the customer id is already there) and adds kitchen, rider and admin | REQ-03 | BUILT | 8cd5aca | Waits for the owner's Firebase prompt (docs/parity/prompts/firebase-android-apps-prompt.md). |
 
 ## Decisions for the owner
 
@@ -175,9 +177,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 92 | 2026-12-10 | agent | Checker | The first live check against the test server (VER-0010, run 48487964641): every customer read answered (kitchens, menu, price, switches, door methods, fee); the support number needs a sign-in, as on web. Orders: the list, live updates and cancel ported (`ebee9ad`) |
 | 93 | 2026-12-10 | agent | Builder, Checker | The staff apps on the test server (`335eba1` kitchen, `f5d8b34` rider, `65e2295` admin) and the first native module, Google sign-in (`58b37be`). The admin app's Android pictures read for the first time (VER-0011): all 14 states match web; two small findings (FND-0160, FND-0161) |
 | 94 | 2026-12-10 | agent | Builder | Hand-over codes, the rider's door steps and settings, saved addresses, step times, feedback kept offline, admin city and orders on the test server (WRK-0042, WRK-0043). A live mode for the Android rig (WRK-0045). The kitchen's Android flow stopped at kitchen-new: the screen's first read replaced the given list on a phone; fixed (`67c22ff`) |
 | 95 | 2026-12-10 | agent | Builder, Checker | Order alerts, sign out and delete account, and the live order card on Android's shade (WRK-0046, `7b3e251`, `16b7413`). The first live Android run (VER-0013): the customer app built against the test server opens on the welcome with all three sign-in ways; the Google module compiles. The MOM design system proposal and its web prompt (`6d06837`) for the owner |
 | 96 | 2026-12-10 | agent | Builder | The rider's place from the phone's own service (WRK-0047, `1d607c9`, DEC-20): a Kotlin foreground service sends web's rider_ping every 10 s with the screen off, with web's rules; the app keeps the sign-in and hands in each token. Web's retry on coming back to the front was missing; added (FND-0162). The notice while online is native-only (FND-0163). 420 of 420 tests pass |
 | 97 | 2026-12-10 | agent | Builder | The kitchen's new-order ring (WRK-0048, `b8cf155`): web's tone every 4 s while an order waits for Accept, made and repeated by the phone on the alarm volume, so it sounds on silent and with the app behind another. Native had none (FND-0151). 422 of 422 tests pass |
+| 98 | 2026-12-10 | agent | Builder | Firebase: web's project `goserve-1b31a` already has `in.goserve.customer` (web's Play app), the native customer app's id, so native reuses it; the owner's prompt adds the three staff apps and sets the secret (`d8d5f43`); the Android builds take the file when it is set (WRK-0050, `8cd5aca`). The sign-in code from the SMS with one tap (WRK-0049, `ca7daff`). Owner asked about building on his Mac (25 GB free): Xcode needs more than that, so iPhone builds go to a cloud build and reach his iPhone through TestFlight; the paid Apple Developer membership is needed for that and for push. 424 of 424 tests pass |
