@@ -64,3 +64,14 @@ test("the screen gets this order's own answer while it is open; another order st
   assert.equal(etaFor(kept, { id: "o-1", status: "preparing" }, false), null);
   assert.equal(etaFor(null, { id: "o-1", status: "preparing" }, true), null);
 });
+
+test("S28c followEta: a change of the tracking row reads the minutes again; stop ends the watch", async () => {
+  let told: () => void = () => {}, stopped = 0, reads = 0;
+  const stop = followEta("o-1", async () => { reads++; return null; }, () => {}, 60_000, (id, f) => { assert.equal(id, "o-1"); told = f; return () => { stopped++; }; });
+  try {
+    assert.equal(reads, 1);
+    told(); assert.equal(reads, 2);
+  } finally { stop(); }   // a failed check never leaves the 60 s timer open
+  assert.equal(stopped, 1);
+  told(); assert.equal(reads, 2);   // a late event after stop reads nothing
+});

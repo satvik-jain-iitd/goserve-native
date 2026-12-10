@@ -127,6 +127,12 @@ export function watchEvents(orderId: string, onChange: () => void, c: SupabaseCl
   const channel = c.channel(`arriving-${orderId}`).on("postgres_changes" as never, { event: "INSERT", schema: "public", table: "order_events", filter: `order_id=eq.${orderId}` } as never, onChange).subscribe();
   return () => { void c.removeChannel(channel); };
 }
+/** S28c, web lib/riderTrack.ts 16-24 watchRider with tag "eta" (App.tsx 922, d7bd130): the order's tracking row changed
+ *  (a status, a rider ping); the caller reads the minutes again. Returns stop. */
+export function watchTracking(orderId: string, onChange: () => void, c: SupabaseClient = getClient()): () => void {
+  const channel = c.channel(`eta-${orderId}`).on("postgres_changes" as never, { event: "*", schema: "public", table: "order_tracking", filter: `order_id=eq.${orderId}` } as never, onChange).subscribe();
+  return () => { void c.removeChannel(channel); };
+}
 
 // ---- the order's minutes (web lib/eta.ts readEta, d7bd1305, story 1015; FND-0178) ----
 // order_tracking carries eta_lo_min, eta_late and eta_floor_min, kept by the database on every status change and rider ping.

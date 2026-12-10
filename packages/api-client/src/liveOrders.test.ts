@@ -2,7 +2,7 @@
 // order_tracking keeps eta_lo_min, eta_late and eta_floor_min; no row, or a failed read, is no answer (null), never a made-up number.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { etaOf, fetchRiderCard, readEta, riderCardOf } from "./liveOrders";
+import { etaOf, fetchRiderCard, readEta, riderCardOf, watchTracking } from "./liveOrders";
 import { apiClient } from "./client";
 
 const AT = "2026-12-10T14:00:00Z";
@@ -63,4 +63,18 @@ test("with the sample data there is no rider card from the server", async () => 
 test("with the sample data no kitchen is closed and no kitchen name comes from the server", () => {
   assert.equal(apiClient.closedWords(), null);
   assert.equal(apiClient.kitchenName(), null);
+});
+
+test("S28c watchTracking (web lib/riderTrack.ts 16-24 with tag \"eta\", App.tsx 922, d7bd130): one channel on the order's tracking row; a change calls back; stop removes it", () => {
+  let name = "", subs = 0, removed: unknown = null, calls = 0;
+  const ons: unknown[] = [];
+  let cb: () => void = () => {};
+  const ch = { on: (_t: string, f: { event: string; table: string; filter: string }, h: () => void) => { ons.push([f.event, f.table, f.filter]); cb = h; return ch; }, subscribe: () => { subs++; return ch; } };
+  const c = { channel: (n: string) => { name = n; return ch; }, removeChannel: async (x: unknown) => { removed = x; return "ok"; } };
+  const stop = watchTracking("o-1", () => calls++, c as never);
+  assert.equal(name, "eta-o-1");
+  assert.deepEqual(ons, [["*", "order_tracking", "order_id=eq.o-1"]]);
+  assert.equal(subs, 1);
+  cb(); assert.equal(calls, 1);
+  stop(); assert.equal(removed, ch);
 });
