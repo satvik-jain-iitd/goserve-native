@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `31af618` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `a3e1dce` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 136. Closed: 8. Superseded: 14.
+Open: 135. Closed: 9. Superseded: 14.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 68 | 16 | 0 |
+| Open | 52 | 68 | 15 | 0 |
 
-By cause: UPSTREAM 52, BEHAVIOUR 38, CAPABILITY 32, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 52, BEHAVIOUR 38, CAPABILITY 32, PLATFORM 5, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 114, E4 11, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 114, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 114, E4 11, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 6.
+Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 7.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -166,9 +166,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 80 | 2026-12-10 | agent | Builder | The customer pin map on the phone's own map (WRK-0038, `b98ea5f`, DEC-06): Apple Maps on iPhone from iOS 17, Google Maps on Android once the build has a maps key, the tile map otherwise, so no phone gets a blank map. Everything on the map rebuilt from web's numbers with web's flow (story 1500: the words are looked up on Confirm); the far line and Invite the founders here. Previews 0.09 to 0.80%. New: FND-0157 (five smaller behaviours), FND-0158 (the words' source); FND-0082 and FND-0108 closed. 378 of 378 tests pass. | `apps/customer/src/screens/PinMapScreen.tsx`, `apps/customer/src/components/GoMap.native.tsx` |
 | 81 | 2026-12-10 | owner | Decider | The owner asked whether the Google Maps key is free and for a Claude Code prompt to make it (Google account klickbae8yt@gmail.com) and save it as the GitHub secret. Answered: the native map is free at any use, but Google wants a billing account on the project; prompt written with a budget alert and the key never shown. | `docs/parity/prompts/google-maps-key-setup-prompt.md` |
 | 82 | 2026-12-10 | agent | Builder | The admin kitchen pin (WRK-0039, `91c5d8a`): the map parts and the pin map frame now live in ui-components, shared by both apps; the Location row opens its own pin map as web. Preview 0.04%. 381 of 381 tests pass. | `apps/admin-ops/src/screens/KitchenPin.tsx`, `packages/ui-components/src/InkPinMap.tsx` |
 | 83 | 2026-12-10 | agent | QA | VER-0006: the glass shows on Android 14, but measured 2.25 times too strong with a light tint. Root cause: Dimezis BlurView blurs a quarter-size copy (its radius counts 4 device px) and expo-blur tints by intensity. Fixed: radius from web's spread (dimezisRadius), intensity 1. Also the rig's one red unit test: a 10-minute-old order just after midnight shows its day ("Placed 9 Dec 23:53"); the test now allows that, as the screen rightly does. 382 of 382 tests pass. | `packages/ui-components/src/InkGlass.tsx`, `docs/parity/10-verification.csv` |
 | 84 | 2026-12-10 | owner | Owner | The Google Maps key is set (Claude Code on the owner's Mac): project `goserve-512412`, key "GoServe Android maps", only Maps SDK for Android and `in.goserve.customer`, `in.goserve.admin` with SHA-1 5E:8F:16:...:F6:25; budget Rs 1 with mails at 50, 90 and 100%; Street View and map-ID quotas 0; Cloud Quotas service turned on for that; secret `GOOGLE_MAPS_ANDROID_KEY` set. No key was found before in any of the owner's Google accounts. | `docs/parity/16-secrets.md` |
 | 85 | 2026-12-10 | agent | QA | Before the first build with the key: the workflow read the key only in its names check, so the app would have kept the tile map. Now prebuild and build both get it; the emulator is the google_apis image (Google Maps needs Play services); the onboarding flow photographs the pin map (05-pin-map). Reminder kept: Play's signing SHA-1 must be added to the key before a store build. | `.github/workflows/android-shots.yml`, `.maestro/customer/onboarding.yaml` |
+| 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
