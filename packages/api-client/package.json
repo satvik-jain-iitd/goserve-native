@@ -9,6 +9,8 @@
   "dependencies": {
     "@goserve/domain-models": "*",
     "@goserve/shared-utils": "*",
-    "@goserve/validation": "*"
+    "@goserve/validation": "*",
+    "@supabase/supabase-js": "^2.120.0",
+    "react-native-url-polyfill": "^4.0.0"
   }
 }

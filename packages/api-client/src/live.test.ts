@@ -1,0 +1,44 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chooseKitchen, insideHours, isOpenNow, liveOn, loadMenu, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
+
+const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
+const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
+const at = (hhmmIst: string) => { const [h, m] = hhmmIst.split(":").map(Number); const d = new Date("2026-12-10T00:00:00Z"); d.setUTCMinutes(h * 60 + m - 330); return d; };
+
+test("live data is on only with the server set, and never in a picture build", () => {
+  assert.equal(liveOn({ url: "https://x.supabase.co", key: "k", pictures: false }), true);
+  assert.equal(liveOn({ url: "", key: "k", pictures: false }), false);
+  assert.equal(liveOn({ url: "https://x.supabase.co", key: "k", pictures: true }), false);
+});
+
+test("open now (web hours.ts): the switch, active and the hours in India time; across midnight", () => {
+  assert.equal(isOpenNow(k({}), at("03:00")), true);
+  assert.equal(isOpenNow(k({ open: false }), at("12:00")), false);
+  assert.equal(isOpenNow(k({ opens_at: "11:00", closes_at: "22:00" }), at("10:59")), false);
+  assert.equal(isOpenNow(k({ opens_at: "11:00", closes_at: "22:00" }), at("11:00")), true);
+  assert.equal(isOpenNow(k({ opens_at: "18:00", closes_at: "02:00" }), at("01:30")), true);
+  assert.equal(insideHours(k({ open: false, opens_at: "11:00", closes_at: "22:00" }), at("12:00")), true);
+});
+
+test("which kitchen serves a place (web area.ts): the pin or the radius; open beats closed; nearest when known", () => {
+  assert.equal(servesPlace(k({}), "110016"), true);
+  assert.equal(servesPlace(k({ pin_codes: [] }), "110016", { lat: 28.551, lng: 77.2 }), true);
+  assert.equal(servesPlace(k({ pin_codes: [] }), "110016", { lat: 28.7, lng: 77.2 }), false);
+  assert.deepEqual(chooseKitchen([], "110016"), { kind: "none" });
+  const closed = chooseKitchen([k({ open: false, opens_at: "11:00", closes_at: "22:00" })], "110016", undefined, at("12:00"));
+  assert.deepEqual(closed, { kind: "closed", id: "k1", name: "Hauz Khas Kitchen", opens_at: "11:00", paused: true });
+  const two = chooseKitchen([k({ id: "a", name: "A", lat: 28.6, lng: 77.2 }), k({ id: "b", name: "B", lat: 28.55, lng: 77.2 })], "110016", { lat: 28.55, lng: 77.2 });
+  assert.equal(two.kind === "ok" && two.kitchen.id, "b");
+});
+
+test("the menu copy (web menu.ts): kept on an answer; shown with no answer; an empty answer is real; offline with no copy says so", async () => {
+  const s = mem();
+  const dish: Dish = { id: "d1", name: "Butter Chicken", price_paise: 32000, image_url: null, image_credit: null };
+  assert.deepEqual(await loadMenu(async () => [dish], s), { dishes: [dish], fromCache: false });
+  const fail = async (): Promise<Dish[]> => { throw new Error("timeout"); };
+  const got = await loadMenu(fail, s, undefined, { delayMs: 1 });
+  assert.deepEqual(got.dishes, [dish]);
+  assert.deepEqual(await loadMenu(async () => [], s), { dishes: [dish], fromCache: true });
+  await assert.rejects(loadMenu(fail, mem(), undefined, { offline: true }), /No internet/);
+});

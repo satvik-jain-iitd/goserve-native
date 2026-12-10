@@ -10,6 +10,10 @@ on:
     paths:
       - "apps/**"
       - "packages/**"
+      # the live data layer is not in a picture build (it draws the sample data); its own check is live-check.yml
+      - "!packages/api-client/src/live.ts"
+      - "!packages/api-client/src/live.test.ts"
+      - "!packages/api-client/scripts/**"
       - ".maestro/**"
       - ".github/workflows/android-shots.yml"
       - ".github/scripts/**"
