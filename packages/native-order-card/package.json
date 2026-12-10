@@ -1,0 +1,11 @@
+{
+  "name": "@goserve/native-order-card",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The live order card on Android's notification shade. Port of web's Play app shell (OrderNotificationHelper, OrderStage; story 1901, item 39).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  }
+}

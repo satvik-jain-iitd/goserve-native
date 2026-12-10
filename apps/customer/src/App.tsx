@@ -3,7 +3,7 @@ import { AppState, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
-import { DeliveryAddress, Order } from "@goserve/domain-models";
+import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { useLoginWays } from "./lib/loginWays";
@@ -16,6 +16,7 @@ import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
 import { apiClient, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
+import { showOrderCard } from "@goserve/native-order-card";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
@@ -206,6 +207,13 @@ const CustomerAppContent: React.FC = () => {
   }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
+  // The live order card on the shade (web's Play app, item 39), drawn while the app hears the order move (live builds).
+  // ponytail: with the app closed web's card is drawn by its push service; here that waits for the Firebase file (push).
+  useEffect(() => {
+    if (!apiClient.live || !activeOrder) return;
+    const status = activeOrder.status === "arriving" ? "arriving" : webStatus(activeOrder.status) ?? "placed";
+    showOrderCard({ orderId: activeOrder.id, status, kitchen: apiClient.kitchenName(), kitchenPhone: apiClient.kitchenPhone(), riderPhone: activeOrder.riderPhone ?? null, supportPhone });
+  }, [activeOrder?.id, activeOrder?.status]);   // eslint-disable-line react-hooks/exhaustive-deps
   // The place decides the kitchen: its pin code, and its point when it has one (a kitchen's reach, web servesPlace).
   useEffect(() => {
     if (!pin) return;

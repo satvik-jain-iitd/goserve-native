@@ -1,0 +1,18 @@
+// The live order card (web's Play app shell: OrderNotificationHelper, its layout and icon, at 62d2cf4).
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'in.goserve'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.goserveordercard"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  implementation 'androidx.core:core-ktx:1.13.1'
+}

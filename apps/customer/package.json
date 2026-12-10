@@ -13,6 +13,7 @@
     "@goserve/design-system": "*",
     "@goserve/domain-models": "*",
     "@goserve/native-google": "*",
+    "@goserve/native-order-card": "*",
     "@goserve/shared-utils": "*",
     "@goserve/ui-components": "*",
     "@goserve/validation": "*",
