@@ -29,3 +29,21 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 23 | PlacedScreen.tsx 263, 423 | No online pay; cash or UPI at the door | open, by design for now |
 | 24 | OrdersScreen.tsx 105, AccountScreen.tsx 126 | Orders are not grouped by kitchen; no live-order capsule | open |
 | 25 | App.tsx 233, 250, 549-550 | No online/offline events; the closed-app card waits for the Firebase file; Privacy and Terms are not linked | open |
+
+## Read again against the screen (11 Dec 2026, native d67f290)
+
+| # | True? | Size of the smallest cut | Note |
+|---|---|---|---|
+| 1 | true | S to M | The readers exist (liveAuth readSwitch, watchSwitch). Risk: it would show a phone-code way; check what the wall's mobile way uses first |
+| 3 | true | S for the name, L for the photo | HomeScreen gets no name prop |
+| 7 | true | L | Needs the location library and web herePlace. Row 6 waits on it |
+| 8 | true, no effect today | skip | Nothing reads those keys in native |
+| 10 | STALE | XS (reword a note) | The live search already says "We deliver here" or "Not yet" (App.tsx 466) |
+| 11 | true | S | The saved row's label is known in App and not passed |
+| 21 | true | M | Needs the rider's last ping time in a reader |
+| 22 | true | S to M | A realtime watch on order_tracking, as web App.tsx 922 |
+| 24 | true | S to M for grouping, L for the capsule | Order has no kitchenId |
+
+Order picked: 11, 3 (name), 10 (note), 22, 24 (grouping). Rows 1, 7, 21 and the capsule wait.
+
+Built and reviewed on 11 Dec: row 11 (d049ad9), row 3's name (9fd54a5), row 10's note (9fd54a5), row 22 (e32fcaf). Next: row 24's grouping.
