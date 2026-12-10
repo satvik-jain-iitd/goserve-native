@@ -36,6 +36,15 @@ export function glassOn(os: string, version: number | string, hasRoot: boolean):
 /** The blur radius in device pixels for web's CSS pixels (a CSS pixel is one dp). */
 export const glassRadiusPx = (cssPx: number, ratio: number): number => cssPx * ratio;
 
+/** The radius to hand Dimezis BlurView 3.1 (expo-blur's Android blur) so it blurs as much as CSS blur(cssPx).
+ *  CSS blur's number is the gaussian's spread (sigma) in CSS px. BlurView blurs a copy drawn at a quarter of the size,
+ *  so its radius counts four device pixels each, and Android's blur turns a radius into a spread of radius x 0.57735 + 0.5.
+ *  Found on the rig (10 Dec 2026, Android 14, ratio 3): radius 12 gave a spread of about 27 device px, 2.25 times web's 12. */
+export const dimezisRadius = (cssPx: number, ratio: number): number => Math.max(0.5, (glassRadiusPx(cssPx, ratio) - 0.5) / (4 * 0.57735));
+/** expo-blur on Android lays a tint over the blur with alpha = intensity / 100 x 0.44 (white, for "default"). Web has none,
+ *  so Android asks for intensity 1 (an alpha of 1 / 255) and sets the radius through blurReductionFactor alone. */
+export const ANDROID_GLASS_INTENSITY = 1;
+
 /** The layer under a sheet's dim. It takes no touches. */
 export const InkGlassBack: React.FC<{ style?: ViewStyle }> = ({ style }) => {
   const target = useContext(BlurRootContext);
@@ -46,12 +55,13 @@ export const InkGlassBack: React.FC<{ style?: ViewStyle }> = ({ style }) => {
     // react-native-web passes backdropFilter through; no tint, as web
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backdropFilter: `blur(${px}px)` } as unknown as ViewStyle, style]} />;
   }
-  // Android: the radius is intensity / blurReductionFactor, in device pixels; 20 / factor = px x the screen's ratio.
-  const intensity = 20;
+  // iPhone: UIKit's blur at a fifth of its strength (not yet seen on an iPhone). Android: BlurView's radius is
+  // intensity / blurReductionFactor; intensity 1 keeps its tint away, the factor gives web's spread (dimezisRadius).
+  const intensity = Platform.OS === "android" ? ANDROID_GLASS_INTENSITY : 20;
   return (
     <BlurView pointerEvents="none" style={[StyleSheet.absoluteFill, style]} intensity={intensity} tint="default"
       blurMethod="dimezisBlurViewSdk31Plus" blurTarget={target ?? undefined}
-      blurReductionFactor={intensity / glassRadiusPx(px, PixelRatio.get())} />
+      blurReductionFactor={intensity / dimezisRadius(px, PixelRatio.get())} />
   );
 };
 

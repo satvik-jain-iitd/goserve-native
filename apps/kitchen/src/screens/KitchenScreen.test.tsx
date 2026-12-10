@@ -234,7 +234,9 @@ test("K4: one ticket over the tabs, with web's words and its one button", () => 
   assert.match(out, />Ticket</);
   assert.match(out, />No\. GS-A1</);
   assert.match(out, /aria-label="Back to cooking tickets"/);
-  assert.match(out, /Placed \d\d:\d\d/);
+  // the order is 10 minutes old by the real clock: just after midnight it was placed yesterday, and the ticket then
+  // says the day too (ticketTime), as web. Seen on the rig at 00:03 UTC: "Placed 9 Dec 23:53".
+  assert.match(out, /Placed (\d{1,2} [A-Z][a-z]{2} )?\d\d:\d\d/);
   assert.match(out, />Accepted</);
   assert.match(out, /2 × Ghar Ki Veg Thali/);
   assert.match(out, /Less oil, make spicy/);

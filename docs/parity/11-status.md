@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `91c5d8a` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `e6502f9` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 114, E4 11, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 5.
+Work items: 39 (BUILT 38, VERIFIED 1). Checks on Android: 6.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -166,9 +166,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 77 | 2026-12-10 | owner | Checker | The owner reports web's torn-top fix merged on dev (PR 2023, ab68460; story 2021 stays open until he sees prod). Checked through git: dev's head is ab68460 and main is still 62d2cf4. The same merge carries story 2009 (the Night bell and pin marks: the ink native already uses, DEC-25) and story 2010 (the Night On the way tag). Native follows both in `82e66d8` (WRK-0035). Web stays pinned at main until main carries them. | `packages/ui-components/src/InkSlip.tsx` |
 | 78 | 2026-12-10 | agent | Builder | Rider rules and the Simulator rebuilt (WRK-0036, `2c88a27`): previews 0.24% and 0.02%, Clear everything 1.88% (the blur behind it). Every admin state but the kitchen pin (a map, DEC-06) is now built. 373 of 373 tests pass. | `apps/admin-ops/src/screens/AdminSim.tsx` |
 | 79 | 2026-12-10 | agent | Builder | The glass behind sheets built (WRK-0037, `e9ccd77`, DEC-26): a 4 px blur under web's half-dim on iPhone and Android 12+, nothing drawn below Android 12 (web's own no-glass look). Root cause of the old 1% gaps on every sheet state: the blur web draws behind the page. With it, those previews fall to 0.01 to 0.78%. Found on the way: the menu's dish sheet and the address sheet used dims of their own (0.45, and black at 0.32); both now use web's 0.5. 375 of 375 tests pass. | `packages/ui-components/src/InkGlass.tsx` |
 | 80 | 2026-12-10 | agent | Builder | The customer pin map on the phone's own map (WRK-0038, `b98ea5f`, DEC-06): Apple Maps on iPhone from iOS 17, Google Maps on Android once the build has a maps key, the tile map otherwise, so no phone gets a blank map. Everything on the map rebuilt from web's numbers with web's flow (story 1500: the words are looked up on Confirm); the far line and Invite the founders here. Previews 0.09 to 0.80%. New: FND-0157 (five smaller behaviours), FND-0158 (the words' source); FND-0082 and FND-0108 closed. 378 of 378 tests pass. | `apps/customer/src/screens/PinMapScreen.tsx`, `apps/customer/src/components/GoMap.native.tsx` |
 | 81 | 2026-12-10 | owner | Decider | The owner asked whether the Google Maps key is free and for a Claude Code prompt to make it (Google account klickbae8yt@gmail.com) and save it as the GitHub secret. Answered: the native map is free at any use, but Google wants a billing account on the project; prompt written with a budget alert and the key never shown. | `docs/parity/prompts/google-maps-key-setup-prompt.md` |
 | 82 | 2026-12-10 | agent | Builder | The admin kitchen pin (WRK-0039, `91c5d8a`): the map parts and the pin map frame now live in ui-components, shared by both apps; the Location row opens its own pin map as web. Preview 0.04%. 381 of 381 tests pass. | `apps/admin-ops/src/screens/KitchenPin.tsx`, `packages/ui-components/src/InkPinMap.tsx` |
+| 83 | 2026-12-10 | agent | QA | VER-0006: the glass shows on Android 14, but measured 2.25 times too strong with a light tint. Root cause: Dimezis BlurView blurs a quarter-size copy (its radius counts 4 device px) and expo-blur tints by intensity. Fixed: radius from web's spread (dimezisRadius), intensity 1. Also the rig's one red unit test: a 10-minute-old order just after midnight shows its day ("Placed 9 Dec 23:53"); the test now allows that, as the screen rightly does. 382 of 382 tests pass. | `packages/ui-components/src/InkGlass.tsx`, `docs/parity/10-verification.csv` |
