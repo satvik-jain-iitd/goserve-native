@@ -2,4 +2,5 @@
 export * from "./changeLine";
 export * from "./changeSpans";
 export * from "./factAt";
+export * from "./shownLine";
 export * from "./time";
