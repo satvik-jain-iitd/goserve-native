@@ -1,0 +1,80 @@
+app: customer
+package: in.goserve.customer
+apk: apps/customer/android/app/build/outputs/apk/release/app-release.apk
+apk bytes: 28973924
+Performing Streamed Install
+Success
+  bash arg: -p
+  bash arg: in.goserve.customer
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, in.goserve.customer, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "in.goserve.customer"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="in.goserve.customer"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+// NOT RESPONDING: com.google.android.gms.persistent (pid 3217)
+ANR in com.google.android.gms.persistent
+PID: 3217
+Reason: Broadcast of Intent { act=android.intent.action.DOMAINS_NEED_VERIFICATION flg=0x10000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+ErrorId: a9dd4f46-3b8f-47af-8163-1d56acf832f5
+Frozen: false
+Load: 0.0 / 0.0 / 0.0
+----- Output from /proc/pressure/memory -----
+some avg10=30.13 avg60=12.61 avg300=3.29 total=11235622
+full avg10=1.91 avg60=1.56 avg300=0.44 total=1844511
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=90.63 avg60=56.82 avg300=17.06 total=57675646
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=21.93 avg60=12.98 avg300=4.15 total=14869872
+full avg10=0.11 avg60=1.66 avg300=0.78 total=3181638
+----- End output from /proc/pressure/io -----
+
+CPU usage from 24921ms to -4ms ago (2026-12-10 09:47:07.725 to 2026-12-10 09:47:32.650):
+  24% 522/system_server: 16% user + 7.9% kernel / faults: 39067 minor 1940 major
+  10% 1107/com.google.android.apps.nexuslauncher: 5.5% user + 4.5% kernel / faults: 61384 minor 672 major
+  8.3% 1607/com.google.android.gms: 5.9% user + 2.3% kernel / faults: 30160 minor 3639 major
+  6.3% 1526/com.google.android.inputmethod.latin: 5% user + 1.2% kernel / faults: 10209 minor 215 major
+  4.3% 387/android.hardware.graphics.composer3-service.ranchu: 0% user + 4.2% kernel
+  4.3% 2795/com.google.android.apps.wallpaper: 4% user + 0.3% kernel / faults: 8050 minor 8 major
+  4% 843/com.android.systemui: 2.2% user + 1.8% kernel / faults: 20248 minor 91 major
+  3.8% 1845/com.google.android.googlequicksearchbox:search: 2.2% user + 1.6% kernel / faults: 16473 minor 955 major
+  3.5% 1824/com.google.android.apps.youtube.music: 2.8% user + 0.7% kernel / faults: 17109 minor 60 major
+  3.4% 1615/com.google.android.as: 2.3% user + 1.1% kernel / faults: 14420 minor 336 major
+99% TOTAL: 54% user + 40% kernel + 0.2% iowait + 2.6% irq + 1.5% softirq
+CPU usage from 95571ms to 95571ms ago (1970-01-01 00:00:00.000 to 1970-01-01 00:00:00.000) with 0% awake:
+0% TOTAL: 0% user + 0% kernel
+
+anr traces:
+// anr traces status was 1
+meminfo:
+
+*** SERVICE 'meminfo' DUMP TIMEOUT (10000ms) EXPIRED ***
+
+
+*** SERVICE 'meminfo' DUMP TIMEOUT (10000ms) EXPIRED ***
+
+// meminfo status was 0
+## Network stats: elapsed time=1184ms (0ms mobile, 0ms wifi, 1184ms not connected)
+--- wm
+Physical size: 1236x2745
+Physical density: 160
+Override density: 480
+--- android
+14
+34
+--- font scale
+null
+--- top activity
+    topResumedActivity=ActivityRecord{95e3819 u0 in.goserve.customer/.MainActivity t8}
+  ResumedActivity: ActivityRecord{95e3819 u0 in.goserve.customer/.MainActivity t8}
+--- picture
+/home/runner/work/_temp/shots/00-launch.png: PNG image data, 1236 x 2745, 8-bit/color RGBA, non-interlaced
