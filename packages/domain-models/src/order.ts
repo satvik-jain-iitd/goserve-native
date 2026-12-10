@@ -93,6 +93,7 @@ export interface Order {
   kitchenNotes?: string;
   deliveryNotes?: string;
   cancellationReason?: string;
+  cancelledBy?: string;    // S24a, web orders.cancelled_by: customer, kitchen, admin or rider; none on an old row
   rating?: number;
   feedbackComment?: string;
 }

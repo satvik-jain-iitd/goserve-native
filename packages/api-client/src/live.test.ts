@@ -185,3 +185,11 @@ test("S17f-1 watchMenu (web lib/liveMenu.ts 6-15, d7bd130): the kitchen's row an
   stop();
   assert.equal(removed, ch);
 });
+
+test("S24a: a cancelled order carries who cancelled it (web cancelKind reads cancelled_by, lib/kitchen.ts 29-36, d7bd130)", async () => {
+  const { rowToOrder } = await import("./liveOrders");
+  const row = { id: "0f0f0f0f-bbbb", session_id: "u1", status: "cancelled", address: "Flat 4, Green Park", items: [], total_paise: 0, created_at: "2026-12-10T06:00:00Z", updated_at: "2026-12-10T06:05:00Z", cancel_reason: "We ran out of gas", cancelled_by: "admin" };
+  assert.equal(rowToOrder(row).cancelledBy, "admin");
+  assert.equal(rowToOrder(row).cancellationReason, "We ran out of gas");
+  assert.equal(rowToOrder({ ...row, cancelled_by: null }).cancelledBy, undefined);   // an old row: the screen reads its words
+});
