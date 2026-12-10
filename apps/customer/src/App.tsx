@@ -15,7 +15,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
+import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
 import { OrdersScreen, againOffOf, word as orderWord } from "./screens/OrdersScreen";
@@ -28,7 +28,8 @@ import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
-import { accountName, readWho } from "./lib/who";
+import { accountGoogle, accountName, readWho } from "./lib/who";
+import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
 import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
@@ -180,6 +181,16 @@ const CustomerAppContent: React.FC = () => {
   const [alertsAsked, setAlertsAsked] = useState(() => loadAsked());
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
+  // S22c: Account's Continue with Google. Live: Android's Google sheet, as at the wall; the who-read runs again on success.
+  // Mock: the code sheet, as before. A live build never opens the code sheet.
+  const [signInError, setSignInError] = useState<string | null>(null);
+  const continueWithGoogle = async () => {
+    setSignInError(null);
+    const r = await accountGoogle(apiClient.live, () => liveAuth.googleSignIn("link", () => askGoogle(googleWebClientId())));
+    if (r.kind === "sheet") setShowOtpSheet(true);
+    else if (r.kind === "done") setSignIns((n) => n + 1);
+    else if (r.kind === "error") setSignInError(r.line);
+  };
   const [showWhereModal, setShowWhereModal] = useState(false);
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
@@ -543,7 +554,8 @@ const CustomerAppContent: React.FC = () => {
             onAddresses={() => setShowDeliverTo(true)}
             onOrders={() => setCurrentScreen("history")}
             signedInName={apiClient.live ? accountName({ signedIn: signedIn === true, name: signInName || null, email: signedEmail }) : null /* S22b: web SignIn "Signed in as" */}
-            onContinueWithGoogle={() => setShowOtpSheet(true) /* ponytail: no Google link; opens the OtpSheet like the old sign-in card */}
+            signInError={signInError}
+            onContinueWithGoogle={() => void continueWithGoogle()}
             onSignOut={() => void forgetMe() /* S22b: web SignIn Sign out (forgetNative, signOutHere); mock builds never show it */}
             onFeedback={() => setShowFeedbackModal(true)}
             onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}

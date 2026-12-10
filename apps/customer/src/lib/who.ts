@@ -34,3 +34,13 @@ export function readWho(api: Api, apply: Apply, again: boolean): () => void {
  *  email. A guest, or a phone sign-in with neither, has none (Account then offers Continue with Google). */
 export const accountName = (w: Pick<liveAuth.Who, "signedIn" | "name" | "email">): string | null =>
   w.signedIn ? w.name || w.email || null : null;
+
+/** What Account's Continue with Google does (S22c). A live build signs in with Android's own Google sheet, the same call as
+ *  the wall (web SignIn googleInApp, d7bd130); a mock build opens the code sheet. A failure gives web's line; a closed sheet
+ *  gives nothing. */
+export type AccountGoogle = { kind: "sheet" } | { kind: "done" } | { kind: "none" } | { kind: "error"; line: string };
+export async function accountGoogle(live: boolean, signIn: () => Promise<liveAuth.GoogleResult>): Promise<AccountGoogle> {
+  if (!live) return { kind: "sheet" };
+  const r = await signIn();
+  return r.ok ? { kind: "done" } : r.message ? { kind: "error", line: r.message } : { kind: "none" };
+}

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { liveAuth } from "@goserve/api-client";
 import type { SavedAddress } from "./addresses";
-import { accountName, readWho } from "./who";
+import { accountGoogle, accountName, readWho } from "./who";
 
 const ROW: SavedAddress = { id: "a1", label: "Home", address: "C-4, Green Park Extension", pin: "110016", lat: 28.5677, lng: 77.2432, last_used_at: "2026-12-10T10:00:00Z" };
 const PRIYA: liveAuth.Who = { signedIn: true, phone: "9876543210", name: "Priya Sharma", email: "priya@example.com" };
@@ -77,4 +77,15 @@ test("S22b accountName (web lib/auth.ts 6-7, d7bd130): the Google name, else the
   assert.equal(accountName({ signedIn: true, name: null, email: "a@example.com" }), "a@example.com");
   assert.equal(accountName({ signedIn: true, name: "", email: "" }), null);
   assert.equal(accountName({ signedIn: false, name: "Asha Verma", email: "a@example.com" }), null);
+});
+
+test("S22c accountGoogle: a live build signs in with Google like the wall; a mock build opens the code sheet; a failure says why, a closed sheet says nothing", async () => {
+  let calls = 0;
+  const said = (r: { ok: true } | { ok: false; message: string | null }) => async () => { calls++; return r; };
+  assert.deepEqual(await accountGoogle(false, said({ ok: true })), { kind: "sheet" });
+  assert.equal(calls, 0);                                               // a mock build never asks Google
+  assert.deepEqual(await accountGoogle(true, said({ ok: true })), { kind: "done" });
+  assert.deepEqual(await accountGoogle(true, said({ ok: false, message: null })), { kind: "none" });
+  assert.deepEqual(await accountGoogle(true, said({ ok: false, message: "Could not sign in with Google. Try again." })), { kind: "error", line: "Could not sign in with Google. Try again." });
+  assert.equal(calls, 3);
 });
