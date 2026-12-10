@@ -2,12 +2,9 @@
 // Only five columns of orders are asked for, so a name, phone, address, drop point or note is never read.
 // Items are the native OrderLine shape (liveOrders.ts): { menu_item_id, qty, price_paise }.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { IsoTime } from "@goserve/brain";
+import type { IsoTime, MenuSaleLine } from "@goserve/brain";
 import { getClient } from "../live";
 
-// The same shape as MenuSaleLine in packages/brain/src/menuWindow.ts (11-S02). Swap for
-// `import type { MenuSaleLine } from "@goserve/brain"` once that file is on the brain index.
-type MenuSaleLine = { kitchenId: string; placedAt: IsoTime; dishId: string; plates: number; pricePaise: number };
 type Row = { id: string; kitchen_id: string; created_at: IsoTime; status: string; items: { menu_item_id?: string; qty?: number; price_paise?: number }[] | null };
 
 export async function readMenuSales(q: { from: IsoTime; to: IsoTime; kitchenId?: string }, c: Pick<SupabaseClient, "from"> = getClient()): Promise<MenuSaleLine[] | null> {

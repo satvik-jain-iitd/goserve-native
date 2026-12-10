@@ -1,12 +1,9 @@
 // 11-S12: a kitchen's rated orders with their dish ids, through menu_ratings_read_v1 (11-S11 proposal, admin only).
 // Until that function is on the server the read answers null. No session or customer key is ever passed on.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { IsoTime } from "@goserve/brain";
+import type { IsoTime, MenuRatingRow } from "@goserve/brain";
 import { getClient } from "../live";
 
-// The same shape as MenuRatingRow in packages/brain/src/menuRatingsSpread.ts (11-S20). Swap for
-// `import type { MenuRatingRow } from "@goserve/brain"` once that file is on the brain index.
-type MenuRatingRow = { orderId: string; kitchenId: string; ratedAt: IsoTime; foodScore: number; comment: string | null; dishIds: string[] };
 type Row = { order_id: string; kitchen_id: string; rated_at: IsoTime; food_score: number; comment?: string | null; dish_ids?: unknown };
 
 /** A new object per row with exactly six keys; dishIds is [] when dish_ids is not a list. */
