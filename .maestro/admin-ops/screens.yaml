@@ -1,4 +1,4 @@
-# The admin app: its sign-in, then each working state.
+# The admin app: its start, then each working state.
 # A parity build only (EXPO_PUBLIC_PARITY=1): a link opens each state from the app's own list (src/parity.tsx), the same
 # samples the browser previews draw. Day. Each state waits for a word web shows there, then the picture.
 appId: in.goserve.admin
@@ -9,12 +9,10 @@ appId: in.goserve.admin
 - tapOn:
     text: "Wait"
     optional: true
-- extendedWaitUntil:
-    visible: '.*Sign in to run the city.*'
-    timeout: 20000
+# The app's own start: the sign-in page with a real sign-in; the stand-in client lets staff straight in.
 - waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 61-admin-signin
+    timeout: 10000
+- takeScreenshot: 61-admin-start
 - openLink: goserve-admin://parity?screen=home
 - extendedWaitUntil:
     visible: '.*Live.*'

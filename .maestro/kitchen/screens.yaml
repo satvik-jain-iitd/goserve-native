@@ -1,4 +1,4 @@
-# The kitchen app: its sign-in, then each working state.
+# The kitchen app: its start, then each working state.
 # A parity build only (EXPO_PUBLIC_PARITY=1): a link opens each state from the app's own list (src/parity.tsx), the same
 # samples the browser previews draw. Day. Each state waits for a word web shows there, then the picture.
 appId: in.goserve.kitchen
@@ -9,12 +9,10 @@ appId: in.goserve.kitchen
 - tapOn:
     text: "Wait"
     optional: true
-- extendedWaitUntil:
-    visible: '.*Sign in to cook.*'
-    timeout: 20000
+# The app's own start: the sign-in page with a real sign-in; the stand-in client lets staff straight in.
 - waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 31-kitchen-signin
+    timeout: 10000
+- takeScreenshot: 31-kitchen-start
 - openLink: goserve-kitchen://parity?screen=empty
 - extendedWaitUntil:
     visible: '.*No new orders\. Keep this page open\..*'
