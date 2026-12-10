@@ -1,13 +1,14 @@
-# After sign-in, on the test server only: the place (the phone set at Connaught Place, served by the test kitchen Thali Ghar
-# CP), one dish, the Bill with the server's price, and one real order. The order is cancelled at once, so the test kitchen
-# is not left with an order each run. Run 48566749789 "passed" with 14 steps warned and no order placed (FND-0168), so from
+# After sign-in, on the test server only: the place (the phone set at the test kitchen's own point,
+# HSR Sector 7 Test Kitchen, pin 560102, the kitchen the E2E kitchen staff belong to), one dish, the Bill with the
+# server's price, and one real order. The order is cancelled at once, so the test kitchen is not left with an order
+# each run. Run 48566749789 "passed" with 14 steps warned and no order placed (FND-0168), so from
 # Confirm on every step must pass. Only the steps before the map that differ by phone (the location button, Android's
 # permission taps) and the Bill's phone box (a saved phone skips it) stay optional. Every step is photographed.
 appId: in.goserve.customer
 ---
 - setLocation:
-    latitude: 28.6315
-    longitude: 77.2167
+    latitude: 12.9100092
+    longitude: 77.6351171
 - extendedWaitUntil:
     visible: "Use my current location"
     timeout: 20000
@@ -55,7 +56,7 @@ appId: in.goserve.customer
           commands:
             - tapOn:
                 id: "pd-area"
-            - inputText: "Connaught Place"
+            - inputText: "HSR Layout"
             - hideKeyboard
       - runFlow:
           when:
@@ -64,7 +65,7 @@ appId: in.goserve.customer
           commands:
             - tapOn:
                 id: "pd-pin"
-            - inputText: "110001"
+            - inputText: "560102"
             - hideKeyboard
       - tapOn:
           id: "details-save-btn"

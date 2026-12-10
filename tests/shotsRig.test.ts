@@ -84,3 +84,13 @@ test("shots rig: run.json says how the flows went: passed, failed or none", () =
     assert.equal(JSON.parse(r.read("run.json")).flows, flows);
   }
 });
+
+// L1: the live order runs at the HSR test kitchen, the one with the E2E kitchen staff (HSR Sector 7 Test Kitchen, pin 560102).
+test("L1: the live order flow sets the phone at the HSR test kitchen and types its place and pin", () => {
+  const flow = fs.readFileSync(path.join(__dirname, "..", ".maestro", "live", "customer", "sub", "order.yaml"), "utf8");
+  assert.match(flow, /latitude: 12\.9100092\s+longitude: 77\.6351171/);
+  assert.match(flow, /inputText: "560102"/);
+  assert.match(flow, /inputText: "HSR Layout"/);
+  assert.match(flow, /HSR Sector 7 Test Kitchen/);
+  assert.doesNotMatch(flow, /110001|Connaught|Thali Ghar|28\.6315/);
+});
