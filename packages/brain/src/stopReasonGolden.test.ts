@@ -33,3 +33,23 @@ test("each script has 30 rows", () => {
 test("no phone number", () => {
   for (const r of STOP_REASON_GOLDEN) assert.doesNotMatch(r.words, /\d{6,}/);
 });
+
+// A2-S29: the hard rows.
+test("30 hard rows, 8 in each script", () => {
+  const hard = STOP_REASON_GOLDEN.filter((r) => r.hard);
+  assert.ok(hard.length >= 30, String(hard.length));
+  for (const s of ["en", "hi-Latn", "hi-Deva"] as const) assert.ok(hard.filter((r) => r.script === s).length >= 8, s);
+});
+
+test("the gas row is there", () => {
+  const gas = STOP_REASON_GOLDEN.find((r) => r.words === "Paneer hai, par gas khatam ho gayi" && r.actor === "kitchen");
+  assert.deepEqual(gas, { words: "Paneer hai, par gas khatam ho gayi", actor: "kitchen", code: "kitchen_problem", script: "hi-Latn", hard: true, madeUp: true });
+});
+
+test("the set is whole", () => {
+  assert.ok(STOP_REASON_GOLDEN.length >= 124, String(STOP_REASON_GOLDEN.length));
+  for (const r of STOP_REASON_GOLDEN.filter((x) => x.hard)) {
+    assert.equal(r.madeUp, true, r.words);
+    assert.doesNotMatch(r.words, /\d{6,}/);
+  }
+});
