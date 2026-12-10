@@ -1,7 +1,7 @@
 // Port of web's own tests of story 1608 (origin/main:app/tests/unit/addresses.test.ts at 62d2cf4): which saved row is "here".
 import test from "node:test";
 import assert from "node:assert/strict";
-import { distanceM, hereRow, NEAR_M, type SavedAddress } from "./addresses";
+import { distanceM, hereRow, NEAR_M, placeLabel, type SavedAddress } from "./addresses";
 
 const at = { lat: 28.5677, lng: 77.2432 };
 const north = (m: number) => at.lat + m / 111_194.93;   // a point m metres north of the phone
@@ -48,4 +48,13 @@ test("hereRow: does not change the list it is given", () => {
   const list = [r("a", 60), r("b", 30)];
   hereRow(list, at, 100);
   assert.deepEqual(list.map((x) => x.id), ["a", "b"]);
+});
+
+test("S28a placeLabel (web App.tsx 1295, d7bd130): the menu names the chosen saved place by its label; none chosen or found, \"Serving at\"", () => {
+  const row = (id: string, label: string) => ({ id, label, address: "12 Main Rd", pin: "560102", lat: 12.9, lng: 77.6, last_used_at: "2026-12-10T00:00:00Z" });
+  const saved = [row("a1", "Home"), row("a2", "Office")];
+  assert.equal(placeLabel(saved, "a2"), "Office");
+  assert.equal(placeLabel(saved, null), "Serving at");
+  assert.equal(placeLabel(saved, "gone"), "Serving at");
+  assert.equal(placeLabel([], "a1"), "Serving at");
 });

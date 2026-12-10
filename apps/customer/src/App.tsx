@@ -26,7 +26,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
-import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
+import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
@@ -508,6 +508,7 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToHistory={() => setCurrentScreen("history")}
             onNavigateToAccount={() => setCurrentScreen("account")}
             onOpenAreaModal={() => setShowWhereModal(true)}
+            label={placeLabel(saved, selectedId)}
           />
         )}
 

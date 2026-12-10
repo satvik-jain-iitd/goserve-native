@@ -110,3 +110,8 @@ export const goingBox = (why: LocWhy | null, current: string | null): { title: s
   if (why) { const f = locWords(why, "search above"); return { title: f.title, sub: why === "denied" || why === "still" || why === "either" || why === "again" ? "Turn it on in settings, or search above." : f.sub, here: false }; }
   return current ? { title: "Where you are now", sub: current, here: true } : null;
 };
+
+/** S28a, web App.tsx 1295 (d7bd130): the menu's place label is the chosen saved row's label, else "Serving at".
+ *  ponytail: web says HERE when the place is the phone's own point; native has no such place yet (audit row 7). */
+export const placeLabel = (saved: Pick<SavedAddress, "id" | "label">[], selectedId: string | null): string =>
+  saved.find((r) => r.id === selectedId)?.label ?? "Serving at";

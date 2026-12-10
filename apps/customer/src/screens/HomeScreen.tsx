@@ -67,7 +67,7 @@ export interface HomeScreenProps {
   /** Tests: effects do not run in a static render, so the menu can be handed in. */
   initialMenu?: MenuItem[];
   name?: string;          // ponytail: App.tsx does not pass the customer's name yet, so the circle shows the person mark
-  label?: string;         // ponytail: no saved-address labels in native; always web's fallback "Serving at"
+  label?: string;         // the chosen saved place's label, else "Serving at" (S28a, App placeLabel)
   kitchenName?: string;
   openText?: string;      // a picture build's words; live builds read the client's (S25b)
   greetNote?: string | null;
