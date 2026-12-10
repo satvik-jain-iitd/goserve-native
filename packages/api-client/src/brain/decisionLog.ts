@@ -2,7 +2,9 @@
 // Web origin/main d7bd1305: the row is built in decide_rider_rules_v2 (supabase/migrations/20261108200000_decide_rules.sql)
 // and in ops/n8n/order/code/decide_result.js:17-24 (the jev object: pick, confidence, model, ms).
 // decision.result is never read: the server always writes null. The outcome comes from diaryFill (F2-S10).
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DecisionLine } from "@goserve/brain";
+import { getClient } from "../live";
 
 export type DecisionLogRow = { id: number; kitchen_id: string | null; order_id: string | null; created_at: string; decision: unknown };
 
@@ -34,4 +36,23 @@ export function fromDecisionLog(row: DecisionLogRow): DecisionLine | null {
     };
   }
   return line;
+}
+
+const DECISION_LOG_COLS = "id, kitchen_id, order_id, created_at, decision";
+
+/** F2-S12: the old rider-choice rows, newest first, as diary lines. Null when the read fails (a rider may not read them). */
+export async function readDecisionLog(
+  o: { kitchenId?: string; since?: string; limit?: number } = {},
+  c: Pick<SupabaseClient, "from"> = getClient(),
+): Promise<DecisionLine[] | null> {
+  try {
+    let q = c.from("decision_log").select(DECISION_LOG_COLS);
+    if (o.kitchenId) q = q.eq("kitchen_id", o.kitchenId);
+    if (o.since) q = q.gte("created_at", o.since);
+    const { data, error } = await q.order("created_at", { ascending: false }).limit(o.limit ?? 50);
+    if (error || !Array.isArray(data)) return null;
+    return (data as DecisionLogRow[]).map(fromDecisionLog).filter((l): l is DecisionLine => l !== null);
+  } catch {
+    return null;
+  }
 }

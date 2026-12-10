@@ -1,7 +1,7 @@
-// F2-S11: read an old rider-choice row (table decision_log) as a diary line.
+// F2-S11: read an old rider-choice row (table decision_log) as a diary line. F2-S12: read those rows from the server.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fromDecisionLog, DECISION_LOG_RULE_VERSION, type DecisionLogRow } from "./decisionLog";
+import { fromDecisionLog, readDecisionLog, DECISION_LOG_RULE_VERSION, type DecisionLogRow } from "./decisionLog";
 
 const riders = [{ id: "r1", free: true, distance_m: 400, trips_done: 2 }, { id: "r2", free: true, distance_m: 900, trips_done: 1 }];
 const row = (d: Record<string, unknown> = {}, o: Partial<DecisionLogRow> = {}): DecisionLogRow => ({
@@ -37,4 +37,39 @@ test("a bad row is no line", () => {
   for (const decision of ["x", null, [1, 2]]) assert.equal(fromDecisionLog(row({}, { decision })), null);
   const line = fromDecisionLog(row({}, { order_id: null }));
   assert.equal("orderId" in (line ?? {}), false);
+});
+
+// F2-S12: read diary lines from the server. A small fake whose chain ends at limit(n).
+function fakeLog(answer: { data: unknown; error: unknown } | "throw") {
+  const asked: string[] = [];
+  const q = {
+    select: (c: string) => (asked.push(c), q),
+    eq: (k: string, v: unknown) => (asked.push(`${k}=${v}`), q),
+    gte: (k: string, v: unknown) => (asked.push(`${k}>=${v}`), q),
+    order: (k: string, o?: { ascending?: boolean }) => (asked.push(`order ${k} ${o?.ascending === false ? "desc" : "asc"}`), q),
+    limit: (n: number) => (asked.push(`limit ${n}`), answer === "throw" ? Promise.reject(new Error("network")) : Promise.resolve(answer)),
+  };
+  return { client: { from: (t: string) => (asked.push(t), q) } as never, asked };
+}
+const r = (id: number, d: Record<string, unknown> = {}) => row(d, { id });
+
+test("three old rows come back as lines, newest first", async () => {
+  const lines = await readDecisionLog({ limit: 50 }, fakeLog({ data: [r(3), r(2), r(1)], error: null }).client);
+  assert.deepEqual(lines?.map((l) => [l.id, l.kind]), [["decision_log:3", "rider_choice"], ["decision_log:2", "rider_choice"], ["decision_log:1", "rider_choice"]]);
+});
+
+test("the request asks for one kitchen, a start time and 50 rows", async () => {
+  const db = fakeLog({ data: [], error: null });
+  await readDecisionLog({ kitchenId: "k-1", since: "2026-12-11T00:00:00.000Z" }, db.client);
+  assert.deepEqual(db.asked, ["decision_log", "id, kitchen_id, order_id, created_at, decision", "kitchen_id=k-1", "created_at>=2026-12-11T00:00:00.000Z", "order created_at desc", "limit 50"]);
+});
+
+test("a refused read is no answer", async () => {
+  assert.equal(await readDecisionLog({}, fakeLog({ data: null, error: { code: "42501", message: "permission denied" } }).client), null);
+  assert.equal(await readDecisionLog({}, fakeLog("throw").client), null);
+});
+
+test("a bad row is skipped", async () => {
+  const bad = { ...r(2), decision: "x" };
+  assert.equal((await readDecisionLog({}, fakeLog({ data: [r(3), bad, r(1)], error: null }).client))?.length, 2);
 });
