@@ -12,6 +12,7 @@ import {
   OrderItem,
   PaymentMethod,
   PricingBreakdown,
+  webStatus,
 } from "@goserve/domain-models";
 import { isPincodeServiceable, calculateCartPricing } from "@goserve/validation";
 import { generateShortId, generateUUID } from "@goserve/shared-utils";
@@ -25,7 +26,8 @@ import {
 import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
-import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow } from "./liveOrders";
+import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow, type Scope } from "./liveOrders";
+import { changeStatus, declineOrder, setDishAvailable } from "./liveStaff";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
@@ -63,6 +65,9 @@ export class GoServeApiClient {
   private mine = new Map<string, Order>();
   private hear = new Map<string, Set<(o: Order) => void>>();
   private stopWatch: (() => void) | null = null;
+  // Live staff: whose orders this phone works on (the kitchen's, or the rider's own), and the watch that tells the screens.
+  private staff: Scope | null = null;
+  private stopStaff: (() => void) | null = null;
   private heard(r: OrderRow): Order {
     const o = rowToOrder(r, this.mine.get(r.id));
     this.mine.set(r.id, o);
@@ -214,6 +219,24 @@ export class GoServeApiClient {
     return this.live && this.area?.kind === "ok" ? this.area.kitchen.name : null;
   }
 
+  /** Live staff: the kitchen this phone works in (web scopeFor), or the rider's own jobs (riderScope). */
+  useStaffScope(scope: Scope | null): void {
+    if (this.staff?.column === scope?.column && this.staff?.value === scope?.value) return;
+    this.stopStaff?.(); this.stopStaff = null;
+    this.staff = scope;
+  }
+  private async staffOrders(): Promise<Order[]> {
+    if (!this.staff) return [];
+    const rows = await fetchOrders(this.staff);
+    if (!this.stopStaff) {   // web lib/live.ts: one watch, a read when it joins, a read every 30 s; each change tells the screens (the bus the stand-in uses)
+      const tell = () => realtimeBus.publish("ops:refresh", null);
+      const stopChannel = watchOrders(this.staff, (r) => { this.mine.set(r.id, rowToOrder(r, this.mine.get(r.id))); tell(); }, { onReady: tell, onDown: tell, onGone: tell });
+      const stopTimer = rereadEvery(async () => tell());
+      this.stopStaff = () => { stopChannel(); stopTimer(); };
+    }
+    return rows.map((r) => { const o = rowToOrder(r, this.mine.get(r.id)); this.mine.set(r.id, o); return o; });
+  }
+
   /** Story 1775: the delivery fee as the app loaded it (rupees), shown until the price comes; null with the sample data or no answer. */
   async loadFee(): Promise<number | null> {
     if (!this.live) return null;
@@ -248,6 +271,7 @@ export class GoServeApiClient {
 
   async getMenu(): Promise<MenuItem[]> {
     if (!this.live) return [...this.menu];
+    if (this.staff?.column === "kitchen_id") return (await fetchMenuRows(this.staff.value)).map(dishToMenuItem);   // the kitchen's own dishes (web KitchenTools)
     // Live: the menu of the kitchen that serves the place, with web's saved copy per kitchen (story 48, 930).
     const area = this.area ?? (await this.getArea());
     if (area.kind !== "ok") return [];
@@ -328,6 +352,7 @@ export class GoServeApiClient {
   /** Every order of the kitchen, in any status (the kitchen screen needs Ready, Delivered and Cancelled too). */
   // ponytail: the mock has one kitchen, so this is every order; filter by kitchen id when there is a second one.
   async getKitchenOrders(): Promise<Order[]> {
+    if (this.live) return this.staffOrders();
     return Array.from(this.orders.values());
   }
 
@@ -351,6 +376,12 @@ export class GoServeApiClient {
   }
 
   async updateTicketStatus(orderId: string, status: OrderStatus): Promise<void> {
+    if (this.live) {   // web changeStatus: POST /order-actions with the staff's own login; the watch brings the new row
+      const to = webStatus(status);
+      if (!to) throw new Error("Something went wrong. Please try again.");
+      await changeStatus(orderId, to);
+      return;
+    }
     this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
     if (!order) return;
@@ -389,6 +420,7 @@ export class GoServeApiClient {
   }
 
   async cancelOrder(orderId: string, reason?: string): Promise<void> {
+    if (this.live && this.staff?.column === "kitchen_id" && reason !== undefined) { await declineOrder(orderId, reason); return; }   // story 934: the kitchen declines with a reason
     if (this.live) {   // the customer's cancel (web App.tsx cancelOrder); a refusal throws CancelError with our line
       const row = await cancelMyOrder(orderId);
       if (row) this.heard(row);
@@ -407,6 +439,7 @@ export class GoServeApiClient {
   }
 
   async setDishStock(dishId: string, stockStatus: StockStatus): Promise<void> {
+    if (this.live) { const failed = await setDishAvailable(dishId, stockStatus !== "sold_out"); if (failed) throw new Error(failed); return; }
     const item = this.menu.find((m) => m.id === dishId);
     if (item) {
       item.stockStatus = stockStatus;

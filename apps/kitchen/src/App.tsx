@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
+import { apiClient } from "@goserve/api-client";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
@@ -12,6 +13,8 @@ import { KitchenScreen } from "./screens/KitchenScreen";
 const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
 
 export const App: React.FC = () => {
+  // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
+  React.useState(() => apiClient.useStore(appStore()));
   return (
     <SafeAreaProvider>
       <InkBlurRoot>

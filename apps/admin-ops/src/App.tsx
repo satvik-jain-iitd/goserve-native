@@ -2,12 +2,15 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
+import { apiClient } from "@goserve/api-client";
 import { Palette } from "@goserve/design-system";
 import { AdminGate } from "./screens/AdminGate";
 import { ADMIN_PARITY } from "./parity";
 import { AdminScreen } from "./screens/AdminScreen";
 
 export const App: React.FC = () => {
+  // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
+  React.useState(() => apiClient.useStore(appStore()));
   return (
     <SafeAreaProvider>
       <InkBlurRoot>
