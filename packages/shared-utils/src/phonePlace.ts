@@ -103,3 +103,28 @@ export const currentPlace = async (shell: LocShell = phoneShell()): Promise<Phon
     .catch((e) => (code(e) === 3 ? shell.read(5_000) : Promise.reject(e)))
     .catch(async (e) => Promise.reject(code(e) === 1 ? { code: 1, state: (await shell.state()) ?? "unknown" } : e));
 };
+
+/**
+ * The rider's watch while online (web RiderGate, story A5/1497): every fix the phone gives, and a refusal (`denied` true when
+ * the phone said no to the location). A browser's watchPosition on the web build, expo-location on a phone. Returns a stop.
+ */
+export const watchPlace = (onSpot: (p: PhoneSpot) => void, onError: (denied: boolean) => void): (() => void) => {
+  type WatchGeo = { watchPosition: (ok: (p: { coords: { latitude: number; longitude: number; accuracy?: number } }) => void, no: (e: { code?: number }) => void, o?: object) => number; clearWatch: (id: number) => void };
+  const geo = (globalThis as { navigator?: { geolocation?: WatchGeo } }).navigator?.geolocation;
+  if (geo?.watchPosition) {
+    const id = geo.watchPosition((p) => onSpot({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), (e) => onError(e?.code === 1), { enableHighAccuracy: true, maximumAge: 10_000 });
+    return () => geo.clearWatch(id);
+  }
+  let stopped = false;
+  let sub: { remove(): void } | null = null;
+  void (async () => {
+    try {
+      const Loc = await import("expo-location");
+      const perm = await Loc.requestForegroundPermissionsAsync();
+      if (!perm.granted) { onError(true); return; }
+      const s = await Loc.watchPositionAsync({ accuracy: Loc.Accuracy.High, timeInterval: 10_000, distanceInterval: 0 }, (p) => onSpot({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }));
+      if (stopped) s.remove(); else sub = s;
+    } catch { onError(false); }
+  })();
+  return () => { stopped = true; sub?.remove(); };
+};

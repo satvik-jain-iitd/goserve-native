@@ -37,10 +37,26 @@ export function rowToOrder(r: OrderRow, before?: Order): Order {
   };
 }
 
+const PAGE = 1000;   // the API's row cap (PostgREST max-rows): a longer list is read page by page
 export async function fetchOrders(scope: Scope, c: SupabaseClient = getClient()): Promise<OrderRow[]> {
-  const { data, error } = await c.from("orders").select("*").eq(scope.column, scope.value).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as OrderRow[];
+  if (scope.column !== "rider_id") {
+    const { data, error } = await c.from("orders").select("*").eq(scope.column, scope.value).order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as OrderRow[];
+  }
+  // Story 1496: the rider reads today, the admin's past days, every live job (any age) and every cash not yet handed over (any age).
+  // A failed read of the number falls back to the largest range, never to a smaller one.
+  const { data: pd } = await c.rpc("rider_past_days");
+  const days = typeof (pd as { days?: unknown } | null)?.days === "number" ? (pd as { days: number }).days : 30;
+  const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - days - 2);   // 2 spare days: the kitchen's day can start after midnight
+  const keep = `updated_at.gte.${from.toISOString()},status.not.in.(delivered,cancelled),and(status.eq.delivered,cash_handed_at.is.null,or(paid_by.is.null,paid_by.eq.cash))`;
+  const all: OrderRow[] = [];
+  for (let at = 0; ; at += PAGE) {
+    const { data, error } = await c.from("orders").select("*").eq(scope.column, scope.value).or(keep).order("created_at", { ascending: false }).order("id").range(at, at + PAGE - 1);
+    if (error) throw error;
+    all.push(...((data ?? []) as OrderRow[]));
+    if ((data ?? []).length < PAGE) return all;
+  }
 }
 
 /** Listen for changes. onReady fires each time the server confirms (after every reconnect): the caller reads the list again then. */

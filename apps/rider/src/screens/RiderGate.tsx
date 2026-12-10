@@ -5,7 +5,9 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform }
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { apiClient, realtimeBus } from "@goserve/api-client";
+import { apiClient, googleWebClientId, liveAuth, liveStaff, realtimeBus } from "@goserve/api-client";
+import { askGoogle } from "@goserve/native-google";
+import { watchPlace } from "@goserve/shared-utils";
 import Svg, { Path } from "react-native-svg";
 
 export type RiderGateState = {
@@ -83,15 +85,45 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   initialError = null,
   testID = "rider-gate",
 }) => {
-  const [status, setStatus] = useState<RiderGateStatus>(() => initialStatus ?? getInitialStatus());
+  // Live builds (the test server) read the door as web's gate does and send the place while online; picture builds keep the
+  // stand-in, where a fixed place goes out on the app's own bus every 10 seconds.
+  const live = apiClient.live;
+  const [status, setStatus] = useState<RiderGateStatus>(() => (live ? "loading" : initialStatus ?? getInitialStatus()));
   const [online, setOnline] = useState<boolean>(initialOnline);
   const [error, setError] = useState<string | null>(initialError);
+  const [tries, setTries] = useState(0);
+  const [me, setMe] = useState<{ id: string; name: string; phone: string | null } | null>(null);
+  const [hasPassword, setHasPassword] = useState(false);
+  const [locOff, setLocOff] = useState(false);
   const isOnline = status === "rider" && online;
 
-  // ponytail: while online a made-up, fixed place goes out every 10 seconds (web's gap) and nobody listens to it yet.
-  // Upgrade: expo-location watch + a sendLocation call in api-client; then also send at once on the first fix, as web does.
   useEffect(() => {
-    if (!isOnline) return;
+    if (!live) return;
+    let alive = true;
+    liveStaff.riderDoor().then((d) => {
+      if (!alive) return;
+      if (d.status === "rider") { setMe({ id: d.userId, name: d.row.name ?? "", phone: d.row.phone ?? null }); setOnline(d.row.online); apiClient.useStaffScope({ column: "rider_id", value: d.userId }); }
+      else { setMe(null); apiClient.useStaffScope(null); }
+      setHasPassword(d.status === "not_rider" && d.hasPassword);
+      setStatus(d.status);
+    }, () => { if (alive) { setError(LOAD_ERROR); setStatus("signed_out"); } });
+    return () => { alive = false; };
+  }, [live, tries]);
+
+  // Web RiderGate (story A5, 1497, 1686): while online, the place is sent at once the first time and then every 10 s (the last
+  // place again when the phone gives no new one); a refusal shows the location line.
+  useEffect(() => {
+    if (!live || !isOnline) { setLocOff(false); return; }
+    let lastSent: number | null = null;
+    let last: { lat: number; lng: number } | null = null;
+    const send = () => { if (!last || !liveStaff.shouldSendLocation(lastSent, Date.now())) return; lastSent = Date.now(); void liveStaff.sendLocation(last.lat, last.lng); };
+    const stop = watchPlace((p) => { setLocOff(false); last = { lat: p.lat, lng: p.lng }; send(); }, (denied) => { last = null; if (denied) setLocOff(true); });
+    const again = setInterval(send, 1_000);
+    return () => { stop(); clearInterval(again); };
+  }, [live, isOnline]);
+
+  useEffect(() => {
+    if (live || !isOnline) return;
     const interval = setInterval(() => {
       realtimeBus.publish("rider:location_stream", { riderId: initialRiderId, name: initialName, lat: 25.612, lng: 85.123, updatedAt: new Date().toISOString() });
     }, 10_000);
@@ -107,7 +139,19 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     realtimeBus.publish("rider:duty_changed", { riderId: initialRiderId, online: r.online });
   };
 
-  const signOut = () => setStatus("signed_out");
+  const signOut = () => {
+    if (!live) { setStatus("signed_out"); return; }
+    void liveStaff.staffSignOut().catch(() => {}).finally(() => { apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); });
+  };
+  const [busy, setBusy] = useState(false);
+  const signIn = async () => {
+    setError(null);
+    if (!live) { setStatus("rider"); return; }
+    setBusy(true);
+    const r = await liveAuth.googleSignIn("signin", () => askGoogle(googleWebClientId()));
+    setBusy(false);
+    if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else if (r.message) setError(r.message);
+  };
 
   if (status === "loading") {
     return (
@@ -123,12 +167,12 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     return (
       // Not a rider (parity pass 1): the kitchen's measured page with the rider's words; the button order is the owner's rule.
       <StaffLanding kicker="Rider app · one delivery at a time" app="Rider" right="Signed in" label="Not a rider" title="Not a rider yet" error={error} testID={testID}>
-        <StaffText>This Google account is not on the rider list. Ask the admin to add it, then open this page again.</StaffText>
+        <StaffText>{hasPassword ? liveStaff.HAS_PASSWORD : "This Google account is not on the rider list. Ask the admin to add it, then open this page again."}</StaffText>
         {/* Owner rule over web: two different options stack full width with the main (filled) one last. Web has Check again first. */}
         <StaffFoot>
           <InkButton testID="rider-sign-out" variant="ghost" label="Sign out" onPress={signOut} />
-          {/* ponytail: Check again reads nothing (web reloads the page and reads the rider list again); the mock answer cannot change. */}
-          <InkButton testID="rider-check-again" label="Check again" onPress={() => setStatus(initialStatus ?? "not_rider")} />
+          {/* Web reloads the page and reads the rider list again; live builds read it again, the stand-in keeps its answer. */}
+          <InkButton testID="rider-check-again" label="Check again" onPress={() => { if (live) { setStatus("loading"); setTries((n) => n + 1); } else setStatus(initialStatus ?? "not_rider"); }} />
         </StaffFoot>
       </StaffLanding>
     );
@@ -138,15 +182,16 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   if (status === "signed_out") {
     return (
       // State rider-signin (parity pass 1): web's GoogleWelcome with the scooter on the lime disc.
-      <StaffWelcome app="rider" onSignIn={() => { setError(null); setStatus("rider"); }} error={error} testID={testID} />
+      <StaffWelcome app="rider" onSignIn={() => void signIn()} busy={busy} error={error} testID={testID} />
     );
   }
 
   // web's .ui-note.error over the screen (RiderGate.tsx 82): 8 and the gutter inside, 14 / 600 in the error colour, on the page
-  const bands = [error ? { text: error, role: "alert" as const } : null, noLocation && online ? { text: NO_LOCATION, role: "summary" as const } : null].filter(Boolean) as { text: string; role: "alert" | "summary" }[];
+  const bands = [error ? { text: error, role: "alert" as const } : null, (noLocation || locOff) && online ? { text: NO_LOCATION, role: "summary" as const } : null].filter(Boolean) as { text: string; role: "alert" | "summary" }[];
+  const who = live && me ? { riderId: me.id, name: me.name, phone: me.phone } : { riderId: initialRiderId, name: initialName, phone: "+91 98110 99887" };
   return (
     <RiderBands bands={bands} testID={testID}>
-      {children({ riderId: initialRiderId, name: initialName, phone: "+91 98110 99887", online, flipOnline, signOut, topTaken: bands.length > 0 })}
+      {children({ ...who, online, flipOnline, signOut, topTaken: bands.length > 0 })}
     </RiderBands>
   );
 };

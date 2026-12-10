@@ -34,3 +34,10 @@ test("the kitchen's row: unknown open stays unknown when it cannot be read", asy
   assert.equal((await kitchenRow("k1", from(null, { message: "down" }) as never)).open, null);
   assert.equal((await kitchenRow("k1", from([]) as never)).name, "Your kitchen");
 });
+
+test("the rider's place goes out at once, then every 10 s (web shouldSendLocation)", async () => {
+  const { shouldSendLocation } = await import("./liveStaff");
+  assert.equal(shouldSendLocation(null, 1_000), true);
+  assert.equal(shouldSendLocation(1_000, 10_999), false);
+  assert.equal(shouldSendLocation(1_000, 11_000), true);
+});

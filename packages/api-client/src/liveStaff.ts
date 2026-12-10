@@ -91,3 +91,31 @@ export async function declineOrder(orderId: string, reason: string): Promise<Pla
 }
 /** Web addEvent: the rider says they are near the door. */
 export const sayArriving = (orderId: string): Promise<PlacedOrder> => act(orderId, "arriving");
+
+// ---- the rider (web lib/rider.ts, screens/RiderGate.tsx) ----
+export type RiderRow = { name: string | null; phone?: string | null; online: boolean };
+export const LOCATION_EVERY_MS = 10_000;
+export const shouldSendLocation = (lastSentMs: number | null, nowMs: number): boolean => lastSentMs === null || nowMs - lastSentMs >= LOCATION_EVERY_MS;
+/** The rider's own row (other riders' rows are readable by kitchen staff and admins, so ask for this user's). */
+export async function getRider(userId: string, c: Pick<SupabaseClient, "from"> = getClient()): Promise<RiderRow | null> {
+  const { data, error } = await c.from("riders").select("name, phone, online").eq("user_id", userId).limit(1);
+  if (error) throw error;
+  return (data?.[0] as RiderRow | undefined) ?? null;
+}
+export async function setRiderOnline(userId: string, online: boolean, c: Pick<SupabaseClient, "from"> = getClient()): Promise<boolean> {
+  return !(await c.from("riders").update({ online, updated_at: new Date().toISOString() }).eq("user_id", userId)).error;
+}
+/** Story H14: the rider's last place, and one history row. */
+export async function sendLocation(lat: number, lng: number, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<boolean> {
+  return !(await c.rpc("rider_ping", { p_lat: lat, p_lng: lng })).error;
+}
+export type RiderDoor = { status: "signed_out" } | { status: "not_rider"; hasPassword: boolean } | { status: "rider"; userId: string; row: RiderRow };
+/** Web RiderGate: R1 when no Google sign-in yet, R2 when the account is not on the rider list, else the rider. */
+export async function riderDoor(): Promise<RiderDoor> {
+  const who = await staffWho();
+  let r = await getRider(who.userId);
+  const claimed = !r && !who.guest ? await claimInvites() : 0;
+  if (claimed > 0) r = await getRider(who.userId);
+  if (r) return { status: "rider", userId: who.userId, row: r };
+  return who.guest ? { status: "signed_out" } : { status: "not_rider", hasPassword: claimed === -1 };
+}

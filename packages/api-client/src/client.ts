@@ -27,7 +27,7 @@ import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow, type Scope } from "./liveOrders";
-import { changeStatus, declineOrder, setDishAvailable } from "./liveStaff";
+import { changeStatus, declineOrder, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
@@ -454,6 +454,11 @@ export class GoServeApiClient {
   }
 
   async setRiderDuty(status: RiderDutyStatus): Promise<RiderProfile> {
+    if (this.live) {   // web setOnline: the rider's own row
+      const uid = this.staff?.column === "rider_id" ? this.staff.value : null;
+      if (!uid || !(await setRiderOnline(uid, status === "online"))) throw new Error("Could not change your status. Try again.");
+      return { ...this.rider, dutyStatus: status };
+    }
     this.rider.dutyStatus = status;
     return { ...this.rider };
   }
@@ -461,6 +466,7 @@ export class GoServeApiClient {
   /** The rider's jobs: orders ready for pick up or with the rider, plus those delivered today. */
   // ponytail: the mock has one rider, so this is every such order; filter by rider id when there is a second one.
   async getRiderJobs(): Promise<Order[]> {
+    if (this.live) return this.staffOrders();   // web lib/live.ts for a rider: today, the admin's past days, every live job and every cash not yet handed over
     const live: OrderStatus[] = ["ready_for_pickup", "rider_assigned", "out_for_delivery", "arriving"];
     const today = new Date().toDateString();
     const day = (o: Order) => {
@@ -470,7 +476,14 @@ export class GoServeApiClient {
     return Array.from(this.orders.values()).filter((o) => live.includes(o.status) || (o.status === "delivered" && day(o) === today));
   }
 
-  async updateTripStatus(orderId: string, status: OrderStatus): Promise<void> {
+  async updateTripStatus(orderId: string, status: OrderStatus, method?: string): Promise<void> {
+    if (this.live) {   // web: arriving is its own event; every other step is changeStatus (delivered carries how the customer paid, story 1262)
+      if (status === "arriving") { await sayArriving(orderId); return; }
+      const to = webStatus(status);
+      if (!to) throw new Error("Something went wrong. Please try again.");
+      await changeStatus(orderId, to, status === "delivered" ? method : undefined);
+      return;
+    }
     this.cancelMockProgression(orderId);
     const order = this.orders.get(orderId);
     if (!order) return;

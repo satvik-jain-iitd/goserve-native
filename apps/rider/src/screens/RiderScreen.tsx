@@ -222,12 +222,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   };
   const deliver = async (o: Order, method?: DoorMethod) => {
     if (dropCodeOn && method) { setDoor({ id: o.id, method }); return; }   // the customer's code switch is on: the code sheet delivers
-    if (await save(o, () => apiClient.updateTripStatus(o.id, "delivered"))) finish(o, method);
+    if (await save(o, () => apiClient.updateTripStatus(o.id, "delivered", method))) finish(o, method);
   };
   // ponytail: no server code check in native yet; any 4 digits mark Delivered. Swap for the web verify RPC when api-client has it.
   // It ends the flow itself: once the order is Delivered it leaves the jobs, so the sheet is gone before it could call back.
   const verifyAndDeliver = (o: Order, method?: DoorMethod) => async () => {
-    if (!(await save(o, () => apiClient.updateTripStatus(o.id, "delivered")))) return { kind: "net" as const };
+    if (!(await save(o, () => apiClient.updateTripStatus(o.id, "delivered", method)))) return { kind: "net" as const };
     finish(o, method);
     return { kind: "ok" as const };
   };
