@@ -64,7 +64,7 @@ async function main() {
   // The three staff test accounts (the E2E_* secrets): each signs in and its own door is read, as each app's gate reads it.
   // Read only: no invite is claimed, nothing is switched or saved.
   const staff: Array<[string, string, (userId: string) => Promise<string>]> = [
-    ["kitchen", "KITCHEN", async (id) => { const k = await myKitchen(id); if (!k) throw new Error("not on any kitchen's staff"); const row = await kitchenRow(k); return `staff of ${row.name} (${row.open === null ? "open unread" : row.open ? "open" : "closed"})`;   // a test kitchen's name, never a person's }],
+    ["kitchen", "KITCHEN", async (id) => { const k = await myKitchen(id); if (!k) throw new Error("not on any kitchen's staff"); const row = await kitchenRow(k); return `staff of ${row.name} (${row.open === null ? "open unread" : row.open ? "open" : "closed"})`; }],
     ["rider", "RIDER", async (id) => { const r = await getRider(id); if (!r) throw new Error("not on the rider list"); return `on the rider list, ${r.online ? "online" : "offline"}`; }],
     ["admin", "ADMIN", async () => { if (!(await isAdmin())) throw new Error("not an admin"); const st = await readAdminSettings(); return `an admin; settings ${st ? "read" : "not read"}`; }],
   ];
