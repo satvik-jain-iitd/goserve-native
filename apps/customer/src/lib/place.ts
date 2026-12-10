@@ -44,3 +44,11 @@ export const storedOf = (pin: string, a: Pick<DeliveryAddress, "houseNumber" | "
   const has = !!at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude) && (at.latitude !== 0 || at.longitude !== 0);
   return { address: a.streetName, pin, lat: has ? at.latitude : null, lng: has ? at.longitude : null, house: a.houseNumber, landmark: a.landmark ?? "", confirmed: has, id };
 };
+
+/** storedOf turned round (S15c): the kept place back into the cart's address, on top of base. A place with no point gets
+ *  0,0, the no-point the app uses. ponytail: a point that is not confirmed (web herePlace) would come back confirmed;
+ *  native keeps none yet. */
+export const addressOf = (p: StoredPlace, base: DeliveryAddress): DeliveryAddress => ({
+  ...base, houseNumber: p.house, streetName: p.address, landmark: p.landmark, pincode: p.pin,
+  location: p.lat !== null && p.lng !== null ? { latitude: p.lat, longitude: p.lng } : { latitude: 0, longitude: 0 },
+});
