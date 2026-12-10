@@ -20,3 +20,7 @@ export const readOff = (store: InkStore = appStore()): boolean => {
 export const writeOff = (off: boolean, store: InkStore = appStore()): void => {
   try { if (off) store.setItem(OFF_KEY, "1"); else store.removeItem(OFF_KEY); } catch { /* this start only */ }
 };
+
+/** S10c, web App.tsx 425, 428 (d7bd1305): a turn-on fails unless the phone said on and, in a live build, the server saved this
+ *  phone's device (`saved`: null when there was no device token). A failed turn-on writes "off" back. */
+export const turnOnFailed = (st: string, live: boolean, saved: boolean | null): boolean => st !== "on" || (live && saved !== true);

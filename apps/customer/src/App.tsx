@@ -29,7 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
-import { loadAsked, markAsked, readOff, writeOff } from "./lib/alertsAsked";
+import { loadAsked, markAsked, readOff, turnOnFailed, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -105,10 +105,15 @@ const CustomerAppContent: React.FC = () => {
     writeOff(false);   // web allowReminder: on clears the mark first
     const st = await askAlerts();
     setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask");
-    if (st !== "on" || !apiClient.live) return st === "on";
-    const d = await deviceToken();
-    if (d) { setPushToken(d.token); await livePush.registerDevice(d); }
-    return true;
+    let saved: boolean | null = null;
+    if (st === "on" && apiClient.live) {
+      const d = await deviceToken();
+      if (d) { setPushToken(d.token); saved = await livePush.registerDevice(d); }
+    }
+    const failed = turnOnFailed(st, apiClient.live, saved);
+    if (failed) writeOff(true);   // S10c (web App.tsx 425, 428): no device row saved, so the next start does not show on
+    if (failed && st === "on") setAlertsNow("ask");
+    return !failed;
   };
   const toggleAlerts = async () => {
     setAlertsError(null);

@@ -3,7 +3,7 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
-import { loadAsked, markAsked, readOff, writeOff } from "./alertsAsked";
+import { loadAsked, markAsked, readOff, turnOnFailed, writeOff } from "./alertsAsked";
 
 test("the ask is marked once under web's key and stays marked", () => {
   const store = memoryStore();
@@ -35,4 +35,14 @@ test("readOff and writeOff: off is kept under web's key, on removes it; a blocke
   const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); }, kind: "memory" } as never;
   assert.equal(readOff(broken), false);
   assert.doesNotThrow(() => { writeOff(true, broken); writeOff(false, broken); });
+});
+
+// S10c: web App.tsx 425, 428 (d7bd1305): a turn-on that did not end with alerts on and this phone saved writes "off" back.
+test("turnOnFailed: on and saved (or on in the stand-in) is a success; anything else failed", () => {
+  assert.equal(turnOnFailed("on", true, true), false);
+  assert.equal(turnOnFailed("on", false, null), false, "the stand-in saves no device");
+  assert.equal(turnOnFailed("on", true, false), true, "the server did not save the device");
+  assert.equal(turnOnFailed("on", true, null), true, "no device token");
+  assert.equal(turnOnFailed("blocked", true, null), true);
+  assert.equal(turnOnFailed("ask", false, null), true);
 });
