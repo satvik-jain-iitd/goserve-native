@@ -1,35 +1,3 @@
-> Task :app:compressReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
-> Task :app:generateReleaseLintVitalReportModel
-> Task :react-native-mmkv:mergeReleaseConsumerProguardFiles
-> Task :react-native-mmkv:mergeReleaseJavaResource
-> Task :react-native-mmkv:syncReleaseLibJars
-> Task :react-native-mmkv:bundleReleaseLocalLintAar
-> Task :react-native-nitro-modules:checkReleaseAarMetadata
-> Task :react-native-nitro-modules:stripReleaseDebugSymbols
-> Task :react-native-nitro-modules:copyReleaseJniLibsProjectAndLocalJars
-> Task :react-native-nitro-modules:extractDeepLinksForAarRelease
-> Task :react-native-nitro-modules:extractReleaseAnnotations
-> Task :react-native-nitro-modules:mergeReleaseConsumerProguardFiles
-> Task :react-native-nitro-modules:mergeReleaseJavaResource
-> Task :react-native-nitro-modules:syncReleaseLibJars
-> Task :react-native-nitro-modules:bundleReleaseLocalLintAar
-> Task :react-native-safe-area-context:checkReleaseAarMetadata
-> Task :react-native-safe-area-context:stripReleaseDebugSymbols NO-SOURCE
-> Task :react-native-safe-area-context:copyReleaseJniLibsProjectAndLocalJars
-> Task :react-native-safe-area-context:extractDeepLinksForAarRelease
-> Task :react-native-safe-area-context:extractReleaseAnnotations
-> Task :react-native-safe-area-context:mergeReleaseConsumerProguardFiles
-> Task :react-native-safe-area-context:mergeReleaseJavaResource
-> Task :react-native-safe-area-context:syncReleaseLibJars
-> Task :react-native-safe-area-context:bundleReleaseLocalLintAar
-> Task :react-native-webview:checkReleaseAarMetadata
-> Task :react-native-webview:stripReleaseDebugSymbols NO-SOURCE
-> Task :react-native-webview:copyReleaseJniLibsProjectAndLocalJars
-> Task :react-native-webview:extractDeepLinksForAarRelease
-> Task :react-native-webview:extractReleaseAnnotations
-> Task :react-native-webview:mergeReleaseConsumerProguardFiles
-> Task :react-native-webview:mergeReleaseJavaResource
 > Task :react-native-webview:syncReleaseLibJars
 > Task :react-native-webview:bundleReleaseLocalLintAar
 > Task :expo:checkReleaseAarMetadata
@@ -56,6 +24,7 @@
 > Task :expo-log-box:extractDeepLinksForAarRelease
 > Task :expo-log-box:extractReleaseAnnotations
 > Task :expo-log-box:mergeReleaseConsumerProguardFiles
+> Task :app:minifyReleaseWithR8
 > Task :expo-log-box:mergeReleaseJavaResource
 > Task :expo-log-box:syncReleaseLibJars
 > Task :expo-log-box:bundleReleaseLocalLintAar
@@ -86,6 +55,24 @@
 > Task :goserve-native-google:mergeReleaseJavaResource
 > Task :goserve-native-google:syncReleaseLibJars
 > Task :goserve-native-google:bundleReleaseLocalLintAar
+> Task :goserve-native-order-card:checkReleaseAarMetadata
+> Task :goserve-native-order-card:stripReleaseDebugSymbols NO-SOURCE
+> Task :goserve-native-order-card:copyReleaseJniLibsProjectAndLocalJars
+> Task :goserve-native-order-card:extractDeepLinksForAarRelease
+> Task :goserve-native-order-card:extractReleaseAnnotations
+> Task :goserve-native-order-card:mergeReleaseConsumerProguardFiles
+> Task :goserve-native-order-card:mergeReleaseJavaResource
+> Task :goserve-native-order-card:syncReleaseLibJars
+> Task :goserve-native-order-card:bundleReleaseLocalLintAar
+> Task :goserve-native-sms-code:checkReleaseAarMetadata
+> Task :goserve-native-sms-code:stripReleaseDebugSymbols NO-SOURCE
+> Task :goserve-native-sms-code:copyReleaseJniLibsProjectAndLocalJars
+> Task :goserve-native-sms-code:extractDeepLinksForAarRelease
+> Task :goserve-native-sms-code:extractReleaseAnnotations
+> Task :goserve-native-sms-code:mergeReleaseConsumerProguardFiles
+> Task :goserve-native-sms-code:mergeReleaseJavaResource
+> Task :goserve-native-sms-code:syncReleaseLibJars
+> Task :goserve-native-sms-code:bundleReleaseLocalLintAar
 > Task :expo-constants:checkReleaseAarMetadata
 > Task :expo-constants:stripReleaseDebugSymbols NO-SOURCE
 > Task :expo-constants:copyReleaseJniLibsProjectAndLocalJars
@@ -100,6 +87,8 @@
 > Task :expo-log-box:writeReleaseLintModelMetadata
 > Task :expo-modules-core:writeReleaseLintModelMetadata
 > Task :goserve-native-google:writeReleaseLintModelMetadata
+> Task :goserve-native-order-card:writeReleaseLintModelMetadata
+> Task :goserve-native-sms-code:writeReleaseLintModelMetadata
 > Task :expo:lintVitalAnalyzeRelease SKIPPED
 > Task :expo:writeReleaseLintModelMetadata
 > Task :expo-constants:lintVitalAnalyzeRelease SKIPPED
@@ -107,6 +96,8 @@
 > Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
 > Task :goserve-native-google:lintVitalAnalyzeRelease SKIPPED
+> Task :goserve-native-order-card:lintVitalAnalyzeRelease SKIPPED
+> Task :goserve-native-sms-code:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-nitro-modules:writeReleaseLintModelMetadata
 > Task :react-native-mmkv:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-mmkv:writeReleaseLintModelMetadata
@@ -117,7 +108,6 @@
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-webview:writeReleaseLintModelMetadata
-> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
 > Task :expo:generateReleaseLintVitalModel
 > Task :expo-constants:generateReleaseLintVitalModel
@@ -125,6 +115,8 @@
 > Task :expo-log-box:generateReleaseLintVitalModel
 > Task :expo-modules-core:generateReleaseLintVitalModel
 > Task :goserve-native-google:generateReleaseLintVitalModel
+> Task :goserve-native-order-card:generateReleaseLintVitalModel
+> Task :goserve-native-sms-code:generateReleaseLintVitalModel
 > Task :react-native-mmkv:generateReleaseLintVitalModel
 > Task :react-native-nitro-modules:generateReleaseLintVitalModel
 > Task :react-native-safe-area-context:generateReleaseLintVitalModel
@@ -162,6 +154,14 @@
 > Task :goserve-native-google:mergeReleaseResources
 > Task :goserve-native-google:verifyReleaseResources
 > Task :goserve-native-google:assembleRelease
+> Task :goserve-native-order-card:bundleReleaseAar
+> Task :goserve-native-order-card:mergeReleaseResources
+> Task :goserve-native-order-card:verifyReleaseResources
+> Task :goserve-native-order-card:assembleRelease
+> Task :goserve-native-sms-code:bundleReleaseAar
+> Task :goserve-native-sms-code:mergeReleaseResources
+> Task :goserve-native-sms-code:verifyReleaseResources
+> Task :goserve-native-sms-code:assembleRelease
 > Task :react-native-mmkv:bundleReleaseAar
 > Task :react-native-mmkv:mergeReleaseResources
 > Task :react-native-mmkv:verifyReleaseResources
@@ -186,7 +186,7 @@
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796888350718.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796899382838.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 16m 46s
-547 actionable tasks: 547 executed
+BUILD SUCCESSFUL in 19m 18s
+624 actionable tasks: 624 executed
