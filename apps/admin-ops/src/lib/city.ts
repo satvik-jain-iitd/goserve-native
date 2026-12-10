@@ -99,6 +99,12 @@ export function setKitchenDetails(kid: string, f: KitchenForm): string | null {
   state = { ...state, kitchens: state.kitchens.map((k) => (k.id === kid ? { ...k, ...fromForm(f) } : k)) };
   return null;
 }
+/** The kitchen's place, from its pin map (web setKitchenLocation). */
+export function setKitchenLocation(kid: string, loc: Loc): string | null {
+  if (!state.kitchens.some((k) => k.id === kid)) return "That kitchen is gone.";
+  state = { ...state, kitchens: state.kitchens.map((k) => (k.id === kid ? { ...k, loc } : k)) };
+  return null;
+}
 /** Remove = off, not deleted: customers stop seeing it, its staff and invites are taken off, it stays in the list. */
 export function removeKitchen(kid: string, by: string | null, at: string): string | null {
   state = {

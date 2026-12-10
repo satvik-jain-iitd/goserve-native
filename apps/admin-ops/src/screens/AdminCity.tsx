@@ -13,7 +13,7 @@ import { adminLayout } from "./adminLayout";
 import { KitchenLocation } from "./KitchenLocation";
 import { AdminMenu, AddDish } from "./AdminMenu";
 import {
-  readCity, addKitchen, setKitchenDetails, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
+  readCity, addKitchen, setKitchenDetails, setKitchenLocation, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
   dishesOf, saveDish, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
   type KitchenRow, type Person, type PersonKind, type Invite, type KitchenForm, type Loc,
 } from "../lib/city";
@@ -30,7 +30,6 @@ export interface AdminCityProps {
   /** The admin who is signed in; written on "Turned off by". */
   by?: string | null;
   /** A tap on a kitchen's Location row (web opens the pin map there). */
-  onOpenLocation?: (k: { id: string; name: string }) => void;
   /** A preview or a test: the Edit details or Remove sheet open, or the Add a kitchen form filled. */
   start?: { editing?: boolean; removing?: boolean; dishOpen?: string; form?: KitchenForm; loc?: Loc | null; locWords?: string | null };
   testID?: string;
@@ -87,7 +86,7 @@ export const cityLayout = ({ color, size }: InkTokens) =>
     inviteLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   }) as const;
 
-export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, onOpenLocation, start, testID = "admin-city" }) => {
+export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, start, testID = "admin-city" }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const a = adminLayout(tokens);
@@ -97,7 +96,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
   const again = () => setTick((t) => t + 1); // the store changed: draw it again
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<KitchenForm>(start?.form ?? EMPTY);
-  const [formLoc] = useState<Loc | null>(start?.loc ?? null);
+  const [formLoc, setFormLoc] = useState<Loc | null>(start?.loc ?? null);
   const [who, setWho] = useState<{ email: string; kind: PersonKind; kitchen: string }>({ email: "", kind: "kitchen", kitchen: "" });
   const [rider, setRider] = useState({ name: "", phone: "" });
   const [invited, setInvited] = useState<{ email: string; kind: PersonKind } | null>(null);
@@ -197,7 +196,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
         {fieldIn("Address", form.address, (address) => setForm({ ...form, address }))}
         {fieldIn("Phone", form.phone, (phone) => setForm({ ...form, phone }), { mono: true, pad: "numeric" })}
         {fieldIn("Pin codes", form.pins, (pins) => setForm({ ...form, pins }), { mono: true, hint: "123456, 123457" })}
-        <KitchenLocation inForm loc={formLoc} address={start?.locWords ?? null} onOpen={() => onOpenLocation?.({ id: "", name: form.name })} />
+        <KitchenLocation inForm loc={formLoc} name={form.name} pins={parsePins(form.pins).pins} onChange={setFormLoc} address={start?.locWords ?? null} />
         {/* ponytail: the times are typed ("11:00"); web shows the phone's time picker. */}
         <View style={c.two as ViewStyle}>
           <View style={c.twoPart as ViewStyle}>{fieldIn("Opens at", form.opensAt, (opensAt) => setForm({ ...form, opensAt }), { mono: true, hint: "--:--" })}</View>
@@ -288,7 +287,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
             onPress={() => { setEditError(null); setEditing({ name: k.name, pins: k.pin_codes.join(", "), opensAt: k.opens_at ?? "", closesAt: k.closes_at ?? "", phone: k.phone ?? "", address: k.address ?? "", city: k.city ?? "" }); }}>
             <Text style={a.rowText as TextStyle}>Edit details</Text>{go$}
           </Pressable>
-          <KitchenLocation loc={k.loc} address={k.loc ? k.address : null} onOpen={() => onOpenLocation?.(k)} />
+          <KitchenLocation loc={k.loc} name={k.name} pins={k.pin_codes} onChange={(l) => { setKitchenLocation(k.id, l); again(); }} address={k.loc ? k.address : null} />
           {note}
           <View accessibilityLabel="Staff">
             {groupHead("Staff", `${staffOf(k.id).length}${invitesOf(k.id).length > 0 ? ` · ${invitesOf(k.id).length} invited` : ""}`)}

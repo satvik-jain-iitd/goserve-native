@@ -8,12 +8,12 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { Platform, View } from "react-native";
 import Constants from "expo-constants";
 import { AppleMaps, GoogleMaps } from "expo-maps";
-import { LeafletMap } from "./LeafletMap";
+import { GoLeaflet } from "./GoLeaflet";
 import type { LeafletMapProps } from "./leafletHtml";
 import { LIFT_WAIT_MS, mapGesture, nativeMapFor } from "./goMapGesture";
 
 export type GoMapProps = LeafletMapProps & { here?: { lat: number; lng: number } | null };
-const ZOOM = 17;   // web's pin map opens at 17 for a known place
+const ZOOM = 17;   // web's pin map opens at 17 for a known place (12 for a city with no place yet)
 
 export const nativeMapShown = (): boolean =>
   nativeMapFor(Platform.OS, Platform.Version, (Constants.expoConfig?.extra as { nativeMapAndroid?: boolean } | undefined)?.nativeMapAndroid === true);
@@ -22,11 +22,11 @@ type Camera = { coordinates: { latitude: number; longitude: number }; zoom?: num
 type CameraMove = { coordinates: { latitude?: number; longitude?: number } };
 
 export function GoMap(props: GoMapProps) {
-  if (!nativeMapShown()) return <LeafletMap center={props.center} onStart={props.onStart} onMove={props.onMove} />;
+  if (!nativeMapShown()) return <GoLeaflet center={props.center} zoom={props.zoom} onStart={props.onStart} onMove={props.onMove} />;
   return <NativeMap {...props} />;
 }
 
-function NativeMap({ center, here, onStart, onMove }: GoMapProps) {
+function NativeMap({ center, zoom = ZOOM, here, onStart, onMove }: GoMapProps) {
   const map = useRef<{ setCameraPosition: (c: Camera) => Promise<void> } | null>(null);
   const live = useRef({ onStart, onMove });
   live.current = { onStart, onMove };
@@ -50,7 +50,7 @@ function NativeMap({ center, here, onStart, onMove }: GoMapProps) {
     const lat = e.coordinates.latitude, lng = e.coordinates.longitude;
     if (typeof lat === "number" && typeof lng === "number") gesture.camera({ lat, lng });
   };
-  const first: Camera = useMemo(() => ({ coordinates: { latitude: center.lat, longitude: center.lng }, zoom: ZOOM }), []);
+  const first: Camera = useMemo(() => ({ coordinates: { latitude: center.lat, longitude: center.lng }, zoom }), []);
   return (
     <View style={{ flex: 1 }} onTouchStart={() => gesture.touchStart()} onTouchEnd={() => gesture.touchEnd()} onTouchCancel={() => gesture.touchEnd()}>
       {Platform.OS === "ios" ? (

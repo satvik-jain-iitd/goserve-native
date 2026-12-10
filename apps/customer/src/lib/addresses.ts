@@ -1,6 +1,6 @@
 // The address flow's pure helpers: port of web origin/main:app/src/lib/{addresses,pinMap,locate,area}.ts (ac13c7ab).
 // No backend here: the saved rows live in App's memory. Owner rule: no distance words (distanceWord, the "km from" strips) are ported.
-import { KITCHEN_HUB, haversineDistanceKm } from "@goserve/shared-utils";
+import { KITCHEN_HUB, haversineDistanceKm, locWords, type LocWhy } from "@goserve/shared-utils";
 
 export type Place = { lat: number; lng: number };
 export type SavedAddress = { id: string; label: string; address: string; pin: string; lat: number | null; lng: number | null; last_used_at: string; house?: string | null; landmark?: string | null };
@@ -39,106 +39,9 @@ export const hereRow = (list: SavedAddress[], at: Spot, near: number): SavedAddr
   return inside.filter((x) => x.m - least <= TIE_M).sort((x, y) => byUsed(x.a, y.a) || x.a.id.localeCompare(y.a.id))[0]?.a ?? null;
 };
 
-// Web lib/locate.ts at 62d2cf4 (stories 1526, 1530, 1989, 1995): why the phone did not give its place, and the true words for each cause.
-// The browser's error code says which it is: 1 not allowed for this app, 2 the phone's location is off or gives no fix, 3 too slow.
-// Code 1 says "blocked" only when the app's permission is denied for good (settings are the one way left). After a plain "no" to the
-// phone's popup the phone can still ask, so it says that ("refused"). When the app cannot tell, the words are true for both ("either",
-// then "again" on the next tap). "switchOff": the app read the phone's own switch, so it says it for sure.
-export type LocWhy = "ask" | "denied" | "still" | "off" | "slow" | "none" | "either" | "again" | "refused" | "switchOff";
-const WORDS: Record<LocWhy, [string, string]> = {
-  ask: ["We can't see where you are right now", "Tap Use current location"],
-  denied: ["Location is blocked for GoServe", "Allow location for GoServe in settings"],
-  still: ["Still blocked for GoServe", "Allow location for GoServe in settings"],
-  off: ["Your phone's location may be off", "Turn it on"],
-  slow: ["Your phone has not found you yet", "Try again"],
-  none: ["We could not find where you are", "Try again"],
-  either: ["Location is off or not allowed", "Turn on location and allow GoServe in settings"],
-  again: ["Still no location for GoServe", "Turn on location and allow GoServe in settings"],
-  refused: ["You did not allow location", "Allow it when your phone asks"],
-  switchOff: ["Your phone's location is off", "Turn it on"],
-};
-/** The true words for a cause: the fact, and the way out. `out` is the other way this screen offers ("search above"). */
-export const locWords = (why: LocWhy, out: string): { title: string; sub: string } => ({ title: WORDS[why][0], sub: `${WORDS[why][1]}, or ${out}.` });
-export const locLine = (why: LocWhy, out: string): string => { const w = locWords(why, out); return `${w.title}. ${w.sub}`; };
-export const locWhy = (e: unknown, before?: LocWhy | null): LocWhy => {
-  const { code, state, app, switchOff } = (e ?? {}) as { code?: unknown; state?: unknown; app?: unknown; switchOff?: unknown };
-  if (switchOff === true) return "switchOff";
-  if (code === 1 && state === "denied") return before === "denied" || before === "still" ? "still" : "denied";
-  if (code === 1 && app === true && state === "prompt") return "refused";
-  if (code === 1 && state !== "granted") return before === "either" || before === "again" ? "again" : "either";
-  return code === 1 || code === 2 ? "off" : code === 3 ? "slow" : "none";
-};
-
-/**
- * What a tap needs from the phone. Web's Play app asks Android through a bridge (locationState, askLocation, locationOn);
- * the native app asks expo-location the same three questions. `inShell` false is a browser: it has no ask of its own.
- */
-export type LocShell = {
-  inShell: boolean;
-  /** "granted", "denied" (settings are the one way left) or "prompt" (the phone can still ask). */
-  state: () => Promise<string | null>;
-  ask: () => Promise<string | null>;
-  /** The phone's own location switch: "on", "off" or "unknown". */
-  on: () => Promise<string | null>;
-  /** One read. Rejects with { code: 3 } when no fix came in time, { code: 2 } when the phone gives none, { code: 1 } when not allowed. */
-  read: (timeoutMs: number) => Promise<Spot>;
-};
-
-type Geo = { getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void, no: (e: unknown) => void, o?: object) => void };
-const grant = (p: { granted?: boolean; canAskAgain?: boolean } | null | undefined): string => (p?.granted ? "granted" : p?.canAskAgain === false ? "denied" : "prompt");
-
-/** The phone as it is: a browser's geolocation when there is one (the web build of this app), expo-location on a phone. */
-export const phoneShell = (): LocShell => {
-  const nav = (globalThis as { navigator?: { geolocation?: Geo; permissions?: { query: (q: { name: string }) => Promise<{ state: string }> } } }).navigator;
-  const geo = nav?.geolocation;
-  if (geo) {
-    const state = async () => { try { return (await nav?.permissions?.query({ name: "geolocation" }))?.state ?? null; } catch { return null; } };
-    return {
-      inShell: false, state, ask: state, on: async () => "unknown",
-      read: (timeout) => new Promise((ok, no) => geo.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), no, { enableHighAccuracy: false, timeout, maximumAge: 60_000 })),
-    };
-  }
-  const loc = () => import("expo-location");
-  return {
-    inShell: true,
-    state: async () => { try { return grant(await (await loc()).getForegroundPermissionsAsync()); } catch { return null; } },
-    ask: async () => { try { return grant(await (await loc()).requestForegroundPermissionsAsync()); } catch { return null; } },
-    on: async () => { try { return (await (await loc()).hasServicesEnabledAsync()) ? "on" : "off"; } catch { return "unknown"; } },
-    read: async (timeout) => {
-      let Loc: typeof import("expo-location");
-      try { Loc = await loc(); } catch { throw {}; }   // no location code in this build: no cause is claimed
-      try {
-        const last = await Loc.getLastKnownPositionAsync({ maxAge: 60_000 });   // web: a fix up to a minute old is used
-        if (last) return { lat: last.coords.latitude, lng: last.coords.longitude, accuracy: last.coords.accuracy };
-      } catch { /* no kept fix: read a new one */ }
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const late = new Promise<never>((_, no) => { timer = setTimeout(() => no({ code: 3 }), timeout); });
-      try {
-        const p = await Promise.race([Loc.getCurrentPositionAsync({ accuracy: Loc.Accuracy.Balanced }), late]);
-        return { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy };
-      } catch (e) {
-        throw (e as { code?: unknown } | null)?.code === 3 ? e : { code: 2 };
-      } finally {
-        clearTimeout(timer);
-      }
-    },
-  };
-};
-
-/**
- * A tap's read of the phone: every screen's "Use my current location" comes here (web lib/locate.ts currentPlace).
- * On a phone the app asks first; with no yes, nothing is read, and the "no" carries the state so the words are true.
- * Allowed but the phone's switch is off: said for sure, and the read that can only fail is skipped.
- * No fix in time with location on is often only a slow first fix, so it reads once more (5 s) before it gives up.
- */
-export const currentPlace = async (shell: LocShell = phoneShell()): Promise<Spot> => {
-  if (shell.inShell && (await shell.state()) !== "granted" && (await shell.ask()) !== "granted") throw { code: 1, state: (await shell.state()) ?? "unknown", app: true };
-  if (shell.inShell && (await shell.on()) === "off") throw { code: 2, switchOff: true };
-  const code = (e: unknown) => (e as { code?: unknown } | null)?.code;
-  return shell.read(10_000)
-    .catch((e) => (code(e) === 3 ? shell.read(5_000) : Promise.reject(e)))
-    .catch(async (e) => Promise.reject(code(e) === 1 ? { code: 1, state: (await shell.state()) ?? "unknown" } : e));
-};
+// Why the phone did not give its place, the true words, and the read itself now live in shared-utils (phonePlace.ts),
+// so the admin's kitchen pin uses the same; they are passed on here for this app's screens and tests.
+export { locWords, locLine, locWhy, phoneShell, currentPlace, type LocWhy, type LocShell } from "@goserve/shared-utils";
 
 export const HUB: Place = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_HUB.longitude };
 // ponytail: no geocoder in native. Only the kitchen's own point (Boring Road, Patna 800001) has known words; any other point

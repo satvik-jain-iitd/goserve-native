@@ -69,3 +69,12 @@ export const ClearEverythingPreview: React.FC = () => {
     </View>
   );
 };
+
+// kitchen-pin: Add a kitchen, name and pin codes typed, the Location row tapped: the shared pin map in kitchen mode, which
+// the phone shows full screen (a Modal). Drawn at the root, as a sheet nested in a scroll view must be in the preview.
+// The map box is in the rig's plain tile colour (the map itself is the phone's own, DEC-06).
+import { KitchenPin } from "../../../../../apps/admin-ops/src/screens/KitchenPin";
+const PlainMap: React.FC = () => <View style={{ flex: 1, backgroundColor: "rgb(229, 227, 223)" }} />;
+export const KitchenPinPreview: React.FC = () => (
+  <KitchenPin start={{ lat: 28.6139, lng: 77.209 }} zoom={12} kicker="Location of Sampletown chhole bhature" pins={["900001"]} map={PlainMap} onBack={() => {}} onPoint={() => {}} />
+);

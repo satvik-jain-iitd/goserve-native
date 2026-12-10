@@ -29,3 +29,5 @@ export * from "./InkSheet";
 export * from "./InkGlass";
 export * from "./InkSlip";
 export * from "./InkForm";
+export * from "./GoMap";
+export * from "./InkPinMap";

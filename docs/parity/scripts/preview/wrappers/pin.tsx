@@ -4,7 +4,7 @@
 import React from "react";
 import { View } from "react-native";
 import { PinMapScreen } from "../../../../../apps/customer/src/screens/PinMapScreen";
-import type { GoMapProps } from "../../../../../apps/customer/src/components/GoMap";
+import type { GoMapProps } from "@goserve/ui-components";
 
 const Plain: React.FC<GoMapProps> = () => <View style={{ flex: 1, backgroundColor: "rgb(229, 227, 223)" }} />;
 const noop = () => {};

@@ -2,28 +2,12 @@
 // The words follow web origin/main:app/src/lib/locate.ts addressFrom (ac13c7ab).
 // ponytail: the public Nominatim server allows about one call a second and is for light use. Web asks its own functions first
 // (geocode, place-search: Ola Maps, then our pin table). Upgrade: call those two functions when the native app gets Supabase.
-import type { Looked, Place, Recent } from "./addresses";
+import type { Place, Recent } from "./addresses";
 
+import { NOMINATIM as BASE, NOMINATIM_HEADERS as HEADERS } from "@goserve/shared-utils";
+// The words of a point now live in shared-utils (the admin's kitchen pin asks them too).
+export { addressFrom, reverseAddress } from "@goserve/shared-utils";
 type Parts = Record<string, string>;
-const HEADERS = { "User-Agent": "GoServe-native/1.0", "Accept-Language": "en" };
-const BASE = "https://nominatim.openstreetmap.org";
-
-/** "Boring Road, Patna, Bihar": the street parts, the city and the state. Never the country. */
-export function addressFrom(a: Parts | undefined): Looked | null {
-  if (!a) return null;
-  const street = [a.house_number, a.road, a.neighbourhood ?? a.suburb, a.city ?? a.town ?? a.village ?? a.state_district].filter(Boolean);
-  if (street.length === 0) return null;
-  if (a.state && street[street.length - 1] !== a.state) street.push(a.state);
-  return { address: street.join(", "), pin: /^\d{6}$/.test(a.postcode ?? "") ? a.postcode : null };
-}
-
-/** The words of a point. null: could not read them (no network, no answer); the customer types them. */
-export async function reverseAddress(p: Place, fetchFn: typeof fetch = fetch): Promise<Looked | null> {
-  try {
-    const res = await fetchFn(`${BASE}/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${p.lat}&lon=${p.lng}`, { headers: HEADERS });
-    return res.ok ? addressFrom((await res.json()).address) : null;
-  } catch { return null; }
-}
 
 type Hit = { place_id?: number; name?: string; display_name?: string; lat?: string; lon?: string; address?: Parts };
 /** Places in India for the typed words, nearest to `at` first when given. null: could not search; []: nothing matches. */

@@ -1,10 +1,10 @@
-// The map box for the web build: the Leaflet page in a frame. The phone build uses LeafletMap.native.tsx (a WebView).
+// The tile map for the web build: the Leaflet page in a frame. The phone build uses GoLeaflet.native.tsx (a WebView).
 import React, { useEffect, useMemo, useRef } from "react";
 import { leafletHtml, readSays, type LeafletMapProps } from "./leafletHtml";
 
-export function LeafletMap({ center, onStart, onMove }: LeafletMapProps) {
+export function GoLeaflet({ center, zoom = 17, onStart, onMove }: LeafletMapProps) {
   const frame = useRef<HTMLIFrameElement | null>(null);
-  const html = useMemo(() => leafletHtml(center.lat, center.lng), []);   // the page loads once; later centres go as messages
+  const html = useMemo(() => leafletHtml(center.lat, center.lng, zoom), []);   // the page loads once; later centres go as messages
   const live = useRef({ onStart, onMove });
   live.current = { onStart, onMove };
   useEffect(() => {
