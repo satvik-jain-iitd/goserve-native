@@ -1,0 +1,27 @@
+# Live mode (the test server, EXPO_PUBLIC_PARITY 0): a signed-out customer meets the welcome before the menu (web story 1586),
+# and the ways beside Google are the ones the admin switched on, read from the server. On 10 Dec 2026 the test server had the
+# phone code and the email ways on (VER-0010). Then, when the test account is set, it signs in (sub/signin.yaml).
+appId: in.goserve.customer
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 40000
+# The switches are read after the first paint; give them a moment to arrive.
+- extendedWaitUntil:
+    visible: "Continue with email"
+    timeout: 20000
+    optional: true
+- extendedWaitUntil:
+    visible: "Continue with mobile"
+    timeout: 10000
+    optional: true
+- takeScreenshot: live-01-welcome
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/signin.yaml

@@ -22,6 +22,9 @@ on:
       app:
         description: "App folder under apps/ (customer, kitchen, rider, admin-ops)"
         default: "customer"
+      mode:
+        description: "parity (the sample data, web's pictures) or live (the test server, .maestro/live flows)"
+        default: "parity"
 
 # One run at a time. A newer push waits for the run before it; it does not cancel it, so no half-built run is thrown away.
 concurrency:
@@ -39,10 +42,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       apps: ${{ steps.p.outputs.apps }}
+      mode: ${{ steps.p.outputs.mode }}
     steps:
       - id: p
         env:
           ASKED: ${{ github.event.inputs.app }}
+          MODE_ASKED: ${{ github.event.inputs.mode }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           list="$ASKED"
@@ -52,6 +57,13 @@ jobs:
           [ "$json" = "[]" ] && json='["customer"]'
           echo "apps=$json" >> "$GITHUB_OUTPUT"
           echo "apps: $json"
+          # Live mode: asked by hand, or a commit message with "[live]". It builds against the test server (the address CI
+          # checks first) and runs the flows in .maestro/live/<app>; its pictures go to <app>/live-latest.
+          mode="${MODE_ASKED:-}"
+          if [ -z "$mode" ]; then case "$MESSAGE" in *"[live]"*) mode=live ;; *) mode=parity ;; esac; fi
+          [ "$mode" = "live" ] || mode=parity
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "mode: $mode"
 
   shots:
     needs: plan
@@ -64,9 +76,10 @@ jobs:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}
     env:
       APP: ${{ matrix.app }}
+      MODE: ${{ needs.plan.outputs.mode }}
       # Parity mode: the rig's build draws every screen with its motions ended, as web's pictures are taken
-      # (the thali was caught half faded on 1844a09). A shipped build never sets it.
-      EXPO_PUBLIC_PARITY: "1"
+      # (the thali was caught half faded on 1844a09), with the sample data. Live mode: "0", so the app reads the test server.
+      EXPO_PUBLIC_PARITY: ${{ needs.plan.outputs.mode == 'live' && '0' || '1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -125,11 +138,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # The server's address and public key go into the JavaScript (EXPO_PUBLIC_). A parity build never reads them (it draws
+      # the sample data); a live build reads the test server, which the settings check above has confirmed.
       - name: Build the app (release, with the JavaScript inside, for the emulator's processor only)
         id: build
         working-directory: apps/${{ env.APP }}/android
         env:
           GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
         run: |
           set -o pipefail
           ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
@@ -164,6 +182,10 @@ jobs:
           # the size of web's pictures. ("wm size" could not do it: Android capped the height at 1920 on the default 320 x 640 screen.)
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -skin 1236x2745
           script: bash .github/scripts/android-shots.sh
+        env:
+          # Live flows sign in with the test accounts when they are set (names only in this file).
+          E2E_CUSTOMER_EMAIL: ${{ secrets.E2E_CUSTOMER_EMAIL }}
+          E2E_CUSTOMER_PASSWORD: ${{ secrets.E2E_CUSTOMER_PASSWORD }}
 
       - name: What the emulator step left behind (goes into the report)
         if: always()

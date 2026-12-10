@@ -1,0 +1,36 @@
+# The test customer signs in with email and password (web epic 1953), on the test server. No picture is taken while the
+# email or the password is on the screen; the report is scrubbed of both as well (android-shots.sh).
+appId: in.goserve.customer
+---
+- tapOn:
+    id: "email-signin-button"
+- tapOn:
+    id: "signin-email"
+- inputText: ${E2E_CUSTOMER_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "signin-email-continue"
+- extendedWaitUntil:
+    visible:
+      id: "signin-password-input"
+    timeout: 20000
+- tapOn:
+    id: "signin-password-input"
+- inputText: ${E2E_CUSTOMER_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "signin-password-continue"
+# Signed in: the steps after sign-in (alerts, then the place) or, for an account that has been here, the menu.
+- extendedWaitUntil:
+    notVisible:
+      id: "signin-password-input"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-02-signed-in
+- tapOn:
+    text: "I'll check the app myself"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-03-after-alerts

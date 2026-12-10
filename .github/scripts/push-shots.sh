@@ -32,11 +32,12 @@ if ! git clone --quiet --depth 1 --branch parity/android-shots "$REMOTE" "$WORK"
   printf '# Android pictures of the parity rig\n\nWritten by the workflow "Android shots". Do not edit by hand.\n' > README.md
 fi
 cd "$WORK"
-rm -rf "$APP/latest" && mkdir -p "$APP/latest" runs
-cp -r "$OUT"/. "$APP/latest"/
+DIR="latest"; [ "${MODE:-parity}" = "live" ] && DIR="live-latest"   # live pictures never replace the parity ones
+rm -rf "$APP/$DIR" && mkdir -p "$APP/$DIR" runs
+cp -r "$OUT"/. "$APP/$DIR"/
 cp "$OUT/run.json" "runs/$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA:0:7}-$APP.json"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add -A
-git commit -q -m "shots: $APP at ${GITHUB_SHA:0:7} (${JOB_STATUS:-unknown})"
+git commit -q -m "shots: $APP${MODE:+ ($MODE)} at ${GITHUB_SHA:0:7} (${JOB_STATUS:-unknown})"
 git push -q origin HEAD:parity/android-shots

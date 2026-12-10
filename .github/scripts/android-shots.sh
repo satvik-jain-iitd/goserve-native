@@ -60,17 +60,40 @@ adb exec-out screencap -p > "$OUT/00-launch.png"
 } >> "$OUT/device.txt" 2>&1
 
 # The flows of this app, when there are any. Each flow names its own pictures; they are saved where Maestro runs.
-if command -v maestro >/dev/null 2>&1 && ls .maestro/"$APP"/*.yaml >/dev/null 2>&1; then
+# Live mode runs .maestro/live/<app> (the test server); the test account goes in only when it is set, by name, never printed.
+FLOWS=".maestro/$APP"; [ "${MODE:-parity}" = "live" ] && FLOWS=".maestro/live/$APP"
+ENVS=(); [ -n "${E2E_CUSTOMER_EMAIL:-}" ] && ENVS+=(-e "E2E_CUSTOMER_EMAIL=$E2E_CUSTOMER_EMAIL" -e "E2E_CUSTOMER_PASSWORD=$E2E_CUSTOMER_PASSWORD" -e "E2E_ON=1")
+if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; then
   touch "$OUT/.before-maestro"
-  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/.maestro/$APP") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
+  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test "${ENVS[@]}" --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/$FLOWS") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
   # Maestro's own pictures: the first run found none under the folder it ran in, so collect them from where it may put them.
   find "$OUT/maestro" "$GITHUB_WORKSPACE/.maestro" "$GITHUB_WORKSPACE" "$HOME/.maestro/tests" -maxdepth 6 -name "*.png" -newer "$OUT/.before-maestro" -not -path "*/node_modules/*" -not -path "*/android/*" 2>/dev/null | sort -u | while read -r f; do
     [ -e "$OUT/$(basename "$f")" ] || cp "$f" "$OUT/$(basename "$f")"
     echo "picture from maestro: $f" >> "$OUT/maestro.log"
   done
   rm -f "$OUT/.before-maestro"
+  # Maestro's logs keep the text it typed. The test account's email and password never go into the report: every file
+  # that holds them has them replaced before the report is pushed (the flows take no picture of those two fields).
+  if [ -n "${E2E_CUSTOMER_EMAIL:-}" ]; then
+    python3 - "$OUT" <<'PY'
+import os, sys
+secrets = [v for v in (os.environ.get("E2E_CUSTOMER_EMAIL"), os.environ.get("E2E_CUSTOMER_PASSWORD")) if v]
+for root, _, files in os.walk(sys.argv[1]):
+    for f in files:
+        p = os.path.join(root, f)
+        try:
+            b = open(p, "rb").read()
+        except OSError:
+            continue
+        n = b
+        for v in secrets:
+            n = n.replace(v.encode(), b"[test account]")
+        if n != b:
+            open(p, "wb").write(n)
+PY
+  fi
 else
-  echo "maestro not installed, or no flows for $APP" > "$OUT/maestro.log"
+  echo "maestro not installed, or no flows in $FLOWS" > "$OUT/maestro.log"
 fi
 
 adb logcat -d -t 600 "*:E" ReactNativeJS:V ReactNative:W AndroidRuntime:E > "$OUT/logcat-tail.txt" 2>&1 || true
