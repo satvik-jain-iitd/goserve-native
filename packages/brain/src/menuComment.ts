@@ -26,3 +26,16 @@ export function menuCommentRead(seen: MenuCommentSeen, params: MenuParams): Deci
   const tag = sortComment({ comment: cleaned }, COMMENT_WORDS_PARAMS).chose.foodTags[0] ?? "none";
   return { chose: { dishId, tag }, ruleVersion: params.version };
 }
+
+const share = (right: number, of: number) => (of ? Math.round((right / of) * 100) / 100 : 0);
+
+/** 11-S21: right / cases, 2 places. A tag off the list or no answer is wrong. misses: ids with a wrong tag, in case order. */
+export function menuCommentScore(cases: readonly MenuCommentCase[], answers: Record<string, MenuCommentChose | null>, tagList: readonly string[]): { tagScore: number; dishScore: number; misses: string[] } {
+  const tagRight = (c: MenuCommentCase) => { const a = answers[c.id]; return !!a && tagList.includes(a.tag) && a.tag === c.wantTag; };
+  const dishRight = (c: MenuCommentCase) => { const a = answers[c.id]; return !!a && a.dishId === c.wantDishId; };
+  return {
+    tagScore: share(cases.filter(tagRight).length, cases.length),
+    dishScore: share(cases.filter(dishRight).length, cases.length),
+    misses: cases.filter((c) => !tagRight(c)).map((c) => c.id),
+  };
+}

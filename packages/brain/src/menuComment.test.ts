@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { menuCommentClean, menuCommentRead, type MenuCommentSeen } from "./menuComment";
+import { menuCommentClean, menuCommentRead, menuCommentScore, type MenuCommentCase, type MenuCommentSeen } from "./menuComment";
 import { MENU_PARAMS } from "./menu.params";
 
 const P = { ...MENU_PARAMS, version: "menu_check@0" };
@@ -32,4 +32,31 @@ test("a comment that names two dishes equally gives a null dish, never a guess",
 
 test("the answer names its rule", () => {
   assert.equal(menuCommentRead(seen({ comment: "dal cold" }), P).ruleVersion, "menu_check@0");
+});
+
+const TAGS = ["missing_item", "wrong_item", "spilled", "cold", "taste", "small_portion", "other", "none"];
+const kase = (id: string, wantTag = "cold", wantDishId: string | null = null): MenuCommentCase => ({ id, comment: "", dishes: [], wantDishId, wantTag, hinglish: false, madeUp: true });
+
+test("30 right tags of 40 is 0.75, and the 10 misses are listed by case id in case order", () => {
+  const cases = Array.from({ length: 40 }, (_, i) => kase(`c${i}`));
+  const answers = Object.fromEntries(cases.map((c, i) => [c.id, { dishId: null, tag: i < 30 ? "cold" : "taste" }]));
+  const got = menuCommentScore(cases, answers, TAGS);
+  assert.equal(got.tagScore, 0.75);
+  assert.deepEqual(got.misses, cases.slice(30).map((c) => c.id));
+});
+
+test("a tag that is not on the tag list is wrong, even when it equals the wanted tag", () => {
+  assert.deepEqual(menuCommentScore([kase("a", "burnt")], { a: { dishId: null, tag: "burnt" } }, TAGS).misses, ["a"]);
+  assert.deepEqual(menuCommentScore([kase("a", "other")], { a: { dishId: null, tag: "burnt" } }, TAGS).misses, ["a"]);
+});
+
+test("no answer is wrong for the tag and for the dish", () => {
+  const got = menuCommentScore([kase("a", "none", null)], { a: null }, TAGS);
+  assert.deepEqual(got, { tagScore: 0, dishScore: 0, misses: ["a"] });
+});
+
+test("the dish is scored beside the tag: 3 right dish ids of 4 is 0.75 (null equals null)", () => {
+  const cases = [kase("a", "cold", "d1"), kase("b", "cold", null), kase("c", "cold", "d2"), kase("d", "cold", "d3")];
+  const answers = { a: { dishId: "d1", tag: "cold" }, b: { dishId: null, tag: "cold" }, c: { dishId: "d2", tag: "cold" }, d: { dishId: null, tag: "cold" } };
+  assert.equal(menuCommentScore(cases, answers, TAGS).dishScore, 0.75);
 });
