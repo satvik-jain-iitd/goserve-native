@@ -39,8 +39,8 @@ export interface PinMapScreenProps {
   serve?: (p: Place, pin: string | null) => Promise<Serve | null>;   // does a kitchen serve this place; null = could not ask
   map?: React.ComponentType<GoMapProps>;               // the map box (the preview draws web's plain tile colour)
   // Static tests: the words Confirm already found for the start place; open: the details are up; served: the answer already
-  // in for the start place (undefined: still asking; null: no answer).
-  start?: { words?: Looked | null; open?: boolean; served?: Serve | null };
+  // in for the start place (undefined: still asking; null: no answer); asking: it is asked again.
+  start?: { words?: Looked | null; open?: boolean; served?: Serve | null; asking?: boolean };
 }
 
 const LOOKUP_MS = 6000;   // web story 1393: a lookup that never answers ends here
@@ -66,14 +66,14 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const ask = useRef(0);
   const [served, setServed] = useState<Serve | null>(start?.served ?? null);   // what the card says: a yes at rest, or Confirm's answer
   const [noAnswer, setNoAnswer] = useState(start?.served === null);            // web story 1426 (board PE1): the ask gave no answer
-  const [busy, setBusy] = useState(start?.served === undefined);               // the place is being asked: Confirm waits
+  const [busy, setBusy] = useState(start?.asking ?? start?.served === undefined);   // the place is being asked: Confirm waits
   const placeOnly = useRef<Serve | null>(start?.served ?? null);               // the answer for the place alone, kept for Confirm
 
   // Web settle (story 1500): a rest asks only whether a kitchen serves the place, under the 6 s limit; a newer rest takes over.
   const settle = (p: Place) => {
     const mine = ++ask.current;   // a lookup or an ask still out is for the old place
     looked.current = null;
-    setPoint(p); setWords(null); setFailed(false); setFinding(false); setServed(null); setNoAnswer(false); setBusy(true);
+    setPoint(p); setWords(null); setFailed(false); setFinding(false); setServed(null); setBusy(true);   // FND-0174: a no answer stays until the answer (web 110)
     void limit(serve(p, null).catch(() => null)).then((s0) => {
       if (mine !== ask.current) return;
       placeOnly.current = s0;

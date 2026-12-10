@@ -70,6 +70,13 @@ test("the place's answer at rest (web settle, stories 1500 and 1426): asking, a 
   assert.deepEqual(btn(none), { label: "Try again", off: false });
 });
 
+test("asking again after no answer (web settle, FND-0174): the yellow line stays and Try again sleeps until the answer", () => {
+  const again = map({ start: { served: null, asking: true } });
+  assert.match(again, /data-testid="strip-warn"[^>]*>We could not check this place/);
+  assert.deepEqual(btn(again), { label: "Try again", off: true });
+  assert.ok(!again.includes("Confirm &amp; proceed"), "no Confirm while it asks again");
+});
+
 test("where the pin's point sits (web story 1392): the middle; raised over Current Location; the middle above the sheet", () => {
   assert.equal(pinPoint({ height: 915, hereTop: 614, sheet: null }), 457.5);   // web pin-map: room enough
   assert.equal(pinPoint({ height: 915, hereTop: null, sheet: null }), 457.5);
