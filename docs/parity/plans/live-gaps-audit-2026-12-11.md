@@ -17,7 +17,7 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 11 | HomeScreen.tsx 70 | No saved-address label; always "Serving at" | open |
 | 12 | App.tsx 396 | "Tell me when you come here" is not stored (web area_requests) | open |
 | 13 | HomeScreen.tsx 285 | "Tell me when it opens" is not stored | FND-0190, parked on the server |
-| 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | open |
+| 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | built: 921904d, reviewed |
 | 15 | HomeScreen.tsx 76 | "Showing the menu you saw last" never shows: fromCache is not passed | built: 16f61de, reviewed. The line pushes the menu down one line, as web; the owner looks at it in the live run |
 | 16 | BillScreen.tsx 169 | No swap sheet for a sold-out dish (web: only with offers on) | open |
 | 17 | BillScreen.tsx 343 | The coupon may be checked only by the local price maker | to check |
