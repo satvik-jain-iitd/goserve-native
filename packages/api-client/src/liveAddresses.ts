@@ -36,3 +36,15 @@ export async function removeAddress(id: string, c: Client = getClient()): Promis
 export async function touchAddress(id: string, c: Client = getClient()): Promise<void> {
   await c.from("addresses").update({ last_used_at: new Date().toISOString() }).eq("id", id);
 }
+
+/** S27a, web App.tsx 377-381 (d7bd130, story 1049, 1129): "Tell me when you come here", stored once per person and pin
+ *  (area_request_add_v2, needs only the login, no push). The offer comes back only when the server stored one (above 0). */
+export type AreaAsk = { ok: true; offerPaise: number | null } | { ok: false; line: string };
+export async function areaRequest(pin: string, at: { lat: number; lng: number } | null, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<AreaAsk> {
+  try {
+    const { data, error } = await c.rpc("area_request_add_v2", { p_pin: pin, p_lat: at?.lat ?? null, p_lng: at?.lng ?? null });
+    const ans = data as { ok?: boolean; message?: string; offer_paise?: number } | null;
+    if (!error && ans?.ok) return { ok: true, offerPaise: ans.offer_paise && ans.offer_paise > 0 ? ans.offer_paise : null };
+    return { ok: false, line: ans?.message ?? "Could not set that up. Try again." };
+  } catch { return { ok: false, line: "Could not set that up. Try again." }; }
+}
