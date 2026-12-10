@@ -9,7 +9,7 @@ import {
   type InkTab, type InkTokens,
 } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
-import { apiClient, realtimeBus } from "@goserve/api-client";
+import { liveCodes, apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
@@ -145,7 +145,7 @@ const DEFAULT_METHODS: DoorMethod[] = ["cash"];
 const DEFAULT_KITCHEN: KitchenCard = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_HUB.longitude };   // ponytail: the sample kitchen, until the server gives the rider's kitchen (no phone, no hours)
 
 export const RiderScreen: React.FC<RiderScreenProps> = ({
-  gate = null, initialOrders, initialTab, initialView, initialPaid, initialTold, pastDays = 7, onRetryPastDays, initialPast = null, methods = DEFAULT_METHODS, qrUrl = null, dropCodeOn = false, pickupCode = null,
+  gate = null, initialOrders, initialTab, initialView, initialPaid, initialTold, pastDays = 7, onRetryPastDays, initialPast = null, methods = DEFAULT_METHODS, qrUrl = null, dropCodeOn = false, pickupCode: givenPick = null,
   kitchen = DEFAULT_KITCHEN, supportPhone = null, onFeedback, testID = "rider-screen",
 }) => {
   const insets = useSafeAreaInsets();
@@ -163,6 +163,18 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [toldAt, setToldAt] = useState<Record<string, string>>(initialTold ?? {});   // order id to when Arriving was sent
   const [brokenQr, setBrokenQr] = useState<string | null>(null);
   const [moneyOpen, setMoneyOpen] = useState(initialView?.moneyOpen ?? false);
+  // Story 1666 (live builds): the pick-up code of the one Ready job, read while the kitchen's switch is on (web usePickupCode).
+  const readyJob = orders.find((o) => webStatus(o.status) === "ready")?.id ?? null;
+  const [livePick, setLivePick] = useState<string | null>(null);
+  useEffect(() => {
+    setLivePick(null);
+    if (!apiClient.live || !readyJob) return;
+    let on = true;
+    void liveCodes.pickupCode(readyJob).then((c) => { if (on) setLivePick(c); });
+    return () => { on = false; };
+  }, [readyJob]);
+  const pickupCode = givenPick ?? livePick;
+  const [moneyWhy, setMoneyWhy] = useState<{ reason: string; note: string | null } | null>(null);   // story 1319: the reason the code sheet sends with the code
   const [past, setPast] = useState<null | "list" | string>(initialPast);   // board PD2 ("list") or PD3 (a day's key)
   const [moneyCode, setMoneyCode] = useState(false);   // the customer's code sheet for Money not collected
   const [door, setDoor] = useState<{ id: string; method: DoorMethod } | null>(initialView?.doorOpen && initialView.collectId ? { id: initialView.collectId, method: "cash" } : null);   // the customer's code sheet (open at once in the rider-door-code preview)
@@ -224,9 +236,10 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
     if (dropCodeOn && method) { setDoor({ id: o.id, method }); return; }   // the customer's code switch is on: the code sheet delivers
     if (await save(o, () => apiClient.updateTripStatus(o.id, "delivered", method))) finish(o, method);
   };
-  // ponytail: no server code check in native yet; any 4 digits mark Delivered. Swap for the web verify RPC when api-client has it.
-  // It ends the flow itself: once the order is Delivered it leaves the jobs, so the sheet is gone before it could call back.
-  const verifyAndDeliver = (o: Order, method?: DoorMethod) => async () => {
+  // Live builds check the customer's code on the server (web riderDeliver: the right code delivers with the way it was paid);
+  // the stand-in takes any code. It ends the flow itself: once Delivered the order leaves the jobs, so the sheet is gone.
+  const verifyAndDeliver = (o: Order, method?: DoorMethod) => async (code: string) => {
+    if (apiClient.live) { const a = await liveCodes.riderDeliver(o.id, code, method ?? "cash"); if (a.kind === "ok") finish(o, method); return a; }
     if (!(await save(o, () => apiClient.updateTripStatus(o.id, "delivered", method)))) return { kind: "net" as const };
     finish(o, method);
     return { kind: "ok" as const };
@@ -683,12 +696,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       </InkSheet>
       {moneyOpen && moneyOrder && (
         <MoneyNotCollectedSheet short={orderNo(moneyOrder)} amount={money(total(moneyOrder))} busy={busyId === moneyOrder.id} error={error} onClose={() => setMoneyOpen(false)}
-          // ponytail: the order is saved as Delivered, but the reason and the note are dropped; the native Order has no money-due fields (web: money_due_reason, money_due_note).
-          onSubmit={() => { if (dropCodeOn) { setMoneyOpen(false); setMoneyCode(true); } else void deliver(moneyOrder); }} />
+          // Story 1319: live builds save the reason and the note with the order (web riderMoneyNotCollected); with the customer's code on, the code sheet sends them.
+          onSubmit={(reason, note) => { setMoneyWhy({ reason, note }); if (dropCodeOn) { setMoneyOpen(false); setMoneyCode(true); } else void (async () => { if (await save(moneyOrder, () => apiClient.moneyNotCollected(moneyOrder.id, reason, note))) finish(moneyOrder); })(); }} />
       )}
       {moneyCode && moneyOrder && (
         <DoorCodeSheet orderId={moneyOrder.id} short={orderNo(moneyOrder)} supportPhone={supportPhone} onClose={() => setMoneyCode(false)}
-          verify={verifyAndDeliver(moneyOrder)} onDelivered={() => {}} />
+          verify={apiClient.live && moneyWhy ? async (code) => { const a = await liveCodes.riderMoneyDue(moneyOrder.id, code, moneyWhy.reason, moneyWhy.note); if (a.kind === "ok") finish(moneyOrder); return a; } : verifyAndDeliver(moneyOrder)} onDelivered={() => {}} />
       )}
       {door && doorOrder && (
         <DoorCodeSheet orderId={doorOrder.id} short={orderNo(doorOrder)} supportPhone={supportPhone} onClose={() => setDoor(null)}

@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
-import { apiClient, liveOrders } from "@goserve/api-client";
+import { apiClient, liveCodes, liveOrders } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 
 export interface PlacedScreenProps {
@@ -243,7 +243,15 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
 
   const riderPhone = (status === "out_for_delivery" || status === "ready" ? order.riderPhone : null) || null;
   const mapUrl = status === "out_for_delivery" ? riderLink(order) : null;
-  const code = status === "out_for_delivery" && dropCode && /^\d{4,6}$/.test(dropCode) ? dropCode : null;
+  // Story 1668/1941 (live builds): the drop code is read while the order is on the way, every 30 s until one comes (web useDeliveryCode).
+  const [liveCode, setLiveCode] = useState<string | null>(null);
+  useEffect(() => {
+    setLiveCode(null);
+    if (!apiClient.live || status !== "out_for_delivery") return;
+    return liveCodes.pollCode(() => liveCodes.dropCode(order.id), setLiveCode);
+  }, [order.id, status]);
+  const shownCode = dropCode ?? liveCode;
+  const code = status === "out_for_delivery" && shownCode && /^\d{4,6}$/.test(shownCode) ? shownCode : null;
 
   const at = FLOW.indexOf(status);
   const start = Math.max(0, Math.min(at - Math.floor(ROWS / 2), FLOW.length - ROWS));

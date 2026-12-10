@@ -28,7 +28,7 @@ import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, ty
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
-import { changeStatus, declineOrder, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
+import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
@@ -442,6 +442,7 @@ export class GoServeApiClient {
 
   async cancelOrder(orderId: string, reason?: string): Promise<void> {
     if (this.live && this.staff?.column === "kitchen_id" && reason !== undefined) { await declineOrder(orderId, reason); return; }   // story 934: the kitchen declines with a reason
+    if (this.live && this.staff?.column === "rider_id") { if (!(await riderRefused(orderId))) throw new Error("Could not save. Try again."); return; }   // the rider: refused or not there
     if (this.live) {   // the customer's cancel (web App.tsx cancelOrder); a refusal throws CancelError with our line
       const row = await cancelMyOrder(orderId);
       if (row) this.heard(row);
@@ -472,6 +473,13 @@ export class GoServeApiClient {
 
   async getRiderProfile(): Promise<RiderProfile> {
     return { ...this.rider };
+  }
+
+  /** Story 1319 (live): the food was handed over, the money did not come; the order is delivered with the money-due mark. */
+  async moneyNotCollected(orderId: string, reason: string, note: string | null): Promise<void> {
+    if (!this.live) return this.updateTripStatus(orderId, "delivered");
+    const failed = await riderMoneyNotCollected(orderId, reason, note);
+    if (failed) throw new Error(failed);
   }
 
   async setRiderDuty(status: RiderDutyStatus): Promise<RiderProfile> {

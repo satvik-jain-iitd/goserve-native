@@ -186,3 +186,16 @@ export const adminSave = {
     return { line: typeof d?.message === "string" ? d.message : "Could not save. Try again." };
   },
 };
+
+/** The assigned rider ends an order on the way: the customer refused or was not there (web signals.ts riderRefused). */
+export async function riderRefused(orderId: string, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<boolean> {
+  const { error } = await c.rpc("rider_refused", { p_order: orderId });
+  return !error;
+}
+/** Story 1319: handed over, but the money did not come. Null when saved; else the refusal word or "failed". */
+export async function riderMoneyNotCollected(orderId: string, reason: string, note: string | null, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<string | null> {
+  const { data, error } = await c.rpc("rider_money_not_collected_v1", { p_order: orderId, p_reason: reason, p_note: note });
+  if (error) return "failed";
+  const r = data as { ok?: boolean; error?: string } | null;
+  return r?.ok ? null : r?.error ?? "failed";
+}

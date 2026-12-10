@@ -77,3 +77,24 @@ test("the admin's lines: offline is not a refusal; the database's word becomes o
   assert.equal(adminMessage({ message: "something else" }), "That did not work. Try again.");
   assert.equal(istDayStart(new Date("2026-12-10T20:00:00Z")), "2026-12-10T18:30:00.000Z");   // 01:30 in India on the 11th: the day began 18:30 UTC on the 10th
 });
+
+test("the codes (web handoverCode/deliveryCode): only a 4 to 6 digit code is a code; each answer becomes one kind", async () => {
+  const { pickupCode, dropCode, kitchenHandover, riderDeliver, parseCodeLength, pollCode } = await import("./liveCodes");
+  const rpc = (answers: Record<string, unknown>) => ({ rpc: async (fn: string) => (fn in answers ? { data: answers[fn], error: null } : { data: null, error: { message: "x" } }) });
+  assert.equal(await pickupCode("o1", rpc({ pickup_code_on: true, order_code_v1: { ok: true, role: "rider", pickup_code: "482913" } }) as never), "482913");
+  assert.equal(await pickupCode("o1", rpc({ pickup_code_on: false, order_code_v1: { ok: true, role: "rider", pickup_code: "482913" } }) as never), null);   // switch off: no box
+  assert.equal(await pickupCode("o1", rpc({ pickup_code_on: true, order_code_v1: { ok: true, role: "kitchen", pickup_code: "482913" } }) as never), null);
+  assert.equal(await dropCode("o1", rpc({ order_code_v1: { ok: true, drop_code: "12ab" } }) as never), null);
+  assert.equal(await dropCode("o1", rpc({ order_code_v1: { ok: true, drop_code: "4821" } }) as never), "4821");   // an order made before story 1942 keeps 4
+  assert.deepEqual(await kitchenHandover("o1", "111111", rpc({ kitchen_handover_v1: { ok: false, error: "wrong_code" } }) as never), { kind: "wrong" });
+  assert.deepEqual(await riderDeliver("o1", "111111", "cash", rpc({ rider_deliver_v1: { ok: false, error: "code_locked" } }) as never), { kind: "locked" });
+  assert.deepEqual(await riderDeliver("o1", "111111", "cash", rpc({}) as never), { kind: "net" });
+  assert.equal(parseCodeLength(4), 4);
+  assert.equal(parseCodeLength(7), 6);
+  assert.equal(parseCodeLength("4"), 6);
+  // pollCode: reads at once, then again until a code comes
+  let n = 0;
+  const got = await new Promise<string>((done) => { pollCode(async () => (++n < 3 ? null : "654321"), done, 5); });
+  assert.equal(got, "654321");
+  assert.equal(n, 3);
+});

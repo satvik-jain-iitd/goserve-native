@@ -1,20 +1,29 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { AppState, View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
-import { apiClient } from "@goserve/api-client";
+import { apiClient, liveCodes } from "@goserve/api-client";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
 import { KitchenScreen } from "./screens/KitchenScreen";
 
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
-// ponytail: the admin's settings row is not read in native yet, and the mock has no code to check against. Upgrade: read the switch and the code from Supabase.
+// Live builds read the switch from the server (below).
 const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
 
 export const App: React.FC = () => {
   // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
   React.useState(() => apiClient.useStore(appStore()));
+  // Live builds read the admin's code switch (web useCodeSwitch: at start and when the app comes back to the front); any failed read is off.
+  const [codeOn, setCodeOn] = React.useState(codesOn);
+  React.useEffect(() => {
+    if (!apiClient.live) return;
+    const read = () => void liveCodes.codeSwitch("pickup_code_on").then(setCodeOn);
+    read();
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") read(); });
+    return () => sub.remove();
+  }, []);
   return (
     <SafeAreaProvider>
       <InkBlurRoot>
@@ -27,7 +36,7 @@ export const App: React.FC = () => {
         <InkStatusBar />
         <InkParityScreens screens={KITCHEN_PARITY}>
           <KitchenGate>
-            {(gate) => <KitchenScreen gate={gate} pickupCodeOn={codesOn} />}
+            {(gate) => <KitchenScreen gate={gate} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
           </KitchenGate>
         </InkParityScreens>
       </View>
