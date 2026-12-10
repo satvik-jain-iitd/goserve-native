@@ -6,6 +6,7 @@ import React from "react";
 import type { Order } from "@goserve/domain-models";
 import { RiderScreen } from "./screens/RiderScreen";
 import { RiderBands } from "./screens/RiderGate";
+import { bubbleFeed } from "./lib/bubble";
 
 const today = (hm: string) => { const d = new Date(); d.setHours(Number(hm.slice(0, 2)), Number(hm.slice(3)), 0, 0); return d.toISOString(); };
 const gate = (name: string, extra: object = {}) => ({ riderId: "r1", name, phone: "9810011223", online: true, flipOnline: async () => {}, signOut: () => {}, ...extra });
@@ -18,6 +19,12 @@ const order = (id: string, status: Order["status"], more: Partial<Order> = {}): 
 const house = (o: Order, n: number) => ({ ...o, address: { ...o.address, houseNumber: `House ${n}`, streetName: "Lajpat Nagar II" } }) as Order;
 const kitchen = { lat: 28.55, lng: 77.2, phone: "+911140000000", closes: "23:59" };
 const collectSet = { initialOrders: [order("0f0f0f0f", "arriving")], initialTold: { "0f0f0f0f-0000": today("09:00") }, methods: ["cash", "upi_door"] as ("cash" | "upi_door")[], qrUrl: null, kitchen };
+
+/** The rider bubble's pictures (DEC-29, native only): the gate's online, which the bubble needs, without the gate. */
+const OnlineBubble: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  React.useEffect(() => { bubbleFeed.set({ online: true }); return () => bubbleFeed.set({ online: false }); }, []);
+  return children;
+};
 
 /** Web's state name (without "rider-") to what the app draws. */
 export const RIDER_PARITY: Record<string, () => React.ReactElement> = {
@@ -43,5 +50,8 @@ export const RIDER_PARITY: Record<string, () => React.ReactElement> = {
   today: () => <RiderScreen gate={gate("Amit Kumar")} kitchen={kitchen} initialTab="today" initialOrders={[order("0f0f0f0f", "delivered", { customerName: "", actualDeliveryTime: today("09:00") })]} />,
   me: () => <RiderScreen gate={gate("Amit Kumar")} kitchen={kitchen} initialTab="me" initialOrders={[]} />,
   // the customer's code is on, Took cash opens the code sheet (web's rider-door-code.spec DC1)
+  // The rider bubble (DEC-29; no web state): the one ask before the first Go online, and the pick-up over the home screen
+  "bubble-ask": () => <RiderScreen gate={gate("Amit Kumar", { online: false })} initialOrders={[]} initialTab="job" kitchen={kitchen} initialView={{ bubbleAsk: true }} />,
+  bubble: () => <OnlineBubble><RiderScreen gate={gate("Amit Kumar")} initialOrders={[order("0f0f0f0f", "ready_for_pickup")]} kitchen={{ ...kitchen, name: "Thali Ghar CP" }} /></OnlineBubble>,
   "door-code": () => <RiderScreen gate={gate("Amit Kumar")} {...collectSet} dropCodeOn initialView={{ collectId: "0f0f0f0f-0000", doorOpen: true }} />,
 };

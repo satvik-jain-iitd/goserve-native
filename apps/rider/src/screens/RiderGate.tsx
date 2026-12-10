@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, appStore, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiClient, googleWebClientId, liveAuth, liveStaff, realtimeBus } from "@goserve/api-client";
 import { askGoogle } from "@goserve/native-google";
 import { shareDutyPlace } from "../lib/dutyPlace";
+import { bubbleFeed, bubbleSwitch } from "../lib/bubble";
 import Svg, { Path } from "react-native-svg";
 
 export type RiderGateState = {
@@ -124,6 +125,13 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     if (!live || !isOnline) { setLocOff(false); return; }
     return shareDutyPlace({ spot: () => setLocOff(false), off: (denied) => { if (denied) setLocOff(true); } });
   }, [live, isOnline, front]);
+
+  // The rider bubble (DEC-29) shows only while online, and warns while the location line shows; the screen sends the job.
+  useEffect(() => { bubbleFeed.switchOn(bubbleSwitch(appStore())); }, []);
+  useEffect(() => {
+    bubbleFeed.set({ online: isOnline, locOff });
+    return () => bubbleFeed.set({ online: false });
+  }, [isOnline, locOff]);
 
   useEffect(() => {
     if (live || !isOnline) return;

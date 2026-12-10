@@ -2,10 +2,10 @@
 // one delivery in hand (Delivery), today's cash (Today), and Me.
 import { webStatus as sharedWebStatus } from "@goserve/domain-models";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking, Image, BackHandler, Platform, type ViewStyle } from "react-native";
+import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking, Image, BackHandler, Platform, AppState, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  InkButton, InkIcon, InkSheet, InkSheetHead, InkSlip, InkSlipRule, InkStatusBar, InkTabs, inkType, pageTop, sheetLayout, slipLayout, useInk,
+  InkButton, InkIcon, InkSheet, InkSheetHead, InkSlip, InkSlipRule, InkStatusBar, InkSwitch, InkTabs, appStore, inkType, pageTop, sheetLayout, slipLayout, useInk,
   type InkTab, type InkTokens,
 } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
@@ -13,11 +13,13 @@ import { liveCodes, liveStaff, apiClient, realtimeBus } from "@goserve/api-clien
 import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
+import { bubbleAllowed, openBubbleSetting, watchBubble, type BubbleAllowed } from "@goserve/native-rider-location";
+import { bubbleAsked, bubbleFeed, bubbleSwitch, markBubbleAsked, saveBubbleSwitch, type BubbleJob } from "../lib/bubble";
 import DoorCodeSheet from "./DoorCodeSheet";
 
 export type RiderTab = "job" | "today" | "me";
 export type DoorMethod = "cash" | "upi_door";
-export type KitchenCard = { lat?: number | null; lng?: number | null; phone?: string | null; closes?: string | null };
+export type KitchenCard = { name?: string | null; lat?: number | null; lng?: number | null; phone?: string | null; closes?: string | null };
 
 // ---- The pure part, a port of web origin/main:app/src/lib/kitchen.ts, rider.ts and riderMap.ts on the native Order ----
 
@@ -112,7 +114,7 @@ export interface RiderScreenProps {
   initialOrders?: Order[];
   initialTab?: RiderTab;
   /** A warm start on the Delivered slip or on Collect payment (tests). */
-  initialView?: { doneId?: string; collectId?: string; moneyOpen?: boolean; doorOpen?: boolean };
+  initialView?: { doneId?: string; collectId?: string; moneyOpen?: boolean; doorOpen?: boolean; bubbleAsk?: boolean };
   /** How orders were paid at the door, and when Arriving was told (a preview or a test). */
   initialPaid?: Paid;
   initialTold?: Record<string, string>;
@@ -149,7 +151,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   kitchen = DEFAULT_KITCHEN, supportPhone = null, onFeedback, testID = "rider-screen",
 }) => {
   const insets = useSafeAreaInsets();
-  const { tokens } = useInk();
+  const { tokens, theme } = useInk();
   const [tab, setTab] = useState<RiderTab>(() => initialTab ?? getInitialRiderTab());
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [loading, setLoading] = useState(!initialOrders);
@@ -316,6 +318,60 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { payBack(); return true; });
     return () => sub.remove();
   }, [onPay, !!changing]);
+
+  // ---- The rider bubble (DEC-29, DEC-30): the step in hand, over the rider's map while GoServe is not on the screen ----
+  const [front, setFront] = useState(AppState.currentState !== "background");
+  const [allow, setAllow] = useState<BubbleAllowed>(() => (Platform.OS === "android" ? bubbleAllowed() : "never"));
+  const [bubbleOn, setBubbleOn] = useState(() => bubbleSwitch(appStore()));
+  const [bubbleAsk, setBubbleAsk] = useState(initialView?.bubbleAsk ?? false);
+  useEffect(() => {   // back from Android's list of apps: the switch row shows what was chosen there
+    const sub = AppState.addEventListener("change", (st) => {
+      setFront(st === "active");
+      if (st === "active" && Platform.OS === "android") setAllow(bubbleAllowed());
+    });
+    return () => sub.remove();
+  }, []);
+  const seen = useRef<Set<string>>(new Set());   // the jobs the rider has had on the screen
+  const [unseen, setUnseen] = useState<string[]>([]);
+  const jobIds = jobs.map((o) => o.id).join(",");
+  useEffect(() => {
+    const ids = jobIds ? jobIds.split(",") : [];
+    if (front) { ids.forEach((id) => seen.current.add(id)); setUnseen([]); return; }
+    setUnseen(ids.filter((id) => !seen.current.has(id)));
+  }, [front, jobIds]);
+  const bubbleJob: BubbleJob | null = job ? (() => {
+    const d = isReady(job) ? null : doorOf(job);
+    return {
+      id: job.id, no: orderNo(job), status: isReady(job) ? "ready" : "out_for_delivery",
+      customer: job.customerName || null, address: addressLine(job) || null, phone: job.customerPhone ? job.customerPhone.replace(/\s+/g, "") : null,
+      items: job.items.map((x) => `${x.quantity} × ${x.name}`).join(", "), money: money(total(job)), paidOnline: paidOnline(job),
+      step: (d?.step ?? 1) as 1 | 2 | 3, awayText: d?.awayText ?? null,
+    };
+  })() : null;
+  const readyTrip = jobs.filter(isReady);
+  const bubbleFacts = {
+    fresh: !!job && unseen.includes(job.id), count: unseen.length,
+    kitchenName: kitchen?.name ?? null, kitchenPhone: kitchen?.phone ?? null, job: bubbleJob,
+    packets: job && isReady(job) && readyTrip.length > 1 ? { n: readyTrip.length, nos: readyTrip.map(orderNo), money: money(readyTrip.reduce((n, o) => n + total(o), 0)) } : null,
+    pickupCode: job && isReady(job) && readyTrip.length <= 1 ? pickupCode : null, night: theme === "night",
+  };
+  const bubbleKey = JSON.stringify(bubbleFacts);
+  useEffect(() => { bubbleFeed.set(bubbleFacts); }, [bubbleKey]);
+  useEffect(() => () => bubbleFeed.set({ job: null, fresh: false, count: 0 }), []);
+  useEffect(() => watchBubble({ open: () => { setTab("job"); setPast(null); } }), []);
+  const flipBubble = (v: boolean) => { saveBubbleSwitch(appStore(), v); bubbleFeed.switchOn(v); setBubbleOn(v); };
+  /** Go online; the first time on an Android phone that can have it, the one ask comes first (board "the one ask"). */
+  const goOnline = () => {
+    if (!gate) return;
+    if (Platform.OS === "android" && bubbleOn && allow === "no" && !bubbleAsked(appStore())) { setBubbleAsk(true); return; }
+    void gate.flipOnline();
+  };
+  const answerAsk = (open: boolean) => {
+    markBubbleAsked(appStore());
+    setBubbleAsk(false);
+    if (open) openBubbleSetting();
+    void gate?.flipOnline();
+  };
 
   const L = riderLayout(tokens);
   const slipL = slipLayout(tokens);
@@ -523,7 +579,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
             {todayLine}
           </View>
         </View>
-        {bottom(<InkButton label="Go online" onPress={() => void gate.flipOnline()} testID="go-online" />)}
+        {bottom(<InkButton label="Go online" onPress={goOnline} testID="go-online" />)}
       </>
     );
     return (   // R4
@@ -677,6 +733,16 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       {tab === "me" && (   // board MC1: rows only; going online or offline lives on the Delivery tab
         <ScrollView style={L.grow} contentContainerStyle={L.today}>
           <View style={L.row}><Text style={L.rowText}>Phone</Text><Text style={L.rowSub}>{gate?.phone || "Not saved yet"}</Text></View>
+          {Platform.OS === "android" && (   // board "Me, the bubble setting": on, off in Android's list, or a phone that cannot have it
+            <View style={L.row} testID="bubble-row">
+              <View style={L.rowWords}>
+                <Text style={L.rowText}>Bubble over your map</Text>
+                <Text style={L.rowSub}>{allow === "yes" ? "While you are online" : allow === "no" ? "Off in Android's settings" : "Not on this phone"}</Text>
+              </View>
+              {allow === "yes" && <InkSwitch value={bubbleOn} onValueChange={flipBubble} label="Bubble over your map" testID="bubble-switch" />}
+              {allow === "no" && linkBtn("Turn on", openBubbleSetting, { testID: "bubble-turn-on" })}
+            </View>
+          )}
           {typeof kitchen?.lat === "number" && typeof kitchen?.lng === "number" && (
             <Pressable style={L.row} onPress={() => void Linking.openURL(mapsTo(kitchen.lat!, kitchen.lng!))} accessibilityRole="link">
               <Text style={L.rowText}>Kitchen ka raasta</Text><Text style={L.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
@@ -700,6 +766,15 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
         <View style={L.pair}>   {/* rule 29: two opposite answers, half the width each, forward (Yes) on the right */}
           <InkButton variant="ghost" label="Back" onPress={() => setDoorAsk(null)} style={L.half} />
           <InkButton label="Yes" onPress={() => { if (asked) { setDoorTap(asked.id); if (apiClient.live) void liveStaff.riderAtDoor(asked.id, doorAsk?.away ?? null); } setDoorAsk(null); }} style={L.half} />
+        </View>
+      </InkSheet>
+      <InkSheet label="Keep GoServe on top of your map" visible={bubbleAsk} onClose={() => answerAsk(false)} testID="bubble-ask">
+        <InkSheetHead title="Keep GoServe on top of your map" onClose={() => answerAsk(false)} />
+        <Text style={sheetLayout(tokens).lead}>While you are online, a small GoServe button stays over your map. Tap it to see the trip or to come back here.</Text>
+        <Text style={L.askNote}>Android opens a list of apps. Find GoServe there, turn it on, then come back.</Text>
+        <View style={L.pair}>
+          <InkButton variant="ghost" label="Not now" onPress={() => answerAsk(false)} style={L.half} testID="bubble-not-now" />
+          <InkButton label="Open the setting" onPress={() => answerAsk(true)} style={L.half} testID="bubble-open-setting" />
         </View>
       </InkSheet>
       <InkSheet label="Not delivered?" visible={!!refuse} onClose={() => setRefuse(null)} testID="refuse-sheet">
@@ -823,6 +898,8 @@ export const riderLayout = ({ color, size, shadow }: InkTokens) =>
     rowLabel: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
     rowText: { flexShrink: 1, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     rowSub: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
+    rowWords: { flexShrink: 1, gap: 2, paddingVertical: 8 },
+    askNote: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, marginBottom: 16 },
     rowSubFirst: { fontFamily: inkType("mono", 600, 12, 17.4).fontFamily, fontWeight: inkType("mono", 600, 12, 17.4).fontWeight },
     rowEnd: { marginLeft: "auto", alignItems: "flex-end", gap: 2 },
     rowAmount: { ...inkType("mono", 400, 16, 23.2), color: color.mdOnSurface },

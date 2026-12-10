@@ -97,3 +97,11 @@ appId: in.goserve.rider
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 53-rider-door-code
+# The rider bubble's one ask (DEC-29, no web state); the bubble itself is photographed by .maestro/rider-bubble.
+- openLink: goserve-rider://parity?screen=bubble-ask
+- extendedWaitUntil:
+    visible: '.*Keep GoServe on top of your map.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 54-rider-bubble-ask

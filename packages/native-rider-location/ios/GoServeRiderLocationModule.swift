@@ -5,7 +5,7 @@ import ExpoModulesCore
 public class GoServeRiderLocationModule: Module {
   public func definition() -> ModuleDefinition {
     Name("GoServeRiderLocation")
-    Events("onSpot", "onOff", "onSend", "onNeedToken")
+    Events("onSpot", "onOff", "onSend", "onNeedToken", "onBubbleOpen", "onBubbleHidden")
     Function("start") { (_ o: [String: Any]) -> Bool in
       return false
     }
@@ -15,6 +15,14 @@ public class GoServeRiderLocationModule: Module {
     }
     Function("running") { () -> Bool in
       return false
+    }
+    // The rider bubble is Android only (an iPhone app cannot draw over other apps); the rider app shows nothing for it.
+    Function("setBubble") { (_ s: [String: Any]?) -> Void in
+    }
+    Function("bubbleAllowed") { () -> String in
+      return "never"
+    }
+    Function("openBubbleSetting") { () -> Void in
     }
   }
 }

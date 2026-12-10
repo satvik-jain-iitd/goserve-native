@@ -67,8 +67,14 @@ ENVS=(); [ -n "${E2E_CUSTOMER_EMAIL:-}" ] && ENVS+=(-e "E2E_CUSTOMER_EMAIL=$E2E_
 if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; then
   touch "$OUT/.before-maestro"
   (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test "${ENVS[@]}" --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/$FLOWS") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
+  # The rider bubble (DEC-29) is drawn over other apps. Android's own switch for it is set here, as a rider sets it in
+  # Settings ("display over other apps"), and a second flow photographs it over the home screen.
+  if [ "$APP" = "rider" ] && [ "${MODE:-parity}" != "live" ] && [ -d "$GITHUB_WORKSPACE/.maestro/rider-bubble" ]; then
+    adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow >> "$OUT/device.txt" 2>&1
+    (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test --test-output-dir "$OUT/maestro-bubble" "$GITHUB_WORKSPACE/.maestro/rider-bubble") >> "$OUT/maestro.log" 2>&1 || echo "BUBBLE FLOW FAILED" >> "$OUT/maestro.log"
+  fi
   # Maestro's own pictures: the first run found none under the folder it ran in, so collect them from where it may put them.
-  find "$OUT/maestro" "$GITHUB_WORKSPACE/.maestro" "$GITHUB_WORKSPACE" "$HOME/.maestro/tests" -maxdepth 6 -name "*.png" -newer "$OUT/.before-maestro" -not -path "*/node_modules/*" -not -path "*/android/*" 2>/dev/null | sort -u | while read -r f; do
+  find "$OUT/maestro" "$OUT/maestro-bubble" "$GITHUB_WORKSPACE/.maestro" "$GITHUB_WORKSPACE" "$HOME/.maestro/tests" -maxdepth 6 -name "*.png" -newer "$OUT/.before-maestro" -not -path "*/node_modules/*" -not -path "*/android/*" 2>/dev/null | sort -u | while read -r f; do
     [ -e "$OUT/$(basename "$f")" ] || cp "$f" "$OUT/$(basename "$f")"
     echo "picture from maestro: $f" >> "$OUT/maestro.log"
   done

@@ -19,6 +19,9 @@ type Native = {
   setToken(t: string): void;
   stop(): void;
   running(): boolean;
+  setBubble?(s: Record<string, unknown> | null): void;
+  bubbleAllowed?(): string;
+  openBubbleSetting?(): void;
   addListener(event: string, f: (e: Record<string, unknown>) => void): Sub;
 };
 const native: Native | null = Platform.OS === "android" || Platform.OS === "ios"
@@ -51,3 +54,41 @@ export function setDutyToken(t: string, n: Native | null = native): void {
 }
 
 export type { Native as DutyNative };
+
+// ---- The rider bubble over other apps (DEC-29): drawn by the phone, from the state the rider app sends ----
+
+export type BubbleStep = "waiting" | "new" | "pickup" | "code" | "packets" | "far" | "near" | "door" | "location";
+export type BubbleCard = {
+  kicker: string; no: string | null; title: string; lines: string[];
+  moneyLabel: string | null; money: string | null; code: string | null;
+  callLabel: string | null; call: string | null;
+};
+export type BubbleState = {
+  step: BubbleStep; pill: string | null; warn: boolean; count: number;
+  card: BubbleCard | null; orderId: string | null; night: boolean;
+};
+/** yes: Android allows it; no: the rider has not turned it on yet; never: this phone cannot (Android Go), or not Android. */
+export type BubbleAllowed = "yes" | "no" | "never";
+
+/** Show this state when GoServe is not on the screen; null takes the bubble away. */
+export function setDutyBubble(s: BubbleState | null, n: Native | null = native): void {
+  try { n?.setBubble?.(s as unknown as Record<string, unknown> | null); } catch { /* no bubble here */ }
+}
+export function bubbleAllowed(n: Native | null = native): BubbleAllowed {
+  if (!n) return "never";   // the iPhone module answers "never" itself
+  try { const a = n.bubbleAllowed?.(); return a === "yes" || a === "no" ? a : "never"; } catch { return "never"; }
+}
+/** Android's list of apps that may show over others (Android 11+ opens the list, not GoServe's own page). */
+export function openBubbleSetting(n: Native | null = native): void {
+  try { n?.openBubbleSetting?.(); } catch { /* no setting here */ }
+}
+/** The bubble's taps: Open GoServe (the app comes to the front on that order) and the drag to the cross. */
+export function watchBubble(h: { open?(orderId: string | null): void; hidden?(): void }, n: Native | null = native): () => void {
+  if (!n) return () => {};
+  const subs: Sub[] = [];
+  try {
+    subs.push(n.addListener("onBubbleOpen", (e) => h.open?.(typeof e.orderId === "string" ? e.orderId : null)));
+    subs.push(n.addListener("onBubbleHidden", () => h.hidden?.()));
+  } catch { /* no events */ }
+  return () => subs.forEach((s) => s.remove());
+}

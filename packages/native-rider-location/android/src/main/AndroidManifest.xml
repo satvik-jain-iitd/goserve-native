@@ -6,6 +6,9 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- The rider bubble (DEC-29): the rider turns it on in Android's own list ("display over other apps"); one buzz on a new trip. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.VIBRATE" />
   <application>
     <!-- stopWithTask: closing the app from the recent apps ends the sharing, as closing web's tab does. -->
     <service

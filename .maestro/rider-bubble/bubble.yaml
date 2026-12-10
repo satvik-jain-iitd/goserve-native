@@ -1,0 +1,28 @@
+# The rider bubble over another app (DEC-29, design canvas "GoServe rider bubble"). Runs after the rider's screens, once the
+# rig has set Android's own "display over other apps" switch for GoServe (the rider sets it in Settings). GoServe goes to
+# the back on a pick-up; the bubble stays over the phone's home screen; a tap opens the card; Open GoServe comes back.
+appId: in.goserve.rider
+---
+- launchApp
+- openLink: goserve-rider://parity?screen=bubble
+- extendedWaitUntil:
+    visible: '.*Deliver to.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 55-rider-bubble
+# The bubble sits on the right edge, a third of the way down (Bubble.kt): 4 dp in, 80 dp tall, at 35% of the height.
+- tapOn:
+    point: "89%,39%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 56-rider-bubble-card
+- tapOn:
+    text: "Open GoServe"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 57-rider-bubble-open

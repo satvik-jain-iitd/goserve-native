@@ -17,13 +17,13 @@ const codesOn = typeof window !== "undefined" && !!window.location?.search && ne
 const RiderReads: React.FC<{ gate: React.ComponentProps<typeof RiderScreen>["gate"]; dropCodeOn: boolean }> = ({ gate, dropCodeOn }) => {
   // Live builds: what web's rider screen reads besides the orders (the admin's past days, the ways to collect, the UPI QR,
   // the kitchen, the support number). The stand-in keeps the screen's own defaults.
-  const [reads, setReads] = React.useState<{ pastDays: number | "fail" | null; methods?: ("cash" | "upi_door")[]; qrUrl?: string | null; kitchen?: { lat?: number | null; lng?: number | null; phone?: string | null; closes?: string | null } | null; supportPhone?: string | null }>({ pastDays: null });
+  const [reads, setReads] = React.useState<{ pastDays: number | "fail" | null; methods?: ("cash" | "upi_door")[]; qrUrl?: string | null; kitchen?: { name?: string | null; lat?: number | null; lng?: number | null; phone?: string | null; closes?: string | null } | null; supportPhone?: string | null }>({ pastDays: null });
   const readPast = React.useCallback(() => { void liveStaff.readPastDays().then((d) => setReads((r) => ({ ...r, pastDays: d })), () => setReads((r) => ({ ...r, pastDays: "fail" }))); }, []);
   React.useEffect(() => {
     if (!apiClient.live) return;
     readPast();
     void Promise.all([liveStaff.readRiderQr(), apiClient.getDoorMethods(), liveStaff.fetchOnlyKitchen().catch(() => null), apiClient.supportPhone()]).then(([q, m, k, phone]) => {
-      setReads((r) => ({ ...r, qrUrl: q.ok ? q.url : null, methods: q.ok ? m : [], kitchen: k ? { lat: k.lat, lng: k.lng, phone: k.phone, closes: k.closes_at?.slice(0, 5) ?? null } : undefined, supportPhone: phone }));
+      setReads((r) => ({ ...r, qrUrl: q.ok ? q.url : null, methods: q.ok ? m : [], kitchen: k ? { name: k.name, lat: k.lat, lng: k.lng, phone: k.phone, closes: k.closes_at?.slice(0, 5) ?? null } : undefined, supportPhone: phone }));
     });
   }, [readPast]);
   return <RiderScreen gate={gate} dropCodeOn={dropCodeOn} {...(apiClient.live ? reads : {})} onRetryPastDays={readPast} />;
