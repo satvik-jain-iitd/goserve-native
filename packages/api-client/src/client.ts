@@ -39,7 +39,7 @@ export const quoteToPricing = (q: Quote): PricingBreakdown => {
   return { itemTotal, deliveryFee, packagingFee, platformFee: 0, gstAmount, tipAmount: 0, discountAmount, appliedCoupon: q.coupon?.code, grandTotal };
 };
 /** The bill as the server priced it, or why there is none ("offline": no internet; "server": reached, no price). */
-export type LiveQuote = { ok: true; pricing: PricingBreakdown; paise: number } | { ok: false; failure: "offline" | "server"; error: string };
+export type LiveQuote = { ok: true; pricing: PricingBreakdown; paise: number } | { ok: false; failure: "offline" | "server"; error: string; message?: string };   // message: the quote's own words (S26a)
 
 /** The server's placed order as the apps' Order: the bill the server keeps, the lines the customer had. */
 export const placedToOrder = (o: PlacedOrder, p: { items: OrderItem[]; address: DeliveryAddress; phone: string; name: string; note: string; paymentMethod: PaymentMethod; pricing: PricingBreakdown }): Order => ({
@@ -283,7 +283,7 @@ export class GoServeApiClient {
     const area = this.area ?? (await this.getArea());
     if (area.kind !== "ok" || !this.place) return { ok: false, failure: "server", error: "not_served" };
     const r = await fetchQuote({ kitchenId: area.kitchen.id, pin: this.place.pin, items: items.map((i) => ({ menu_item_id: i.menuItemId, qty: i.quantity })), code: code ?? null, none: !code, feeAsOf: this.fee?.as_of ?? null });
-    return r.ok ? { ok: true, pricing: quoteToPricing(r.quote), paise: r.quote.to_pay_paise } : { ok: false, failure: r.error === "network" ? "offline" : "server", error: r.error };
+    return r.ok ? { ok: true, pricing: quoteToPricing(r.quote), paise: r.quote.to_pay_paise } : { ok: false, failure: r.error === "network" ? "offline" : "server", error: r.error, message: r.message };
   }
   /** Place the order on the server (web App.tsx place): a real sign-in, the profile the kitchen and the rider read, then
    *  POST /orders with the price the customer saw and one key per bag. Throws PlaceError, PriceChanged or SessionEnded. */

@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
 import { liveOrder } from "@goserve/api-client";
-import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName, shownPhone, startPhone } from "./BillScreen";
+import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName, shownPhone, startPhone, codeLine, CODE_INVALID } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
 
 // Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
@@ -176,4 +176,11 @@ test("S19c shownPhone: a phone that comes late fills the field until the custome
   assert.equal(shownPhone("", "9811012345", false), "9811012345"); // it comes late: it fills the field
   assert.equal(shownPhone("98", "9811012345", true), "98");        // the customer typed: theirs stays
   assert.equal(shownPhone("", "9811012345", true), "");            // they cleared it: it stays empty
+});
+
+test("S26a codeLine (web lib/useOffers.ts 30, d7bd130): a refused code shows the quote's own words; none given, our line", () => {
+  assert.equal(codeLine("This code is only for your first order."), "This code is only for your first order.");
+  assert.equal(codeLine("  "), CODE_INVALID);
+  assert.equal(codeLine(""), CODE_INVALID);
+  assert.equal(codeLine(undefined), CODE_INVALID);
 });

@@ -18,6 +18,8 @@ import OfflineEmpty from "./OfflineEmpty";
 // Web lib/errorLines.ts: the server's words never reach the screen.
 export const TRY_LATER = "We could not place your order. Nothing was charged. Try again in a minute.";
 export const CODE_INVALID = "That code is not valid.";
+/** S26a, web lib/useOffers.ts 30 (d7bd130): a refused code shows the quote's own words; with none, our line. */
+export const codeLine = (message: string | undefined): string => message?.trim() || CODE_INVALID;
 export const NOTE_MAX = 200;
 export const isPhone = (text: string): boolean => /^[6-9]\d{9}$/.test(text);   // web lib/profile.ts
 /** Web App.tsx `dead` (story 619): the first dish on the Bill, in the Bill's order, that the menu marks sold out. */
@@ -321,7 +323,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
     setQuote(null);
     void apiClient.quote(items, couponCode).then((q) => {
       if (n !== asked.current) return;
-      if (!q.ok && q.error === "coupon_invalid") { setCodeError(CODE_INVALID); setCouponCode(undefined); return; }   // the next ask goes with no code
+      if (!q.ok && q.error === "coupon_invalid") { setCodeError(codeLine(q.message)); setCouponCode(undefined); return; }   // the next ask goes with no code
       setQuote(q);
     });
   };
@@ -340,7 +342,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
   const apply = (raw: string) => {
     const code = raw.trim().toUpperCase();
     if (live) { setCodeError(null); setCouponCode(code); return; }   // the server says whether it is good (the next quote)
-    // ponytail: web asks the server (the quote) if a code is good; here the local price maker is asked, so only the codes it knows pass.
+    // Mock only: live builds ask the server quote (above). The local price maker is asked here, so only the codes it knows pass.
     const ok = calculateCartPricing(items, 0, code).discountAmount > 0;
     setCodeError(ok ? null : CODE_INVALID);
     if (ok) setCouponCode(code);
@@ -384,7 +386,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       clearCart();
       onOrderPlaced();
     } catch {
-      setError(TRY_LATER); // ponytail: web has one line per refusal code (customerLine); the mock client throws no codes
+      setError(TRY_LATER); // mock only: the mock client throws no codes. Live builds show placeLine's line per code (web customerLine) above
     } finally {
       setSending(false);
     }
