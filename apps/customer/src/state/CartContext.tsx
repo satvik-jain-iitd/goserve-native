@@ -24,11 +24,17 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+/** FND-0192: the cart's first address. A live build starts with no place at all (every word empty, the no-point 0,0), so
+ *  no sample word (the city "Patna") reaches a real order's screens; the sample data keeps the sample address. */
+export const startAddress = (live: boolean): DeliveryAddress => live
+  ? { id: "", label: "Other", houseNumber: "", streetName: "", landmark: "", pincode: "", city: "", state: "", location: { latitude: 0, longitude: 0 }, contactName: "", contactPhone: "", deliveryInstructions: "" }
+  : MOCK_DELIVERY_ADDRESS;
+
 export const CartProvider: React.FC<{ children: React.ReactNode; initialItems?: CartItem[] }> = ({ children, initialItems }) => {
   const [items, setItems] = useState<CartItem[]>(initialItems ?? []);   // tests and previews start with a bill
   const [tipAmount, setTipAmount] = useState<number>(0);
   const [couponCode, setCouponCode] = useState<string | undefined>(undefined)   // no code is on the bill until the customer types one (web);
-  const [address, setAddress] = useState<DeliveryAddress>(MOCK_DELIVERY_ADDRESS);
+  const [address, setAddress] = useState<DeliveryAddress>(() => startAddress(apiClient.live));
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
 
   // Subscribe to realtime order updates when an order is active
