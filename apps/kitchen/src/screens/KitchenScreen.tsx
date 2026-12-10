@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { NoteBand, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { MenuItem, Order, OrderStatus } from "@goserve/domain-models";
-import { apiClient, realtimeBus } from "@goserve/api-client";
+import { apiClient, liveOrder, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
 import { startRing } from "@goserve/native-loud-alert";
 import { OrderSheet } from "./OrderSheet";
@@ -103,6 +103,11 @@ export const cashByRider = (today: Order[], all: Order[], handed: Set<string>): 
 };
 
 /** Today shows "19:00"; an order of another day shows "29 Nov 19:00". */
+/** FND-0189 (S20a), web App.tsx 769-790 and lib/orders.ts 69-71 (d7bd1305): a refused step shows the server's own line (or the
+ *  no-internet line); already_done means an earlier tap went through, so it is no error (null). Anything else: web's general line. */
+export const refusalLine = (e: unknown): string | null =>
+  e instanceof liveOrder.PlaceError && e.code === "already_done" ? null : e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.";
+
 export const ticketTime = (iso: string, now: number = Date.now()): string => {
   const d = new Date(iso);
   return d.toDateString() === new Date(now).toDateString() ? hhmm(iso) : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${hhmm(iso)}`;
@@ -209,8 +214,9 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
       await apiClient.updateTicketStatus(o.id, next.to);
       await load();
       if (openId) { setOpenId(null); if (next.to === "kitchen_accepted") setTab("cooking"); }
-    } catch {
-      setError("Could not save. Try again.");
+    } catch (e) {
+      const line = refusalLine(e);   // FND-0189: the server's own words
+      if (line) setError(line); else await load();
     } finally {
       setBusyId(null);
     }
@@ -222,8 +228,10 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
       await load();
       setOpenId(null);
       return null;
-    } catch {
-      return "Could not save. Try again.";
+    } catch (e) {
+      const line = refusalLine(e);   // FND-0189: the server's own words
+      if (line) return line;
+      await load(); setOpenId(null); return null;
     } finally {
       setBusyId(null);
     }
