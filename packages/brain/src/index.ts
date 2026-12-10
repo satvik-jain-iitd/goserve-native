@@ -4,4 +4,5 @@ export * from "./changeSpans";
 export * from "./factAt";
 export * from "./shownLine";
 export * from "./shownSummary";
+export * from "./stageMinutes";
 export * from "./time";
