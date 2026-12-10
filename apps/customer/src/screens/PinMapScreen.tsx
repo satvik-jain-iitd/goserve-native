@@ -1,11 +1,14 @@
-// The pin map and its address details: port of web PinMapScreen.tsx at 62d2cf4 (boards C6, C6b, C6d, C7, C9, ED1, A1p).
+// The pin map and its address details: port of web PinMapScreen.tsx at 62d2cf4 (boards C6, C6b, C6d, C7, C9, ED1, A1p),
+// and its server ask at d7bd1305 (FND-0168).
 // The map is the phone's own (DEC-06): Apple Maps on iPhone, Google Maps on Android, the tile map where neither can draw
 // (components/GoMap). Every size, colour and word on top of the map is web's (ui.css 752-797, 997-1000).
-// The flow is web's story 1500: a rest asks only whether a kitchen serves the place; the words of the place are looked up
-// once, on Confirm. A place no kitchen serves, with a real pin code, keeps the card and offers "Invite the founders here".
+// The flow is web's story 1500: a rest asks the server only whether a kitchen serves the place (live: liveMap.serveAt; the
+// sample data: the kitchen's own reach). A yes shows at once; a no says nothing yet (story 1393: the server decides by the
+// pin code); no answer shows the yellow "We could not check this place" and Try again (story 1426). The words of the place
+// are looked up once, on Confirm, and the pin code they read is asked again (story 1102). A place no kitchen serves, with a
+// real pin code, keeps the card and offers "Invite the founders here".
 // Not drawn: the kitchens on the map (web story 1138) and web's brown dot of the phone (the native map shows the phone's
-// own dot when the phone's place is known). The served check is local here, so web's "We could not check this place" and
-// its Try again never come.
+// own dot when the phone's place is known).
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, type TextInputProps, type ViewStyle, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,7 +16,9 @@ import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, useInk, type GoMapP
 import { placeIsServed } from "@goserve/shared-utils";
 import { reverseAddress } from "../lib/geo";
 import { apiClient, liveMap } from "@goserve/api-client";
-import { HUB, addressText, boxOf, cardWords, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinStrips, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
+import { HUB, addressText, boxOf, cardWords, confirmStep, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinStrips, serveAfterLookup, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
+
+type Serve = liveMap.Serve;
 
 export { pinLayout, pinPoint };
 export type PinPick = { at: Place; words: Looked | null };
@@ -31,9 +36,11 @@ export interface PinMapScreenProps {
   lookup?: (p: Place) => Looked | null;                // words known with no call (the kitchen's own point)
   reverse?: (p: Place) => Promise<Looked | null>;     // the map service's words for a point
   locate?: () => Promise<Place>;
-  serve?: (p: Place) => boolean;                       // does a kitchen serve this place
+  serve?: (p: Place, pin: string | null) => Promise<Serve | null>;   // does a kitchen serve this place; null = could not ask
   map?: React.ComponentType<GoMapProps>;               // the map box (the preview draws web's plain tile colour)
-  start?: { words?: Looked | null; open?: boolean };   // the words Confirm already found for the start place; open: the details are up (previews)
+  // Static tests: the words Confirm already found for the start place; open: the details are up; served: the answer already
+  // in for the start place (undefined: still asking; null: no answer).
+  start?: { words?: Looked | null; open?: boolean; served?: Serve | null };
 }
 
 const LOOKUP_MS = 6000;   // web story 1393: a lookup that never answers ends here
@@ -43,7 +50,7 @@ export function PinMapScreen(props: PinMapScreenProps) {
   return <PinFlow {...props} bottom={insets.bottom} />;
 }
 
-function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, here = null, onBack, onSearch, onSave, onUnserved, lookup = lookAt, reverse = apiClient.live ? liveMap.findAddress : reverseAddress, locate = currentPlace, serve = (p) => placeIsServed({ latitude: p.lat, longitude: p.lng }), map: MapBox, start, bottom }: PinMapScreenProps & { bottom: number }) {
+function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, here = null, onBack, onSearch, onSave, onUnserved, lookup = lookAt, reverse = apiClient.live ? liveMap.findAddress : reverseAddress, locate = currentPlace, serve = apiClient.live ? liveMap.serveAt : async (p) => ({ serviceable: placeIsServed({ latitude: p.lat, longitude: p.lng }), kitchenM: null }), map: MapBox, start, bottom }: PinMapScreenProps & { bottom: number }) {
   const [point, setPoint] = useState<Place>(center);
   const [goTo, setGoTo] = useState<Place>(center);              // where the screen moves the map (a move the map made itself is not sent back)
   const [moving, setMoving] = useState(false);                   // web movestart: Confirm waits for the rest
@@ -52,36 +59,57 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const [words, setWords] = useState<Looked | null>(start?.words ?? null);   // the words Confirm found for this place
   const [failed, setFailed] = useState(false);
   const [finding, setFinding] = useState(false);
-  const looked = useRef<{ at: Place; words: Looked | null } | null>(start?.words !== undefined ? { at: center, words: start.words } : null);
+  const looked = useRef<{ at: Place; words: Looked | null; serve: Serve | null } | null>(start?.words !== undefined ? { at: center, words: start.words, serve: start.served ?? null } : null);
   const sync = edit ? lookup(center) : null;   // Edit opens the filled sheet; web looks the saved place up first
   const [pick, setPick] = useState<PinPick | null>(edit && sync ? { at: center, words: sync } : start?.open ? { at: center, words: start.words ?? null } : null);
   const draft = useRef<Draft | null>(null);
   const ask = useRef(0);
-  const served = serve(point);
+  const [served, setServed] = useState<Serve | null>(start?.served ?? null);   // what the card says: a yes at rest, or Confirm's answer
+  const [noAnswer, setNoAnswer] = useState(start?.served === null);            // web story 1426 (board PE1): the ask gave no answer
+  const [busy, setBusy] = useState(start?.served === undefined);               // the place is being asked: Confirm waits
+  const placeOnly = useRef<Serve | null>(start?.served ?? null);               // the answer for the place alone, kept for Confirm
 
+  // Web settle (story 1500): a rest asks only whether a kitchen serves the place, under the 6 s limit; a newer rest takes over.
+  const settle = (p: Place) => {
+    const mine = ++ask.current;   // a lookup or an ask still out is for the old place
+    looked.current = null;
+    setPoint(p); setWords(null); setFailed(false); setFinding(false); setServed(null); setNoAnswer(false); setBusy(true);
+    void limit(serve(p, null).catch(() => null)).then((s0) => {
+      if (mine !== ask.current) return;
+      placeOnly.current = s0;
+      if (s0?.serviceable) setServed(s0);   // a no says nothing yet (story 1393: the server decides by the pin code)
+      setNoAnswer(!s0);                     // story 1426: no answer at all: Try again instead of Confirm
+      setBusy(false);
+    });
+  };
+  useEffect(() => { settle(center); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const rest = (at: Place) => {
     if (pick) return;   // the map stays still behind the sheet; its own re-centring is not a new place
     setMoving(false);
-    if (distanceM(at, point) < 1) return;   // the same place (under a metre): nothing changes, so no flash
-    ask.current++;   // a lookup still out is for the old place
-    looked.current = null;
-    setPoint(at); setWords(null); setFailed(false); setFinding(false);
+    if (distanceM(at, point) < 1) return;   // the same place (under a metre): nothing is asked again, so no flash
+    settle(at);
   };
-  // Confirm and Edit's first open: the one lookup for the pin's place, then the sheet (or, for a place no kitchen serves, the invite).
+  // Confirm and Edit's first open: the one lookup for the pin's place, then the answer with the pin code it read (story 1102),
+  // then the sheet, the invite (a place no kitchen serves) or Try again (no answer).
   const confirm = async () => {
     const p = point;
-    if (looked.current) return setPick({ at: p, words: looked.current.words });
+    if (looked.current) return setPick({ at: p, words: looked.current.words });   // story 1500: looked up already, no second lookup
     const mine = ++ask.current;
-    setFinding(true);
+    setNoAnswer(false); setFinding(true);
     const w = await limit(reverse(p).catch(() => null));
+    const withPin = w?.pin ? await limit(serve(p, w.pin).catch(() => null)) : null;
+    const s = serveAfterLookup(placeOnly.current, withPin, !!w?.pin);
     if (mine !== ask.current) return;   // the pin moved while the lookup was out
-    setFinding(false); setWords(w); setFailed(!w);
-    looked.current = { at: p, words: w };
-    if (!serve(p) && !edit && onUnserved && w?.pin && isPin(w.pin)) return;   // board C6d: the card says the no and offers the invite
+    setFinding(false); setWords(w); setFailed(!w); setServed(s);
+    const next = confirmStep(s, { edit: !!edit, canInvite: !!onUnserved, pinRead: !!w?.pin && isPin(w.pin) });
+    if (next === "again") return setNoAnswer(true);   // story 1426: never another place's answer; Try again asks again
+    looked.current = { at: p, words: w, serve: s };
+    if (next === "invite") return;   // board C6d: the card says the no and offers the invite
     setPick({ at: p, words: w });
   };
   const opened = useRef(false);
-  useEffect(() => { if (edit && !pick && !opened.current) { opened.current = true; void confirm(); } }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Web story 1421 (board ED1): Edit opens the filled sheet, with the saved place's one lookup once its own answer is in.
+  useEffect(() => { if (!edit || pick || opened.current || busy) return; opened.current = true; void confirm(); }, [busy]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const toPhone = async () => {
     setNote(null);
@@ -92,13 +120,15 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const was = edit ? boxOf(edit, words?.address ?? "") : null;   // board C9: Editing shows the saved box and landmark in front of the words of the pin
   const editLine = was ? [was.house, was.landmark ? `near ${was.landmark}` : ""].filter(Boolean).join(", ") : "";
   const addr = editLine ? `${editLine} · ${name.rest}`.replace(/ · $/, "") : name.rest;
-  const far = !edit && onUnserved && !served && words?.pin && isPin(words.pin) ? words : null;
-  const strips: Strip[] = pinStrips({ served, here, pin: point });
+  const far = !edit && onUnserved && served?.serviceable === false && words?.pin && isPin(words.pin) ? words : null;
+  const strips: Strip[] = [...pinStrips({ served: served ? served.serviceable : null, here, pin: point }),
+    ...(noAnswer ? [{ kind: "warn" as const, text: "We could not check this place. Check your internet." }] : [])];   // web 303: yellow, not the red no
   return (
     <InkPinMap ola={(words as { from?: string } | null)?.from === "ola"} goTo={goTo} here={here} map={MapBox} onStart={() => { setMoving(true); setMoved(true); }} onMove={rest}
       onBack={onBack} onSearch={() => onSearch(point)} hint={!moved} kicker={kicker} name={name.name} addr={addr}
       quiet={[failed ? "Could not read the address, the pin still counts" : "", note ?? ""].filter(Boolean)} strips={strips}
-      button={{ label: finding ? "Finding the address…" : far ? "Invite the founders here" : confirmLabel, disabled: moving || finding, onPress: () => { if (far) onUnserved?.(far.address, point); else void confirm(); } }}
+      button={noAnswer ? { label: "Try again", disabled: busy, onPress: () => settle(point) }
+        : { label: finding ? "Finding the address…" : far ? "Invite the founders here" : confirmLabel, disabled: moving || finding || busy, onPress: () => { if (far) onUnserved?.(far.address, point); else void confirm(); } }}
       onHere={() => void toPhone()}
       details={pick ? <DetailsSheet pick={pick} edit={edit} recent={recent && !edit} draft={draft.current} onDraft={(d) => { draft.current = d; }} onChange={() => setPick(null)} onSave={onSave} bottom={bottom} /> : undefined} />
   );

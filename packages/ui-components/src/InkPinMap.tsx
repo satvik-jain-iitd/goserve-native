@@ -194,7 +194,7 @@ export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBo
           </View>
           {!!addr && <Text style={s.addr} numberOfLines={2}>{addr}</Text>}
           {quiet.map((q) => <Text key={q} style={[s.addr, s.quiet]} accessibilityLiveRegion="polite">{q}</Text>)}
-          {strips.map((x) => <Text key={x.kind} style={[s.strip, s[x.kind]] as TextStyle[]} accessibilityLiveRegion="polite" testID={`strip-${x.kind}`}>{x.text}</Text>)}
+          {strips.map((x) => <Text key={`${x.kind}:${x.text}`} style={[s.strip, s[x.kind]] as TextStyle[]} accessibilityLiveRegion="polite" testID={`strip-${x.kind}`}>{x.text}</Text>)}
           <InkButton label={button.label} disabled={button.disabled} onPress={button.onPress} testID="map-address-confirm-btn" />
           <Text style={s.credit}>{ola ? "Ola Maps · " : ""}© OpenStreetMap contributors</Text>
         </View>

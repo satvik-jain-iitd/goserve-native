@@ -15,9 +15,16 @@ const sheet = (props: Partial<React.ComponentProps<typeof DetailsSheet>> = {}) =
 const FAR = { lat: 25.2, lng: 85.9 };   // well outside the kitchen's reach
 
 const text = (h: string) => h.replace(/<[^>]+>/g, "|");
+const YES = { serviceable: true, kitchenM: 900 }, NO = { serviceable: false, kitchenM: null };
+/** The pin card's main button: its words, and whether it sleeps. */
+const btn = (h: string) => {
+  const i = h.indexOf('data-testid="map-address-confirm-btn"');
+  const tag = h.slice(h.lastIndexOf("<button", i), i);
+  return { label: /aria-label="([^"]*)"/.exec(tag)?.[1], off: tag.includes('aria-disabled="true"') };
+};
 
 test("the pin step (web story 1500): the hint, the search bar, the card; no words until Confirm", () => {
-  const h = map();
+  const h = map({ start: { served: YES } });
   const at = ["Move the map to set the pin", "Search an area or address", "Current Location", "Pin on the map", "We deliver here", "Confirm &amp; proceed", "© OpenStreetMap contributors"].map((w) => h.indexOf(w));
   assert.ok(at.every((n) => n >= 0), String(at));
   assert.ok(!h.includes("Boring Road"), "the words are looked up on Confirm, not at rest");
@@ -25,13 +32,13 @@ test("the pin step (web story 1500): the hint, the search bar, the card; no word
   assert.ok(!/\bkm\b/.test(text(h)), "never a distance (rule 30)");
 });
 
-test("a place no kitchen serves: the red line; after Confirm's lookup with a real pin code, Invite the founders here", () => {
-  const before = map({ center: FAR });
-  assert.ok(before.includes("Not in our area yet") && !before.includes("We deliver here"));
+test("a place no kitchen serves: no red line before Confirm; after Confirm's lookup with a real pin code, the red line and Invite the founders here", () => {
+  const before = map({ center: FAR });   // web story 1393: the server decides by the pin code, so a no at rest says nothing yet
+  assert.ok(!before.includes("Not in our area yet") && !before.includes("We deliver here"));
   assert.ok(before.includes("Confirm &amp; proceed") && !before.includes("Invite the founders here"));
-  const after = map({ center: FAR, onUnserved: noop, start: { words: { address: "Sample Garden Colony, Sampletown, Sample State", pin: "900001" } } });
+  const after = map({ center: FAR, onUnserved: noop, start: { served: NO, words: { address: "Sample Garden Colony, Sampletown, Sample State", pin: "900001" } } });
   for (const w of ["Sample Garden Colony", "Sampletown, Sample State", "Not in our area yet", "Invite the founders here"]) assert.ok(after.includes(w), w);
-  const noPin = map({ center: FAR, onUnserved: noop, start: { words: { address: "Somewhere", pin: null } } });
+  const noPin = map({ center: FAR, onUnserved: noop, start: { served: NO, words: { address: "Somewhere", pin: null } } });
   assert.ok(!noPin.includes("Invite the founders here"), "no pin code read: Confirm opens the details, as web");
   const edit = map({ center: FAR, onUnserved: noop, edit: { label: "Home", address: "x", house: null, landmark: null }, lookup: () => ({ address: "Far Place", pin: "900001" }) });
   assert.ok(!edit.includes("Invite the founders here"), "never when editing");
@@ -43,8 +50,24 @@ test("the lines on the card (web stripsFor): far from the phone first, then serv
   assert.deepEqual(pinStrips({ served: true, here: near, pin: HUB }).map((x) => x.kind), ["ready"]);
   assert.deepEqual(pinStrips({ served: false, here: FAR, pin: HUB }), [{ kind: "warn", text: "Far from your current location" }, { kind: "error", text: "Not in our area yet" }]);
   assert.deepEqual(pinStrips({ served: null, here: null, pin: HUB }), []);
-  const far = map({ center: FAR, here: HUB });
+  const far = map({ center: FAR, here: HUB, start: { served: NO } });
   assert.ok(far.indexOf("Far from your current location") < far.indexOf("Not in our area yet"));
+  const lost = map({ center: FAR, here: HUB, start: { served: null } });   // web 303: the no-answer line comes after the others
+  assert.ok(lost.indexOf("Far from your current location") > -1 && lost.indexOf("Far from your current location") < lost.indexOf("We could not check this place"));
+});
+
+test("the place's answer at rest (web settle, stories 1500 and 1426): asking, a yes, no answer", () => {
+  const asking = map();   // the server is being asked: Confirm sleeps and the card says nothing yet
+  assert.deepEqual(btn(asking), { label: "Confirm &amp; proceed", off: true });
+  for (const w of ["We deliver here", "Not in our area yet", "We could not check this place"]) assert.ok(!asking.includes(w), `asking: no "${w}"`);
+  const yes = map({ start: { served: YES } });
+  assert.ok(yes.includes("We deliver here"));
+  assert.deepEqual(btn(yes), { label: "Confirm &amp; proceed", off: false });
+  const none = map({ start: { served: null } });   // board PE1: the yellow line, not the red no, and Try again instead of Confirm
+  assert.ok(none.includes("We could not check this place. Check your internet."));
+  assert.match(none, /data-testid="strip-warn"[^>]*>We could not check this place/, "yellow");
+  assert.ok(!none.includes("Not in our area yet") && !none.includes("We deliver here"));
+  assert.deepEqual(btn(none), { label: "Try again", off: false });
 });
 
 test("where the pin's point sits (web story 1392): the middle; raised over Current Location; the middle above the sheet", () => {
