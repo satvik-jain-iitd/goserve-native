@@ -117,3 +117,25 @@ test("the map's words (web findAddress, story 998): Ola through our function fir
   assert.equal(got?.[0].served, true);
   assert.equal(await placeSearch("x", undefined, (async () => new Response("no", { status: 502 })) as unknown as typeof fetch), null);
 });
+
+test("does a kitchen serve this place (web pinMap.ts serveAt, story 1102): the server says; any no is null", async () => {
+  const { serveAt } = await import("./liveMap");
+  const { useServer } = await import("./live");
+  useServer("https://tmxyiz-test.example", "anon");
+  const asked: { url: string; headers: unknown }[] = [];
+  const answer = (status: number, body: unknown) => (async (url: string, init?: RequestInit) => {
+    asked.push({ url: String(url), headers: init?.headers });
+    return new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+  }) as unknown as typeof fetch;
+  // yes: the nearest kitchen's distance comes with it; the pin the map read goes with the place
+  assert.deepEqual(await serveAt({ lat: 28.63, lng: 77.22 }, "110001", answer(200, { ok: true, serviceable: true, kitchens: [{ distance_m: 1200 }, { distance_m: 3000 }] })), { serviceable: true, kitchenM: 1200 });
+  assert.equal(asked[0].url, "https://tmxyiz-test.example/functions/v1/serviceability?lat=28.63&lng=77.22&pin=110001");
+  assert.deepEqual(asked[0].headers, { apikey: "anon", authorization: "Bearer anon" }, "the same headers as findAddress");
+  // no: no distance, and no pin in the ask when the map read none
+  assert.deepEqual(await serveAt({ lat: 25.6, lng: 85.1 }, null, answer(200, { ok: true, serviceable: false, kitchens: [{ distance_m: 9000 }] })), { serviceable: false, kitchenM: null });
+  assert.equal(asked[1].url, "https://tmxyiz-test.example/functions/v1/serviceability?lat=25.6&lng=85.1");
+  // a 502 and a bad body: could not ask
+  assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(502, "bad gateway")), null);
+  assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(200, { ok: true, serviceable: "yes", kitchens: [] })), null);
+  assert.equal(await serveAt({ lat: 1, lng: 2 }, null, answer(200, "not json")), null);
+});

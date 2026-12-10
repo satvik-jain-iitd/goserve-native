@@ -1,6 +1,7 @@
 // The map's words and search through web's own functions on the test server. Port of web at 62d2cf4: lib/locate.ts
 // findAddress (story 998: Ola Maps through our geocode function, the phone never holds a key; any no and OpenStreetMap
 // answers as before) and lib/placeSearch.ts (story 1036/1519: places near the map, Ola first, our pin table the backup).
+// And of web at d7bd1305: lib/pinMap.ts serveAt (story 1102: the server says if a kitchen serves the place on the map).
 import { reverseAddress } from "@goserve/shared-utils";
 import { getClient, server, serverFetch } from "./live";
 
@@ -19,6 +20,23 @@ export async function findAddress(p: { lat: number; lng: number }, fetchFn: type
   } catch { /* off, over the cap, no connection: OpenStreetMap answers */ }
   const osm = await reverseAddress(p);
   return osm ? { ...osm, from: "osm" } : null;
+}
+
+export type Serve = { serviceable: boolean; kitchenM: number | null };
+/** One call to the serviceability function: can a kitchen reach this place, and how far is the nearest one. null = could
+ *  not ask. The pin the map read goes with the place. */
+export async function serveAt(p: { lat: number; lng: number }, pin?: string | null, fetchFn: typeof fetch = serverFetch): Promise<Serve | null> {
+  try {
+    const { url, key } = server();
+    const res = await fetchFn(`${url}/functions/v1/serviceability?lat=${p.lat}&lng=${p.lng}${pin ? `&pin=${encodeURIComponent(pin)}` : ""}`, { headers: { apikey: key, authorization: `Bearer ${await bearer()}` } });
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (body?.ok !== true || typeof body.serviceable !== "boolean" || !Array.isArray(body.kitchens)) return null;
+    const first = body.kitchens[0];
+    return { serviceable: body.serviceable, kitchenM: body.serviceable && typeof first?.distance_m === "number" ? first.distance_m : null };
+  } catch {
+    return null;
+  }
 }
 
 export type PlaceHit = { name: string; address: string; lat: number; lng: number; pin: string; served: boolean; from?: "ola" | "own" };
