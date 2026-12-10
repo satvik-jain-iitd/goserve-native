@@ -519,7 +519,7 @@ const CustomerAppContent: React.FC = () => {
             online={online}
             onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
             onFeedback={() => setShowFeedbackModal(true)}
-            /* Live builds give the kitchen's and the support phone, and the drop code is read by the screen; ponytail: the step times (web order_events) are not read yet */
+            /* Live builds give the kitchen's and the support phone; the screen reads the drop code and the step times itself */
           />
         )}
 

@@ -194,6 +194,15 @@ const Roll: React.FC<{ start: number; children: React.ReactNode }> = ({ start, c
 };
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
+/** S23a, web App.tsx 926-935 and 1319 (d7bd130): what the order's events said, kept with the order's id. */
+type Heard = { id: string; times: Record<string, string> | null; arriving: boolean };
+/** A new read: a failed times read keeps the last times of the same order only. */
+export const nextHeard = (cur: Heard | null, id: string, times: Record<string, string> | null, arriving: boolean): Heard =>
+  ({ id, times: times ?? (cur?.id === id ? cur.times : null), arriving });
+/** The times and Arriving of this order; another order's never show. */
+export const heardFor = (heard: Heard | null, id: string): { times: Record<string, string> | null; arriving: boolean } =>
+  heard?.id === id ? { times: heard.times, arriving: heard.arriving } : { times: null, arriving: false };
+
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta,
 }) => {
@@ -227,17 +236,18 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   const status = webStatus(order.status);
   // Live builds (web lib/arriving.ts): the step times and the rider's Arriving come from the order's own events, read again on
   // each new one. The stand-in gives them through the props and the order's status.
-  const [heard, setHeard] = useState<{ times: Record<string, string> | null; arriving: boolean }>({ times: null, arriving: false });
+  const [heard, setHeard] = useState<Heard | null>(null);
   useEffect(() => {
     if (!apiClient.live || !order.id) return;
     let on = true;
-    const read = () => { void Promise.all([liveOrders.readStepTimes(order.id), liveOrders.readArriving(order.id)]).then(([t, a]) => { if (on) setHeard((cur) => ({ times: t ?? cur.times, arriving: a })); }).catch(() => {}); };
+    const read = () => { void Promise.all([liveOrders.readStepTimes(order.id), liveOrders.readArriving(order.id)]).then(([t, a]) => { if (on) setHeard((cur) => nextHeard(cur, order.id, t, a)); }).catch(() => {}); };
     read();
     const stop = liveOrders.watchEvents(order.id, read);
     return () => { on = false; stop(); };
   }, [order.id, order.status]);
-  times = times ?? heard.times ?? undefined;
-  const atDoor = order.status === "arriving" || (heard.arriving && order.status === "out_for_delivery");
+  const mine = heardFor(heard, order.id);
+  times = times ?? mine.times ?? undefined;
+  const atDoor = order.status === "arriving" || (mine.arriving && order.status === "out_for_delivery");
   const delivered = status === "delivered";
   const cancelled = status === "cancelled";
   const why = declinedReason(order);

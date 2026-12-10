@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { PlacedScreen, dueAt, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
+import { PlacedScreen, dueAt, heardFor, nextHeard, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
 
 const T0 = Date.parse("2026-12-01T20:00:00");
 const order = (over: Partial<Order> = {}): Order => ({
@@ -227,4 +227,14 @@ test("the eta prop: given, even as null, the server's minutes show; left out, th
   const t2 = text(html({}, { eta: null }));
   assert.ok(t2.includes("|Working out the time|") && !t2.includes(" min|"));
   assert.ok(text(html()).includes("|14 min|"));
+});
+
+test("S23a heardFor (web App.tsx 926-935, 1319, d7bd130): the step times and Arriving belong to one order; another order starts from none", () => {
+  const a = { placed: "2026-12-11T10:00:00Z" };
+  const heardA = nextHeard(null, "A", a, true);
+  assert.deepEqual(heardFor(heardA, "A"), { times: a, arriving: true });
+  assert.deepEqual(heardFor(heardA, "B"), { times: null, arriving: false });     // order B opens: none of A's shows
+  assert.deepEqual(heardFor(nextHeard(heardA, "A", null, true), "A"), { times: a, arriving: true });   // a failed read keeps A's times
+  assert.deepEqual(heardFor(nextHeard(heardA, "B", null, false), "B"), { times: null, arriving: false });   // B's read failed: A's never move to B
+  assert.deepEqual(heardFor(null, "A"), { times: null, arriving: false });
 });
