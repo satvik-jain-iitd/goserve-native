@@ -5,6 +5,7 @@ import { appendFileSync } from "node:fs";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, isOpenNow, readFee, readSupportPhone, useServer, type Dish } from "../src/live";
 import { readMobileReady, readSwitch } from "../src/liveAuth";
 import { fetchQuote } from "../src/liveOrder";
+import { fetchOrders } from "../src/liveOrders";
 import { getRider, isAdmin, kitchenRow, myKitchen, readAdminSettings, staffWho } from "../src/liveStaff";
 
 const TEST_HOST = /^tmxyiz/;   // the test project; production must never be used here (owner's rule)
@@ -48,6 +49,7 @@ async function main() {
     if (email && password) {
       await step("test customer signs in (email and password)", async () => { const { error } = await getClient().auth.signInWithPassword({ email, password }); if (error) throw new Error(`refused (${error.status ?? "?"})`); signedIn = true; return "signed in"; });
       await step("the price of one dish (signed in)", price);
+      if (signedIn) await step("the test customer's own orders (signed in)", async () => { const id = (await staffWho()).userId; return `${(await fetchOrders({ column: "session_id", value: id })).length} orders`; });
     } else lines.push({ call: "test customer signs in", ok: true, says: "skipped: the E2E customer secrets are not set" });
   }
   await step("sign-in switches", async () => { const [otp, email] = await Promise.all([readSwitch("otp_login_on"), readSwitch("email_login_on")]); return `phone code ${otp === null ? "unread" : otp ? "on" : "off"}, email ${email === null ? "unread" : email ? "on" : "off"}`; });
