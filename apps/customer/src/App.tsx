@@ -26,6 +26,7 @@ import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
+import { clearPlace, savePlace, storedOf } from "./lib/place";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -109,6 +110,7 @@ const CustomerAppContent: React.FC = () => {
   // "Forget me on this phone" and "Delete my account" (web forgetMe, deleteAccount): the phone's push row goes first, then the login.
   const forgetMe = async () => {
     if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
+    clearPlace();   // web forgetMe: the kept place goes with the login (FND-0177)
     setCustomerName(""); setSignInName(""); setCustomerPhone(""); setOnboardingStep("welcome");
   };
   const deleteAccount = async (): Promise<string | null> => {
@@ -117,6 +119,7 @@ const CustomerAppContent: React.FC = () => {
     const line = await liveAuth.deleteMyAccount();
     if (line) return line;
     void livePush.forgetDevice(token);
+    clearPlace();
     setSignedIn(false); setCustomerName(""); setSignInName(""); setCustomerPhone(""); setOnboardingStep("welcome");
     return null;
   };
@@ -221,6 +224,12 @@ const CustomerAppContent: React.FC = () => {
     const at = address.location;
     apiClient.setPlace(pin, at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude) && (at.latitude !== 0 || at.longitude !== 0) ? { lat: at.latitude, lng: at.longitude } : undefined);
   }, [pin, address.location?.latitude, address.location?.longitude]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Web App.tsx 98 (story 1532, FND-0177): the place is kept on the phone on every change, so a restart can bring it back
+  // (S15c). Its own effect: the one above runs only when the pin or the point moves, and the words or the saved row's id
+  // (the server's id comes after a new row is made) can change without them.
+  useEffect(() => {
+    if (apiClient.live && pin) savePlace(storedOf(pin, address, selectedId));
+  }, [pin, address, selectedId]);
 
   // Parity builds only (the Android picture rig): a link opens a screen past sign-in, with a place and, for the Bill,
   // one dish, so a flow can photograph it. A shipped build ignores the link (useParityLinks is off there).

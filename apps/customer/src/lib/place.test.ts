@@ -4,7 +4,7 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
-import { clearPlace, loadPlace, pointOf, savePlace, type StoredPlace } from "./place";
+import { clearPlace, loadPlace, pointOf, savePlace, storedOf, type StoredPlace } from "./place";
 
 const HOME: StoredPlace = { address: "C-4, Green Park Extension", pin: "110016", lat: 28.5677, lng: 77.2432, house: "C-4", landmark: "the park gate", confirmed: true, id: "h1" };
 
@@ -50,4 +50,22 @@ test("pointOf: only a confirmed place with a point gives the point an order may 
   assert.equal(pointOf({ ...HOME, confirmed: false }), null, "a raw phone fix");
   assert.equal(pointOf({ ...HOME, lat: null, lng: null }), null, "no point");
   assert.equal(pointOf(null), null, "no place");
+});
+
+// S15b (web App.tsx 98: setPlace keeps the place on every change): the cart's address as the phone keeps it.
+const CART = { houseNumber: "", streetName: "C-4, Green Park Extension", landmark: "the park gate", location: { latitude: 28.5677, longitude: 77.2432 } };
+
+test("storedOf: the cart's address with its pin and saved row is the kept place, confirmed with its point", () => {
+  assert.deepEqual(storedOf("110016", CART, "h1"), { ...HOME, house: "" });
+  const s = memoryStore();
+  savePlace(storedOf("110016", CART, "h1"), s);
+  assert.deepEqual(loadPlace(s), storedOf("110016", CART, "h1"), "it comes back the same");
+});
+
+test("storedOf: no real point (0,0, half a point, none) is no point and not confirmed", () => {
+  for (const location of [{ latitude: 0, longitude: 0 }, { latitude: Number.NaN, longitude: 77.2432 }, undefined]) {
+    const p = storedOf("110016", { ...CART, location } as typeof CART, null);
+    assert.deepEqual({ lat: p.lat, lng: p.lng, confirmed: p.confirmed, id: p.id }, { lat: null, lng: null, confirmed: false, id: null }, JSON.stringify(location));
+  }
+  assert.equal(storedOf("110016", { ...CART, landmark: undefined }, "h1").landmark, "", "no landmark is empty words");
 });

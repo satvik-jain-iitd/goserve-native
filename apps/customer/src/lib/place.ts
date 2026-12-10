@@ -4,6 +4,7 @@
 // phone fix has a point and is not confirmed. id: the saved address row this place is, or null.
 // ponytail: web also keeps the pin code under gs-pin and forgets gs-kitchen with the place (area.ts savePin, forgetArea),
 // for its remembered kitchen. Native keeps no kitchen per pin code yet; add both with that cache.
+import type { DeliveryAddress } from "@goserve/domain-models";
 import { appStore, type InkStore } from "@goserve/ui-components";
 import { isPin } from "./addresses";
 
@@ -34,3 +35,12 @@ export function clearPlace(store: InkStore = appStore()): void {
 /** The point an order may carry: only a confirmed one. */
 export const pointOf = (p: StoredPlace | null): { lat: number; lng: number } | null =>
   p && p.confirmed && p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng } : null;
+
+/** The place App holds (its pin, the cart's address, the saved row), as the phone keeps it: web App.tsx 98, setPlace keeps
+ *  the place on every change. Confirmed only with a real point: 0,0 is the "no point" of an order read without one
+ *  (api-client liveOrders.ts). */
+export const storedOf = (pin: string, a: Pick<DeliveryAddress, "houseNumber" | "streetName" | "landmark" | "location">, id: string | null): StoredPlace => {
+  const at = a.location;
+  const has = !!at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude) && (at.latitude !== 0 || at.longitude !== 0);
+  return { address: a.streetName, pin, lat: has ? at.latitude : null, lng: has ? at.longitude : null, house: a.houseNumber, landmark: a.landmark ?? "", confirmed: has, id };
+};
