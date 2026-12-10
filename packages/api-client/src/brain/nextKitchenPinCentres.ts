@@ -2,12 +2,11 @@
 // table pincodes: pin, lat, lng; GeoNames CC BY 4.0). Null on any error; a pin not in the list is left out, never guessed.
 // Pin centres are public places, not a person's place.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { NextKitchenParams, NextKitchenPoint } from "@goserve/brain";
 import { getClient } from "../live";
 
-// ponytail: same shapes as NextKitchenParams["pilotBox"] and NextKitchenPoint (brain 9-S01, 9-S05); written here
-// until the brain index exports them, then import them from @goserve/brain.
-type PinBox = Readonly<{ south: number; north: number; west: number; east: number }>;
-type PinPoint = { lat: number; lng: number };
+type PinBox = NextKitchenParams["pilotBox"];
+type PinPoint = NextKitchenPoint;
 type Row = { pin: string; lat: number | null; lng: number | null };
 
 export async function readPinCentres(pins: readonly string[], box: PinBox, c: Pick<SupabaseClient, "from"> = getClient()): Promise<Record<string, PinPoint> | null> {

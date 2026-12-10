@@ -10,6 +10,7 @@ export * from "./forecastDishLines";
 export * from "./lostDemandRefusals";
 export * from "./menuRatings";
 export * from "./menuSales";
+export * from "./nextKitchenPinCentres";
 export * from "./notebook";
 export * from "./notebookOrders";
 export * from "./orderStages";
