@@ -18,6 +18,7 @@ cat > "$OUT/run.json" <<JSON
   "prebuild": "${PREBUILD_OUTCOME:-}",
   "build": "${BUILD_OUTCOME:-}",
   "emulator": "${EMULATOR_OUTCOME:-}",
+  "flows": "$(cat "$OUT/flows.txt" 2>/dev/null || echo none)",
   "pictures": $PICTURES,
   "app_on_screen": "$(grep -m1 '^app_on_screen:' "$OUT/app-state.txt" 2>/dev/null | cut -d' ' -f2)",
   "screen": "$(grep -m1 '^screen:' "$OUT/app-state.txt" 2>/dev/null | cut -d' ' -f2- | tr -d '"')",

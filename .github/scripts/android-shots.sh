@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the emulator step. Installs the built app, sets the screen web's pictures use, opens the app and takes
-# pictures. It never fails the job by itself: what went wrong is written into the report, and the report is pushed.
+# pictures. What went wrong is written into the report, and the report is pushed. A failed flow fails the step, but only
+# at the very end, after the pictures, the scrub and the logcat (R21: run 48577278720 was green with a failed flow).
 set -uo pipefail
 APP="${APP:-customer}"
 OUT="$RUNNER_TEMP/shots"
@@ -63,15 +64,17 @@ adb exec-out screencap -p > "$OUT/00-launch.png"
 # The flows of this app, when there are any. Each flow names its own pictures; they are saved where Maestro runs.
 # Live mode runs .maestro/live/<app> (the test server); the test account goes in only when it is set, by name, never printed.
 FLOWS=".maestro/$APP"; [ "${MODE:-parity}" = "live" ] && FLOWS=".maestro/live/$APP"
+FAILED=0   # flows.txt says passed or failed for push-shots.sh; with no flows there is no file, and run.json says none
 ENVS=(); [ -n "${E2E_CUSTOMER_EMAIL:-}" ] && ENVS+=(-e "E2E_CUSTOMER_EMAIL=$E2E_CUSTOMER_EMAIL" -e "E2E_CUSTOMER_PASSWORD=$E2E_CUSTOMER_PASSWORD" -e "E2E_ON=1")
 if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; then
   touch "$OUT/.before-maestro"
-  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test "${ENVS[@]}" --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/$FLOWS") > "$OUT/maestro.log" 2>&1 || echo "MAESTRO FAILED" >> "$OUT/maestro.log"
+  echo failed > "$OUT/flows.txt"   # a run cut short is not a pass
+  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test "${ENVS[@]}" --test-output-dir "$OUT/maestro" "$GITHUB_WORKSPACE/$FLOWS") > "$OUT/maestro.log" 2>&1 || { echo "MAESTRO FAILED" >> "$OUT/maestro.log"; FAILED=1; }
   # The rider bubble (DEC-29) is drawn over other apps. Android's own switch for it is set here, as a rider sets it in
   # Settings ("display over other apps"), and a second flow photographs it over the home screen.
   if [ "$APP" = "rider" ] && [ "${MODE:-parity}" != "live" ] && [ -d "$GITHUB_WORKSPACE/.maestro/rider-bubble" ]; then
     adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow >> "$OUT/device.txt" 2>&1
-    (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test --test-output-dir "$OUT/maestro-bubble" "$GITHUB_WORKSPACE/.maestro/rider-bubble") >> "$OUT/maestro.log" 2>&1 || echo "BUBBLE FLOW FAILED" >> "$OUT/maestro.log"
+    (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 maestro test --test-output-dir "$OUT/maestro-bubble" "$GITHUB_WORKSPACE/.maestro/rider-bubble") >> "$OUT/maestro.log" 2>&1 || { echo "BUBBLE FLOW FAILED" >> "$OUT/maestro.log"; FAILED=1; }
   fi
   # Maestro's own pictures: the first run found none under the folder it ran in, so collect them from where it may put them.
   find "$OUT/maestro" "$OUT/maestro-bubble" "$GITHUB_WORKSPACE/.maestro" "$GITHUB_WORKSPACE" "$HOME/.maestro/tests" -maxdepth 6 -name "*.png" -newer "$OUT/.before-maestro" -not -path "*/node_modules/*" -not -path "*/android/*" 2>/dev/null | sort -u | while read -r f; do
@@ -79,6 +82,7 @@ if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; the
     echo "picture from maestro: $f" >> "$OUT/maestro.log"
   done
   rm -f "$OUT/.before-maestro"
+  [ "$FAILED" = 0 ] && echo passed > "$OUT/flows.txt"
   # Maestro's logs keep the text it typed. The test account's email and password never go into the report: every file
   # that holds them has them replaced before the report is pushed (the flows take no picture of those two fields).
   if [ -n "${E2E_CUSTOMER_EMAIL:-}" ]; then
@@ -104,4 +108,4 @@ else
 fi
 
 adb logcat -d -t 600 "*:E" ReactNativeJS:V ReactNative:W AndroidRuntime:E > "$OUT/logcat-tail.txt" 2>&1 || true
-exit 0
+exit "$FAILED"   # .script-started is there, so the workflow does not try the emulator again; its last step fails the job
