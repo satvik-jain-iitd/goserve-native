@@ -1,0 +1,957 @@
+{
+  "id": "A6",
+  "title": "Pay-at-door risk check",
+  "group": "added",
+  "stage": "Decide",
+  "needs_model": "none",
+  "problem": "We take money only at the door, in cash or UPI. A fake order is cooked and carried, and then nobody pays. That burns one thali and one trip. Today no check runs before cooking. The only brake is a cap of 20 orders a session. The signs we have (door refusals, money not collected) are not counted per customer.",
+  "users": [
+    "owner",
+    "kitchen staff",
+    "rider",
+    "customer"
+  ],
+  "outcome": {
+    "metric": "orders that end at the door with no money (refused, nobody home, or money not collected), per 100 orders sent out",
+    "today": "cannot be counted: 'refused' and 'not at home' share one code (`refused_at_door`), and nobody counts them per customer",
+    "target": "the weekly count is known, and the rule in shadow says how many of those bad orders it would have caught and how many good orders it would have stopped. No action turns on before the owner's yes"
+  },
+  "industry": [
+    {
+      "who": "Delivery Hero (Foodpanda), engineering blog: Building a real-time anti-fraud system",
+      "what": "Names customers who place cash orders with no wish to pay as a key risk. Cash orders need a yes or no at once, so the check runs in real time. They moved from a bought platform to their own rules and models.",
+      "source": "https://tech.deliveryhero.com/building-a-real-time-anti-fraud-system",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "Cash-order fraud is a known case in food delivery. The check sits at the moment the order is placed. We only read the search summary; the page refused our fetch, so the score is lower."
+    },
+    {
+      "who": "DyCOD, a food delivery platform's paper at ECML-PKDD 2023",
+      "what": "Instead of yes or no, they set a cash limit per order. The old way was one limit per city or pin, set by hand. Their data was 'much sparser' than credit scoring. A/B tests gave 2.1% more margin per order with no rise in risk.",
+      "source": "https://mlanthology.org/ecmlpkdd/2023/deep2023ecmlpkdd-dycod",
+      "tier": "A",
+      "confidence": 0.7,
+      "takeaway": "The softest action is a bill limit, not a block. Start with a plain hand-set rule, as they did before the model. The model needs scale we do not have."
+    },
+    {
+      "who": "Uber engineering blog: Stopping Uber fraudsters through risk challenges (Jan 2024)",
+      "what": "They used to decline risky requests. Good users were caught too and had to call support. Now a risky user gets a short check to pass, and only a fail restricts the account. They watch pass rate and churn.",
+      "source": "https://www.uber.com/en-ES/blog/stopping-uber-fraudsters-through-risk-challenges",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "Prefer a small check (a call from the kitchen before cooking) over a block. Count the good customers a check would stop, not only the bad ones it catches."
+    },
+    {
+      "who": "DoorDash engineering blog: risk frictions (2022) and the checkout rules engine (Mar 2026)",
+      "what": "A rule at checkout can allow, flag for review, or block. Rules change without a code release. A new rule is replayed on past data first, to see what it would have done.",
+      "source": "https://careersatdoordash.com/blog/category/engineering/backend/",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "Keep the rule's numbers in a versioned params object. Replay a new version on past orders before it acts. We read search summaries only; the pages refused our fetch."
+    },
+    {
+      "who": "PayPal and Sift guides on rules versus machine learning (vendors)",
+      "what": "Small and growing sellers do better with rules first. A model needs enough labelled cases and one to two months before it can learn. Fixed rules also stop good buyers by mistake.",
+      "source": "https://www.paypal.com/us/brc/article/fraud-prevention-with-rules-vs-machine-learning",
+      "tier": "C",
+      "confidence": 0.5,
+      "takeaway": "The opposite view for a small kitchen: do not build a model. Keep a few rules, log every outcome, and wait for enough bad cases. A vendor page alone decides nothing; it matches the owner's own 'maybe'."
+    }
+  ],
+  "scope_in": [
+    "The signals of one order, made from the customer's past orders, with no name, phone or address in them.",
+    "A plain rule that gives a level (low, check, high) and the reasons, from versioned params.",
+    "The label after the order ends: bad (no money at the door), good (paid) or unknown.",
+    "A diary line of kind `risk` for every check, in shadow: the rule's answer is saved, nobody acts on it.",
+    "A made-up golden set, a scorer, and a gate that says 'too few cases' until enough bad orders exist.",
+    "A server proposal for one function that returns the counts for an order's customer, and its read in api-client.",
+    "A weekly summary for the owner, and the owner's later call on which action, if any, turns on."
+  ],
+  "scope_out": [
+    "The reason codes for a door stop and for a cancel: A2 owns them (A2-S01, A2-S19).",
+    "The diary store, its line shape and its save: F2 owns them.",
+    "The shadow seat, the scorecard, the switch and the undo: F4 owns them.",
+    "How long risk signals are kept and what goes when an account is deleted: F6 decides.",
+    "Online payment or a prepay step: not in this plan. Pay at the door only (DEC-21).",
+    "A model for risk: no model is built here. A model is only looked at after the gate opens, through F4.",
+    "Phone OTP rules and the 20-orders-a-session cap: they exist on the server and are not changed here.",
+    "The rider's 'Money not collected' sheet: it exists and is not changed here.",
+    "The diary store on the server and the nightly job that may later run the check on every order: F2 (F2-S15, F2-S16) and F3."
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F4",
+    "F6",
+    "A2"
+  ],
+  "risks": [
+    "Too few cases: the pilot may see only a handful of fake orders. We design for it: the rule needs no training, and the gate says 'too few cases' out loud instead of guessing.",
+    "Stopping good customers: a new customer with a big bill looks risky. The first action is never a block; the softest action (a kitchen call before cooking) comes first, and only after the owner's yes.",
+    "Personal data: the counts come from one person's past orders. The signals carry counts only, never the phone, name or address, and F6 lists the store.",
+    "A wrong label: 'nobody home' is not always fake. The label counts it as bad only together with A2's codes, and the scorer shows each code apart.",
+    "Unfair rules: a rule on area or pin code would punish a whole street. Version 1 uses only the customer's own past, the bill and the time.",
+    "Two copies of the counting: the server function (A6-S12) and riskSignalsOf (A6-S03) count the same things. The SQL file names A6-S03 as the reference, and A6-S16 tests both on the same made-up order before the owner applies it."
+  ],
+  "definition_of_done": [
+    "Every placed order can be given a level and its reasons by the rule, in shadow, with the rule version saved.",
+    "The owner can read one weekly line: checks run, levels, bad orders, how many the rule caught, how many good orders it would have stopped.",
+    "The gate prints 'too few cases' with the count until 30 bad orders are labelled.",
+    "No customer, kitchen or rider sees any change until the owner says yes to one named action."
+  ],
+  "stories": [
+    {
+      "id": "A6-S01",
+      "title": "The shape of an order's risk signals",
+      "story": "As the owner, I want one fixed shape for what the risk rule sees, so that every check reads the same facts and no personal field gets in.",
+      "acceptance": [
+        "Given signals with pastDelivered 3, pastRefused 0, pastNotHome 1, pastMoneyNotCollected 0, ordersLast60Min 1, billRs 340, firstOrder false and placedHour 13, when they are checked, then they pass.",
+        "Given signals that also hold a key `phone` (or any key not in the list of 8, other than `now`), when they are checked, then the check fails and names `phone`.",
+        "Given signals with billRs -5 or placedHour 24, when they are checked, then the check fails and names the bad field."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskSignals.ts",
+          "packages/brain/src/riskSignals.test.ts"
+        ],
+        "exports": [
+          "type RiskSignals = { pastDelivered: number; pastRefused: number; pastNotHome: number; pastMoneyNotCollected: number; ordersLast60Min: number; billRs: number; firstOrder: boolean; placedHour: number }",
+          "type RiskSeen = RiskSignals & { now: string }  // the rule's seen; now is the check time (architecture 2.6)",
+          "const RISK_SIGNAL_KEYS: readonly (keyof RiskSignals)[]  // the 8 keys, in the order of the type",
+          "riskSignalsCheck(x: unknown): string[]  // problems; [] means good. Each problem is `missing:<key>`, `bad:<key>` or `not_allowed:<key>`"
+        ],
+        "tests_first": [
+          "'good signals pass': { pastDelivered: 3, pastRefused: 0, pastNotHome: 1, pastMoneyNotCollected: 0, ordersLast60Min: 1, billRs: 340, firstOrder: false, placedHour: 13 } gives []; the same plus now '2026-12-12T13:05:00+05:30' also gives []",
+          "'a personal key is named': the good signals plus phone '9876543210' gives ['not_allowed:phone']; plus address 'x' gives ['not_allowed:address']",
+          "'bad numbers are named': billRs -5 gives ['bad:billRs']; placedHour 24 gives ['bad:placedHour']; pastRefused 1.5 gives ['bad:pastRefused']; firstOrder 'no' gives ['bad:firstOrder']",
+          "'missing keys are named': {} gives 8 problems, the first 'missing:pastDelivered'; null gives ['bad:signals']"
+        ],
+        "steps": [
+          "Write the four tests in riskSignals.test.ts. Run and see them fail.",
+          "Write riskSignals.ts: counts are whole numbers 0 or more; billRs is a number 0 or more; placedHour a whole number 0 to 23; firstOrder a boolean. A key not in RISK_SIGNAL_KEYS and not `now` is not_allowed. `now`, when there, must be a string.",
+          "Add `export * from \"./riskSignals\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run npx tsx --test packages/brain/src/riskSignals.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "No web code: web has no risk check. Same check style as diaryCheck (F2-S04): a list of problems, empty means good."
+      }
+    },
+    {
+      "id": "A6-S02",
+      "title": "The rule's numbers, version 1 (rule, action switch, gate)",
+      "story": "As the owner, I want every number of the risk rule in one versioned params object, so that a change is a new version I can see and undo.",
+      "acceptance": [
+        "Given RISK_RULE_PARAMS, when I read them, then the version is `risk_rule@1`, highRefusals is 2, bigFirstBillRs 500, burstOrders 3, burstWindowMin 60 and lateHourFrom 23. (The planner's `risk-rule@1` is renamed: the shared version check (F2-S02) allows only a-z, 0-9 and `_` before the `@`.)",
+        "Given params with a missing number, when they are checked, then the check fails and names the missing key.",
+        "Given RISK_RULE_PARAMS, when I ask for the rule version text, then I get `risk_rule@1` and it matches PARAMS_VERSION.",
+        "Given RISK_ACTION_PARAMS and RISK_GATE_PARAMS, when I read them, then the action version is `risk_action@1` with mode `shadow` and no action turned on, and the gate version is `risk_gate@1` with minBad 30."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskRule.params.ts",
+          "packages/brain/src/riskRule.params.test.ts"
+        ],
+        "exports": [
+          "type RiskRuleParams = Params & Readonly<{ checkRefusals: number; highRefusals: number; bigFirstBillRs: number; burstOrders: number; burstWindowMin: number; lateHourFrom: number }>",
+          "const RISK_RULE_PARAMS: RiskRuleParams  // { version: 'risk_rule@1', checkRefusals: 1, highRefusals: 2, bigFirstBillRs: 500, burstOrders: 3, burstWindowMin: 60, lateHourFrom: 23 }",
+          "type RiskActionName = 'kitchen_calls_first'",
+          "type RiskActionParams = Params & Readonly<{ mode: 'shadow' | 'live'; on: readonly RiskActionName[] }>",
+          "const RISK_ACTION_PARAMS: RiskActionParams  // { version: 'risk_action@1', mode: 'shadow', on: [] }. The owner's yes is a new version (risk_action@2); the undo is a revert of that commit",
+          "type RiskGateParams = Params & Readonly<{ minBad: number }>",
+          "const RISK_GATE_PARAMS: RiskGateParams  // { version: 'risk_gate@1', minBad: 30 }",
+          "riskParamsCheck(p: unknown): string[]  // for a rule params object: `missing:<key>` or `bad:<key>`; [] means good"
+        ],
+        "tests_first": [
+          "'v1 numbers': RISK_RULE_PARAMS deepEquals { version: 'risk_rule@1', checkRefusals: 1, highRefusals: 2, bigFirstBillRs: 500, burstOrders: 3, burstWindowMin: 60, lateHourFrom: 23 } and Object.isFrozen is true",
+          "'a missing number is named': riskParamsCheck({ ...RISK_RULE_PARAMS, burstOrders: undefined }) gives ['missing:burstOrders']; RISK_RULE_PARAMS gives []; version 'risk-rule@1' gives ['bad:version']",
+          "'the version text': RISK_RULE_PARAMS.version is 'risk_rule@1' and matches PARAMS_VERSION",
+          "'shadow by default': RISK_ACTION_PARAMS is { version: 'risk_action@1', mode: 'shadow', on: [] }; RISK_GATE_PARAMS is { version: 'risk_gate@1', minBad: 30 }"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write riskRule.params.ts by architecture.md 2.5: write each type by hand, freeze each object. One comment per number saying why (for example burstOrders 3: three orders in one hour from one customer is rare for a home thali).",
+          "Add `export * from \"./riskRule.params\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskRule.params.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "architecture.md 2.5 (READY_TIME_PARAMS is the model). Web keeps tunables in the params table (app/supabase/migrations/0001_schema.sql:65-74)."
+      }
+    },
+    {
+      "id": "A6-S03",
+      "title": "Signals from a customer's past orders",
+      "story": "As the risk rule, I want the signals counted from a list of the customer's past orders, so that the counts are the same every time for the same list.",
+      "acceptance": [
+        "Given 4 past orders (2 delivered, 1 cancelled with code `refused_at_door`, 1 delivered with money reason `did_not_have_money`), when signals are made, then pastDelivered is 2, pastRefused 1, pastMoneyNotCollected 1 and firstOrder is false.",
+        "Given no past orders, when signals are made, then every count is 0 and firstOrder is true.",
+        "Given orders placed at 19:10, 19:40 and 18:00, and the new order at 20:05 India time, when signals are made, then ordersLast60Min is 2.",
+        "Given a new order placed at 23:30 India time with a bill of 62000 paise, when signals are made, then placedHour is 23 and billRs is 620."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A6-S01",
+        "A6-S02",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskPast.ts",
+          "packages/brain/src/riskPast.test.ts"
+        ],
+        "exports": [
+          "type RiskPastOrder = { placedAt: string; status: string; stopCode: string | null; moneyDueReason: string | null }  // stopCode: A2's code (refused_at_door, not_at_home ...) or the server's cancel_reason; no name, phone or address field",
+          "type RiskNewOrder = { placedAt: string; billPaise: number }",
+          "riskSignalsOf(order: RiskNewOrder, past: readonly RiskPastOrder[], params: RiskRuleParams): RiskSignals"
+        ],
+        "tests_first": [
+          "'counts from the past': 4 past orders at 2026-12-01..04 (delivered, delivered, cancelled refused_at_door, delivered with moneyDueReason did_not_have_money) give pastDelivered 2, pastRefused 1, pastNotHome 0, pastMoneyNotCollected 1, firstOrder false",
+          "'no past': [] gives every count 0 and firstOrder true",
+          "'the last hour': past at 2026-12-12T19:10+05:30, 19:40 and 18:00, new at 20:05 gives ordersLast60Min 2 (18:00 is 125 minutes before)",
+          "'hour and bill': new order 2026-12-12T23:30:00+05:30 with billPaise 62000 gives placedHour 23 and billRs 620; billPaise 34050 gives billRs 341 (rounded)",
+          "'only orders before this one count': a past order placed after the new order is left out of every count; not_at_home counts in pastNotHome only",
+          "'the output passes the check': riskSignalsCheck(result) is []"
+        ],
+        "steps": [
+          "Write the six tests. Run and see them fail.",
+          "Write riskSignalsOf with istHourOf and minutesBetween from ./time (F1-S18). A past order counts only when its placedAt is before the new one. pastDelivered is status 'delivered' with no moneyDueReason. Window is params.burstWindowMin.",
+          "Add `export * from \"./riskPast\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskPast.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Web origin/main d7bd1305: rider_refused writes cancel_reason 'refused_at_door' (supabase/migrations/20261124170000_payment_state_consistent.sql:6-17); money_due_reason values (supabase/migrations/20261124230000_money_not_collected.sql:5-11). The customer is orders.session_id = customers.user_id (supabase/migrations/20261027160000_place_order_v2.sql:79)."
+      }
+    },
+    {
+      "id": "A6-S04",
+      "title": "The rule: a level and its reasons",
+      "story": "As the owner, I want a plain rule to give each order a level of low, check or high with the reasons, so that I can read why an order looked risky.",
+      "acceptance": [
+        "Given pastRefused 2 and params v1, when the rule runs, then the level is `high` and the reasons hold `refused_before`.",
+        "Given firstOrder true and billRs 650, when the rule runs, then the level is `check` and the reasons hold `big_first_bill`.",
+        "Given firstOrder true, billRs 240 and placedHour 13, when the rule runs, then the level is `low` and the reasons are empty.",
+        "Given ordersLast60Min 3 and every other signal clean, when the rule runs, then the level is `check` and the reasons are [`many_orders_fast`].",
+        "Given any input, when the rule runs, then the answer carries ruleVersion `risk_rule@1` and the rule reads no clock (purity.test.ts stays green)."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A6-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskRule.ts",
+          "packages/brain/src/riskRule.test.ts"
+        ],
+        "exports": [
+          "type RiskLevel = 'low' | 'check' | 'high'",
+          "type RiskReason = 'refused_before' | 'money_not_paid_before' | 'big_first_bill' | 'many_orders_fast' | 'late_first_order'",
+          "type RiskChose = { level: RiskLevel; reasons: RiskReason[] }",
+          "riskRule(seen: RiskSeen, params: RiskRuleParams): Decision<RiskChose>"
+        ],
+        "tests_first": [
+          "'refused twice is high': pastRefused 2 gives level 'high', reasons include 'refused_before'; pastRefused 1 gives 'check'",
+          "'big first bill is a check': firstOrder true, billRs 650 gives { level: 'check', reasons: ['big_first_bill'] }; billRs 500 also check (500 or more)",
+          "'a small first order is low': firstOrder true, billRs 240, placedHour 13 gives { level: 'low', reasons: [] }",
+          "'many fast': ordersLast60Min 3, everything else clean, gives { level: 'check', reasons: ['many_orders_fast'] }; ordersLast60Min 2 gives 'low'",
+          "'late first order': firstOrder true, billRs 240, placedHour 23 gives ['late_first_order'] and 'check'; firstOrder false at 23 gives 'low'",
+          "'not at home alone is low': pastNotHome 3, everything else clean gives 'low' (version 1 does not use not-at-home; risk 4)",
+          "'version and purity': ruleVersion is 'risk_rule@1'; with params { ...RISK_RULE_PARAMS, version: 'risk_rule@0', bigFirstBillRs: 700 } billRs 650 gives 'low' and ruleVersion 'risk_rule@0'"
+        ],
+        "steps": [
+          "Write the seven tests. Run and see them fail.",
+          "Write riskRule as a list of small rules, each one a test on seen and a reason with its level (the idea borrowed from json-rules-engine: a rule is a condition plus a named event). The rules, in this order: refused_before is 'high' when pastRefused >= highRefusals, else 'check' when pastRefused >= checkRefusals; money_not_paid_before is 'check' when pastMoneyNotCollected >= 1; big_first_bill is 'check' when firstOrder and billRs >= bigFirstBillRs; many_orders_fast is 'check' when ordersLast60Min >= burstOrders; late_first_order is 'check' when firstOrder and placedHour >= lateHourFrom. Level is the highest level among hits, 'low' when none hit; reasons keep the list order.",
+          "No number in the code: every limit comes from params. `now` is not read.",
+          "Add `export * from \"./riskRule\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskRule.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "No web code. Shape of a decision function: architecture.md 2.7 (readyTime)."
+      }
+    },
+    {
+      "id": "A6-S05",
+      "title": "The action for a level, off in shadow",
+      "story": "As the owner, I want each level to name an action, but only act when I have turned it on, so that the rule can only watch until I say yes.",
+      "acceptance": [
+        "Given level `high` and mode `shadow`, when the action is asked for, then it is `none` and the would-be action `kitchen_calls_first` is kept beside it.",
+        "Given level `check` and mode `live` with the action `kitchen_calls_first` turned on, when the action is asked for, then it is `kitchen_calls_first`.",
+        "Given level `low` in any mode, when the action is asked for, then it is `none`.",
+        "Given any level, when the action is asked for, then it is never `block`, because version 1 has no block."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A6-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskAction.ts",
+          "packages/brain/src/riskAction.test.ts"
+        ],
+        "exports": [
+          "type RiskAction = 'none' | RiskActionName  // there is no 'block' in the type",
+          "type RiskActionResult = { action: RiskAction; wouldBe: RiskAction }",
+          "riskActionOf(level: RiskLevel, params: RiskActionParams): RiskActionResult"
+        ],
+        "tests_first": [
+          "'shadow keeps the would-be': riskActionOf('high', RISK_ACTION_PARAMS) gives { action: 'none', wouldBe: 'kitchen_calls_first' }",
+          "'live and on': level 'check', params { version: 'risk_action@0', mode: 'live', on: ['kitchen_calls_first'] } gives { action: 'kitchen_calls_first', wouldBe: 'kitchen_calls_first' }",
+          "'live but not on': mode 'live', on [] gives action 'none'",
+          "'low is none': 'low' in shadow and in live gives { action: 'none', wouldBe: 'none' }",
+          "'never block': for every level and both modes, action and wouldBe are each 'none' or 'kitchen_calls_first'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write riskActionOf: wouldBe is kitchen_calls_first for check and high, none for low. action equals wouldBe only when mode is 'live' and params.on holds it.",
+          "Add `export * from \"./riskAction\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskAction.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S06",
+      "title": "The label after the order ends",
+      "story": "As the owner, I want each ended order labelled bad, good or unknown, so that the rule can be scored against what really happened.",
+      "acceptance": [
+        "Given an order stopped by the rider with code `refused_at_door`, when it is labelled, then the label is `bad` and the cause is `refused_at_door`.",
+        "Given a delivered order with money reason `did_not_have_money`, when it is labelled, then the label is `bad` and the cause is `money_not_collected`.",
+        "Given a delivered order with no money reason, when it is labelled, then the label is `good`.",
+        "Given an order cancelled with code `address_not_found`, or cancelled with code `too_busy`, or delivered with money reason `says_already_paid`, when it is labelled, then the label is `unknown` and the cause is that code.",
+        "Given an order still out for delivery, when it is labelled, then the answer is null."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskLabel.ts",
+          "packages/brain/src/riskLabel.test.ts"
+        ],
+        "exports": [
+          "type RiskLabelName = 'bad' | 'good' | 'unknown'",
+          "type RiskLabel = { label: RiskLabelName; cause: string | null }  // cause: refused_at_door, not_at_home, money_not_collected, or the stop code for unknown",
+          "type RiskEnd = { status: string; stopCode: string | null; moneyDueReason: string | null }",
+          "riskLabelOf(end: RiskEnd): RiskLabel | null"
+        ],
+        "tests_first": [
+          "'refused is bad': { status: 'cancelled', stopCode: 'refused_at_door', moneyDueReason: null } gives { label: 'bad', cause: 'refused_at_door' }; stopCode 'not_at_home' gives { label: 'bad', cause: 'not_at_home' }",
+          "'money not collected is bad': { status: 'delivered', stopCode: null, moneyDueReason: 'did_not_have_money' } gives { label: 'bad', cause: 'money_not_collected' }; 'will_pay_later' and 'other' too",
+          "'paid is good': delivered with moneyDueReason null gives { label: 'good', cause: null }",
+          "'unknown': cancelled with 'address_not_found' gives { label: 'unknown', cause: 'address_not_found' }; cancelled with 'too_busy' (kitchen) gives unknown; delivered with 'says_already_paid' gives { label: 'unknown', cause: 'says_already_paid' }",
+          "'not ended': status 'out_for_delivery' or 'placed' gives null"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write riskLabelOf. Delivered: no reason is good; says_already_paid is unknown (the money may have come by UPI); any other reason is bad. Cancelled: refused_at_door and not_at_home are bad, any other code (or null) is unknown with that code as cause. Any other status is null.",
+          "Add `export * from \"./riskLabel\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskLabel.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Web money_due_reason values: supabase/migrations/20261124230000_money_not_collected.sql:8-11. A2 splits refused_at_door and not_at_home (A2-S01)."
+      }
+    },
+    {
+      "id": "A6-S07",
+      "title": "One diary line for each check",
+      "story": "As the owner, I want every risk check saved as a diary line of kind `risk`, so that later I can see what the rule said and what happened.",
+      "acceptance": [
+        "Given order `o1` at kitchen `k1` checked at 2026-12-12T13:05:00+05:30 with level `check`, when the line is made, then kind is `risk`, orderId is `o1`, ruleVersion is `risk_rule@1` and chose holds the level, the reasons, the action and the would-be action.",
+        "Given the line, when it is checked by the F2 check, then it passes and holds no phone, name or address.",
+        "Given the order later gets the label `bad` with cause `refused_at_door`, when the outcome is added, then outcome holds the label and the cause, and a second add is refused."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A6-S04",
+        "A6-S05",
+        "A6-S06",
+        "F2-S01",
+        "F2-S04",
+        "F2-S05",
+        "F2-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskLine.ts",
+          "packages/brain/src/riskLine.test.ts"
+        ],
+        "exports": [
+          "riskLineOf(i: { id: string; orderId: string; kitchenId: string; seen: RiskSeen; decision: Decision<RiskChose>; action: RiskActionResult }): DecisionLine | DiaryRefused  // at = seen.now",
+          "riskLineWithLabel(line: DecisionLine, label: RiskLabel, at: string): DecisionLine | DiaryRefused"
+        ],
+        "tests_first": [
+          "'a line of kind risk': seen with now '2026-12-12T13:05:00+05:30', decision { chose: { level: 'check', reasons: ['big_first_bill'] }, ruleVersion: 'risk_rule@1' }, action { action: 'none', wouldBe: 'kitchen_calls_first' } gives kind 'risk', at the now, orderId 'o1', kitchenId 'k1', chose { level: 'check', reasons: ['big_first_bill'], action: 'none', wouldBe: 'kitchen_calls_first' }",
+          "'it passes the F2 checks': diaryCheck(line) is [] and diaryGuard(line) is []",
+          "'the outcome once': riskLineWithLabel(line, { label: 'bad', cause: 'refused_at_door' }, '2026-12-12T14:00:00+05:30') has outcome { label: 'bad', cause: 'refused_at_door' }; a second call on that result is refused (isDiaryRefused true)"
+        ],
+        "steps": [
+          "Write the three tests. Run and see them fail.",
+          "Write riskLineOf with diaryLine (F2-S01) and riskLineWithLabel with diaryWithOutcome (F2-S06). No new checks here; F2 does them.",
+          "Add `export * from \"./riskLine\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskLine.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S08",
+      "title": "Golden set v0 (made-up rows)",
+      "story": "As the developer, I want 20 made-up orders with signals and a known label, so that the rule can be tested before any real fake order exists.",
+      "acceptance": [
+        "Given golden set v0, when I count it, then it has 20 rows: 6 labelled `bad` and 14 labelled `good`.",
+        "Given each row, when it is checked with the A6-S01 check, then all 20 pass.",
+        "Given the set, when I read it, then kind is `risk`, version is `risk_golden@0` and every row has madeUp true."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "A6-S01",
+        "F4-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/risk.golden.ts",
+          "packages/brain/src/riskGolden.test.ts"
+        ],
+        "exports": [
+          "const RISK_GOLDEN: GoldenSet<RiskSeen, { label: 'bad' | 'good' }>  // kind 'risk', version 'risk_golden@0', 20 cases, madeUp true"
+        ],
+        "tests_first": [
+          "'20 rows, 6 bad': cases.length 20; want.label 'bad' 6 times, 'good' 14 times",
+          "'every row is clean': riskSignalsCheck(case.seen) is [] for all 20; ids are unique",
+          "'made up and versioned': kind 'risk', version 'risk_golden@0', every case madeUp true and has a note"
+        ],
+        "steps": [
+          "Write riskGolden.test.ts (in src/, as the npm test glob does not reach src/golden/). Run and see it fail.",
+          "Write golden/risk.golden.ts by hand without looking at riskRule.ts, so the set stays honest. Mix the bad rows: 2 with a past refusal, 1 with past money not collected, 1 big first bill, 1 burst, 1 that looks clean (a bad order the rule should miss). Mix the good rows: include 3 that look risky (big first bill, late first order, a past not-at-home) so the cost to good customers shows. Each case has a note saying why.",
+          "Every seen has now '2026-12-11T12:00:00+05:30'.",
+          "Add `export * from \"./golden/risk.golden\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskGolden.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "F4-S08 GoldenSet shape; A2-S10 for a golden file and its test."
+      }
+    },
+    {
+      "id": "A6-S09",
+      "title": "The scorer: caught, missed, good orders stopped",
+      "story": "As the owner, I want the rule scored as bad orders caught, bad orders missed and good orders it would have stopped, so that I see the cost to good customers too.",
+      "acceptance": [
+        "Given 3 bad orders where the rule said `check` or `high` for 2, when scored, then caught is 2 and missed is 1.",
+        "Given 10 good orders where the rule said `check` for 1, when scored, then goodStopped is 1 and goodStoppedPer100 is 10.",
+        "Given rows labelled `unknown`, when scored, then they are counted apart and change no other number.",
+        "Given golden set v0 and params v1, when scored, then the result holds setVersion `risk_golden@0`, ruleVersion `risk_rule@1`, caught plus missed is 6 and the good rows add to 14."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "A6-S04",
+        "A6-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskScore.ts",
+          "packages/brain/src/riskScore.test.ts"
+        ],
+        "exports": [
+          "type RiskScore = { bad: number; caught: number; missed: number; good: number; goodStopped: number; goodStoppedPer100: number | null; unknown: number; waiting: number }",
+          "riskScoreOf(rows: readonly { level: RiskLevel; label: RiskLabelName | null }[]): RiskScore  // flagged means level check or high; label null is waiting",
+          "riskRuleScore(set: GoldenSet<RiskSeen, { label: 'bad' | 'good' }>, params: RiskRuleParams): RiskScore & { setVersion: string; ruleVersion: string }"
+        ],
+        "tests_first": [
+          "'caught and missed': 3 bad rows with levels check, high, low give caught 2, missed 1",
+          "'good stopped': 10 good rows, 1 at check, give goodStopped 1, goodStoppedPer100 10; 0 good rows give goodStoppedPer100 null",
+          "'unknown and waiting stay apart': adding 2 unknown rows and 1 row with label null changes no other number; unknown 2, waiting 1",
+          "'the rule's own score': riskRuleScore(RISK_GOLDEN, RISK_RULE_PARAMS) has setVersion 'risk_golden@0', ruleVersion 'risk_rule@1', caught + missed 6, good 14. Then pin the exact caught and goodStopped numbers it prints today in the test, with a comment: a change here means the rule changed"
+        ],
+        "steps": [
+          "Write the four tests (leave the pinned numbers for last). Run and see them fail.",
+          "Write riskScoreOf (one pass over the rows; per 100 rounded to 1 place) and riskRuleScore (run riskRule on each case, then riskScoreOf).",
+          "Run once, read caught and goodStopped, write them into the fourth test.",
+          "Add `export * from \"./riskScore\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskScore.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S10",
+      "title": "The gate: too few cases",
+      "story": "As the owner, I want a gate that says 'too few cases' until 30 bad orders are labelled, so that nobody builds or trusts a model on a handful of cases.",
+      "acceptance": [
+        "Given 12 labelled bad orders and a minimum of 30, when the gate runs, then it says `too_few_cases` with 12 of 30.",
+        "Given 31 labelled bad orders and a minimum of 30, when the gate runs, then it says `enough_to_try`.",
+        "Given exactly 30 labelled bad orders, when the gate runs, then it says `enough_to_try` (30 or more is enough)."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "A6-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskGate.ts",
+          "packages/brain/src/riskGate.test.ts"
+        ],
+        "exports": [
+          "type RiskGate = { state: 'too_few_cases' | 'enough_to_try'; have: number; need: number; text: string }",
+          "riskGateOf(badLabelled: number, params: RiskGateParams): RiskGate"
+        ],
+        "tests_first": [
+          "'too few': riskGateOf(12, RISK_GATE_PARAMS) gives { state: 'too_few_cases', have: 12, need: 30, text: 'too few cases: 12 of 30' }",
+          "'enough': 31 gives 'enough_to_try'; 30 gives 'enough_to_try' too (30 or more)",
+          "'zero': riskGateOf(0, RISK_GATE_PARAMS) gives text 'too few cases: 0 of 30'"
+        ],
+        "steps": [
+          "Write the three tests. Run and see them fail.",
+          "Write riskGateOf: state is enough_to_try when badLabelled >= params.minBad; text is 'too few cases: <have> of <need>' or 'enough to try: <have> of <need>'.",
+          "Add `export * from \"./riskGate\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskGate.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S18",
+      "title": "The adviser card for risk (no model yet)",
+      "story": "As the owner, I want the five numbers of a future risk adviser written down now, so that no model can take a seat without them.",
+      "acceptance": [
+        "Given RISK_ADVISER_CARD, when adviserCardCheck (F4-S07) reads it, then the answer is { ok: true }.",
+        "Given RISK_ADVISER_CARD, when I read it, then adviser is `risk_none@0`, max_latency_ms is 300, min_quality_score is 0.8 and cost_cap_per_call is 0.",
+        "Given RISK_ADVISER_CARD, when I read deterministic_fallback, then it contains `risk_rule@1`."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "A6-S02",
+        "F4-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskCard.ts",
+          "packages/brain/src/riskCard.test.ts"
+        ],
+        "exports": [
+          "const RISK_ADVISER_CARD: AdviserCard  // { adviser: 'risk_none@0', expected_output_format, max_latency_ms: 300, min_quality_score: 0.8, cost_cap_per_call: 0, deterministic_fallback } from architecture.eval; min_quality_score is a number, as F4-S07 needs"
+        ],
+        "tests_first": [
+          "'the card passes': adviserCardCheck(RISK_ADVISER_CARD) deepEquals { ok: true }",
+          "'the numbers': adviser 'risk_none@0', max_latency_ms 300, min_quality_score 0.8, cost_cap_per_call 0",
+          "'the fallback': deterministic_fallback contains 'risk_rule@1'"
+        ],
+        "steps": [
+          "Write the three tests. Run and see them fail.",
+          "Write riskCard.ts with one frozen object. Text fields come from architecture.eval of this epic.",
+          "Add `export * from \"./riskCard\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskCard.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "architecture-brief.md section 4 (the five numbers)."
+      }
+    },
+    {
+      "id": "A6-S11",
+      "title": "The week in one line",
+      "story": "As the owner, I want one line a week for the risk check, so that I can see if the problem is real before I turn anything on.",
+      "acceptance": [
+        "Given 140 risk lines (120 low, 15 check, 5 high) whose outcomes are 4 bad (3 of them flagged) and 136 good, when the week is summed, then the line says 140 checks, 20 flagged, 4 bad, 3 caught, 17 good orders flagged.",
+        "Given a week with 0 bad orders, when the week is summed, then the line says 0 bad and 'too few cases to judge'.",
+        "Given the same lines in a different order, when the week is summed, then the numbers are the same."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A6-S07",
+        "A6-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riskWeek.ts",
+          "packages/brain/src/riskWeek.test.ts"
+        ],
+        "exports": [
+          "type RiskWeek = RiskScore & { checks: number; low: number; check: number; high: number; flagged: number; text: string }",
+          "riskWeekOf(lines: readonly DecisionLine[]): RiskWeek  // only kind 'risk'; level from chose.level, label from outcome.label"
+        ],
+        "tests_first": [
+          "'the week line': the 140 lines above give checks 140, flagged 20, bad 4, caught 3, goodStopped 17, text '140 checks, 20 flagged, 4 bad, 3 caught, 17 good orders flagged.'",
+          "'no bad': 50 lines, all good, give bad 0 and text ending 'too few cases to judge.'",
+          "'order does not matter': the 140 lines reversed give a deepEqual result",
+          "'other kinds are left out': a 'promise' line in the list changes nothing; a risk line with no outcome counts in waiting"
+        ],
+        "steps": [
+          "Write the four tests with a small helper that makes a line. Run and see them fail.",
+          "Write riskWeekOf: filter kind 'risk', map to { level, label }, call riskScoreOf, add the level counts and the text.",
+          "Add `export * from \"./riskWeek\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/riskWeek.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S12",
+      "title": "Server proposal: the counts for an order's customer",
+      "story": "As the developer, I want a proposal for one server function that returns the counts for the customer of an order, so that the app never reads another person's past orders or phone.",
+      "acceptance": [
+        "Given the proposal file `docs/ai-plan/sql/A6/001_risk_signals.sql`, when it is read, then it makes `risk_signals_v1(p_order uuid, p_window_min int default 60)` that returns only counts, the bill in paise, first-order and the placed hour, counted from the same customer's (`session_id`) orders placed before this one.",
+        "Given the proposal, when it is read, then only the admin and the server role may call it, and it returns no phone, name, address or point.",
+        "Given the proposal, when it is read, then its top lines name F6 for how long the counts may be kept."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "A6-S01",
+        "F6-S04"
+      ],
+      "needs_owner_yes": "apply 001_risk_signals.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/A6/001_risk_signals.sql"
+        ],
+        "exports": [
+          "risk_signals_v1(p_order uuid, p_window_min int default 60) returns jsonb  -- { ok: true, signals: { pastDelivered, pastRefused, pastNotHome, pastMoneyNotCollected, ordersLast60Min, billPaise, firstOrder, placedHour } } or { ok: false, error: 'not_allowed' | 'order_not_found' }"
+        ],
+        "tests_first": [
+          "A reader checks: the header names A6-S03 as the reference for every count, and F6 (keep list) for how long counts may be kept; no new table is made.",
+          "A reader checks: `security definer`, `set search_path = public`, the first test is `if not is_admin() then return not_allowed`, `revoke all ... from public, anon`, `grant execute ... to authenticated, service_role`.",
+          "A reader checks: the select lists no customer_name, customer_phone, address, pin_code, drop_lat or drop_lng in the output; only counts, total_paise, a boolean and an hour.",
+          "A reader checks: past orders are `session_id = v.session_id and created_at < v.created_at`, so a later run gives the same answer as a run at order time; the hour is `extract(hour from v.created_at at time zone 'Asia/Kolkata')`."
+        ],
+        "steps": [
+          "Write the header: what it does, owner's yes needed, F6 note, A6-S03 as reference.",
+          "Write the function: read the order, check is_admin(), count with filter clauses (delivered and money_due_reason is null; cancel_reason = 'refused_at_door'; cancel_reason = 'not_at_home'; money_due_reason is not null; created_at within p_window_min minutes before).",
+          "Write the grants. Do not apply it anywhere."
+        ],
+        "web_ref": "Web origin/main d7bd1305: is_admin() (supabase/migrations/20261206130000_staff_rights_google_only.sql:21); orders columns (app/supabase/migrations/0001_schema.sql:19-32, money_due_reason in 20261124230000_money_not_collected.sql); the 24-hour per-session cap of 20 (20261027160000_place_order_v2.sql:48-50) is not changed."
+      }
+    },
+    {
+      "id": "A6-S13",
+      "title": "Read an order's risk signals",
+      "story": "As the admin app, I want to read the risk signals of one order, so that the rule can run on a real order once the server has the function.",
+      "acceptance": [
+        "Given a fake client that returns pastRefused 1 and billPaise 45000 for order `o1`, when I read the signals, then I get billRs 450, pastRefused 1, and signals that pass the A6-S01 check.",
+        "Given a fake client that answers 'function not found', when I read the signals, then I get null and no throw.",
+        "Given a fake client that returns a key `phone`, when I read the signals, then I get null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "A6-S01",
+        "A6-S12",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/riskSignals.ts",
+          "packages/api-client/src/brain/riskSignals.test.ts"
+        ],
+        "exports": [
+          "readRiskSignals(orderId: string, c?: Pick<SupabaseClient, 'rpc'>): Promise<RiskSignals | null>"
+        ],
+        "tests_first": [
+          "'a good answer': fake rpc returns { ok: true, signals: { pastDelivered: 2, pastRefused: 1, pastNotHome: 0, pastMoneyNotCollected: 0, ordersLast60Min: 0, billPaise: 45000, firstOrder: false, placedHour: 13 } } for 'risk_signals_v1' with { p_order: 'o1' }; result has billRs 450, pastRefused 1, and riskSignalsCheck(result) is []",
+          "'no function yet': fake rpc returns error { code: 'PGRST202', message: 'function not found' } gives null, no throw",
+          "'a personal key': signals with phone '9876543210' give null",
+          "'refused': { ok: false, error: 'not_allowed' } gives null"
+        ],
+        "steps": [
+          "Needs F1-S23 (packages/api-client/src/brain/index.ts and the @goserve/brain link). Copy the fake rpc of packages/api-client/src/liveStaff.test.ts:84.",
+          "Write the four tests. Run and see them fail.",
+          "Write readRiskSignals: call rpc, turn billPaise into billRs (Math.round(paise / 100)), run riskSignalsCheck, return null on any problem or error.",
+          "Add `export * from \"./riskSignals\";` to packages/api-client/src/brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/riskSignals.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "packages/api-client/src/liveStaff.ts:208-213 (riderMoneyNotCollected: one rpc, a narrow answer)."
+      }
+    },
+    {
+      "id": "A6-S16",
+      "title": "Check one order and make its line",
+      "story": "As the owner, I want one call that reads an order's signals, runs the rule and makes its diary line, so that every order can be checked in shadow, at order time or later.",
+      "acceptance": [
+        "Given a fake client that returns firstOrder true, billPaise 65000, placedHour 13 and all counts 0 for order `o1` at kitchen `k1`, when the order is checked at 2026-12-12T13:05:00+05:30, then I get a line of kind `risk`, ruleVersion `risk_rule@1`, level `check`, reasons [`big_first_bill`] and action `none`.",
+        "Given a fake client with no `risk_signals_v1` function, when the order is checked, then I get null and nothing throws.",
+        "Given the same order checked twice at the same time, when the lines are made, then both have the same id."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "A6-S05",
+        "A6-S07",
+        "A6-S13",
+        "F2-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/riskCheck.ts",
+          "packages/api-client/src/brain/riskCheck.test.ts"
+        ],
+        "exports": [
+          "checkOrderRisk(q: { orderId: string; kitchenId: string; at: string }, c?: Pick<SupabaseClient, 'rpc'>, params?: { rule: RiskRuleParams; action: RiskActionParams }): Promise<DecisionLine | null>  // defaults RISK_RULE_PARAMS, RISK_ACTION_PARAMS; does not save"
+        ],
+        "tests_first": [
+          "'a line in shadow': signals { pastDelivered: 0, ..., billPaise: 65000, firstOrder: true, placedHour: 13 } give a line with kind 'risk', chose.level 'check', chose.reasons ['big_first_bill'], chose.action 'none', chose.wouldBe 'kitchen_calls_first'",
+          "'no function': rpc error gives null",
+          "'same id on a retry': two calls with the same q give the same line.id (diaryLineId of F2-S03)"
+        ],
+        "steps": [
+          "Write the three tests with the fake rpc of riskSignals.test.ts. Run and see them fail.",
+          "Write checkOrderRisk: readRiskSignals, then riskRule on { ...signals, now: q.at }, riskActionOf, diaryLineId('risk', q.at, { orderId }), riskLineOf. Saving is the caller's job, with saveDecisionLine (F2-S15).",
+          "Add `export * from \"./riskCheck\";` to packages/api-client/src/brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/riskCheck.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "A6-S17",
+      "title": "Read how checked orders ended",
+      "story": "As the owner, I want to read how each checked order ended, so that each risk line can get its label.",
+      "acceptance": [
+        "Given a fake client with order `o1` cancelled with cancel_reason `refused_at_door` and `o2` delivered with money_due_reason null, when I read the ends, then `o1` is { status: `cancelled`, stopCode: `refused_at_door`, moneyDueReason: null } and `o2` is delivered with no reason.",
+        "Given the read fails, when I read the ends, then I get null and nothing throws.",
+        "Given the read, when the select is checked, then it asks only for id, status, cancel_reason and money_due_reason, never a name, phone or address."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "A6-S06",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/riskEnds.ts",
+          "packages/api-client/src/brain/riskEnds.test.ts"
+        ],
+        "exports": [
+          "readRiskEnds(orderIds: readonly string[], c?: Pick<SupabaseClient, 'from'>): Promise<Record<string, RiskEnd> | null>"
+        ],
+        "tests_first": [
+          "'two ends': fake from('orders').select(...).in('id', ['o1','o2']) returns the two rows; result deepEquals { o1: { status: 'cancelled', stopCode: 'refused_at_door', moneyDueReason: null }, o2: { status: 'delivered', stopCode: null, moneyDueReason: null } }",
+          "'a failed read': error gives null",
+          "'narrow select': the select text is exactly 'id,status,cancel_reason,money_due_reason'",
+          "'no ids': [] gives {} and makes no call"
+        ],
+        "steps": [
+          "Write the four tests with a chain fake like packages/api-client/src/liveOrders.test.ts:25-27. Run and see them fail.",
+          "Write readRiskEnds. A2's picked code (A2-S17) may later replace cancel_reason as stopCode; until then cancel_reason is it. Admin RLS already lets the admin read orders.",
+          "Add `export * from \"./riskEnds\";` to packages/api-client/src/brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/riskEnds.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "orders.cancel_reason written by rider_refused (supabase/migrations/20261124170000_payment_state_consistent.sql:14); money_due_reason (20261124230000_money_not_collected.sql)."
+      }
+    },
+    {
+      "id": "A6-S14",
+      "title": "Admin: the risk level on the order ticket, in shadow",
+      "story": "As the owner, I want the Ops order ticket to show the shadow risk level and its reasons, so that I can judge the rule on real orders.",
+      "acceptance": [
+        "Given order `o1` with level `check` and reason `big_first_bill`, when I open its ticket, then I see 'Risk check (watch only): big first bill'.",
+        "Given an order with level `low`, when I open its ticket, then no risk row shows.",
+        "Given the signals read returned null, when I open the ticket, then no risk row shows and no error shows."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "A6-S04",
+        "A6-S13"
+      ],
+      "needs_owner_yes": "pick one of two frames for the risk row on the Ops ticket",
+      "buildable_now": false,
+      "why_not_now": "A new part of the ticket needs the owner's pick of frames, and the server function must be applied first.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/RiskRow.tsx",
+          "apps/admin-ops/src/brain/RiskRow.test.tsx"
+        ],
+        "exports": [
+          "RISK_REASON_WORDS: Readonly<Record<RiskReason, string>>  // big_first_bill: 'big first bill' ...",
+          "RiskRow(props: { chose: RiskChose | null }): JSX.Element | null"
+        ],
+        "tests_first": [
+          "'a check shows': chose { level: 'check', reasons: ['big_first_bill'] } renders text 'Risk check (watch only): big first bill'",
+          "'low shows nothing': level 'low' renders null",
+          "'no signals shows nothing': chose null renders null and no error text"
+        ],
+        "steps": [
+          "Wait for the owner's pick of the frame and for 001_risk_signals.sql on the test server.",
+          "Write the three tests with the render helper the admin screen tests use (apps/admin-ops/src/screens/HealthScreen.test.tsx). Run and see them fail.",
+          "Write RiskRow with the ticket row look of HealthScreen.tsx (the `ticket` style) and @goserve/ui-components text.",
+          "Place it on the order ticket in AdminOrders.tsx, below the bill, fed by readRiskSignals then riskRule.",
+          "Run npx tsx --test apps/admin-ops/src/brain/RiskRow.test.tsx, then npm test and npm run typecheck."
+        ],
+        "web_ref": "No web screen. Ticket look: apps/admin-ops/src/screens/HealthScreen.tsx:30, OpsScreen.tsx:70."
+      }
+    },
+    {
+      "id": "A6-S15",
+      "title": "The owner's call: turn one action on, or drop the check",
+      "story": "As the owner, I want a one-page note after 4 weeks of shadow with the weekly lines and the gate, so that I can choose one action or stop the check.",
+      "acceptance": [
+        "Given 4 weekly lines, when the note is made, then it shows bad orders, caught and good orders flagged for each week.",
+        "Given the note, when the owner picks, then exactly one of `keep watching`, `turn on kitchen_calls_first for high` or `drop the check` is written with the date.",
+        "Given fewer than 5 bad orders in 4 weeks, when the note is made, then it says the default is `keep watching`."
+      ],
+      "size": "S",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [
+        "A6-S10",
+        "A6-S11"
+      ],
+      "needs_owner_yes": "choose keep watching, turn on kitchen_calls_first for high, or drop the check",
+      "buildable_now": false,
+      "why_not_now": "It needs 4 weeks of real pilot orders and the owner's decision.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/notes/A6-owner-call.md"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks: a table with one row per week (4 rows) and the columns bad, caught, good orders flagged, from riskWeekOf text.",
+          "A reader checks: the gate line from riskGateOf, and the default 'keep watching' when bad is under 5 in 4 weeks.",
+          "A reader checks: one line 'Owner's call, <date>: <one of the three>' and, if an action is turned on, the new RISK_ACTION_PARAMS version it needs (risk_action@2)."
+        ],
+        "steps": [
+          "After 4 weeks of shadow lines, run riskWeekOf for each week and riskGateOf on the total.",
+          "Write the note in grade 5 English. Ask the owner the one question.",
+          "Write his answer with the date. If he turns an action on, that change is its own story: a new RISK_ACTION_PARAMS version, and the undo is to revert it."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All the logic is pure TypeScript in packages/brain: the signal shape and check, the numbers in one params file, the counting, the rule, the action switch, the label, the diary line, the golden set, the scorer, the gate and the week line. The server gives one admin-only function that returns counts for one order's customer, never a phone, name or address; api-client reads it and returns null until it is applied. checkOrderRisk joins the parts into one shadow line; F2 saves it and F3 may run it nightly. Because the counts only look at orders placed before the order, a later run gives the same answer as a run at order time. No customer, kitchen or rider sees anything until the owner turns on kitchen_calls_first with a new RISK_ACTION_PARAMS version. No model is built; the card and the gate wait for 30 real bad orders.",
+    "data": [
+      "RiskSignals, RiskSeen (A6, riskSignals.ts): 8 counts and facts, no personal field",
+      "RiskRuleParams risk_rule@1, RiskActionParams risk_action@1, RiskGateParams risk_gate@1 (A6, riskRule.params.ts)",
+      "RiskPastOrder, RiskNewOrder (A6, riskPast.ts): placedAt, status, stopCode, moneyDueReason; billPaise",
+      "RiskLevel, RiskReason, RiskChose (A6, riskRule.ts); RiskAction, RiskActionResult (A6, riskAction.ts)",
+      "RiskLabel, RiskEnd (A6, riskLabel.ts); RiskScore (A6, riskScore.ts); RiskGate (A6, riskGate.ts); RISK_ADVISER_CARD (A6, riskCard.ts); RiskWeek (A6, riskWeek.ts)",
+      "RISK_GOLDEN (A6, golden/risk.golden.ts): GoldenSet of F4-S08",
+      "DecisionLine kind 'risk', diaryLine, diaryWithOutcome, diaryCheck, diaryGuard, diaryLineId, saveDecisionLine (F2); decision_lines table (F2-S16)",
+      "AdviserCard, adviserCardCheck, GoldenSet (F4)",
+      "server function risk_signals_v1(p_order uuid, p_window_min int) (A6, proposal docs/ai-plan/sql/A6/001_risk_signals.sql), reads orders: session_id, created_at, status, cancel_reason, money_due_reason, total_paise (web, exist)",
+      "Stop codes refused_at_door and not_at_home (A2-S01); today the server writes only refused_at_door",
+      "Keep rules for decision_lines (F6-S04); no new table in A6"
+    ],
+    "flow": [
+      "1. An order is placed (today the server caps a customer at 20 orders in 24 hours; not changed).",
+      "2. checkOrderRisk(orderId, kitchenId, at) calls risk_signals_v1 through readRiskSignals; no function yet means null and stop.",
+      "3. riskRule({ ...signals, now: at }, RISK_RULE_PARAMS) gives { level, reasons } and ruleVersion risk_rule@1.",
+      "4. riskActionOf(level, RISK_ACTION_PARAMS) gives action 'none' in shadow and keeps the would-be action.",
+      "5. riskLineOf makes a diary line of kind 'risk'; the caller saves it with saveDecisionLine (F2).",
+      "6. When the order ends, readRiskEnds and riskLabelOf give bad, good or unknown; riskLineWithLabel adds it once.",
+      "7. Each week riskWeekOf sums the lines into one line for the owner; riskGateOf says too few cases until 30 bad.",
+      "8. riskRuleScore on RISK_GOLDEN guards the rule in npm test.",
+      "9. After 4 weeks, the owner's note (A6-S15) asks one question; a yes is a new RISK_ACTION_PARAMS version, the undo is a revert."
+    ],
+    "eval": {
+      "expected_output_format": "{ level: 'low' | 'check' | 'high', reasons: RiskReason[], confidence: number 0 to 1 } for one RiskSeen (no future adviser exists; this is its card)",
+      "max_latency_ms": 300,
+      "min_quality_score": "On real labelled orders (golden v1, after 30 bad): catch at least 0.8 of bad orders, and stop no more good orders per 100 than risk_rule@1 on the same rows",
+      "cost_cap_per_call": "0 (no model call is built or allowed; any later call needs the owner's yes and F4's seat)",
+      "deterministic_fallback": "risk_rule@1 (riskRule with RISK_RULE_PARAMS); it is the only decider in version 1"
+    },
+    "radar": {
+      "need": "a small TypeScript rule engine that scores cash-on-delivery order risk into levels with reasons, with no training",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"typescript rules engine for order fraud risk scoring with reasons\" --limit 5: no repos found. gh search repos \"rules engine\" --language=TypeScript and \"cash on delivery fraud\" (one 0-star repo). Then scout.py --repos CacheControl/json-rules-engine mithunsatheesh/node-rules ali-master/rule-engine --limit 0 (11 Dec 2026). Report in the session scratchpad; repo-radar.md not edited.",
+      "top": [
+        {
+          "repo": "CacheControl/json-rules-engine",
+          "verdict": "borrow",
+          "why": "Score 0 (raw 46): no push for 298 days. 2.2M downloads a month, ISC. Borrow the idea: a rule is a condition plus a named event (our reason)."
+        },
+        {
+          "repo": "ali-master/rule-engine",
+          "verdict": "skip",
+          "why": "Score 28: one contributor, 32 downloads a month."
+        },
+        {
+          "repo": "mithunsatheesh/node-rules",
+          "verdict": "skip",
+          "why": "Score 0 (raw 37): no push for 324 days."
+        }
+      ],
+      "decision": "Build the rule in plain code (about 30 lines): a list of condition-and-reason pairs with numbers from RISK_RULE_PARAMS. No new dependency (brain takes none). No risk model until the gate opens."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

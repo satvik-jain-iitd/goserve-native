@@ -1,0 +1,1273 @@
+{
+  "id": "F2",
+  "title": "The decision diary",
+  "group": "foundation",
+  "stage": "Record",
+  "needs_model": "none",
+  "problem": "Today only the rider choice leaves a line. That line says version 1 for every choice, and nothing fills in what happened after. The promise time, the kitchen pick and the food-ready guess leave no line at all. So the owner cannot tell which rule made a choice or if it was a good one, and a model has nothing to be scored against.",
+  "users": [
+    "owner",
+    "admin and ops staff",
+    "developers of the later epics"
+  ],
+  "outcome": {
+    "metric": "Kinds of decision that leave a full diary line (what was seen, a real rule version, what was chosen, what happened after), out of the four that run today",
+    "today": "0 of 4. Only the rider choice leaves a line. Its version always says 1 and its outcome is empty.",
+    "target": "Tonight, with no server change: the old rider-choice rows can be read as diary lines with their outcome worked out. After the owner's yes on the test server: 3 of 4 (rider choice, promise, kitchen pick) leave a full line for every order the rule decides. The fourth, the food-ready guess, is written by epic 2 with this epic's tools. There are no pilot numbers yet."
+  },
+  "industry": [
+    {
+      "who": "Microsoft Research, the Decision Service paper (Agarwal and others, 2016)",
+      "what": "At the moment of each decision it logs a key, what was seen, what was chosen, the chance of that choice and the id of the policy. The result is joined later by the same key. The paper measured how badly learning goes wrong when the log holds the final result in place of the choice, or when a seen value changes after the decision.",
+      "source": "https://arxiv.org/abs/1606.03966",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "Copy the line: key, seen, chose, chance, rule version, then the outcome joined by the key. Keep the rule's own choice even when an admin changes the rider later; the real end goes in the outcome."
+    },
+    {
+      "who": "Google, Rules of Machine Learning (Martin Zinkevich)",
+      "what": "Rule 29: save the values used at decision time and learn from that log. Rule 31: a table joined later may have changed. Rules 1 and 2: launch with no model, and track as much as you can in the system you have first.",
+      "source": "https://developers.google.com/machine-learning/guides/rules-of-ml/",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "Keep `seen` on the line at decision time. Do not rebuild it later from tables that change (prep minutes, radius, settings). The diary comes before any model."
+    },
+    {
+      "who": "Uber Eats, Taming the ML Firehose (September 2026)",
+      "what": "It logs the values the model really used at each prediction and joins the user's outcome to the same record. Logging everything cost too much, so only an approved list of fields is logged, which cut the size 4 to 5 times. Mismatch on key fields went from over 10% to 0%.",
+      "source": "https://www.uber.com/blog/taming-ml-firehose/",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "A short named list of fields for each kind of decision, not everything. Their cost problem (8 million calls a second) is not ours: we have 3 to 4 lines per order, so we keep every line and do not sample."
+    },
+    {
+      "who": "DoorDash, post on model monitoring (May 2021)",
+      "what": "Its prediction service logs every prediction with the result, a prediction id, the input values and the ids of the objects, in a store people can query. With the saved model this lets them replay a prediction. Read through a search summary only: the page refused our reader.",
+      "source": "https://careersatdoordash.com/blog/monitor-machine-learning-model-drift/",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "One id per line, and the order id and kitchen id on every line. One store that an admin can query."
+    },
+    {
+      "who": "DoorDash, 4 essential steps for building a simulator",
+      "what": "It says the inputs a live system saw are hard to collect later. They sit in many logs, and values that change slowly are often not captured. Read through a search summary only: the page refused our reader.",
+      "source": "https://careersatdoordash.com/blog/4-essential-steps-for-building-a-simulator/",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "A replay of a real day (F4) needs the inputs in one place. So the line keeps the setting values the rule used, not a link to them."
+    },
+    {
+      "who": "Jeff Atwood, The Problem With Logging (2008). The opposite view",
+      "what": "At his own site a logging bug froze the servers about once a day, and adding more logging made it worse. His rule: do not log everything, start small, and add a log only for a proven need. It is old and about error logs, not decision logs.",
+      "source": "https://blog.codinghorror.com/the-problem-with-logging/",
+      "tier": "P",
+      "confidence": 0.6,
+      "takeaway": "We log decisions only, each with a named reader (the scorecard, the morning page). A failed diary write must never stop or slow an order."
+    }
+  ],
+  "scope_in": [
+    "The shared shapes `DecisionKind` and `DecisionLine` in `packages/brain/src/diary.ts`, as fixed in the brief. Every later epic reuses them.",
+    "The rule version name: the rule's name plus the version of its settings. Never a fixed 1.",
+    "A line id that stays the same on a retry.",
+    "The check of a line, and the guard that keeps names, phones, addresses and positions out of it.",
+    "What happened after: how the outcome is worked out from the order's own steps for the rider choice, the promise, the kitchen pick and the ready-time guess. It is written one time only.",
+    "Reading the rider-choice rows that exist today (`decision_log`) as diary lines.",
+    "Saving a line and reading lines through `packages/api-client`.",
+    "Six proposal files for the server: the store, its save function, the real rule version on the rider line, a promise line, a kitchen pick line, and the outcome fill.",
+    "A count of how full the diary is.",
+    "One plain sentence per line, for the Ops ticket."
+  ],
+  "scope_out": [
+    "Filling `shadow` (a model's answer beside the rule), the scorecard, the switch and the undo: F4.",
+    "The guessed ready time for each order (the `ready_time` line itself): epic 2. F2 gives only the shape and the outcome maths for it.",
+    "The full picture the rider rule saw (rider place, ping age), and lines for 'no rider free' and for a stacked order: epic 4.",
+    "Every delivery time shown to the customer while browsing or tracking: F1 keeps it and epic 3 reads it. F2 logs only the one promise made when the order is placed.",
+    "A promise that is not a fixed number of minutes: epic 3.",
+    "Orders we could not take (no kitchen, closed, sold out): A1. F2 writes a kitchen pick line only for an order that was placed.",
+    "Running the coverage count every night: F3. Showing it each morning: F5.",
+    "How long a line is kept, and what happens to a person's lines when the account is deleted: F6 decides. Today `delete_my_account` deletes that person's decision rows.",
+    "Lines for forecast, cook_plan, nudge, roster and risk: epics 1, 5, 7, A4 and A6 write them with this epic's tools.",
+    "Random picks among safe options, to learn what the other rider would have done: epic 4 and F4. F2 only keeps `chose.chance` and `seen.options` so this can be added later.",
+    "Porting web's live Ops read (`useOps`) to the native admin app: that is parity work, not this plan.",
+    "A reader of an order's step times on the phone (to run diaryFill in the app): not needed tonight. The server fill (F2-S20) does it; add an app reader only if F4 replays need it."
+  ],
+  "depends_on": [
+    "F1",
+    "F6"
+  ],
+  "risks": [
+    "Today's rules run in SQL on the server, and the web repo is read-only for us. So a real line for a real order needs SQL the owner must approve. We design around it: everything that can be pure is built and tested tonight in `packages/brain`, and each server change is one small proposal file with its own yes.",
+    "The same maths lives twice, in TypeScript and in SQL, and can drift. F2-S20 has a test that the server's outcome equals the brain's outcome for the same order.",
+    "A line could store the end result in place of the rule's choice, for example after an admin changes the rider. `chose` is never changed; the rider who really delivered goes in the outcome as `riderKept`.",
+    "Settings change after a decision (prep minutes, radius, promise minutes). The line keeps the values the rule saw inside `seen`, so a later change cannot rewrite the past.",
+    "The diary could copy personal data into a new place. The guard refuses name, phone, email, address and position keys by default. Only F6 may loosen the list, as a new settings version.",
+    "A diary write could slow or break an order. A failed write never stops the order: the save gives null and the proposals say the order still goes through.",
+    "Old rows say version 1 for every choice. They are shown as `@unknown`, never as a real version, and the count keeps them apart.",
+    "With one fixed rule we only see the result of the choice we made. `seen.options` keeps every option and `chose.chance` keeps the chance (1 today), so safe random picks can be added later.",
+    "The rider rule runs again each minute for a waiting order, so one order can have many rider lines. Each run is its own line with its own id; the count uses one per order and kind.",
+    "The pilot is small (one to a few kitchens). We keep every line and do not sample; 3 to 4 lines per order is little data."
+  ],
+  "definition_of_done": [
+    "`npm test` and `npm run typecheck` pass with the new diary tests.",
+    "With no server change, a test can turn old rider-choice rows into diary lines, each with a rule version (or 'version not saved') and, for an ended order, what happened after.",
+    "Six proposal files sit in `docs/ai-plan/sql/F2/`. Each story says the one thing the owner would say yes to.",
+    "After the owner's yes and the apply on the test server: place one test order, deliver it, and find three lines for it (promise, kitchen pick, rider choice). Each has a real rule version and an outcome.",
+    "The coverage count for that day shows promise 1 of 1, kitchen pick 1 of 1 and rider choice 1 of 1.",
+    "No line holds a name, a phone number, an address or a position.",
+    "In the tests, a failed diary write never stopped an order."
+  ],
+  "stories": [
+    {
+      "id": "F2-S02",
+      "title": "The rule version name",
+      "story": "As the owner, I want every line to name the rule and the version of its settings, so that I can tell which rule made a choice.",
+      "acceptance": [
+        "Given the rule name `rider_fewest_trips` and settings version 3, when the name is made, then it is `rider_fewest_trips@3`.",
+        "Given the name `promise_fixed@2`, when it is read back, then the rule is `promise_fixed` and the version is 2.",
+        "Given a settings version of 0, -1, 1.5 or none, when the name is made, then it is refused with the reason `params_version_missing`. It never falls back to 1.",
+        "Given the name `rider_rules_v2@unknown`, when it is read back, then the rule is `rider_rules_v2` and the version is `unknown`. Only lines read from the old log may use this form.",
+        "Given a rule name with a space or an `@` in it (`rider rule`, `a@b`), when the name is made, then it is refused with the reason `bad_rule_name`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/params.ts",
+          "packages/brain/src/params.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "type Params = Readonly<{ version: string }>",
+          "const PARAMS_VERSION = /^[a-z][a-z0-9_]*@[0-9]+$/",
+          "function paramsVersion(rule: string, n: unknown): { version: string } | { refused: \"params_version_missing\" | \"bad_rule_name\" }",
+          "function versionParts(version: string): { rule: string; n: number | \"unknown\" } | null"
+        ],
+        "tests_first": [
+          "`the name is the rule, an at sign and the settings version`: paramsVersion(`rider_fewest_trips`, 3) is `{ version: \"rider_fewest_trips@3\" }`.",
+          "`a name reads back into its rule and its number`: versionParts(`promise_fixed@2`) is `{ rule: \"promise_fixed\", n: 2 }`.",
+          "`a missing or odd settings version is refused and never becomes 1`: for each of 0, -1, 1.5, undefined, null, \"3\" the answer is `{ refused: \"params_version_missing\" }`.",
+          "`an old line's version reads back as unknown`: versionParts(`rider_rules_v2@unknown`) is `{ rule: \"rider_rules_v2\", n: \"unknown\" }`.",
+          "`a bad rule name is refused`: paramsVersion(`rider rule`, 3) and paramsVersion(`a@b`, 3) are `{ refused: \"bad_rule_name\" }`; versionParts(`v1`) and versionParts(`\"\"`) are null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/params.test.ts` first. Run `npx tsx --test packages/brain/src/params.test.ts` and see them fail (the file `packages/brain/src/params.ts` does not exist yet).",
+          "A good settings version is a whole number of 1 or more (`Number.isInteger(n) && n >= 1`). Check it before the rule name.",
+          "A good rule name matches `/^[a-z][a-z0-9_]*$/`.",
+          "versionParts accepts digits or the word `unknown` after the `@`, and nothing else. `@0` reads back as n 0 (tests use it, section 2.5 of architecture.md); only paramsVersion refuses 0.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./params\";`.",
+          "Run `npx tsx --test packages/brain/src/params.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "web origin/main d7bd1305: the `params` table keeps `key`, `value`, `version` (app/supabase/migrations/0001_schema.sql, table params). A change is a new row with version + 1 (app/supabase/migrations/0033_nearest_first.sql, set of per_order_rules)."
+      }
+    },
+    {
+      "id": "F2-S01",
+      "title": "The shape of a diary line",
+      "story": "As a developer of any later epic, I want one shared shape and one maker for a diary line, so that every decision is written down the same way.",
+      "acceptance": [
+        "Given id `rider_choice:o-101:2026-12-11T07:10:00.000Z`, kind `rider_choice`, time `2026-12-11T07:10:00.000Z`, order `o-101`, kitchen `k-1`, seen = two riders (`r1`: free, 400 m, 2 trips; `r2`: free, 900 m, 1 trip), rule version `rider_fewest_trips@3` and chose = rider `r2`, when the line is made, then the line holds each of these values as given, and it has no `outcome` and no `shadow`.",
+        "Given that line, when the caller later empties its own list of riders, then the line still holds the two riders. The line keeps its own copy.",
+        "Given kind `price`, which is not one of the nine kinds, when the line is made, then it is refused with the reason `unknown_kind`.",
+        "Given an empty rule version, when the line is made, then it is refused with the reason `rule_version_missing`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diary.ts",
+          "packages/brain/src/diary.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "type DecisionKind  (the nine kinds of the brief, word for word)",
+          "const DECISION_KINDS: readonly DecisionKind[]",
+          "type DecisionLine  (the brief's shape, word for word)",
+          "type Decision<C> = { chose: C; ruleVersion: string }",
+          "type Decide<S extends { now: string }, C, P extends Params> = (seen: S, params: P) => Decision<C>",
+          "type DiaryRefused = { refused: string }",
+          "const isDiaryRefused: (x: unknown) => x is DiaryRefused",
+          "const DIARY_ISO: RegExp  // /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$/",
+          "type DiaryOrderFacts = { orderId: string; placedAt: string; promisedAt?: string; acceptedAt?: string; readyAt?: string; pickedUpAt?: string; deliveredAt?: string; cancelledAt?: string; cancelledBy?: string; riderId?: string }",
+          "function diaryWholeMinutes(from: string, to: string): number  // Math.floor((Date.parse(to) - Date.parse(from)) / 60000)",
+          "type DiaryLineInput = { id: string; kind: string; at: string; orderId?: string; kitchenId?: string; seen: Record<string, unknown>; ruleVersion: string; chose: Record<string, unknown> }",
+          "function diaryLine(input: DiaryLineInput): DecisionLine | DiaryRefused"
+        ],
+        "tests_first": [
+          "`diaryLine keeps each given value and adds no outcome and no shadow`: input id `rider_choice:o-101:2026-12-11T07:10:00.000Z`, kind `rider_choice`, at `2026-12-11T07:10:00.000Z`, orderId `o-101`, kitchenId `k-1`, seen `{ riders: [{ id: \"r1\", free: true, distanceM: 400, trips: 2 }, { id: \"r2\", free: true, distanceM: 900, trips: 1 }] }`, ruleVersion `rider_fewest_trips@3`, chose `{ riderId: \"r2\", chance: 1 }`. assert.deepEqual the whole line; assert `\"outcome\" in line` is false and `\"shadow\" in line` is false.",
+          "`the line keeps its own copy of seen`: make the line, then set `input.seen.riders.length = 0`; the line still has 2 riders.",
+          "`an unknown kind is refused`: kind `price` gives `{ refused: \"unknown_kind\" }`.",
+          "`an empty rule version is refused`: ruleVersion `\"\"` gives `{ refused: \"rule_version_missing\" }`.",
+          "`whole minutes round down`: diaryWholeMinutes(`2026-12-11T07:00:00Z`, `2026-12-11T07:36:59Z`) is 36."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diary.test.ts` first. Run `npx tsx --test packages/brain/src/diary.test.ts` and see them fail (the file `packages/brain/src/diary.ts` does not exist yet).",
+          "Copy the two types of the brief (section 5) word for word. Import `Params` from `./params` as a type only (made by F2-S02, which comes first).",
+          "diaryLine copies `seen` and `chose` with `JSON.parse(JSON.stringify(x))`. A line must survive JSON anyway, and Hermes may lack structuredClone.",
+          "Check kind first, then rule version. Leave out `orderId` and `kitchenId` keys when they are not given (no `undefined` keys).",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diary\";`.",
+          "Run `npx tsx --test packages/brain/src/diary.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S03",
+      "title": "A line id that stays the same on a retry",
+      "story": "As a developer, I want the id of a line to come from its kind, its order and its time, so that a retry never writes the same decision twice.",
+      "acceptance": [
+        "Given kind `promise`, order `o-101` and time `2026-12-11T07:00:00.000Z`, when the id is made two times, then both ids are `promise:o-101:2026-12-11T07:00:00.000Z`.",
+        "Given the same moment written as `2026-12-11T12:30:00+05:30`, when the id is made, then it is also `promise:o-101:2026-12-11T07:00:00.000Z`.",
+        "Given two rider choices for order `o-101`, one at `07:10:00.000Z` and one at `07:11:00.000Z`, when the ids are made, then the two ids differ.",
+        "Given a decision with no order (kind `forecast`, kitchen `k-1`, time `2026-12-11T00:30:00.000Z`), when the id is made, then it is `forecast:k-1:2026-12-11T00:30:00.000Z`.",
+        "Given no order and no kitchen, when the id is made, then it is refused with the reason `no_subject`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryId.ts",
+          "packages/brain/src/diaryId.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diaryLineId(kind: DecisionKind, at: string, subject: { orderId?: string; kitchenId?: string }): string | DiaryRefused"
+        ],
+        "tests_first": [
+          "`the same decision gives the same id`: diaryLineId(`promise`, `2026-12-11T07:00:00.000Z`, { orderId: `o-101` }) twice; both are `promise:o-101:2026-12-11T07:00:00.000Z`.",
+          "`the same moment in India time gives the same id`: at `2026-12-11T12:30:00+05:30` gives `promise:o-101:2026-12-11T07:00:00.000Z`.",
+          "`two runs a minute apart give two ids`: `rider_choice` at `07:10:00.000Z` and `07:11:00.000Z` for `o-101` differ.",
+          "`with no order the kitchen is the subject`: kind `forecast`, kitchen `k-1`, at `2026-12-11T00:30:00.000Z` gives `forecast:k-1:2026-12-11T00:30:00.000Z`.",
+          "`no order and no kitchen is refused`: gives `{ refused: \"no_subject\" }`; a time `11 Dec, 12:40` gives `{ refused: \"at_not_iso\" }`."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryId.test.ts` first. Run `npx tsx --test packages/brain/src/diaryId.test.ts` and see them fail (the file `packages/brain/src/diaryId.ts` does not exist yet).",
+          "Test the time with `DIARY_ISO` from `./diary` first. Then write it as `new Date(at).toISOString()`.",
+          "Subject is `orderId`, else `kitchenId`, else refuse.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryId\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryId.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S22",
+      "title": "The list of refused words, version 1",
+      "story": "As a customer or a rider, I want the list of personal words to be a versioned setting, so that only F6 can change it and every change is seen.",
+      "acceptance": [
+        "Given the shipped settings, when they are read, then the version is `diary_guard@1` and it matches the agreed version form.",
+        "Given the shipped settings, when the word list is read, then it is exactly: name, phone, email, address, house, landmark, lat, lng.",
+        "Given code that tries to add a word to the shipped list, when it runs, then the list does not change (it is frozen)."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryGuard.params.ts",
+          "packages/brain/src/diaryGuard.params.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "type DiaryGuardParams = Params & Readonly<{ refusedWords: readonly string[] }>",
+          "const DIARY_GUARD_PARAMS: DiaryGuardParams  // Object.freeze({ version: \"diary_guard@1\", refusedWords: Object.freeze([...8 words]) })"
+        ],
+        "tests_first": [
+          "`the shipped list carries a version in the agreed form`: assert.match(DIARY_GUARD_PARAMS.version, PARAMS_VERSION) and assert.equal(version, `diary_guard@1`).",
+          "`version 1 refuses the eight personal words`: deepEqual `[...DIARY_GUARD_PARAMS.refusedWords]` to `[\"name\", \"phone\", \"email\", \"address\", \"house\", \"landmark\", \"lat\", \"lng\"]`.",
+          "`the shipped list is frozen`: assert.equal(Object.isFrozen(DIARY_GUARD_PARAMS.refusedWords), true)."
+        ],
+        "steps": [
+          "Write the three tests in `packages/brain/src/diaryGuard.params.test.ts`. Run it and see it fail.",
+          "Write the type by hand (architecture.md 2.5: not `typeof`). Freeze both the object and the list.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryGuard.params\";`. Run the test, `npm test` and `npm run typecheck`.",
+          "A change of this list is a new version (`diary_guard@2`) in one commit, and only on F6's say."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S04",
+      "title": "Check a line before it is kept",
+      "story": "As the owner, I want a broken line to be caught before it is saved, so that the diary never teaches a model from a bad row.",
+      "acceptance": [
+        "Given the good line of F2-S01, when it is checked, then the list of problems is empty.",
+        "Given a line whose time is `11 Dec, 12:40`, when it is checked, then the list has `at_not_iso`.",
+        "Given a line with an empty `seen` or an empty `chose`, when it is checked, then the list has `seen_empty` or `chose_empty`.",
+        "Given a line with an outcome but no `outcomeAt`, or with `outcomeAt` `2026-12-11T07:05:00.000Z` for a decision made at `07:10:00.000Z`, when it is checked, then the list has `outcome_time_missing` or `outcome_before_decision`.",
+        "Given a line with three faults at once (kind `price`, empty `chose`, rule version `v1`), when it is checked, then all three are listed: `unknown_kind`, `chose_empty`, `rule_version_bad`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryCheck.ts",
+          "packages/brain/src/diaryCheck.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diaryCheck(line: unknown): string[]  // problems; empty means good"
+        ],
+        "tests_first": [
+          "`a good line has no problem`: the line of F2-S01 gives `[]`.",
+          "`a time that is not ISO is caught`: at `11 Dec, 12:40` gives a list with `at_not_iso`.",
+          "`an empty seen or chose is caught`: seen `{}` gives `seen_empty`; chose `{}` gives `chose_empty`.",
+          "`an outcome needs its time, after the decision`: outcome `{ late: false }` with no outcomeAt gives `outcome_time_missing`; outcomeAt `2026-12-11T07:05:00.000Z` on a line at `07:10:00.000Z` gives `outcome_before_decision`.",
+          "`every fault is listed at once`: kind `price`, chose `{}`, ruleVersion `v1`; sort the answer and deepEqual it to `[\"chose_empty\", \"rule_version_bad\", \"unknown_kind\"]`."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryCheck.test.ts` first. Run `npx tsx --test packages/brain/src/diaryCheck.test.ts` and see them fail (the file `packages/brain/src/diaryCheck.ts` does not exist yet).",
+          "Never throw: `line` is `unknown`. A value that is not an object gives `[\"not_a_line\"]`.",
+          "Rule version: empty gives `rule_version_missing`; `versionParts` (./params) null gives `rule_version_bad`.",
+          "Kind: not in `DECISION_KINDS` gives `unknown_kind`. Time: not `DIARY_ISO` gives `at_not_iso`. Do the same check on `outcomeAt` when it is there.",
+          "Personal keys are not checked here. That is diaryGuard (F2-S05). The save (F2-S15) runs both.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryCheck\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryCheck.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S05",
+      "title": "No name, phone, address or position in a line",
+      "story": "As a customer or a rider, I want the diary to keep ids and numbers only, so that my name, phone, address and position are not copied into a new place. Version 1 of the list of refused words is: name, phone, email, address, house, landmark, lat, lng. F6 decides any change to it.",
+      "acceptance": [
+        "Given `seen` holds a rider with id `r1` and phone `9876543210`, when the line is checked with diary settings version 1, then the list of problems has `personal_key:seen.riders.0.phone`.",
+        "Given `seen` holds a drop point with `lat` 25.61 and `lng` 85.14, when it is checked, then the list has `personal_key:seen.drop.lat` and `personal_key:seen.drop.lng`.",
+        "Given keys written another way (`Customer_Phone`, `riderName`, `drop_lat`), when the line is checked, then each one is caught.",
+        "Given an outcome with `late` true and `lateByMin` 7, when it is checked, then there is no problem, because `late` is not `lat`.",
+        "Given diary settings version 2 with `lat` and `lng` taken off the list, when the drop point line is checked with it, then there is no problem. The list is a versioned setting, not a word fixed in the code."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01",
+        "F2-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryGuard.ts",
+          "packages/brain/src/diaryGuard.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diaryGuard(line: DecisionLine, params: DiaryGuardParams = DIARY_GUARD_PARAMS): string[]  // each problem is `personal_key:<path>`"
+        ],
+        "tests_first": [
+          "`a phone inside a rider is caught with its path`: seen `{ riders: [{ id: \"r1\", phone: \"9876543210\" }] }` gives `[\"personal_key:seen.riders.0.phone\"]`.",
+          "`a drop point is caught`: seen `{ drop: { lat: 25.61, lng: 85.14 } }` gives `personal_key:seen.drop.lat` and `personal_key:seen.drop.lng`.",
+          "`keys written another way are caught`: seen `{ Customer_Phone: \"x\", riderName: \"y\", drop_lat: 1 }` gives three problems.",
+          "`late is not lat`: outcome `{ late: true, lateByMin: 7 }` gives `[]`.",
+          "`the list is a setting`: with `{ ...DIARY_GUARD_PARAMS, version: \"diary_guard@2\", refusedWords: [\"name\", \"phone\", \"email\", \"address\", \"house\", \"landmark\"] }` the drop point line gives `[]`."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryGuard.test.ts` first. Run `npx tsx --test packages/brain/src/diaryGuard.test.ts` and see them fail (the file `packages/brain/src/diaryGuard.ts` does not exist yet).",
+          "Split each key into words: `key.replace(/([a-z0-9])([A-Z])/g, \"$1_$2\").toLowerCase().split(/[^a-z0-9]+/)`. A key is personal when one word is in `refusedWords`.",
+          "Walk `seen`, `chose`, `outcome` and `shadow.chose` (path prefix `shadow.chose`). Walk lists by index. Walk keys only; values are never read.",
+          "ponytail: whole words only, so `latitude` and `longitude` pass in version 1. F6 adds them as version 2 if it wants.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryGuard\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryGuard.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S06",
+      "title": "Add what happened after, one time only",
+      "story": "As the owner, I want the outcome added to a line later with no change to what was seen or chosen, so that the diary stays honest.",
+      "acceptance": [
+        "Given a line made at `2026-12-11T07:10:00.000Z` with no outcome, when the outcome (`readyToPickupMin` 9, `late` false) is added with the time `2026-12-11T07:36:00.000Z`, then the new line has that outcome and that `outcomeAt`, and its id, kind, time, `seen`, `chose` and rule version are the same as before.",
+        "Given the same step, when it is done, then the first line object is not changed. It still has no outcome.",
+        "Given a line that already has an outcome, when a second outcome is added, then it is refused with the reason `outcome_already_set` and the first outcome stays.",
+        "Given an outcome time of `2026-12-11T07:05:00.000Z` for a decision made at `07:10:00.000Z`, when it is added, then it is refused with the reason `outcome_before_decision`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryOutcome.ts",
+          "packages/brain/src/diaryOutcome.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diaryWithOutcome(line: DecisionLine, outcome: Record<string, unknown>, outcomeAt: string): DecisionLine | DiaryRefused"
+        ],
+        "tests_first": [
+          "`the outcome is added and the rest stays`: a line at `2026-12-11T07:10:00.000Z`, outcome `{ readyToPickupMin: 9, late: false }`, outcomeAt `2026-12-11T07:36:00.000Z`. The answer equals `{ ...line, outcome, outcomeAt }`.",
+          "`the first line object is not changed`: after the call, `\"outcome\" in line` is still false.",
+          "`a second outcome is refused`: on the answer of test 1, a new outcome gives `{ refused: \"outcome_already_set\" }`; the answer of test 1 still has its first outcome.",
+          "`an outcome before the decision is refused`: outcomeAt `2026-12-11T07:05:00.000Z` gives `{ refused: \"outcome_before_decision\" }`."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryOutcome.test.ts` first. Run `npx tsx --test packages/brain/src/diaryOutcome.test.ts` and see them fail (the file `packages/brain/src/diaryOutcome.ts` does not exist yet).",
+          "Return a new object (`{ ...line, outcome: copy, outcomeAt }`); copy the outcome with JSON as in diaryLine.",
+          "An outcomeAt that is not `DIARY_ISO` gives `{ refused: \"at_not_iso\" }`. Compare times with `Date.parse`.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryOutcome\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryOutcome.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S07",
+      "title": "What happened after a rider choice",
+      "story": "As the owner, I want to know how each rider choice turned out, so that I can later tell a good rule from a bad one.",
+      "acceptance": [
+        "Given food ready at `2026-12-11T07:10:00Z`, picked up at `07:19:00Z`, delivered at `07:36:00Z`, promised for `07:45:00Z`, chosen rider `r2` and delivering rider `r2`, when the outcome is worked out, then it is exactly `endedAs` delivered, `readyToPickupMin` 9, `pickupToDoorMin` 17, `late` false, `lateByMin` 0, `riderKept` true.",
+        "Given the same order delivered at `07:52:00Z`, when the outcome is worked out, then `late` is true and `lateByMin` is 7.",
+        "Given the delivering rider is `r5`, not the chosen `r2`, when the outcome is worked out, then `riderKept` is false.",
+        "Given the order was cancelled at `07:15:00Z` before pick up, when the outcome is worked out, then it is `endedAs` cancelled with no minutes.",
+        "Given the order has no delivered time and no cancelled time, when the outcome is worked out, then there is none yet (null)."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderChoiceOutcome.ts",
+          "packages/brain/src/riderChoiceOutcome.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function riderChoiceOutcome(chose: Record<string, unknown>, facts: DiaryOrderFacts): Record<string, unknown> | null"
+        ],
+        "tests_first": [
+          "`a delivered order gives its minutes, on time, rider kept`: facts placedAt `07:00:00Z`, readyAt `07:10:00Z`, pickedUpAt `07:19:00Z`, deliveredAt `07:36:00Z`, promisedAt `07:45:00Z`, riderId `r2`; chose `{ riderId: \"r2\" }`. deepEqual `{ endedAs: \"delivered\", readyToPickupMin: 9, pickupToDoorMin: 17, late: false, lateByMin: 0, riderKept: true }`.",
+          "`a late door gives late and the minutes late`: deliveredAt `07:52:00Z` gives late true, lateByMin 7.",
+          "`another rider delivered`: facts riderId `r5` gives riderKept false.",
+          "`a cancel before pick up`: cancelledAt `07:15:00Z`, cancelledBy `kitchen`, no deliveredAt, gives `{ endedAs: \"cancelled\", cancelledBy: \"kitchen\" }`.",
+          "`an open order has no outcome yet`: no deliveredAt and no cancelledAt gives null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/riderChoiceOutcome.test.ts` first. Run `npx tsx --test packages/brain/src/riderChoiceOutcome.test.ts` and see them fail (the file `packages/brain/src/riderChoiceOutcome.ts` does not exist yet).",
+          "Late means `Date.parse(deliveredAt) > Date.parse(promisedAt)` (same as the late coupon rule). lateByMin is `diaryWholeMinutes(promisedAt, deliveredAt)` when late, else 0.",
+          "Leave a minutes field out when one of its two times is missing. Leave `late` and `lateByMin` out when there is no promisedAt. Leave `riderKept` out when facts have no riderId.",
+          "`chose` keeps the rule's pick. The rider who really delivered is only in the outcome (risk 3 of this epic).",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./riderChoiceOutcome\";`.",
+          "Run `npx tsx --test packages/brain/src/riderChoiceOutcome.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "web origin/main d7bd1305: late is `now() > new.promised_at` in `orders_late_coupon()`, supabase/migrations/20261028030000_on_time_promise.sql. Step events `order.ready`, `order.picked_up`, `order.delivered` in supabase/migrations/20261124100000_order_stage_minutes.sql."
+      }
+    },
+    {
+      "id": "F2-S08",
+      "title": "How the order ended, for the promise and the kitchen pick",
+      "story": "As the owner, I want one honest answer to how an order ended against its promise, so that the promise line and the kitchen pick line both say what happened after.",
+      "acceptance": [
+        "Given an order placed at `2026-12-11T07:00:00Z`, promised for `07:45:00Z` and delivered at `07:36:59Z`, when the end is worked out, then it is `endedAs` delivered, `promisedMin` 45, `tookMin` 36 (whole minutes, rounded down), `late` false, `lateByMin` 0.",
+        "Given the same order delivered at `07:52:00Z`, when the end is worked out, then `tookMin` is 52, `late` is true and `lateByMin` is 7.",
+        "Given the order delivered at `07:45:00Z` exactly, when the end is worked out, then `late` is false. Late means after the promised time, as the late coupon rule on the server says.",
+        "Given the order cancelled at `07:04:00Z` by the kitchen, when the end is worked out, then it is `endedAs` cancelled, `cancelledBy` kitchen, `afterMin` 4, with no `late` field.",
+        "Given no delivered time and no cancelled time, when the end is worked out, then there is none yet (null)."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/orderEndOutcome.ts",
+          "packages/brain/src/orderEndOutcome.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function orderEndOutcome(facts: DiaryOrderFacts): Record<string, unknown> | null"
+        ],
+        "tests_first": [
+          "`on time, minutes round down`: placedAt `2026-12-11T07:00:00Z`, promisedAt `07:45:00Z`, deliveredAt `07:36:59Z` gives `{ endedAs: \"delivered\", promisedMin: 45, tookMin: 36, late: false, lateByMin: 0 }`.",
+          "`late by seven`: deliveredAt `07:52:00Z` gives tookMin 52, late true, lateByMin 7.",
+          "`on the minute is on time`: deliveredAt `07:45:00Z` gives late false (the coupon rule says after, not at).",
+          "`a kitchen cancel`: cancelledAt `07:04:00Z`, cancelledBy `kitchen` gives `{ endedAs: \"cancelled\", cancelledBy: \"kitchen\", afterMin: 4 }` and no `late` key.",
+          "`an open order`: no deliveredAt and no cancelledAt gives null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/orderEndOutcome.test.ts` first. Run `npx tsx --test packages/brain/src/orderEndOutcome.test.ts` and see them fail (the file `packages/brain/src/orderEndOutcome.ts` does not exist yet).",
+          "Use `diaryWholeMinutes` from `./diary` for every minute count.",
+          "With no promisedAt, leave out promisedMin, late and lateByMin.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./orderEndOutcome\";`.",
+          "Run `npx tsx --test packages/brain/src/orderEndOutcome.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "web origin/main d7bd1305: `orders.promised_at` and `orders_late_coupon()` in supabase/migrations/20261028030000_on_time_promise.sql; `orders.cancelled_by` in supabase/migrations/20261108120000_cancelled_by.sql."
+      }
+    },
+    {
+      "id": "F2-S09",
+      "title": "What happened after a ready-time guess",
+      "story": "As the owner, I want each food-ready guess set beside the real time, so that epic 2 can score a better guess against today's fixed minutes.",
+      "acceptance": [
+        "Given a guess of 15 minutes made when the order was accepted at `2026-12-11T07:02:00Z`, and food ready at `07:24:00Z`, when the outcome is worked out, then it is `guessedMin` 15, `tookMin` 22, `errorMin` 7.",
+        "Given food ready at `07:12:00Z`, when the outcome is worked out, then `tookMin` is 10 and `errorMin` is -5 (ready early).",
+        "Given the order cancelled before it was ready, when the outcome is worked out, then it is `endedAs` cancelled with no `errorMin`, so it is not counted as a miss.",
+        "Given no ready time yet, when the outcome is worked out, then there is none yet (null)."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeOutcome.ts",
+          "packages/brain/src/readyTimeOutcome.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function readyTimeOutcome(chose: Record<string, unknown>, facts: DiaryOrderFacts): Record<string, unknown> | null"
+        ],
+        "tests_first": [
+          "`ready late by seven`: chose `{ readyMin: 15 }`, acceptedAt `2026-12-11T07:02:00Z`, readyAt `07:24:00Z` gives `{ guessedMin: 15, tookMin: 22, errorMin: 7 }`.",
+          "`ready early`: readyAt `07:12:00Z` gives tookMin 10, errorMin -5.",
+          "`a cancel before ready is not a miss`: no readyAt, cancelledAt `07:08:00Z` gives `{ endedAs: \"cancelled\" }` with no errorMin.",
+          "`not ready yet`: no readyAt and no cancelledAt gives null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeOutcome.test.ts` first. Run `npx tsx --test packages/brain/src/readyTimeOutcome.test.ts` and see them fail (the file `packages/brain/src/readyTimeOutcome.ts` does not exist yet).",
+          "The guess is `chose.readyMin` (the field name of epic 2's `ReadyTimeChose`, architecture.md 2.7). When it is not a number, answer null.",
+          "errorMin is tookMin minus guessedMin. Above 0 means the food was late against the guess.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./readyTimeOutcome\";`.",
+          "Run `npx tsx --test packages/brain/src/readyTimeOutcome.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "web origin/main d7bd1305: today's guess is `kitchen_prep_seconds` (accepted to ready, India hour, 14 days, else 15 min), app/supabase/migrations/0032_dispatch_batch.sql:54-72."
+      }
+    },
+    {
+      "id": "F2-S10",
+      "title": "Fill the outcome of a line from its order",
+      "story": "As the owner, I want each line of an ended order to get its outcome from the order's own steps, so that nobody types what happened after by hand.",
+      "acceptance": [
+        "Given a `rider_choice` line for order `o-101` with no outcome, and the order delivered at `2026-12-11T07:36:00Z`, when the fill runs, then the line comes back with the outcome of F2-S07 and `outcomeAt` `2026-12-11T07:36:00.000Z`. That is the time the order ended, not the time of the fill.",
+        "Given a `promise` line and a `kitchen_pick` line for the same order, when the fill runs, then both get the outcome of F2-S08.",
+        "Given a `ready_time` line for the same order, when the fill runs, then it gets the outcome of F2-S09.",
+        "Given a line whose order is still open, or a line that already has an outcome, when the fill runs, then the line comes back as it was.",
+        "Given a line of a kind with no outcome rule yet (`forecast`), when the fill runs, then the line comes back as it was and nothing fails."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S06",
+        "F2-S07",
+        "F2-S08",
+        "F2-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryFill.ts",
+          "packages/brain/src/diaryFill.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diaryFill(line: DecisionLine, facts: DiaryOrderFacts): DecisionLine"
+        ],
+        "tests_first": [
+          "`a rider line gets its outcome at the time the order ended`: rider_choice line for `o-101` at `07:10:00.000Z`, facts delivered at `2026-12-11T07:36:00Z`. The answer has outcome equal to riderChoiceOutcome(line.chose, facts) and outcomeAt `2026-12-11T07:36:00.000Z`.",
+          "`promise and kitchen pick lines get the order end`: both answers have outcome equal to orderEndOutcome(facts).",
+          "`a ready time line gets the ready maths`: outcome equal to readyTimeOutcome(line.chose, facts).",
+          "`open orders, filled lines and other orders stay as they were`: no end time, or a line with an outcome, or facts.orderId `o-999`; assert.equal(answer, line) (the same object).",
+          "`a kind with no outcome rule stays as it was`: a `forecast` line gives the same object and nothing throws."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryFill.test.ts` first. Run `npx tsx --test packages/brain/src/diaryFill.test.ts` and see them fail (the file `packages/brain/src/diaryFill.ts` does not exist yet).",
+          "End time is deliveredAt, else cancelledAt; none means return `line`. Write it with `new Date(end).toISOString()`.",
+          "Pick the maths by kind with a plain `switch`: rider_choice, promise, kitchen_pick, ready_time. Default returns `line`.",
+          "Join with `diaryWithOutcome` (F2-S06). A refusal or a null outcome returns `line` unchanged.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryFill\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryFill.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S13",
+      "title": "Count how full the diary is",
+      "story": "As the owner, I want one count of how many decisions left a full line, so that I can see the holes in the diary each day.",
+      "acceptance": [
+        "Given 10 ended orders of 11 Dec and `rider_choice` lines for 9 of them, 6 with an outcome, when the count runs, then `rider_choice` shows lines 9 of 10, with outcome 6, and the missing order `o-110` is listed.",
+        "Given the same 10 orders and no `promise` line, when the count runs, then `promise` shows 0 of 10.",
+        "Given two `rider_choice` lines for order `o-101` (the rule ran again one minute later), when the count runs, then that order counts once.",
+        "Given 3 `rider_choice` lines for 3 orders whose rule version ends in `@unknown`, each with an outcome, when the count runs, then `rider_choice` shows `versionUnknown` 3, and those 3 orders do not count in `full`.",
+        "Given no orders at all, when the count runs, then each kind shows 0 of 0, the share is null, and nothing divides by zero."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diaryCoverage.ts",
+          "packages/brain/src/diaryCoverage.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "type DiaryCoverageRow = { kind: DecisionKind; orders: number; lines: number; withOutcome: number; versionUnknown: number; full: number; share: number | null; missing: string[] }",
+          "function diaryCoverage(orderIds: string[], lines: DecisionLine[], kinds?: DecisionKind[]): DiaryCoverageRow[]  // kinds default: rider_choice, promise, kitchen_pick, ready_time"
+        ],
+        "tests_first": [
+          "`nine of ten with a rider line, six with an outcome`: orders `o-101`..`o-110`, rider lines for `o-101`..`o-109`, outcome on 6, version `rider_fewest_trips@3`. The rider_choice row is `{ orders: 10, lines: 9, withOutcome: 6, versionUnknown: 0, full: 6, share: 0.6, missing: [\"o-110\"] }`.",
+          "`no promise line`: the promise row shows lines 0 of 10 and missing has all ten.",
+          "`two runs for one order count once`: two rider lines for `o-101` give lines 1 for that order.",
+          "`old version lines are kept apart`: 3 orders with only `rider_rules_v2@unknown` lines, with outcome, give versionUnknown 3 and full 0.",
+          "`no orders, no division`: `diaryCoverage([], [])` gives four rows, each orders 0, lines 0, share null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diaryCoverage.test.ts` first. Run `npx tsx --test packages/brain/src/diaryCoverage.test.ts` and see them fail (the file `packages/brain/src/diaryCoverage.ts` does not exist yet).",
+          "Group lines by kind and orderId with a Map of Sets. Lines with no orderId, or for an order not in `orderIds`, are not counted.",
+          "An order is `full` for a kind when one of its lines has a known version (`versionParts(v)?.n` is a number) and an outcome. `versionUnknown` counts orders whose lines all say `@unknown`.",
+          "`share` is `full / orders`, or null when orders is 0. F3 runs this each night and F5 shows it; this story only counts.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diaryCoverage\";`.",
+          "Run `npx tsx --test packages/brain/src/diaryCoverage.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F2-S14",
+      "title": "One plain sentence for each line",
+      "story": "As the owner, I want each diary line told in one short sentence, so that I can read the diary without reading code.",
+      "acceptance": [
+        "Given a `rider_choice` line with chose rider `3f9a2c1e-77aa-4c1b-9d2e-0a1b2c3d4e5f`, rule version `rider_fewest_trips@3` and outcome (`readyToPickupMin` 9, `late` false), when the sentence is made, then it is: Rule rider_fewest_trips, version 3, picked rider 3f9a2c1e. Picked up 9 min after ready. On time.",
+        "Given the same line with no outcome, when the sentence is made, then it is: Rule rider_fewest_trips, version 3, picked rider 3f9a2c1e. Not finished yet.",
+        "Given a `promise` line with chose `promisedMin` 45, rule version `promise_fixed@1` and outcome (`tookMin` 52, `late` true, `lateByMin` 7), when the sentence is made, then it is: Rule promise_fixed, version 1, promised 45 min. Took 52 min. 7 min late.",
+        "Given a line with rule version `rider_rules_v2@unknown`, when the sentence is made, then it says 'version not saved' in place of a number.",
+        "Given a line of a kind with no sentence yet (`forecast`, rule version `forecast_median@1`), when the sentence is made, then it is: Rule forecast_median, version 1, made a forecast decision."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/diarySentence.ts",
+          "packages/brain/src/diarySentence.test.ts",
+          "packages/brain/src/index.ts"
+        ],
+        "exports": [
+          "function diarySentence(line: DecisionLine): string"
+        ],
+        "tests_first": [
+          "`a finished rider choice`: chose `{ riderId: \"3f9a2c1e-77aa-4c1b-9d2e-0a1b2c3d4e5f\" }`, version `rider_fewest_trips@3`, outcome `{ readyToPickupMin: 9, late: false }` gives `Rule rider_fewest_trips, version 3, picked rider 3f9a2c1e. Picked up 9 min after ready. On time.`",
+          "`an open rider choice`: no outcome gives `Rule rider_fewest_trips, version 3, picked rider 3f9a2c1e. Not finished yet.`",
+          "`a late promise`: chose `{ promisedMin: 45 }`, version `promise_fixed@1`, outcome `{ tookMin: 52, late: true, lateByMin: 7 }` gives `Rule promise_fixed, version 1, promised 45 min. Took 52 min. 7 min late.`",
+          "`an old line`: version `rider_rules_v2@unknown`, chose `{ riderId: \"r2\" }` gives `Rule rider_rules_v2, version not saved, picked rider r2. Not finished yet.`",
+          "`a kind with no sentence yet`: kind `forecast`, version `forecast_median@1`, no outcome gives `Rule forecast_median, version 1, made a forecast decision.`"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/diarySentence.test.ts` first. Run `npx tsx --test packages/brain/src/diarySentence.test.ts` and see them fail (the file `packages/brain/src/diarySentence.ts` does not exist yet).",
+          "Head: `Rule <rule>, version <n>` (or `version not saved`). Use `versionParts` from `./params`.",
+          "Middle by kind: rider_choice `picked rider <first 8 letters of riderId>`; promise `promised <promisedMin> min`; kitchen_pick `picked kitchen <first 8 letters>`; ready_time `guessed <readyMin> min`; any other `made a <kind> decision` with `_` as a space.",
+          "End: no outcome gives `Not finished yet.` (not for kinds with no sentence). An outcome `endedAs: cancelled` gives `Cancelled.` Then `Picked up N min after ready.` and `Took N min.` when there. Then `On time.` or `N min late.` when `late` is there.",
+          "The app is brain, not admin-ops: it is pure text, so any screen can use it.",
+          "Add one line to `packages/brain/src/index.ts`: `export * from \"./diarySentence\";`.",
+          "Run `npx tsx --test packages/brain/src/diarySentence.test.ts` until it passes. Then run `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "Words follow the web Ops line style: `suggestionText` in apps/admin-ops/src/screens/OpsScreen.tsx (a port of web app/src/screens/OpsScreen.tsx)."
+      }
+    },
+    {
+      "id": "F2-S11",
+      "title": "Read an old rider-choice row as a diary line",
+      "story": "As the owner, I want the rider choices already saved to show up as diary lines, so that no old line is lost.",
+      "acceptance": [
+        "Given an old row with id 812, kitchen `k-1`, order `o-101`, made at `2026-12-11T07:10:00.000Z`, with riders `r1` and `r2` in its state, options `r1`, `r2`, `none`, and `chosen_pick` `r2` by the rule with chance 1, when it is mapped, then the line has id `decision_log:812`, kind `rider_choice`, that time, that order and kitchen, `seen` with the two riders and the three options, and `chose` with rider `r2` and chance 1.",
+        "Given the old row says `params_version` 1, when it is mapped, then the rule version is `rider_rules_v2@unknown`, because every old row says 1.",
+        "Given the old row has a model answer (pick `r1`, confidence 0.81, 640 ms, model `typesafe/jev-1.13`), when it is mapped, then `shadow` is adviser `jev`, version `typesafe/jev-1.13`, chose `{ riderId: r1, confidence: 0.81 }`, 640 ms. Given no model answer, then there is no `shadow`.",
+        "Given the old row has an empty `result`, when it is mapped, then the line has no outcome.",
+        "Given a row whose decision is not an object, when it is mapped, then the answer is null and nothing fails."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F2-S01",
+        "F2-S02",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/decisionLog.ts",
+          "packages/api-client/src/brain/decisionLog.test.ts",
+          "packages/api-client/src/brain/index.ts"
+        ],
+        "exports": [
+          "type DecisionLogRow = { id: number; kitchen_id: string | null; order_id: string | null; created_at: string; decision: unknown }",
+          "const DECISION_LOG_RULE_VERSION = \"rider_rules_v2@unknown\"",
+          "function fromDecisionLog(row: DecisionLogRow): DecisionLine | null"
+        ],
+        "tests_first": [
+          "`an old row becomes a rider choice line`: row `{ id: 812, kitchen_id: \"k-1\", order_id: \"o-101\", created_at: \"2026-12-11T07:10:00.000Z\", decision: { state: { riders: [{ id: \"r1\", free: true, distance_m: 400, trips_done: 2 }, { id: \"r2\", free: true, distance_m: 900, trips_done: 1 }] }, options: [\"r1\", \"r2\", \"none\"], chosen_pick: \"r2\", chosen_by: \"rule\", chosen_chance: 1, params_version: 1, jev: null, result: null } }`. deepEqual `{ id: \"decision_log:812\", kind: \"rider_choice\", at: \"2026-12-11T07:10:00.000Z\", orderId: \"o-101\", kitchenId: \"k-1\", seen: { riders: [...], options: [\"r1\", \"r2\", \"none\"] }, ruleVersion: \"rider_rules_v2@unknown\", chose: { riderId: \"r2\", by: \"rule\", chance: 1 } }`.",
+          "`the old version 1 is not trusted`: the same row with params_version 1 gives ruleVersion `rider_rules_v2@unknown`.",
+          "`a model answer becomes the shadow`: jev `{ pick: \"r1\", confidence: 0.81, ms: 640, model: \"typesafe/jev-1.13\" }` gives shadow `{ adviser: \"jev\", version: \"typesafe/jev-1.13\", chose: { riderId: \"r1\", confidence: 0.81 }, ms: 640 }`; jev null gives no `shadow` key.",
+          "`an empty result gives no outcome`: `\"outcome\" in line` is false.",
+          "`a bad row is no line`: decision `\"x\"`, null or a list gives null and nothing throws. order_id null gives a line with no `orderId` key."
+        ],
+        "steps": [
+          "Needs F1-S23 first: it makes `packages/api-client/src/brain/index.ts`, links `@goserve/brain` and adds it to `packages/api-client/package.json`. Do not do those here. Copy the fake client of F1-S12 if it is there, else of packages/api-client/src/liveOrders.test.ts:25-27.",
+          "Write the five tests in `packages/api-client/src/brain/decisionLog.test.ts`. Run `npx tsx --test packages/api-client/src/brain/decisionLog.test.ts` and see them fail.",
+          "Write fromDecisionLog in `packages/api-client/src/brain/decisionLog.ts`. Import `DecisionLine` as a type from `@goserve/brain`.",
+          "Do not read `decision.result`: the server always writes null (decide_rules.sql). The outcome comes from F2-S10 later.",
+          "A shadow with no `ms` gets `ms: 0`; a jev with no model gets version `unknown`.",
+          "Add one line to `packages/api-client/src/brain/index.ts`: `export * from \"./decisionLog\";`. Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web origin/main d7bd1305: the row is built in `decide_rider_rules_v2`, supabase/migrations/20261108200000_decide_rules.sql (v_state and v_decision); the jev object (pick, confidence, model) in ops/n8n/order/code/decide_result.js:17-24; table decision_log in app/supabase/migrations/0001_schema.sql."
+      }
+    },
+    {
+      "id": "F2-S12",
+      "title": "Read diary lines from the server",
+      "story": "As the owner on the admin app, I want to read the newest diary lines, so that I can see what the rules chose today. This read works today: the table `decision_log` is on the server and an admin may read it.",
+      "acceptance": [
+        "Given a fake client that gives three old rider-choice rows (ids 3, 2, 1) to an admin, when the lines are read with a limit of 50, then three lines come back in that order, with ids `decision_log:3`, `decision_log:2`, `decision_log:1` and kind `rider_choice`.",
+        "Given a read for kitchen `k-1` since `2026-12-11T00:00:00.000Z`, when the request is sent, then it asks table `decision_log` for columns `id, kitchen_id, order_id, created_at, decision`, only that kitchen, only rows made at or after that time, newest first, and 50 rows at most.",
+        "Given the server answers with an error (a signed-in rider may not read these rows), when the lines are read, then the function gives null and does not throw.",
+        "Given one of the three rows cannot be mapped, when the lines are read, then two lines come back and the bad row is skipped."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F2-S11"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/decisionLog.ts",
+          "packages/api-client/src/brain/decisionLog.test.ts"
+        ],
+        "exports": [
+          "function readDecisionLog(o?: { kitchenId?: string; since?: string; limit?: number }, c?: Pick<SupabaseClient, \"from\">): Promise<DecisionLine[] | null>"
+        ],
+        "tests_first": [
+          "`three old rows come back as lines, newest first`: a fake whose `limit` resolves `{ data: [row3, row2, row1], error: null }` gives three lines in that order.",
+          "`the request asks for one kitchen, a start time and 50 rows`: the fake records each call; deepEqual the record to `[\"decision_log\", \"id, kitchen_id, order_id, created_at, decision\", \"kitchen_id=k-1\", \"created_at>=2026-12-11T00:00:00.000Z\", \"order created_at desc\", \"limit 50\"]`.",
+          "`a refused read is no answer`: `{ data: null, error: { code: \"42501\", message: \"permission denied\" } }` gives null; a fake that throws gives null.",
+          "`a bad row is skipped`: rows `[good, { ...good, decision: \"x\" }, good2]` give two lines."
+        ],
+        "steps": [
+          "Write the four tests first and see them fail. The fake: `from(t)` returns a chain whose `select`, `eq`, `gte`, `order` push a text and return the chain; `limit(n)` pushes `limit n` and returns `Promise.resolve({ data, error })`.",
+          "Write readDecisionLog: `from(\"decision_log\").select(COLS)`, then `.eq(\"kitchen_id\", k)` and `.gte(\"created_at\", since)` only when given, then `.order(\"created_at\", { ascending: false }).limit(limit ?? 50)`.",
+          "Wrap it all in try. Error or not a list gives null. Map with fromDecisionLog and drop the nulls.",
+          "Run the test file, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web origin/main d7bd1305: an admin may read decision_log (app/supabase/migrations/0013_city_model.sql policy); pattern of `kitchenNamesOf` in packages/api-client/src/live.ts."
+      }
+    },
+    {
+      "id": "F2-S15",
+      "title": "Save a line",
+      "story": "As a developer of a later epic, I want one function that saves a diary line, so that no epic writes its own insert. The store is not on the server yet, so today this function gives null. It is tested with a fake client.",
+      "acceptance": [
+        "Given a good `promise` line and a fake client that has the store, when the line is saved, then exactly one write is sent and the answer is the id `promise:o-101:2026-12-11T07:00:00.000Z`.",
+        "Given a line that fails the check of F2-S04 or F2-S05 (an empty `chose`, or a `phone` key), when it is saved, then nothing is sent and the answer names the problem.",
+        "Given the server says the save function does not exist (`PGRST202`, true today, before F2-S16 and F2-S23 are applied), when the line is saved, then the answer is null and nothing is thrown.",
+        "Given the same line saved twice (a retry), when both saves run, then both send the same `p_line.id` and both answers are the id `promise:o-101:2026-12-11T07:00:00.000Z`. The server keeps one row (F2-S23).",
+        "Given a fake client whose `rpc` throws a network error, when the line is saved, then the answer is null and the call does not throw, so the caller goes on to its next step."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F2-S04",
+        "F2-S05",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/decisionLines.ts",
+          "packages/api-client/src/brain/decisionLines.test.ts",
+          "packages/api-client/src/brain/index.ts"
+        ],
+        "exports": [
+          "type DecisionLineRow = { id: string; kind: string; at: string; order_id: string | null; kitchen_id: string | null; seen: unknown; rule_version: string; chose: unknown; shadow: unknown; outcome: unknown; outcome_at: string | null }",
+          "function rowOfLine(line: DecisionLine): DecisionLineRow",
+          "function saveDecisionLine(line: DecisionLine, c?: Pick<SupabaseClient, \"rpc\">): Promise<string | { refused: string[] } | null>"
+        ],
+        "tests_first": [
+          "`a good line is sent once and its id comes back`: a promise line with id `promise:o-101:2026-12-11T07:00:00.000Z`; the fake `rpc(name, args)` records and resolves `{ data: \"promise:o-101:2026-12-11T07:00:00.000Z\", error: null }`. One call, name `save_decision_line_v1`, args `{ p_line: rowOfLine(line) }`, answer the id.",
+          "`a broken or personal line is not sent`: chose `{}` gives `{ refused: [\"chose_empty\"] }`; seen `{ phone: \"1\" }` gives `{ refused: [\"personal_key:seen.phone\"] }`; the fake has 0 calls.",
+          "`no save function yet is no answer`: `{ data: null, error: { code: \"PGRST202\", message: \"Could not find the function\" } }` gives null.",
+          "`a retry gives the same id`: saving the same line twice sends the same `p_line.id` both times and both answers are that id (the server keeps one row: F2-S23).",
+          "`a network fault never stops the caller`: a fake whose rpc throws gives null; the test then sets a flag after the await and asserts it is true."
+        ],
+        "steps": [
+          "Needs F1-S23 (the api-client brain folder and the link to @goserve/brain). Write the five tests first and see them fail.",
+          "rowOfLine maps camelCase to snake_case; a missing field becomes null.",
+          "saveDecisionLine: problems = `[...diaryCheck(line), ...diaryGuard(line)]`; any problem returns `{ refused: problems }` and sends nothing.",
+          "Send `c.rpc(\"save_decision_line_v1\", { p_line: rowOfLine(line) })` inside try. Error, throw, or an answer that is not a string gives null. Never throw.",
+          "Add one line to `packages/api-client/src/brain/index.ts`: `export * from \"./decisionLines\";`. Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Rule 9 of the server seam (architecture.md 3.2): a call by name uses `c.rpc(\"name_v1\")`. Pattern of `fetchRiderCard` in packages/api-client/src/liveOrders.ts."
+      }
+    },
+    {
+      "id": "F2-S24",
+      "title": "Read the new diary lines",
+      "story": "As the owner on the admin app, I want to read the lines of any kind for one day, so that the promise and kitchen pick lines show up beside the rider choices once the store is on the server.",
+      "acceptance": [
+        "Given a fake client with two rows in `decision_lines`, when the lines of `2026-12-11` are read, then two lines come back in the shape of F2-S01, with snake_case turned to camelCase and null fields left out.",
+        "Given a read for the India day `2026-12-11`, when the request is sent, then it asks for rows at or after `2026-12-11T00:00:00+05:30` and before `2026-12-12T00:00:00+05:30`.",
+        "Given the table is not there (`PGRST205`), when it reads, then the answer is null and nothing is thrown.",
+        "Given the table is there and has no rows that day, when it reads, then the answer is an empty list, not null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F2-S15"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/decisionLines.ts",
+          "packages/api-client/src/brain/decisionLines.test.ts"
+        ],
+        "exports": [
+          "function lineOfRow(r: DecisionLineRow): DecisionLine",
+          "function readDecisionLines(day: string, c?: Pick<SupabaseClient, \"from\">): Promise<DecisionLine[] | null>"
+        ],
+        "tests_first": [
+          "`two rows come back as lines`: rows with `order_id: null`, `shadow: null`, `outcome: null`, `outcome_at: null` give lines with no `orderId`, `shadow`, `outcome`, `outcomeAt` keys.",
+          "`the read asks for one India day`: the fake records `[\"decision_lines\", COLS, \"at>=2026-12-11T00:00:00+05:30\", \"at<2026-12-12T00:00:00+05:30\", \"order at desc\"]`.",
+          "`a missing table is no answer`: `{ code: \"PGRST205\", message: \"Could not find the table\" }` gives null.",
+          "`an empty day is an empty list`: data `[]` gives `[]`."
+        ],
+        "steps": [
+          "Write the four tests first and see them fail. The fake chain ends at `order(...)`, which resolves `{ data, error }`.",
+          "The next day: `new Date(Date.parse(day + \"T00:00:00+05:30\") + 86400000)`, written back as an India day (India has no summer time). Do not import F1's time.ts here unless F1-S01 has shipped it.",
+          "lineOfRow is the reverse of rowOfLine. Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "The read of architecture.md 3.2 (`readDecisionLines`), with the null rules of `readEta` in packages/api-client/src/liveOrders.ts."
+      }
+    },
+    {
+      "id": "F2-S16",
+      "title": "Proposal: the diary store on the server",
+      "story": "As the owner, I want one place on the test server that keeps a line of any kind, so that the promise, the kitchen pick and later decisions have a home. The file is `docs/ai-plan/sql/F2/001_decision_lines.sql`. The save function is a second file (F2-S23).",
+      "acceptance": [
+        "Given the file is applied on the test server, when the server writes one line of each of the nine kinds, then an admin can read all nine back with the same `seen`, `chose` and rule version.",
+        "Given a saved line, when anyone tries to change its `seen`, `chose`, rule version, kind or time, then the server refuses.",
+        "Given a saved line with no outcome, when the outcome is set, then it is kept. Given it is set a second time, then the server refuses.",
+        "Given a signed-in customer or rider, when they try to read or write a line, then the server refuses. An admin can read, as with `decision_log` today.",
+        "Given a line id that is already saved, when the same id is written again, then there is still one row for it."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/001_decision_lines.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight, but its acceptance can only be checked on the test server after the owner says yes to applying it.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/001_decision_lines.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/001_decision_lines.sql`: `create table if not exists decision_lines` has exactly the columns of `DecisionLineRow`: id text primary key, kind text with a check on the nine kinds, at timestamptz not null, order_id uuid null references orders on delete set null, kitchen_id uuid null references kitchens on delete set null, seen jsonb not null, rule_version text not null, chose jsonb not null, shadow jsonb, outcome jsonb, outcome_at timestamptz, created_at timestamptz default now().",
+          "A reader checks in `docs/ai-plan/sql/F2/001_decision_lines.sql`: row level security is on; `revoke all on decision_lines from public, anon, authenticated`; one policy lets `is_admin()` select, as decision_log today.",
+          "A reader checks in `docs/ai-plan/sql/F2/001_decision_lines.sql`: a `before update` trigger refuses any change to id, kind, at, seen, chose, rule_version, order_id, kitchen_id, and refuses a new outcome when `old.outcome is not null`.",
+          "A reader checks in `docs/ai-plan/sql/F2/001_decision_lines.sql`: no column holds a name, phone, address, lat or lng; an index on (order_id) and one on (at)."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "`on delete set null` keeps the lesson when an order goes; F6 decides more. Name F6 in a comment.",
+          "Undo: `drop table if exists decision_lines;` and its trigger function.",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: decision_log in app/supabase/migrations/0001_schema.sql and its admin policy in app/supabase/migrations/0013_city_model.sql; `revoke all` style of supabase/migrations/20261201140000_order_watch.sql."
+      }
+    },
+    {
+      "id": "F2-S23",
+      "title": "Proposal: one server function saves a line",
+      "story": "As a developer of a later epic, I want one server function that saves a line and ignores a repeat, so that the app's save (F2-S15) has one door and a retry never makes two rows. The file is `docs/ai-plan/sql/F2/002_save_decision_line_v1.sql`.",
+      "acceptance": [
+        "Given an admin or the server, when `save_decision_line_v1` gets a good line, then one row is kept and the answer is its id.",
+        "Given the same id sent again, when it is saved, then there is still one row and the answer is the same id.",
+        "Given a signed-in customer or rider, when they call it, then nothing is saved and the answer is null.",
+        "Given a line with an unknown kind or an empty rule version, when it is saved, then nothing is saved and the answer is null."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S16"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/002_save_decision_line_v1.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight, but it runs only after the owner says yes to applying it on the test server.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/002_save_decision_line_v1.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/002_save_decision_line_v1.sql`: `create or replace function save_decision_line_v1(p_line jsonb) returns text`, `security definer`, `set search_path = public`.",
+          "A reader checks in `docs/ai-plan/sql/F2/002_save_decision_line_v1.sql`: it returns null unless `auth.role() = 'service_role'` or `is_admin()`.",
+          "A reader checks in `docs/ai-plan/sql/F2/002_save_decision_line_v1.sql`: it inserts with `on conflict (id) do nothing` and returns `p_line ->> 'id'`; an unknown kind or empty rule_version returns null.",
+          "A reader checks in `docs/ai-plan/sql/F2/002_save_decision_line_v1.sql`: `revoke all ... from public, anon`; `grant execute ... to authenticated, service_role` (the admin check is inside)."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "Undo: `drop function if exists save_decision_line_v1(jsonb);`.",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: the role check of `decide_rider_rules_v2`, supabase/migrations/20261108200000_decide_rules.sql."
+      }
+    },
+    {
+      "id": "F2-S17",
+      "title": "Proposal: the rider choice line says its real rule version",
+      "story": "As the owner, I want each rider choice to name the settings version that was live, so that the line stops saying version 1 for every choice. The file is `docs/ai-plan/sql/F2/003_rider_choice_version.sql`.",
+      "acceptance": [
+        "Given the `per_order_rules` setting is at version 3 with pick `fewest_trips`, when a rider is chosen for a ready order, then the new line says rule version `rider_fewest_trips@3`.",
+        "Given the owner flips the pick to `nearest_band`, which makes version 4, when the next rider is chosen, then that line says `rider_nearest_band@4` and the lines before it still say `@3`.",
+        "Given 3 rows already in `decision_log`, when the file is applied, then the 3 rows are still there and not changed.",
+        "Given the line cannot be saved, when the rider choice runs, then the rider is still given the order."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S16"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/003_rider_choice_version.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "It changes the rider rule function on the server. The file is only written tonight. It runs after the owner says yes to applying it on the test server.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/003_rider_choice_version.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/003_rider_choice_version.sql`: it does not replace `decide_rider_rules_v2` (the Ops screen calls it); it adds an `after insert on decision_log` trigger.",
+          "A reader checks in `docs/ai-plan/sql/F2/003_rider_choice_version.sql`: the trigger reads the newest `per_order_rules` row (session `global`) and writes one `decision_lines` row: id `rider_choice:<order>:<created_at as ISO UTC>`, rule_version `'rider_' || pick || '@' || version`, seen `{ riders, options }` from `decision.state` and `decision.options`, chose `{ riderId, by, chance }`.",
+          "A reader checks in `docs/ai-plan/sql/F2/003_rider_choice_version.sql`: the insert sits in `begin ... exception when others then null; end` so a failed line never stops the rider choice; `on conflict (id) do nothing`.",
+          "A reader checks in `docs/ai-plan/sql/F2/003_rider_choice_version.sql`: no `update` of decision_log: old rows stay as they are."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "A row with a null order_id (the city simulation) writes no line.",
+          "Undo: `drop trigger ... on decision_log;` and the function.",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: `per_order_rules` (pick, version) in app/supabase/migrations/0033_nearest_first.sql; the row in supabase/migrations/20261108200000_decide_rules.sql."
+      }
+    },
+    {
+      "id": "F2-S18",
+      "title": "Proposal: the promise leaves a line",
+      "story": "As the owner, I want the promise made when an order is placed to leave a line, so that I can later see which promise rule was kept. The file is `docs/ai-plan/sql/F2/004_promise_line.sql`.",
+      "acceptance": [
+        "Given the `on_time_promise` setting is at version 1 with `promise_min` 45, when an order is placed at `2026-12-11T07:00:00Z`, then one `promise` line exists for it with `seen` (placed at that time, promise minutes 45), `chose` (promised for `2026-12-11T07:45:00Z`) and rule version `promise_fixed@1`.",
+        "Given the owner sets `promise_min` to 40, which makes version 2, when the next order is placed, then its line says `promise_fixed@2` and its promised time is 40 minutes after placing.",
+        "Given any new order, when its line is read, then the promised time in `chose` is the same as `orders.promised_at`, to the second.",
+        "Given the line cannot be saved, when the order is placed, then the order still goes through."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S16"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/004_promise_line.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "It adds a write beside the promise trigger on the server. The file is only written tonight. It runs after the owner says yes to applying it on the test server.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/004_promise_line.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/004_promise_line.sql`: an `after insert on orders` trigger (it runs after `orders_promise` set promised_at).",
+          "A reader checks in `docs/ai-plan/sql/F2/004_promise_line.sql`: it writes kind `promise`, id `promise:<order>:<created_at ISO UTC>`, seen `{ placedAt, promiseMin }`, chose `{ promisedAt, promisedMin }` with promisedAt equal to `new.promised_at`, rule_version `'promise_fixed@' || version` of the newest `on_time_promise` row.",
+          "A reader checks in `docs/ai-plan/sql/F2/004_promise_line.sql`: the insert sits in an `exception when others then null` block, so the order always goes through."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "Undo: `drop trigger ... on orders;` and the function.",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: `on_time_promise_rules()` and `orders_set_promise()` in supabase/migrations/20261028030000_on_time_promise.sql."
+      }
+    },
+    {
+      "id": "F2-S19",
+      "title": "Proposal: the kitchen pick leaves a line",
+      "story": "As the owner, I want the choice of kitchen for each placed order to leave a line, so that I can see which kitchens could have served it. The file is `docs/ai-plan/sql/F2/005_kitchen_pick_line.sql`. It reads the drop point only to work out metres and keeps no point, so F6 is named.",
+      "acceptance": [
+        "Given pin code `800001` is listed by kitchen `k-1` (1,200 m away, open) and is inside the radius of kitchen `k-2` (2,600 m away, open), when an order is placed at `k-1`, then one `kitchen_pick` line exists for it. Its `seen` holds both kitchens with id, metres, radius, open or not, and listed or not. Its `chose` is kitchen `k-1`.",
+        "Given that line, when its keys are checked by F2-S05, then there is no problem: it holds the pin code and metres, and no address text, no `lat`, no `lng`, no name and no phone.",
+        "Given the kitchen rule gets its own settings row at version 1, when the line is written, then it says rule version `kitchen_pin_or_radius@1`.",
+        "Given the line cannot be saved, when the order is placed, then the order still goes through."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S16",
+        "F2-S05"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/005_kitchen_pick_line.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "It adds a write to the place-order path on the server and a new settings row. The file is only written tonight. It runs after the owner says yes to applying it on the test server.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/005_kitchen_pick_line.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/005_kitchen_pick_line.sql`: one `insert into params ... where not exists` row: key `kitchen_pick`, session `global`, value `{ \"rule\": \"pin_or_radius\" }`, version 1.",
+          "A reader checks in `docs/ai-plan/sql/F2/005_kitchen_pick_line.sql`: an `after insert on orders` trigger writes kind `kitchen_pick`, seen `{ pinCode, kitchens: [{ id, metres, radiusM, open, listed }] }`, chose `{ kitchenId }`, rule_version `kitchen_pin_or_radius@1`.",
+          "A reader checks in `docs/ai-plan/sql/F2/005_kitchen_pick_line.sql`: metres come from `new.drop_lat`, `new.drop_lng` and the kitchen's point, the way kitchen_serves does it; no lat, lng or address goes into seen (F2-S05 words).",
+          "A reader checks in `docs/ai-plan/sql/F2/005_kitchen_pick_line.sql`: the insert sits in an `exception when others then null` block, so the order always goes through."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "Undo: drop the trigger and the function. The params row stays (no delete).",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: supabase/migrations/20261109110000_kitchen_serves.sql (pin list or radius, nearest first); `place_order_v2` in supabase/migrations/20261027160000_place_order_v2.sql."
+      }
+    },
+    {
+      "id": "F2-S20",
+      "title": "Proposal: the server fills the outcome when an order ends",
+      "story": "As the owner, I want the server to write what happened after on each line when the order ends, so that the diary is complete with no app open. The file is `docs/ai-plan/sql/F2/006_outcome_fill.sql`.",
+      "acceptance": [
+        "Given an order with a `promise` line and a `rider_choice` line, promised for `2026-12-11T07:45:00Z`, when it is delivered at `07:36:00Z`, then within 1 minute both lines have an outcome, and the promise line says `tookMin` 36 and `late` false.",
+        "Given an order cancelled by the kitchen at `07:04:00Z`, when it ends, then its lines get `endedAs` cancelled and `cancelledBy` kitchen.",
+        "Given a line that already has an outcome, when the fill runs again, then the outcome is not changed.",
+        "Given the same order facts, when the fill of F2-S10 runs on them in a test, then it gives the same outcome as the server wrote.",
+        "Given the fill fails, when the rider marks the order delivered, then the delivery still goes through."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F2-S10",
+        "F2-S16"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F2/006_outcome_fill.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "It adds a job or a trigger on the server. The file is only written tonight. It runs after the owner says yes to applying it on the test server.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F2/006_outcome_fill.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks in `docs/ai-plan/sql/F2/006_outcome_fill.sql`: an `after update of status on orders` trigger fires when status turns `delivered` or `cancelled`.",
+          "A reader checks in `docs/ai-plan/sql/F2/006_outcome_fill.sql`: it updates only `decision_lines` rows of that order `where outcome is null`, and sets `outcome_at` to `delivered_at` (or now() for a cancel).",
+          "A reader checks in `docs/ai-plan/sql/F2/006_outcome_fill.sql`: the outcome keys and maths are the same as F2-S07, F2-S08 and F2-S09 (whole minutes rounded down, late means after the promised time); ready and picked up times come from `order_events`.",
+          "A reader checks in `docs/ai-plan/sql/F2/006_outcome_fill.sql`: a comment names the parity check: after the apply, one test order's server outcome is compared with `diaryFill` (F2-S10) by hand.",
+          "A reader checks in `docs/ai-plan/sql/F2/006_outcome_fill.sql`: the update sits in an `exception when others then null` block, so the delivery always goes through."
+        ],
+        "steps": [
+          "Start with the comment block of architecture.md 3.3: epic F2, the story id, one line of what it adds, and `Not applied. Needs the owner's yes. Test server only.` End with `-- undo:` lines. Safe to run twice. No drop, no delete, no update of rows that exist.",
+          "Undo: drop the trigger and the function.",
+          "No unit test. Do not apply it anywhere."
+        ],
+        "web_ref": "web origin/main d7bd1305: `orders_late_coupon()` (supabase/migrations/20261028030000_on_time_promise.sql) and the step events of supabase/migrations/20261124100000_order_stage_minutes.sql."
+      }
+    },
+    {
+      "id": "F2-S21",
+      "title": "The Ops ticket shows the diary sentence",
+      "story": "As the owner on the admin app, I want the sentence of F2-S14 on each order's ticket on the Ops screen, so that I see the rule version and what happened after where I already look.",
+      "acceptance": [
+        "Given the Ops screen gets a diary sentence for order `o-101`, when the ticket is drawn, then the sentence shows as one more text line under the line that is there today, in the same text style.",
+        "Given an order with no diary line, when the ticket is drawn, then the ticket is the same as today: no empty row and no shift of the other parts.",
+        "Given the offline sample mode, when the screen is drawn, then no diary sentence shows."
+      ],
+      "size": "XS",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "F2-S12",
+        "F2-S14",
+        "F2-S24"
+      ],
+      "needs_owner_yes": "let the native Ops ticket show one more line than the web Ops ticket: the rule version and what happened after",
+      "buildable_now": false,
+      "why_not_now": "It adds a line the web Ops screen does not have, and the native app is a 1 to 1 port of web. The owner must say yes to that difference first.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/screens/OpsScreen.tsx",
+          "apps/admin-ops/src/screens/OpsScreen.test.tsx"
+        ],
+        "exports": [
+          "OpsScreenProps gets one optional field: `diary?: Record<string, string>`  // order id to diarySentence"
+        ],
+        "tests_first": [
+          "`OpsScreen: a ticket shows its diary sentence under the line`: orders `[{ id: \"o-101abcdef\", status: \"ready\" }]`, diary `{ \"o-101abcdef\": \"Rule promise_fixed, version 1, promised 45 min. Not finished yet.\" }`; the html has the sentence, after the suggestion text.",
+          "`OpsScreen: no diary sentence, same ticket as today`: the html with `diary` left out equals the html with `diary: {}`, and equals today's html.",
+          "`OpsScreen: sample mode shows no diary`: `sample: true` with a diary map; the sentence is not in the html."
+        ],
+        "steps": [
+          "Only after the owner's yes. Write the three tests in the existing `OpsScreen.test.tsx` and see the first fail.",
+          "Inside the ticket, after the body `Text`, add `{!sample && diary?.[o.id] ? <Text style={s.body}>{diary[o.id]}</Text> : null}`. Same style, no new style.",
+          "Do not wire the data here. A later story fills `diary` from readDecisionLog and readDecisionLines with diarySentence.",
+          "Run the test file, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web app/src/screens/OpsScreen.tsx has no such line; this is a native-only difference, hence the owner's yes."
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All the diary maths is pure TypeScript in `packages/brain`, one small file per idea: the line maker, the id, the check, the personal-word guard, the outcome add, three outcome maths, the fill, the count and the sentence. `packages/api-client/src/brain` is the only door to the server: it maps old `decision_log` rows to lines, reads the new `decision_lines` table, and saves through one server function. Every server change is a proposal file under `docs/ai-plan/sql/F2/`; tonight the reads of `decision_lines` and the save answer null. The server writes the promise, kitchen pick and rider lines with triggers that can never stop an order, and fills the outcome when the order ends. No model runs here: F4 fills `shadow`.",
+    "data": [
+      "`DecisionKind`, `DecisionLine`, `Decision<C>`, `Decide` (brief section 5, word for word) in packages/brain/src/diary.ts. Owner F2.",
+      "`DiaryRefused { refused: string }`, `DIARY_ISO`, `DiaryOrderFacts`, `diaryWholeMinutes` in diary.ts. Owner F2.",
+      "`Params`, `PARAMS_VERSION`, `paramsVersion`, `versionParts` in packages/brain/src/params.ts. Owner F2. versionParts also reads `@unknown` (n is `number | \"unknown\"`): this widens the declare of architecture.md 4.2 for old rows.",
+      "`DiaryGuardParams`, `DIARY_GUARD_PARAMS` (`diary_guard@1`: name, phone, email, address, house, landmark, lat, lng) in diaryGuard.params.ts. Owner F2; changes only on F6's say.",
+      "`DiaryCoverageRow` in diaryCoverage.ts. Owner F2; F3 runs it nightly, F5 shows it.",
+      "Line outcome keys. rider_choice: endedAs, readyToPickupMin, pickupToDoorMin, late, lateByMin, riderKept, cancelledBy. promise and kitchen_pick: endedAs, promisedMin, tookMin, late, lateByMin, cancelledBy, afterMin. ready_time: guessedMin, tookMin, errorMin, or endedAs cancelled. Owner F2.",
+      "Rule version names: `rider_<pick>@<n>` (per_order_rules), `promise_fixed@<n>` (on_time_promise), `kitchen_pin_or_radius@<n>` (new params key `kitchen_pick`), old rows `rider_rules_v2@unknown`. Owner F2.",
+      "`DecisionLogRow`, `fromDecisionLog`, `readDecisionLog` in packages/api-client/src/brain/decisionLog.ts. Reads table `decision_log` (exists; admin read). Owner F2.",
+      "`DecisionLineRow`, `rowOfLine`, `lineOfRow`, `saveDecisionLine`, `readDecisionLines` in packages/api-client/src/brain/decisionLines.ts. Owner F2.",
+      "Table `decision_lines` (id text pk, kind, at, order_id, kitchen_id, seen, rule_version, chose, shadow, outcome, outcome_at, created_at), admin read only, frozen except a one-time outcome. Proposal 001. Owner F2. What stays when an account goes: F6.",
+      "Function `save_decision_line_v1(p_line jsonb) returns text`, admin or server only, `on conflict do nothing`. Proposal 002. Owner F2.",
+      "Read, not owned: `orders` (created_at, promised_at, accepted_at, delivered_at, cancelled_by, rider_id, pin_code, drop_lat, drop_lng), `order_events` (order.ready, order.picked_up), `params` (per_order_rules, on_time_promise), `kitchens` (radius_m, pin_codes, open, lat, lng). Owners: web repo; F1 keeps their changes over time.",
+      "`OpsScreenProps.diary?: Record<string, string>` in apps/admin-ops/src/screens/OpsScreen.tsx, after the owner's yes. Owner F2."
+    ],
+    "flow": [
+      "1. A rule decides. Its pure function gives `{ chose, ruleVersion }` with ruleVersion = its params version (paramsVersion).",
+      "2. The caller makes the id with diaryLineId(kind, seen.now, subject) and the line with diaryLine. The line keeps its own copy of seen.",
+      "3. saveDecisionLine runs diaryCheck and diaryGuard. A problem stops the save, never the order.",
+      "4. A good line goes to `save_decision_line_v1`. Tonight that function is not there, so the answer is null and the caller goes on.",
+      "5. On the server (after the owner's yes), triggers write the promise and kitchen pick lines at placing, and the rider line after each decision_log insert, each in an exception block.",
+      "6. When the order is delivered or cancelled, the server fills the outcome once (proposal 006). The same maths in brain is diaryFill; a by-hand check compares one order.",
+      "7. The admin app reads old rider rows (readDecisionLog, works today) and new lines (readDecisionLines, null until applied).",
+      "8. diaryCoverage counts how full the diary is per kind; F3 runs it each night and F5 shows it.",
+      "9. diarySentence turns a line into one plain sentence; after the owner's yes the Ops ticket shows it."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "decision log with policy version and later outcome join",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need ... --limit 6 found no repos twice (keyword search). Then `gh search repos --topic off-policy-evaluation` and a scored run with --repos VowpalWabbit/vowpal_wabbit st-tech/zr-obp banditml/offline-policy-evaluation --limit 0, on 2026-12-11. Report in the session scratchpad only; the lead merges rows into docs/research/repo-radar.md.",
+      "top": [
+        {
+          "repo": "VowpalWabbit/vowpal_wabbit",
+          "verdict": "borrow",
+          "why": "Score 47, skip as a tool (C++ learner). Its decision-service log (context, actions, chance, later cost joined by event id) is the shape we copy."
+        },
+        {
+          "repo": "st-tech/zr-obp",
+          "verdict": "skip",
+          "why": "Score 0 (no push for 921 days). Python research kit; its log fields (context, action, action_prob, reward) match ours. A note for F4 replays."
+        },
+        {
+          "repo": "banditml/offline-policy-evaluation",
+          "verdict": "skip",
+          "why": "Score 0 (no push for 1399 days). Python; shows the same four fields in its README."
+        }
+      ],
+      "decision": "Build. No TypeScript library does this, and the need is about 300 lines of pure code. We borrow the log shape (seen, chose, chose.chance, rule version, outcome joined by the line id) from the Decision Service paper and Vowpal Wabbit. No new dependency."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

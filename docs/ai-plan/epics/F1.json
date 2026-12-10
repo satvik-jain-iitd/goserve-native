@@ -1,0 +1,1205 @@
+{
+  "id": "F1",
+  "title": "The complete record",
+  "group": "foundation",
+  "stage": "Record",
+  "needs_model": "none",
+  "problem": "Orders and their steps are saved well. But five facts leave no line: each delivery time we showed, when a kitchen opened or closed, when a dish sold out, when a price changed, and when a rider went on or off. Two more things are deleted: rider positions after 30 days, and a customer's orders when the account goes. A fact that is not written down on its day cannot be got back, so each day without it is a lost lesson for the forecast, the promise and the rider count.",
+  "users": [
+    "owner",
+    "developers of features 1, 3, 11, A1 and A4",
+    "the models, later"
+  ],
+  "outcome": {
+    "metric": "How many of the 5 'not written down' facts leave a line: each time shown, kitchen open or closed, dish sold out, price change, rider on or off",
+    "today": "0 of 5. Orders and steps are complete. Only the last shown time is kept.",
+    "target": "5 of 5 on the test server. And one call gives a clean row for every order of a day, with no person in it."
+  },
+  "industry": [
+    {
+      "who": "Uber, 'Taming the ML Firehose: Scaling Feature Consistency' (engineering blog, 2026)",
+      "what": "At the moment a model answers, Uber writes down the exact values it used, and joins them with what the user then did. They say this removes costly joins later and keeps training and live use the same. They also say that writing down everything would cost about 1.7 PB a day, so they keep only an allowed list.",
+      "source": "https://www.uber.com/blog/taming-ml-firehose/",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "Copy: write the fact down at the moment it is true, with its time. Do not rebuild it later from tables that were overwritten. Avoid: writing everything. We write a line only when a number changes, and only for a short list of facts."
+    },
+    {
+      "who": "The Kimball Group, 'Type 2: Add New Row' (the authors of The Data Warehouse Toolkit)",
+      "what": "When a fact about a thing changes, add a new row and keep the old one. Each row has a start time, an end time and a mark for the current row. This is the standard way to answer 'what was true on that day'.",
+      "source": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "Copy: a price or an on-off fact is never overwritten without a line. We keep one small change line (old value, new value, time) and work out the spans in code."
+    },
+    {
+      "who": "DoorDash, 'How DoorDash Upgraded a Heuristic with ML to Save Thousands of Canceled Orders' (engineering blog)",
+      "what": "DoorDash cannot see if a store is really open. Store hours are hard to keep right. So they guess it from rider reports, photos and the last pick-up, first with a rule and then with a model. The page refused our reader, so this row comes from the search summary only.",
+      "source": "https://careersatdoordash.com/blog/how-doordash-upgraded-a-heuristic-with-ml-to-save-thousands-of-canceled-orders/",
+      "tier": "A",
+      "confidence": 0.55,
+      "takeaway": "We own the open switch, so we do not need to guess. Write each flip down from day one. That is far cheaper than a model that guesses it later."
+    },
+    {
+      "who": "DoorDash, 'Managing Supply and Demand Balance Through Machine Learning' (engineering blog, 2021)",
+      "what": "DoorDash counts rider supply in hours online, and plans against the hours it needs. This row comes from the search summary only.",
+      "source": "https://careersatdoordash.com/?p=5078",
+      "tier": "A",
+      "confidence": 0.55,
+      "takeaway": "Hours online is the base unit for 'fewer idle riders'. It cannot be counted without an on and off line. F1 keeps the line. A4 counts the hours."
+    },
+    {
+      "who": "Uber, 'DeeprETA: An ETA Post-processing System at Scale' (paper, 2022)",
+      "what": "Uber first gets a plain arrival time from its route planner. A second model then corrects that time.",
+      "source": "https://arxiv.org/abs/2206.02127",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "A model can only correct a time it can see. So we keep every time we gave, beside the real delivery time. Feature 3 reads both."
+    },
+    {
+      "who": "Xebia, 'You still don't need a feature store' (a consulting firm's blog, 2026). The opposite view.",
+      "what": "A full feature store is hard to build and often needs its own team. Simpler ways solve the same problem for most teams: one shared function, or values worked out in a batch.",
+      "source": "https://xebia.com/blog/you-still-don-t-need-a-feature-store/",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "Avoid: a feature store, a warehouse or an event bus at our size. We use plain tables in the same database and small pure functions. This row alone decides nothing. Uber's own cost note above says the same."
+    }
+  ],
+  "scope_in": [
+    "The new package packages/brain, which every other epic builds on (F1-S01).",
+    "The shared time words and helpers in packages/brain/src/time.ts (India day, India hour, slot) and the plain averages in stats.ts. Every other epic imports them (F1-S18, F1-S19, F1-S20).",
+    "A line for each delivery time the server gave a customer's screen for a live order. Today order_tracking keeps only the last one.",
+    "A line for each change of: the kitchen's open switch and its hours, a dish sold out or back, a dish price, a rider on or off.",
+    "Pure reads over those lines: what a fact was at a given time, and the on and off spans.",
+    "The notebook: one clean row per order (minutes of each stage, promise kept or not, first and last shown time), with no person in it. It is built from tables that exist today.",
+    "A ride summary that keeps the lesson of a ride and holds no map point.",
+    "A written proposal for what stays after the 30-day ping delete and after an account delete, once F6 has decided."
+  ],
+  "scope_out": [
+    "A line for every decision, its rule version and its outcome: F2.",
+    "The nightly check for missing times, late taps and weak GPS. Also the GPS accuracy the rider phone reads and drops today: F3.",
+    "Orders we could not take (outside the area, closed, sold out): A1. F1 only gives A1 the closed spans and the sold-out spans.",
+    "A reason for every cancel, decline and refusal: A2.",
+    "The pin against where the rider really stopped: A3.",
+    "Riders per slot and hours online: A4. It reads F1's on and off lines.",
+    "Cooked and left-over counts and dish cost: 6. Recipes and capacity: 5. Photos: 12. Rating tags: A5. Weather, exam and festival dates: 1. Use of price history: 11.",
+    "Consent, and how long each line is kept: F6.",
+    "The morning page and any screen: F5. F1 has no screen.",
+    "The time shown while browsing, before an order. The native app shows none today. The web shows one from serviceability(). A line for it needs a change in the web repo, so feature 3 asks for it. The table has a surface column ready.",
+    "A 'seen on the phone' mark. F1 keeps what the server gave the screens. The app's own rule can replay the number from that.",
+    "A warehouse, a feature store, an event bus. A file export for training off the laptop comes with the first feature that trains a model (feature 2).",
+    "The hours of each meal (DAY_PARTS_PARAMS and dayPartOf): epic 1, in its own file. F1 only names the DayPart type in time.ts.",
+    "Who changed a kitchen's active flag: the web table kitchen_active_log keeps it today. F1 does not copy it."
+  ],
+  "depends_on": [],
+  "risks": [
+    "Two apps write the same facts (web and native). A log kept in one app would miss the other. So the change lines are written inside the database, where every writer passes.",
+    "The log starts on the day it is applied. Before that day the state is unknown. The read answers null for that time, never a guess. Each day of delay is a day of lost lessons, so the owner's yes on F1-S16 is the clock.",
+    "Too many shown-time lines. The tracking row is saved on every rider ping (each 10 seconds). We write a line only when a number changes: about 1 line a minute for a live order, so 200 orders a day give about 4,000 lines a day. That is small.",
+    "The new trigger sits on a hot path (each rider ping). It does one compare and at most one insert. F1-S16 proves it on the test server first.",
+    "What the server gave is not always what the customer saw: the phone may be closed. We keep what the screens were given. A 'seen' mark is left out until feature 3 shows it is needed.",
+    "Fake orders from the simulator could teach a wrong lesson. Every notebook row carries a synthetic mark, and readers skip those rows unless they ask for them.",
+    "Personal data. No F1 line holds a name, a phone, an address or a map point. A rider's on and off lines are a worker's hours, and a shown time hangs on an order. F6 says how long each is kept. Until then the two delete paths stay as they are.",
+    "A name clash. The admin report order_stage_minutes_v1 calls placed to picked up 'cook'. The notebook calls accepted to ready 'cook'. The notebook names are written in one place (F1-S07) and the clash is noted there.",
+    "The root package.json lists test files by hand and only F1-S01 may edit it. F1-S01 adds four globs at once, and every new api-client test of the AI plan lives in packages/api-client/src/brain/, so it runs in npm test.",
+    "The riders row is written on every ping (lat, lng). The rider trigger is 'after update of online', so a ping that does not touch online never fires it. The kitchens and menu_items triggers are narrowed the same way."
+  ],
+  "definition_of_done": [
+    "npm test runs the tests of packages/brain and all pass.",
+    "After your yes, on the test server: turn a kitchen off and on, and 2 new lines show in state_changes.",
+    "Mark a dish sold out, change a price, take a rider online and offline: each leaves 1 line.",
+    "Place one test order and follow it to the door: shown_times holds each number the screen was given, in order.",
+    "One call gives one clean row for each order of a day. No row holds a name, a phone, an address or a map point.",
+    "The count is 5 of 5: each 'not written down' fact leaves a line.",
+    "Nothing is kept longer or deleted differently until F6 has answered. The proposal for that is written after F6."
+  ],
+  "stories": [
+    {
+      "id": "F1-S01",
+      "title": "The brain package runs its tests",
+      "story": "As a developer of any AI plan epic, I want the new package @goserve/brain to exist and run in npm test, so that every later story has a home for its pure logic.",
+      "acceptance": [
+        "Given a fresh checkout, when `npx tsx --test packages/brain/src/*.test.ts` runs, then 1 or more tests run and none fails.",
+        "Given the root package.json, when its test script is read, then it ends with `packages/brain/src/*.test.ts packages/api-client/src/brain/*.test.ts apps/*/src/brain/*.test.ts apps/*/src/brain/*.test.tsx`, and `packages/brain/src/*.test.ts` is in it exactly 1 time.",
+        "Given packages/brain/package.json, when it is read, then its name is `@goserve/brain`, its typecheck script is `tsc --noEmit` and it lists 0 dependencies.",
+        "Given every file in packages/brain/src that is not a test, when its text is read, then no import names react, react-native, expo, @supabase, @goserve/ or node:, and none of `Date.now(`, `new Date()`, `Math.random(`, `fetch(` or `setInterval(` is in it."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/package.json",
+          "packages/brain/tsconfig.json",
+          "packages/brain/src/index.ts",
+          "packages/brain/src/purity.test.ts",
+          "package.json"
+        ],
+        "exports": [
+          "(none yet) index.ts holds `export {};` until the first idea file adds its line"
+        ],
+        "tests_first": [
+          "purity.test.ts 'no source file of brain reads the clock, the network or another package': reads every .ts file in packages/brain/src that does not end in .test.ts (use node:fs readdirSync and readFileSync; a test may use node:) and asserts none matches /Date\\.now\\(|new Date\\(\\)|Math\\.random\\(|fetch\\(|setInterval\\(/ and no import line names react, react-native, expo, @supabase, @goserve/ or node:. With only index.ts it passes; first prove it fails by adding a line `Date.now()` to index.ts, then remove it.",
+          "purity.test.ts 'the package lists no dependency': reads packages/brain/package.json, asserts name '@goserve/brain', scripts.typecheck 'tsc --noEmit', and dependencies undefined or {}.",
+          "purity.test.ts 'the root test script runs the brain tests': reads the root package.json (path ../../../package.json from the test file), asserts scripts.test ends with ' packages/brain/src/*.test.ts packages/api-client/src/brain/*.test.ts apps/*/src/brain/*.test.ts apps/*/src/brain/*.test.tsx' and has 'packages/brain/src/*.test.ts' exactly 1 time."
+        ],
+        "steps": [
+          "Write packages/brain/src/purity.test.ts first. Run `npx tsx --test packages/brain/src/purity.test.ts`: it fails because package.json is missing.",
+          "Make packages/brain/package.json and tsconfig.json as in docs/ai-plan/architecture.md 2.10 (copied from packages/shared-utils). Make src/index.ts with `export {};`.",
+          "Run the test again: it passes. Add `Date.now()` to index.ts once, see the purity test fail, then take it out.",
+          "In the root package.json add, at the very end of the test script after `apps/customer/src/lib/geo.test.ts`, the text ` packages/brain/src/*.test.ts packages/api-client/src/brain/*.test.ts apps/*/src/brain/*.test.ts apps/*/src/brain/*.test.tsx`. One small commit, not beside another edit of that line.",
+          "With the lead's yes, run `npm install` once so node_modules/@goserve/brain links. No new dependency is added.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S02",
+      "title": "The shape of one change line",
+      "story": "As the owner, I want every change of a kitchen, a dish or a rider to have one fixed shape, so that all change lines read the same way.",
+      "acceptance": [
+        "Given thing `dish`, id `d1`, field `price_paise`, old value 12000, new value 13000, time `2026-12-11T13:05:00+05:30` and role `admin`, when the line is built, then it holds those 7 values and nothing else.",
+        "Given each of the 6 pairs (kitchen open, kitchen opens_at, kitchen closes_at, dish available, dish price_paise, rider online) with a real change, when the line is built, then all 6 are accepted.",
+        "Given old value true and new value true, when the line is built, then the answer is null, because no change is not a line.",
+        "Given thing `kitchen` and field `online`, when the line is built, then the answer is null, because online belongs to a rider.",
+        "Given the time `yesterday`, when the line is built, then the answer is null, because it is not an ISO time."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stateChange.ts",
+          "packages/brain/src/stateChange.test.ts"
+        ],
+        "exports": [
+          "type ChangeThing = 'kitchen'|'dish'|'rider'",
+          "type ChangeField = 'open'|'opens_at'|'closes_at'|'available'|'price_paise'|'online'",
+          "type ChangeRole = 'admin'|'staff'|'rider'|'system'",
+          "type ChangeValue = string | number | boolean | null",
+          "type StateChange = { thing: ChangeThing; thingId: string; field: ChangeField; oldValue: ChangeValue; newValue: ChangeValue; at: IsoTime; byRole: ChangeRole }",
+          "const STATE_CHANGE_FIELDS: Readonly<Record<ChangeThing, readonly ChangeField[]>>  // kitchen: open, opens_at, closes_at; dish: available, price_paise; rider: online",
+          "stateChangeOf(x: Record<string, unknown>): StateChange | null"
+        ],
+        "tests_first": [
+          "'a price change keeps its 7 values and nothing else': stateChangeOf({ thing: 'dish', thingId: 'd1', field: 'price_paise', oldValue: 12000, newValue: 13000, at: '2026-12-11T13:05:00+05:30', byRole: 'admin', byUser: 'u9' }) deepEquals the same object without byUser.",
+          "'each of the 6 watched pairs is accepted': kitchen open true->false, kitchen opens_at '10:00'->'11:00', kitchen closes_at '22:00'->'23:00', dish available true->false, dish price_paise 12000->13000, rider online false->true: none is null.",
+          "'no change is not a line': oldValue true, newValue true gives null.",
+          "'a field of another thing is refused': thing 'kitchen', field 'online' gives null.",
+          "'a time that is not an ISO time is refused': at 'yesterday' gives null. Also: byRole 'boss' gives null; thingId '' gives null."
+        ],
+        "steps": [
+          "Write stateChange.test.ts with a builder `ch(o)` that fills the price example; see it fail.",
+          "Write stateChange.ts. It uses isIsoTime from ./time. It copies only the 7 keys. It never throws.",
+          "Add `export * from \"./stateChange\";` to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stateChange.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "The web's own change log of one flag: kitchen_active_log, supabase/migrations/20261110120000_kitchen_turn_on.sql:5-17 (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S03",
+      "title": "What a fact was at a given time",
+      "story": "As a developer of features 11 and A1, I want to ask what a fact was at a given time, so that an old order is judged by the price and the open sign of its own moment.",
+      "acceptance": [
+        "Given the log began on `2026-11-20T00:00:00+05:30` and dish `d1` has 1 line (price_paise from 12000 to 13000 at `2026-12-01T10:00:00+05:30`), when I ask the price at `2026-11-30T13:00:00+05:30`, then the answer is { value: 12000 }.",
+        "Given the same line, when I ask the price at `2026-12-01T10:00:00+05:30` or at `2026-12-05T13:00:00+05:30`, then the answer is { value: 13000 } both times.",
+        "Given the same log, when I ask the price at `2026-11-10T13:00:00+05:30`, then the answer is null, because nothing was written down before the log began.",
+        "Given no line at all for dish `d1`, when I ask its price at any time, then the answer is null, never a guess.",
+        "Given the same lines in a mixed-up order, when I ask, then the answers are the same as for lines in time order."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stateAt.ts",
+          "packages/brain/src/stateAt.test.ts"
+        ],
+        "exports": [
+          "stateAt(lines: readonly StateChange[], q: { thing: ChangeThing; thingId: string; field: ChangeField; at: IsoTime; logStart: IsoTime }): { value: ChangeValue } | null"
+        ],
+        "tests_first": [
+          "'before the first change the old value holds': one line d1 price 12000->13000 at 2026-12-01T10:00+05:30, logStart 2026-11-20T00:00+05:30; stateAt at 2026-11-30T13:00+05:30 deepEquals { value: 12000 }.",
+          "'at or after a change the new value holds': at 2026-12-01T10:00:00+05:30 and at 2026-12-05T13:00:00+05:30 both give { value: 13000 }.",
+          "'before the log began there is no answer': at 2026-11-10T13:00:00+05:30 gives null.",
+          "'no line for the thing is no answer': lines of dish d2 only; asking d1 gives null.",
+          "'line order does not matter': two changes (12000->13000 on 1 Dec, 13000->14000 on 5 Dec) given reversed give the same answers as in time order at 30 Nov, 2 Dec and 6 Dec (12000, 13000, 14000).",
+          "'a null value is an answer, not no answer': kitchen opens_at '10:00'->null at 1 Dec; at 2 Dec gives { value: null }."
+        ],
+        "steps": [
+          "Write stateAt.test.ts; see it fail.",
+          "Write stateAt.ts: keep lines of the same thing, id and field; sort a copy by Date.parse(at); before logStart null; before the first line its oldValue; else the newValue of the last line at or before q.at.",
+          "Add `export * from \"./stateAt\";` to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stateAt.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "The Kimball type 2 idea in the industry rows: what was true on that day"
+      }
+    },
+    {
+      "id": "F1-S04",
+      "title": "On and off spans from change lines",
+      "story": "As a developer of features A4 and A1, I want the on and off spans of a rider, a kitchen or a dish, so that hours online and sold-out windows can be counted.",
+      "acceptance": [
+        "Given rider `r1` went online at `2026-12-11T12:00:00+05:30` and offline at `2026-12-11T14:30:00+05:30`, when the online spans are built up to `2026-12-11T18:00:00+05:30`, then there is 1 span and it is 150 minutes long.",
+        "Given rider `r1` went online at `2026-12-11T17:00:00+05:30` and has no offline line, when the spans are built up to `2026-12-11T18:00:00+05:30`, then there is 1 span of 60 minutes and it is marked as still open.",
+        "Given dish `d1` was marked sold out at 13:00 and back at 13:45 on 11 Dec 2026, when the sold-out spans are built, then there is 1 span of 45 minutes.",
+        "Given 2 online lines in a row at 12:00 and 12:20 with no offline line between them, when the spans are built, then there is 1 span and it starts at 12:00.",
+        "Given no line, when the spans are built, then the list is empty."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S02",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stateSpans.ts",
+          "packages/brain/src/stateSpans.test.ts"
+        ],
+        "exports": [
+          "type StateSpan = { from: IsoTime; to: IsoTime; minutes: number; open: boolean }",
+          "stateSpansOf(lines: readonly StateChange[], q: { thing: ChangeThing; thingId: string; field: ChangeField; on: ChangeValue; from: IsoTime; until: IsoTime }): StateSpan[]"
+        ],
+        "tests_first": [
+          "'one online span of 150 minutes': rider r1 online false->true 12:00, true->false 14:30 on 11 Dec; on true, until 18:00: [{ from 12:00, to 14:30, minutes 150, open false }].",
+          "'a span with no end runs to until and is marked open': only online at 17:00, until 18:00: 1 span, minutes 60, open true, to equals until.",
+          "'sold out is the span where available is false': dish d1 available true->false 13:00, false->true 13:45, on false: 1 span of 45 minutes.",
+          "'a second on line does not start a new span': online at 12:00 and again at 12:20, offline 13:00: 1 span from 12:00, 60 minutes.",
+          "'no line, no span': [] gives [].",
+          "'on before the first line starts at from': first line is true->false at 12:30 with from 12:00: 1 span from 12:00 to 12:30. Lines after until are left out."
+        ],
+        "steps": [
+          "Write stateSpans.test.ts with an `at('HH:MM')` helper as in packages/api-client/src/live.test.ts; see it fail.",
+          "Write stateSpans.ts. It uses minutesBetween from ./time. Sort a copy by time. No throw.",
+          "Add `export * from \"./stateSpans\";` to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stateSpans.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S05",
+      "title": "The shape of one shown-time line",
+      "story": "As the owner, I want each delivery time we gave a customer's screen to have one fixed shape, so that feature 3 can score every promise and not only the last one.",
+      "acceptance": [
+        "Given a tracking row for order `o1` at `2026-12-11T13:10:00+05:30` with status `preparing`, low 25, high 35, floor 12 and late false, when the line is built, then it holds those 7 values and surface `live`.",
+        "Given low 40 and high 30, when the line is built, then the answer is null, because the low end is above the high end.",
+        "Given a tracking row that also carries rider_lat 25.612 and rider_lng 85.1215, when the line is built, then the line has no key with lat or lng in its name.",
+        "Given low null, when the line is built, then the line is kept with low null, which means the screen showed no number at that time."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/shownTime.ts",
+          "packages/brain/src/shownTime.test.ts"
+        ],
+        "exports": [
+          "type ShownSurface = 'live' | 'browse'",
+          "type ShownTime = { orderId: string; at: IsoTime; surface: ShownSurface; status: string; loMin: number | null; hiMin: number | null; floorMin: number | null; late: boolean }",
+          "shownTimeOf(x: Record<string, unknown>): ShownTime | null"
+        ],
+        "tests_first": [
+          "'a tracking moment keeps its 7 values and surface live': { orderId 'o1', at '2026-12-11T13:10:00+05:30', status 'preparing', loMin 25, hiMin 35, floorMin 12, late false } gives that object plus surface 'live'.",
+          "'a low end above the high end is refused': loMin 40, hiMin 30 gives null.",
+          "'no rider position is copied': input also has riderLat 25.612 and riderLng 85.1215; Object.keys(result) has no key matching /lat|lng/i.",
+          "'no number on the screen is kept as null': loMin null, hiMin null gives a line with loMin null.",
+          "'a bad time or an empty order id is refused': at 'yesterday' gives null; orderId '' gives null."
+        ],
+        "steps": [
+          "Write shownTime.test.ts; see it fail.",
+          "Write shownTime.ts. Copy only the named keys. late null becomes false (as etaOf in packages/api-client/src/liveOrders.ts:142). surface defaults to 'live'.",
+          "Add `export * from \"./shownTime\";` to index.ts.",
+          "Run `npx tsx --test packages/brain/src/shownTime.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "order_tracking columns: supabase/migrations/20261201120000_eta_floor.sql:55-60 (d7bd1305); native etaOf, packages/api-client/src/liveOrders.ts:139-143"
+      }
+    },
+    {
+      "id": "F1-S06",
+      "title": "The first and the last time we showed",
+      "story": "As a developer of feature 3, I want the first and the last time we showed for an order, so that the notebook row says what we promised at the start and at the end.",
+      "acceptance": [
+        "Given 3 lines for order `o1` (low 30 at 13:00, low 24 at 13:10, low 9 at 13:25), when the summary is built, then first is 30 at 13:00, last is 9 at 13:25 and the count is 3.",
+        "Given the first line has low null and the second has low 28, when the summary is built, then first is 28.",
+        "Given no line for the order, or only lines with low null, when the summary is built, then the answer is null.",
+        "Given the same 3 lines in a mixed-up order, when the summary is built, then the answer is the same as for lines in time order."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/shownTimeSummary.ts",
+          "packages/brain/src/shownTimeSummary.test.ts"
+        ],
+        "exports": [
+          "type ShownTimeSummary = { first: { loMin: number; at: IsoTime }; last: { loMin: number; at: IsoTime }; count: number }",
+          "shownTimeSummaryOf(lines: readonly ShownTime[]): ShownTimeSummary | null"
+        ],
+        "tests_first": [
+          "'first, last and count': lines lo 30 at 13:00, 24 at 13:10, 9 at 13:25 give first { 30, 13:00 }, last { 9, 13:25 }, count 3.",
+          "'a line with no number is skipped for first and last, but counted': lo null at 13:00, 28 at 13:05 give first.loMin 28 and count 2.",
+          "'no line, or only null lines, is null': [] and [ lo null ] give null.",
+          "'order does not matter': the 3 lines reversed give the same answer."
+        ],
+        "steps": [
+          "Write the test with a builder `line(o)` that fills a ShownTime; see it fail.",
+          "Write shownTimeSummary.ts. Sort a copy by Date.parse(at).",
+          "Add the export line to index.ts.",
+          "Run `npx tsx --test packages/brain/src/shownTimeSummary.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S07",
+      "title": "The minutes of each stage of an order",
+      "story": "As a developer of features 2 and 3, I want the minutes of each stage of an order, so that every model reads the same clean numbers.",
+      "acceptance": [
+        "Given placed 13:00, accepted 13:02, ready 13:20, picked up 13:26, arriving 13:38 and delivered 13:41, when the stage minutes are built, then accept is 2, cook is 18, shelf is 6, ride is 12, door is 3 and total is 41.",
+        "Given the same order with no ready time, when the stage minutes are built, then cook is null and shelf is null, and total is still 41.",
+        "Given the same order with no arriving time, when the stage minutes are built, then ride is 15 (picked up to delivered) and door is null.",
+        "Given ready 13:20 and accepted 13:22, when the stage minutes are built, then cook is null, never a number below 0.",
+        "Given a cancelled order with only placed 13:00, when the stage minutes are built, then every stage and the total are null."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stageMinutes.ts",
+          "packages/brain/src/stageMinutes.test.ts"
+        ],
+        "exports": [
+          "type StageTimes = { placed?: IsoTime; accepted?: IsoTime; ready?: IsoTime; pickedUp?: IsoTime; arriving?: IsoTime; delivered?: IsoTime }",
+          "type StageMinutes = { acceptMin: number | null; cookMin: number | null; shelfMin: number | null; rideMin: number | null; doorMin: number | null; totalMin: number | null }",
+          "stageMinutesOf(t: StageTimes): StageMinutes"
+        ],
+        "tests_first": [
+          "'each stage of a full order': placed 13:00, accepted 13:02, ready 13:20, pickedUp 13:26, arriving 13:38, delivered 13:41 give { acceptMin 2, cookMin 18, shelfMin 6, rideMin 12, doorMin 3, totalMin 41 }.",
+          "'no ready time: cook and shelf are null, total stays': cookMin null, shelfMin null, totalMin 41.",
+          "'no arriving: ride runs to delivered and door is null': rideMin 15, doorMin null.",
+          "'a step before the one it follows is null, never below 0': ready 13:20, accepted 13:22 gives cookMin null.",
+          "'a cancelled order with only placed': every field null.",
+          "'minutes keep one decimal, as the web does': accepted 13:00:00, ready 13:18:20 gives cookMin 18.3."
+        ],
+        "steps": [
+          "Write stageMinutes.test.ts; see it fail.",
+          "Write stageMinutes.ts with minutesBetween from ./time, rounded to 1 decimal. Write the name-clash note as a comment at the top: the web's order_stage_minutes_v1 calls placed to picked up 'cook'; here cook is accepted to ready.",
+          "Add the export line to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stageMinutes.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "supabase/migrations/20261124100000_order_stage_minutes.sql:1-25 (d7bd1305): first row of each event, rounded to 1 decimal; its 'cook' is placed to picked up"
+      }
+    },
+    {
+      "id": "F1-S08",
+      "title": "One clean row per order, with no person in it",
+      "story": "As the owner, I want one clean row for each order with no person in it, so that a model can learn from the order and a customer's details never reach a model.",
+      "acceptance": [
+        "Given order `o1` at kitchen `k1`, placed at `2026-12-11T13:00:00+05:30`, promised for 13:45, delivered at 13:41, with 3 items and a bill of 36000 paise, when the row is built, then orderId is o1, kitchenId is k1, promisedMin is 45, totalMin is 41, keptPromise is true, itemCount is 3 and billPaise is 36000.",
+        "Given the same order delivered at 13:50, when the row is built, then keptPromise is false and lateMin is 5.",
+        "Given the order has shown times with first 30 and last 9, when the row is built, then firstShownMin is 30 and lastShownMin is 9. With no shown time, both are null.",
+        "Given the order also carries the name `Asha Devi`, the phone `9800000010`, the address `12 Boring Road` and a drop point, when the row is built, then no value in the row equals any of them, and no key is named name, phone, address, lat, lng or note.",
+        "Given a cancelled order at a kitchen flagged synthetic, when the row is built, then status is `cancelled`, keptPromise is null and synthetic is true."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S06",
+        "F1-S07",
+        "F1-S19"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/notebookRow.ts",
+          "packages/brain/src/notebookRow.test.ts"
+        ],
+        "exports": [
+          "type NotebookOrder = { id: string; kitchenId: string; status: string; placedAt: IsoTime; promisedAt: IsoTime | null; itemCount: number; billPaise: number; synthetic: boolean; stages: StageTimes }",
+          "type NotebookRow = { orderId: string; kitchenId: string; day: IstDay; slot: SlotKey; status: string; synthetic: boolean; itemCount: number; billPaise: number; promisedMin: number | null; totalMin: number | null; keptPromise: boolean | null; lateMin: number | null; firstShownMin: number | null; lastShownMin: number | null; shownCount: number } & StageMinutes",
+          "notebookRowOf(order: NotebookOrder, shown: ShownTimeSummary | null): NotebookRow"
+        ],
+        "tests_first": [
+          "'a delivered order on time': o1, k1, placed 2026-12-11T13:00+05:30, promised 13:45, delivered 13:41, itemCount 3, bill 36000 give orderId o1, kitchenId k1, day '2026-12-11', slot '2026-12-11T13', promisedMin 45, totalMin 41, keptPromise true, lateMin 0, itemCount 3, billPaise 36000.",
+          "'a late order': delivered 13:50 gives keptPromise false, lateMin 5.",
+          "'the first and last shown time': a summary first 30 last 9 count 3 gives firstShownMin 30, lastShownMin 9, shownCount 3; null summary gives both null and shownCount 0.",
+          "'no person in the row': the input object (cast) also carries name 'Asha Devi', phone '9800000010', address '12 Boring Road', dropLat 25.6, dropLng 85.1; no value in the row equals any of them, and no key matches /name|phone|address|lat|lng|note/i.",
+          "'a cancelled order at a synthetic kitchen': status 'cancelled', no delivered, synthetic true give keptPromise null, lateMin null, synthetic true."
+        ],
+        "steps": [
+          "Write notebookRow.test.ts with a builder `order(o)`; see it fail.",
+          "Write notebookRow.ts. Copy the named fields only, never spread the input. Use stageMinutesOf, istDayOf, slotKeyOf, minutesBetween. keptPromise is null when there is no promise or no delivery.",
+          "Add the export line to index.ts.",
+          "Run `npx tsx --test packages/brain/src/notebookRow.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "orders.promised_at: supabase/migrations/20261028030000_on_time_promise.sql:8 (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S09",
+      "title": "A ride summary with no map point",
+      "story": "As a developer of feature 3, I want a short summary of each ride with no map point in it, so that the lesson of the ride can stay after the positions are deleted at 30 days. It only works out numbers. F6 decides if the summary may be stored.",
+      "acceptance": [
+        "Given 4 pings of one ride at 13:26, 13:31, 13:36 and 13:41, each 500 metres after the last on a straight line, when the summary is built for pick-up 13:26 and delivery 13:41, then pathM is 1500 (give or take 30), rideSec is 900 and pings is 4.",
+        "Given pings at 13:26:00, 13:26:10, 13:30:10 and 13:41:00, when the summary is built, then longestGapSec is 650.",
+        "Given a ping at 13:20, before the pick-up at 13:26, when the summary is built, then that ping is not counted.",
+        "Given 0 or 1 ping between pick-up and delivery, when the summary is built, then pathM is null.",
+        "Given any summary, when its keys and values are read, then none holds a latitude or a longitude."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/rideSummary.ts",
+          "packages/brain/src/rideSummary.test.ts"
+        ],
+        "exports": [
+          "type RidePing = { at: IsoTime; lat: number; lng: number }",
+          "type RideSummary = { pathM: number | null; rideSec: number | null; pings: number; longestGapSec: number | null }",
+          "rideSummaryOf(pings: readonly RidePing[], pickedUpAt: IsoTime, deliveredAt: IsoTime): RideSummary"
+        ],
+        "tests_first": [
+          "'the path of a straight ride': 4 pings at 13:26, 13:31, 13:36, 13:41, each 0.0044966 degrees of latitude (500 m) after the last; pick-up 13:26, delivery 13:41: pathM within 30 of 1500, rideSec 900, pings 4.",
+          "'the longest gap between pings': pings at 13:26:00, 13:26:10, 13:30:10, 13:41:00 give longestGapSec 650.",
+          "'a ping before the pick-up is not counted': an extra ping at 13:20 leaves pings 4.",
+          "'0 or 1 ping gives no path': pathM null and longestGapSec null for [] and for 1 ping.",
+          "'no position in the summary': JSON.stringify(summary) has no 'lat' or 'lng', and no value equals a ping's lat or lng."
+        ],
+        "steps": [
+          "Write rideSummary.test.ts; see it fail.",
+          "Write rideSummary.ts. Distance by the haversine formula with R = 6371008.8 m, copied (brain imports no package) from packages/api-client/src/live.ts:146. Pings from pick-up to delivery, both included, sorted by time. pathM rounded to whole metres.",
+          "Add the export line to index.ts.",
+          "Run `npx tsx --test packages/brain/src/rideSummary.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "rider_pings has user_id, at, lat, lng and no order id: app/supabase/migrations/0024_pilot_numbers.sql:6-10 (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S10",
+      "title": "Proposal: the change lines table and its triggers",
+      "story": "As the owner, I want a written server change that keeps a line each time a kitchen opens or closes, a dish sells out or comes back, a price changes or a rider goes on or off, so that I can say yes to it and no such fact is lost again. The file is written only. It is not applied.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/F1/001_state_changes.sql, when it is read, then it makes 1 new table, `state_changes`, with the columns thing, thing_id, field, old_value, new_value, at, by_role and by_user. Only when the table is empty, it writes 1 first-day line per watched column of each row, with old null and by_role `system`.",
+        "Given the file, when it is read, then it has 1 trigger on each of kitchens, menu_items and riders, each 'after insert or update of' only its watched columns, each naming its key column (`id` for kitchens and menu_items, `user_id` for riders), and on an update each writes a line only when a watched column `is distinct from` its old value.",
+        "Given the file, when it is read, then the watched columns are these 6 and no other: kitchens.open, kitchens.opens_at, kitchens.closes_at, menu_items.available, menu_items.price_paise, riders.online.",
+        "Given the file, when it is read, then row level security is on, only an admin can read the table, and the words `drop table`, `delete from` and `truncate` are not in it outside the closing `-- undo:` comment.",
+        "Given the first lines of the file, when they are read, then they name story F1-S10 and say: not applied, needs the owner's yes, safe to run twice."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F1-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F1/001_state_changes.sql"
+        ],
+        "exports": [
+          "table state_changes (id bigint identity, thing text check in ('kitchen','dish','rider'), thing_id uuid, field text, old_value jsonb, new_value jsonb, at timestamptz default now(), by_role text check in ('admin','staff','rider','system'), by_user uuid default auth.uid())",
+          "function log_state_change() returns trigger, security definer; tg_argv[0] is the thing, tg_argv[1] is the key column ('id' for kitchens and menu_items, 'user_id' for riders, which has no id column: app/supabase/migrations/0013_city_model.sql:17-18), the rest are the watched columns",
+          "triggers state_changes_kitchens, state_changes_menu_items, state_changes_riders"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names F1-S10 and says 'Not applied. Needs the owner's yes. Test server only. Safe to run twice.'",
+          "A reader checks: `create table if not exists state_changes` with the 9 columns above, and an index on (thing, thing_id, at).",
+          "A reader checks: kitchens 'after insert or update of open, opens_at, closes_at'; menu_items 'after insert or update of available, price_paise'; riders 'after insert or update of online'. No other column is named. The riders trigger passes 'user_id' as its key column; the other two pass 'id'.",
+          "A reader checks: on update a line is written per column only when to_jsonb(old)->col is distinct from to_jsonb(new)->col. by_role: 'system' when auth.uid() is null, 'admin' when is_admin(), 'rider' when the rider row's user_id is auth.uid(), else 'staff'.",
+          "A reader checks: RLS on; `revoke all on state_changes from public, anon, authenticated`; `grant select ... to authenticated`; one policy `using (is_admin())`. A first-day snapshot insert (old null, new = today's value, by_role 'system') runs only when the table is empty. `drop table`, `delete from` and `truncate` appear only in the closing `-- undo:` comment."
+        ],
+        "steps": [
+          "Write the head comment first, then the table, the function, the 3 triggers (`drop trigger if exists` is not used; use `create or replace trigger`), the grants, the snapshot insert, then the `-- undo:` comment.",
+          "Copy the RLS lines of kitchen_active_log in the web repo.",
+          "Read the file against the 5 acceptance lines. Do not run it anywhere."
+        ],
+        "web_ref": "supabase/migrations/20261110120000_kitchen_turn_on.sql:5-17 (kitchen_active_log, d7bd1305); is_admin(): supabase/migrations/20261206130000_staff_rights_google_only.sql:21. Radar: the trigger idea of 2ndQuadrant/audit-trigger and supabase/supa_audit, narrowed to 6 columns; riders key user_id and online: app/supabase/migrations/0013_city_model.sql:17-18"
+      }
+    },
+    {
+      "id": "F1-S11",
+      "title": "Proposal: keep every shown time, not only the last",
+      "story": "As the owner, I want a written server change that keeps each delivery time the server gave a customer's screen, so that I can say yes to it and feature 3 can score every promise. The file is written only. It is not applied.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/F1/002_shown_times.sql, when it is read, then it makes 1 new table, `shown_times`, with the columns order_id, at, surface, status, lo_min, hi_min, floor_min and late.",
+        "Given the file, when it is read, then it has 1 trigger on order_tracking, 'after insert or update', that adds a line on every insert and on an update only when status, eta_lo_min, eta_hi_min, eta_floor_min or eta_late `is distinct from` its old value.",
+        "Given the new table in the file, when its columns are read, then none has lat or lng in its name, so no rider position is copied.",
+        "Given the file, when it is read, then row level security is on, only an admin can read the table, and a deleted order takes its lines with it (`on delete cascade`).",
+        "Given the first lines of the file, when they are read, then they name story F1-S11 and say: not applied, needs the owner's yes, safe to run twice."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F1-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F1/002_shown_times.sql"
+        ],
+        "exports": [
+          "table shown_times (id bigint identity, order_id uuid references orders(id) on delete cascade, at timestamptz, surface text default 'live' check in ('live','browse'), status text, lo_min int, hi_min int, floor_min int, late boolean)",
+          "function log_shown_time() returns trigger, security definer",
+          "trigger shown_times_order_tracking after insert or update on order_tracking"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names F1-S11 and says 'Not applied. Needs the owner's yes. Test server only. Safe to run twice.'",
+          "A reader checks: `create table if not exists shown_times` with the 9 columns above and an index on (order_id, at). at is new.updated_at.",
+          "A reader checks: a line on every insert; on update only when status, eta_lo_min, eta_hi_min, eta_floor_min or eta_late is distinct from old.",
+          "A reader checks: no column name holds lat or lng; RLS on, revoke all from public, anon, authenticated, grant select, one policy using (is_admin()); `on delete cascade` on order_id.",
+          "A reader checks: the closing `-- undo:` comment drops the trigger, the function and the table, in that order."
+        ],
+        "steps": [
+          "Write the file in the order: head comment, table, index, function, trigger, grants, undo.",
+          "Read it against the 5 acceptance lines. Do not run it anywhere."
+        ],
+        "web_ref": "order_tracking upsert, supabase/migrations/20261201120000_eta_floor.sql:55-60 (d7bd1305): one row per order, written over on each ping"
+      }
+    },
+    {
+      "id": "F1-S12",
+      "title": "Read the change lines of a kitchen, a dish or a rider",
+      "story": "As a developer of features A4, A1 and 11, I want to read the change lines of one kitchen, dish or rider for a time window, so that spans and old prices can be worked out. Until F1-S16 is done the real server has no such table, so the call answers null.",
+      "acceptance": [
+        "Given a fake client that holds 2 lines for rider `r1` on 11 Dec 2026, when I read rider `r1` from `2026-12-11T00:00:00+05:30` to `2026-12-12T00:00:00+05:30`, then I get 2 lines in time order, in the shape of F1-S02.",
+        "Given the server says the table does not exist, when I read, then the answer is null and nothing is thrown.",
+        "Given the window holds no line, when I read, then the answer is an empty list, not null.",
+        "Given 1 of 3 rows has a shape that F1-S02 refuses (field online on a kitchen), when I read, then 2 lines come back."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S02",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/stateChanges.ts",
+          "packages/api-client/src/brain/stateChanges.test.ts"
+        ],
+        "exports": [
+          "readStateChanges(q: { thing: ChangeThing; thingId: string; from: IsoTime; to: IsoTime }, c?: Pick<SupabaseClient, 'from'>): Promise<StateChange[] | null>"
+        ],
+        "tests_first": [
+          "'it asks state_changes for one thing in a window, in time order': fake with 2 rider r1 rows (snake_case: thing, thing_id, field, old_value, new_value, at, by_role); asked holds 'state_changes', the columns 'thing, thing_id, field, old_value, new_value, at, by_role', thing=rider, thing_id=r1, at>=from, at<to, order at ascending; the answer is 2 StateChange lines.",
+          "'a missing table is no answer': error PGRST205 gives null; a thrown error gives null.",
+          "'an empty window is an empty list': data [] gives [].",
+          "'a row the shape refuses is dropped': 3 rows, 1 with thing kitchen and field online, gives 2 lines."
+        ],
+        "steps": [
+          "Write the test with the fake. Fake client: copy the fake of packages/api-client/src/liveOrders.test.ts:25-27. Make select, eq, in, gte, lt and order each push their arguments to `asked` and return the same object; give it `then: (ok) => ok({ data, error })` so `await` works. Missing table: error `{ code: \"PGRST205\", message: \"Could not find the table\" }`.",
+          "Write stateChanges.ts: map each row to camelCase, then keep only rows that stateChangeOf (from @goserve/brain) accepts. Never select by_user.",
+          "Add `export * from \"./stateChanges\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/stateChanges.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "the null-on-failure read: packages/api-client/src/live.ts:180-186 (kitchenNamesOf) and liveOrders.ts:142-145 (readEta)"
+      }
+    },
+    {
+      "id": "F1-S13",
+      "title": "Read the shown times of an order",
+      "story": "As a developer of feature 3, I want to read every shown time of one order, so that each promise can be set beside the real delivery time. Until F1-S16 is done the real server has no such table, so the call answers null.",
+      "acceptance": [
+        "Given a fake client that holds 3 lines for order `o1` and 1 for `o2`, when I read the orders [`o1`], then I get the 3 lines of o1 in time order, in the shape of F1-S05, and the read asked `order_id` in [o1].",
+        "Given the server says the table does not exist, when I read, then the answer is null and nothing is thrown.",
+        "Given the order has no line, when I read, then the answer is an empty list, not null."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S05",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/shownTimes.ts",
+          "packages/api-client/src/brain/shownTimes.test.ts"
+        ],
+        "exports": [
+          "readShownTimes(orderIds: readonly string[], c?: Pick<SupabaseClient, 'from'>): Promise<ShownTime[] | null>"
+        ],
+        "tests_first": [
+          "'it reads the shown times of the asked orders, in time order': fake with 3 rows of o1 (snake_case order_id, at, surface, status, lo_min, hi_min, floor_min, late); asked holds 'shown_times', order_id in [o1], order at ascending; answer is 3 ShownTime lines.",
+          "'a missing table is no answer': PGRST205 gives null, and nothing is thrown.",
+          "'an order with no line is an empty list': data [] gives []. An empty list of ids gives [] and the server is not asked."
+        ],
+        "steps": [
+          "Write the test with the fake. Fake client: copy the fake of packages/api-client/src/liveOrders.test.ts:25-27. Make select, eq, in, gte, lt and order each push their arguments to `asked` and return the same object; give it `then: (ok) => ok({ data, error })` so `await` works. Missing table: error `{ code: \"PGRST205\", message: \"Could not find the table\" }`.",
+          "Write shownTimes.ts: map rows to camelCase and keep those shownTimeOf accepts.",
+          "Add the export line to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/shownTimes.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S14",
+      "title": "Read a day's orders without any personal column",
+      "story": "As the owner, I want the notebook to read the orders of a time window without any personal column, so that a customer's name, phone and address never leave the orders table for a model.",
+      "acceptance": [
+        "Given a fake client, when the orders from `2026-12-11T00:00:00+05:30` to `2026-12-12T00:00:00+05:30` are read, then the list of columns asked for has none of customer_name, customer_phone, address, drop_lat, drop_lng, instructions, pin_code and money_due_note.",
+        "Given the fake client holds 2 orders inside the window and 1 outside it, when the read runs, then 2 orders come back, each with its id, kitchen, status, placed time, promised time, item count and bill. (Their step times come from F1-S22.)",
+        "Given an order whose kitchen is flagged synthetic, when the read runs, then that order comes back with synthetic true.",
+        "Given the read of the orders or of the kitchens fails, when the read runs, then the answer is null and nothing is thrown."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S08",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/notebookOrders.ts",
+          "packages/api-client/src/brain/notebookOrders.test.ts"
+        ],
+        "exports": [
+          "type NotebookOrderHead = Omit<NotebookOrder, 'stages'>",
+          "const NOTEBOOK_ORDER_COLS = 'id, kitchen_id, status, created_at, promised_at, total_paise, items'",
+          "readNotebookOrders(from: IsoTime, to: IsoTime, c?: Pick<SupabaseClient, 'from'>): Promise<NotebookOrderHead[] | null>"
+        ],
+        "tests_first": [
+          "'no personal column is asked for': the select text asked of orders has none of customer_name, customer_phone, address, drop_lat, drop_lng, instructions, pin_code, money_due_note.",
+          "'only orders of the window come back': the fake honours gte and lt on created_at; it holds 2 orders inside and 1 outside; 2 come back with id, kitchenId, status, placedAt, promisedAt, itemCount (sum of items[].qty: [{qty 2},{qty 1}] is 3), billPaise.",
+          "'a synthetic kitchen marks its orders': a second read of kitchens 'id, synthetic' returns k2 synthetic true; the order at k2 has synthetic true.",
+          "'a failed read is no answer': an error on orders, or on kitchens, gives null and nothing is thrown."
+        ],
+        "steps": [
+          "Write the test with the fake (one fake per table, chosen by the name passed to from). Fake client: copy the fake of packages/api-client/src/liveOrders.test.ts:25-27. Make select, eq, in, gte, lt and order each push their arguments to `asked` and return the same object; give it `then: (ok) => ok({ data, error })` so `await` works. Missing table: error `{ code: \"PGRST205\", message: \"Could not find the table\" }`.",
+          "Write notebookOrders.ts: read orders with NOTEBOOK_ORDER_COLS, gte('created_at', from), lt('created_at', to); read kitchens 'id, synthetic'; map; drop items after counting.",
+          "Add the export line to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/notebookOrders.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "orders columns: app/supabase/migrations/0001_schema.sql:19-32 and 0013_city_model.sql:41-42; kitchens.synthetic: app/supabase/migrations/0028_synthetic_city.sql:5 (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S15",
+      "title": "One call gives the notebook rows for a day",
+      "story": "As a developer of F3, F5 and features 2 and 3, I want one call that gives the clean rows for a time window, so that every reader of the notebook gets the same rows.",
+      "acceptance": [
+        "Given fakes with 2 orders on 11 Dec 2026, their step times, and 3 shown times for the first order, when the rows for that day are asked for, then 2 rows come back and the first has firstShownMin and lastShownMin set.",
+        "Given the shown-time table does not exist yet, when the rows are asked for, then 2 rows still come back, and firstShownMin and lastShownMin are null in both.",
+        "Given 1 of the 2 orders is at a synthetic kitchen, when the rows are asked for with withSynthetic not set, then 1 row comes back. With withSynthetic true, then 2 come back.",
+        "Given the read of the orders or of the step times fails, when the rows are asked for, then the answer is null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S06",
+        "F1-S08",
+        "F1-S13",
+        "F1-S14",
+        "F1-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/notebook.ts",
+          "packages/api-client/src/brain/notebook.test.ts"
+        ],
+        "exports": [
+          "readNotebook(q: { from: IsoTime; to: IsoTime; withSynthetic?: boolean }, c?: Pick<SupabaseClient, 'from'>): Promise<NotebookRow[] | null>"
+        ],
+        "tests_first": [
+          "'two orders give two rows, the first with its shown times': fakes for orders (2), kitchens, order_events and shown_times (3 lines of the first order); 2 rows; row 1 firstShownMin and lastShownMin set; row 2 both null.",
+          "'a missing shown-time table still gives the rows': shown_times answers PGRST205; 2 rows come back with firstShownMin and lastShownMin null.",
+          "'synthetic rows only when asked': 1 of 2 orders at a synthetic kitchen; default gives 1 row; withSynthetic true gives 2.",
+          "'a failed orders or steps read is no answer': an error on orders gives null; an error on order_events gives null."
+        ],
+        "steps": [
+          "Write the test: one fake that answers by table name. Fake client: copy the fake of packages/api-client/src/liveOrders.test.ts:25-27. Make select, eq, in, gte, lt and order each push their arguments to `asked` and return the same object; give it `then: (ok) => ok({ data, error })` so `await` works. Missing table: error `{ code: \"PGRST205\", message: \"Could not find the table\" }`.",
+          "Write notebook.ts: readNotebookOrders, then readOrderStages and readShownTimes on the ids; group shown lines by order; shownTimeSummaryOf; notebookRowOf. Shown read null means every summary null.",
+          "Add the export line to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/notebook.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S16",
+      "title": "Apply the two files to the test server and prove them",
+      "story": "As the owner, I want the two proposals turned on at the test server and proved with real taps, so that the five facts start to leave lines from that day on. The read-only check queries for the proof are written in docs/ai-plan/sql/F1/003_prove_the_record.sql.",
+      "acceptance": [
+        "Given kitchen `k1` is open on the test server, when its staff turn the switch off at 13:05, then state_changes gets 1 new line (thing kitchen, field open, old true, new false, by_role staff) with a time inside 5 seconds of the tap. Setting it to off again adds no line.",
+        "Given dish `d1` costs 12000 paise and is on, when an admin sets the price to 13000 and the kitchen marks it sold out, then state_changes gets 2 new lines: one with old 12000 and new 13000, one with old true and new false.",
+        "Given rider `r1` is offline, when the rider goes online at 12:00 and offline at 14:30, then state_changes gets 2 new lines for `r1`, and F1-S04 makes 1 span of 150 minutes from them.",
+        "Given a live order whose eta_lo_min goes from 25 to 22, when the tracking row is saved, then shown_times gets 1 new line with lo_min 22. A rider ping that changes no number adds no line.",
+        "Given a signed-in customer who is not an admin, when they read state_changes or shown_times, then 0 rows come back."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F1-S10",
+        "F1-S11",
+        "F1-S12",
+        "F1-S13"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F1/001_state_changes.sql and docs/ai-plan/sql/F1/002_shown_times.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "It needs a server change applied to the test server. No agent may apply one. The owner's yes comes first.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F1/003_prove_the_record.sql"
+        ],
+        "exports": [
+          "read-only check queries, one per acceptance line"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names F1-S16, says it is read-only, test server only, and is run after 001 and 002 are applied.",
+          "A reader checks: one `select` per acceptance line (kitchen off and off again; price and sold out; rider on and off; one shown-time line per number change; a non-admin read gives 0 rows), each with the expected count in a comment.",
+          "A reader checks: no insert, update, delete, drop or truncate in the file."
+        ],
+        "steps": [
+          "Write the file now (it is only queries).",
+          "After the owner's yes and the web session's migration: do the taps on the test server, run each query, and paste the counts into the story's PR.",
+          "Feed the rider lines into stateSpansOf (F1-S04) and confirm 1 span of 150 minutes."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F1-S17",
+      "title": "Proposal: keep the lesson when positions and accounts are deleted",
+      "story": "As the owner, I want a written server change that keeps the lesson of a ride and of an order when the law lets us, so that the 30-day ping delete and an account delete do not throw the lesson away with the person's details.",
+      "acceptance": [
+        "Given F6 says a ride summary may stay, when the nightly job deletes the pings of a ride from 31 days ago, then that order already has 1 summary line with pathM, rideSec, pings and longestGapSec, and no position.",
+        "Given F6 says an order may stay with the name taken off, when the customer deletes the account, then the order keeps its kitchen, its times, its items and its bill, and its name, phone, address, drop point, pin code and notes are empty.",
+        "Given F6 says an order must go, when the customer deletes the account, then the order, its shown-time lines and its ride summary are all gone.",
+        "Given the file docs/ai-plan/sql/F1/004_keep_the_lesson.sql, when it is read, then each keep rule names the F6 decision it follows."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F1-S09",
+        "F6-S06",
+        "F6-S13"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F1/004_keep_the_lesson.sql to the test server, after the lawyer's answer in F6",
+      "buildable_now": false,
+      "why_not_now": "It needs the lawyer's answer first (F6): what must go, and what may stay with the name taken off. Then it needs a server change applied.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F1/004_keep_the_lesson.sql"
+        ],
+        "exports": [
+          "table ride_summaries (order_id, path_m, ride_sec, pings, longest_gap_sec) if F6 allows; the nightly fill before the 30-day ping delete; the name-off step for an account delete"
+        ],
+        "tests_first": [
+          "A reader checks: each keep rule cites the F6 decision id it follows.",
+          "A reader checks: ride_summaries has no lat or lng column.",
+          "A reader checks: the order name-off step empties customer_name, customer_phone, address, drop_lat, drop_lng, pin_code and notes, and keeps kitchen_id, times, items and total_paise."
+        ],
+        "steps": [
+          "Wait for F6's answer.",
+          "Write the file to match it, using rideSummaryOf (F1-S09) as the reference maths.",
+          "Read it against the acceptance lines."
+        ],
+        "web_ref": "the 30-day delete: app/supabase/migrations/0040_prune_rider_pings.sql (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S18",
+      "title": "India day, India hour and minutes between two times",
+      "story": "As a developer of any AI plan epic, I want one place that turns a server time into the India day, hour and weekday, and counts minutes between two times, so that no epic writes its own clock maths.",
+      "acceptance": [
+        "Given `2026-12-11T19:00:00.000Z`, when the India day is asked, then it is `2026-12-12`, because it is 00:30 in India.",
+        "Given `2026-12-11T07:30:00.000Z`, when the India hour and weekday are asked, then the hour is 13 and the weekday is 5 (Friday).",
+        "Given from `2026-12-11T13:00:00+05:30` and to `2026-12-11T13:41:30+05:30`, when the minutes between are asked, then the answer is 41.5. With the two swapped it is -41.5.",
+        "Given the text `yesterday`, when it is checked as a time, then isIsoTime says false, and `2026-12-11T13:05:00+05:30` says true."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/time.ts",
+          "packages/brain/src/time.test.ts"
+        ],
+        "exports": [
+          "type IsoTime = string",
+          "type IstDay = string",
+          "type IstHour = number",
+          "type IstWeekday = 0|1|2|3|4|5|6",
+          "isIsoTime(s: unknown): s is IsoTime",
+          "istDayOf(at: IsoTime): IstDay",
+          "istHourOf(at: IsoTime): IstHour",
+          "istWeekdayOf(at: IsoTime): IstWeekday",
+          "minutesBetween(from: IsoTime, to: IsoTime): number"
+        ],
+        "tests_first": [
+          "'a UTC evening time is the next India day': istDayOf('2026-12-11T19:00:00.000Z') === '2026-12-12'; istDayOf('2026-12-11T18:29:59.000Z') === '2026-12-11'.",
+          "'the India hour and weekday of a time': istHourOf('2026-12-11T07:30:00.000Z') === 13; istWeekdayOf same time === 5; istWeekdayOf('2026-12-12T19:00:00Z') === 0 (Sunday in India).",
+          "'minutes between two times, with a sign': minutesBetween('2026-12-11T13:00:00+05:30', '2026-12-11T13:41:30+05:30') === 41.5, and swapped === -41.5.",
+          "'only a full ISO time with a zone is a time': isIsoTime('yesterday') false, isIsoTime('2026-12-11') false, isIsoTime(12) false, isIsoTime('2026-12-11T13:05:00+05:30') true, isIsoTime('2026-12-11T07:30:00.000Z') true."
+        ],
+        "steps": [
+          "Write time.test.ts with the 4 tests; run it and see it fail (no time.ts).",
+          "Write time.ts. India is a fixed shift of 330 minutes, no summer time: add 330*60000 to Date.parse(at) and read getUTC* parts, as istDayStart in packages/api-client/src/liveAdmin.ts:126 does. isIsoTime: a regex /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$/ and Date.parse not NaN.",
+          "Add `export * from \"./time\";` to packages/brain/src/index.ts.",
+          "Run `npx tsx --test packages/brain/src/time.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "India day and hour as the web uses them: app/supabase/migrations/0017_day_numbers.sql:5 and 0032_dispatch_batch.sql:54,64 (d7bd1305)"
+      }
+    },
+    {
+      "id": "F1-S19",
+      "title": "Slots: one India hour of one India day",
+      "story": "As a developer of features 1, 2 and A4, I want the slot of a time and the 24 slots of a day, so that every forecast and every count uses the same hour boxes.",
+      "acceptance": [
+        "Given `2026-12-12T07:30:00Z`, when its slot key is asked, then it is `2026-12-12T13`.",
+        "Given the key `2026-12-12T13`, when the slot is built, then day is `2026-12-12`, hour is 13, from is `2026-12-12T07:30:00.000Z` and to is `2026-12-12T08:30:00.000Z`.",
+        "Given the day `2026-12-12`, when its slots are listed, then there are 24, the first key ends in `T00` and the last in `T23`.",
+        "Given the day `2026-12-31` and n 1, when days are added, then the answer is `2027-01-01`. With n -31 it is `2026-11-30`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/time.ts",
+          "packages/brain/src/time.test.ts"
+        ],
+        "exports": [
+          "type SlotKey = string",
+          "type Slot = { key: SlotKey; day: IstDay; hour: IstHour; from: IsoTime; to: IsoTime }",
+          "type DayPart = 'breakfast'|'lunch'|'snacks'|'dinner'|'late'",
+          "type ForecastOf = 'orders'|'riders'|`dish:${string}`",
+          "type SlotCount = { kitchenId: string; slot: SlotKey; of: ForecastOf; count: number }",
+          "type SlotForecast = { kitchenId: string; slot: SlotKey; of: ForecastOf; mid: number; lo: number; hi: number; days: number }",
+          "slotKeyOf(at: IsoTime): SlotKey",
+          "slotOf(key: SlotKey): Slot",
+          "slotsOfDay(day: IstDay): Slot[]",
+          "addDays(day: IstDay, n: number): IstDay"
+        ],
+        "tests_first": [
+          "'the slot key of a time is its India day and hour': slotKeyOf('2026-12-12T07:30:00Z') === '2026-12-12T13'; slotKeyOf('2026-12-11T18:30:00Z') === '2026-12-12T00'.",
+          "'a slot runs one India hour, from included, to not': slotOf('2026-12-12T13') deepEquals { key: '2026-12-12T13', day: '2026-12-12', hour: 13, from: '2026-12-12T07:30:00.000Z', to: '2026-12-12T08:30:00.000Z' }.",
+          "'a day has 24 slots in order': slotsOfDay('2026-12-12').length === 24; [0].key ends 'T00'; [23].key ends 'T23'; [0].from === '2026-12-11T18:30:00.000Z'.",
+          "'adding days crosses a month and a year': addDays('2026-12-31', 1) === '2027-01-01'; addDays('2026-12-31', -31) === '2026-11-30'."
+        ],
+        "steps": [
+          "Add the 4 tests to time.test.ts; see them fail.",
+          "Add the types and the 4 functions to time.ts. from = Date.UTC(y, m-1, d, hour) - 330 minutes, as toISOString().",
+          "Run `npx tsx --test packages/brain/src/time.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "docs/ai-plan/architecture.md 4.1 (the slot is the web's own India hour bucket, kitchen_prep_seconds, MA/0032_dispatch_batch.sql:54-72)"
+      }
+    },
+    {
+      "id": "F1-S20",
+      "title": "Median, mean and percentile",
+      "story": "As a developer of features 1, 2 and 3, I want plain median, mean and percentile helpers, so that step 2 of the model ladder (a plain average) is the same everywhere.",
+      "acceptance": [
+        "Given [10, 30, 14], when the median is asked, then it is 14. Given [10, 30, 14, 20], then it is 17.",
+        "Given [2, 4, 9], when the mean is asked, then it is 5.",
+        "Given the numbers 1 to 100 and p 95, when the percentile is asked, then it is 95.05 (straight-line between neighbours).",
+        "Given an empty list, when the median, mean or percentile is asked, then the answer is null, never 0.",
+        "Given a list, when any helper runs, then the list the caller gave keeps its order."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stats.ts",
+          "packages/brain/src/stats.test.ts"
+        ],
+        "exports": [
+          "median(xs: readonly number[]): number | null",
+          "mean(xs: readonly number[]): number | null",
+          "percentile(xs: readonly number[], p: number): number | null"
+        ],
+        "tests_first": [
+          "'the median of an odd and an even list': median([10, 30, 14]) === 14; median([10, 30, 14, 20]) === 17.",
+          "'the mean': mean([2, 4, 9]) === 5.",
+          "'the percentile is straight-line between neighbours': percentile(1..100, 95) === 95.05; percentile([5], 95) === 5; percentile(xs, 0) is the smallest, percentile(xs, 100) the largest.",
+          "'an empty list gives null, never 0': median([]), mean([]), percentile([], 50) are all null.",
+          "'the caller's list keeps its order': const xs = [3, 1, 2]; median(xs); deepEqual(xs, [3, 1, 2])."
+        ],
+        "steps": [
+          "Write stats.test.ts; see it fail.",
+          "Write stats.ts: sort a copy ([...xs].sort((a,b)=>a-b)); percentile at rank (n-1)*p/100 with straight-line weight.",
+          "Add `export * from \"./stats\";` to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stats.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "The web median is percentile_cont(0.5) in kitchen_prep_seconds, MA/0032_dispatch_batch.sql:54-72 (d7bd1305). percentile_cont is the same straight-line rule."
+      }
+    },
+    {
+      "id": "F1-S21",
+      "title": "Step times from an order's events",
+      "story": "As a developer of the notebook, I want the time of each step of an order from its event rows, so that stage minutes are worked out from one clean shape.",
+      "acceptance": [
+        "Given events order.placed 13:00, order.accepted 13:02, order.ready 13:20, order.picked_up 13:26, order.arriving 13:38 and order.delivered 13:41, when the step times are built, then placed, accepted, ready, pickedUp, arriving and delivered hold those 6 times.",
+        "Given 2 order.ready events at 13:20 and 13:25, when the step times are built, then ready is 13:20, the first one.",
+        "Given an event `order.preparing` or an unknown event, when the step times are built, then it is left out and nothing is thrown."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stageTimes.ts",
+          "packages/brain/src/stageTimes.test.ts"
+        ],
+        "exports": [
+          "stageTimesOf(events: readonly { event: string; at: IsoTime }[]): StageTimes"
+        ],
+        "tests_first": [
+          "'the 6 steps of a full order': the 6 events give placed, accepted, ready, pickedUp, arriving, delivered at those times.",
+          "'the first event of a kind wins': order.ready 13:25 listed before order.ready 13:20 gives ready 13:20 (the earliest, not the first in the list).",
+          "'other events are left out': order.preparing and order.cancelled add no key; an empty list gives {}."
+        ],
+        "steps": [
+          "Write the test; see it fail.",
+          "Write stageTimes.ts with a map like STEP_OF in packages/api-client/src/liveOrders.ts:112, but keep order.arriving and name the pick-up step pickedUp. Keep the earliest time by Date.parse.",
+          "Add the export line to index.ts.",
+          "Run `npx tsx --test packages/brain/src/stageTimes.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "native stepTimesOf, packages/api-client/src/liveOrders.ts:112-123; event names from order_stage_minutes_v1"
+      }
+    },
+    {
+      "id": "F1-S22",
+      "title": "Read the step times of many orders",
+      "story": "As the owner, I want the notebook to read the step times of a list of orders in one call, so that each clean row has its stage minutes.",
+      "acceptance": [
+        "Given a fake client that holds the events of orders `o1` and `o2`, when the step times of [`o1`, `o2`] are read, then each order id maps to its own step times, in the shape of F1-S21, and the read asked `order_id` in [o1, o2] for the columns order_id, event, created_at.",
+        "Given the read of the steps fails, when the read runs, then the answer is null and nothing is thrown.",
+        "Given an empty list of orders, when the read runs, then the answer is an empty map and the server is not asked."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S21",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/orderStages.ts",
+          "packages/api-client/src/brain/orderStages.test.ts"
+        ],
+        "exports": [
+          "readOrderStages(orderIds: readonly string[], c?: Pick<SupabaseClient, 'from'>): Promise<Record<string, StageTimes> | null>"
+        ],
+        "tests_first": [
+          "'each order gets its own step times': fake events for o1 (placed 13:00, delivered 13:41) and o2 (placed 14:00); asked holds 'order_events', 'order_id, event, created_at', order_id in [o1,o2]; answer o1 { placed, delivered }, o2 { placed }.",
+          "'a failed read is no answer': an error gives null; nothing is thrown.",
+          "'no order, no call': [] gives {} and asked stays empty."
+        ],
+        "steps": [
+          "Write the test with the fake. Fake client: copy the fake of packages/api-client/src/liveOrders.test.ts:25-27. Make select, eq, in, gte, lt and order each push their arguments to `asked` and return the same object; give it `then: (ok) => ok({ data, error })` so `await` works. Missing table: error `{ code: \"PGRST205\", message: \"Could not find the table\" }`.",
+          "Write orderStages.ts: group rows by order_id, map created_at to at, call stageTimesOf from @goserve/brain.",
+          "Add the export line to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/orderStages.test.ts`, then `npm test` and `npm run typecheck`"
+        ],
+        "web_ref": "native readStepTimes, packages/api-client/src/liveOrders.ts:115-119"
+      }
+    },
+    {
+      "id": "F1-S23",
+      "title": "A brain folder in api-client",
+      "story": "As a developer of any AI plan data story, I want a folder packages/api-client/src/brain with its own list, so that our reads stay apart from the parity work and one glob runs their tests.",
+      "acceptance": [
+        "Given packages/api-client/src/index.ts, when it is read, then it has the line `export * as liveBrain from \"./brain\";` exactly 1 time.",
+        "Given packages/api-client/package.json, when it is read, then it lists `\"@goserve/brain\": \"*\"`.",
+        "Given `npx tsx --test packages/api-client/src/brain/*.test.ts`, when it runs, then the test that imports `liveBrain` from `../index` passes."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/index.ts",
+          "packages/api-client/src/brain/index.test.ts",
+          "packages/api-client/src/index.ts",
+          "packages/api-client/package.json"
+        ],
+        "exports": [
+          "packages/api-client/src/brain/index.ts: `export {};` until the first read adds its line",
+          "packages/api-client/src/index.ts: export * as liveBrain from \"./brain\""
+        ],
+        "tests_first": [
+          "index.test.ts 'the brain folder is on the api-client list': `import * as api from \"../index\"`; assert.equal(typeof api.liveBrain, 'object')."
+        ],
+        "steps": [
+          "Write packages/api-client/src/brain/index.test.ts; run `npx tsx --test packages/api-client/src/brain/index.test.ts`; see it fail.",
+          "Make brain/index.ts with `export {};`. Add the one export line at the end of packages/api-client/src/index.ts. Add `\"@goserve/brain\": \"*\"` to the dependencies of packages/api-client/package.json (needs the link from F1-S01).",
+          "Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "F1 has three parts. First, the new package packages/brain with the shared time words (time.ts), plain averages (stats.ts) and a purity test; every other epic builds on it. Second, pure functions that shape and read the record: a change line (state change) with what-was-it-then and on-off spans, a shown-time line with its first and last, stage minutes, one clean notebook row per order with no person in it, and a ride summary with no map point. Third, two SQL proposals that make the server write the missing lines with triggers inside the database, so web and native writers are both caught, plus api-client reads in packages/api-client/src/brain/ that answer null until the owner applies them. No screen and no model.",
+    "data": [
+      "packages/brain/src/time.ts (F1): IsoTime, IstDay, IstHour, IstWeekday, SlotKey, Slot, DayPart, ForecastOf, SlotCount, SlotForecast; isIsoTime, istDayOf, istHourOf, istWeekdayOf, minutesBetween, slotKeyOf, slotOf, slotsOfDay, addDays.",
+      "packages/brain/src/stats.ts (F1): median, mean, percentile; empty list gives null.",
+      "packages/brain/src/stateChange.ts (F1): ChangeThing, ChangeField, ChangeRole, ChangeValue, StateChange { thing, thingId, field, oldValue, newValue, at, byRole }, STATE_CHANGE_FIELDS. by_user stays in the database only.",
+      "packages/brain/src/stateAt.ts, stateSpans.ts (F1): stateAt, StateSpan, stateSpansOf. Read by 11 (old prices), A1 (closed and sold-out spans), A4 (rider hours).",
+      "packages/brain/src/shownTime.ts, shownTimeSummary.ts (F1): ShownTime { orderId, at, surface, status, loMin, hiMin, floorMin, late }, ShownTimeSummary. Read by 3.",
+      "packages/brain/src/stageMinutes.ts, stageTimes.ts (F1): StageTimes, StageMinutes, stageMinutesOf, stageTimesOf. Read by 2 and 3.",
+      "packages/brain/src/notebookRow.ts (F1): NotebookOrder, NotebookRow, notebookRowOf. Read by F3, F5, 1, 2, 3.",
+      "packages/brain/src/rideSummary.ts (F1): RidePing, RideSummary, rideSummaryOf. Stored only after F6 (F1-S17).",
+      "New table state_changes (F1, proposal 001): id, thing, thing_id, field, old_value jsonb, new_value jsonb, at, by_role, by_user. Admin read only. Triggers on kitchens (open, opens_at, closes_at), menu_items (available, price_paise), riders (online).",
+      "New table shown_times (F1, proposal 002): id, order_id (on delete cascade), at, surface, status, lo_min, hi_min, floor_min, late. Admin read only. Trigger on order_tracking.",
+      "Read today, not changed: orders (id, kitchen_id, status, created_at, promised_at, total_paise, items), kitchens (id, synthetic), order_events (order_id, event, created_at), order_tracking (web owns it).",
+      "Not F1: decision_lines (F2), health findings (F3), seat rows (F4), how long lines are kept (F6), lost-demand rows (A1), slot sums of riders (A4).",
+      "packages/api-client/src/brain/ (F1 makes it, F1-S23): stateChanges.ts, shownTimes.ts, notebookOrders.ts, orderStages.ts, notebook.ts; exported as liveBrain."
+    ],
+    "flow": [
+      "1. A kitchen taps its open switch, a dish is marked sold out, a price is changed, or a rider goes online: any app updates the row.",
+      "2. The trigger on that table compares the watched columns. A real change writes one state_changes line with old, new, time and role (proposal 001).",
+      "3. The server's refresh_order_tracking upserts the order's tracking row. The trigger on order_tracking writes one shown_times line only when a number or the status changed (proposal 002).",
+      "4. Orders and their steps are saved in orders and order_events, as today.",
+      "5. A reader (F3, F5, feature 3) calls liveBrain.readNotebook({ from, to }). It reads orders without personal columns, kitchens.synthetic, order_events and shown_times.",
+      "6. Brain turns events into StageTimes (stageTimesOf), shown lines into a summary (shownTimeSummaryOf), and both into one NotebookRow (notebookRowOf). Synthetic rows are left out unless asked.",
+      "7. A reader of a past fact calls readStateChanges, then stateAt (what was it then) or stateSpansOf (on and off spans).",
+      "8. Until the owner applies 001 and 002 (F1-S16), the two new reads answer null and the notebook rows carry null shown times.",
+      "9. After F6 answers, proposal 004 keeps a ride summary and the name-off order when pings or an account are deleted (F1-S17)."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "A Postgres trigger that keeps a history line (old value, new value, who, when) each time a watched column of a row changes, in Supabase.",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need 'postgres trigger audit log of column changes old value new value who when supabase' --limit 6 found no repos by search; then the same with --repos supabase/supa_audit 2ndQuadrant/audit-trigger nearform/temporal_tables pgaudit/pgaudit --limit 0 (11 Dec 2026, formula 2026-10-25.1). Report kept in the session scratchpad; the lead merges the rows into docs/research/repo-radar.md. Top 3 READMEs read.",
+      "top": [
+        {
+          "repo": "pgaudit/pgaudit",
+          "verdict": "skip",
+          "why": "Score 50. It writes to the server log, not to a table we can read, and needs an extension setting we do not control."
+        },
+        {
+          "repo": "supabase/supa_audit",
+          "verdict": "borrow",
+          "why": "Score 0 (raw 25): archived, no push for 1073 days. Its idea (a trigger, a jsonb history table) is the right one, but it keeps whole rows on every update, which would log every rider ping."
+        },
+        {
+          "repo": "2ndQuadrant/audit-trigger",
+          "verdict": "borrow",
+          "why": "Score 0 (raw 26): a demo, no push for 1194 days. Same idea; we borrow the per-column 'is distinct from' compare."
+        }
+      ],
+      "decision": "Build our own small trigger function (about 40 lines of SQL) in the shape of the web repo's own kitchen_active_log, watching only 6 columns. No new dependency and no extension. Confidence 0.6 in the ranking."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

@@ -1,0 +1,1422 @@
+{
+ "id": "11",
+ "title": "Menu and price tuning",
+ "group": "roadmap",
+ "stage": "Scale",
+ "needs_model": "small-text",
+ "problem": "Today a dish is a name, a price and an on or off switch. Nobody knows what a dish costs to make, how it is rated, or what happened after its price changed. Ratings are kept for the whole order, not for each dish, and only the server can read them. So the owner sets prices by feel, a dish that sells well but earns little stays hidden, and a dish people dislike stays on the menu.",
+ "users": [
+  "owner",
+  "customer"
+ ],
+ "outcome": {
+  "metric": "Share of dishes with 20 or more plates in the last 28 days that have a kind, a fair food score, money kept per plate and one suggestion, checked each Monday.",
+  "today": "Cannot be counted. No dish cost, no rating per dish, no price history.",
+  "target": "Every such dish in each pilot kitchen has all four each Monday, and every price change has a before-and-after verdict 14 days after it. The owner decides every change."
+ },
+ "industry": [
+  {
+   "who": "Kasavana and Smith, Menu Engineering (Michigan State, about 1982), as taught in hospitality courses",
+   "what": "Each dish is placed by two numbers: its share of plates (popular if at least 70 percent of an equal share) and its money kept per plate against the plate-weighted average. The four kinds are star, plowhorse, puzzle and dog, each with its own action. Read from course pages and summaries, not the first text.",
+   "source": "https://psu.pb.unizin.org/hmd329/chapter/ch9/",
+   "tier": "K",
+   "confidence": 0.75,
+   "takeaway": "We copy the method as it is. It needs only plates, price and cost, and it works for one kitchen with 15 dishes. We call plowhorse 'workhorse' and dog 'weak' in plain words."
+  },
+  {
+   "who": "LeBruto, Quain and Ashley, Hospitality Review vol. 13 (1995). The opposite view.",
+   "what": "They say strict use of menu engineering can judge a dish wrongly. It cannot tell apart dishes in the same kind, and it leaves out labour and other costs. They add labour as a third number. A later paper says labour per dish is hard to measure in a busy kitchen.",
+   "source": "https://digitalcommons.fiu.edu/hospitalityreview/vol13/iss1/5",
+   "tier": "A",
+   "confidence": 0.7,
+   "takeaway": "We use the four kinds as a pointer for the owner, never as a rule that acts. We skip labour per dish, because we cannot measure it. Each suggestion says 'look at this', not 'do this'."
+  },
+  {
+   "who": "Kiefer, Kelly and Burdett, 'Menu Pricing: An Experimental Approach', Journal of Business and Economic Statistics, 1994",
+   "what": "They changed menu prices in one real restaurant and measured plates sold. Demand was quite insensitive to price over the range tested. They warn this is about swapping between dishes on one menu, not about raising every price at once. Only the abstract was read.",
+   "source": "https://ideas.repec.org/a/bes/jnlbes/v12y1994i3p329-37.html",
+   "tier": "A",
+   "confidence": 0.6,
+   "takeaway": "A small price step on a workhorse may be safe, so we suggest at most 10 percent. We do not trust their number for Patna. We look at plates per open hour before and after, on our own data."
+  },
+  {
+   "who": "IMDb, its old weighted rating for the Top 250",
+   "what": "A title with few votes is pulled toward the average of all titles: (v / (v + m)) x R + (m / (v + m)) x C. IMDb no longer publishes its current formula.",
+   "source": "https://help.imdb.com/article/imdb/track-movies-tv/weighted-average-ratings/GWT2DSBYVT2F25SK",
+   "tier": "A",
+   "confidence": 0.7,
+   "takeaway": "We use the same pull toward the kitchen's average for a dish with few ratings. The weight is a param (10 to start), not a fixed number."
+  },
+  {
+   "who": "Wendy's, statement of 28 Feb 2024, after the 'surge pricing' backlash",
+   "what": "After its chief spoke of dynamic pricing, people were angry. The company said it will not use surge pricing and would only use the boards for discounts in slow hours. Burger King ran a 'no surge' offer against it.",
+   "source": "https://www.axios.com/2024/02/28/wendys-pricing-plans-digital-boards",
+   "tier": "A",
+   "confidence": 0.8,
+   "takeaway": "We never change a price by hour, by demand or by person. Every customer sees the same price. A price changes only when the owner types it."
+  },
+  {
+   "who": "Uber Eats engineering, 'Food Discovery with Uber Eats' (2018)",
+   "what": "It says eaters look for dishes, so they work to take recommendations to the dish level. It gives no method for dish ratings.",
+   "source": "https://eng.uber.com/uber-eats-recommending-marketplace/",
+   "tier": "A",
+   "confidence": 0.5,
+   "takeaway": "A big marketplace also needs a signal per dish, not per order. Their ranking models need data we do not have, so we copy only the idea of a dish-level signal."
+  }
+ ],
+ "scope_in": [
+  "Plates, rupees and money kept per dish over 28 days",
+  "The four kinds of dish (menu engineering)",
+  "A fair food score per dish that does not swing on few ratings",
+  "Price spans, open minutes less sold-out time, and a before-and-after look at each price change",
+  "One plain suggestion per dish; the owner decides",
+  "A proposal for a thumbs up or down per dish, its save, and an admin read of food scores",
+  "A keyword rule for which dish a comment names, a golden set, a scorer, five numbers and a shadow seat; a small local model only after the owner's yes"
+ ],
+ "scope_out": [
+  "The record of each price change and sold-out time: F1 (F1-S10, F1-S12)",
+  "What a dish costs to make and its history: 6 (6-S04, 6-S06, 6-S18)",
+  "Problem tags on the rating and the rating sheet in the customer app: A5",
+  "Open minutes of a dish in a slot: A1 (A1-S06)",
+  "Any price by hour, by demand or by person: not built, by choice",
+  "Delivery fee and coupons: not in this epic",
+  "Labour cost per dish: not measured",
+  "Menu order and photos on the customer screen: not in this epic",
+  "The problem tags themselves and the comment-to-tag rule: A5 (A5-S01, A5-S06). This epic reads them",
+  "A diary line for the comment reader: F2 owns DecisionKind and has no kind for it yet",
+  "The shadow runner, the five-number check, the golden runner and the gate: F4 (F4-S02, F4-S07, F4-S08, F4-S15)"
+ ],
+ "depends_on": [
+  "F1",
+  "F2",
+  "F4",
+  "6",
+  "A1",
+  "A5"
+ ],
+ "risks": [
+  "Too few plates in a pilot kitchen gives noisy kinds. A dish under 20 plates in 28 days gets 'too_few', not a kind.",
+  "A before-and-after look is not proof; a festival or rain may move sales. The screen says 'before and after' and never 'caused'.",
+  "A suggestion read as an order. The app never changes a price; only the owner types one.",
+  "Customers angry at changing prices. No price by hour, demand or person, ever.",
+  "A comment can hold a phone number or a name. The keyword rule and the model drop digits, and the golden set has no real person in it.",
+  "Ratings are server only today. Until 11-S11 is applied, scores answer null and the screen says so.",
+  "A5 also reads comments for tags. Two seats could read one comment twice. This epic uses A5's rule for the tag and adds only the dish; a later model may answer both at once.",
+  "A comment is free text a customer typed. It is cleaned of digits before any adviser sees it, and the read of 11-S11 names F6."
+ ],
+ "definition_of_done": [
+  "The owner opens the admin Menu screen and sees each dish with a kind, a score, money kept per plate and one suggestion, in the words of 11-S16.",
+  "A dish with few plates says so instead of getting a kind.",
+  "Each price change shows plates per open hour before and after, or 'too soon'.",
+  "The keyword rule scores on the 40-comment golden set and the score is written down.",
+  "No price is ever changed by the app."
+ ],
+ "stories": [
+  {
+   "id": "11-S01",
+   "title": "The menu check numbers, version 1",
+   "story": "As the owner, I want every number the menu check uses kept in one versioned place, so that a change of a number is seen and can be undone.",
+   "acceptance": [
+    "Given `MENU_PARAMS`, when it is read, then its version is `menu_check@1` and it holds windowDays 28, minPlates 20, popularShare 0.70, priorWeight 10, minSideDays 7, noticeChange 0.15, maxPriceStepShare 0.10, priceRoundPaise 500, goodScore 4.0, commentModelMargin 0.10, commentMinWordLetters 3 and commentStopWords `veg, and, the, with, special, combo`.",
+    "Given a copy with popularShare 1.4, when it is checked, then it is refused with the reason `popularShare must be above 0 and at most 1`.",
+    "Given a copy with no version name, when it is checked, then it is refused with the reason `missing: version`.",
+    "Given a copy with version `menu-v1`, when it is checked, then it is refused with the reason `bad version`, because a version must look like `menu_check@1`."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S01",
+    "F2-S02"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menu.params.ts",
+     "packages/brain/src/menu.params.test.ts"
+    ],
+    "exports": [
+     "type MenuParams = Params & Readonly<{ windowDays: number; minPlates: number; popularShare: number; priorWeight: number; minSideDays: number; noticeChange: number; maxPriceStepShare: number; priceRoundPaise: number; goodScore: number; commentModelMargin: number; commentMinWordLetters: number; commentStopWords: readonly string[] }>",
+     "const MENU_PARAMS: MenuParams  // Object.freeze, version 'menu_check@1'",
+     "menuParamsCheck(p: Partial<MenuParams>): { ok: true } | { ok: false; why: string }"
+    ],
+    "tests_first": [
+     "'the shipped numbers are menu_check@1': assert.deepEqual on all 13 values of MENU_PARAMS; assert.match(version, PARAMS_VERSION)",
+     "'a share above 1 is refused': { ...MENU_PARAMS, popularShare: 1.4 } gives { ok: false, why: 'popularShare must be above 0 and at most 1' }; popularShare 0 gives the same why",
+     "'no version is refused': a copy with version '' or no version key gives { ok: false, why: 'missing: version' }",
+     "'a version in the wrong form is refused': version 'menu-v1' gives { ok: false, why: 'bad version' }",
+     "'every count and step is above 0': minPlates 0 gives why 'minPlates must be above 0'; maxPriceStepShare 0 gives why 'maxPriceStepShare must be above 0 and at most 1'"
+    ],
+    "steps": [
+     "Write the five tests. Run them and see them fail.",
+     "Write MenuParams by hand (not typeof MENU_PARAMS), then MENU_PARAMS with Object.freeze.",
+     "Write menuParamsCheck: version first (missing, then PARAMS_VERSION from ./params), then each number in the order of the type. First problem wins.",
+     "Add `export * from \"./menu.params\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menu.params.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "architecture.md 2.5 (params shape); READY_TIME_PARAMS is the example"
+   }
+  },
+  {
+   "id": "11-S02",
+   "title": "Plates and money per dish in a window",
+   "story": "As the owner, I want the plates and the rupees of each dish added up for a window, so that I see what sells and what brings money.",
+   "acceptance": [
+    "Given dish lines `veg-thali` 2 plates at 12000 paise and 1 plate at 13000 paise, and `paneer-roll` 1 plate at 9000 paise, when the window is added up, then `veg-thali` is 3 plates and 37000 paise, and `paneer-roll` is 1 plate and 9000 paise.",
+    "Given the same lines, when the shares are made, then `veg-thali` has a plate share of 0.75 and `paneer-roll` 0.25.",
+    "Given a line with 0 plates or a price of 0, when the window is added up, then it is skipped and listed in `badLines`.",
+    "Given `paneer-roll` and `dal-tadka` on the menu and no line for `dal-tadka` in the window, when the window is added up, then `dal-tadka` shows 0 plates, 0 paise and share 0, not missing."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S01",
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuWindow.ts",
+     "packages/brain/src/menuWindow.test.ts"
+    ],
+    "exports": [
+     "type MenuSaleLine = { kitchenId: string; placedAt: IsoTime; dishId: string; plates: number; pricePaise: number }",
+     "type MenuDishTotal = { dishId: string; plates: number; paise: number; share: number }",
+     "menuWindowOf(lines: readonly MenuSaleLine[], menuDishIds: readonly string[]): { dishes: MenuDishTotal[]; badLines: MenuSaleLine[] }"
+    ],
+    "tests_first": [
+     "'plates and paise add up per dish': veg-thali 2 plates at 12000 and 1 at 13000, paneer-roll 1 at 9000 gives veg-thali { plates: 3, paise: 37000 } and paneer-roll { plates: 1, paise: 9000 }",
+     "'shares are plates over all plates': the same lines give share 0.75 and 0.25",
+     "'a bad line is skipped and listed': a line with plates 0 and a line with pricePaise 0 are both in badLines and change no total",
+     "'a menu dish with no line shows 0': menu ['paneer-roll','dal-tadka'] gives dal-tadka { plates: 0, paise: 0, share: 0 }",
+     "'dishes come in menu order, then sold dishes not on the menu': menu ['b','a'] with a line for 'c' gives ids ['b','a','c']"
+    ],
+    "steps": [
+     "Write the five tests with a line({...}) builder. Run them and see them fail.",
+     "Write menuWindowOf. paise is plates x pricePaise per line. share is plates / all plates, 0 when there are no plates. Do not round.",
+     "Add `export * from \"./menuWindow\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuWindow.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S03",
+   "title": "Price spans of one dish",
+   "story": "As the owner, I want the prices of a dish laid out as spans of time, so that a price change can be judged on the days of each price.",
+   "acceptance": [
+    "Given dish `veg-thali` with one change line, price_paise from 12000 to 13000 at `2026-12-01T10:00:00+05:30`, and a window from `2026-11-20T00:00:00+05:30` to `2026-12-11T00:00:00+05:30`, when the spans are made, then there are 2 spans: 12000 until 1 Dec 10:00, and 13000 from then to the end.",
+    "Given no change line in the window and a known start price of 12000, when the spans are made, then there is 1 span of 12000 for the whole window.",
+    "Given no change line and no known start price, when the spans are made, then the answer is null, never a guess.",
+    "Given the same lines in a mixed-up order, when the spans are made, then the spans are the same as for lines in time order.",
+    "Given a change line for another dish or for field `available`, when the spans are made, then it is not used."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S02",
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuPriceSpans.ts",
+     "packages/brain/src/menuPriceSpans.test.ts"
+    ],
+    "exports": [
+     "type MenuPriceSpan = { from: IsoTime; to: IsoTime; pricePaise: number }",
+     "menuPriceSpansOf(changes: readonly StateChange[], q: { dishId: string; from: IsoTime; to: IsoTime; startPrice: number | null }): MenuPriceSpan[] | null"
+    ],
+    "tests_first": [
+     "'one change makes two spans': change 12000 to 13000 at 2026-12-01T10:00:00+05:30, window 2026-11-20T00:00:00+05:30 to 2026-12-11T00:00:00+05:30 gives [{ from: window.from, to: change.at, pricePaise: 12000 }, { from: change.at, to: window.to, pricePaise: 13000 }]",
+     "'no change and a start price is one span': startPrice 12000 gives one span of 12000 over the window",
+     "'no change and no start price is null': startPrice null and no change gives null",
+     "'order does not matter': two changes given late first give the same spans as in time order",
+     "'other dishes and other fields are left out': a line for dish d2, and a line with field 'available', are not used"
+    ],
+    "steps": [
+     "Write the five tests. Use a change({...}) builder that makes a StateChange with thing 'dish' and field 'price_paise'. Run them and see them fail.",
+     "Write menuPriceSpansOf: keep thing 'dish', thingId = dishId, field 'price_paise', Date.parse(at) inside [from, to). Sort by Date.parse(at). The first price is startPrice, else the first change's oldValue when it is a number, else null. Each change closes a span and opens the next.",
+     "Add `export * from \"./menuPriceSpans\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuPriceSpans.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "Change lines come from F1-S10 (state_changes) through F1-S12"
+   }
+  },
+  {
+   "id": "11-S04",
+   "title": "Money kept per plate",
+   "story": "As the owner, I want the money a dish keeps per plate, its price paid minus what it costs to make that day, so that a dish that sells well but earns little is seen.",
+   "acceptance": [
+    "Given `veg-thali` sold at 13000 paise on 2026-12-05 and a cost of 7800 paise true on that day, when the money kept is worked out, then it is 5200 paise per plate.",
+    "Given a dish with no cost true on that day, when the money kept is worked out, then it is null and the dish is listed in `no_cost`, never counted as 0.",
+    "Given 3 plates of `veg-thali` at 13000 paise and a cost of 7800, when the window total is made, then the money kept is 15600 paise."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "6-S04",
+    "11-S02",
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuKept.ts",
+     "packages/brain/src/menuKept.test.ts"
+    ],
+    "exports": [
+     "type MenuKept = { plates: number; keptPaise: number; keptPerPlate: number }",
+     "menuKeptOf(lines: readonly MenuSaleLine[], costs: readonly DishCost[]): { byDish: Record<string, MenuKept>; noCost: string[] }"
+    ],
+    "tests_first": [
+     "'kept per plate is price minus that day's cost': 1 plate of veg-thali at 13000 placed 2026-12-05T13:00:00+05:30, cost 7800 from 2026-12-01 gives byDish['veg-thali'].keptPerPlate 5200",
+     "'no cost that day is null, never 0': the same line with a cost that starts 2026-12-06 gives no veg-thali in byDish and noCost ['veg-thali']",
+     "'the window total adds every plate': 3 plates at 13000, cost 7800 gives keptPaise 15600 and keptPerPlate 5200",
+     "'one line with no cost marks the whole dish': two lines, one before the cost starts, give noCost ['veg-thali'] once"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuKeptOf: for each line, cost = dishCostOn(costs, dishId, istDayOf(placedAt)). Null cost puts the dish in noCost (once) and drops it from byDish. Else add plates and plates x (pricePaise - cost). keptPerPlate = Math.round(keptPaise / plates).",
+     "Add `export * from \"./menuKept\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuKept.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S05",
+   "title": "The four kinds of dish: star, workhorse, puzzle, weak",
+   "story": "As the owner, I want each dish put in one of four kinds by how much it sells and how much it keeps, so that I know which dish to keep, raise, push or drop. This is the menu engineering method.",
+   "acceptance": [
+    "Given 4 dishes in a window with 1000 plates in all (400, 350, 150 and 100, shares 0.40, 0.35, 0.15 and 0.10) and popularShare 0.70, when the kinds are made, then the line for 'sells well' is 0.175 (0.70 of 1/4), and the dishes with 0.40 and 0.35 sell well.",
+    "Given money kept per plate of 6000, 3000, 7000 and 2000 paise and those plate counts, when the kinds are made, then the line for 'keeps well' is the plate-weighted average, 4700 paise.",
+    "Given those numbers, when the kinds are made, then the four dishes are `star`, `workhorse`, `puzzle` and `weak` in that order.",
+    "Given a dish with 12 plates and minPlates 20, when the kinds are made, then its kind is `too_few` and it is not used for the two lines or the shares.",
+    "Given a dish with no cost, when the kinds are made, then its kind is `no_cost`."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "11-S01",
+    "11-S02",
+    "11-S04"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuKinds.ts",
+     "packages/brain/src/menuKinds.test.ts"
+    ],
+    "exports": [
+     "type MenuKind = 'star' | 'workhorse' | 'puzzle' | 'weak' | 'too_few' | 'no_cost'",
+     "menuKindsOf(dishes: readonly { dishId: string; plates: number; keptPerPlate: number | null }[], params: MenuParams): { kinds: { dishId: string; kind: MenuKind }[]; popularLine: number | null; keptLine: number | null }"
+    ],
+    "tests_first": [
+     "'the sells-well line is popularShare over the count': plates 400, 350, 150, 100 give popularLine 0.175",
+     "'the keeps-well line is plate-weighted': kept 6000, 3000, 7000, 2000 give keptLine 4700",
+     "'the four kinds': those dishes give ['star', 'workhorse', 'puzzle', 'weak'] in input order",
+     "'a thin dish is too_few and left out of the lines': add a dish with 12 plates; it is 'too_few' and popularLine stays 0.175",
+     "'no cost is no_cost': a dish with keptPerPlate null and 300 plates is 'no_cost' and is left out of the lines",
+     "'nothing counted gives null lines': only too_few dishes give popularLine null and keptLine null"
+    ],
+    "steps": [
+     "Write the six tests with P = { ...MENU_PARAMS, version: 'menu_check@0' }. Run them and see them fail.",
+     "Write menuKindsOf: first too_few (plates < minPlates), then no_cost (keptPerPlate null). The rest are counted. share = plates / counted plates. popularLine = Math.round(popularShare / n * 10000) / 10000. keptLine = Math.round(sum(plates x kept) / counted plates). Sells well when share >= popularLine; keeps well when kept >= keptLine (Kasavana and Smith: 'at or above').",
+     "Add `export * from \"./menuKinds\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuKinds.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "Kasavana and Smith menu engineering, as in the industry row; no web code exists"
+   }
+  },
+  {
+   "id": "11-S06",
+   "title": "A fair food score for each dish, even with few ratings",
+   "story": "As the owner, I want each dish's food score pulled toward the kitchen's average when it has few ratings, so that one angry rating does not mark a good dish as bad.",
+   "acceptance": [
+    "Given a kitchen average of 4.2, priorWeight 10, and a dish with 2 ratings of 1, when the score is made, then it is (2 x 1 + 10 x 4.2) / 12 = 3.67.",
+    "Given the same kitchen and a dish with 40 ratings that average 3.0, when the score is made, then it is (40 x 3.0 + 10 x 4.2) / 50 = 3.24.",
+    "Given a dish with 0 ratings, when the score is made, then it equals the kitchen average and `ratings` is 0.",
+    "Given a rating outside 1 to 5, or not a whole number, when the score is made, then it is skipped and listed in `badLines`."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "11-S01"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuScore.ts",
+     "packages/brain/src/menuScore.test.ts"
+    ],
+    "exports": [
+     "menuFoodScoreOf(ratings: readonly number[], kitchenAvg: number, params: MenuParams): { score: number; ratings: number; badLines: number[] }"
+    ],
+    "tests_first": [
+     "'few ratings are pulled to the kitchen': [1, 1], kitchenAvg 4.2, priorWeight 10 gives score 3.67, ratings 2",
+     "'many ratings keep their own weight': 40 ratings of 3, kitchenAvg 4.2 gives score 3.24",
+     "'no rating is the kitchen average': [] gives score 4.2, ratings 0",
+     "'bad ratings are skipped and listed': [5, 0, 6, 2.5] gives ratings 1 and badLines [0, 6, 2.5]"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuFoodScoreOf: keep whole numbers 1 to 5. score = (sum + priorWeight x kitchenAvg) / (count + priorWeight), rounded to 2 places.",
+     "Add `export * from \"./menuScore\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuScore.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "IMDb weighted rating, as in the industry row"
+   }
+  },
+  {
+   "id": "11-S19",
+   "title": "Open minutes of a dish, less its sold-out time",
+   "story": "As the owner, I want the minutes a dish could really be bought added up over the kitchen's open hours, so that a before-and-after look is fair when the dish was sold out.",
+   "acceptance": [
+    "Given a slot where the dish was sold out for 50 of 60 minutes, when the open hours are added up, then only 10 minutes of that slot count.",
+    "Given 14 open days of 6 one-hour slots with no sold-out time, when the open hours are added up, then minutes is 5040 and days is 14.",
+    "Given a day whose slots were all sold out, when the open hours are added up, then that day is not counted in days."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A1-S06",
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuOpenMinutes.ts",
+     "packages/brain/src/menuOpenMinutes.test.ts"
+    ],
+    "exports": [
+     "menuOpenMinutesOf(openSlots: readonly { from: IsoTime; to: IsoTime }[], soldOut: readonly { from: IsoTime; to: IsoTime }[]): { minutes: number; days: number }"
+    ],
+    "tests_first": [
+     "'sold-out time is taken off': slot 13:00 to 14:00 IST, sold out 13:10 to 14:00, gives minutes 10, days 1",
+     "'a clean fortnight': 14 days x 6 slots, no sold-out window, gives { minutes: 5040, days: 14 }",
+     "'a fully sold-out day is not a day': one day's 2 slots fully sold out plus one clean slot on the next day gives days 1"
+    ],
+    "steps": [
+     "Write the three tests. Run them and see them fail.",
+     "Write menuOpenMinutesOf: sum lostDemandOpenMinutes(slot, soldOut).openMin; days = distinct istDayOf(slot.from) where openMin > 0.",
+     "Add `export * from \"./menuOpenMinutes\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuOpenMinutes.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S07",
+   "title": "Before and after a price change",
+   "story": "As the owner, I want the plates per open hour of a dish before and after its price changed, so that I see if fewer people bought it. It is a before-and-after look, not a proof.",
+   "acceptance": [
+    "Given `veg-thali` sold 84 plates in 14 open days of 6 open hours before a change, and 63 plates in 14 such days after it, when the check runs, then before is 1.00 plate per open hour, after is 0.75, and the verdict is `fell`.",
+    "Given 84 plates before and 88 after on the same open hours, when the check runs, then the verdict is `about_same`, because 4.8 percent is under noticeChange 0.15.",
+    "Given only 5 open days after the change and minSideDays 7, when the check runs, then the verdict is `too_soon` and no number is shown as a result.",
+    "Given 84 plates before and 100 after on the same open hours, when the check runs, then the verdict is `rose`."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "11-S01",
+    "11-S19"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuPriceCheck.ts",
+     "packages/brain/src/menuPriceCheck.test.ts"
+    ],
+    "exports": [
+     "type MenuPriceVerdict = 'rose' | 'fell' | 'about_same' | 'too_soon'",
+     "type MenuSide = { plates: number; minutes: number; days: number }",
+     "menuPriceCheck(side: { before: MenuSide; after: MenuSide }, params: MenuParams): { verdict: MenuPriceVerdict; beforePerHour: number | null; afterPerHour: number | null; change: number | null; ruleVersion: string }"
+    ],
+    "tests_first": [
+     "'fewer plates per open hour is fell': before { plates: 84, minutes: 5040, days: 14 }, after { plates: 63, minutes: 5040, days: 14 } gives beforePerHour 1, afterPerHour 0.75, change -0.25, verdict 'fell'",
+     "'a small move is about_same': after plates 88 gives change 0.048 and verdict 'about_same'",
+     "'a big rise is rose': after plates 100 gives verdict 'rose'",
+     "'too few days is too_soon with no number': after days 5, minSideDays 7 gives { verdict: 'too_soon', beforePerHour: null, afterPerHour: null, change: null }",
+     "'0 open minutes on a side is too_soon': before minutes 0 gives 'too_soon'",
+     "'the answer names its rule': ruleVersion is 'menu_check@0' for the test params"
+    ],
+    "steps": [
+     "Write the six tests. Run them and see them fail.",
+     "Write menuPriceCheck: too_soon when a side has days < minSideDays or minutes 0. rate = plates / (minutes / 60). change = (afterRate - beforeRate) / beforeRate, worked on the rates before rounding, then rounded to 3 places (88 after gives 0.048, not 0.05). beforePerHour and afterPerHour are rounded to 2 places for showing. |change| < noticeChange is about_same; else rose or fell. Never the word 'caused'.",
+     "Add `export * from \"./menuPriceCheck\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuPriceCheck.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S08",
+   "title": "One plain suggestion per dish",
+   "story": "As the owner, I want one short suggestion for each dish from its kind and its food score, so that I know what to look at first. The app never changes a price by itself.",
+   "acceptance": [
+    "Given a `workhorse` dish with price 12000 paise, a food score of 4.4 and maxPriceStepShare 0.10, when the suggestion is made, then it is `try_price` with a price of 13000 paise, rounded down to a 5 rupee step from 13200.",
+    "Given a `workhorse` dish with a food score of 3.8, under goodScore 4.0, when the suggestion is made, then it is `fix_the_food` and no price is named.",
+    "Given a `weak` dish with a food score of 3.1, when the suggestion is made, then it is `think_of_dropping`; given a `puzzle` dish, it is `show_it_more`; neither names a price.",
+    "Given a `star` dish, when the suggestion is made, then it is `keep`; given a dish of kind `too_few` or `no_cost`, or a `workhorse` with no food score, then it is `wait`; no price is named in either case.",
+    "Given any dish, when the suggestion is made, then the answer carries the params version, for example `menu_check@1`."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "11-S05",
+    "11-S06"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuSuggest.ts",
+     "packages/brain/src/menuSuggest.test.ts"
+    ],
+    "exports": [
+     "type MenuSay = 'try_price' | 'fix_the_food' | 'think_of_dropping' | 'show_it_more' | 'keep' | 'wait'",
+     "menuSuggest(d: { dishId: string; kind: MenuKind; pricePaise: number; score: number | null }, params: MenuParams): { dishId: string; say: MenuSay; pricePaise?: number; ruleVersion: string }"
+    ],
+    "tests_first": [
+     "'a well-rated workhorse tries a price': kind workhorse, price 12000, score 4.4 gives { say: 'try_price', pricePaise: 13000 } (13200 rounded down to 500)",
+     "'a low-rated workhorse fixes the food': score 3.8 gives say 'fix_the_food' and no pricePaise key",
+     "'weak and puzzle': weak, score 3.1 gives 'think_of_dropping'; puzzle gives 'show_it_more'; no pricePaise key in either",
+     "'star keeps, thin waits': star gives 'keep'; too_few, no_cost, and workhorse with score null give 'wait'",
+     "'a step that rounds to the same price keeps': workhorse, price 3000, score 4.5 gives 'keep' (3300 rounds down to 3000)",
+     "'the version rides along': every answer has ruleVersion params.version"
+    ],
+    "steps": [
+     "Write the six tests. Run them and see them fail.",
+     "Write menuSuggest with a switch on kind. try = Math.floor(price x (1 + maxPriceStepShare) / priceRoundPaise) x priceRoundPaise. Leave pricePaise out unless say is try_price.",
+     "Add `export * from \"./menuSuggest\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuSuggest.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S20",
+   "title": "Spread order ratings to their dishes",
+   "story": "As the owner, I want each order's food score given to every dish of that order, and the kitchen's average worked out, so that each dish's fair score can be made.",
+   "acceptance": [
+    "Given an order with food score 2 that held `veg-thali` and `raita`, when the rows are spread to dishes, then each of the 2 dishes gets one rating of 2.",
+    "Given 3 orders with food scores 5, 4 and 2, when the kitchen average is made, then it is 3.67.",
+    "Given an order that lists `raita` twice, when it is spread, then `raita` gets one rating, not two.",
+    "Given no row, when the rows are spread, then byDish is empty and kitchenAvg is null."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuRatingsSpread.ts",
+     "packages/brain/src/menuRatingsSpread.test.ts"
+    ],
+    "exports": [
+     "type MenuRatingRow = { orderId: string; kitchenId: string; ratedAt: IsoTime; foodScore: number; comment: string | null; dishIds: string[] }",
+     "menuRatingsSpread(rows: readonly MenuRatingRow[]): { byDish: Record<string, number[]>; kitchenAvg: number | null }"
+    ],
+    "tests_first": [
+     "'one score to each dish': foodScore 2, dishIds ['veg-thali','raita'] gives byDish { 'veg-thali': [2], raita: [2] }",
+     "'the kitchen average is per order': scores 5, 4, 2 give kitchenAvg 3.67",
+     "'a dish twice in one order counts once': dishIds ['raita','raita'] gives raita [score]",
+     "'nothing is null': [] gives { byDish: {}, kitchenAvg: null }",
+     "'a score outside 1 to 5 is left out of both': foodScore 0 adds nothing"
+    ],
+    "steps": [
+     "Write the five tests. Run them and see them fail.",
+     "Write menuRatingsSpread. kitchenAvg is the mean of valid order scores, 2 places.",
+     "Add `export * from \"./menuRatingsSpread\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuRatingsSpread.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S22",
+   "title": "The menu check: one row per dish, the rule in one call",
+   "story": "As the owner, I want one call that turns the window's sales, costs, ratings and menu into a row per dish with its kind, score, money kept and suggestion, so that every screen and test uses the same rule.",
+   "acceptance": [
+    "Given a menu of `veg-thali` at 12000 with 30 plates at 12000 and a cost of 7800, and `paneer-roll` at 9000 with 5 plates and a cost of 5000, when the check runs with minPlates 20, then `veg-thali` is a `star` with 4200 kept per plate and says `keep`, and `paneer-roll` is `too_few` and says `wait`.",
+    "Given a line placed 29 days before `now` and windowDays 28, when the check runs, then that line is not counted.",
+    "Given no rating row, when the check runs, then every score is null and ratings is 0.",
+    "Given any input, when the check runs, then ruleVersion is the params version and the same input gives the same rows."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S18",
+    "F2-S01",
+    "11-S02",
+    "11-S04",
+    "11-S05",
+    "11-S06",
+    "11-S08",
+    "11-S20"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuCheck.ts",
+     "packages/brain/src/menuCheck.test.ts"
+    ],
+    "exports": [
+     "type MenuCheckSeen = { now: IsoTime; kitchenId: string; menu: { dishId: string; pricePaise: number }[]; lines: MenuSaleLine[]; costs: DishCost[]; ratings: MenuRatingRow[] }",
+     "type MenuCheckRow = { dishId: string; plates: number; kind: MenuKind; keptPerPlate: number | null; score: number | null; ratings: number; say: MenuSay; tryPricePaise?: number }",
+     "menuCheck(seen: MenuCheckSeen, params: MenuParams): Decision<{ rows: MenuCheckRow[]; badLines: number }>"
+    ],
+    "tests_first": [
+     "'a star and a thin dish': the first acceptance numbers give rows [{ dishId: 'veg-thali', plates: 30, kind: 'star', keptPerPlate: 4200, score: null, ratings: 0, say: 'keep' }, { dishId: 'paneer-roll', plates: 5, kind: 'too_few', keptPerPlate: 4000, score: null, ratings: 0, say: 'wait' }] and badLines 0",
+     "'an old line is left out': a line 29 days before now changes no count",
+     "'ratings give a score': 2 rating rows of 5 for veg-thali and kitchenAvg 5 give score 5 and ratings 2",
+     "'same input, same answer, with its version': deepEqual of two runs; ruleVersion 'menu_check@0'"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuCheck: keep lines with Date.parse(now) - windowDays days <= Date.parse(placedAt) <= Date.parse(now); then menuWindowOf, menuKeptOf, menuKindsOf, menuRatingsSpread, menuFoodScoreOf (score null when kitchenAvg is null), menuSuggest. No clock, no network.",
+     "Add `export * from \"./menuCheck\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuCheck.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "architecture.md 2.7 (a pure decision function)"
+   }
+  },
+  {
+   "id": "11-S09",
+   "title": "Read the dishes sold, with the price paid, and no person",
+   "story": "As the owner, I want one read that gives kitchen, time, dish, plates and price paid for each line of each order in a window, so that the menu check uses the price each customer really paid.",
+   "acceptance": [
+    "Given a fake client with 2 delivered orders on 11 Dec 2026, one with `veg-thali` x2 at 12000 paise and one with `paneer-roll` x1 at 9000 paise, when the lines are read for that day, then 2 lines come back with kitchenId, placedAt, dishId, plates and pricePaise.",
+    "Given the same orders also carry a name, phone, address and note, when the lines are read, then no line has a key named name, phone, address, lat, lng or note.",
+    "Given a cancelled order in the window, when the lines are read, then its dishes are not in the answer.",
+    "Given the read fails, when the lines are asked for, then the answer is null and nothing is thrown."
+   ],
+   "size": "S",
+   "kind": "data",
+   "app": "api-client",
+   "depends_on": [
+    "F1-S23",
+    "11-S02"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/api-client/src/brain/menuSales.ts",
+     "packages/api-client/src/brain/menuSales.test.ts"
+    ],
+    "exports": [
+     "readMenuSales(q: { from: IsoTime; to: IsoTime; kitchenId?: string }, c: Pick<SupabaseClient, 'from'> = getClient()): Promise<MenuSaleLine[] | null>"
+    ],
+    "tests_first": [
+     "'it asks orders for five columns only': the fake records table 'orders', columns 'id, kitchen_id, created_at, status, items', eq status=delivered, gte created_at=from, lt created_at=to",
+     "'one line per order item': 2 delivered orders, items [{ menu_item_id: 'veg-thali', name: 'Veg Thali', qty: 2, price_paise: 12000 }] and [{ menu_item_id: 'paneer-roll', qty: 1, price_paise: 9000 }], give 2 lines { kitchenId, placedAt, dishId, plates, pricePaise }",
+     "'no person in the answer': rows that also carry customer_name, customer_phone, address, drop_lat, drop_lng and note give lines whose keys are exactly the five above",
+     "'a cancelled order is left out': a row with status 'cancelled' in the fake data gives no line (filter in code too)",
+     "'a failed read is null': error { code: 'PGRST205' } gives null; a throw gives null"
+    ],
+    "steps": [
+     "Write the five tests with a fake client like readEta's test in liveOrders.test.ts; the fake chain is from, select, eq, gte, lt (and eq kitchen_id when asked). Run them and see them fail.",
+     "Write readMenuSales. Map each items line { menu_item_id, qty, price_paise } (the OrderLine type in liveOrders.ts) to a MenuSaleLine. Build new objects; never spread a row.",
+     "Add `export * from \"./menuSales\";` to packages/api-client/src/brain/index.ts.",
+     "Run npx tsx --test packages/api-client/src/brain/menuSales.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "packages/api-client/src/liveOrders.ts OrderLine (items shape); liveAdmin.ts listTodayOrders (admin reads orders)"
+   }
+  },
+  {
+   "id": "11-S10",
+   "title": "Proposal: a thumbs up or down for each dish of an order",
+   "story": "As the owner, I want a written proposal for a table that keeps the customer's thumbs up or down for each dish of a delivered order, so that a dish gets its own rating and not only the order's.",
+   "acceptance": [
+    "Given the file docs/ai-plan/sql/11/001_dish_thumbs.sql, when it is read, then it makes one table `dish_thumbs` with order id, dish id, kitchen id, liked (true or false), a problem tag that may be empty, and the time, and no customer id column.",
+    "Given the file, when it is read, then the only way in is `rate_my_dish_v1(p_order, p_dish, p_liked, p_tag)`, which reads the caller from auth.uid(), accepts only a dish of the caller's own delivered order, once per dish (unique on order and dish), and nobody can change or delete a line.",
+    "Given the file, when it is read, then an admin can read every line and kitchen staff can read lines of their own kitchen (through `kitchen_staff`), and no customer id is shown to anyone, because the table has none.",
+    "Given the first lines of the file, when they are read, then they name story 11-S10 and say: proposal, test server only, not applied, needs the owner's yes."
+   ],
+   "size": "S",
+   "kind": "sql-proposal",
+   "app": "server",
+   "depends_on": [],
+   "needs_owner_yes": "apply docs/ai-plan/sql/11/001_dish_thumbs.sql to the test server",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/ai-plan/sql/11/001_dish_thumbs.sql"
+    ],
+    "exports": [
+     "table dish_thumbs (id bigint generated always as identity primary key, order_id uuid not null references orders(id) on delete cascade, dish_id uuid not null, kitchen_id uuid not null, liked boolean not null, tag text, at timestamptz not null default now(), unique (order_id, dish_id))",
+     "function rate_my_dish_v1(p_order uuid, p_dish uuid, p_liked boolean, p_tag text) returns jsonb, security definer: { ok } or { ok: false, error: order_not_found | not_delivered | not_on_order | already_rated }",
+     "policies: thumbs_admin_read (select using is_admin()); thumbs_staff_read (select using exists kitchen_staff where user_id = auth.uid() and kitchen_id = dish_thumbs.kitchen_id)"
+    ],
+    "tests_first": [
+     "A reader checks the head comment: epic 11, story 11-S10, 'Proposal. Test server only. Not applied. Needs the owner's yes.', and that F6 decides how long rows stay",
+     "A reader checks the table has no session_id, user_id, name, phone or address column",
+     "A reader checks rate_my_dish_v1 copies rate_my_order_v1: auth.uid() null is order_not_found; the order's session_id must equal auth.uid()::text; status must be 'delivered'; p_dish must be a menu_item_id in o.items; insert ... on conflict do nothing gives already_rated",
+     "A reader checks: row level security on, revoke all from public, anon, authenticated; no update or delete policy; grant execute on the function to authenticated only",
+     "A reader checks the file uses 'if not exists' and 'create or replace', has no drop, and ends with an '-- undo:' block"
+    ],
+    "steps": [
+     "Read web origin/main supabase/migrations/20261207130000_rate_my_order.sql and 20261028020000_order_ratings.sql for the pattern.",
+     "Write the file in the order: head comment, table, index, security, policies, function, grants, undo.",
+     "Check each tests_first line by reading the file once more."
+    ],
+    "web_ref": "platform_backend origin/main: supabase/migrations/20261207130000_rate_my_order.sql (auth.uid as session); app/supabase/migrations/0013_city_model.sql (kitchen_staff, is_admin)"
+   }
+  },
+  {
+   "id": "11-S11",
+   "title": "Proposal: an admin read of food scores by dish",
+   "story": "As the owner, I want a written proposal for one server function that gives the food score and comment of each rated order with its dish ids, so that the app can read ratings that today only the server can see.",
+   "acceptance": [
+    "Given the file docs/ai-plan/sql/11/002_menu_ratings_read.sql, when it is read, then it makes one function `menu_ratings_read_v1(p_kitchen, p_from, p_to)` that returns order id, kitchen id, rated at, food score, comment and the list of dish ids, only for rows with a food score.",
+    "Given the file, when it is read, then only an admin may call the function, and it returns no customer id, name, phone or address.",
+    "Given the first lines of the file, when they are read, then they name story 11-S11 and say: proposal, test server only, not applied, needs the owner's yes."
+   ],
+   "size": "XS",
+   "kind": "sql-proposal",
+   "app": "server",
+   "depends_on": [],
+   "needs_owner_yes": "apply docs/ai-plan/sql/11/002_menu_ratings_read.sql to the test server",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/ai-plan/sql/11/002_menu_ratings_read.sql"
+    ],
+    "exports": [
+     "function menu_ratings_read_v1(p_kitchen uuid, p_from timestamptz, p_to timestamptz) returns table (order_id uuid, kitchen_id uuid, rated_at timestamptz, food_score int, comment text, dish_ids uuid[]), language sql stable security definer"
+    ],
+    "tests_first": [
+     "A reader checks the head comment: epic 11, story 11-S11, 'Proposal. Test server only. Not applied. Needs the owner's yes.', and that the comment is free text a customer typed, so F6 is named",
+     "A reader checks the body: from order_ratings r join orders o on o.id = r.order_id where is_admin() and o.kitchen_id = p_kitchen and r.food_score is not null and coalesce(r.updated_at, r.created_at) in [p_from, p_to); dish_ids is array(select distinct (x->>'menu_item_id')::uuid from jsonb_array_elements(o.items) x)",
+     "A reader checks no session_id, customer_name, customer_phone, address, drop_lat or drop_lng is selected",
+     "A reader checks: revoke all on the function from public, anon; grant execute to authenticated; a non-admin gets 0 rows; an '-- undo:' block drops only this function"
+    ],
+    "steps": [
+     "Read web origin/main supabase/migrations/20261207120000_order_rating_change.sql for the columns (food_score may be null, kitchen_id, updated_at).",
+     "Write the file: head comment, function, grants, undo.",
+     "Check each tests_first line by reading the file once more."
+    ],
+    "web_ref": "platform_backend origin/main: supabase/migrations/20261028020000_order_ratings.sql, 20261207120000_order_rating_change.sql"
+   }
+  },
+  {
+   "id": "11-S12",
+   "title": "Read the food scores by dish",
+   "story": "As the owner, I want the rated orders of a kitchen read with their dish ids, so that each dish's fair score can be made. Until 11-S11 is applied the server has no such function, so the call answers null.",
+   "acceptance": [
+    "Given a fake client with 3 rated orders, food scores 5, 4 and 2, when they are read, then 3 rows come back with orderId, kitchenId, ratedAt, foodScore, comment and dishIds.",
+    "Given the server says the function does not exist, when the scores are read, then the answer is null and nothing is thrown.",
+    "Given a row with no comment, when it is read, then comment is null, and the row has no session or customer key."
+   ],
+   "size": "XS",
+   "kind": "data",
+   "app": "api-client",
+   "depends_on": [
+    "F1-S23",
+    "11-S20"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/api-client/src/brain/menuRatings.ts",
+     "packages/api-client/src/brain/menuRatings.test.ts"
+    ],
+    "exports": [
+     "readMenuRatings(q: { kitchenId: string; from: IsoTime; to: IsoTime }, c: Pick<SupabaseClient, 'rpc'> = getClient()): Promise<MenuRatingRow[] | null>"
+    ],
+    "tests_first": [
+     "'it calls the read function with the window': the fake records rpc 'menu_ratings_read_v1' with { p_kitchen: 'k1', p_from, p_to }",
+     "'three rows map to camelCase': rows with food_score 5, 4, 2 give 3 rows { orderId, kitchenId, ratedAt, foodScore, comment, dishIds }",
+     "'a missing function is null': error { code: 'PGRST202', message: 'Could not find the function' } gives null; a throw gives null",
+     "'no comment is null and no person key': comment null stays null; Object.keys of a row are exactly the six above"
+    ],
+    "steps": [
+     "Write the four tests with a fake { rpc: async (name, args) => ({ data, error }) }. Run them and see them fail.",
+     "Write readMenuRatings and a rowOf mapper beside it. dishIds is [] when dish_ids is not a list.",
+     "Add `export * from \"./menuRatings\";` to packages/api-client/src/brain/index.ts.",
+     "Run npx tsx --test packages/api-client/src/brain/menuRatings.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "packages/api-client/src/liveOrders.ts readEta (null on any failure)"
+   }
+  },
+  {
+   "id": "11-S24",
+   "title": "Save a thumbs up or down for a dish",
+   "story": "As a customer, I want my thumbs up or down for a dish sent to the server, so that the kitchen learns which dish to fix. Until 11-S10 is applied the save answers null.",
+   "acceptance": [
+    "Given one pick, `raita` liked false, on order `o-1`, when it is saved, then one call goes to `rate_my_dish_v1` with { p_order: 'o-1', p_dish: 'raita', p_liked: false, p_tag: null }.",
+    "Given no pick, when it is saved, then no call is made and the answer is true.",
+    "Given the server says the function does not exist, when it is saved, then the answer is null and nothing is thrown."
+   ],
+   "size": "XS",
+   "kind": "data",
+   "app": "api-client",
+   "depends_on": [
+    "F1-S23"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/api-client/src/brain/dishThumbs.ts",
+     "packages/api-client/src/brain/dishThumbs.test.ts"
+    ],
+    "exports": [
+     "saveDishThumbs(orderId: string, picks: readonly { dishId: string; liked: boolean; tag?: string | null }[], c: Pick<SupabaseClient, 'rpc'> = getClient()): Promise<true | null>"
+    ],
+    "tests_first": [
+     "'one pick, one call': the fake records ['rate_my_dish_v1', { p_order: 'o-1', p_dish: 'raita', p_liked: false, p_tag: null }]",
+     "'no pick, no call': [] gives true and 0 calls",
+     "'a missing function is null': error { code: 'PGRST202' } gives null; a reply { ok: false } gives null; a throw gives null"
+    ],
+    "steps": [
+     "Write the three tests. Run them and see them fail.",
+     "Write saveDishThumbs: one rpc per pick, in order; stop and answer null at the first failure.",
+     "Add `export * from \"./dishThumbs\";` to packages/api-client/src/brain/index.ts.",
+     "Run npx tsx --test packages/api-client/src/brain/dishThumbs.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "packages/api-client/src/liveOrders.ts readEta (null, never throw)"
+   }
+  },
+  {
+   "id": "11-S13",
+   "title": "The keyword rule: which dish and which problem a comment names",
+   "story": "As the owner, I want a plain rule that finds the dish and the problem named in a rating comment, so that free text is counted even before any model. This rule is also the fallback for the model.",
+   "acceptance": [
+    "Given the comment 'dal bahut thanda tha' and the order's dishes `Dal Tadka` (id d-dal) and `Jeera Rice` (id d-rice), when the rule reads it, then dishId is `d-dal` and the tag is `cold`.",
+    "Given the comment 'roti was too salty' and the order's dishes `Dal Tadka` and `Jeera Rice`, when the rule reads it, then dishId is null and the tag is `taste` (A5 tags-v1 has no `too_salty`).",
+    "Given the comment 'all good, thanks', when the rule reads it, then dishId is null and the tag is `none`.",
+    "Given a comment that holds a phone number, when the rule reads it, then the answer holds no part of that number, and the text it reads has no digit.",
+    "Given a comment that names two dishes equally, when the rule reads it, then dishId is null, never a guess."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A5-S06",
+    "A5-S20",
+    "11-S01",
+    "F2-S01"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuComment.ts",
+     "packages/brain/src/menuComment.test.ts"
+    ],
+    "exports": [
+     "type MenuCommentSeen = { now: IsoTime; orderId: string; comment: string; dishes: { id: string; name: string }[] }",
+     "type MenuCommentChose = { dishId: string | null; tag: string }  // tag is an A5 tags-v1 food code, or 'none'",
+     "type MenuCommentCase = { id: string; comment: string; dishes: { id: string; name: string }[]; wantDishId: string | null; wantTag: string; hinglish: boolean; madeUp: true }",
+     "menuCommentClean(comment: string): string  // lower case, every digit removed",
+     "menuCommentRead(seen: MenuCommentSeen, params: MenuParams): Decision<MenuCommentChose>"
+    ],
+    "tests_first": [
+     "'a dish word and a cold word': 'dal bahut thanda tha' with Dal Tadka and Jeera Rice gives chose { dishId: 'd-dal', tag: 'cold' }",
+     "'a dish not on the order is null': 'roti was too salty' with Dal Tadka and Jeera Rice gives { dishId: null, tag: 'taste' }",
+     "'no problem is none': 'all good, thanks' gives { dishId: null, tag: 'none' }",
+     "'digits never pass': 'call 9876543210 dal cold' gives a chose where JSON.stringify(chose) has no digit; menuCommentClean('call 9876543210') is 'call '",
+     "'a tie is null': 'paneer and dal both cold' with Paneer Roll and Dal Tadka gives dishId null",
+     "'the answer names its rule': ruleVersion is params.version"
+    ],
+    "steps": [
+     "Write the six tests. Run them and see them fail.",
+     "Write menuCommentClean: toLowerCase, then replace /[0-9]/g with ''.",
+     "Write menuCommentRead. Dish: split each dish name into words of commentMinWordLetters or more that are not in commentStopWords; count the words found in the cleaned comment's word set; one best dish with 1 or more hits wins, a tie is null. Tag: import sortComment from ./commentSort (A5-S06) and COMMENT_WORDS_PARAMS from ./commentWords.params (A5-S20); call sortComment({ comment: cleaned }, COMMENT_WORDS_PARAMS); the tag is chose.foodTags[0], or 'none'. ruleVersion is params.version.",
+     "Add `export * from \"./menuComment\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuComment.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S21",
+   "title": "Score the comment reader on the golden set",
+   "story": "As the owner, I want the rule and any later model scored on the same 40 comments in the same way, so that a model only gets a seat when it really reads better.",
+   "acceptance": [
+    "Given the keyword rule gets 30 of 40 tags right, when the set is scored, then the tag score is 0.75 and the 10 misses are listed by case id.",
+    "Given an answer with a tag that is not on the tag list, when it is scored, then it counts as wrong, never as right.",
+    "Given no answer (null) for a case, when it is scored, then it counts as wrong.",
+    "Given the dish ids, when the set is scored, then a dish score is given beside the tag score, in the same way."
+   ],
+   "size": "XS",
+   "kind": "eval",
+   "app": "brain",
+   "depends_on": [
+    "11-S13"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuComment.ts",
+     "packages/brain/src/menuComment.test.ts"
+    ],
+    "exports": [
+     "menuCommentScore(cases: readonly MenuCommentCase[], answers: Record<string, MenuCommentChose | null>, tagList: readonly string[]): { tagScore: number; dishScore: number; misses: string[] }"
+    ],
+    "tests_first": [
+     "'30 of 40 is 0.75': 40 cases, 30 right tags gives tagScore 0.75 and misses holds the 10 ids",
+     "'a tag off the list is wrong': want 'other', answer 'burnt' with 'burnt' not in tagList is a miss",
+     "'no answer is wrong': answers[id] null is a miss for tag and dish",
+     "'the dish is scored too': 4 cases, 3 right dish ids (null equals null) gives dishScore 0.75"
+    ],
+    "steps": [
+     "Write the four tests in menuComment.test.ts. Run them and see them fail.",
+     "Add menuCommentScore to menuComment.ts. Scores are right / cases, 2 places. misses are ids with a wrong tag, in case order.",
+     "Run npx tsx --test packages/brain/src/menuComment.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "architecture.md 5.4 (each epic writes its scorer beside its rule)"
+   }
+  },
+  {
+   "id": "11-S14",
+   "title": "The golden set of 40 comments and its scorer",
+   "story": "As the owner, I want 40 made-up rating comments with the right dish and problem written beside each, so that the rule and any later model are scored the same way.",
+   "acceptance": [
+    "Given the file of 40 comments, when it is checked, then every case has a comment, the order's dishes, the right dish id (or null) and the right tag from A5 tags-v1 food codes or `none`, and at least 15 cases are in Hinglish.",
+    "Given the file, when it is checked, then every case says `madeUp: true` and the ids are unique.",
+    "Given the file, when it is searched, then no real name, no run of 6 or more digits and no address is in it.",
+    "Given menuCommentRead run on all 40 cases, when menuCommentScore scores it, then the tag score is a number from 0 to 1, the test prints it, and it is written as one row in docs/research/experiments.md."
+   ],
+   "size": "S",
+   "kind": "eval",
+   "app": "brain",
+   "depends_on": [
+    "11-S13",
+    "11-S21"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/golden/menuComment.golden.ts",
+     "packages/brain/src/menuCommentGolden.test.ts"
+    ],
+    "exports": [
+     "const MENU_COMMENT_GOLDEN: { version: 'menu_comment_golden@1'; cases: MenuCommentCase[] }"
+    ],
+    "tests_first": [
+     "'40 cases, each whole': cases.length 40; each has comment, dishes (1 or more), wantDishId null or an id from its own dishes, wantTag in ['missing_item','wrong_item','spilled','cold','taste','small_portion','other','none'] (A5-S01 food codes, copied in the test)",
+     "'at least 15 in Hinglish': cases.filter(c => c.hinglish).length >= 15",
+     "'made up and unique': every madeUp is true; new Set(ids).size is 40",
+     "'no person in it': no comment matches /\\d{6,}/ or /@/; dish names come from the sample menu (Dal Tadka, Jeera Rice, Veg Thali, Paneer Roll, Raita, Roti, Aloo Paratha)",
+     "'the rule's score is printed': menuCommentScore(cases, answers of menuCommentRead, tag list) gives a tagScore from 0 to 1; the test prints it with console.log"
+    ],
+    "steps": [
+     "Write the five tests in packages/brain/src/menuCommentGolden.test.ts (the root test glob does not reach golden/). Run them and see them fail.",
+     "Write the 40 cases by hand: at least 5 per food tag that appears, at least 5 with tag 'none', at least 8 with dishId null, at least 15 Hinglish. Every comment is made up.",
+     "Do not add the golden file to index.ts; tests import it by path.",
+     "Run npx tsx --test packages/brain/src/menuCommentGolden.test.ts, then npm test and npm run typecheck.",
+     "Write the printed tag score as one row in docs/research/experiments.md: date, rule comment_words@1 with menu_check@1, set menu_comment_golden@1, score."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S15",
+   "title": "The five numbers of the comment reader",
+   "story": "As the owner, I want the comment reader's five numbers written before any model sits beside the keyword rule, so that the model has a format, a time limit, a quality floor, a cost cap and a fallback.",
+   "acceptance": [
+    "Given the card with adviser `menu-comment-local@1`, expected_output_format `{ dishId: string | null, tag: string }`, max_latency_ms 5000, min_quality_score 0.80 (tag score on menu_comment_golden@1, and commentModelMargin 0.10 above the keyword rule), cost_cap_per_call 0 rupees (a local model of 1B or less), and deterministic_fallback `menuCommentRead, the keyword rule of 11-S13`, when it is checked by F4-S07, then it is accepted.",
+    "Given the same card with a cost cap above 0, when it is checked against this epic's rule, then it is refused with the reason `local model only for this seat`."
+   ],
+   "size": "XS",
+   "kind": "eval",
+   "app": "brain",
+   "depends_on": [
+    "F4-S07",
+    "11-S14"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuCommentCard.ts",
+     "packages/brain/src/menuCommentCard.test.ts"
+    ],
+    "exports": [
+     "const MENU_COMMENT_CARD: AdviserCard",
+     "menuCommentCardCheck(card: Partial<AdviserCard>): { ok: true } | { ok: false; why: string }"
+    ],
+    "tests_first": [
+     "'the shipped card passes both checks': menuCommentCardCheck(MENU_COMMENT_CARD) is { ok: true } and adviserCardCheck(MENU_COMMENT_CARD) is { ok: true }",
+     "'a cost above 0 is refused for this seat': { ...MENU_COMMENT_CARD, cost_cap_per_call: 0.001 } gives { ok: false, why: 'local model only for this seat' }",
+     "'F4's refusal comes first': a card with no max_latency_ms gives F4's why, 'missing: max_latency_ms'"
+    ],
+    "steps": [
+     "Write the three tests. Run them and see them fail.",
+     "Write MENU_COMMENT_CARD (frozen) and menuCommentCardCheck: run adviserCardCheck first; then cost_cap_per_call > 0 is refused.",
+     "Add `export * from \"./menuCommentCard\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuCommentCard.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S18",
+   "title": "The comment reader seat: the rule is used, a model only watches",
+   "story": "As the owner, I want a model's reading of each rating comment kept beside the keyword rule, with only the rule's answer used, so that we learn if a model reads Hinglish better before it may count.",
+   "acceptance": [
+    "Given a comment and a fake adviser that answers in 900 ms, when the seat runs, then both answers are kept and the answer used is the keyword rule's.",
+    "Given a fake adviser that takes longer than 5000 ms, when the seat runs, then the rule's answer is used and the shadow status is `timeout`.",
+    "Given a fake adviser that answers a tag not on the list, when the seat runs, then the rule's answer is used and the shadow status is `bad_reply`.",
+    "Given a comment with a phone number, when the seat runs, then the text the adviser gets has no digit."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F4-S01",
+    "F4-S02",
+    "11-S13",
+    "11-S15"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuCommentSeat.ts",
+     "packages/brain/src/menuCommentSeat.test.ts"
+    ],
+    "exports": [
+     "menuCommentSeat(seen: MenuCommentSeen, adviser: Adviser<MenuCommentSeen, MenuCommentChose>, opts: { clock: () => number; tagList: readonly string[] }, params: MenuParams): Promise<{ used: MenuCommentChose; ruleVersion: string; shadow: ShadowSlot<MenuCommentChose> }>"
+    ],
+    "tests_first": [
+     "'the rule is used, the model is kept': fixed adviser { dishId: 'd-rice', tag: 'cold' } after 900 ms gives used = menuCommentRead's chose and shadow.chose.status 'ok' with tag 'cold'",
+     "'late is timeout': an adviser that needs 6000 ms gives shadow.chose.status 'timeout' and used is the rule's",
+     "'a tag off the list is bad_reply': tag 'burnt' gives status 'bad_reply'",
+     "'no digit reaches the adviser': the adviser records what it got; for 'call 9876543210, dal cold' its seen.comment has no digit"
+    ],
+    "steps": [
+     "Write the four tests with a fake clock and fake advisers (F4-S01's fixed adviser). Run them and see them fail.",
+     "Write menuCommentSeat: run menuCommentRead first; then shadowOf with { ...seen, comment: menuCommentClean(seen.comment) }, maxMs MENU_COMMENT_CARD.max_latency_ms, minConfidence 0, valid = tag in tagList and dishId null or in seen.dishes, personalKeys [].",
+     "Add `export * from \"./menuCommentSeat\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuCommentSeat.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "architecture.md 5.2 (how a shadow adviser plugs in)"
+   }
+  },
+  {
+   "id": "11-S16",
+   "title": "Admin: the words of one menu check row",
+   "story": "As the owner, I want each dish's kind, food score, money kept per plate and suggestion said in one short line, so that once a week I see which dish needs me. The words are the same on every row look.",
+   "acceptance": [
+    "Given `Veg Thali` as a `workhorse` with a score of 4.4, 5200 paise kept per plate and the suggestion `try_price` 13000, when the row text is made, then it reads 'Workhorse · 4.4 · Rs 52 kept · Try Rs 130' (with a no-break space after each Rs).",
+    "Given a dish of kind `too_few` with 12 plates and windowDays 28, when the row text is made, then it reads 'Only 12 plates in 28 days'.",
+    "Given a dish of kind `no_cost`, when the row text is made, then it reads 'Cost not set'.",
+    "Given a `star` dish with no food score, when the row text is made, then the score part reads 'No rating' and the line never shows a made-up number."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "admin-ops",
+   "depends_on": [
+    "F1-S01"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "apps/admin-ops/src/brain/menuRowText.ts",
+     "apps/admin-ops/src/brain/menuRowText.test.ts"
+    ],
+    "exports": [
+     "type MenuRowView = { kind: 'star' | 'workhorse' | 'puzzle' | 'weak' | 'too_few' | 'no_cost'; plates: number; score: number | null; keptPerPlate: number | null; say: string; tryPricePaise?: number }",
+     "menuRowText(row: MenuRowView, windowDays: number): string"
+    ],
+    "tests_first": [
+     "'a workhorse row': gives 'Workhorse · 4.4 · Rs\\u00a052 kept · Try Rs\\u00a0130'",
+     "'a thin dish row': too_few, plates 12, windowDays 28 gives 'Only 12 plates in 28 days'",
+     "'a dish with no cost': gives 'Cost not set'",
+     "'no score is No rating': star, score null, kept 4200, say keep gives 'Star · No rating · Rs\\u00a042 kept · Keep'"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuRowText with formatRupees from @goserve/shared-utils (never the rupee sign). Say words: try_price 'Try <Rs>', keep 'Keep', show_it_more 'Show it more', think_of_dropping 'Think of dropping', fix_the_food 'Fix the food', wait 'Wait'. Score to 1 place.",
+     "MenuRowView is written here on purpose, so admin-ops needs no @goserve/brain link for this story.",
+     "Run npx tsx --test apps/admin-ops/src/brain/menuRowText.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "packages/shared-utils/src/formatting.ts formatRupees (DEC-22: 'Rs', never the sign)"
+   }
+  },
+  {
+   "id": "11-S26",
+   "title": "Open slots of a kitchen, one per day",
+   "story": "As the owner, I want the kitchen's daily hours turned into one open slot per day, so that the open minutes of a dish can be added up.",
+   "acceptance": [
+    "Given a window from `2026-12-01T00:00:00+05:30` to `2026-12-03T00:00:00+05:30` and hours 11:00 to 22:00, when the slots are made, then there are 2 slots: 1 Dec 11:00 to 22:00 IST and 2 Dec 11:00 to 22:00 IST.",
+    "Given the window starts at `2026-12-01T15:00:00+05:30`, when the slots are made, then the first slot starts at 15:00, not 11:00.",
+    "Given hours 18:00 to 02:00, when the slots are made, then each slot ends at 02:00 IST on the next day.",
+    "Given no hours (opensAt or closesAt null), when the slots are made, then the answer is null, never a guess."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S18"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuDaySlots.ts",
+     "packages/brain/src/menuDaySlots.test.ts"
+    ],
+    "exports": [
+     "menuDaySlotsOf(q: { from: IsoTime; to: IsoTime; opensAt: string | null; closesAt: string | null }): { from: IsoTime; to: IsoTime }[] | null"
+    ],
+    "tests_first": [
+     "'two days, two slots': the first acceptance numbers give [{ from: '2026-12-01T11:00:00+05:30', to: '2026-12-01T22:00:00+05:30' }, { from: '2026-12-02T11:00:00+05:30', to: '2026-12-02T22:00:00+05:30' }]",
+     "'a slot is cut to the window': from 2026-12-01T15:00:00+05:30 gives a first slot from 2026-12-01T15:00:00+05:30",
+     "'past midnight ends the next day': 18:00 to 02:00 on 1 Dec gives to '2026-12-02T02:00:00+05:30'",
+     "'no hours is null': opensAt null gives null"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuDaySlotsOf: for each IST day from istDayOf(from) up to the day of to, the slot is `${day}T${opensAt.slice(0,5)}:00+05:30` to the same day at closesAt, or the next day when closesAt is not after opensAt. Cut each slot to [from, to); drop a slot with no minutes left. Use Date.parse only on strings; no clock.",
+     "Add `export * from \"./menuDaySlots\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuDaySlots.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": "packages/api-client/src/live.ts isOpenNow (hours may run past midnight)"
+   }
+  },
+  {
+   "id": "11-S27",
+   "title": "The before and after sides of one price change",
+   "story": "As the owner, I want the plates and open minutes of a dish split at the moment its price changed, so that the before-and-after check gets fair numbers.",
+   "acceptance": [
+    "Given a change of `veg-thali` at `2026-12-01T10:00:00+05:30`, a line of 3 plates on 25 Nov and a line of 2 plates on 5 Dec, when the sides are made, then before.plates is 3 and after.plates is 2.",
+    "Given a line of another dish, when the sides are made, then it is not counted on either side.",
+    "Given one slot from 09:00 to 11:00 IST on 1 Dec, when the sides are made, then 60 minutes go to before and 60 minutes go to after.",
+    "Given a sold-out window from 13:00 to 14:00 IST on 5 Dec inside a slot of 11:00 to 22:00, when the sides are made, then after.minutes is 600, not 660."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "11-S02",
+    "11-S07",
+    "11-S19"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuPriceSides.ts",
+     "packages/brain/src/menuPriceSides.test.ts"
+    ],
+    "exports": [
+     "menuPriceSidesOf(q: { dishId: string; changeAt: IsoTime; from: IsoTime; to: IsoTime }, lines: readonly MenuSaleLine[], slots: readonly { from: IsoTime; to: IsoTime }[], offWindows: readonly { from: IsoTime; to: IsoTime }[]): { before: MenuSide; after: MenuSide }"
+    ],
+    "tests_first": [
+     "'plates split at the change': 3 plates on 2026-11-25 and 2 on 2026-12-05 give before.plates 3, after.plates 2",
+     "'other dishes are left out': a paneer-roll line changes no count",
+     "'a slot across the change is cut in two': slot 09:00 to 11:00 on 1 Dec, change at 10:00, gives before.minutes 60 and after.minutes 60",
+     "'sold-out time is taken off': slot 11:00 to 22:00 on 5 Dec with off window 13:00 to 14:00 gives after.minutes 600"
+    ],
+    "steps": [
+     "Write the four tests. Run them and see them fail.",
+     "Write menuPriceSidesOf: before is [from, changeAt), after is [changeAt, to). Count plates of q.dishId lines by placedAt. Cut each slot to each side, then call menuOpenMinutesOf(sideSlots, offWindows) for minutes and days.",
+     "Add `export * from \"./menuPriceSides\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run npx tsx --test packages/brain/src/menuPriceSides.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S28",
+   "title": "Load the menu check for the admin Menu screen",
+   "story": "As the owner, I want one call that reads the sales, costs, ratings and price changes and gives the rows of the menu check, so that the Menu screen has one thing to show.",
+   "acceptance": [
+    "Given the sales read or the cost read answers null, when the check is loaded, then the answer is null.",
+    "Given the ratings read answers null, when the check is loaded, then rows still come back and every score is null.",
+    "Given 30 plates of `veg-thali` (name `Veg Thali`) at 12000 paise and a cost of 7800, when the check is loaded, then its row is a `star`, its name is `Veg Thali`, and its verdict is null because its price did not change.",
+    "Given a price change of `veg-thali` 3 days before now and minSideDays 7, when the check is loaded, then its verdict is `too_soon`."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "admin-ops",
+   "depends_on": [
+    "11-S03",
+    "11-S07",
+    "11-S09",
+    "11-S12",
+    "11-S22",
+    "11-S26",
+    "11-S27",
+    "6-S18",
+    "F1-S12",
+    "A1-S05"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "apps/admin-ops/src/brain/menuCheckLoad.ts",
+     "apps/admin-ops/src/brain/menuCheckLoad.test.ts"
+    ],
+    "exports": [
+     "loadMenuCheck(q: { now: IsoTime; kitchenId: string; opensAt: string | null; closesAt: string | null; menu: { dishId: string; name: string; pricePaise: number }[] }, r: { sales: typeof readMenuSales; ratings: typeof readMenuRatings; costs: typeof readDishCosts; changes: typeof readStateChanges }): Promise<{ rows: (MenuCheckRow & { name: string; verdict: MenuPriceVerdict | null })[] } | null>"
+    ],
+    "tests_first": [
+     "'a null sales read is null': r.sales answers null gives null; r.costs answers null gives null",
+     "'no ratings still gives rows': r.ratings answers null gives 1 row with score null",
+     "'a star with its name': the third acceptance numbers give rows[0] { dishId: 'veg-thali', name: 'Veg Thali', kind: 'star', verdict: null }",
+     "'a recent change is too_soon': r.changes gives one price_paise change 3 days before now; verdict 'too_soon'"
+    ],
+    "steps": [
+     "Write the four tests with fake readers (plain async functions). Run them and see them fail.",
+     "If apps/admin-ops/package.json has no `@goserve/brain`, add `\"@goserve/brain\": \"*\"` (a workspace link, not a new npm package).",
+     "Write loadMenuCheck: window is now minus MENU_PARAMS.windowDays to now. Read sales, costs, ratings (null ratings become []). Call menuCheck. For each dish, read its changes and the kitchen's changes; if a price_paise change is in the window, make spans (menuPriceSpansOf), slots (menuDaySlotsOf), off windows (lostDemandWindows) and sides (menuPriceSidesOf) at the last change, then menuPriceCheck. Else verdict null.",
+     "ponytail: one change read per dish; fine for 15 dishes, one batch read when a kitchen has many more.",
+     "Run npx tsx --test apps/admin-ops/src/brain/menuCheckLoad.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S23",
+   "title": "Admin: the menu check list on the Menu screen",
+   "story": "As the owner, I want a list on the admin Menu screen with one row per dish from the menu check, so that once a week I see which dish needs me. It reuses the rows and tiles of the day's numbers screen.",
+   "acceptance": [
+    "Given every read gave null, when the screen opens, then the list shows the one line 'No menu check yet' and the screen looks as it does today.",
+    "Given 3 rows, when the list shows, then each row has the dish name and the text of menuRowText, and the rows are in order of plates, most first.",
+    "Given a price change of a listed dish, when the list shows, then its row also shows 'Before and after' with the verdict, or 'Too soon'."
+   ],
+   "size": "S",
+   "kind": "screen",
+   "app": "admin-ops",
+   "depends_on": [
+    "11-S16",
+    "11-S28"
+   ],
+   "needs_owner_yes": "pick one of two frames for the menu check row on the admin Menu screen",
+   "buildable_now": false,
+   "why_not_now": "A new row look on the admin Menu screen needs the owner's pick of frames first.",
+   "impl": {
+    "files": [
+     "apps/admin-ops/src/brain/MenuCheckList.tsx",
+     "apps/admin-ops/src/brain/MenuCheckList.test.tsx"
+    ],
+    "exports": [
+     "MenuCheckList(props: { rows: (MenuRowView & { dishId: string; name: string; price?: string })[] | null; windowDays: number }): JSX.Element"
+    ],
+    "tests_first": [
+     "'null is one quiet line': rows null renders 'No menu check yet' and nothing else",
+     "'rows by plates': 3 rows render in plates order with menuRowText's words",
+     "'a price verdict shows': a row with price 'Before and after: fell' renders that text"
+    ],
+    "steps": [
+     "After the frame pick: write the three tests with renderToStaticMarkup, as in AdminNumbers.test.tsx. See them fail.",
+     "Write MenuCheckList with useInk and adminLayout, as AdminNumbers does. Mount it in AdminMenu.tsx under the dish list, fed by loadMenuCheck (11-S28) in one effect.",
+     "Run npx tsx --test apps/admin-ops/src/brain/MenuCheckList.test.tsx, then npm test and npm run typecheck."
+    ],
+    "web_ref": "apps/admin-ops/src/screens/AdminNumbers.tsx (tiles and rows)"
+   }
+  },
+  {
+   "id": "11-S17",
+   "title": "Customer: a thumbs up or down for each dish",
+   "story": "As a customer, I want to give a thumbs up or down to each dish when I rate my order, so that the kitchen learns which dish to fix.",
+   "acceptance": [
+    "Given a delivered order with `Veg Thali` and `Raita`, when the rating sheet opens, then it shows 2 dish rows, each with a thumbs up and a thumbs down, and none is picked.",
+    "Given a thumbs down tapped on `Raita` and Send tapped, when the save ends, then one line is sent for `Raita` with liked false and none for `Veg Thali`.",
+    "Given the save answers null because the table is not there yet, when Send is tapped, then the order rating is still saved and no error shows."
+   ],
+   "size": "S",
+   "kind": "screen",
+   "app": "customer",
+   "depends_on": [
+    "A5-S15",
+    "11-S10",
+    "11-S24"
+   ],
+   "needs_owner_yes": "pick one of two or three frames for the dish rows in the rating sheet, and apply docs/ai-plan/sql/11/001_dish_thumbs.sql to the test server",
+   "buildable_now": false,
+   "why_not_now": "Needs A5's rating sheet (A5-S15), the owner's frame pick and 11-S10 applied.",
+   "impl": {
+    "files": [
+     "apps/customer/src/brain/DishThumbs.tsx",
+     "apps/customer/src/brain/DishThumbs.test.tsx"
+    ],
+    "exports": [
+     "DishThumbs(props: { dishes: { id: string; name: string }[]; picks: Record<string, boolean>; onPick: (dishId: string, liked: boolean | null) => void }): JSX.Element"
+    ],
+    "tests_first": [
+     "'two rows, none picked': dishes Veg Thali and Raita render 2 rows, each with a thumbs up and a thumbs down, no pressed state",
+     "'only picked dishes are sent': a down on Raita then Send calls saveDishThumbs('o-1', [{ dishId: 'raita', liked: false }])",
+     "'null from the save is quiet': saveDishThumbs answers null; the order rating save still runs and no error text renders"
+    ],
+    "steps": [
+     "After the frame pick: write the three tests with renderToStaticMarkup, as in apps/admin-ops/src/screens/AdminNumbers.test.tsx. See them fail.",
+     "Write DishThumbs with @goserve/ui-components; the sheet of A5-S15 owns Send and calls saveDishThumbs.",
+     "Run npx tsx --test apps/customer/src/brain/DishThumbs.test.tsx, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "11-S25",
+   "title": "A real local model in the comment reader seat, on the box",
+   "story": "As the owner, I want a small local model on the box to sit in the comment reader seat in shadow, so that we learn from real comments whether it reads Hinglish better than the rule.",
+   "acceptance": [
+    "Given the owner's yes and a model of 1B or less, when it runs on menu_comment_golden@1, then its tag score, dish score and p95 time are written in docs/research/experiments.md.",
+    "Given the model scores below 0.80, or less than 0.10 above the rule, on the golden set, when the gate runs, then it stays in shadow.",
+    "Given the model passes, when the gate runs, then it still stays in shadow until 14 days of real comments and the owner's yes (F4-S15)."
+   ],
+   "size": "S",
+   "kind": "eval",
+   "app": "server",
+   "depends_on": [
+    "11-S18",
+    "11-S21",
+    "F4-S08",
+    "F4-S15"
+   ],
+   "needs_owner_yes": "run a local model of 1B or less on the Oracle box for this seat",
+   "buildable_now": false,
+   "why_not_now": "Needs a real model run on the box and the owner's yes. No model call is made tonight.",
+   "impl": {
+    "files": [
+     "packages/brain/src/menuCommentLocal.ts",
+     "packages/brain/src/menuCommentLocal.test.ts"
+    ],
+    "exports": [
+     "menuCommentLocal(send: (prompt: string) => Promise<string>, version: string): Adviser<MenuCommentSeen, MenuCommentChose>  // send is passed in; brain makes no network call"
+    ],
+    "tests_first": [
+     "'a good reply is parsed': send answers '{\"dishId\":null,\"tag\":\"cold\"}' gives { dishId: null, tag: 'cold' }",
+     "'a broken reply is null': send answers 'cold food' gives null",
+     "'the prompt has no digit': the prompt send gets for 'call 98765 43210' has no digit"
+    ],
+    "steps": [
+     "After the owner's yes: write the three tests with a fake send. See them fail.",
+     "Write menuCommentLocal: one prompt with the dish list and the tag list, ask for JSON only, parse it, null on any error.",
+     "On the box: run goldenRun (F4-S08) with menuCommentRead as the rule; write the row in docs/research/experiments.md.",
+     "Run npx tsx --test packages/brain/src/menuCommentLocal.test.ts, then npm test and npm run typecheck."
+    ],
+    "web_ref": ""
+   }
+  }
+ ],
+ "architecture": {
+  "summary": "All menu maths is pure TypeScript in packages/brain, one small file per idea, each read by one decision function, menuCheck(seen, params). Its numbers live in one frozen params object, MENU_PARAMS (menu_check@1); a change is a new version and one revert undoes it. Two api-client reads (sales from orders, ratings through a proposed admin function) and one write (dish thumbs) answer null until their table or function exists, so the screen says 'No menu check yet' and never shows a made-up number. The comment reader is a keyword rule that names the dish and takes the tag from A5's rule; a model may only sit beside it in shadow, through F4's seat, scored on a 40-case made-up golden set. The app never changes a price: a suggestion is words for the owner.",
+  "data": [
+   "MenuParams, MENU_PARAMS (menu_check@1): packages/brain/src/menu.params.ts. Owner: 11",
+   "MenuSaleLine { kitchenId, placedAt, dishId, plates, pricePaise }, MenuDishTotal: menuWindow.ts. Owner: 11",
+   "MenuPriceSpan { from, to, pricePaise }: menuPriceSpans.ts, read from StateChange (F1-S02), rows of state_changes (F1-S10, F1-S12). Owner: F1 for the record, 11 for the spans",
+   "MenuKept, menuKeptOf: menuKept.ts; reads DishCost and dishCostOn (6-S04), rows of dish_costs (6-S06, 6-S18). Owner: 6 for cost, 11 for kept",
+   "MenuKind star | workhorse | puzzle | weak | too_few | no_cost: menuKinds.ts. Owner: 11",
+   "MenuRatingRow { orderId, kitchenId, ratedAt, foodScore, comment, dishIds }: menuRatingsSpread.ts. Owner: 11",
+   "MenuPriceVerdict rose | fell | about_same | too_soon, MenuSide: menuPriceCheck.ts; open minutes from lostDemandOpenMinutes (A1-S06). Owner: 11",
+   "MenuSay try_price | fix_the_food | think_of_dropping | show_it_more | keep | wait: menuSuggest.ts. Owner: 11",
+   "MenuCheckSeen, MenuCheckRow, menuCheck: menuCheck.ts. Owner: 11",
+   "MenuCommentSeen, MenuCommentChose { dishId, tag }, MenuCommentCase: menuComment.ts; tag codes are A5 tags-v1 food codes plus 'none' (A5-S01). Owner: 11 for dish, A5 for tags",
+   "MENU_COMMENT_GOLDEN (menu_comment_golden@1): packages/brain/src/golden/menuComment.golden.ts. Owner: 11",
+   "MENU_COMMENT_CARD: menuCommentCard.ts, an AdviserCard (F4-S07). Owner: 11",
+   "Read today: orders.id, kitchen_id, created_at, status, items[{ menu_item_id, qty, price_paise }] (web MA/0001; native OrderLine). No person column is read",
+   "Read today, server only: order_ratings.order_id, food_score (may be null), comment, kitchen_id, created_at, updated_at (web 20261028020000, 20261207120000)",
+   "New table, proposal: dish_thumbs (order_id, dish_id, kitchen_id, liked, tag, at), unique (order_id, dish_id), no customer column; function rate_my_dish_v1. docs/ai-plan/sql/11/001_dish_thumbs.sql. Owner: 11",
+   "New function, proposal: menu_ratings_read_v1(p_kitchen, p_from, p_to), admin only. docs/ai-plan/sql/11/002_menu_ratings_read.sql. Owner: 11",
+   "api-client: readMenuSales, readMenuRatings, saveDishThumbs in packages/api-client/src/brain/. Owner: 11",
+   "menuDaySlotsOf, menuPriceSidesOf (brain) and loadMenuCheck (apps/admin-ops/src/brain/menuCheckLoad.ts). Owner: 11"
+  ],
+  "flow": [
+   "1. The admin screen calls loadMenuCheck (11-S28). It asks readMenuSales (orders, 28 days), readMenuRatings (null until 11-S11 is applied), readDishCosts (6-S18) and readStateChanges (F1-S12) for each dish.",
+   "2. It builds MenuCheckSeen with now passed in, and calls menuCheck(seen, MENU_PARAMS).",
+   "3. menuCheck keeps lines inside windowDays, adds plates and paise (menuWindowOf), works out money kept per plate on each day's cost (menuKeptOf).",
+   "4. It places each dish in a kind (menuKindsOf), spreads order ratings to dishes (menuRatingsSpread) and pulls each dish's score toward the kitchen average (menuFoodScoreOf).",
+   "5. It gives one suggestion per dish (menuSuggest), with ruleVersion menu_check@1. No price is changed.",
+   "6. For a dish with a price change, menuPriceSpansOf finds the change, menuDaySlotsOf makes the open slots from the kitchen hours, lostDemandWindows (A1-S05) gives the sold-out and closed windows, menuPriceSidesOf splits plates and open minutes at the change, and menuPriceCheck gives rose, fell, about_same or too_soon.",
+   "7. The row words come from menuRowText; the list draws them (11-S23, after the frame pick).",
+   "8. A customer's thumbs go through saveDishThumbs to rate_my_dish_v1 (after 11-S10 is applied).",
+   "9. Each new comment is read by menuCommentRead (dish by keywords, tag by A5's rule). menuCommentSeat asks an adviser in shadow with digits removed; the rule's answer is used.",
+   "10. Rule and adviser are scored on MENU_COMMENT_GOLDEN by menuCommentScore and goldenRun (F4-S08). A model leaves shadow only through F4's gate and the owner's yes; the undo is a new seat version."
+  ],
+  "eval": {
+   "expected_output_format": "{ dishId: string | null, tag: string }, tag one of A5 tags-v1 food codes or 'none'",
+   "max_latency_ms": 5000,
+   "min_quality_score": "tag score 0.80 or more on menu_comment_golden@1 (40 made-up cases), and commentModelMargin 0.10 above menuCommentRead on the same set",
+   "cost_cap_per_call": "Rs 0: a local model of 1B or less on the Oracle box; a hosted call is refused for this seat",
+   "deterministic_fallback": "menuCommentRead, the keyword rule of 11-S13, which is always the answer used"
+  },
+  "radar": {
+   "need": "menu engineering classifier: put each dish in star, plowhorse, puzzle or dog from plates sold and money kept per plate",
+   "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need 'menu engineering classifier star plowhorse puzzle dog from plates sold and contribution margin per dish' --limit 6 found no repo; then gh search repos 'menu engineering' and --topic menu-engineering, and scout.py --repos on the top 3 (2026-12-11, formula 2026-10-25.1). Report in the scratchpad only; the lead merges the row into docs/research/repo-radar.md",
+   "top": [
+    {
+     "repo": "restaurant-menu-engineering/restaurant-menu-engineering",
+     "verdict": "skip",
+     "why": "Score 0 (raw 14): no licence, 2 stars; it is the source of a static reference site in Python and pandas, not a library we can call."
+    },
+    {
+     "repo": "zubair-trabzada/ai-restaurant-claude",
+     "verdict": "skip",
+     "why": "Score 0 (raw 19): a pack of coding-tool skills for restaurant marketing, no push for 205 days; not a library."
+    },
+    {
+     "repo": "Pranav-Hathwar/Menu_Engineering",
+     "verdict": "skip",
+     "why": "Score 0 (raw 13): a whole React and FastAPI app with no licence, 0 stars."
+    }
+   ],
+   "decision": "Nothing to adopt. We build the method ourselves in about 30 lines of TypeScript (menuKinds.ts), copying the published Kasavana and Smith rule from the industry rows. No new npm dependency."
+  }
+ },
+ "status": {
+  "planner": "done",
+  "architect": "done",
+  "review": "fixed"
+ }
+}

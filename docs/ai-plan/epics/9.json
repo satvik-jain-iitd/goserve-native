@@ -1,0 +1,1267 @@
+{
+  "id": "9",
+  "title": "Next-kitchen picker",
+  "group": "roadmap",
+  "stage": "Scale",
+  "needs_model": "none",
+  "problem": "Today we cannot say where the next kitchen should open. A person who opens the app from outside our area and does not tap \"Tell me when you come here\" leaves no trace. Only the people who tap are kept, in `area_requests`. So the owner would pick the next place by feel, and would open it with no guess of how many orders it gets on day one. A wrong place costs months of rent and a kitchen that cooks for nobody.",
+  "users": [
+    "owner"
+  ],
+  "outcome": {
+    "metric": "Orders per day in the first 30 days of the next kitchen, against the low and high numbers the picker guessed before it opened.",
+    "today": "Cannot be counted. No look from outside the area is kept, and no guess is made.",
+    "target": "Each candidate place has a ranked score and a day-one band. When the next kitchen opens, its real orders per day in the first 30 days are inside the band, and the miss is written down to tune the rate."
+  },
+  "industry": [
+    {
+      "who": "IIT Bombay, paper on dark store placement (Kewalramani and Khadilkar, arXiv 2312.11494, 2023)",
+      "what": "Places dark stores one at a time on a grid. Each new store takes the most customers it can serve inside the delivery time, then those customers are removed before the next pick. Tested only on made-up customer points.",
+      "source": "https://arxiv.org/html/2312.11494v1",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "Copy the idea of 'served demand is removed before the next pick': a pin a kitchen already serves scores 0. Skip the grid search and the route maths; with 3 to 5 candidate places a plain list score is enough."
+    },
+    {
+      "who": "CARTO, location data vendor (blog, worked example for a dark store)",
+      "what": "Draws a fixed 1 mile reach around each candidate site, counts app sign-ups inside it, and picks the set of sites that covers the most sign-ups. The example is a made-up city.",
+      "source": "https://carto.com/blog/geospatial-data-for-dark-store-site-selection",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "Use people who already wanted us (sign-ups, asks) as the demand, and a fixed reach around each site. Vendor claim; it does not decide anything alone. Our reach is the kitchen's own radius_m (2.5 km today)."
+    },
+    {
+      "who": "DoorDash, engineering blog and job posts (search results; full post returned 403)",
+      "what": "A real estate team picks new DashMart places through market checks and trade-offs. Their engineering blog estimates the reachable demand of a region before adding merchants. No post shows the exact method.",
+      "source": "https://careersatdoordash.com/?p=7101",
+      "tier": "A",
+      "confidence": 0.5,
+      "takeaway": "Even a big company keeps a human in the choice. The picker ranks and explains; the owner decides. We do not build a model."
+    },
+    {
+      "who": "Locale.ai, location analytics vendor (blog on cloud kitchens)",
+      "what": "Says a cloud kitchen should track the searches made within 5 km of it, including searches that found nothing.",
+      "source": "https://medium.com/locale-ai/operational-efficiency-for-cloud-kitchens-using-location-data-aab5f0a796b7",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "Agrees with keeping the silent looks, not only the asks. The owner's plan page is what asks for that record; this vendor row only agrees. The weight of a look against an ask stays a param we tune on our own data."
+    },
+    {
+      "who": "Rest of World, report on the Dunzo shutdown (2025), opposite view",
+      "what": "Dunzo grew to about 120 dark stores in 15 cities, costs rose fast, and it shut most of them. An early investor called the dark store push a misstep. Other reports on Indian quick commerce say: expand only where order density is already proven.",
+      "source": "https://restofworld.org/2025/dunzo-shutdown-india-quick-commerce/",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "A caution, not a rule. With the DoorDash row (tier A), it keeps the owner as the one who decides. The picker shows a low and high band and the pin counts, and the owner opens one kitchen at a time, only after asks are real."
+    }
+  ],
+  "scope_in": [
+    "The tunable numbers of the picker in one versioned params object: reach, weights of a look and an ask, days to look back, the privacy floor, and the ask-to-order rate.",
+    "One A1 line each time the customer sees \"no kitchen here\" (kind `not_served`, stage `look`, the pin). This is the missing record named on the plan page.",
+    "Per pin: how many people looked, how many asked, and how many looked but did not ask. Counts only, never a person.",
+    "A privacy floor: a pin with fewer than 3 people shows no numbers.",
+    "Is a pin already served by a kitchen. A served pin adds nothing to a new place.",
+    "A score for each candidate place, a ranked list, and rent per point of demand.",
+    "A day-one band of orders per day for a candidate place, and, after a kitchen opens, the real ask-to-order rate to tune it.",
+    "The day-one band kept as a diary line of kind `forecast`, so it can be scored later.",
+    "Plain sentences for the morning page.",
+    "Four server proposals: a function that gives the per-pin counts, a table of candidate places, its add and read functions, and (after the next kitchen opens) the asks and orders for our own rate. A fifth adds the Patna pin centres once the owner picks a source.",
+    "Reads and writes in api-client, a golden set of a made-up city, and the pin centres read from the web's own `pincodes` table."
+  ],
+  "scope_out": [
+    "The lost-demand line itself, its table, its save call and its once key: A1 (A1-S01, A1-S11, A1-S12, A1-S14). Epic 9 only calls it from the \"no kitchen here\" screen.",
+    "Keeping \"Tell me when you come here\" taps: `area_requests` already keeps them and the phone app saves them (`areaRequest`). Epic 9 reads the counts.",
+    "The forecast per slot of a running kitchen: epic 1. Epic 9 gives only a day-one band for a place with no kitchen yet.",
+    "How long a look line and an ask row are kept, and what the customer agreed to: F6. `area_requests` keeps a phone; epic 9 never reads it.",
+    "The diary shape and its save: F2. Showing the sentences each morning: F5. The nightly row check: F3.",
+    "Road distance and travel time from a candidate place: epic 3 owns road distance. Epic 9 uses straight-line reach, as `serviceability()` does today.",
+    "Rent deals, lease papers, census or income data, and outside map data: not in this plan. The owner types the rent of each candidate place.",
+    "Sending a message to the people who asked when the new kitchen opens: not in this plan. It needs consent (F6) and a push step.",
+    "A model of any kind. The picker is plain counts and a score. A look-alike model needs many cities of data we do not have.",
+    "Showing the sentences each morning is F5 (`extraCameIn` of F5-S09). Epic 9 only makes them."
+  ],
+  "depends_on": [
+    "A1",
+    "F1",
+    "F2",
+    "F6"
+  ],
+  "risks": [
+    "Very little data: a few dozen looks a month. Design: the score is plain counts, the day-one number is a band, and the rate is replaced by our own measured rate after the next kitchen opens.",
+    "Looks are noisy: one person opening the app ten times. Design: count distinct people per pin per window (A1's once key and `who` code), never raw opens.",
+    "Personal data: a look or ask is tied to a person and a place. Design: the server function gives counts per pin only, with no user id, phone or point; pins under 3 people show no numbers; F6 sets the keep time.",
+    "A pin has no centre point when nobody asked from it, and today the web `pincodes` table has no Patna pin at all (checked at d7bd1305). Design: 9-S16 reads `pincodes`; 9-S20 adds Patna once the owner picks a source; a pin with no centre is listed as 'no centre' and left out of the score, never guessed.",
+    "The owner may trust the rank too much. Design: each place shows its band, its pin counts and its rent, and the opposite-view note: open only where asks are real."
+  ],
+  "definition_of_done": [
+    "Opening the app at a place no kitchen serves leaves one look line on the test server, once per pin.",
+    "For a date range, the owner can see per pin: looked, asked, and looked but did not ask, with small pins hidden.",
+    "For each candidate place the owner typed, there is a score, a rank, rent per point and a day-one band of orders per day.",
+    "The golden set of a made-up city gives the expected rank and band, and `npm test` passes.",
+    "After the next kitchen opens, the real ask-to-order rate can be worked out from 30 days of orders."
+  ],
+  "stories": [
+    {
+      "id": "9-S01",
+      "title": "The picker numbers, version 1",
+      "story": "As the owner, I want every number of the picker in one versioned object, so that a change to a weight is a new version and never a hidden edit.",
+      "acceptance": [
+        "Given the params version `next_kitchen@1`, when it is read, then it holds reach 2500 m, look weight 1, ask weight 3, look-back 60 days, half-life 30 days, privacy floor 3 people, ask-to-order rate low 0.10, mid 0.20 and high 0.30, 4 orders per customer in the first 30 days, trust at 10 people, 10 asks for our own rate, a kitchen radius of 3000 m when the kitchen has none, and the pilot box 25.4 to 25.8 north, 84.9 to 85.4 east.",
+        "Given a copy with ask weight 0, when it is checked, then it is refused with the reason `ask weight must be above 0`.",
+        "Given a copy with rate low 0.30 and rate high 0.10, when it is checked, then it is refused with the reason `rate low must not be above rate high`.",
+        "Given a copy with privacy floor 1, when it is checked, then it is refused with the reason `privacy floor must be 3 or more`.",
+        "Given the shipped object, when code tries to change a number, then the number stays the same, because the object is frozen."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchen.params.ts",
+          "packages/brain/src/nextKitchen.params.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenParams = Readonly<{ version: string; reachM: number; lookWeight: number; askWeight: number; lookBackDays: number; halfLifeDays: number; privacyFloor: number; rateLow: number; rateMid: number; rateHigh: number; ordersPerCustomer: number; firstDays: number; minPeopleToTrust: number; minAsksForRate: number; kitchenRadiusDefaultM: number; pilotBox: Readonly<{ south: number; north: number; west: number; east: number }> }>  // written by hand, not typeof (architecture.md 2.5); same shape as Params, so no F2 story is needed",
+          "const NEXT_KITCHEN_PARAMS: NextKitchenParams  // Object.freeze({ version: 'next_kitchen@1', reachM: 2500, lookWeight: 1, askWeight: 3, lookBackDays: 60, halfLifeDays: 30, privacyFloor: 3, rateLow: 0.1, rateMid: 0.2, rateHigh: 0.3, ordersPerCustomer: 4, firstDays: 30, minPeopleToTrust: 10, minAsksForRate: 10, kitchenRadiusDefaultM: 3000, pilotBox: Object.freeze({ south: 25.4, north: 25.8, west: 84.9, east: 85.4 }) })",
+          "function nextKitchenParamsCheck(p: NextKitchenParams): string[]  // the reasons; empty means good"
+        ],
+        "tests_first": [
+          "'version 1 holds the agreed numbers': deepEqual NEXT_KITCHEN_PARAMS to the object in exports; assert.match(version, /^[a-z][a-z0-9_]*@[0-9]+$/).",
+          "'an ask must weigh more than nothing': nextKitchenParamsCheck({ ...NEXT_KITCHEN_PARAMS, askWeight: 0 }) includes 'ask weight must be above 0'.",
+          "'the rates must go up': rateLow 0.3, rateHigh 0.1 gives 'rate low must not be above rate high'. Also rateMid 0.5 with high 0.3 gives 'rate mid must be between low and high'.",
+          "'the privacy floor is 3 or more': privacyFloor 1 gives 'privacy floor must be 3 or more'.",
+          "'the shipped numbers are good and frozen': nextKitchenParamsCheck(NEXT_KITCHEN_PARAMS) deepEquals []; Object.isFrozen(NEXT_KITCHEN_PARAMS) and Object.isFrozen(NEXT_KITCHEN_PARAMS.pilotBox) are true."
+        ],
+        "steps": [
+          "Write nextKitchen.params.test.ts with the five tests. Run it and see each fail.",
+          "Write nextKitchen.params.ts: the type, the frozen object, and the check as a list of `if` lines that push a reason. Each number has a short comment on where it came from (reach: the pilot kitchen's 2.5 km; 3000: web radius_m default, MS/20261027150000_serviceability.sql:4).",
+          "Add `export * from \"./nextKitchen.params\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchen.params.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web supabase/migrations/20261027150000_serviceability.sql:4 (radius_m default 3000, d7bd1305); architecture.md 2.5 (versioned params)"
+      }
+    },
+    {
+      "id": "9-S02",
+      "title": "Looked, asked, and looked but did not ask, per pin",
+      "story": "As the owner, I want to count per pin how many people looked and how many asked, so that I see the silent demand the plan page says we miss.",
+      "acceptance": [
+        "Given pin `800013` with looks from people `a`, `b`, `c` and an ask from `a`, all on 11 Dec, when the pins are counted, then `800013` has one row for 11 Dec with looked-not-asked 2 and askers 1, so lookers 3.",
+        "Given person `b` looked at pin `800013` five times, when the pins are counted, then `b` is counted once, on the India day of `b`'s newest look.",
+        "Given person `d` asked at pin `800020` but has no look line, when the pins are counted, then `800020` has askers 1 and looked-not-asked 0, so lookers 1, because an ask is also a look.",
+        "Given a line with no pin or a pin that is not six digits, when the pins are counted, then it is left out and the other pins still come back.",
+        "Given any input, when the pins are counted, then no row holds a `who` value; a row has only pin, day, looked-not-asked and askers."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S01",
+        "F1-S18",
+        "A1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenPinDays.ts",
+          "packages/brain/src/nextKitchenPinDays.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenEvent = { pin: string | null; who: string; at: IsoTime; asked: boolean }  // a look line (A1 kind not_served, stage look) or an area_requests ask",
+          "type NextKitchenPinDay = { pin: string; day: IstDay; lookedNotAsked: number; askers: number }  // counts only; the same shape the server sends (9-S14)",
+          "function nextKitchenPinDays(events: readonly NextKitchenEvent[]): NextKitchenPinDay[]  // sorted by pin, then day"
+        ],
+        "tests_first": [
+          "Builder: `ev(o: Partial<NextKitchenEvent>)` with defaults { pin: '800013', who: 'a', at: '2026-12-11T05:00:00.000Z', asked: false }.",
+          "'one person, one count, an ask beats a look': events a look, b look, c look, a ask: deepEqual [{ pin: '800013', day: '2026-12-11', lookedNotAsked: 2, askers: 1 }].",
+          "'five looks of one person are one': b looks at 05:00, 06:00, 07:00 and on 10 Dec, plus 12 Dec 04:00Z: one person, counted on day '2026-12-12'.",
+          "'an ask alone is also a look': d asked at 800020: [{ pin: '800020', day: '2026-12-11', lookedNotAsked: 0, askers: 1 }].",
+          "'a line with no pin is left out': pin null and pin '80001' are dropped; pin '800013' still comes back.",
+          "'no who in the answer': every row has exactly the keys pin, day, lookedNotAsked, askers (Object.keys sorted)."
+        ],
+        "steps": [
+          "Write nextKitchenPinDays.test.ts. Run it and see each test fail.",
+          "Write nextKitchenPinDays.ts: drop events whose pin fails /^[0-9]{6}$/; group by `${pin}|${who}` keeping the newest `at` and `asked ||= e.asked`; then count per `${pin}|${istDayOf(newest)}` (istDayOf from ./time, F1-S18). This is the reference for the SQL of 9-S14; a reader checks the SQL against it.",
+          "Add `export * from \"./nextKitchenPinDays\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenPinDays.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web supabase/migrations/20261108230000_area_requests.sql:3-11 (one ask per person and pin, d7bd1305)"
+      }
+    },
+    {
+      "id": "9-S03",
+      "title": "Totals per pin, and hide a pin with fewer than 3 people",
+      "story": "As a customer, I want a pin with very few people to show no numbers, so that nobody can tell that I asked from my street.",
+      "acceptance": [
+        "Given pin `800014` with 2 lookers and floor 3, when the pins are made safe to show, then `800014` shows `fewer than 3` and no counts.",
+        "Given pin `800013` with rows on two days that add up to 3 lookers, 1 asker and 2 looked-not-asked, when the pins are made safe to show, then its three counts show as they are.",
+        "Given any pin, when it is made safe to show, then the answer holds only the pin and either the three counts or the words `fewer than 3`, and no `who`, day or time."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenPins.ts",
+          "packages/brain/src/nextKitchenPins.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenPin = { pin: string; lookers: number; askers: number; lookedNotAsked: number; hidden: boolean }  // the full totals; used inside brain for the score",
+          "type NextKitchenPinShow = { pin: string; lookers: number; askers: number; lookedNotAsked: number } | { pin: string; hidden: 'fewer than 3' }",
+          "function nextKitchenPins(days: readonly NextKitchenPinDay[], p: NextKitchenParams): NextKitchenPin[]  // sorted by lookers, most first, then pin",
+          "function nextKitchenPinShow(pin: NextKitchenPin): NextKitchenPinShow"
+        ],
+        "tests_first": [
+          "'a small pin shows no counts': rows for 800014 with lookedNotAsked 1, askers 1: nextKitchenPins gives hidden true; nextKitchenPinShow deepEquals { pin: '800014', hidden: 'fewer than 3' }.",
+          "'a pin at the floor shows its counts': 800013 rows { day 10 Dec, lna 1, askers 1 } and { day 11 Dec, lna 1, askers 0 }: show deepEquals { pin: '800013', lookers: 3, askers: 1, lookedNotAsked: 2 }.",
+          "'only the pin and the counts': Object.keys of each shown answer is a subset of ['pin', 'lookers', 'askers', 'lookedNotAsked', 'hidden'].",
+          "'the floor is a param': with privacyFloor 5, the 3-person pin is hidden."
+        ],
+        "steps": [
+          "Write nextKitchenPins.test.ts. Run it and see it fail.",
+          "Write nextKitchenPins.ts: sum lookedNotAsked and askers per pin; lookers = both; hidden = lookers < p.privacyFloor. The hidden words are the fixed string `fewer than 3`. ponytail: the words say 3 even if the floor param changes; change the words with the floor.",
+          "Add `export * from \"./nextKitchenPins\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenPins.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S04",
+      "title": "The demand score of one pin, newer counts more",
+      "story": "As the owner, I want one demand score per pin where an ask counts more than a look and an old look counts less, so that pins can be compared on one number.",
+      "acceptance": [
+        "Given pin `800013` with 2 looked-not-asked and 1 asker, all today, look weight 1 and ask weight 3, when it is scored, then the score is 5.",
+        "Given one ask made 30 days ago and half-life 30 days, when it is scored, then it adds 1.5, half of 3.",
+        "Given one ask made 61 days ago and look-back 60 days, when it is scored, then it adds 0. An ask made 60 days ago still counts.",
+        "Given the time `now` is passed in as `2026-12-11T10:00:00+05:30`, when the same pin is scored twice, then the two scores are the same, because the score never reads a clock."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S02",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenPinScore.ts",
+          "packages/brain/src/nextKitchenPinScore.test.ts"
+        ],
+        "exports": [
+          "function nextKitchenPinScore(days: readonly NextKitchenPinDay[], now: IsoTime, p: NextKitchenParams): number  // the sum over the pin's rows; rounded to 2 decimals"
+        ],
+        "tests_first": [
+          "NOW = '2026-12-11T10:00:00+05:30'. Builder `d(day, lna, askers)`.",
+          "'an ask weighs 3 and a look 1': [d('2026-12-11', 2, 1)] gives 5.",
+          "'a 30 day old ask is worth half': [d('2026-11-11', 0, 1)] gives 1.5.",
+          "'older than the look-back adds nothing': [d('2026-10-11', 0, 1)] (61 days) gives 0; [d('2026-10-12', 0, 1)] (60 days) gives 0.75.",
+          "'a future day counts as today': [d('2026-12-12', 0, 1)] gives 3.",
+          "'the same input gives the same score': two calls deepEqual."
+        ],
+        "steps": [
+          "Write nextKitchenPinScore.test.ts. Run it and see it fail.",
+          "Write nextKitchenPinScore.ts: today = istDayOf(now) (F1-S18). age = max(0, (Date.parse(`${today}T00:00:00+05:30`) - Date.parse(`${day}T00:00:00+05:30`)) / 86400000). Skip when age > p.lookBackDays. Add (lna * p.lookWeight + askers * p.askWeight) * 0.5 ** (age / p.halfLifeDays). Round with Math.round(x * 100) / 100.",
+          "Add `export * from \"./nextKitchenPinScore\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenPinScore.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S05",
+      "title": "Is a pin already served",
+      "story": "As the owner, I want a pin that a kitchen already serves to add nothing to a new place, so that a new kitchen is not put on top of the old one.",
+      "acceptance": [
+        "Given a kitchen with `pin_codes` `[\"800001\"]`, when pin `800001` is checked, then it is `served`.",
+        "Given a kitchen at 25.612, 85.1215 with radius 2500 m and a pin centre 1.2 km away, when the pin is checked, then it is `served`.",
+        "Given the same kitchen and a pin centre 4.0 km away that is not in its list, when the pin is checked, then it is `unserved`.",
+        "Given a pin with no centre that is not in any list, when it is checked, then the answer is `unknown`, not served and not unserved.",
+        "Given a kitchen with no radius, when a pin centre 2.8 km away is checked, then it is `served`, because the radius is 3000 m when not set, as the app's `servesPlace` does."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenServed.ts",
+          "packages/brain/src/nextKitchenServed.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenPoint = { lat: number; lng: number }",
+          "type NextKitchenKitchen = { id: string; pinCodes: readonly string[]; lat: number | null; lng: number | null; radiusM: number | null }",
+          "type NextKitchenServed = 'served' | 'unserved' | 'unknown'",
+          "function nextKitchenMetres(a: NextKitchenPoint, b: NextKitchenPoint): number  // haversine, R = 6371008.8 m, not rounded",
+          "function nextKitchenServed(pin: string, centre: NextKitchenPoint | null, kitchens: readonly NextKitchenKitchen[], p: NextKitchenParams): NextKitchenServed"
+        ],
+        "tests_first": [
+          "K = { id: 'k1', pinCodes: ['800001'], lat: 25.612, lng: 85.1215, radiusM: 2500 }. A point d km north is { lat: 25.612 + d / 111.195, lng: 85.1215 }.",
+          "'a pin in the list is served': nextKitchenServed('800001', null, [K], P) is 'served'.",
+          "'a centre inside the radius is served': 1.2 km north gives 'served'.",
+          "'a centre outside is unserved': 4.0 km north, pin '800020', gives 'unserved'.",
+          "'no centre and no list is unknown': ('800020', null, [K]) gives 'unknown'.",
+          "'no radius means 3000 m': radiusM null, 2.8 km gives 'served'; 3.2 km gives 'unserved'. Also a kitchen with lat null is matched by its list only.",
+          "'the distance is right': nextKitchenMetres of 0.01 degree of latitude is 1111.95 m within 0.1."
+        ],
+        "steps": [
+          "Write nextKitchenServed.test.ts. Run it and see it fail.",
+          "Write nextKitchenServed.ts. Copy the formula of metresApart in packages/api-client/src/live.ts:146-148 with a comment (brain imports no package; A3, F1 and F3 make the same copy). served when any kitchen lists the pin, or the centre is within (k.radiusM ?? p.kitchenRadiusDefaultM) of a kitchen with lat and lng. Else unknown when centre is null, else unserved. ponytail: a fifth copy of the haversine; one brain geo file is a later clean-up.",
+          "Add `export * from \"./nextKitchenServed\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenServed.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/live.ts:146-150 (servesPlace: pin in the list, or inside radius_m, 3000 when not set; web lib/area.ts, story 1102)"
+      }
+    },
+    {
+      "id": "9-S06",
+      "title": "The score of one candidate place",
+      "story": "As the owner, I want each candidate place to add up the demand of the unserved pins within its reach, so that I see how much waiting demand it would catch.",
+      "acceptance": [
+        "Given place `Kankarbagh` and unserved pins `800020` (score 6, 1.1 km away) and `800026` (score 4, 2.0 km away), with reach 2500 m, when it is scored, then the score is 10 and both pins are listed with their metres.",
+        "Given a pin with score 9 at 3.1 km, when the same place is scored, then that pin is left out and the score stays 10.",
+        "Given a pin within reach that a kitchen already serves, or whose served state is `unknown`, when the place is scored, then that pin adds 0 and is not listed.",
+        "Given a pin within reach that shows `fewer than 3`, when the place is scored, then its score still counts but its own counts are not listed.",
+        "Given the pins in reach, when the place is scored, then it also carries the sum of askers and of looked-not-asked, for the band (9-S08)."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S03",
+        "9-S04",
+        "9-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenPlaceScore.ts",
+          "packages/brain/src/nextKitchenPlaceScore.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenPlace = { id: string; name: string; lat: number; lng: number; rentPaise: number }",
+          "type NextKitchenPinIn = { pin: NextKitchenPin; centre: NextKitchenPoint; served: NextKitchenServed; score: number }",
+          "type NextKitchenPlacePin = { pin: string; metres: number; score: number; show: NextKitchenPinShow }",
+          "type NextKitchenPlaceScore = { placeId: string; name: string; rentPaise: number; score: number; askers: number; lookedNotAsked: number; pins: NextKitchenPlacePin[] }",
+          "function nextKitchenPlaceScore(place: NextKitchenPlace, pins: readonly NextKitchenPinIn[], p: NextKitchenParams): NextKitchenPlaceScore"
+        ],
+        "tests_first": [
+          "Place KB = { id: 'p1', name: 'Kankarbagh', lat: 25.6, lng: 85.2, rentPaise: 3000000 }. A pin d km north of it has centre { lat: 25.6 + d / 111.195, lng: 85.2 }.",
+          "'it adds the unserved pins in reach': 800020 (score 6, 1.1 km) and 800026 (score 4, 2.0 km): score 10; pins listed in that order with metres rounded to whole numbers (1100 and 2000, within 1).",
+          "'a pin out of reach is left out': add 800030 (score 9, 3.1 km): score still 10, 2 pins.",
+          "'a served or unknown pin adds nothing': 800031 served, score 8, 0.5 km: score 10, not listed.",
+          "'a small pin counts but shows no counts': 800032 hidden, score 2, 1.0 km: score 12; its show is { pin: '800032', hidden: 'fewer than 3' }.",
+          "'the people in reach are summed': askers and lookedNotAsked are the sums over the counted pins, hidden ones included."
+        ],
+        "steps": [
+          "Write nextKitchenPlaceScore.test.ts. Run it and see it fail.",
+          "Write nextKitchenPlaceScore.ts: keep pins with served === 'unserved' and nextKitchenMetres(place, centre) <= p.reachM; sort by metres; sum scores (round 2 decimals); show = nextKitchenPinShow(pin.pin). Served pins score 0: this is the 'served demand is removed' idea of the IIT Bombay paper.",
+          "Add `export * from \"./nextKitchenPlaceScore\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenPlaceScore.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S07",
+      "title": "Rank the candidate places",
+      "story": "As the owner, I want the candidate places in order of score, with the rent for each point of demand, so that I compare places on money too.",
+      "acceptance": [
+        "Given places `A` score 10, `B` score 14 and `C` score 6, when they are ranked, then the order is `B`, `A`, `C`, with rank 1, 2 and 3.",
+        "Given `A` and `B` both score 10 and rent Rs 30,000 and Rs 25,000 a month, when they are ranked, then `B` comes first.",
+        "Given `A` with score 10 and rent Rs 30,000 a month (3000000 paise), when it is ranked, then its rent per point is Rs 3,000 (300000 paise).",
+        "Given a place with score 0, when it is ranked, then it is last and its rent per point is `null`, not a divide by zero."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenRank.ts",
+          "packages/brain/src/nextKitchenRank.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenRanked = NextKitchenPlaceScore & { rank: number; rentPerPointPaise: number | null }",
+          "function nextKitchenRank(places: readonly NextKitchenPlaceScore[]): NextKitchenRanked[]"
+        ],
+        "tests_first": [
+          "Builder `pl(name, score, rentPaise = 3000000)` gives a NextKitchenPlaceScore with no pins.",
+          "'the highest score is first': A 10, B 14, C 6 gives names ['B', 'A', 'C'] and ranks [1, 2, 3].",
+          "'a tie goes to the cheaper rent per point': A 10 at 3000000, B 10 at 2500000 gives B first.",
+          "'rent per point': A 10 at 3000000 gives rentPerPointPaise 300000.",
+          "'score 0 is last with no rent per point': Z 0 gives rentPerPointPaise null and the last rank."
+        ],
+        "steps": [
+          "Write nextKitchenRank.test.ts. Run it and see it fail.",
+          "Write nextKitchenRank.ts: rentPerPointPaise = score > 0 ? Math.round(rentPaise / score) : null. Sort by score down, then rent per point up (null last), then name. Add rank from 1. Do not change the input list.",
+          "Add `export * from \"./nextKitchenRank\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenRank.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S08",
+      "title": "A day-one band of orders per day",
+      "story": "As the owner, I want a low and a high number of orders per day for the first 30 days of a candidate place, so that I open with a forecast on day one, as the plan's Scale goal says.",
+      "acceptance": [
+        "Given 20 askers and 40 looked-not-asked within reach, look weight 1, ask weight 3, rates 0.10, 0.20 and 0.30, and 4 orders per customer in 30 days, when the band is made, then the people count is 33.33 (20 plus 40 times 1/3), the customers are 3.33, 6.67 and 10, and the orders per day are 0.44 low, 0.89 mid and 1.33 high.",
+        "Given 0 askers and 0 lookers, when the band is made, then low, mid and high are 0 and the band says `no demand seen`.",
+        "Given fewer than 10 people in reach, when the band is made, then it carries the note `too few to trust`.",
+        "Given the same inputs and params, when the band is made twice, then both answers are the same and carry the rule version `next_kitchen@1`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenBand.ts",
+          "packages/brain/src/nextKitchenBand.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenBandSeen = { now: IsoTime; place: string; askers: number; lookedNotAsked: number }  // place is the place id",
+          "type NextKitchenBandChose = { people: number; lo: number; mid: number; hi: number; note: 'no demand seen' | 'too few to trust' | null }",
+          "function nextKitchenBand(seen: NextKitchenBandSeen, p: NextKitchenParams): { chose: NextKitchenBandChose; ruleVersion: string }  // the Decide shape of F2, written out"
+        ],
+        "tests_first": [
+          "'the worked example': askers 20, lookedNotAsked 40 gives chose { people: 33.33, lo: 0.44, mid: 0.89, hi: 1.33, note: null } and ruleVersion 'next_kitchen@1'.",
+          "'no demand': 0 and 0 gives { people: 0, lo: 0, mid: 0, hi: 0, note: 'no demand seen' }.",
+          "'too few to trust': askers 3, lookedNotAsked 6 (people 5) gives note 'too few to trust'.",
+          "'the same input gives the same band': two calls deepEqual."
+        ],
+        "steps": [
+          "Write nextKitchenBand.test.ts. Run it and see it fail.",
+          "Write nextKitchenBand.ts: people = askers + lookedNotAsked * p.lookWeight / p.askWeight. perDay(rate) = people * rate * p.ordersPerCustomer / p.firstDays. Round people and each number to 2 decimals. note: people === 0 ? 'no demand seen' : people < p.minPeopleToTrust ? 'too few to trust' : null. ruleVersion = p.version. It reads no clock; `now` is kept so the diary has it.",
+          "Add `export * from \"./nextKitchenBand\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenBand.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S09",
+      "title": "Our own ask-to-order rate after a kitchen opens",
+      "story": "As the owner, I want the share of people who asked and then ordered in the first 30 days of a new kitchen, so that the next band uses our own rate, not a guess.",
+      "acceptance": [
+        "Given 25 people who asked at pins the new kitchen serves, before its open day, and 6 of them who ordered within 30 days of it, when the rate is worked out, then it is 0.24.",
+        "Given only 8 people who asked, when the rate is worked out, then the answer is null with the reason `fewer than 10 asks`.",
+        "Given a rate of 0.24, when the new params are proposed, then a new version `next_kitchen@2` is returned with mid 0.24, and `next_kitchen@1` is not changed.",
+        "Given an order placed 31 days after the open day, when the rate is worked out, then that order is not counted.",
+        "Given a person who asked after the open day, when the rate is worked out, then that person is not counted as an asker."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenOwnRate.ts",
+          "packages/brain/src/nextKitchenOwnRate.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenOwnRateSeen = { openAt: IsoTime; asks: readonly { who: string; at: IsoTime }[]; orders: readonly { who: string; at: IsoTime }[] }  // who is the short server code (9-S21), never a login id",
+          "function nextKitchenOwnRate(x: NextKitchenOwnRateSeen, p: NextKitchenParams): { rate: number; asked: number; ordered: number } | { rate: null; reason: string }",
+          "function nextKitchenParamsWithRate(p: NextKitchenParams, rate: number): NextKitchenParams  // a new frozen object, version number plus one"
+        ],
+        "tests_first": [
+          "OPEN = '2026-12-01T05:30:00.000Z'. Asks at '2026-11-20T05:30:00.000Z' for who 'w01' to 'w25'; orders for 'w01' to 'w06' at '2026-12-10T05:30:00.000Z'.",
+          "'the rate is ordered over asked': gives { rate: 0.24, asked: 25, ordered: 6 }.",
+          "'too few asks': 8 asks gives { rate: null, reason: 'fewer than 10 asks' }.",
+          "'a late order does not count': w07 orders at '2027-01-01T05:31:00.000Z' (31 days after): ordered stays 6. An order one minute before 30 days counts.",
+          "'a late ask does not count': w26 asks at '2026-12-02T05:30:00.000Z' and orders: asked stays 25.",
+          "'a new version, the old one kept': nextKitchenParamsWithRate(NEXT_KITCHEN_PARAMS, 0.24) has version 'next_kitchen@2' and rateMid 0.24; NEXT_KITCHEN_PARAMS.rateMid is still 0.2; the result is frozen. A rate 0.4 also moves rateHigh to 0.4, so low <= mid <= high and nextKitchenParamsCheck gives []."
+        ],
+        "steps": [
+          "Write nextKitchenOwnRate.test.ts. Run it and see it fail.",
+          "Write nextKitchenOwnRate.ts: askers = distinct who with an ask before openAt. ordered = askers with an order at >= openAt and < openAt + p.firstDays days (Date.parse math). asked < p.minAsksForRate gives the reason. rate rounded to 2 decimals. The new params: version via `p.version.replace(/@(\\d+)$/, (_, n) => `@${Number(n) + 1}`)`, rateMid = rate, rateLow = min(rateLow, rate), rateHigh = max(rateHigh, rate), then Object.freeze. The function only proposes; the owner's yes is the commit that ships it (architecture.md 2.5).",
+          "Add `export * from \"./nextKitchenOwnRate\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenOwnRate.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S10",
+      "title": "The day-one band as a diary line",
+      "story": "As the owner, I want each day-one band kept as a diary line, so that it can be scored against the real orders after the kitchen opens.",
+      "acceptance": [
+        "Given place `p1` and its band 3 low, 6 mid, 10 high at `2026-12-11T10:00:00+05:30`, when the line is made, then its kind is `forecast`, `seen` has the place id, the pin list and the people count, `chose` has the three numbers, and `ruleVersion` is `next_kitchen@1`.",
+        "Given the same place and band made twice on the same day, at 10:00 and at 18:00, when the lines are made, then both have the same id, `forecast:place:p1:2026-12-11`.",
+        "Given any input, when the line is made, then F2's `diaryGuard` finds no problem: it has no person id, phone, name or map point. The place is named by its id only, because the word `name` is refused."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S08",
+        "F2-S01",
+        "F2-S05",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenDiary.ts",
+          "packages/brain/src/nextKitchenDiary.test.ts"
+        ],
+        "exports": [
+          "function nextKitchenDiaryLine(seen: NextKitchenBandSeen, pins: readonly string[], band: { chose: NextKitchenBandChose; ruleVersion: string }): DecisionLine | DiaryRefused"
+        ],
+        "tests_first": [
+          "SEEN = { now: '2026-12-11T10:00:00+05:30', place: 'p1', askers: 20, lookedNotAsked: 40 }; band chose { people: 33.33, lo: 3, mid: 6, hi: 10, note: null }, ruleVersion 'next_kitchen@1'.",
+          "'a forecast line with the place, the pins and the band': kind 'forecast'; seen deepEquals { now, place: 'p1', pins: ['800020', '800026'], people: 33.33, askers: 20, lookedNotAsked: 40 }; chose deepEquals { lo: 3, mid: 6, hi: 10, note: null }; ruleVersion 'next_kitchen@1'; at is SEEN.now.",
+          "'one id a day': now 10:00 and 18:00 on 11 Dec give the same id 'forecast:place:p1:2026-12-11'.",
+          "'nothing personal': diaryGuard(line) deepEquals []."
+        ],
+        "steps": [
+          "Write nextKitchenDiary.test.ts. Run it and see it fail.",
+          "Write nextKitchenDiary.ts: id = `forecast:place:${seen.place}:${istDayOf(seen.now)}`. Build with diaryLine({ id, kind: 'forecast', at: seen.now, seen: {...}, ruleVersion: band.ruleVersion, chose: {...} }) from ./diary (F2-S01). No kitchenId: the place has no kitchen yet. Not diaryLineId (F2-S03): its id changes with the minute, and this line must be one a day.",
+          "Add `export * from \"./nextKitchenDiary\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenDiary.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "architecture.md 4.3 (a forecast line has no orderId)"
+      }
+    },
+    {
+      "id": "9-S11",
+      "title": "Plain sentences for the morning page",
+      "story": "As the owner, I want two or three short sentences about where people wait for us, so that I read the picker on the morning page without a new screen.",
+      "acceptance": [
+        "Given pins `800020` (14 looked, 5 asked) and `800026` (9 looked, 2 asked) in the last 30 days, when the sentences are made, then the first reads `Pin 800020: 14 people looked, 5 asked to be told.`",
+        "Given place `B` ranks first with band 4 to 9 orders a day, when the sentences are made, then one reads `Best next place: B, about 4 to 9 orders a day at first.`",
+        "Given only pins under the privacy floor, when the sentences are made, then the one sentence reads `Not enough people outside our area yet.`",
+        "Given any input, when the sentences are made, then no sentence holds 10 digits in a row (a phone) or a number with 3 or more decimals (a map point).",
+        "Given 2 pins with no centre, when the sentences are made, then one reads `2 pins have no centre yet, so they are not scored.`"
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S03",
+        "9-S07",
+        "9-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenMorning.ts",
+          "packages/brain/src/nextKitchenMorning.test.ts"
+        ],
+        "exports": [
+          "function nextKitchenMorning(x: { pins: readonly NextKitchenPinShow[]; best: { name: string; lo: number; hi: number } | null; noCentre: number }): string[]  // F5 passes these as extraCameIn"
+        ],
+        "tests_first": [
+          "'the top pin first': pins [{ pin '800020', lookers 14, askers 5, lna 9 }, { pin '800026', lookers 9, askers 2, lna 7 }]: first sentence 'Pin 800020: 14 people looked, 5 asked to be told.'",
+          "'the best place': best { name 'B', lo 4.2, hi 8.6 } gives 'Best next place: B, about 4 to 9 orders a day at first.' A best with hi 0.4 gives 'Best next place: B, less than 1 order a day at first.'",
+          "'only small pins': pins all hidden, best null, noCentre 0 gives exactly ['Not enough people outside our area yet.'].",
+          "'no centre': noCentre 2 gives '2 pins have no centre yet, so they are not scored.'; noCentre 1 gives '1 pin has no centre yet, so it is not scored.'",
+          "'nothing personal': no sentence matches /\\d{10}|\\d+\\.\\d{3,}/ (a phone or a lat, lng)."
+        ],
+        "steps": [
+          "Write nextKitchenMorning.test.ts. Run it and see it fail.",
+          "Write nextKitchenMorning.ts: the top shown pin (first with counts), then the best place (Math.round lo and hi; rounded hi 0 gives 'less than 1 order a day'), then the no-centre line. No shown pin and no best gives the one 'Not enough' sentence.",
+          "Add `export * from \"./nextKitchenMorning\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenMorning.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S12",
+      "title": "The golden set: one made-up city",
+      "story": "As the owner, I want a small made-up city with a known right answer, so that a change to the score that breaks the rank fails a test.",
+      "acceptance": [
+        "Given the golden city (one kitchen at Boring Road, 8 pins, 3 candidate places with rent), when the picker runs, then the rank is the one written in the set: Kankarbagh, Danapur, Rajendra Nagar.",
+        "Given the same city, when the bands are made, then each place's low, mid and high match the set to one decimal.",
+        "Given the same city with pin `800001` moved inside the kitchen's list, when the picker runs, then that pin adds 0 to every place, and Danapur goes first.",
+        "Given the set, when it is read, then it says `madeUp: true`, because there is no pilot data yet."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "9-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/nextKitchen.golden.ts",
+          "packages/brain/src/nextKitchen.golden.test.ts"
+        ],
+        "exports": [
+          "const NEXT_KITCHEN_GOLDEN: Readonly<{ madeUp: true; input: NextKitchenPickIn; rank: readonly string[]; bands: Readonly<Record<string, { lo: number; mid: number; hi: number }>>; servedVariant: { rank: readonly string[]; p1Score: number } }>"
+        ],
+        "tests_first": [
+          "The city (now '2026-12-11T10:00:00+05:30', every row day '2026-12-11'). Kitchen k1 'Boring Road' at 25.612, 85.1215, radius 2500, pinCodes []. Places: p1 Kankarbagh 25.60, 85.20, rent 3000000; p2 Danapur 25.70, 85.20, rent 2500000; p3 Rajendra Nagar 25.50, 85.20, rent 2000000.",
+          "Pins (lng 85.20 unless said): 800001 at 25.61 (lna 4, askers 2, score 10); 800002 at 25.59 (lna 2, askers 1, score 5); 800003 at 25.62 (lna 1, askers 1, hidden, score 4); 800004 at 25.69 (lna 6, askers 3, score 15); 800005 at 25.72 (lna 3, askers 0, score 3); 800006 at 25.51 (lna 3, askers 1, score 6); 800007 at 25.612, 85.1215, the kitchen's own spot (lna 9, askers 9, served, score 0); 800008 no centre (lna 5, askers 5).",
+          "'the rank is the written rank': ranked placeIds ['p1', 'p2', 'p3'] with scores [19, 18, 6] and rentPerPointPaise [157895, 138889, 333333].",
+          "'the bands match to one decimal': p1 { lo 0.1, mid 0.2, hi 0.3 }; p2 { lo 0.1, mid 0.2, hi 0.2 }; p3 { lo 0.0, mid 0.1, hi 0.1 }. Compare with Math.round(x * 10) / 10. All three carry the note 'too few to trust'.",
+          "'a served pin adds nothing anywhere': the same city with k1.pinCodes ['800001']: p1 score 9 and the rank is ['p2', 'p1', 'p3'].",
+          "'no centre is named': noCentre deepEquals ['800008']; the set has madeUp true."
+        ],
+        "steps": [
+          "Write packages/brain/src/golden/nextKitchen.golden.ts with the city above and the expected answers, written by hand. Check the scores on paper: 0.01 degree of latitude is 1112 m, so every pin is 1.1 km or 2.2 km from its place, or more than 7 km.",
+          "Write packages/brain/src/nextKitchen.golden.test.ts (beside the other tests, so the `packages/brain/src/*.test.ts` glob runs it). Run it and see it fail if 9-S22 is not there yet; with 9-S22 it must pass with no change to the rule.",
+          "Do not add the golden file to index.ts: it is test data.",
+          "Run `npx tsx --test packages/brain/src/nextKitchen.golden.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "architecture.md 2.2 (golden/<idea>.golden.ts) and 7 (a hand-written set says madeUp: true)"
+      }
+    },
+    {
+      "id": "9-S13",
+      "title": "The \"no kitchen here\" screen leaves one look line",
+      "story": "As the owner, I want a look from outside our area kept even when the customer does not tap \"Tell me when you come here\", so that the silent demand is counted.",
+      "acceptance": [
+        "Given the customer picks a place at a pin that no kitchen serves, when the onUnserved handler runs, then it calls `liveBrain.noteLostDemand` with code `not_served`, stage `look`, items `[]`, kitchenId null and that pin.",
+        "Given the same call, when its source is read, then it carries the once key `look:${pin}` (for pin `800020` that is `look:800020`), so A1-S14 keeps one note per pin.",
+        "Given the call, when its source is read, then it starts with `void` and is not awaited, so a failed save never holds the screen.",
+        "Given a picture build, when its source is read, then the call sits behind `if (apiClient.live)`, so no note is made with no live server.",
+        "Given App.tsx after the change, when it is read, then `liveAddresses.areaRequest(` still appears exactly once, so the \"Tell me when you come here\" ask is not changed."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "customer",
+      "depends_on": [
+        "F1-S23",
+        "A1-S02",
+        "A1-S14"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/customer/src/App.tsx",
+          "apps/customer/src/brain/nextKitchenWiring.test.ts"
+        ],
+        "exports": [
+          "(no new export) one call of liveBrain.noteLostDemand in the onUnserved handler of App.tsx"
+        ],
+        "tests_first": [
+          "nextKitchenWiring.test.ts reads apps/customer/src/App.tsx with node:fs.",
+          "'the unserved place notes one look': the source matches /noteLostDemand\\(\\{ code: \"not_served\", stage: \"look\", items: \\[\\], kitchenId: null, pin, once: `look:\\$\\{pin\\}` \\}\\)/ (lines 1 and 2).",
+          "'it sits in the unserved handler, only when live, not awaited': the onUnserved line matches /onUnserved=\\{\\(words, at, pin\\) => \\{[^\\n]*if \\(apiClient\\.live\\) void liveBrain\\.noteLostDemand/ (lines 3 and 4).",
+          "'the Tell me ask is not changed': the source holds `liveAddresses.areaRequest(` exactly once (line 5).",
+          "The once key and the never-throw are proved by A1-S14's own tests (lostDemandNote.test.ts); this test does not repeat them. The existing App tests pass unchanged."
+        ],
+        "steps": [
+          "Write apps/customer/src/brain/nextKitchenWiring.test.ts. Run `npx tsx --test apps/customer/src/brain/nextKitchenWiring.test.ts` and see it fail.",
+          "In App.tsx add liveBrain to the import from \"@goserve/api-client\" (line 18; liveBrain is made by F1-S23).",
+          "In the onUnserved handler (about line 441), at the end of its block: `if (apiClient.live) void liveBrain.noteLostDemand({ code: \"not_served\", stage: \"look\", items: [], kitchenId: null, pin, once: `look:${pin}` });`. Touch nothing else: the parity developer edits App.tsx too.",
+          "Run the wiring test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/customer/src/App.tsx:208-220 (noKitchenAt, areaWhere, tellWhenWeCome) and 441 (onUnserved, web App.tsx 392); A1-S15 is the same wiring for a closed kitchen"
+      }
+    },
+    {
+      "id": "9-S14",
+      "title": "Proposal: per-pin counts from the server",
+      "story": "As the owner, I want one server function that gives looked, asked and looked-not-asked per pin for a date range, so that the app gets counts and never a person.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/9/001_next_kitchen_demand_v1.sql`, when it is read, then it makes `next_kitchen_demand_v1(p_from date, p_to date)` that reads `lost_demand` (kind `not_served`) and `area_requests`, and returns one row per pin and India day: pin, day, looked_not_asked and askers. Each person counts once per pin, on the day of their newest look or ask, as `nextKitchenPinDays` does (9-S02).",
+        "Given the file, when it is read, then the answer has no user id, phone, lat or lng, and only an admin may call it (`not_allowed` for anyone else).",
+        "Given the file, when it is read, then its first lines say it is not applied, that it needs A1's `001_lost_demand.sql` first, and that F6 sets how long rows are kept."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "A1-S11",
+        "9-S02"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/9/001_next_kitchen_demand_v1.sql to the test server, after A1's 001 is applied",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/9/001_next_kitchen_demand_v1.sql"
+        ],
+        "exports": [
+          "function next_kitchen_demand_v1(p_from date, p_to date) returns table (pin text, day date, looked_not_asked int, askers int), language plpgsql stable security definer set search_path = public"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names epic 9 and 9-S14, says 'Not applied. Needs the owner's yes. Test server only. Safe to run twice.', names A1's 001 as needed first, and says F6 sets how long rows are kept.",
+          "A reader checks: `if not is_admin() then raise exception 'not_allowed'; end if;` comes first.",
+          "A reader checks: events = lost_demand rows with kind 'not_served', pin not null, at in the India days p_from to p_to (asked false), union all area_requests rows with created_at in the same days (asked true). Per (user_id, pin): max(at) and bool_or(asked). Then group by pin and (newest at time zone 'Asia/Kolkata')::date.",
+          "A reader checks: the select list is only pin, day, looked_not_asked, askers. No user_id, phone, lat or lng leaves the function.",
+          "A reader checks: `revoke all on function ... from public, anon;`, `grant execute ... to authenticated;`, `create or replace`, and a closing `-- undo: drop function if exists next_kitchen_demand_v1(date, date);`."
+        ],
+        "steps": [
+          "Write the head comment first (architecture.md 3.3).",
+          "Write the function with the CTEs in the order above. Read it against nextKitchenPinDays (9-S02): the same rules, in SQL.",
+          "Add the revoke, the grant and the undo comment. Do not run it anywhere."
+        ],
+        "web_ref": "web supabase/migrations/20261108230000_area_requests.sql (table, d7bd1305); app/supabase/migrations/0026_pilot_pins_per_kitchen.sql:7-9 (the is_admin check)"
+      }
+    },
+    {
+      "id": "9-S15",
+      "title": "Proposal: the candidate places table",
+      "story": "As the owner, I want to keep the places I am thinking of, with their rent, so that the picker can score them.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/9/002_candidate_places.sql`, when it is read, then it makes `candidate_places` with id, name, lat, lng, rent per month in paise, a note, who added it and the time added.",
+        "Given the file, when it is read, then row level security is on and the table starts closed to `public`, `anon` and `authenticated`; reading and adding go only through the two functions of 9-S23.",
+        "Given the file, when it is read, then rent must be 0 or more, lat between -90 and 90, lng between -180 and 180, and the name 1 to 60 letters."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/9/002_candidate_places.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/9/002_candidate_places.sql"
+        ],
+        "exports": [
+          "table candidate_places (id uuid primary key default gen_random_uuid(), name text not null check (char_length(name) between 1 and 60), lat double precision not null check (lat between -90 and 90), lng double precision not null check (lng between -180 and 180), rent_paise bigint not null check (rent_paise >= 0), note text, added_by uuid default auth.uid(), added_at timestamptz not null default now())"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names 9-S15 and says not applied, test server only, safe to run twice.",
+          "A reader checks: `create table if not exists`, the four checks, `alter table ... enable row level security`, `revoke all on candidate_places from public, anon, authenticated`.",
+          "A reader checks: the place is the owner's shop site, not a person's address, so F6 is not needed; the note says so in one line.",
+          "A reader checks: it ends `-- undo: drop table if exists candidate_places;`."
+        ],
+        "steps": [
+          "Write the head comment.",
+          "Write the table and the closing lines as above.",
+          "Read it against each check. Do not run it anywhere."
+        ],
+        "web_ref": "web supabase/migrations/20261108230000_area_requests.sql:3-13 (a closed table, d7bd1305)"
+      }
+    },
+    {
+      "id": "9-S16",
+      "title": "Read the pin centres",
+      "story": "As the owner, I want the centre point of each pin read from the server's own pin list, so that a pin where people only looked can still be placed on the map.",
+      "acceptance": [
+        "Given a fake server whose `pincodes` table has `800001` at 25.61, 85.12, when the centres of `800001` and `800099` are read, then `800001` comes back at 25.61, 85.12 and `800099` is not in the answer, never a guess.",
+        "Given a row at 12.97, 77.59, outside the pilot box 25.4 to 25.8 north and 84.9 to 85.4 east, when the centres are read, then that row is left out.",
+        "Given a fake server that fails, when the centres are read, then the answer is null and nothing throws.",
+        "Given an empty list of pins, when the centres are read, then the answer is an empty map and the server is not asked."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "9-S01",
+        "9-S05",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/nextKitchenPinCentres.ts",
+          "packages/api-client/src/brain/nextKitchenPinCentres.test.ts"
+        ],
+        "exports": [
+          "function readPinCentres(pins: readonly string[], box: NextKitchenParams['pilotBox'], c?: Pick<SupabaseClient, 'from'>): Promise<Record<string, NextKitchenPoint> | null>"
+        ],
+        "tests_first": [
+          "Fake: start from the `from` fake of packages/api-client/src/live.test.ts:219 (it has only select). Extend it: from(table) records the table, select(cols) records the columns and returns { in }, in(col, list) records the list and answers { data, error }.",
+          "'it asks pincodes for those pins': table 'pincodes', columns 'pin, lat, lng', in('pin', ['800001', '800099']); answer { '800001': { lat: 25.61, lng: 85.12 } }.",
+          "'a point outside the pilot box is left out': a row 800002 at 12.97, 77.59 is dropped.",
+          "'a failed read is no answer': error { code: 'PGRST205' } gives null; a throw gives null.",
+          "'no pins, no call': [] gives {} and the fake saw no table."
+        ],
+        "steps": [
+          "Write the test with the fake. Run `npx tsx --test packages/api-client/src/brain/nextKitchenPinCentres.test.ts` and see it fail.",
+          "Write nextKitchenPinCentres.ts in the readEta pattern (architecture.md 3.2): try, one select, null on any error. Keep a row only when lat is inside box.south..box.north and lng inside box.west..box.east. Types from @goserve/brain.",
+          "Add `export * from \"./nextKitchenPinCentres\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/nextKitchenPinCentres.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web supabase/migrations/20261108140000_nearest_pin.sql:4-13 (table pincodes, pin, lat, lng; read by anon and authenticated; GeoNames CC BY 4.0, d7bd1305)"
+      }
+    },
+    {
+      "id": "9-S17",
+      "title": "Read the per-pin counts",
+      "story": "As the owner, I want the app to read the per-pin counts for a date range, so that the picker runs on real rows.",
+      "acceptance": [
+        "Given a fake server that returns rows for pins `800020` and `800026`, when the counts for 1 Nov to 30 Nov 2026 are read, then `next_kitchen_demand_v1` is called once with `p_from` `2026-11-01` and `p_to` `2026-11-30`, and the rows come back as pin days with looked-not-asked and askers.",
+        "Given a fake server that says the function does not exist, as the real one does until 9-S14 is applied, when the counts are read, then the answer is null and nothing throws.",
+        "Given a fake server that answers `not_allowed` for a user who is not an admin, when the counts are read, then the answer is null.",
+        "Given a row with a pin of 5 digits, or a count below 0, when the counts are read, then that row is left out and the others come back."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "9-S02",
+        "9-S14",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/nextKitchenDemand.ts",
+          "packages/api-client/src/brain/nextKitchenDemand.test.ts"
+        ],
+        "exports": [
+          "function readNextKitchenDemand(from: IstDay, to: IstDay, c?: Pick<SupabaseClient, 'rpc'>): Promise<NextKitchenPinDay[] | null>"
+        ],
+        "tests_first": [
+          "Fake rpc: copy packages/api-client/src/liveAddresses.test.ts:6-9.",
+          "'one call, rows mapped': data [{ pin: '800020', day: '2026-11-12', looked_not_asked: 9, askers: 5 }, { pin: '800026', day: '2026-11-20', looked_not_asked: 7, askers: 2 }] gives [{ pin: '800020', day: '2026-11-12', lookedNotAsked: 9, askers: 5 }, ...]; seen deepEquals [['next_kitchen_demand_v1', { p_from: '2026-11-01', p_to: '2026-11-30' }]].",
+          "'a missing function is no answer': error { code: 'PGRST202' } gives null.",
+          "'not an admin is no answer': error { message: 'not_allowed' } gives null.",
+          "'a bad row is left out': pin '80002' and askers -1 rows are dropped; the good row stays."
+        ],
+        "steps": [
+          "Write the test. Run `npx tsx --test packages/api-client/src/brain/nextKitchenDemand.test.ts` and see it fail.",
+          "Write nextKitchenDemand.ts: try rpc; null on error or a non-list; map snake_case to camelCase; keep rows with /^[0-9]{6}$/ pins and whole counts >= 0.",
+          "Add `export * from \"./nextKitchenDemand\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/nextKitchenDemand.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/liveAddresses.ts:43-50 (areaRequest, the rpc shape)"
+      }
+    },
+    {
+      "id": "9-S18",
+      "title": "Read and add candidate places",
+      "story": "As the owner, I want to read the candidate places and add one, so that the picker has places to score.",
+      "acceptance": [
+        "Given a fake server with places `Kankarbagh` and `Danapur`, when the places are read, then two places come back with id, name, lat, lng and rent in paise (Rs 30,000 is 3000000).",
+        "Given a new place `Rajendra Nagar` at 25.60, 85.16 with rent Rs 28,000, when it is added, then `candidate_place_add_v1` is called once with rent 2800000 paise, and the answer is true.",
+        "Given a fake server that says the function does not exist, as the real one does until 9-S23 is applied, when places are read or added, then the answer is null and nothing throws.",
+        "Given the server answers `{ ok: false, error: \"bad_place\" }`, when a place is added, then the answer is null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "9-S06",
+        "9-S23",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/candidatePlaces.ts",
+          "packages/api-client/src/brain/candidatePlaces.test.ts"
+        ],
+        "exports": [
+          "function readCandidatePlaces(c?: Pick<SupabaseClient, 'rpc'>): Promise<NextKitchenPlace[] | null>",
+          "function addCandidatePlace(x: { name: string; lat: number; lng: number; rentRupees: number; note?: string }, c?: Pick<SupabaseClient, 'rpc'>): Promise<true | null>"
+        ],
+        "tests_first": [
+          "Fake rpc as in 9-S17.",
+          "'read maps the rows': data [{ id 'p1', name 'Kankarbagh', lat 25.6, lng 85.2, rent_paise 3000000, note null, added_at '2026-12-11T04:30:00.000Z' }, { id 'p2', name 'Danapur', lat 25.7, lng 85.2, rent_paise 2500000, note null, added_at '2026-12-10T04:30:00.000Z' }] gives [{ id 'p1', name 'Kankarbagh', lat 25.6, lng 85.2, rentPaise 3000000 }, { id 'p2', ... rentPaise 2500000 }]; the read calls rpc('candidate_places_v1') with no second argument, so seen deepEquals [['candidate_places_v1', undefined]].",
+          "'add sends paise': name 'Rajendra Nagar', lat 25.6, lng 85.16, rentRupees 28000 gives true; seen [['candidate_place_add_v1', { p_name: 'Rajendra Nagar', p_lat: 25.6, p_lng: 85.16, p_rent_paise: 2800000, p_note: null }]].",
+          "'a missing function is no answer': PGRST202 gives null for both.",
+          "'a refused add is no answer': { ok: false, error: 'bad_place' } gives null."
+        ],
+        "steps": [
+          "Write the test. Run `npx tsx --test packages/api-client/src/brain/candidatePlaces.test.ts` and see it fail.",
+          "Write candidatePlaces.ts: two small functions in the readEta pattern. Rupees to paise with Math.round(rentRupees * 100).",
+          "Add `export * from \"./candidatePlaces\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/candidatePlaces.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/liveAddresses.ts:43-50"
+      }
+    },
+    {
+      "id": "9-S19",
+      "title": "Where to open next, the ranked list part",
+      "story": "As the owner, I want one admin part that lists the candidate places in rank order with score, rent per point and the day-one band, so that I compare the places on one page.",
+      "acceptance": [
+        "Given the golden city's picked answer, when the part shows, then `Kankarbagh` comes before `Danapur`, and its row shows score 19, `Rs 1,579` a point and `less than 1 order a day`.",
+        "Given a pin under the privacy floor, when the part shows, then its row reads `fewer than 3` and no counts.",
+        "Given picked is null, when the part shows, then it reads `Not ready yet` and nothing throws.",
+        "Given no picked prop, when the part first draws, then it reads `Loading the places`, and its effect calls `load` (default `liveBrain.loadNextKitchen`, 9-S25), then runs `nextKitchenPick` on the answer."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "9-S11",
+        "9-S22",
+        "9-S25"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the Where to open next part",
+      "buildable_now": false,
+      "why_not_now": "It is a new look on the admin app; the owner must pick a frame first.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/NextKitchen.tsx",
+          "apps/admin-ops/src/brain/NextKitchen.test.tsx"
+        ],
+        "exports": [
+          "NextKitchen: React.FC<{ picked?: ReturnType<typeof nextKitchenPick> | null; load?: () => Promise<NextKitchenPickIn | null>; testID?: string }>  // no picked given: it calls load (default liveBrain.loadNextKitchen) and runs nextKitchenPick"
+        ],
+        "tests_first": [
+          "Copy apps/admin-ops/src/screens/AdminNumbers.test.tsx: renderToStaticMarkup with given props.",
+          "'ranked rows, best first': nextKitchenPick(NEXT_KITCHEN_GOLDEN.input, NEXT_KITCHEN_PARAMS) renders 'Kankarbagh' before 'Danapur', and holds 'Rs 1,579' and 'less than 1 order a day'.",
+          "'a small pin shows no counts': the markup holds 'fewer than 3'.",
+          "'null is Not ready yet': picked null renders 'Not ready yet'.",
+          "'no picked shows Loading': renderToStaticMarkup with no picked and a fake load renders 'Loading the places'. The effect itself runs only in the app, as in AdminNumbers; it is one line and is checked by hand on the test build."
+        ],
+        "steps": [
+          "Wait for the owner's frame pick.",
+          "Write the test. Run `npx tsx --test apps/admin-ops/src/brain/NextKitchen.test.tsx` and see it fail.",
+          "Write NextKitchen.tsx with @goserve/ui-components only, in the look of the picked frame. The band words come from the same rounding as nextKitchenMorning (9-S11). Link it from the admin menu in one line.",
+          "Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminNumbers.tsx:50-62 (a prop-fed admin part with a live read in useEffect)"
+      }
+    },
+    {
+      "id": "9-S20",
+      "title": "Proposal: pin centres for Patna",
+      "story": "As the owner, I want the Patna pins in the server's pin list, so that the picker can place them.",
+      "acceptance": [
+        "Given the web pin list today, when it is searched for pins that start with `80`, then none is there (checked on 11 Dec 2026 at d7bd1305: the GeoNames file has no centre for them), so every Patna pin reads as `no centre`.",
+        "Given the owner picks a source, when the file `docs/ai-plan/sql/9/004_patna_pincodes.sql` is written, then each row has a six-digit pin, a lat and a lng inside the pilot box, it is added with `on conflict (pin) do nothing`, and the head comment names the source and its licence.",
+        "Given a pin with no point in the source, when the file is written, then that pin is left out, never guessed."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "pick the source of the Patna pin centres (for example the India Post pin code list with points on data.gov.in), then apply docs/ai-plan/sql/9/004_patna_pincodes.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The source of the Patna pin centres must be picked by the owner first; a made-up list would place real pins wrong.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/9/004_patna_pincodes.sql"
+        ],
+        "exports": [
+          "insert into pincodes (pin, lat, lng) values ... on conflict (pin) do nothing"
+        ],
+        "tests_first": [
+          "A reader checks: the head comment names the source, its licence and the date it was read.",
+          "A reader checks: every pin starts with 80, is six digits, appears once, and lies inside 25.4 to 25.8 north and 84.9 to 85.4 east.",
+          "A reader checks: `on conflict (pin) do nothing`, so no row the web app has is changed; and an `-- undo:` that deletes only the pins this file added."
+        ],
+        "steps": [
+          "Wait for the owner's pick.",
+          "Write the file from the picked source, one row per pin.",
+          "Read it against each check. Do not run it anywhere."
+        ],
+        "web_ref": "web supabase/migrations/20261108140100_pincodes_seed_1.sql (the seed form, d7bd1305)"
+      }
+    },
+    {
+      "id": "9-S21",
+      "title": "Proposal: who asked and then ordered at a new kitchen",
+      "story": "As the owner, I want the server to give the asks before a new kitchen opened and the orders in its first 30 days, with a short code in place of the person, so that our own rate can be worked out.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/9/005_next_kitchen_first_orders_v1.sql`, when it is read, then `next_kitchen_first_orders_v1(p_kitchen uuid)` takes the open day as the first `kitchen_active_log` row with active true, and gives asks (`area_requests` at pins the kitchen serves, before the open day) and orders (that kitchen, the first 30 days).",
+        "Given the file, when it is read, then each row carries `who = left(md5(user_id::text), 12)` as A1 does, and no user id, phone, lat or lng; only an admin may call it.",
+        "Given the file, when it is read, then its head says it joins a person's ask to their order, so F6 must agree before it is applied."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "9-S09"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/9/005_next_kitchen_first_orders_v1.sql to the test server, after F6 agrees to the join; only when the next kitchen has opened",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/9/005_next_kitchen_first_orders_v1.sql"
+        ],
+        "exports": [
+          "function next_kitchen_first_orders_v1(p_kitchen uuid) returns table (what text, who text, at timestamptz)  -- what is 'ask' or 'order'; also open_at as one 'open' row"
+        ],
+        "tests_first": [
+          "A reader checks: the is_admin check and `not_allowed` come first.",
+          "A reader checks: open_at = min(at) from kitchen_active_log where kitchen_id = p_kitchen and active; no open day gives no rows.",
+          "A reader checks: asks are area_requests whose pin is in the kitchen's pin_codes, created before open_at; orders are orders of that kitchen with created_at in [open_at, open_at + 30 days).",
+          "A reader checks: the select list is only what, who, at; the head names F6; an `-- undo:` drops the function."
+        ],
+        "steps": [
+          "Write the head comment, naming F6 and 9-S09.",
+          "Write the function as three unions: one 'open' row, the asks, the orders.",
+          "Add the grants and the undo. Do not run it anywhere."
+        ],
+        "web_ref": "web supabase/migrations/20261110120000_kitchen_turn_on.sql:5-12 (kitchen_active_log, d7bd1305); A1-S21 (the md5 who code)"
+      }
+    },
+    {
+      "id": "9-S22",
+      "title": "The whole picker in one call",
+      "story": "As the owner, I want one call that turns the pin counts, the pin centres, the kitchens and the places into a ranked list with bands, so that the admin page and the golden set run the same steps.",
+      "acceptance": [
+        "Given pin days, centres, one kitchen and three places, when the picker runs, then each place comes back ranked, with its score, rent per point and band.",
+        "Given a pin with no centre, when the picker runs, then it is left out of every score and named in `noCentre`.",
+        "Given the same input, when the picker runs twice, then both answers are the same, because `now` comes in and nothing reads a clock."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "9-S07",
+        "9-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/nextKitchenPick.ts",
+          "packages/brain/src/nextKitchenPick.test.ts"
+        ],
+        "exports": [
+          "type NextKitchenPickIn = { now: IsoTime; pinDays: readonly NextKitchenPinDay[]; centres: Readonly<Record<string, NextKitchenPoint>>; kitchens: readonly NextKitchenKitchen[]; places: readonly NextKitchenPlace[] }",
+          "type NextKitchenPicked = NextKitchenRanked & { band: { chose: NextKitchenBandChose; ruleVersion: string } }",
+          "function nextKitchenPick(x: NextKitchenPickIn, p: NextKitchenParams): { ranked: NextKitchenPicked[]; pins: NextKitchenPinShow[]; noCentre: string[] }"
+        ],
+        "tests_first": [
+          "A small city: kitchen k1 at 25.612, 85.1215, radius 2500, pinCodes []; place p1 at 25.6, 85.2, rent 3000000; pin 800020 at 1.1 km north of p1 with day row (today, lna 2, askers 1); pin 800099 with a row and no centre.",
+          "'it ranks with a band': ranked[0] has placeId 'p1', rank 1, score 5, rentPerPointPaise 600000, band.ruleVersion 'next_kitchen@1'.",
+          "'no centre is named, never guessed': noCentre deepEquals ['800099'] and no place lists it.",
+          "'same input, same answer': two calls deepEqual."
+        ],
+        "steps": [
+          "Write nextKitchenPick.test.ts. Run it and see it fail.",
+          "Write nextKitchenPick.ts. Only glue: pins = nextKitchenPins; for each pin with a centre: served = nextKitchenServed, score = nextKitchenPinScore(rows of that pin); places = nextKitchenPlaceScore for each; ranked = nextKitchenRank; band = nextKitchenBand({ now, place: id, askers, lookedNotAsked }). pins = pins.map(nextKitchenPinShow). No new maths here.",
+          "Add `export * from \"./nextKitchenPick\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/nextKitchenPick.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "9-S23",
+      "title": "Proposal: add and read candidate places",
+      "story": "As the owner, I want one function to add a place and one to read them all, so that only an admin can touch the list.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/9/003_candidate_places_fns.sql`, when it is read, then it makes `candidate_place_add_v1(p_name, p_lat, p_lng, p_rent_paise, p_note)` that answers `{ ok: true, id }`, and `candidate_places_v1()` that gives every row, newest first.",
+        "Given a caller who is not an admin, when either function runs, then it raises `not_allowed`.",
+        "Given a bad name, place or rent, when the add runs, then it answers `{ ok: false, error: \"bad_place\" }` and adds nothing."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "9-S15"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/9/003_candidate_places_fns.sql to the test server, after 002",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/9/003_candidate_places_fns.sql"
+        ],
+        "exports": [
+          "function candidate_place_add_v1(p_name text, p_lat double precision, p_lng double precision, p_rent_paise bigint, p_note text default null) returns jsonb, security definer",
+          "function candidate_places_v1() returns table (id uuid, name text, lat double precision, lng double precision, rent_paise bigint, note text, added_at timestamptz), stable security definer"
+        ],
+        "tests_first": [
+          "A reader checks: both start with the is_admin check and `not_allowed`.",
+          "A reader checks: the add tests the same limits as the table and answers bad_place before the insert; the insert returns the new id.",
+          "A reader checks: the read has `order by added_at desc` and no added_by column.",
+          "A reader checks: revoke from public, anon; grant to authenticated; and an `-- undo:` that drops both functions."
+        ],
+        "steps": [
+          "Write the head comment (needs 002 first).",
+          "Write the two functions with `create or replace`.",
+          "Add the grants and the undo. Do not run it anywhere."
+        ],
+        "web_ref": "web supabase/migrations/20261108230000_area_requests.sql:15-33 (area_request_add_v2: checks first, then the insert, d7bd1305)"
+      }
+    },
+    {
+      "id": "9-S24",
+      "title": "Where to open next, the add-a-place form",
+      "story": "As the owner, I want a small form to add a candidate place with its rent, so that the picker has places to score.",
+      "acceptance": [
+        "Given name `Rajendra Nagar`, lat 25.60, lng 85.16 and rent 28000 typed in, when Save is pressed, then `onAdd` is called once with { name: 'Rajendra Nagar', lat: 25.6, lng: 85.16, rentRupees: 28000 }.",
+        "Given an empty name, when Save is pressed, then `onAdd` is not called and the form reads `Type a name`.",
+        "Given a rent of -5 or a lat of 95, when Save is pressed, then `onAdd` is not called.",
+        "Given `onAdd` answers null, when Save is pressed, then the form reads `Could not save. Try again.`"
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "9-S18"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the add-a-place form",
+      "buildable_now": false,
+      "why_not_now": "It is a new look on the admin app; the owner must pick a frame first.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/NextKitchenAdd.tsx",
+          "apps/admin-ops/src/brain/NextKitchenAdd.test.tsx"
+        ],
+        "exports": [
+          "NextKitchenAdd: React.FC<{ onAdd?: (x: { name: string; lat: number; lng: number; rentRupees: number }) => Promise<true | null>; onSaved?: () => void; testID?: string }>  // default onAdd is liveBrain.addCandidatePlace"
+        ],
+        "tests_first": [
+          "Press Save the way apps/customer/src/screens/OfflineEmpty.test.tsx does: call the component, find the button by accessibilityRole, call its onPress. No new test library.",
+          "'a good place calls onAdd once': the four fields as in line 1 give one call with that object.",
+          "'no name, no call': empty name gives 0 calls and 'Type a name'.",
+          "'a bad rent or lat, no call': rent -5 gives 0 calls; lat 95 gives 0 calls.",
+          "'a failed save says so': onAdd answering null shows 'Could not save. Try again.'"
+        ],
+        "steps": [
+          "Wait for the owner's frame pick.",
+          "Write the test. Run `npx tsx --test apps/admin-ops/src/brain/NextKitchenAdd.test.tsx` and see it fail.",
+          "Write NextKitchenAdd.tsx with @goserve/ui-components fields and one button, in the look of the picked frame. Check the limits of 9-S15 before the call. On true, call onSaved so the list reads again.",
+          "Run the test, `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/customer/src/screens/OfflineEmpty.test.tsx:15-30 (press a button with no test renderer)"
+      }
+    },
+    {
+      "id": "9-S25",
+      "title": "Load the picker's inputs in one read",
+      "story": "As the owner, I want one read that gathers the pin counts, the pin centres, the kitchens and the places, so that the admin part has one call and one null.",
+      "acceptance": [
+        "Given now `2026-12-11T10:00:00+05:30` and look-back 60 days, when the inputs are loaded, then the counts are read for `2026-10-12` to `2026-12-11`.",
+        "Given counts for pins `800020` and `800026`, when the inputs are loaded, then the centres are read for exactly those two pins, with the pilot box of the params.",
+        "Given a kitchen row { id 'k1', pin_codes ['800001'], lat 25.612, lng 85.1215, radius_m 2500 }, when the inputs are loaded, then it comes back as { id: 'k1', pinCodes: ['800001'], lat: 25.612, lng: 85.1215, radiusM: 2500 }.",
+        "Given any one of the four reads gives null or throws, when the inputs are loaded, then the answer is null and nothing throws."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "9-S16",
+        "9-S17",
+        "9-S18",
+        "9-S22",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/nextKitchenLoad.ts",
+          "packages/api-client/src/brain/nextKitchenLoad.test.ts"
+        ],
+        "exports": [
+          "function loadNextKitchen(now: IsoTime, p: NextKitchenParams, read?: { demand: typeof readNextKitchenDemand; centres: typeof readPinCentres; kitchens: () => Promise<AreaKitchen[]>; places: typeof readCandidatePlaces }): Promise<NextKitchenPickIn | null>  // default read uses the real functions and fetchKitchens of ../live"
+        ],
+        "tests_first": [
+          "Fake read: four small async functions that record their arguments and answer given values. No Supabase fake is needed.",
+          "'the look-back sets the dates': demand is called with ('2026-10-12', '2026-12-11').",
+          "'centres for the counted pins only': centres is called with ['800020', '800026'] and NEXT_KITCHEN_PARAMS.pilotBox.",
+          "'a kitchen row is mapped': the row of line 3 gives the mapped kitchen; a row with no radius_m gives radiusM null.",
+          "'any null is null': each of the four answering null gives null; kitchens throwing gives null."
+        ],
+        "steps": [
+          "Write the test. Run `npx tsx --test packages/api-client/src/brain/nextKitchenLoad.test.ts` and see it fail.",
+          "Write nextKitchenLoad.ts: from = istDayOf of (Date.parse(now) - p.lookBackDays days); to = istDayOf(now). Read demand, then centres for the distinct pins; read kitchens (inside try, fetchKitchens throws on error) and places. Any null gives null. Map AreaKitchen to NextKitchenKitchen. Return { now, pinDays, centres, kitchens, places }.",
+          "Add `export * from \"./nextKitchenLoad\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/nextKitchenLoad.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/live.ts:173-177 (fetchKitchens: id, pin_codes, radius_m, lat, lng; throws on error)"
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "Epic 9 is plain counting and a score, with no model. The phone app leaves one A1 line (kind not_served, stage look) when the \"no kitchen here\" screen shows; asks already sit in area_requests. One admin-only server function (9-S14) turns both into counts per pin and India day, with no person in them. In `packages/brain`, eleven small `nextKitchen*.ts` files total the pins, hide pins under 3 people, score each pin with a half-life, drop pins a kitchen already serves, add up the pins in reach of each candidate place, rank by score then rent per point, and make a day-one band of orders per day. `nextKitchenPick` (9-S22) is only glue, so the admin page and the golden set run the same steps. Every number lives in `NEXT_KITCHEN_PARAMS` (`next_kitchen@1`); after the next kitchen opens, `nextKitchenOwnRate` proposes `next_kitchen@2` with our own rate, and the owner's yes is the commit.",
+    "data": [
+      "NextKitchenParams, NEXT_KITCHEN_PARAMS ('next_kitchen@1'), nextKitchenParamsCheck: packages/brain/src/nextKitchen.params.ts (9-S01).",
+      "NextKitchenEvent { pin, who, at, asked }, NextKitchenPinDay { pin, day, lookedNotAsked, askers }: nextKitchenPinDays.ts (9-S02). The pin day is also the server's row shape.",
+      "NextKitchenPin, NextKitchenPinShow: nextKitchenPins.ts (9-S03). nextKitchenPinScore.ts (9-S04).",
+      "NextKitchenPoint, NextKitchenKitchen { id, pinCodes, lat, lng, radiusM }, NextKitchenServed, nextKitchenMetres: nextKitchenServed.ts (9-S05).",
+      "NextKitchenPlace { id, name, lat, lng, rentPaise }, NextKitchenPinIn, NextKitchenPlacePin, NextKitchenPlaceScore: nextKitchenPlaceScore.ts (9-S06). NextKitchenRanked: nextKitchenRank.ts (9-S07).",
+      "NextKitchenBandSeen, NextKitchenBandChose { people, lo, mid, hi, note }: nextKitchenBand.ts (9-S08). NextKitchenOwnRateSeen: nextKitchenOwnRate.ts (9-S09). nextKitchenDiaryLine: nextKitchenDiary.ts (9-S10). nextKitchenMorning.ts (9-S11). NextKitchenPickIn, NextKitchenPicked: nextKitchenPick.ts (9-S22). NEXT_KITCHEN_GOLDEN: golden/nextKitchen.golden.ts (9-S12).",
+      "Read from F1: IsoTime, IstDay, istDayOf (time.ts, F1-S18). From F2: DecisionLine, DiaryRefused, diaryLine (F2-S01), diaryGuard (F2-S05, in the test). From A1: the lost_demand table (A1-S11) and noteLostDemand (A1-S14).",
+      "Read today, not changed: area_requests (user_id, pin, created_at; server only, web 20261108230000); pincodes (pin, lat, lng; read by authenticated, web 20261108140000; no Patna rows today); kitchens (pin_codes, lat, lng, radius_m; native fetchKitchens); kitchen_active_log (kitchen_id, active, at; only in proposal 005).",
+      "New, proposals only (owner epic 9): function next_kitchen_demand_v1(p_from, p_to) -> pin, day, looked_not_asked, askers (001); table candidate_places (id, name, lat, lng, rent_paise, note, added_by, added_at) (002); candidate_place_add_v1, candidate_places_v1 (003); Patna rows in pincodes (004, after the owner's source pick); next_kitchen_first_orders_v1(p_kitchen) -> what, who, at (005, needs F6).",
+      "packages/api-client/src/brain/ (epic 9): nextKitchenPinCentres.ts readPinCentres (9-S16), nextKitchenDemand.ts readNextKitchenDemand (9-S17), candidatePlaces.ts readCandidatePlaces, addCandidatePlace (9-S18). Each adds one line to brain/index.ts (made by F1-S23).",
+      "Diary: one line a day per place, kind forecast, id `forecast:place:<placeId>:<IstDay>`, saved later by F2's saveDecisionLine. Customer app: one call in App.tsx onUnserved (9-S13). api-client: nextKitchenLoad.ts loadNextKitchen gathers the four reads (9-S25). Admin app, after the frame pick: apps/admin-ops/src/brain/NextKitchen.tsx (the ranked list, 9-S19) and NextKitchenAdd.tsx (the add form, 9-S24)."
+    ],
+    "flow": [
+      "1. The customer picks a place no kitchen serves. App.tsx onUnserved calls liveBrain.noteLostDemand({ code: 'not_served', stage: 'look', pin, once: 'look:<pin>' }) and does not wait (9-S13, A1-S14).",
+      "2. If they tap \"Tell me when you come here\", areaRequest saves one area_requests row, as today.",
+      "3. The owner opens Where to open next. loadNextKitchen (9-S25) reads readNextKitchenDemand(from, to) for the last lookBackDays (9-S17), readPinCentres for those pins (9-S16), fetchKitchens (exists) and readCandidatePlaces (9-S18). Any null shows Not ready yet (9-S19). A new place is added with the form (9-S24).",
+      "4. nextKitchenPick: totals per pin and the privacy floor (9-S03), a score per pin with a half-life (9-S04), served or not (9-S05).",
+      "5. Each candidate place adds the unserved pins in its reach (9-S06); the places are ranked by score, then rent per point (9-S07).",
+      "6. Each place gets a day-one band (9-S08). The band can be kept as one diary line a day (9-S10).",
+      "7. nextKitchenMorning makes the sentences; F5 shows them as extra lines (9-S11).",
+      "8. After the next kitchen opens: next_kitchen_first_orders_v1 (005) gives asks and orders; nextKitchenOwnRate proposes next_kitchen@2; the owner says yes; the new numbers ship as one commit (9-S09)."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "rank candidate store sites by weighted demand points within a fixed radius (maximal covering location), small plain code",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"maximal covering location problem: rank candidate store sites by weighted demand points within a fixed radius\" --limit 6 printed 'No repos found'. Then gh search repos \"maximal covering location\" and --topic facility-location, and scout.py --repos pysal/spopt cyang-kth/maximum-coverage-location fabiofurini/LocationCovering --limit 0. Three READMEs read on 11 Dec 2026. Output kept in the session scratchpad; docs/research/repo-radar.md was not edited (the lead merges rows).",
+      "top": [
+        {
+          "repo": "pysal/spopt",
+          "verdict": "skip",
+          "why": "Score 46. BSD-3, active, has MCLP, but it is a Python library on geopandas and an integer solver; we have 3 to 5 places and a TypeScript app."
+        },
+        {
+          "repo": "cyang-kth/maximum-coverage-location",
+          "verdict": "borrow",
+          "why": "Score 0 (no push for 7 years). Its README states the problem plainly: K circles of radius r to cover the most points. We borrow the idea only."
+        },
+        {
+          "repo": "fabiofurini/LocationCovering",
+          "verdict": "skip",
+          "why": "Score 0. Academic licence, needs CPLEX, built for very large problems."
+        }
+      ],
+      "decision": "Nothing to adopt: every hit is a solver for big problems, in Python or C. We borrow the MCLP idea (demand inside a fixed reach, served demand removed) and build it as a plain list score of about 20 lines in nextKitchenPlaceScore.ts. No new dependency."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

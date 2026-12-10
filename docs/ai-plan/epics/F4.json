@@ -1,0 +1,1327 @@
+{
+  "id": "F4",
+  "title": "The shadow seat, the scorecard and the switch",
+  "group": "foundation",
+  "stage": "Record",
+  "needs_model": "none",
+  "problem": "A rule makes every live decision today. One hosted model was wired beside the rider rule in October, on the web side only, and it is off. The only scorecard counts how often the model agreed with the rule, so nobody can say which one was right. There is one switch for all kitchens, no switch per decision, and no step in the app to turn a model off.",
+  "users": [
+    "owner",
+    "admin",
+    "developer who adds a model"
+  ],
+  "outcome": {
+    "metric": "Decision kinds that can take a model in shadow, get an honest scorecard, and be turned off in one step",
+    "today": "0 of 9. Only the rider choice has a seat, on the web side. Its scorecard counts agreement, not who was right. The app has no switch.",
+    "target": "9 of 9 through the same seat. The scorecard shows who was closer to the real result, or says plainly that it cannot be known. Off takes one step."
+  },
+  "industry": [
+    {
+      "who": "Uber (Michelangelo), its own engineering post, 30 Oct 2025",
+      "what": "A new model runs beside the live one on the same live inputs. Its answers are logged and users see only the live model. Then it gets a small slice of traffic. If errors or speed cross a line, the system goes back to the last good version by itself. Uber says its own shadow check looks only at how far the new answers drift from the live ones.",
+      "source": "https://www.uber.com/en-IN/blog/raising-the-bar-on-ml-model-deployment-safety/",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "Copy the order: shadow, then a small start, then a step back that needs nobody. Do not copy the weak part: drift from the live answer is not proof of better. We score against what really happened."
+    },
+    {
+      "who": "DoorDash, fraud model rollout (\"Ship to production, darkly\", 2022), read through a summary",
+      "what": "Stage 1: the new model scores 1% of real requests in shadow. Stage 2: 100% in shadow. Stage 3: a live test of the old champion against the new challenger. Shadow proves the model works. The live test proves it is better. DoorDash's own page was blocked (403), so this row is a summary of it, not the post.",
+      "source": "https://www.zenml.io/mlops-database/doordash-doordashs-ml-platform-dark-shipping-rollout-for-ml-fraud-detection-models-with-shadow-traffic-fault-isolation-a",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "Keep two questions apart: does it work (the shadow run) and is it better (the scorecard and the gate). This row alone decides nothing. It agrees with the Uber row."
+    },
+    {
+      "who": "DoorDash, new dispatch platform (news report, 25 Nov 2026)",
+      "what": "For the engine that matches orders to riders, real requests were copied. The old engine still made each match. The new engine's answers were only logged and compared. When the two matched, DoorDash ran timed switch tests with a fallback.",
+      "source": "https://infoq.com/news/2026/11/doordash-dispatch-redesign",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "The leader changed its rider choice the way we plan to: the old rule decides, the new one watches, then a small timed trial with a way back. Alone it decides nothing; it agrees with the Uber row."
+    },
+    {
+      "who": "DoorDash, switchback tests (its own 2018 post, search excerpts only; the page was blocked)",
+      "what": "Two orders compete for the same rider. So a test that gives one order the new logic and the next order the old logic gives a false result. DoorDash switches a whole area for a block of time instead. It says these tests are weak at seeing small gains.",
+      "source": "https://careersatdoordash.com/?p=78",
+      "tier": "A",
+      "confidence": 0.55,
+      "takeaway": "A rider model must be tried on a whole kitchen for a block of time, never order by order. With few orders that takes weeks. We leave that trial to feature 4."
+    },
+    {
+      "who": "Google, Rules of Machine Learning (Martin Zinkevich)",
+      "what": "Rule 1: do not use machine learning until you have data. A simple rule is the right start. Rule 24: before users see a new model, measure how different its answers are from the live one.",
+      "source": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "The rule stays first. The first numbers on the scorecard are plain counts: how often the model answered and how often it differed. This fits a small company with little data."
+    },
+    {
+      "who": "Opposite view: Tanaka and others, ICLR 2026 paper on judging a new policy from old logs",
+      "what": "The usual maths for judging a new policy from logs has \"severe bias when the logging policy is fully deterministic\". Our rider rule is fully fixed: the same input always gives the same rider. That it applies to our rule is our own reading, not the paper's.",
+      "source": "https://arxiv.org/abs/2603.21485",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "When the rule and the model pick different riders, our logs cannot say who was right. The scorecard must say 'not known'. Big-company shadow scoring does not carry over to choices at our size."
+    }
+  ],
+  "scope_in": [
+    "One shape for any adviser, hosted or on our own box, in `packages/brain`.",
+    "Asking the adviser beside the rule with a time limit. A failure never reaches the order.",
+    "A guard that refuses personal fields before an adviser sees them.",
+    "A mode for each decision at each kitchen: `off` (the rule alone), `shadow` (a model watches) or `decide` (a model decides, the rule is the backup). Missing or unreadable means `off`. These are the words of architecture.md 5.6; the planner's `rule` and `live` mean `off` and `decide`.",
+    "A daily cap on calls and a pause after repeated failures.",
+    "The final pick: the one place where a model's answer can reach a real order.",
+    "The five numbers check and a golden set runner, used by every model that wants the seat.",
+    "Scoring a line against what really happened: number guesses, label guesses and choices.",
+    "The scorecard for one decision, one kitchen and a set of days, with speed and a confidence table.",
+    "The gate: a yes or no with plain reasons, before the owner is asked.",
+    "The switch: on with the owner's yes, off in one step. Each change is a new version with who and when.",
+    "A SQL proposal for seats on the server, and the read and the write in `packages/api-client`.",
+    "Two parts for the admin Decisions screen. They wait for the owner's pick of frames.",
+    "Every number here (time limit, confidence floor, cap, pause, gate numbers) sits in a versioned `params` object.",
+    "Pure helpers for the two screen parts (the row words, what the sheet may do), so the logic is built and tested before the frames are picked."
+  ],
+  "scope_out": [
+    "The diary line, its save, its read and the outcome of each decision: F2.",
+    "The model that sits in the seat, its golden cases and its five numbers: the feature epic that owns the decision (2 ready time, 3 promise, 4 rider choice, A2 and A5 text sorting, A6 risk).",
+    "Wiring a real decision to the seat. The rider choice runs inside the database, so that step is a server change: feature 4.",
+    "Any real model call and any key. It needs a secret and the owner's yes. Nothing here calls a model.",
+    "A live trial in time blocks for choices, and random picks among safe riders. A rider model needs one of them before it can be judged: feature 4, when a rider model asks to go live.",
+    "The scorecard on the morning page: F5.",
+    "Dropping bad rows before they are scored: F3.",
+    "The final list of personal fields, and the consent to send data to a hosted model: F6.",
+    "The old web parts (`decision_engine`, `jev_daily_cap`, the n8n step `GS SUB 13 Decide`, the Telegram scorecard). They stay as they are. The web repo is read-only.",
+    "The Ops screen in the admin app, which draws sample picks. Not changed here.",
+    "Counting today's calls and the failures in a row for the guard: the caller that wires a decision counts them from its own lines (the feature epic).",
+    "The list of personal words: F2-S22 owns version 1 (`DIARY_GUARD_PARAMS.refusedWords`), F6 the final list. F4 takes it as an argument.",
+    "A cost check in the gate: fixed and replayed advisers cost 0 tonight. The first real model adds it, with the owner's yes."
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F6"
+  ],
+  "risks": [
+    "Agreement is not proof. Today's scorecard counts how often the model agreed with the rule. We score each guess against what really happened, and count agreement only as a side number.",
+    "A choice cannot be judged in shadow. When the rule sends rider r1 and the model wanted r2, nobody knows what r2 would have done. The scorecard says `not_known` and the gate refuses a choice model in shadow. Feature 4 must add a timed live trial before a rider model can win.",
+    "Little data. If a kitchen has 30 orders a day, 200 judged decisions take about a week. The gate asks for 200 judged decisions and 14 days, and says 'too few' before that. These gate numbers are first guesses. They sit in `params` and the pilot will correct them.",
+    "The diary line (F2) has one `chose` slot. In live mode we must keep the rule's answer, the model's answer and who decided. It also has no place for why an adviser gave no answer. The architect settles both with F2 before F4-S06 is built.",
+    "Decisions such as the rider choice run on the server, not in the app. The logic in `packages/brain` cannot reach a live order tonight. Each feature epic wires its own decision, as a server proposal with the owner's yes.",
+    "A hosted model is slow at times. The owner's own run showed 6 of 21 calls over 900 ms. So every call has a time limit, a pause after 3 failures, and the gate checks the p95 time before live.",
+    "A model key inside a phone app would leak. No app calls a hosted model. A hosted call sits on the server, behind the same seat.",
+    "Personal data could leave with a model call. The seat refuses any `seen` that holds a name, a phone, an address or a map point. F6 owns the final list.",
+    "The admin Decisions screen is a checked copy of the web screen. A new part on it is a new look, so both screen stories wait for the owner's pick of frames."
+  ],
+  "definition_of_done": [
+    "`npm test` and `npm run typecheck` pass with the new F4 tests.",
+    "In a test, a fake model sits beside a rule and both answers come back. The rule's answer is the one used.",
+    "A scorecard made from sample lines shows who was closer for a ready-time guess. For a rider choice where the two picks differ it says `not_known`.",
+    "A move to `decide` is refused without a passed gate, a passed golden set and the owner's yes. A move back to `off` always works in one step.",
+    "No file holds a key. No real model was called. No server was changed.",
+    "The SQL proposal `docs/ai-plan/sql/F4/001_decision_seats.sql` is written and waits for the owner's yes.",
+    "The two screen parts are listed and wait for the owner's pick of frames."
+  ],
+  "stories": [
+    {
+      "id": "F4-S01",
+      "title": "The adviser seat and a fake adviser for tests",
+      "story": "As a developer, I want one small shape that every adviser fits and a fake adviser for tests, so that any model, hosted or on our own box, plugs into the same seat.",
+      "acceptance": [
+        "Given a fake adviser with the name `fake-nearest`, the version `1` and the answer `{ riderId: \"r2\" }`, when `advise` is called with any `seen`, then it gives back `{ riderId: \"r2\" }`.",
+        "Given a fake adviser with the answer `null`, when `advise` is called, then it gives back `null`.",
+        "Given a fake adviser set to fail, when `advise` is called, then it rejects with the error `fake_failure`.",
+        "Given a fake adviser set to wait 2000 ms, when `advise` is called, then it has not answered at 1999 ms on the test clock and answers at 2000 ms."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/adviser.ts",
+          "packages/brain/src/adviser.test.ts"
+        ],
+        "exports": [
+          "type Adviser<S, C> = { name: string; version: string; advise(seen: S): Promise<C | null> }",
+          "type ShadowStatus = \"ok\" | \"low_confidence\" | \"timeout\" | \"error\" | \"bad_reply\" | \"no_answer\" | \"refused\" | \"cap\"",
+          "type ShadowChose<C> = Partial<C> & { status: ShadowStatus; confidence?: number; costUsd?: number }",
+          "type ShadowSlot<C> = { adviser: string; version: string; chose: ShadowChose<C>; ms: number }",
+          "fakeAdviser<C>(o: { name: string; version: string; answer: C | null; fail?: boolean; waitMs?: number }): Adviser<unknown, C>"
+        ],
+        "tests_first": [
+          "'a fake adviser gives back its answer': fakeAdviser({ name: 'fake-nearest', version: '1', answer: { riderId: 'r2' } }).advise({}) resolves to { riderId: 'r2' }; name 'fake-nearest', version '1'",
+          "'a fake adviser can answer null': answer null resolves to null",
+          "'a fake adviser set to fail rejects with fake_failure': assert.rejects(advise({}), /fake_failure/)",
+          "'a fake adviser set to wait answers only after the wait': mock.timers.enable({ apis: ['setTimeout'] }); start advise with waitMs 2000; after tick(1999) it is not settled; after tick(1) it resolves to the answer; mock.timers.reset()"
+        ],
+        "steps": [
+          "Write the four tests (import { test, mock } from 'node:test'). Run and see them fail.",
+          "Write adviser.ts: the four types and fakeAdviser. The wait uses setTimeout (allowed in brain; only setInterval, Date.now(), new Date(), Math.random(), fetch( are not). fail rejects with new Error('fake_failure').",
+          "Add `export * from \"./adviser\";` to packages/brain/src/index.ts.",
+          "Run npx tsx --test packages/brain/src/adviser.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture.md 4.4 (the Adviser type is the brief's, word for word); platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_result.js:7-24 (the status words)"
+      }
+    },
+    {
+      "id": "F4-S02",
+      "title": "Ask the adviser beside the rule, with a time limit",
+      "story": "As the owner, I want the model asked beside the rule with a time limit, so that a slow or broken model can never hold up or change an order.",
+      "acceptance": [
+        "Given the adviser `fake-nearest` version `1` that answers `{ riderId: \"r2\" }` after 120 ms and a limit of 1500 ms, when it is asked, then the shadow slot is `{ adviser: \"fake-nearest\", version: \"1\", chose: { riderId: \"r2\", status: \"ok\" }, ms: 120 }`.",
+        "Given an adviser that needs 2000 ms and a limit of 1500 ms, when it is asked, then the slot comes back at 1500 ms with `chose: { status: \"timeout\" }` and no answer in it.",
+        "Given an adviser that fails with an error, when it is asked, then nothing is thrown and the slot has `chose: { status: \"error\" }`.",
+        "Given an adviser that answers `null`, when it is asked, then the slot has `chose: { status: \"no_answer\" }`.",
+        "Given an answer with confidence 0.55 and a floor of 0.70, when it is asked, then the answer is kept and marked `status: \"low_confidence\"`, so it can be scored but never used."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S01",
+        "F4-S03",
+        "F4-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/shadow.ts",
+          "packages/brain/src/shadow.test.ts"
+        ],
+        "exports": [
+          "shadowOf<S, C>(seen: S, adviser: Adviser<S, C>, opts: { maxMs: number; minConfidence: number; clock: () => number; valid: (c: C) => boolean; personalKeys: readonly string[] }): Promise<ShadowSlot<C>>"
+        ],
+        "tests_first": [
+          "'an answer in time goes into the shadow slot': mock.timers with apis ['setTimeout','Date'], clock = () => Date.now(); fakeAdviser waitMs 120 answer { riderId: 'r2' }; after tick(120) the slot deepEquals { adviser: 'fake-nearest', version: '1', chose: { riderId: 'r2', status: 'ok' }, ms: 120 }",
+          "'a slow adviser is cut at the limit': waitMs 2000, maxMs 1500; after tick(1500) the slot is { ..., chose: { status: 'timeout' }, ms: 1500 }",
+          "'a broken adviser never throws': fail true gives chose { status: 'error' }",
+          "'a null answer is no_answer': answer null gives chose { status: 'no_answer' }",
+          "'a low confidence answer is kept but marked': answer { riderId: 'r2', confidence: 0.55 }, minConfidence 0.7 gives chose { riderId: 'r2', confidence: 0.55, status: 'low_confidence' }",
+          "'an answer the caller finds wrong in shape is bad_reply': valid returns false gives chose { status: 'bad_reply' }",
+          "'a seen with a personal field is never sent': seen { riders: [{ id: 'r1', phone: '0000000000' }] } gives chose { status: 'refused' }, ms 0, and the adviser's advise was not called (count calls in a wrapper)"
+        ],
+        "steps": [
+          "Write the seven tests. Run and see them fail.",
+          "Write shadowOf: first seatSeenCheck(seen, personalKeys) (F4-S03); refused means return at once without asking. Then start = clock(); race advise(seen) against a setTimeout of maxMs; clear the timer when either ends. Catch every error. Map: timer first to timeout; thrown to error; null to no_answer; valid false to bad_reply; confidence below minConfidence to low_confidence; else ok. ms = clock() - start.",
+          "Callers pass SHADOW_PARAMS.maxMs and minConfidence (F4-S23). No number is written inside shadow.ts.",
+          "Add `export * from \"./shadow\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/shadow.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_result.js:7-24 (in time, in shape, confident enough, else the status says why); architecture.md 5.2 (the contract)"
+      }
+    },
+    {
+      "id": "F4-S03",
+      "title": "No personal field reaches an adviser",
+      "story": "As a customer or a rider, I want the seat to refuse any `seen` that holds a name, a phone, an address or a map point, so that my data never leaves with a model call.",
+      "acceptance": [
+        "Given `seen` = `{ orderId: \"o1\", riders: [{ id: \"r1\", free: true, distance_m: 850, trips_done: 3 }] }`, when it is checked, then it passes.",
+        "Given the same `seen` with `phone: \"0000000000\"` on the first rider, when it is checked, then it is refused with the reason `personal_field` and the path `riders.0.phone`.",
+        "Given `seen` with `drop: { lat: 25.61, lng: 85.14 }`, when it is checked, then it is refused with the path `drop.lat`.",
+        "Given the list of refused words of F2-S22 (`DIARY_GUARD_PARAMS.refusedWords`, version `diary_guard@1`: `name`, `phone`, `email`, `address`, `house`, `landmark`, `lat`, `lng`; F6 gives the final one), when a key is written `Phone`, `Customer_Phone` or `riderName`, then it is refused too, and the key `late` passes."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seatGuard.ts",
+          "packages/brain/src/seatGuard.test.ts"
+        ],
+        "exports": [
+          "seatSeenCheck(seen: unknown, personalKeys: readonly string[]): { ok: true } | { ok: false; why: \"personal_field\"; path: string }"
+        ],
+        "tests_first": [
+          "'ids and numbers pass': { orderId: 'o1', riders: [{ id: 'r1', free: true, distance_m: 850, trips_done: 3 }] } gives { ok: true } with keys ['name','phone','email','address','house','landmark','lat','lng']",
+          "'a phone on a rider is refused with its path': gives { ok: false, why: 'personal_field', path: 'riders.0.phone' }",
+          "'a map point is refused at its first key': { drop: { lat: 25.61, lng: 85.14 } } gives path 'drop.lat'",
+          "'a key written another way is caught': keys 'Phone', 'Customer_Phone', 'riderName', 'drop_lat' are each refused",
+          "'late is not lat': { late: true, lateByMin: 7 } passes"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write seatSeenCheck: walk objects and arrays in key order, path joined with '.'. Split each key into words (break on '_', '-' and before a capital letter), lower-case them; refuse when any word is in personalKeys. Return the first path found.",
+          "The list comes in as an argument. Callers pass DIARY_GUARD_PARAMS.refusedWords (F2-S22, diary_guard@1). If diaryGuard (F2-S05) is built and already exports a path walker, call it here in place of the walk. F6 owns the final list.",
+          "Add `export * from \"./seatGuard\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seatGuard.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_guard.js:2,15 (ids, free flag, distance and trips only; no names, phones or addresses)"
+      }
+    },
+    {
+      "id": "F4-S04",
+      "title": "Who decides: the mode for one decision at one kitchen",
+      "story": "As the owner, I want each decision at each kitchen to have its own mode (`off`: the rule alone; `shadow`: a model watches; `decide`: a model decides), so that a model is tried on one decision at one kitchen at a time.",
+      "acceptance": [
+        "Given a seat row `seat:rider_choice:k1` whose mode is `shadow`, when the mode is asked for `rider_choice` at `k1`, then it is `shadow`.",
+        "Given the same rows, when the mode is asked for `rider_choice` at kitchen `k2` or for `promise` at `k1`, then it is `off`.",
+        "Given seats that are `null` because the server could not be read, when the mode is asked, then it is `off`.",
+        "Given a seat whose mode is the unknown word `auto`, when the mode is asked, then it is `off`.",
+        "Given two rows for the same seat, version 2 on `shadow` and version 3 on `off`, when the mode is asked, then the newest, `off`, wins."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seat.ts",
+          "packages/brain/src/seat.test.ts"
+        ],
+        "exports": [
+          "type SeatMode = \"off\" | \"shadow\" | \"decide\"",
+          "type OwnerYes = { by: string; at: string; note: string }",
+          "type Seat = { kind: DecisionKind; kitchenId: string; mode: SeatMode; adviser: string | null; dailyCap: number; by: string; at: string; yes?: OwnerYes }",
+          "type SeatRow = { key: string; version: number; value: unknown; created_at: string }",
+          "seatKeyOf(kind: DecisionKind, kitchenId: string): string  // \"seat:<kind>:<kitchenId>\"",
+          "seatRowOf(rows: SeatRow[] | null, kind: DecisionKind, kitchenId: string): SeatRow | null",
+          "seatOf(rows: SeatRow[] | null, kind: DecisionKind, kitchenId: string): Seat"
+        ],
+        "tests_first": [
+          "'a seat on shadow is read for its own kitchen': rows [row('seat:rider_choice:k1', 2, { mode: 'shadow', ... })] gives seatOf(rows, 'rider_choice', 'k1').mode === 'shadow'",
+          "'another kitchen or another kind is off': seatOf(rows, 'rider_choice', 'k2').mode === 'off' and seatOf(rows, 'promise', 'k1').mode === 'off'",
+          "'unreadable seats are off (web: Unreadable means rules)': seatOf(null, 'rider_choice', 'k1') deepEquals the off seat { kind: 'rider_choice', kitchenId: 'k1', mode: 'off', adviser: null, dailyCap: 0, by: 'system', at: '' }",
+          "'an unknown mode word is off': value { mode: 'auto' } gives 'off'",
+          "'the newest version wins': versions 2 (shadow) and 3 (off) give 'off'; seatRowOf gives the version 3 row"
+        ],
+        "steps": [
+          "Write the five tests with one row(key, version, value) builder. Run and see them fail.",
+          "Write seat.ts. seatOf reads seatRowOf, then checks the value is an object with mode in the three words; anything else gives the off seat. No throw.",
+          "Add `export * from \"./seat\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seat.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_engine.js:7-12 (unreadable means rules); app/supabase/migrations/0031_decision_engine.sql:14 (the latest version wins)"
+      }
+    },
+    {
+      "id": "F4-S05",
+      "title": "May we ask the adviser now: the daily cap and the pause",
+      "story": "As the owner, I want a daily cap on model calls and a pause after repeated failures, so that a broken or costly model stops by itself.",
+      "acceptance": [
+        "Given a seat with a daily cap of 500 and 499 calls made today, when the guard is asked, then the answer is yes.",
+        "Given a daily cap of 500 and 500 calls made today, when the guard is asked, then the answer is no with the reason `daily_cap`.",
+        "Given a daily cap of 0, which is the default, when the guard is asked, then the answer is no with the reason `daily_cap`.",
+        "Given the last 3 calls failed, the last one at 13:00, and a pause of 10 minutes, when the guard is asked at 13:05, then the answer is no with the reason `paused`.",
+        "Given the same 3 failures, when the guard is asked at 13:11, then the answer is yes."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S04",
+        "F4-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seatLimit.ts",
+          "packages/brain/src/seatLimit.test.ts"
+        ],
+        "exports": [
+          "type SeatUsage = { callsToday: number; failsInARow: number; lastFailAt?: string }",
+          "seatMayAsk(seat: Pick<Seat, \"dailyCap\">, usage: SeatUsage, at: string, params: SeatGuardParams): { ok: true } | { ok: false; why: \"daily_cap\" | \"paused\" }"
+        ],
+        "tests_first": [
+          "'under the cap may ask': dailyCap 500, callsToday 499 gives { ok: true }",
+          "'at the cap may not': callsToday 500 gives { ok: false, why: 'daily_cap' }",
+          "'a cap of 0, the default, never asks': dailyCap 0, callsToday 0 gives daily_cap",
+          "'3 failures pause the seat': failsInARow 3, lastFailAt '2026-12-11T13:00:00+05:30', at '2026-12-11T13:05:00+05:30', SEAT_GUARD_PARAMS gives { ok: false, why: 'paused' }",
+          "'the pause ends': same, at '2026-12-11T13:11:00+05:30' gives { ok: true }; failsInARow 2 at 13:05 gives { ok: true }"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write seatMayAsk: cap first, then pause (failsInARow >= params.failStreak and the minutes from lastFailAt to at, by Date.parse, are under params.pauseMin). Time comes in; no clock is read.",
+          "Add `export * from \"./seatLimit\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seatLimit.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0039_jev_daily_cap.sql:1-33 (cap starts at 0; counted by the India day)"
+      }
+    },
+    {
+      "id": "F4-S06",
+      "title": "The final pick: the only way a model reaches an order",
+      "story": "As the owner, I want one small function to make the final pick, so that a model's answer reaches a real order only in `decide` mode and only when it is safe.",
+      "acceptance": [
+        "Given the mode `shadow`, the rule's pick `r1` and the adviser's pick `r2`, when the final pick is made, then it is `r1`, chosen by `rule`, with the reason `rule_mode`.",
+        "Given the mode `decide`, the rule's pick `r1`, the adviser's pick `r2` with status `ok` (confidence 0.81, over the floor 0.70) and the allowed picks `r1` and `r2`, when the final pick is made, then it is `r2`, chosen by `adviser`, and the result keeps the rule's pick as `ruleChose: { riderId: \"r1\" }`.",
+        "Given the mode `decide` and the adviser's answer marked `low_confidence` (0.55 under the floor 0.70), when the final pick is made, then it is `r1`, chosen by `rule`, with the reason `low_confidence`.",
+        "Given the mode `decide` and the adviser's pick `r9`, which is not in the allowed picks `r1` and `r2`, when the final pick is made, then it is `r1`, chosen by `rule`, with the reason `not_allowed`.",
+        "Given the mode `decide` and no usable answer (status `timeout`, or no shadow at all), when the final pick is made, then it is `r1`, chosen by `rule`, with the reason `timeout` or `no_shadow`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S02",
+        "F4-S04",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/finalPick.ts",
+          "packages/brain/src/finalPick.test.ts"
+        ],
+        "exports": [
+          "type FinalPickWhy = \"rule_mode\" | \"ok\" | \"no_shadow\" | \"not_allowed\" | Exclude<ShadowStatus, \"ok\">",
+          "finalPick<C extends Record<string, unknown>>(mode: SeatMode, rule: C, shadow: ShadowSlot<C> | undefined, allowed: (c: Partial<C>) => boolean): { chose: Record<string, unknown>; by: \"rule\" | \"adviser\"; why: FinalPickWhy }"
+        ],
+        "tests_first": [
+          "'in shadow the rule always decides': finalPick('shadow', { riderId: 'r1' }, slot({ riderId: 'r2', status: 'ok' }), allow) deepEquals { chose: { riderId: 'r1' }, by: 'rule', why: 'rule_mode' }",
+          "'in decide a good answer is used and the rule's answer is kept': slot { riderId: 'r2', confidence: 0.81, status: 'ok' }, allowed r1 and r2, gives { chose: { riderId: 'r2', by: 'adviser', ruleChose: { riderId: 'r1' } }, by: 'adviser', why: 'ok' }",
+          "'low confidence falls back': status 'low_confidence' (0.55 under 0.70, marked by shadowOf) gives the rule, why 'low_confidence'",
+          "'a pick outside the allowed list falls back': riderId 'r9' gives the rule, why 'not_allowed'",
+          "'no answer falls back with its status': status 'timeout' gives the rule, why 'timeout'; shadow undefined gives why 'no_shadow'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write finalPick. Only when mode is 'decide', status is 'ok' and allowed(answer) is true does the adviser's answer win. The adviser's answer copied into chose leaves out status, confidence and costUsd, and adds by: 'adviser' and ruleChose (architecture.md 5.6).",
+          "Add `export * from \"./finalPick\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/finalPick.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_result.js:23-24 (chosen_pick, chosen_by; options.includes is the allowed check)"
+      }
+    },
+    {
+      "id": "F4-S07",
+      "title": "The five numbers: no seat without them",
+      "story": "As the owner, I want every model to write its five numbers before it may sit beside a rule, so that each one has a format, a time limit, a quality floor, a cost cap and a rule to fall back on.",
+      "acceptance": [
+        "Given a card with `expected_output_format` `{ riderId: string, confidence: number }`, `max_latency_ms` 1500, `min_quality_score` 0.80, `cost_cap_per_call` 0.001 and `deterministic_fallback` `the rule's pick`, when it is checked, then it is accepted.",
+        "Given the same card with no `deterministic_fallback`, when it is checked, then it is refused with the reason `missing: deterministic_fallback`.",
+        "Given the same card with `max_latency_ms` 0, when it is checked, then it is refused with the reason `max_latency_ms must be above 0`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/adviserCard.ts",
+          "packages/brain/src/adviserCard.test.ts"
+        ],
+        "exports": [
+          "type AdviserCard = { adviser: string; expected_output_format: string; max_latency_ms: number; min_quality_score: number; cost_cap_per_call: number; deterministic_fallback: string }",
+          "adviserCardCheck(card: Partial<AdviserCard>): { ok: true } | { ok: false; why: string }"
+        ],
+        "tests_first": [
+          "'a full card is accepted': { adviser: 'fake-nearest@1', expected_output_format: '{ riderId: string, confidence: number }', max_latency_ms: 1500, min_quality_score: 0.8, cost_cap_per_call: 0.001, deterministic_fallback: \"the rule's pick\" } gives { ok: true }",
+          "'a missing field is named': no deterministic_fallback gives { ok: false, why: 'missing: deterministic_fallback' }; an empty string counts as missing",
+          "'a time limit of 0 is refused': max_latency_ms 0 gives why 'max_latency_ms must be above 0'",
+          "'a quality floor must be 0 to 1 and a cost cap 0 or more': min_quality_score 1.2 gives 'min_quality_score must be 0 to 1'; cost_cap_per_call -1 gives 'cost_cap_per_call must be 0 or more'"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write adviserCardCheck: check the six fields in the order of the type, first problem wins.",
+          "Add `export * from \"./adviserCard\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/adviserCard.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture-brief.md section 4 (the five numbers)"
+      }
+    },
+    {
+      "id": "F4-S08",
+      "title": "Run a golden set through the rule and the adviser",
+      "story": "As a developer, I want to run a written set of cases with known right answers through the rule and through an adviser, so that a model shows its quality on paper before it watches one real order.",
+      "acceptance": [
+        "Given a golden set of 10 cases and an adviser that gets 9 right, when the set is run, then the adviser's score is 0.90.",
+        "Given the same set and a rule that gets 7 right, when the set is run, then the rule's score is 0.70, the report says the adviser is ahead by 0.20, and a pass needs the adviser to be ahead, not level.",
+        "Given a card with `min_quality_score` 0.95 and an adviser score of 0.90, when the set is run, then the report says `fail: 0.90 is under 0.95`.",
+        "Given an adviser that gives no answer on 2 of the 10 cases, when the set is run, then those 2 count as wrong and the report shows `no answer: 2`.",
+        "Given a set of 0 cases, when it is run, then it is refused with the reason `empty golden set`."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S01",
+        "F4-S07",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden.ts",
+          "packages/brain/src/golden.test.ts"
+        ],
+        "exports": [
+          "type GoldenCase<S, C> = { id: string; seen: S; want: C; madeUp: boolean; note?: string }",
+          "type GoldenSet<S, C> = { kind: DecisionKind; version: string; cases: GoldenCase<S, C>[] }",
+          "type GoldenReport = { cases: number; ruleScore: number; adviserScore: number; ahead: number; noAnswer: number; pass: boolean; why: string }",
+          "goldenRun<S, C>(set: GoldenSet<S, C>, rule: (seen: S) => C, adviser: Adviser<S, C>, same: (a: C, b: C) => boolean, card: Pick<AdviserCard, \"min_quality_score\">): Promise<GoldenReport>"
+        ],
+        "tests_first": [
+          "'the adviser score is its share of right answers': 10 cases, a golden-style fake adviser right on 9 gives adviserScore 0.9",
+          "'the rule is scored on the same set and the gap is shown': rule right on 7 gives ruleScore 0.7 and ahead 0.2 (rounded to 2 places)",
+          "'a score under the floor fails and says by how much': min_quality_score 0.95 gives pass false, why 'fail: 0.90 is under 0.95'",
+          "'no answer counts as wrong': the adviser answers null on 2 cases gives noAnswer 2 and those 2 are wrong; a throw counts the same",
+          "'an empty set is refused': cases [] makes goldenRun reject with /empty golden set/",
+          "'a pass needs to beat the rule too': adviser 0.8, rule 0.8, floor 0.8 gives pass false, why 'fail: not ahead of the rule'"
+        ],
+        "steps": [
+          "Write the six tests. The adviser in the test answers from a map of case id to answer. Run and see them fail.",
+          "Write goldenRun: ask the adviser once per case, in order, with no time limit (speed is the shadow's job). Round scores to 2 places. pass = adviserScore >= floor and ahead > 0; why is '' when it passes.",
+          "A golden set file lives at packages/brain/src/golden/<idea>.golden.ts and exports one GoldenSet. Every hand-written case has madeUp: true (architecture.md 7). Each feature epic writes its own set; F4 writes none.",
+          "Add `export * from \"./golden\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/golden.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S09",
+      "title": "Score a number guess against what really happened",
+      "story": "As the owner, I want each number guess scored against the real number, so that the scorecard says who was closer, not who agreed.",
+      "acceptance": [
+        "Given a `ready_time` line where the rule chose 20 minutes, the adviser chose 26 minutes and the outcome is 27 minutes, when the line is scored, then the rule's miss is 7, the adviser's miss is 1 and the winner is `adviser`.",
+        "Given the rule chose 25, the adviser chose 29 and the outcome is 27, when the line is scored, then both misses are 2 and the winner is `tie`.",
+        "Given a line with a shadow answer and no outcome yet, when it is scored, then the result is `waiting` and no winner is named.",
+        "Given a line with no shadow answer, when it is scored, then the result is `no_shadow`; given a shadow with status `timeout`, the result is `no_answer`."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S01",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/scoreGuess.ts",
+          "packages/brain/src/scoreGuess.test.ts"
+        ],
+        "exports": [
+          "type LineScore = { result: \"judged\" | \"waiting\" | \"no_shadow\" | \"no_answer\" | \"same\" | \"differ\"; winner?: \"rule\" | \"adviser\" | \"tie\" | \"not_known\"; ruleMiss?: number; adviserMiss?: number; ruleRight?: boolean; adviserRight?: boolean; confidence?: number; day?: string }",
+          "scoreGuessLine(line: DecisionLine, field: string): LineScore"
+        ],
+        "tests_first": [
+          "'the closer guess wins': ready_time line, chose { readyMin: 20 }, shadow chose { readyMin: 26, status: 'ok' }, outcome { readyMin: 27 } gives { result: 'judged', ruleMiss: 7, adviserMiss: 1, winner: 'adviser' }",
+          "'equal misses are a tie': 25 and 29 against 27 give ruleMiss 2, adviserMiss 2, winner 'tie'",
+          "'no outcome yet is waiting': gives { result: 'waiting' } with no winner",
+          "'no shadow is no_shadow; a failed shadow is no_answer': no shadow gives { result: 'no_shadow' }; shadow chose { status: 'timeout' } gives { result: 'no_answer' }",
+          "'a decide line is judged on the rule's own answer': chose { readyMin: 26, by: 'adviser', ruleChose: { readyMin: 20 } } scores the rule as 20"
+        ],
+        "steps": [
+          "Write the five tests with one line({...}) builder. Run and see them fail.",
+          "Write scoreGuessLine. The rule's value is (line.chose.ruleChose ?? line.chose)[field]. Order of checks: no shadow, status not ok, no outcome or no number, then judged. Miss = absolute gap.",
+          "Add `export * from \"./scoreGuess\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/scoreGuess.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S10",
+      "title": "Score a label guess against what really happened",
+      "story": "As the owner, I want each yes-or-no or label guess checked against the real answer, so that the scorecard counts right and wrong for the rule and for the model.",
+      "acceptance": [
+        "Given a `risk` line where the rule chose late `false`, the adviser chose late `true` and the outcome is late `true`, when the line is scored, then the rule is wrong, the adviser is right and the winner is `adviser`.",
+        "Given the rule chose late `false`, the adviser chose late `true` and the outcome is late `false`, when the line is scored, then the winner is `rule`.",
+        "Given both chose late `true` and the outcome is late `true`, when the line is scored, then both are right and the winner is `tie`.",
+        "Given a line with a shadow answer and no outcome yet, when it is scored, then the result is `waiting`."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/scoreLabel.ts",
+          "packages/brain/src/scoreLabel.test.ts"
+        ],
+        "exports": [
+          "scoreLabelLine(line: DecisionLine, field: string): LineScore"
+        ],
+        "tests_first": [
+          "'the right label wins': risk line, chose { late: false }, shadow { late: true, confidence: 0.82, status: 'ok' }, outcome { late: true } gives { result: 'judged', ruleRight: false, adviserRight: true, winner: 'adviser', confidence: 0.82 }",
+          "'the rule can win': outcome { late: false } gives winner 'rule'",
+          "'both right is a tie': both true, outcome true gives ruleRight true, adviserRight true, winner 'tie'",
+          "'both wrong is a tie too': both true, outcome false gives winner 'tie'",
+          "'no outcome yet is waiting': gives { result: 'waiting' }"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write scoreLabelLine with the same order of checks as scoreGuessLine. Compare with ===. Keep shadow.chose.confidence on the score when it is a number (F4-S14 reads it).",
+          "Add `export * from \"./scoreLabel\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/scoreLabel.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S11",
+      "title": "Score a choice honestly: same or different, never a made-up winner",
+      "story": "As the owner, I want a choice (which rider, which kitchen) scored as same or different only, so that the scorecard never claims a model would have done better with a rider we did not send.",
+      "acceptance": [
+        "Given a `rider_choice` line where the rule chose `r1` and the adviser chose `r1`, when the line is scored, then the result is `same`.",
+        "Given the rule chose `r1`, the adviser chose `r2` and the order was delivered in 31 minutes, when the line is scored, then the result is `differ` and the winner is `not_known`.",
+        "Given the rule chose `none` because no rider was free and the adviser chose `none`, when the line is scored, then the result is `same`.",
+        "Given a line with no shadow answer, when it is scored, then the result is `no_shadow`."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/scoreChoice.ts",
+          "packages/brain/src/scoreChoice.test.ts"
+        ],
+        "exports": [
+          "scoreChoiceLine(line: DecisionLine, field: string): LineScore"
+        ],
+        "tests_first": [
+          "'the same pick is same': rider_choice, chose { riderId: 'r1' }, shadow { riderId: 'r1', status: 'ok' } gives { result: 'same' }",
+          "'a different pick is differ and nobody wins': shadow r2, outcome { deliveredMin: 31 } gives { result: 'differ', winner: 'not_known' }",
+          "'none and none are the same': chose { riderId: 'none' }, shadow { riderId: 'none' } gives same",
+          "'no shadow is no_shadow': gives { result: 'no_shadow' }",
+          "'an outcome never makes a winner': the same differ line with or without an outcome gives the same answer"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write scoreChoiceLine: no shadow, status not ok (no_answer), then same or differ. It never reads line.outcome. Comment: our rule is fixed, so logs cannot judge the pick we did not send (arXiv 2603.21485).",
+          "Add `export * from \"./scoreChoice\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/scoreChoice.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/score_summary.js (counts agreed, never who was right; we keep only the honest part)"
+      }
+    },
+    {
+      "id": "F4-S12",
+      "title": "The scorecard for one decision at one kitchen",
+      "story": "As the owner, I want one scorecard per decision and kitchen for a set of days, so that I see how often the model answered and who was closer.",
+      "acceptance": [
+        "Given 10 `ready_time` lines for kitchen `k1` from 1 Dec to 7 Dec, 8 with a shadow answer and 2 without, when the scorecard is made, then it shows 10 decisions and 8 answered.",
+        "Given the 8 answered lines score as 4 `adviser`, 2 `rule`, 1 `tie` and 1 `waiting`, when the scorecard is made, then it shows adviser closer 4, rule closer 2, tie 1, waiting 1 and judged 7.",
+        "Given `rider_choice` lines that score as 6 `same` and 2 `differ`, when the scorecard is made, then it shows same 6 and differ 2, and adviser closer and rule closer are both `not_known`.",
+        "Given lines from kitchen `k2`, or from 8 Dec on the India clock, mixed in, when the scorecard for `k1` from 1 Dec to 7 Dec is made, then they are not counted, and a line at 23:30 India time on 7 Dec is counted."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S09",
+        "F4-S10",
+        "F4-S11"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/scorecard.ts",
+          "packages/brain/src/scorecard.test.ts"
+        ],
+        "exports": [
+          "type Scorecard = { kind: DecisionKind; kitchenId: string; from: string; to: string; adviser: string | null; decisions: number; answered: number; judged: number; adviserCloser: number | \"not_known\"; ruleCloser: number | \"not_known\"; tie: number | \"not_known\"; waiting: number; same: number; differ: number; days: number }",
+          "scorecardOf(lines: DecisionLine[], q: { kind: DecisionKind; kitchenId: string; from: string; to: string }, score: (line: DecisionLine) => LineScore): Scorecard"
+        ],
+        "tests_first": [
+          "'decisions and answered are counted': 10 ready_time lines at k1 from '2026-12-01' to '2026-12-07', 8 with shadow status ok, gives decisions 10, answered 8",
+          "'who was closer is counted, and waiting is not judged': scores 4 adviser, 2 rule, 1 tie, 1 waiting give adviserCloser 4, ruleCloser 2, tie 1, waiting 1, judged 7",
+          "'a choice card never names a winner': 6 same and 2 differ give same 6, differ 2, adviserCloser 'not_known', ruleCloser 'not_known', tie 'not_known'",
+          "'other kitchens and other days are left out': k2 lines and a line at '2026-12-08T10:00:00+05:30' are not counted; a line at '2026-12-07T23:30:00+05:30' is counted (India day)",
+          "'days counts India days with an answer': answered lines on 3 India days give days 3"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write scorecardOf. The India day of a line is new Date(Date.parse(at) + 330 * 60000).toISOString().slice(0, 10) (one line, inside this file; use istDayOf from ./time instead if F1 has built it). from and to are India days, both inside.",
+          "When differ > 0, the three closer counts are 'not_known'. adviser is '<name>@<version>' of the first shadow, else null.",
+          "Add `export * from \"./scorecard\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/scorecard.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S13",
+      "title": "How fast the adviser answered",
+      "story": "As the owner, I want the middle and the slow-end answer time of a model, so that I know if it is fast enough before it may decide.",
+      "acceptance": [
+        "Given shadow times of 100, 200, 300, 400 and 2000 ms, when the speed is worked out, then the median is 300 ms and the p95 (nearest rank) is 2000 ms.",
+        "Given the same times and a limit of 1500 ms, when the speed is worked out, then it shows 1 of 5 over the limit.",
+        "Given no line with a shadow answer, when the speed is worked out, then the median and the p95 are `null`, not 0."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/adviserSpeed.ts",
+          "packages/brain/src/adviserSpeed.test.ts"
+        ],
+        "exports": [
+          "type AdviserSpeed = { median: number | null; p95: number | null; over: number; of: number }",
+          "adviserSpeedOf(lines: DecisionLine[], limitMs: number): AdviserSpeed"
+        ],
+        "tests_first": [
+          "'the middle and the slow end': shadow ms 100, 200, 300, 400, 2000 give median 300 and p95 2000 (nearest rank: the value at place ceil(0.95 * 5) = 5)",
+          "'answers over the limit are counted': limit 1500 gives over 1, of 5",
+          "'no shadow means no number, not 0': lines with no shadow give { median: null, p95: null, over: 0, of: 0 }",
+          "'an even count takes the mean of the middle two': 100, 200, 300, 400 give median 250"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write adviserSpeedOf over every line with a shadow, whatever its status (a timeout counts at its ms). Sort a copy; do not change the input.",
+          "Add `export * from \"./adviserSpeed\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/adviserSpeed.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S14",
+      "title": "The confidence table",
+      "story": "As the owner, I want to see how often the model was right at each level of confidence, so that I know if its 80% really means 8 in 10.",
+      "acceptance": [
+        "Given 10 judged label answers with confidence from 0.80 to 0.89, of which 6 were right, when the table is made, then the row `0.8 to 0.9` shows 10 answers, 6 right, 60%.",
+        "Given 3 judged answers with confidence from 0.90 to 1.00, 2 of them right, and a floor of 5 answers for a row, when the table is made, then the row `0.9 to 1.0` shows 3 answers, 2 right, and the words `too few`.",
+        "Given judged answers that carry no confidence, when the table is made, then they are counted in one row named `no confidence`.",
+        "Given `rider_choice` lines scored `differ`, when the table is made, then they are not counted, because nobody knows if the adviser was right."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S10",
+        "F4-S11",
+        "F4-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/confidenceTable.ts",
+          "packages/brain/src/confidenceTable.test.ts"
+        ],
+        "exports": [
+          "type ConfidenceRow = { band: string; answers: number; right: number; text: string }",
+          "confidenceTableOf(scores: LineScore[], params: ConfidenceTableParams): ConfidenceRow[]"
+        ],
+        "tests_first": [
+          "'a full band shows its share': 10 judged label scores with confidence 0.80 to 0.89, 6 adviserRight, minPerRow 5, give the row { band: '0.8 to 0.9', answers: 10, right: 6, text: '10 answers, 6 right, 60%' }",
+          "'a thin band says too few': 3 judged scores at 0.90, 0.95 and 1.00, 2 adviserRight, minPerRow 5, give { band: '0.9 to 1.0', answers: 3, right: 2, text: '3 answers, too few' }",
+          "'answers with no confidence get their own row': band 'no confidence'",
+          "'choices that differ are not counted': scores with result 'differ' or 'same' and number-guess scores (no adviserRight) are left out",
+          "'1.0 falls in the top band': confidence 1 is in '0.9 to 1.0'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write confidenceTableOf: keep only result 'judged' with a boolean adviserRight. Band = Math.min(9, Math.floor(c * 10 + 1e-9)) tenths. Rows sorted low to high, 'no confidence' last; only bands with answers.",
+          "Add `export * from \"./confidenceTable\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/confidenceTable.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S15",
+      "title": "The gate: has the model earned a yes?",
+      "story": "As the owner, I want a plain yes or no with reasons before I am asked to turn a model on, so that I never switch on a model that has not beaten the rule.",
+      "acceptance": [
+        "Given a scorecard for 14 days with 250 decisions, 240 answered (96%), 240 judged (adviser closer 130, rule closer 80, tie 30), a p95 of 900 ms and a limit of 1500 ms, and gate numbers of 200 judged, 14 days, 60 of 100 and 95% answered, when the gate is checked, then it passes with no reasons.",
+        "Given the same card with only 120 judged, when the gate is checked, then it fails with the reason `Only 120 judged decisions. It needs 200.`",
+        "Given the same card with adviser closer 100 and rule closer 110, when the gate is checked, then it fails with the reason `The model was closer on 48 of 100. It needs 60.`",
+        "Given the same card with a p95 of 1800 ms, when the gate is checked, then it fails with the reason `Slow: 1800 ms. The limit is 1500 ms.`",
+        "Given a `rider_choice` scorecard from shadow with same 190, differ 50 and the closer counts `not_known`, when the gate is checked, then it fails with exactly one reason: `A choice cannot be judged in shadow.`"
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S12",
+        "F4-S13",
+        "F4-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seatGate.ts",
+          "packages/brain/src/seatGate.test.ts"
+        ],
+        "exports": [
+          "type SeatGate = { pass: boolean; why: string[] }",
+          "seatGateOf(card: Scorecard, speed: AdviserSpeed, limitMs: number, params: SeatGateParams): SeatGate"
+        ],
+        "tests_first": [
+          "'a good card passes': days 14, decisions 250, answered 240, judged 240, adviserCloser 130, ruleCloser 80, tie 30, p95 900, limit 1500, SEAT_GATE_PARAMS give { pass: true, why: [] }",
+          "'too few judged': judged 120 gives why ['Only 120 judged decisions. It needs 200.']",
+          "'not closer often enough': adviserCloser 100, ruleCloser 110 give why ['The model was closer on 48 of 100. It needs 60.'] (ties left out, rounded)",
+          "'too slow': p95 1800 gives why ['Slow: 1800 ms. The limit is 1500 ms.']; p95 null gives ['No answer times yet.']",
+          "'a choice in shadow never passes': adviserCloser 'not_known' (same 190, differ 50) gives exactly ['A choice cannot be judged in shadow.']",
+          "'few days and few answers are named': days 9 gives 'Only 9 days in shadow. It needs 14.'; answered 200 of 250 gives 'It answered 80 of 100. It needs 95.'"
+        ],
+        "steps": [
+          "Write the six tests. Run and see them fail.",
+          "Write seatGateOf. If adviserCloser is 'not_known', return that one reason at once. Else check, in this order: judged, days, closer share, answered share, speed. Every number comes from params; the words are fixed.",
+          "Add `export * from \"./seatGate\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seatGate.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture.md 5.5 (the gate); goserve_prior_ai_decisions.md section 7 (the owner's gate for Laya)"
+      }
+    },
+    {
+      "id": "F4-S16",
+      "title": "Change a seat: a new version, and the owner's yes for live",
+      "story": "As the owner, I want every seat change to be a new version with who and when, and a move to `decide` to need a passed gate, a passed golden set and my yes, so that no model starts deciding by accident.",
+      "acceptance": [
+        "Given seats at version 3 with `ready_time` at `k1` on `off` and an accepted five-number card, when the seat is set to `shadow` by `admin-1` at `2026-12-12T10:00:00+05:30`, then a new row with version 4 comes back, it holds who and when, and the version 3 row is unchanged.",
+        "Given a move to `decide` where the gate did not pass, when the change is asked, then it is refused with the reason `gate_not_passed`.",
+        "Given a move to `decide` where the gate and the golden set passed and no yes is given, or the yes note is blank, when the change is asked, then it is refused with the reason `needs_owner_yes`.",
+        "Given the same move with the yes `{ by: \"owner\", at: \"2026-12-26T09:00:00+05:30\", note: \"Yes for ready time at k1\" }`, when the change is asked, then version 5 comes back with the mode `decide` and the yes kept on it.",
+        "Given a change that names no kitchen, when it is asked, then it is refused with the reason `one_kitchen_at_a_time`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S04",
+        "F4-S07",
+        "F4-S08",
+        "F4-S15"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seatChange.ts",
+          "packages/brain/src/seatChange.test.ts"
+        ],
+        "exports": [
+          "type SeatChange = { kind: DecisionKind; kitchenId: string; mode: \"shadow\" | \"decide\"; adviser: string; dailyCap: number; by: string; at: string }",
+          "type SeatChecks = { card: { ok: boolean }; golden: { pass: boolean } | null; gate: SeatGate | null; yes: OwnerYes | null }",
+          "seatChange(rows: SeatRow[], change: SeatChange, checks: SeatChecks): { ok: true; row: SeatRow } | { ok: false; why: \"one_kitchen_at_a_time\" | \"card_not_accepted\" | \"golden_not_passed\" | \"gate_not_passed\" | \"needs_owner_yes\" }"
+        ],
+        "tests_first": [
+          "'a move to shadow makes a new version': rows with seat:ready_time:k1 at version 3 on off, an accepted card, by 'admin-1' at '2026-12-12T10:00:00+05:30' give { ok: true, row: { key: 'seat:ready_time:k1', version: 4, value: { kind: 'ready_time', kitchenId: 'k1', mode: 'shadow', adviser: 'fake-nearest@1', dailyCap: 500, by: 'admin-1', at: '2026-12-12T10:00:00+05:30' }, created_at: '2026-12-12T10:00:00+05:30' } } and the version 3 row is deepEqual to a copy made before",
+          "'decide without a passed gate is refused': gate { pass: false } gives why 'gate_not_passed'",
+          "'decide with a passed gate and golden set but no yes is refused': yes null, or a yes with a blank note, gives 'needs_owner_yes'",
+          "'decide with the yes is kept with the yes': yes { by: 'owner', at: '2026-12-26T09:00:00+05:30', note: 'Yes for ready time at k1' } gives version 5, mode 'decide', value.yes equal to that yes",
+          "'no kitchen is refused': kitchenId '' gives 'one_kitchen_at_a_time'; a card not ok gives 'card_not_accepted'; golden null or not passed for decide gives 'golden_not_passed'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write seatChange. Checks in order: kitchen, card, then for decide only: golden, gate, yes. The new version is seatRowOf(...).version + 1, or 1 when there is none. Never change the rows that came in. Turning off is not here: it is seatOff (F4-S17), which needs no check.",
+          "Add `export * from \"./seatChange\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seatChange.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0031_decision_engine.sql:20-35 (each change is a new params row with who)"
+      }
+    },
+    {
+      "id": "F4-S17",
+      "title": "Turn a seat off in one step",
+      "story": "As the owner, I want one step that puts a decision back on the rule alone, so that I can stop a model at once with no check in the way.",
+      "acceptance": [
+        "Given `ready_time` at `k1` on `decide` at version 5, when it is turned off by `admin-1` at `2026-12-27T13:05:00+05:30`, then version 6 comes back with the mode `off`, no adviser, who and when.",
+        "Given the gate has failed and the five-number card is missing, when a seat is turned off, then it still works, because turning off never needs a check.",
+        "Given a seat that is already `off`, or no seat at all, when it is turned off, then nothing new is made and the same row (or none) comes back.",
+        "Given the seats at version 5 that went in, when the turn-off is done, then that version 5 object is unchanged."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seatOff.ts",
+          "packages/brain/src/seatOff.test.ts"
+        ],
+        "exports": [
+          "seatOff(rows: SeatRow[], kind: DecisionKind, kitchenId: string, by: string, at: string): { changed: boolean; row: SeatRow | null }"
+        ],
+        "tests_first": [
+          "'off makes a new version on the rule': ready_time at k1 on decide at version 5, by 'admin-1' at '2026-12-27T13:05:00+05:30' gives { changed: true, row: { key: 'seat:ready_time:k1', version: 6, value: { ..., mode: 'off', adviser: null, by: 'admin-1', at: '2026-12-27T13:05:00+05:30' }, ... } } with no yes on it",
+          "'off needs no check': seatOff takes no gate, golden set or card at all (the signature has none); it works for a seat whose gate failed",
+          "'an off seat stays as it is': a seat already off at version 4 gives { changed: false, row: that version 4 row }; no seat at all gives { changed: false, row: null }",
+          "'the rows that came in are not changed': deepEqual to a copy made before the call"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write seatOff with seatRowOf and seatOf (F4-S04). Copy the value, set mode 'off', adviser null, by and at, drop yes.",
+          "Add `export * from \"./seatOff\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/seatOff.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture.md 5.6 (the undo is one step and one new version)"
+      }
+    },
+    {
+      "id": "F4-S18",
+      "title": "SQL proposal: seats on the server",
+      "story": "As the owner, I want the seats kept on the server as versioned settings, so that every admin phone sees the same switch and each change has a name and a time.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/F4/001_decision_seats.sql`, when it is read, then it makes no table and drops nothing. It adds only `get_decision_seats_v1` and `set_decision_seat_v1`, and each change is a new `params` row (key `seat:<kind>:<kitchen>`), as `set_decision_engine` does today.",
+        "Given a caller who is not an admin, when either function is called, then it raises `not_admin`.",
+        "Given the mode `decide` and an empty yes note, when `set_decision_seat_v1` is called, then it raises `needs_owner_yes`.",
+        "Given the mode `off`, when `set_decision_seat_v1` is called, then it always saves, as a new version with who (the user id, not an email) and when.",
+        "Given a kind that is not one of the nine decision kinds, or a mode that is not `off`, `shadow` or `decide`, when `set_decision_seat_v1` is called, then it raises `invalid_seat`."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F4/001_decision_seats.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F4/001_decision_seats.sql"
+        ],
+        "exports": [
+          "get_decision_seats_v1(p_kitchen uuid) returns jsonb  -- { ok, seats: [{ key, version, value, created_at }] }, newest row per key",
+          "set_decision_seat_v1(p_kitchen uuid, p_kind text, p_mode text, p_adviser text, p_daily_cap int, p_yes_note text) returns jsonb  -- { ok, version }"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic F4, story F4-S18, one line of what it adds, and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader checks there is no create table, no drop, no delete and no update: only two `create or replace function` blocks, and each change is an insert into params with session_id 'global', key 'seat:<kind>:<kitchen>' and version max + 1, as set_decision_engine does",
+          "A reader checks both functions start with `if not is_admin() then raise exception 'not_admin'`",
+          "A reader checks set_decision_seat_v1 raises 'invalid_seat' for a kind outside the nine or a mode outside off, shadow, decide; raises 'needs_owner_yes' for decide with a null or blank note; and always saves off. The same value again writes nothing",
+          "A reader checks `by` is auth.uid()::text, not an email (a person's data, F6), and the file ends with a `-- undo:` comment that drops only the two new functions"
+        ],
+        "steps": [
+          "Write the file by copying the shape of app/supabase/migrations/0031_decision_engine.sql (read it with git -C platform_backend show origin/main:<path>).",
+          "Value written: jsonb_build_object('kind', p_kind, 'kitchenId', p_kitchen, 'mode', p_mode, 'adviser', p_adviser, 'dailyCap', coalesce(p_daily_cap, 0), 'by', auth.uid()::text, 'at', now(), 'yes', case when p_mode = 'decide' then jsonb_build_object('note', p_yes_note) end). This is the Seat type of F4-S04.",
+          "Revoke from public and anon; grant execute to authenticated. Note in a comment: the gate is checked in the app; the server only asks for the yes note.",
+          "Do not apply it. Do not run it anywhere."
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0031_decision_engine.sql:1-40; app/supabase/migrations/0001_schema.sql:65-74 (params, unique on session_id, key, version)"
+      }
+    },
+    {
+      "id": "F4-S19",
+      "title": "Read the seats from the server",
+      "story": "As an admin, I want the app to read the seats for my kitchen, so that the screen shows who decides each thing right now.",
+      "acceptance": [
+        "Given a fake client that answers `{ ok: true, seats: [{ key: \"seat:rider_choice:k1\", version: 4, value: { mode: \"shadow\", adviser: \"fake-nearest@1\" }, created_at: \"2026-12-12T04:30:00Z\" }] }` for kitchen `k1`, when the seats are read, then the same rows come back and `get_decision_seats_v1` was asked with `{ p_kitchen: \"k1\" }`.",
+        "Given a server that does not have `get_decision_seats_v1` yet (error code `PGRST202`), when the seats are read, then the result is `null` and nothing is thrown.",
+        "Given a caller who is not an admin (error `not_admin`), when the seats are read, then the result is `null`."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F4-S18",
+        "F4-S04",
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readSeats.ts",
+          "packages/api-client/src/brain/readSeats.test.ts"
+        ],
+        "exports": [
+          "readSeats(kitchenId: string, c?: Pick<SupabaseClient, \"rpc\">): Promise<SeatRow[] | null>"
+        ],
+        "tests_first": [
+          "'the seats of a kitchen come back as rows': a fake rpc that answers { data: { ok: true, seats: [{ key: 'seat:rider_choice:k1', version: 4, value: { mode: 'shadow', adviser: 'fake-nearest@1' }, created_at: '2026-12-12T04:30:00Z' }] }, error: null } gives that list, and the call was ['get_decision_seats_v1', { p_kitchen: 'k1' }]",
+          "'a server without the function gives null': error { code: 'PGRST202', message: 'Could not find the function' } gives null",
+          "'a caller who is not an admin gives null': error { message: 'not_admin' } gives null",
+          "'offline gives null, never a throw': rpc that throws TypeError('offline') gives null"
+        ],
+        "steps": [
+          "Write the four tests with a fake { rpc } client cast as never (copy liveAddresses.test.ts). Run and see them fail.",
+          "Write readSeats as architecture.md 3.2 says: try, rpc, error or a bad shape gives null. import type { SeatRow } from '@goserve/brain'. The client is the last argument, default getClient() from '../live'.",
+          "If packages/api-client/src/brain/index.ts does not exist yet, make it and add `export * as liveBrain from \"./brain\";` to packages/api-client/src/index.ts (architecture.md 3.1). Then add `export * from \"./readSeats\";` to brain/index.ts. If api-client's package.json lacks `@goserve/brain`, add `\"@goserve/brain\": \"*\"`.",
+          "Run npx tsx --test packages/api-client/src/brain/readSeats.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/liveOrders.ts readEta (null on any failure); packages/api-client/src/liveAdmin.ts:73 (PGRST202)"
+      }
+    },
+    {
+      "id": "F4-S20",
+      "title": "Save a seat change to the server",
+      "story": "As an admin, I want the app to save one seat change, so that the owner's yes or a turn-off reaches every phone.",
+      "acceptance": [
+        "Given a fake client that accepts the call, when the change `{ kitchenId: \"k1\", kind: \"rider_choice\", mode: \"off\" }` is saved, then `set_decision_seat_v1` is called once with those values and the new version 5 comes back.",
+        "Given a server that does not have `set_decision_seat_v1` yet (error code `PGRST202`), when a change is saved, then the result is `null` and nothing is thrown.",
+        "Given the server raises `needs_owner_yes`, when a change to `decide` is saved, then the result is `{ ok: false, why: \"needs_owner_yes\" }`.",
+        "Given the test run, when it ends, then only the fake client was called and no real server was touched."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F4-S18",
+        "F4-S04",
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/saveSeat.ts",
+          "packages/api-client/src/brain/saveSeat.test.ts"
+        ],
+        "exports": [
+          "type SeatSave = { kitchenId: string; kind: DecisionKind; mode: SeatMode; adviser?: string | null; dailyCap?: number; yesNote?: string }",
+          "saveSeat(s: SeatSave, c?: Pick<SupabaseClient, \"rpc\">): Promise<{ ok: true; version: number } | { ok: false; why: \"needs_owner_yes\" | \"not_admin\" | \"invalid_seat\" | \"not_saved\" } | null>"
+        ],
+        "tests_first": [
+          "'one save calls the server once with the values': { kitchenId: 'k1', kind: 'rider_choice', mode: 'off' } with a fake that answers { ok: true, version: 5 } gives { ok: true, version: 5 } and the calls list is exactly [['set_decision_seat_v1', { p_kitchen: 'k1', p_kind: 'rider_choice', p_mode: 'off', p_adviser: null, p_daily_cap: 0, p_yes_note: null }]]",
+          "'a server without the function gives null': PGRST202 gives null",
+          "'a refused yes says why': error { message: 'needs_owner_yes' } on mode decide gives { ok: false, why: 'needs_owner_yes' }; 'not_admin' and 'invalid_seat' the same; any other error gives 'not_saved'",
+          "'only the fake is touched': the fake counts calls; a throw (TypeError offline) gives null and no other client is made"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write saveSeat with the same try and null rules as readSeats. Map camelCase to the p_ names.",
+          "Add `export * from \"./saveSeat\";` to packages/api-client/src/brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/saveSeat.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/liveAdmin.ts:68-90 (removeKitchen, turnKitchenOn: the rpc error words)"
+      }
+    },
+    {
+      "id": "F4-S21",
+      "title": "Seat rows on the admin Decisions screen",
+      "story": "As an admin, I want one row per decision that says who decides it at this kitchen, so that I see at a glance where a model watches or decides.",
+      "acceptance": [
+        "Given the seats cannot be read (`null`), when the Decisions screen opens, then it shows the one row `Rules` exactly as today.",
+        "Given `rider_choice` at this kitchen is on `shadow` with the adviser `fake-nearest`, when the screen opens, then the row `Rider choice` reads `The rule decides. A model watches.`",
+        "Given `ready_time` at this kitchen is on `decide`, when the screen opens, then its row reads `A model decides. The rule is the backup.`",
+        "Given a decision with no seat, when the screen opens, then its row reads `The rule decides.`"
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "F4-S24",
+        "F4-S19"
+      ],
+      "needs_owner_yes": "pick one of two frames for the seat rows on the admin Decisions screen",
+      "buildable_now": false,
+      "why_not_now": "The Decisions screen is a checked copy of the web screen. A new part on it is a new look, so the owner picks a frame first. Real seats also need 001_decision_seats.sql on the test server.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/SeatRows.tsx",
+          "apps/admin-ops/src/brain/SeatRows.test.tsx"
+        ],
+        "exports": [
+          "SeatRows: React.FC<{ rows: SeatWordsRow[] | null; testID?: string }>"
+        ],
+        "tests_first": [
+          "'no rows keeps today's Rules row': renderToStaticMarkup(<SeatRows rows={null} />) is empty, and AdminDecisions still shows 'engine-rules'",
+          "'a shadow row shows its words': rows from seatRowsOf with rider_choice on shadow include 'Rider choice' and 'The rule decides. A model watches.'",
+          "'a decide row shows its words': 'A model decides. The rule is the backup.'",
+          "'nine rows, one per kind': the markup has 9 testIDs 'seat-<kind>'"
+        ],
+        "steps": [
+          "Wait for the owner's pick of one of two frames. Do not start before.",
+          "Write the four tests (copy AdminDecisions.test.tsx: test-setup import, renderToStaticMarkup). Run and see them fail.",
+          "Write SeatRows with adminLayout(tokens) rows, as AdminDecisions.tsx draws its row. Words come only from seatRowsOf (F4-S24).",
+          "Mount it in AdminDecisions.tsx under the Rules row only after the owner's pick, in the parity developer's file, as one small commit.",
+          "Run npx tsx --test apps/admin-ops/src/brain/SeatRows.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/src/screens/AdminDecisions.tsx (the screen this one copies)"
+      }
+    },
+    {
+      "id": "F4-S22",
+      "title": "The turn-on and turn-off sheet",
+      "story": "As the owner, I want one sheet that shows the gate's answer and lets an admin turn a model on with my yes or off in one tap, so that the switch is in the app and not a database call by hand.",
+      "acceptance": [
+        "Given the gate failed with the reason `Only 120 judged decisions. It needs 200.`, when the admin opens the sheet for `ready_time` at `k1`, then the reason shows in full ink and there is no turn-on button.",
+        "Given the gate passed, when the admin types the note `Owner said yes on 26 Dec` and taps `Turn on`, then one save is sent with the mode `decide` and that note.",
+        "Given the gate passed and the note is empty, when the admin taps `Turn on`, then nothing is sent and the sheet says `Write the owner's yes first.`",
+        "Given the seat is on `decide` or `shadow`, when the admin taps `Turn off`, then one save is sent with the mode `off`, with no second question.",
+        "Given the save fails, when the sheet shows the result, then it says `Not saved. The seat did not change.` and the row keeps its old words."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "F4-S25",
+        "F4-S20",
+        "F4-S21"
+      ],
+      "needs_owner_yes": "pick one of two frames for the turn-on and turn-off sheet",
+      "buildable_now": false,
+      "why_not_now": "A new sheet is a new look, so the owner picks a frame first. A real save also needs 001_decision_seats.sql on the test server.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/SeatSheet.tsx",
+          "apps/admin-ops/src/brain/SeatSheet.test.tsx"
+        ],
+        "exports": [
+          "SeatSheet: React.FC<{ seat: Seat; gate: SeatGate; onSave: (s: SeatSave) => Promise<{ ok: boolean } | null>; testID?: string }>"
+        ],
+        "tests_first": [
+          "'a failed gate shows its reason and no turn-on': markup has 'Only 120 judged decisions. It needs 200.' and no 'seat-turn-on'",
+          "'turn-on sends one decide save with the note': press with note 'Owner said yes on 26 Dec' calls onSave once with mode 'decide' and yesNote that note",
+          "'a blank note sends nothing': onSave not called; markup has \"Write the owner's yes first.\"",
+          "'turn-off sends one off save with no question': onSave called once with mode 'off'",
+          "'a failed save says so': onSave gives null; markup has 'Not saved. The seat did not change.'"
+        ],
+        "steps": [
+          "Wait for the owner's pick of one of two frames. Do not start before.",
+          "Write the five tests. Run and see them fail.",
+          "Write SeatSheet. All its rules come from seatSheet.ts (F4-S25); the component only draws and calls onSave. Reasons in full ink (design rule 28). Turn-off is the red button on the left, keep on the right (design rule 31).",
+          "Run npx tsx --test apps/admin-ops/src/brain/SeatSheet.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S23",
+      "title": "The numbers of the seat, in one versioned file",
+      "story": "As the owner, I want every number of the seat (time limit, confidence floor, pause, gate numbers, table floor) in one versioned params file, so that a change is one small diff with a new version and no bare number hides in the code.",
+      "acceptance": [
+        "Given the file `packages/brain/src/seat.params.ts`, when `SHADOW_PARAMS` is read, then its version is `shadow_call@1`, `maxMs` is 1500 and `minConfidence` is 0.70, the web numbers of today.",
+        "Given `SEAT_GUARD_PARAMS`, when it is read, then its version is `seat_guard@1`, `failStreak` is 3 and `pauseMin` is 10.",
+        "Given `SEAT_GATE_PARAMS`, when it is read, then its version is `seat_gate@1` with `minJudged` 200, `minDays` 14, `minWinPer100` 60 and `minAnsweredPer100` 95.",
+        "Given the four objects (`SHADOW_PARAMS`, `SEAT_GUARD_PARAMS`, `SEAT_GATE_PARAMS`, `CONFIDENCE_TABLE_PARAMS` with `minPerRow` 5), when each is checked, then each version matches `/^[a-z][a-z0-9_]*@[0-9]+$/` and each object is frozen."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/seat.params.ts",
+          "packages/brain/src/seat.params.test.ts"
+        ],
+        "exports": [
+          "type ShadowParams = Params & Readonly<{ maxMs: number; minConfidence: number }>",
+          "const SHADOW_PARAMS: ShadowParams",
+          "type SeatGuardParams = Params & Readonly<{ failStreak: number; pauseMin: number }>",
+          "const SEAT_GUARD_PARAMS: SeatGuardParams",
+          "type SeatGateParams = Params & Readonly<{ minJudged: number; minDays: number; minWinPer100: number; minAnsweredPer100: number }>",
+          "const SEAT_GATE_PARAMS: SeatGateParams",
+          "type ConfidenceTableParams = Params & Readonly<{ minPerRow: number }>",
+          "const CONFIDENCE_TABLE_PARAMS: ConfidenceTableParams"
+        ],
+        "tests_first": [
+          "'the shadow call numbers are the web numbers (decide_result.js)': SHADOW_PARAMS deepEquals { version: 'shadow_call@1', maxMs: 1500, minConfidence: 0.7 }",
+          "'the guard pauses after 3 failures for 10 minutes': SEAT_GUARD_PARAMS.failStreak === 3 and pauseMin === 10",
+          "'the gate numbers are the first guesses': SEAT_GATE_PARAMS deepEquals { version: 'seat_gate@1', minJudged: 200, minDays: 14, minWinPer100: 60, minAnsweredPer100: 95 }; CONFIDENCE_TABLE_PARAMS.minPerRow === 5",
+          "'every seat params version has the agreed form and is frozen': for each of the four, assert.match(p.version, /^[a-z][a-z0-9_]*@[0-9]+$/) and Object.isFrozen(p) is true"
+        ],
+        "steps": [
+          "Write the four tests in seat.params.test.ts. Run it and see it fail (no file).",
+          "Write seat.params.ts: import type { Params } from './params'. Write each type by hand (not typeof, see architecture.md 2.5). Each object is Object.freeze({...}) with a comment naming where the number comes from.",
+          "Add `export * from \"./seat.params\";` to packages/brain/src/index.ts in a-b-c order.",
+          "Run npx tsx --test packages/brain/src/seat.params.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_result.js:5 (THRESHOLD 0.70); architecture.md 5.1 (1500 ms, no retry)"
+      }
+    },
+    {
+      "id": "F4-S24",
+      "title": "The words of each seat row",
+      "story": "As an admin, I want one plain line per decision that says who decides it at this kitchen, so that the seat rows on the Decisions screen read the same everywhere and can be tested without the screen.",
+      "acceptance": [
+        "Given the seats are `null` (the server could not be read), when the rows are made, then the answer is `null`, so the screen keeps today's one `Rules` row.",
+        "Given `rider_choice` at `k1` is on `shadow`, when the rows for `k1` are made, then the row `Rider choice` reads `The rule decides. A model watches.`",
+        "Given `ready_time` at `k1` is on `decide`, when the rows are made, then the row `Ready time` reads `A model decides. The rule is the backup.`",
+        "Given an empty list of seats, when the rows are made, then there are 9 rows, one per decision kind, in a fixed order, and each reads `The rule decides.`"
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "admin-ops",
+      "depends_on": [
+        "F4-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/seatWords.ts",
+          "apps/admin-ops/src/brain/seatWords.test.ts"
+        ],
+        "exports": [
+          "type SeatWordsRow = { kind: DecisionKind; label: string; words: string }",
+          "seatRowsOf(rows: SeatRow[] | null, kitchenId: string): SeatWordsRow[] | null"
+        ],
+        "tests_first": [
+          "'no seats read means no rows, so the screen stays as today': seatRowsOf(null, 'k1') === null",
+          "'a shadow seat reads: the rule decides, a model watches': rows [{ key: 'seat:rider_choice:k1', version: 2, value: { kind: 'rider_choice', kitchenId: 'k1', mode: 'shadow', adviser: 'fake-nearest@1', dailyCap: 500, by: 'admin-1', at: '2026-12-12T10:00:00+05:30' }, created_at: '2026-12-12T04:30:00Z' }] gives the row { kind: 'rider_choice', label: 'Rider choice', words: 'The rule decides. A model watches.' }",
+          "'a decide seat reads: a model decides, the rule is the backup': ready_time at k1 on decide gives words 'A model decides. The rule is the backup.'",
+          "'no seat reads: the rule decides; nine rows in a fixed order': seatRowsOf([], 'k1') has length 9, first label 'Rider choice', every words 'The rule decides.'"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write seatWords.ts. Labels in this order: Rider choice, Delivery promise, Ready time, Kitchen pick, Forecast, Cook plan, Nudge, Roster, Risk. For each kind call seatOf(rows, kind, kitchenId) from @goserve/brain and map mode to words (off, shadow, decide).",
+          "If apps/admin-ops/package.json has no `@goserve/brain`, add `\"@goserve/brain\": \"*\"` to its dependencies (architecture.md 2.11). Nothing else in that file.",
+          "Run npx tsx --test apps/admin-ops/src/brain/seatWords.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F4-S25",
+      "title": "What the turn-on and turn-off sheet may do",
+      "story": "As the owner, I want the rules of the switch sheet in one small tested function, so that the sheet can never offer a turn-on the gate refused, and a turn-off never asks a second question.",
+      "acceptance": [
+        "Given the gate failed with the reason `Only 120 judged decisions. It needs 200.`, when the sheet is worked out, then the reasons list holds that line in full and `showTurnOn` is false.",
+        "Given the gate passed and the note `Owner said yes on 26 Dec`, when turn-on is asked, then the answer is one change with the mode `decide` and that note.",
+        "Given the gate passed and an empty or blank note, when turn-on is asked, then no change is made and the message is `Write the owner's yes first.`",
+        "Given a seat on `decide` or `shadow`, when turn-off is asked, then the answer is one change with the mode `off`, with no check and no question. A seat already `off` shows no turn-off.",
+        "Given a save that answered `null` or `{ ok: false }`, when the result is shown, then the message is `Not saved. The seat did not change.`"
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "admin-ops",
+      "depends_on": [
+        "F4-S04",
+        "F4-S15"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/seatSheet.ts",
+          "apps/admin-ops/src/brain/seatSheet.test.ts"
+        ],
+        "exports": [
+          "const SEAT_NOT_SAVED = \"Not saved. The seat did not change.\"",
+          "type SeatSheet = { reasons: string[]; showTurnOn: boolean; showTurnOff: boolean }",
+          "seatSheetOf(gate: SeatGate, seat: Seat): SeatSheet",
+          "seatTurnOn(gate: SeatGate, note: string): { mode: \"decide\"; yesNote: string } | { message: string }",
+          "seatTurnOff(seat: Seat): { mode: \"off\" } | null",
+          "seatSavedMessage(result: { ok: boolean } | null): string | null"
+        ],
+        "tests_first": [
+          "'a failed gate shows its reasons in full and no turn-on': seatSheetOf({ pass: false, why: ['Only 120 judged decisions. It needs 200.'] }, shadowSeat) deepEquals { reasons: ['Only 120 judged decisions. It needs 200.'], showTurnOn: false, showTurnOff: true }",
+          "'a passed gate with a note gives one decide change': seatTurnOn({ pass: true, why: [] }, 'Owner said yes on 26 Dec') deepEquals { mode: 'decide', yesNote: 'Owner said yes on 26 Dec' }",
+          "'a blank note sends nothing': seatTurnOn(passed, '   ') deepEquals { message: \"Write the owner's yes first.\" }",
+          "'turn-off needs no check': seatTurnOff(decideSeat) deepEquals { mode: 'off' }; seatTurnOff(offSeat) === null",
+          "'a failed save says so': seatSavedMessage(null) === SEAT_NOT_SAVED; seatSavedMessage({ ok: false }) === SEAT_NOT_SAVED; seatSavedMessage({ ok: true }) === null"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write seatSheet.ts with the five exports. Import the types Seat and SeatGate from @goserve/brain. No React here.",
+          "Run npx tsx --test apps/admin-ops/src/brain/seatSheet.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "Everything in F4 is pure TypeScript in packages/brain, one idea per file, plus two thin reads and writes in packages/api-client/src/brain and two helpers in apps/admin-ops/src/brain. The rule always runs first. shadowOf asks an adviser once, beside the rule, with a time limit and a personal-field check, and never throws; its slot goes into the F2 diary line. finalPick is the only place an adviser's answer can reach an order, and only in `decide` mode. Scorers judge each line against what really happened (number, label), or only as same and different (a choice), and scorecardOf, adviserSpeedOf and confidenceTableOf add them up. seatGateOf says yes or no with plain reasons; seatChange needs the gate, the golden set and the owner's yes for `decide`, and seatOff needs nothing. Seats are versioned rows in the web `params` table (key `seat:<kind>:<kitchen>`), behind two SQL proposals. Two differences from architecture.md for the lead: a seat is one row per kind and kitchen (not a kitchen list inside one value), so one kitchen can watch while another decides; and the turn-off writes mode `off`, not the value of the version before, so off is always off. Also `Scorecard` (counts of who was closer) replaces the mean-based `ScorecardRow` of 4.5; F5 reads `Scorecard`. ShadowStatus gains `no_answer` and `refused`. The meta-workflow parts are here even with no model: params versioned (seat.params.ts), a run log (the diary line with its shadow slot), a scorecard, a replay (goldenRun and the replay over saved decision_log rows), promote with a human yes (seatChange), one-step undo (seatOff).",
+    "data": [
+      "Adviser<S, C>, ShadowStatus, ShadowChose<C>, ShadowSlot<C> in packages/brain/src/adviser.ts (F4-S01). Adviser is the brief's type, word for word.",
+      "SHADOW_PARAMS (shadow_call@1: maxMs 1500, minConfidence 0.70), SEAT_GUARD_PARAMS (seat_guard@1: failStreak 3, pauseMin 10), SEAT_GATE_PARAMS (seat_gate@1: minJudged 200, minDays 14, minWinPer100 60, minAnsweredPer100 95), CONFIDENCE_TABLE_PARAMS (confidence_table@1: minPerRow 5) in seat.params.ts (F4-S23).",
+      "SeatMode = off | shadow | decide; Seat { kind, kitchenId, mode, adviser '<name>@<version>' or null, dailyCap, by, at, yes? }; OwnerYes { by, at, note }; SeatRow { key, version, value, created_at } in seat.ts (F4-S04).",
+      "AdviserCard: the five numbers plus the adviser name (adviserCard.ts, F4-S07). Each feature epic fills its own card.",
+      "GoldenCase { id, seen, want, madeUp, note? }, GoldenSet { kind, version, cases }, GoldenReport (golden.ts, F4-S08). A set lives at packages/brain/src/golden/<idea>.golden.ts and is written by the feature epic.",
+      "LineScore (scoreGuess.ts, F4-S09), Scorecard (scorecard.ts, F4-S12), AdviserSpeed (adviserSpeed.ts, F4-S13), ConfidenceRow (confidenceTable.ts, F4-S14), SeatGate (seatGate.ts, F4-S15), SeatChange and SeatChecks (seatChange.ts, F4-S16).",
+      "Read, owner F2: DecisionKind, DecisionLine (diary.ts, F2-S01); Params (params.ts, F2-S02); the refused word list v1, DIARY_GUARD_PARAMS.refusedWords (diaryGuard.params.ts, F2-S22).",
+      "Read, owner F2: line.chose in decide mode holds the used answer with by: 'adviser' and ruleChose (architecture.md 5.6). Scorers read ruleChose first.",
+      "Server, owner F4: params rows with session_id 'global', key 'seat:<kind>:<kitchen>', kitchen_id the kitchen, value a Seat, version max + 1. Functions get_decision_seats_v1(p_kitchen) and set_decision_seat_v1(...), proposal docs/ai-plan/sql/F4/001_decision_seats.sql. The params table exists (MA/0001_schema.sql:65-74); no new table.",
+      "api-client, owner F4: readSeats(kitchenId) and saveSeat(change) in packages/api-client/src/brain/. Both answer null when the server cannot answer."
+    ],
+    "flow": [
+      "1. The rule runs: decide(seen, params) gives { chose, ruleVersion }. Its answer is always ready first.",
+      "2. The caller reads the seat: seatOf(rows, kind, kitchenId). No rows or a bad row means off; then stop here.",
+      "3. The caller asks seatMayAsk(seat, usage, at, SEAT_GUARD_PARAMS). A no is logged as shadow status `cap` and no call is made.",
+      "4. shadowOf(seen, adviser, { maxMs, minConfidence, clock, valid, personalKeys }) checks seen for personal fields, asks once, cuts at maxMs, and gives a ShadowSlot with a status. It never throws.",
+      "5. finalPick(mode, ruleChose, slot, allowed) gives what is used: the rule in off and shadow, the adviser only in decide with status ok and an allowed pick.",
+      "6. The caller writes one DecisionLine (F2) with chose, ruleVersion and shadow. Later F2 joins the outcome on.",
+      "7. When the owner opens the page, lines are scored: scoreGuessLine, scoreLabelLine or scoreChoiceLine, then scorecardOf, adviserSpeedOf and confidenceTableOf.",
+      "8. seatGateOf(card, speed, limitMs, SEAT_GATE_PARAMS) gives pass and plain reasons. goldenRun gives the golden report. adviserCardCheck checks the five numbers.",
+      "9. A turn-on is seatChange(rows, change, checks) then saveSeat; decide needs the card, the golden set, the gate and the owner's yes. The server asks again for the yes note.",
+      "10. A turn-off is seatOff then saveSeat with mode off. No check. One new version. The rows on every phone read off at the next readSeats.",
+      "Tonight: steps 1 to 8 run only in tests and as a replay over saved decision_log rows (architecture.md 5.7). No live order is touched."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "A small TypeScript library that runs a candidate beside a rule with a time limit, logs both, scores them against real outcomes and gates the switch.",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"shadow mode model rollout typescript: run candidate beside rule with timeout, score against outcomes, gate promotion\" --limit 6 (no repos found); same with \"shadow traffic experiment typescript\" (no repos found); gh search repos --topic shadow-testing; then scored by name: scout.py --repos github/scientist trello/scientist elmarx/miffy --limit 0. Report in the session scratchpad, not in docs/research/repo-radar.md (the lead merges rows).",
+      "top": [
+        {
+          "repo": "github/scientist",
+          "verdict": "borrow",
+          "why": "Score 54. Ruby, MIT, pushed 7 days ago. The idea we copy: the control's answer is always returned, the candidate's errors are swallowed, and each run is published. It is not TypeScript and it does not score against outcomes or gate a switch."
+        },
+        {
+          "repo": "trello/scientist",
+          "verdict": "skip",
+          "why": "Score 0 (raw 30). The Node port is archived, no push for 1359 days. A dead dependency is not allowed."
+        },
+        {
+          "repo": "elmarx/miffy",
+          "verdict": "skip",
+          "why": "Score 24. A Rust HTTP shadow proxy with one contributor. Our seat is a function call, not HTTP traffic."
+        }
+      ],
+      "decision": "Build it here, about a dozen small pure files with no new dependency (fence 5). Borrow scientist's rule: the rule's answer always wins in shadow and an adviser's failure never reaches the order. Nothing found scores against real outcomes or says not_known for a choice, so that part is our own."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

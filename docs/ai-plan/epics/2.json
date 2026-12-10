@@ -1,0 +1,1008 @@
+{
+  "id": "2",
+  "title": "Food-ready time prediction",
+  "group": "roadmap",
+  "stage": "Learn",
+  "needs_model": "none",
+  "problem": "Today the food-ready time is a fixed number of minutes set for each kitchen (`kitchens.prep_minutes`, 20 unless changed). It is the same for one thali at 4 pm and for six orders in the lunch rush. No guess is saved for any order, so nobody can say how wrong it is. A wrong guess costs twice: the time we show the customer is off, and the rider is called only after the Ready tap, so hot food waits on the counter. A 14-day median for each hour exists on the server (`kitchen_prep_seconds`), but nothing the customer or the rider sees uses it.",
+  "users": [
+    "owner",
+    "kitchen staff",
+    "rider"
+  ],
+  "outcome": {
+    "metric": "Average miss of the ready-time guess, in minutes, for each kitchen: the real Ready tap against the guess made at the Accept tap",
+    "today": "cannot be counted: no guess is saved for any order",
+    "target": "Every accepted order has a saved guess and its real result. After the first 200 pilot orders the owner sees two numbers side by side: the miss of the fixed minutes and the miss of the 14-day median. The median takes over only if its miss is at least 15% smaller and it is not late more often, and only after his yes"
+  },
+  "industry": [
+    {
+      "who": "CloudKitchens (a kitchen operator), engineering blog, 19 Mar 2024",
+      "what": "Their kitchens typed fixed prep minutes by hand (0, 5 or 10). The first fix was the median of each kitchen's past prep times. Then came a tree model (LightGBM) with five plain facts: items in the order, order value, time of day, orders being cooked now, and the average of the last finished orders. They score by the average miss in minutes and report 42% less miss than the hand-typed minutes. A neural network did not beat the tree model.",
+      "source": "https://techblog.atoms.co/p/food-prep-time-prediction",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "Same ladder as ours: fixed minutes, then the median, then a tree model. Save the kitchen load and the item count with every guess from day one. Score by the average miss in minutes. The 42% is their own number on far more orders, so we do not promise it."
+    },
+    {
+      "who": "Uber Eats, article by its engineering manager, 20 Nov 2019",
+      "what": "They replaced a fixed 25 minutes per restaurant with a guess for each order (XGBoost). Inputs: average prep time of the past week, of the last 10 minutes, time of day, day of week and order size. They cannot see when food is ready, because restaurants have no reason to tell them. So they work it out from other signals and say it is not always accurate. Prep time is the main factor for when to send the delivery partner.",
+      "source": "https://www.infoq.com/articles/uber-eats-time-predictions",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "We have what they lack: our own cook taps Ready. That tap is our answer key, so we guard it. The first real use of the guess is the moment to call the rider (epic 4)."
+    },
+    {
+      "who": "Ele.me (Alibaba), logistics team write-up of its KDD 2020 paper",
+      "what": "Restaurant staff do not press the meal-ready button for each order. So the platform uses the rider's pick-up click as the ready time, and drops samples where the meal was likely ready earlier (a late pick-up, several meals picked up at once). Busy means the count of orders waiting. Their meal-time input is a plain summary of each restaurant's past times. They call it simple, with room to improve.",
+      "source": "https://www.alibabacloud.com/en/developer/a/ai/fulfillment-time-estimation",
+      "tier": "A",
+      "confidence": 0.7,
+      "takeaway": "A Ready tap is weak data. Check each tap before it is scored, and show how many were dropped. Even a giant kept this part simple, so a median is a fair start."
+    },
+    {
+      "who": "DoorDash, engineering post on hidden prep times (read as a search summary only; the page refused our fetch)",
+      "what": "When the courier arrives after the food is ready, the true ready time is unknown. Dropping those orders bends the data. They adjust the target with an earlier estimate instead.",
+      "source": "https://careersatdoordash.com/?p=2929",
+      "tier": "A",
+      "confidence": 0.5,
+      "takeaway": "Never use the pick-up time as the ready time. We score only against the Ready tap, and we mark the taps we cannot trust."
+    },
+    {
+      "who": "DoorDash, help page for restaurants (read as a search summary only)",
+      "what": "They count 'avoidable wait': the minutes a courier waits after the prep time the restaurant gave has passed.",
+      "source": "https://merchants.doordash.com/en-ca/learning-center/avoidable-wait",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "A guess that is too early costs a rider's time. A guess that is too late lets food go cold. So our score counts late misses apart from the average miss."
+    },
+    {
+      "who": "Opposite view: one author's test of a tree model against a four-week average (read as a search summary only)",
+      "what": "On bike-share demand the tuned tree model was only just ahead of a plain four-week average, and the tests showed no clear gap.",
+      "source": "https://towardsdatascience.com/lightgbm-vs-a-four-week-average-for-forecasting-bike-share-rentals/",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "With little data a plain average is hard to beat. This row alone decides nothing. It agrees with the owner's ladder: keep the median until a tree model wins a written test on our own orders."
+    }
+  ],
+  "scope_in": [
+    "One guess of the ready time for each order, made at the moment the kitchen taps Accept.",
+    "Today's rule (fixed minutes for each kitchen) written as a pure function with a rule version.",
+    "The 14-day median for that hour as the first challenger. It only watches.",
+    "The facts saved with each guess: hour, weekday, item count, orders on the stove, the fixed minutes, the median and how many orders it stands on. No name, phone, address or rider position.",
+    "The real result of each guess: the Ready tap, the miss in minutes, and whether the tap can be trusted.",
+    "A scorer and a written gate: when does a challenger beat the rule.",
+    "A replay of past orders, so the first numbers come from orders we already have.",
+    "A golden set of 40 made-up orders, and the five numbers of the adviser seat.",
+    "A server proposal (SQL, written, not applied) that saves the guess at Accept and fills it at Ready."
+  ],
+  "scope_out": [
+    "The diary table and the write of a diary line: F2. This epic only says what a ready-time line holds.",
+    "The shadow runner, the scorecard screen, the switch and the undo: F4.",
+    "The nightly check that finds late or missing taps across all rows: F3. This epic only marks which taps its own score can trust.",
+    "The morning page: F5. This epic gives it one plain line.",
+    "Using the guess in the time the customer sees, the wait before the kitchen taps Accept, and a padded safe-side guess for the customer: epic 3.",
+    "Calling the rider before the food is ready, and the rider's wait at the kitchen: epic 4.",
+    "Dish prep times, batch sizes and kitchen capacity as inputs: epic 5. Staff on shift as an input: epic 10.",
+    "How many orders will come in a slot: epic 1.",
+    "Showing the guess to the cook. It would change when the cook taps Ready, and that tap is our answer key. It also needs a new look. It waits for the Decide stage, after the gate is passed.",
+    "A guess line on the admin order page. F4's scorecard and F5's page show the score. Add it only if the owner asks to check single orders.",
+    "A tree model (LightGBM). It needs about 1,000 scored real orders, a radar run and a speed test on the box. The seat and the test set built here are ready for it.",
+    "The outcome on the diary line (`guessedMin`, `tookMin`, `errorMin`, `endedAs`) is F2's record: F2-S09 makes it, F2-S10 and F2-S20 fill it. This epic's own result (2-S09) is a scoring row, not a diary outcome.",
+    "The nightly late-tap check over all orders (F3-S04, `cook_too_short` at 60 seconds). This epic uses the same 60-second line for its own score only.",
+    "The day's clean order rows for the notebook (F1-S14, F1-S15). This epic reads only its own two columns per order (`id`, `items`) plus three events.",
+    "The shadow runner that times the adviser and its seat row (F4-S02, F4-S04). The median adviser here is shaped to fit F4's `Adviser` type, but does not import it."
+  ],
+  "depends_on": [
+    "F1",
+    "F2"
+  ],
+  "risks": [
+    "The Ready tap is a human tap. A cook can tap late, or tap Accept, Start and Ready in one go at hand-over. Design: a check drops cook times under 1 minute or over 90 minutes, the score shows how many were dropped, and a score with more than 20% dropped is marked not trusted.",
+    "Little data. The hour median needs 30 orders in that hour in 14 days. A small kitchen falls back to the whole-kitchen median, then to 15 minutes. Design: each guess says which of the three it used and on how many orders it stands. The adviser gives no answer when it has only the default.",
+    "Two copies of one rule. The guess must be saved on the server, because the kitchen web app is the live one. So the rule lives in SQL and in TypeScript. Design: one golden set, and both copies must give its answers.",
+    "Showing the guess changes the answer. If the cook sees a target, the Ready tap moves to it. Design: nobody in the kitchen sees the guess in this stage.",
+    "The admin can change a kitchen's fixed minutes and no history is kept. A replay of old orders uses today's value. Design: each live line saves the fixed minutes it used.",
+    "A deleted account takes its orders and diary lines away (today's delete path). The score then loses rows. Design: none here. F6 decides what may stay with the name taken off.",
+    "Copying big companies too early. Their models stand on millions of orders. Design: the plain median first. A tree model comes only after 1,000 scored orders and a written win.",
+    "The gate numbers (200 orders, 15% better) are first picks, not measured. Design: they live in params. The owner can change them, and a change is a new version.",
+    "The web median `kitchen_prep_seconds` keeps every tap, even a 20-second tap-through. Ours drops taps under 1 minute or over 90. So the two medians can differ. Design: the SQL proposal adds its own `ready_median_v1` with our filter, and the web function is not changed.",
+    "The history read takes one page of 1000 events, about 330 orders. Design: a `ponytail:` note in the code; page it like `fetchOrders` when one kitchen passes that in the window."
+  ],
+  "definition_of_done": [
+    "`npm test` and `npm run typecheck` pass with every buildable story of this epic in.",
+    "For a made-up order accepted at 1:05 pm in a kitchen with 15 fixed minutes, the rule says ready at 1:20 pm, with the rule version `ready_fixed@1`.",
+    "The golden set of 40 made-up orders gives the same answers on every run: for kitchen A a miss of 3.0 minutes, for kitchen B a miss of 6.0 minutes.",
+    "One call returns the score of a kitchen from its past orders (tested with a fake client). It returns nothing when the read fails.",
+    "The owner has one plain line he can read, such as: HSR test kitchen, 212 orders: fixed minutes missed by 6.0 min, the median by 5.0 min. The median wins.",
+    "The two SQL proposals are in `docs/ai-plan/sql/2/` and are not applied.",
+    "Still open after tonight: the owner's yes to apply the proposals on the test server, and the first real score after 200 pilot orders."
+  ],
+  "stories": [
+    {
+      "id": "2-S01",
+      "title": "The numbers of the ready-time guess, version 1",
+      "story": "As the owner, I want every number the ready-time guess uses kept in one list with a version, so that a changed number shows up as a new version on every diary line.",
+      "acceptance": [
+        "Given `READY_TIME_PARAMS`, when a test reads it, then `version` is `ready_median@1`, `windowDays` is 14, `minOrders` is 30 and `defaultPrepMin` is 15. These are the same three numbers the server function `kitchen_prep_seconds` uses.",
+        "Given `READY_TIME_PARAMS`, when a test reads it, then `minPrepMin` is 1, `maxPrepMin` is 90, `maxFixedMin` is 180, `withinMin` is 3, `lateMin` is 5, `maxDroppedShare` is 0.2, `gateMinOrders` is 200 and `gateGain` is 0.15. Given `READY_FIXED_PARAMS`, then its `version` is `ready_fixed@1`.",
+        "Given a copy of `READY_TIME_PARAMS` with `minOrders` 0, when `checkReadyTimeParams` runs, then it returns the error \"minOrders must be 1 or more\".",
+        "Given a copy with an empty `version`, when `checkReadyTimeParams` runs, then it returns the error \"version is empty\". Given the shipped object, then it returns null."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTime.params.ts",
+          "packages/brain/src/readyTime.params.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeParams = Readonly<{ version: string; windowDays: number; minOrders: number; defaultPrepMin: number; minPrepMin: number; maxPrepMin: number; maxFixedMin: number; withinMin: number; lateMin: number; maxDroppedShare: number; gateMinOrders: number; gateGain: number }>",
+          "const READY_TIME_PARAMS: ReadyTimeParams  // Object.freeze, version \"ready_median@1\"",
+          "const READY_FIXED_PARAMS: Readonly<{ version: string }>  // Object.freeze, version \"ready_fixed@1\"",
+          "type ReadyTimeOrder = { orderId: string; acceptedAt: string; readyAt: string | null; cancelledAt: string | null; itemCount: number; lineCount: number }  // the one past-order shape every ready-time file reads",
+          "function checkReadyTimeParams(p: ReadyTimeParams): string | null"
+        ],
+        "tests_first": [
+          "\"the shipped numbers match the web kitchen_prep_seconds (14 days, 30 orders, 15 min)\": deepEqual on the three fields",
+          "\"the shipped trust, score and gate numbers are version 1\": equal on each of the eight numbers, and READY_FIXED_PARAMS.version is \"ready_fixed@1\"",
+          "\"both versions have the agreed form\": match /^[a-z][a-z0-9_]*@[0-9]+$/ on both",
+          "\"minOrders 0 is refused\": checkReadyTimeParams({ ...READY_TIME_PARAMS, minOrders: 0 }) equals \"minOrders must be 1 or more\"",
+          "\"an empty version is refused, the shipped object passes\": \"version is empty\" for version \"\", null for READY_TIME_PARAMS"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTime.params.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTime.params.test.ts`. See them fail.",
+          "Write the type by hand (architecture 2.5: not `typeof`). Freeze both objects. Put a comment on each web number naming `app/supabase/migrations/0032_dispatch_batch.sql:54-72`.",
+          "Write `checkReadyTimeParams`: the version check first, then minOrders. Return null when fine.",
+          "Add `export * from \"./readyTime.params\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTime.params.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "app/supabase/migrations/0032_dispatch_batch.sql:54-72 (kitchen_prep_seconds, d7bd1305): prep_default_min 15, prep_min_orders 30, 14 days"
+      }
+    },
+    {
+      "id": "2-S02",
+      "title": "Orders on the stove at one moment",
+      "story": "As the owner, I want each guess saved with how busy the kitchen was at that moment, so that a later model can learn that a full stove means a longer wait.",
+      "acceptance": [
+        "Given three orders of one kitchen accepted at 13:00, 13:02 and 13:04 India time with no Ready tap yet, when `readyTimeOnStove` runs for 13:05, then it gives 3.",
+        "Given the same three and the first one turned Ready at 13:03, when `readyTimeOnStove` runs for 13:05, then it gives 2.",
+        "Given the same three and the second one was cancelled at 13:03, when `readyTimeOnStove` runs for 13:05, then it gives 2.",
+        "Given a fourth order accepted at 13:06, when `readyTimeOnStove` runs for 13:05, then it is not counted and the answer stays 3.",
+        "Given an order accepted at exactly 13:05, when `readyTimeOnStove` runs for 13:05, then it is not counted. The order being guessed never counts itself."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeOnStove.ts",
+          "packages/brain/src/readyTimeOnStove.test.ts"
+        ],
+        "exports": [
+          "function readyTimeOnStove(orders: ReadyTimeOrder[], at: string): number"
+        ],
+        "tests_first": [
+          "Builder: `o(acc, ready = null, cancel = null)` makes a ReadyTimeOrder with India clock times; 13:05 India time is \"2026-12-11T07:35:00.000Z\"",
+          "\"three accepted orders with no Ready tap are on the stove\": 3",
+          "\"an order that turned Ready before the moment is off the stove\": 2",
+          "\"a cancelled order is off the stove\": 2",
+          "\"an order accepted after the moment is not counted\": 3",
+          "\"an order accepted at the very moment is not counted\": 3 for the three plus one at 13:05"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeOnStove.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeOnStove.test.ts`. See them fail.",
+          "Count orders where acceptedAt < at, and (readyAt is null or readyAt > at), and (cancelledAt is null or cancelledAt > at). Compare with Date.parse, never with text.",
+          "Add `export * from \"./readyTimeOnStove\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeOnStove.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S03",
+      "title": "Read a kitchen's Accept and Ready taps",
+      "story": "As the owner, I want the Accept and Ready times of a kitchen's past orders read in one call, so that the first score comes from orders we already have. It reads `orders` and `order_events`, which exist today. The server lets an admin or that kitchen's own staff read them.",
+      "acceptance": [
+        "Given a fake client with one order whose events are `order.accepted` at 13:05, `order.preparing` at 13:06 and `order.ready` at 13:19, when `readReadyTimeHistory` runs for that kitchen, then the row has `acceptedAt` 13:05 and `readyAt` 13:19.",
+        "Given an order with `order.accepted` at 13:05, `order.cancelled` at 13:09 and no Ready event, when `readReadyTimeHistory` runs, then the row has `readyAt` null and `cancelledAt` 13:09.",
+        "Given an order whose items are qty 2 and qty 1, when `readReadyTimeHistory` runs, then the row has `itemCount` 3 and `lineCount` 2. The orders table is asked only for the columns `id, items`.",
+        "Given `since` is 2026-11-27T07:30:00Z, when `readReadyTimeHistory` runs, then the fake client is asked only for events at or after that time, and the rows come back oldest Accept first.",
+        "Given the read of `order_events` or of `orders` fails (error `{ code: \"PGRST205\" }`), when `readReadyTimeHistory` runs, then it returns null and throws nothing."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readyTimeHistory.ts",
+          "packages/api-client/src/brain/readyTimeHistory.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeHistoryRow = { orderId: string; acceptedAt: string; readyAt: string | null; cancelledAt: string | null; itemCount: number; lineCount: number }  // same fields as brain's ReadyTimeOrder; no import of brain",
+          "async function readReadyTimeHistory(kitchenId: string, since: string, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<ReadyTimeHistoryRow[] | null>"
+        ],
+        "tests_first": [
+          "Fake: `fake({ events, orders, eventsError, ordersError })` records each call (table, columns, eq, in, gte, order) into `asked`, as `readEta` does in liveOrders.test.ts:23-31; cast it `as never`",
+          "\"the Accept and the first Ready event make one row\": acceptedAt \"2026-12-11T07:35:00.000Z\", readyAt \"2026-12-11T07:49:00.000Z\"; the preparing event is ignored",
+          "\"a cancelled order has no ready time and keeps its cancel time\": readyAt null, cancelledAt \"2026-12-11T07:39:00.000Z\"",
+          "\"items are counted by qty and by line, and only id and items are asked\": itemCount 3, lineCount 2; asked holds \"id, items\" and no other orders column",
+          "\"only events since the start are asked, and rows come oldest first\": asked holds \"created_at>=2026-11-27T07:30:00Z\", event in [order.accepted, order.ready, order.cancelled]; two orders given newest first come back oldest first",
+          "\"a failed read of either table is no answer\": null for an events error, null for an orders error, null when the fake throws"
+        ],
+        "steps": [
+          "Write the tests, see them fail (`npx tsx --test packages/api-client/src/brain/readyTimeHistory.test.ts`).",
+          "Read events: `c.from(\"order_events\").select(\"order_id, event, created_at\").eq(\"kitchen_id\", kitchenId).in(\"event\", [\"order.accepted\", \"order.ready\", \"order.cancelled\"]).gte(\"created_at\", since).order(\"created_at\", { ascending: true }).range(0, 999)`. Keep the first event of each kind per order, as `stepTimesOf` does (liveOrders.ts:120-124).",
+          "Read items: `c.from(\"orders\").select(\"id, items\").in(\"id\", ids)` for the orders that have an Accept. Never ask for a personal column. Reuse the type `OrderLine` from `../liveOrders` for `items`.",
+          "Make one row per order with an Accept; sort by acceptedAt, then orderId. Wrap all in try/catch; any error or a non-list gives null (architecture 3.2).",
+          "Add a `ponytail:` comment: one page of 1000 events; page it like `fetchOrders` when a kitchen passes about 330 orders in the window.",
+          "If `packages/api-client/src/brain/index.ts` is missing, create it, and add `export * as liveBrain from \"./brain\";` to `packages/api-client/src/index.ts` (architecture 3.1). Add `export * from \"./readyTimeHistory\";` to `brain/index.ts`.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "app/supabase/migrations/0001_schema.sql:34-42 (order_events), 0032_dispatch_batch.sql:62-63 (the accepted and ready event names); native pattern packages/api-client/src/liveOrders.ts:115-124 and live.ts:180-186"
+      }
+    },
+    {
+      "id": "2-S04",
+      "title": "Can this Ready tap be trusted",
+      "story": "As the owner, I want the cook time of a finished order checked before it is used, so that a late or lazy Ready tap does not teach the wrong lesson.",
+      "acceptance": [
+        "Given Accept at 13:05:00 and Ready at 13:19:30, when `readyTimePrep` runs, then it gives `minutes` 14.5, `usable` true and `why` null.",
+        "Given Accept at 13:05:00 and Ready at 13:05:20, when `readyTimePrep` runs, then `usable` is false and `why` is `too_short`. Under 1 minute means the taps came in one go.",
+        "Given Accept at 13:05 and Ready at 14:50, when `readyTimePrep` runs, then `usable` is false and `why` is `too_long`. 105 minutes is over the 90 minute limit. Given Ready at 14:35 (exactly 90), then `usable` is true.",
+        "Given Accept at 13:05 and no Ready tap, when `readyTimePrep` runs, then `usable` is false, `why` is `no_ready` and `minutes` is null.",
+        "Given Ready at 13:00 and Accept at 13:05, when `readyTimePrep` runs, then `usable` is false and `why` is `ready_before_accept`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimePrep.ts",
+          "packages/brain/src/readyTimePrep.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeTrust = \"no_ready\" | \"too_short\" | \"too_long\" | \"ready_before_accept\"",
+          "type ReadyTimePrep = { minutes: number | null; usable: boolean; why: ReadyTimeTrust | null }",
+          "function readyTimePrep(acceptedAt: string, readyAt: string | null, params: ReadyTimeParams): ReadyTimePrep"
+        ],
+        "tests_first": [
+          "\"a normal cook time is usable\": deepEqual { minutes: 14.5, usable: true, why: null }",
+          "\"a tap-through under 1 minute is not usable\": why \"too_short\"",
+          "\"over 90 minutes is a forgotten tap, 90 itself is fine\": why \"too_long\" for 105; usable true for 90",
+          "\"no Ready tap is not usable\": { minutes: null, usable: false, why: \"no_ready\" }",
+          "\"Ready before Accept is not usable\": why \"ready_before_accept\""
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimePrep.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimePrep.test.ts`. See them fail.",
+          "minutes = (Date.parse(readyAt) - Date.parse(acceptedAt)) / 60000. Check in this order: no_ready, ready_before_accept (minutes < 0), too_short (< minPrepMin), too_long (> maxPrepMin). Keep minutes on a not-usable row so a reader can see it.",
+          "Add `export * from \"./readyTimePrep\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimePrep.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S05",
+      "title": "The median of past cook times",
+      "story": "As the owner, I want the middle cook time of a kitchen for one hour of the day, from its last 14 days, so that we have a first challenger to the fixed minutes.",
+      "acceptance": [
+        "Given 30 trusted orders accepted between 13:00 and 13:59 India time in the last 14 days with a middle cook time of 12 minutes, and 5 more with a cook time of 20 seconds, when `readyTimeMedian` runs for 13:05 India time, then it gives `minutes` 12, `from` `hour` and `n` 30. The 5 tap-throughs are left out.",
+        "Given 29 trusted orders in that hour and 45 in the whole kitchen with a middle cook time of 16 minutes, when `readyTimeMedian` runs, then it gives `minutes` 16, `from` `kitchen` and `n` 45.",
+        "Given only 10 trusted orders in the whole kitchen, when `readyTimeMedian` runs, then it gives `minutes` 15, `from` `default` and `n` 10.",
+        "Given an order accepted 15 days before the moment of the guess, when `readyTimeMedian` runs, then that order is not counted.",
+        "Given an order whose Ready tap came after the moment of the guess, when `readyTimeMedian` runs, then that order is not counted. A guess never peeks at the future. Given an even count, then the median is the mean of the two middle values, as the server's `percentile_cont(0.5)`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S01",
+        "2-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeMedian.ts",
+          "packages/brain/src/readyTimeMedian.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeMedian = { minutes: number; from: \"hour\" | \"kitchen\" | \"default\"; n: number }",
+          "function readyTimeMedian(orders: ReadyTimeOrder[], at: string, params: ReadyTimeParams): ReadyTimeMedian"
+        ],
+        "tests_first": [
+          "Builder: `past(daysBack, hhmmIst, cookMin)` makes a ReadyTimeOrder accepted that many days before 2026-12-11 at that India time; `at` is \"2026-12-11T07:35:00.000Z\" (13:05 India time)",
+          "\"the hour median leaves out tap-throughs (web kitchen_prep_seconds)\": { minutes: 12, from: \"hour\", n: 30 }",
+          "\"a thin hour falls back to the whole kitchen\": { minutes: 16, from: \"kitchen\", n: 45 }",
+          "\"a thin kitchen falls back to the default\": { minutes: 15, from: \"default\", n: 10 }",
+          "\"an order older than 14 days is not counted\": n drops by 1 when one order is moved to 15 days back",
+          "\"a Ready tap after the moment is not counted, and an even count takes the mean of the middle two\": [10, 14] gives 12 with minOrders 2 in a test copy of the params"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeMedian.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeMedian.test.ts`. See them fail.",
+          "Keep an order when acceptedAt > at minus windowDays, acceptedAt < at, readyAt <= at, and `readyTimePrep(...).usable`.",
+          "The India hour: `new Date(Date.parse(x) + 330 * 60000).getUTCHours()`. A private helper, with a `ponytail:` note to use F1's `istHourOf` once `time.ts` exists.",
+          "A private `mid(list)` sorts a copy and takes the middle, or the mean of the two middle values. Note: swap for F1's `median` in `stats.ts` when it lands.",
+          "Hour first (n >= minOrders), then the kitchen, then defaultPrepMin with n = the kitchen count.",
+          "Add `export * from \"./readyTimeMedian\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeMedian.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "app/supabase/migrations/0032_dispatch_batch.sql:54-72 (kitchen_prep_seconds, d7bd1305). Ours adds the 1 to 90 minute filter and the no-peek rule."
+      }
+    },
+    {
+      "id": "2-S06",
+      "title": "What the guess saw",
+      "story": "As the owner, I want every guess to carry the facts it stood on, so that I can see why a guess was made and a later model can learn from the same facts.",
+      "acceptance": [
+        "Given an order of the HSR test kitchen accepted at 2026-12-11T07:35:00Z, when `readyTimeSeen` runs, then `now` is that time, `hourIst` is 13 and `weekday` is 5. That is 13:05 India time, a Friday.",
+        "Given the order's counts from the history read, 2 thali and 1 lassi (`itemCount` 3, `lineCount` 2), when `readyTimeSeen` runs, then the record holds `itemCount` 3 and `lineCount` 2.",
+        "Given two other orders of the kitchen are on the stove at that moment, when `readyTimeSeen` runs, then `onStove` is 2.",
+        "Given fixed minutes of 15 and a median of 12 minutes from `hour` on 30 orders, when `readyTimeSeen` runs, then the record holds `fixedPrepMin` 15 and `median` `{ minutes: 12, from: \"hour\", n: 30 }`. It holds no name, phone, address or place, and survives `JSON.stringify`.",
+        "Given fixed minutes of 200, or -1, when `readyTimeSeen` runs, then it returns null and no guess is made. The server allows only 0 to 180."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S02",
+        "2-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeSeen.ts",
+          "packages/brain/src/readyTimeSeen.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeSeen = { now: string; kitchenId: string; orderId: string; hourIst: number; weekday: number; itemCount: number; lineCount: number; onStove: number; fixedPrepMin: number; median: ReadyTimeMedian }",
+          "type ReadyTimeInput = { now: string; kitchenId: string; orderId: string; itemCount: number; lineCount: number; fixedPrepMin: number; history: ReadyTimeOrder[] }",
+          "function readyTimeSeen(input: ReadyTimeInput, params: ReadyTimeParams): ReadyTimeSeen | null"
+        ],
+        "tests_first": [
+          "\"the India hour and weekday come from the Accept time\": hourIst 13, weekday 5",
+          "\"the counts are kept as given\": itemCount 3, lineCount 2",
+          "\"orders on the stove are counted at the Accept moment\": onStove 2",
+          "\"the fixed minutes and the median are kept, and nothing personal\": deepEqual on fixedPrepMin and median; Object.keys has no name, phone, address, lat or lng; JSON round trip deepEquals",
+          "\"fixed minutes outside 0 to 180 make no guess\": null for 200 and for -1"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeSeen.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeSeen.test.ts`. See them fail.",
+          "Return null when fixedPrepMin is not a whole number from 0 to params.maxFixedMin.",
+          "onStove = `readyTimeOnStove(history, now)`; median = `readyTimeMedian(history, now, params)`. History is never copied into the record.",
+          "weekday = `new Date(Date.parse(now) + 330 * 60000).getUTCDay()` (0 is Sunday).",
+          "Add `export * from \"./readyTimeSeen\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeSeen.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "supabase/migrations/20261027150000_serviceability.sql:5 (prep_minutes between 0 and 180)"
+      }
+    },
+    {
+      "id": "2-S07",
+      "title": "Today's rule as a pure function",
+      "story": "As the owner, I want today's fixed-minutes rule written as one small function with a version, so that its guess can be saved and scored like any model's.",
+      "acceptance": [
+        "Given a record with `fixedPrepMin` 15 and `now` 13:05:00 India time (2026-12-11T07:35:00.000Z), when `readyTimeFixed` runs, then `chose` is `{ readyMin: 15, readyAt: \"2026-12-11T07:50:00.000Z\" }`, which is 13:20:00 India time.",
+        "Given `READY_FIXED_PARAMS`, when `readyTimeFixed` runs, then `ruleVersion` is `ready_fixed@1`, in the form of F2-S02.",
+        "Given the same record twice, when `readyTimeFixed` runs both times, then the two answers are deepEqual. It reads no clock and no network.",
+        "Given `fixedPrepMin` 0, when `readyTimeFixed` runs, then `readyAt` is the Accept time itself."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeFixed.ts",
+          "packages/brain/src/readyTimeFixed.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeChose = { readyMin: number; readyAt: string }",
+          "function readyTimeFixed(seen: ReadyTimeSeen, params: Readonly<{ version: string }>): { chose: ReadyTimeChose; ruleVersion: string }  // the shape of F2's Decision<C>, written inline so no import is needed"
+        ],
+        "tests_first": [
+          "Builder: `seen(o)` makes a full ReadyTimeSeen from a part",
+          "\"the fixed rule adds the kitchen's minutes to the Accept time\": readyAt \"2026-12-11T07:50:00.000Z\"",
+          "\"the rule version is ready_fixed@1\": equal",
+          "\"the same record gives the same answer\": deepEqual of two calls",
+          "\"zero minutes is ready at Accept\": readyAt equals seen.now in ISO form"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeFixed.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeFixed.test.ts`. See them fail.",
+          "The field is `readyMin`, not another name. F2-S09 (`chose.readyMin`), F2's morning text and F4's judge read it by that name.",
+          "readyAt = `new Date(Date.parse(seen.now) + readyMin * 60000).toISOString()`. ruleVersion = `params.version`.",
+          "Add `export * from \"./readyTimeFixed\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeFixed.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "The web has no ready guess saved today; the fixed minutes are `kitchens.prep_minutes` (supabase/migrations/20261027150000_serviceability.sql:5)"
+      }
+    },
+    {
+      "id": "2-S08",
+      "title": "The median as a watching adviser, with its five numbers",
+      "story": "As the owner, I want the 14-day median to sit beside the rule as an adviser that only watches, with its five numbers written first, so that it can earn the decision by a written test.",
+      "acceptance": [
+        "Given `READY_MEDIAN_CARD`, when a test reads it, then `expected_output_format` is \"readyMin: a number from 1 to 90\", `max_latency_ms` is 50, `cost_cap_per_call` is \"0\" and `deterministic_fallback` is \"the kitchen's fixed prep minutes\".",
+        "Given the card, when a test reads it, then `min_quality_score` is \"average miss at least 15% under the fixed rule on 200 real orders, and not late more often\".",
+        "Given a record with a median of 12 minutes from `hour` on 30 orders and `now` 13:05:00 India time, when `readyTimeMedianAdviser.advise` is asked, then it answers `{ readyMin: 12, readyAt: \"2026-12-11T07:47:00.000Z\" }`, which is 13:17:00 India time. `readyTimeMedianGuess` gives the same answer with no promise.",
+        "Given a record whose median is from `default`, when the adviser is asked, then it answers null. It has no view, so the rule stands alone.",
+        "Given the adviser, when a test reads it, then `name` is `ready_median` and `version` is `1`, so its seat name is `ready_median@1`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeAdviser.ts",
+          "packages/brain/src/readyTimeAdviser.test.ts"
+        ],
+        "exports": [
+          "const READY_MEDIAN_CARD: Readonly<{ expected_output_format: string; max_latency_ms: number; min_quality_score: string; cost_cap_per_call: string; deterministic_fallback: string }>",
+          "function readyTimeMedianGuess(seen: ReadyTimeSeen): ReadyTimeChose | null",
+          "const readyTimeMedianAdviser: { name: string; version: string; advise(seen: ReadyTimeSeen): Promise<ReadyTimeChose | null> }  // fits F4's Adviser<ReadyTimeSeen, ReadyTimeChose> by shape; no import of adviser.ts"
+        ],
+        "tests_first": [
+          "\"the card holds the four plain numbers\": deepEqual on four fields",
+          "\"the card's quality floor is the gate in words\": equal on min_quality_score",
+          "\"the median adviser answers the median as a ready time\": await advise gives readyMin 12, readyAt \"2026-12-11T07:47:00.000Z\"; readyTimeMedianGuess gives the same",
+          "\"with only the default the adviser has no view\": null from both",
+          "\"the adviser is named ready_median, version 1\": equal on both"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeAdviser.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeAdviser.test.ts`. See them fail.",
+          "readyTimeMedianGuess: null when seen.median.from is \"default\"; else readyMin = median.minutes and readyAt = now plus those minutes.",
+          "advise = `async (seen) => readyTimeMedianGuess(seen)`. Freeze the card.",
+          "Add `export * from \"./readyTimeAdviser\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeAdviser.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S09",
+      "title": "The scoring result of one guess",
+      "story": "As the owner, I want each guess set beside the real Ready tap, with a mark for whether the tap can be trusted, so that the score uses only honest rows. The diary outcome itself is F2's (F2-S09); this is the row the score reads.",
+      "acceptance": [
+        "Given a guess of 15 minutes for an order accepted at 13:05:00 and a Ready tap at 13:19:30, when `readyTimeResult` runs, then it gives `prepMinutes` 14.5, `missMinutes` -0.5 and `usable` true.",
+        "Given the same guess and a Ready tap at 13:27:00, when `readyTimeResult` runs, then `missMinutes` is 7. The food came 7 minutes after the guess. A plus sign means late, as F2-S09's `errorMin`.",
+        "Given a Ready tap 20 seconds after Accept, when `readyTimeResult` runs, then `usable` is false, `why` is `too_short` and `missMinutes` is null.",
+        "Given the order was cancelled with no Ready tap, when `readyTimeResult` runs, then `usable` is false and `why` is `no_ready`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeResult.ts",
+          "packages/brain/src/readyTimeResult.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeResult = { prepMinutes: number | null; missMinutes: number | null; usable: boolean; why: ReadyTimeTrust | null }",
+          "function readyTimeResult(guessMin: number, acceptedAt: string, readyAt: string | null, params: ReadyTimeParams): ReadyTimeResult"
+        ],
+        "tests_first": [
+          "\"a close guess has a small miss\": deepEqual { prepMinutes: 14.5, missMinutes: -0.5, usable: true, why: null }",
+          "\"late food is a plus miss\": missMinutes 7",
+          "\"a tap-through has no miss\": usable false, why \"too_short\", missMinutes null",
+          "\"a cancelled order has no miss\": why \"no_ready\""
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeResult.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeResult.test.ts`. See them fail.",
+          "p = `readyTimePrep(acceptedAt, readyAt, params)`; missMinutes = p.usable ? p.minutes - guessMin : null.",
+          "Add `export * from \"./readyTimeResult\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeResult.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S10",
+      "title": "The ready-time scorer",
+      "story": "As the owner, I want one score for a set of guesses, so that I can compare the rule and a challenger with the same ruler.",
+      "acceptance": [
+        "Given four usable results with misses of +2, -1, +6 and -3 minutes, when `readyTimeScore` runs, then `maeMin` is 3.0 and `biasMin` is 1.0.",
+        "Given the same four, when `readyTimeScore` runs, then `withinShare` is 0.75 and `lateShare` is 0.25. Three are inside 3 minutes, 3 itself counts as inside. One is more than 5 minutes late.",
+        "Given those four and one row that is not usable, when `readyTimeScore` runs, then `n` is 4, `dropped` is 1 and `trusted` is true. 1 of 5 is 20%, the limit.",
+        "Given two usable rows and two that are not, when `readyTimeScore` runs, then `trusted` is false. Half were dropped.",
+        "Given no rows, when `readyTimeScore` runs, then `n` is 0, `maeMin`, `biasMin`, `withinShare` and `lateShare` are null, not 0, and `trusted` is false."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "2-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeScore.ts",
+          "packages/brain/src/readyTimeScore.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeScore = { n: number; dropped: number; maeMin: number | null; biasMin: number | null; withinShare: number | null; lateShare: number | null; trusted: boolean }",
+          "function readyTimeScore(results: ReadyTimeResult[], params: ReadyTimeParams): ReadyTimeScore"
+        ],
+        "tests_first": [
+          "Builder: `r(miss)` makes a usable ReadyTimeResult; `bad()` makes one with why \"too_short\"",
+          "\"the average miss and the lean are in minutes\": maeMin 3, biasMin 1",
+          "\"inside 3 minutes and more than 5 late are counted apart\": withinShare 0.75, lateShare 0.25",
+          "\"one bad tap in five is still trusted\": n 4, dropped 1, trusted true",
+          "\"half bad taps is not trusted\": trusted false",
+          "\"no rows is no score, not a zero\": deepEqual { n: 0, dropped: 0, maeMin: null, biasMin: null, withinShare: null, lateShare: null, trusted: false }"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeScore.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeScore.test.ts`. See them fail.",
+          "n = usable rows; dropped = the rest. maeMin = mean of |miss|; biasMin = mean of miss; withinShare = share with |miss| <= withinMin; lateShare = share with miss > lateMin.",
+          "trusted = n > 0 and dropped / (n + dropped) <= maxDroppedShare. Keep raw numbers; the gate rounds when it writes.",
+          "Add `export * from \"./readyTimeScore\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeScore.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S11",
+      "title": "The gate, in plain words",
+      "story": "As the owner, I want one plain line that says if the median beat the fixed minutes, so that I can say yes or no without reading a table.",
+      "acceptance": [
+        "Given the HSR test kitchen, the rule with a miss of 6.0 minutes and the median with 5.0 minutes on 212 orders, and late shares of 0.20 and 0.18, when `readyTimeGate` runs, then `pass` is true and the line is \"HSR test kitchen, 212 orders: fixed minutes missed by 6.0 min, the median by 5.0 min. The median wins.\"",
+        "Given the same but the median's miss is 5.4 minutes, when `readyTimeGate` runs, then `pass` is false and the line ends \"The median is not 15% better yet.\" It must be 5.1 or less, and 5.1 passes.",
+        "Given the median with a miss of 4.0 minutes on only 150 orders, when `readyTimeGate` runs, then `pass` is false and the line ends \"Too few orders: 150 of 200.\"",
+        "Given the median with a miss of 4.0 minutes and a late share of 0.30 against the rule's 0.20, when `readyTimeGate` runs, then `pass` is false and the line ends \"The median is late more often.\"",
+        "Given one of the two scores is not trusted, when `readyTimeGate` runs, then `pass` is false and the line ends \"Too many bad Ready taps to judge.\" Given a median score with `n` 0 and `maeMin` null, then it throws nothing, `pass` is false and the line is \"<kitchen name>: the median has no guess yet.\""
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "2-S10"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeGate.ts",
+          "packages/brain/src/readyTimeGate.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeGate = { pass: boolean; line: string }",
+          "function readyTimeGate(kitchenName: string, rule: ReadyTimeScore, median: ReadyTimeScore, params: ReadyTimeParams): ReadyTimeGate"
+        ],
+        "tests_first": [
+          "Builder: `sc(o)` makes a trusted ReadyTimeScore with n 212 from a part",
+          "\"the median wins when it is 15% better on enough orders\": the full line, pass true",
+          "\"5.4 is not 15% better, 5.1 is\": pass false with the line end for 5.4; pass true for 5.1",
+          "\"too few orders\": line ends \"Too few orders: 150 of 200.\"",
+          "\"late more often fails\": line ends \"The median is late more often.\"",
+          "\"bad taps fail first\": with an untrusted score and also too few orders, the line ends \"Too many bad Ready taps to judge.\"",
+          "\"a score with no rows does not throw\": median score { n: 0, maeMin: null, trusted: false } gives { pass: false, line: \"Kitchen B: the median has no guess yet.\" }"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeGate.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeGate.test.ts`. See them fail.",
+          "Head: `${kitchenName}, ${median.n} orders: fixed minutes missed by ${rule.maeMin.toFixed(1)} min, the median by ${median.maeMin.toFixed(1)} min.`",
+          "Checks in this order: trusted (both), median.n >= gateMinOrders, median.lateShare <= rule.lateShare, then the gain. Compare in tenths: `Math.round(median.maeMin * 10) <= Math.round(rule.maeMin * (1 - gateGain) * 10)`, so 5.1 is not lost to float error.",
+          "First of all, before the head is built: when rule.maeMin or median.maeMin is null, return { pass: false, line: `${kitchenName}: the median has no guess yet.` }. Never call toFixed on null.",
+          "Add `export * from \"./readyTimeGate\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeGate.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S12",
+      "title": "Replay past orders, with no peeking",
+      "story": "As the owner, I want past orders played again one by one, each guessed only from what was known before it, so that I get a fair first score without waiting for new orders.",
+      "acceptance": [
+        "Given 31 past orders of one kitchen in the 13:00 hour, each cooked in 12 minutes, three a day at 13:00, 13:15 and 13:30 India time from 2026-11-28, when `readyTimeReplay` reaches order 31, then the median's guess for it is 12 minutes, from `hour`, on 30 orders.",
+        "Given the same list, when `readyTimeReplay` reaches order 30, then the median gives no guess. Only 29 orders came before it.",
+        "Given fixed minutes of 15, when `readyTimeReplay` runs on the 31 orders, then every row holds the rule's guess of 15 minutes and a result with a miss of -3 minutes.",
+        "Given the list in mixed-up order, when `readyTimeReplay` runs, then it sorts by Accept time first and gives the same rows as for the sorted list.",
+        "Given the same list twice, when `readyTimeReplay` runs both times, then the two results are deepEqual. Given fixed minutes of 200, then it gives an empty list."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "2-S07",
+        "2-S08",
+        "2-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/readyTimeReplay.ts",
+          "packages/brain/src/readyTimeReplay.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeReplayRow = { orderId: string; seen: ReadyTimeSeen; rule: ReadyTimeChose; median: ReadyTimeChose | null; ruleResult: ReadyTimeResult; medianResult: ReadyTimeResult | null }",
+          "function readyTimeReplay(orders: ReadyTimeOrder[], kitchenId: string, fixedPrepMin: number, params: ReadyTimeParams): ReadyTimeReplayRow[]"
+        ],
+        "tests_first": [
+          "Builder: `o(i, cookMin = 12)`: day = floor((i - 1) / 3), slot = (i - 1) % 3; acceptedAt = 2026-11-28T07:30:00Z plus day days plus slot times 15 minutes; readyAt = acceptedAt plus cookMin",
+          "\"order 31 gets the hour median of the 30 before it\": rows[30].median deepEquals { readyMin: 12, readyAt: acceptedAt + 12 min } and rows[30].seen.median is { minutes: 12, from: \"hour\", n: 30 }",
+          "\"order 30 gets no median guess\": rows[29].median is null and medianResult is null",
+          "\"the rule guesses 15 every time and misses by -3\": every rule.readyMin is 15 and every ruleResult.missMinutes is -3",
+          "\"a mixed-up list gives the same rows\": deepEqual against the sorted run",
+          "\"the replay is the same every time, and bad fixed minutes give nothing\": deepEqual of two runs; [] for 200"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/readyTimeReplay.test.ts` with `node:test` and `assert/strict`. Run `npx tsx --test packages/brain/src/readyTimeReplay.test.ts`. See them fail.",
+          "Sort a copy by acceptedAt, then orderId. For each order: seen = `readyTimeSeen({ now: o.acceptedAt, kitchenId, orderId: o.orderId, itemCount: o.itemCount, lineCount: o.lineCount, fixedPrepMin, history: sorted }, params)`. No peeking is already inside readyTimeMedian and readyTimeOnStove.",
+          "rule = `readyTimeFixed(seen, READY_FIXED_PARAMS).chose`; median = `readyTimeMedianGuess(seen)`. Results by `readyTimeResult(guess, o.acceptedAt, o.readyAt, params)`.",
+          "Return [] when readyTimeSeen gives null.",
+          "Add `export * from \"./readyTimeReplay\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/readyTimeReplay.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S13",
+      "title": "The golden set of 40 made-up orders",
+      "story": "As the owner, I want a fixed set of made-up orders with known right answers, so that the rule, the median, any later model and the server copy are all judged on the same test.",
+      "acceptance": [
+        "Given `READY_TIME_GOLDEN`, when a test counts it, then it has 40 orders, each marked `madeUp: true`: 34 of kitchen A (15 fixed minutes, all in the 13:00 hour, three a day at 13:00, 13:15 and 13:30 from 2026-11-28, each cooked in 12 minutes) and 6 of kitchen B (20 fixed minutes, 20:00 India time on 1 to 6 Dec, cooked in 25, 25, 26, 24, 31 and 25 minutes). In kitchen A order 32 is a tap-through of 20 seconds, order 33 a forgotten tap of 105 minutes and order 34 is cancelled after 4 minutes.",
+        "Given kitchen A's 34 orders, when the replay and the scorer run, then the rule's score is `n` 31, `dropped` 3, `maeMin` 3.0, `biasMin` -3.0 and `trusted` true.",
+        "Given kitchen B's 6 orders, when the replay and the scorer run, then the rule's score is `n` 6, `maeMin` 6.0 and `lateShare` 0.33 when rounded to two places.",
+        "Given kitchen A, when the replay runs, then the median gives no guess for orders 1 to 30 and 12 minutes for orders 31 to 34. In kitchen B it gives no guess at all.",
+        "Given the golden set run twice, when the two results are compared, then every number is the same. Given the stored `expect` block of the file, then the run deepEquals it, so the SQL copy (2-S16) can be checked against the same answers."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "2-S10",
+        "2-S12"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/readyTime.golden.ts",
+          "packages/brain/src/readyTime.golden.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeGoldenKitchen = { kitchenId: string; name: string; fixedPrepMin: number; madeUp: true; orders: ReadyTimeOrder[] }",
+          "const READY_TIME_GOLDEN: Readonly<{ kitchens: ReadyTimeGoldenKitchen[]; expect: Record<string, { rule: ReadyTimeScore; medianGuessFrom: number | null }> }>"
+        ],
+        "tests_first": [
+          "The test file sits in `src/`, not in `golden/`, because the root test glob is `packages/brain/src/*.test.ts` and does not reach a sub-folder",
+          "\"the golden set has 40 made-up orders in two kitchens\": 34 and 6; every kitchen madeUp true; orders 32, 33, 34 of kitchen A have the three faults",
+          "\"kitchen A: the rule misses by 3.0, three taps dropped\": readyTimeScore of the replay's ruleResult gives n 31, dropped 3, maeMin 3, biasMin -3, trusted true",
+          "\"kitchen B: the rule misses by 6.0 and is late a third of the time\": n 6, maeMin 6, Math.round(lateShare * 100) / 100 is 0.33",
+          "\"the median speaks only from order 31 in kitchen A and never in kitchen B\": median null for rows 0 to 29, readyMin 12 for rows 30 to 33; all null in kitchen B",
+          "\"the golden run is the same twice and equals the stored answers\": deepEqual of two runs and of READY_TIME_GOLDEN.expect"
+        ],
+        "steps": [
+          "Write the test, see it fail (`npx tsx --test packages/brain/src/readyTime.golden.test.ts`).",
+          "Write `golden/readyTime.golden.ts` with plain literal ISO times (no loop needed, but a small local builder is fine). Kitchen A ids `golden-a-01` to `golden-a-34`, kitchen B `golden-b-01` to `golden-b-06`. Times: order i of A at 2026-11-28T07:30:00Z plus floor((i-1)/3) days plus ((i-1)%3) times 15 minutes. Kitchen B at 14:30:00Z on 2026-12-01 to 2026-12-06. itemCount 1, lineCount 1. No name, phone or place.",
+          "Fill `expect` from the acceptance numbers, not from a run. Freeze the object.",
+          "Add `export * from \"./golden/readyTime.golden\";` to `packages/brain/src/index.ts`.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S14",
+      "title": "One call gives a kitchen's score",
+      "story": "As the owner, I want one call that reads a kitchen's past orders and returns its score and the plain line, so that the scorecard (F4) and the morning page (F5) can show it with no work of their own.",
+      "acceptance": [
+        "Given a fake client that returns kitchen A's 34 golden orders as events and items, and the kitchen row `{ name: \"Kitchen A\", prep_minutes: 15 }`, when `readReadyTimeScore` runs, then `all` (the rule on every order) is `n` 31, `dropped` 3 and `maeMin` 3.0.",
+        "Given the same, when `readReadyTimeScore` runs, then the rule and the median are compared on the same orders only: the ones where the median gave a guess (orders 31 to 34). So `rule.n` and `median.n` are both 1 and `dropped` is 3 in both.",
+        "Given a kitchen with no finished orders since the start time, when `readReadyTimeScore` runs, then `all.n` is 0 and the line is \"No finished orders yet.\"",
+        "Given kitchen B's 6 golden orders (the median never gives a guess) and the row `{ name: \"Kitchen B\", prep_minutes: 20 }`, when `readReadyTimeScore` runs, then it returns a score, not null: `all.n` 6, `median.n` 0, `pass` false and the line \"Kitchen B: the median has no guess yet.\"",
+        "Given the read of the orders, of the events or of `kitchens` fails, when `readReadyTimeScore` runs, then it returns null and throws nothing."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "2-S03",
+        "2-S11",
+        "2-S12",
+        "2-S13",
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readyTimeScore.ts",
+          "packages/api-client/src/brain/readyTimeScore.test.ts"
+        ],
+        "exports": [
+          "type ReadyTimeKitchenScore = { kitchenName: string; all: ReadyTimeScore; rule: ReadyTimeScore; median: ReadyTimeScore; line: string; pass: boolean }",
+          "async function readReadyTimeScore(kitchenId: string, since: string, c: Pick<SupabaseClient, \"from\"> = getClient(), params: ReadyTimeParams = READY_TIME_PARAMS): Promise<ReadyTimeKitchenScore | null>"
+        ],
+        "tests_first": [
+          "Fake: one `from(table)` that answers `kitchens`, `order_events` and `orders` from three lists made from `READY_TIME_GOLDEN` kitchen A or kitchen B (import from `@goserve/brain`); each table can be set to fail",
+          "\"the rule's score over every order matches the golden set\": all deepEquals READY_TIME_GOLDEN.expect for kitchen A's rule",
+          "\"rule and median are compared on the same orders only\": rule.n 1, median.n 1, both dropped 3; line ends \"Too many bad Ready taps to judge.\"",
+          "\"a kitchen where the median never speaks still gets a line\": kitchen B gives all.n 6, median.n 0, pass false, line \"Kitchen B: the median has no guess yet.\"",
+          "\"no finished orders gives a plain line\": all.n 0, line \"No finished orders yet.\", pass false",
+          "\"a failed read of any of the three tables is no answer\": null three times"
+        ],
+        "steps": [
+          "Write the tests, see them fail (`npx tsx --test packages/api-client/src/brain/readyTimeScore.test.ts`).",
+          "If `packages/api-client/package.json` has no `\"@goserve/brain\": \"*\"`, add it under dependencies (architecture 2.11). It needs the link of F1-S01.",
+          "Read `c.from(\"kitchens\").select(\"id, name, prep_minutes\").eq(\"id\", kitchenId).maybeSingle()`; error or no row gives null. Read history with `readReadyTimeHistory(kitchenId, since, c)`; null gives null.",
+          "rows = `readyTimeReplay(history, kitchenId, prep_minutes, params)`. all = score of every ruleResult. Compared rows = rows with a median guess; rule and median scores on those. Gate with `readyTimeGate(name, rule, median, params)`; when all.n is 0 the line is \"No finished orders yet.\" and pass is false.",
+          "Wrap in try/catch, null on any throw. Add `export * from \"./readyTimeScore\";` to `packages/api-client/src/brain/index.ts`.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/live.ts:180-186 (kitchenNamesOf: a failed read is null)"
+      }
+    },
+    {
+      "id": "2-S18",
+      "title": "Server proposal: the trusted 14-day median as a function",
+      "story": "As the owner, I want the server to work out the same trusted median as the TypeScript one, so that the guess saved at Accept and the replay agree. The file is `docs/ai-plan/sql/2/001_ready_median_v1.sql`. It is written, not applied.",
+      "acceptance": [
+        "Given the file, when a reader reads it, then its first lines name epic 2 and story 2-S18 and say \"Not applied. Needs the owner's yes. Test server only.\", and it has no `drop` (outside the undo comment), no `delete from`, no `truncate` and no change to `kitchen_prep_seconds`.",
+        "Given the file, when a reader reads it, then it makes `ready_median_v1(p_kitchen uuid, p_at timestamptz, p_rules jsonb default '{}')` that answers jsonb `{ minutes, from, n }`, with `from` one of hour, kitchen, default.",
+        "Given the file, when a reader reads it, then it keeps only Accept and Ready pairs from `order_events` where Accept is inside 14 days before `p_at`, Accept is before `p_at`, Ready is at or before `p_at`, and the cook time is from 60 to 5400 seconds, as `readyTimeMedian` does.",
+        "Given the file, when a reader reads it, then the numbers 14, 30 and 15 come from `p_rules` with those defaults, the function is `security definer` with `set search_path = public`, and `execute` is revoked from public, anon and authenticated.",
+        "Given the file, when a reader reads its end, then a comment starting `-- undo:` holds the SQL that takes the function away."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "2-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/2/001_ready_median_v1.sql"
+        ],
+        "exports": [
+          "ready_median_v1(p_kitchen uuid, p_at timestamptz, p_rules jsonb default '{}'::jsonb) returns jsonb"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic 2, story 2-S18, one line of what it adds, and \"Not applied. Needs the owner's yes. Test server only.\"",
+          "A reader checks there is no drop, delete from, truncate or edit of kitchen_prep_seconds: `grep -inE 'drop|delete from|truncate|kitchen_prep_seconds' docs/ai-plan/sql/2/001_ready_median_v1.sql` shows only the undo line",
+          "A reader checks the four filters (window, before p_at, ready at or before p_at, 60 to 5400 seconds) and the India hour by `at time zone 'Asia/Kolkata'`",
+          "A reader checks `percentile_cont(0.5)`, hour first, then kitchen, then the default with n of the kitchen",
+          "A reader checks the revoke line and the `-- undo:` comment"
+        ],
+        "steps": [
+          "Copy the shape of `kitchen_prep_seconds` (web `app/supabase/migrations/0032_dispatch_batch.sql:54-72`) into a new function. Do not edit the old one.",
+          "Add the trust filter and the no-peek rule. Read prep_window_days, prep_min_orders, prep_default_min, prep_min_s (60), prep_max_s (5400) from p_rules with defaults.",
+          "Use `create or replace function`, so the file is safe to run twice. End with `revoke execute ... from public, anon, authenticated;` and the `-- undo: drop function if exists ready_median_v1(uuid, timestamptz, jsonb);` comment.",
+          "Do not apply it. Do not copy it to the web repo."
+        ],
+        "web_ref": "app/supabase/migrations/0032_dispatch_batch.sql:54-72 (kitchen_prep_seconds, d7bd1305)"
+      }
+    },
+    {
+      "id": "2-S15",
+      "title": "Server proposal: save the guess at Accept",
+      "story": "As the owner, I want a written server change that saves a ready-time guess at the Accept tap, so that every real order teaches us, from the web app and from Android alike. The file is `docs/ai-plan/sql/2/002_ready_guess.sql`. It is written, not applied. The real result is filled by F2's outcome fill (F2-S20).",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/2/002_ready_guess.sql`, when a reader reads it, then its first lines say \"Proposal. Not applied. Needs the owner's yes.\" and it has no `drop` (outside the undo comment), no `delete from` and no `truncate`.",
+        "Given the file, when a reader reads it, then an `after insert` trigger on `order_events` for the event `order.accepted` writes one line of kind `ready_time` into F2's `decision_lines`, with id `ready_time:<order id>`, `seen` with the same keys as `ReadyTimeSeen`, the kitchen's `prep_minutes` as the rule's guess and the rule version `ready_fixed@1`. A second Accept event for the same order writes nothing new (`on conflict (id) do nothing`).",
+        "Given the file, when a reader reads it, then the shadow part saves the answer of `ready_median_v1` under the adviser `ready_median`, version `1`, with where it came from and on how many orders it stands. It saves no shadow when the median is from `default` (fewer than 30 orders).",
+        "Given the file, when a reader reads it, then it writes no outcome itself. A comment names F2-S20 (`docs/ai-plan/sql/F2/006_outcome_fill.sql`), which fills `guessedMin`, `tookMin` and `errorMin` (F2-S09) when the order ends.",
+        "Given the file, when a reader reads it, then the guess part sits in its own block that catches every error (`exception when others`). A failed guess can never stop an Accept tap or a Ready tap."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "2-S07",
+        "2-S13",
+        "2-S18",
+        "F2-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/2/002_ready_guess.sql"
+        ],
+        "exports": [
+          "ready_guess_on_accept_v1() returns trigger",
+          "trigger ready_guess_on_accept after insert on order_events for each row when (new.event = 'order.accepted')"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic 2, story 2-S15, and \"Proposal. Not applied. Needs the owner's yes.\" plus \"Test server only.\"",
+          "A reader checks the `when (new.event = 'order.accepted')` clause and the insert into `decision_lines (id, kind, at, order_id, kitchen_id, seen, rule_version, chose, shadow)` with `on conflict (id) do nothing`",
+          "A reader checks the keys of `seen`: now, kitchenId, orderId, hourIst, weekday, itemCount, lineCount, onStove, fixedPrepMin, median; and no customer_name, customer_phone, address, drop_lat or drop_lng anywhere in the file",
+          "A reader checks shadow is null when median from is 'default', and else `{ adviser: 'ready_median', version: '1', chose: { readyMin, readyAt, status: 'ok' }, ms: 0 }`",
+          "A reader checks the `begin ... exception when others then raise warning ...; end;` block wraps all of it, the trigger returns null, and the file ends with a `-- undo:` comment"
+        ],
+        "steps": [
+          "Write a `create or replace function ready_guess_on_accept_v1() returns trigger language plpgsql security definer set search_path = public`.",
+          "Inside one `begin ... exception when others` block: read `kitchens.prep_minutes`; count items with `jsonb_array_elements(orders.items)` and `(x->>'qty')::int`; count onStove from `order_events` as `readyTimeOnStove` does; call `ready_median_v1(new.kitchen_id, new.created_at)`.",
+          "Build `seen`, `chose` (`readyMin`, `readyAt` = new.created_at plus the minutes) and `shadow`. Insert with `rule_version` 'ready_fixed@1' and `at` new.created_at.",
+          "Create the trigger with `drop trigger if exists` only inside the undo comment; use `create or replace trigger` (Postgres 14+) so the file is safe to run twice.",
+          "End with `-- undo: drop trigger if exists ready_guess_on_accept on order_events; drop function if exists ready_guess_on_accept_v1();`. Do not apply it."
+        ],
+        "web_ref": "Every Accept, from the web and from Android, inserts `order.accepted` into order_events in a server function (app/supabase/migrations/0003_order_functions.sql:56,85); order_events rows are frozen (0001_schema.sql:93-99), so an after-insert trigger sees each Accept once"
+      }
+    },
+    {
+      "id": "2-S16",
+      "title": "The guess is live on the test server",
+      "story": "As the owner, I want to see one real guess saved and filled on the test server, so that I know the record works before the pilot starts.",
+      "acceptance": [
+        "Given both proposals are applied on the test server, when the HSR test kitchen (`prep_minutes` 20) accepts an order at 13:05, then one line of kind `ready_time` exists for that order with a guess of 13:25 and the rule version `ready_fixed@1`.",
+        "Given that order turns Ready at 13:21 and is then delivered, when the line is read again after F2's fill, then its outcome holds `guessedMin` 20, `tookMin` 16 and `errorMin` -4.",
+        "Given kitchen A's golden orders loaded into a test copy, when the SQL rule and `readyTimeFixed` both run, then both say ready at 13:20 for an order accepted at 13:05, and `ready_median_v1` gives 12 from `hour` on 30 for order 31.",
+        "Given one order accepted from the web kitchen app and one from the Android kitchen app, when the diary is read, then each order has its own line."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "2-S15",
+        "2-S18",
+        "F2-S16",
+        "F2-S20"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/2/001_ready_median_v1.sql and docs/ai-plan/sql/2/002_ready_guess.sql to the test server, after F2's diary table (F2-S16) and outcome fill (F2-S20) are there",
+      "buildable_now": false,
+      "why_not_now": "It needs two server changes applied to the test server. No agent may do that. F2's diary table and outcome fill must be applied first.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/2/001_ready_median_v1.sql",
+          "docs/ai-plan/sql/2/002_ready_guess.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks each acceptance line on the test server (address starts tmxyiz), never production, and writes the order ids and times into the story's PR"
+        ],
+        "steps": [
+          "After the owner's yes, the web repo's own session copies the two files into its migrations in order 001 then 002.",
+          "Accept one order from each kitchen app at the HSR test kitchen; read `decision_lines` as an admin; check each line."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "2-S17",
+      "title": "The first pilot score, written down",
+      "story": "As the owner, I want the first real score written down after 200 pilot orders of one kitchen, so that I can say yes or no to the median with numbers, not a feeling.",
+      "acceptance": [
+        "Given 200 scored pilot orders of one kitchen, when the score is run, then `docs/research/experiments.md` gets one new row with the date, the kitchen, orders scored, orders dropped, the miss of the fixed minutes, the miss of the median and the gate's line.",
+        "Given the gate says the median wins, when the row is written, then it ends with \"Waits for the owner's yes\" and nothing is switched.",
+        "Given more than 20% of the orders were dropped, when the row is written, then it says \"Not trusted: too many bad Ready taps\" and gives no verdict."
+      ],
+      "size": "XS",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [
+        "2-S14",
+        "2-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": false,
+      "why_not_now": "It needs 200 real pilot orders. The pilot has not started.",
+      "impl": {
+        "files": [
+          "docs/research/experiments.md"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader checks the new row has the date, kitchen, orders scored, orders dropped, both misses and the gate line from `readReadyTimeScore`"
+        ],
+        "steps": [
+          "Run `readReadyTimeScore` for the pilot kitchen from the pilot start date.",
+          "Append one row; never delete a row. Switch nothing."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All ready-time logic is pure TypeScript in `packages/brain/src/readyTime*.ts`, one small file per story, each exported name starting with `readyTime` or `READY_TIME`. The rule (`readyTimeFixed`, `ready_fixed@1`) adds the kitchen's fixed minutes to the Accept time. The challenger (`readyTimeMedianAdviser`, `ready_median@1`) is the trusted 14-day median of that India hour, then of the kitchen; with only the default it has no view. It fits F4's `Adviser` type by shape and only watches. A replay walks past orders oldest first, guessing each from what was known before it, and the scorer and the gate turn the rows into one plain line. Two api-client reads (`readReadyTimeHistory`, `readReadyTimeScore`) feed the replay from `orders` and `order_events`, which exist today. Two SQL proposals (a median function and an after-insert trigger on Accept) would save the live guess into F2's `decision_lines`; F2's own fill writes the outcome.",
+    "data": [
+      "READY_TIME_PARAMS / ReadyTimeParams (`readyTime.params.ts`, epic 2): version ready_median@1; windowDays 14, minOrders 30, defaultPrepMin 15, minPrepMin 1, maxPrepMin 90, maxFixedMin 180, withinMin 3, lateMin 5, maxDroppedShare 0.2, gateMinOrders 200, gateGain 0.15",
+      "READY_FIXED_PARAMS (epic 2): version ready_fixed@1",
+      "ReadyTimeOrder (epic 2): orderId, acceptedAt, readyAt, cancelledAt, itemCount, lineCount. No personal field",
+      "ReadyTimeSeen (epic 2): now, kitchenId, orderId, hourIst, weekday, itemCount, lineCount, onStove, fixedPrepMin, median { minutes, from, n }. This is `seen` on the diary line",
+      "ReadyTimeChose (epic 2): readyMin, readyAt. This is `chose`, and `shadow.chose` with `status`",
+      "ReadyTimePrep, ReadyTimeResult, ReadyTimeScore, ReadyTimeGate, ReadyTimeReplayRow, READY_MEDIAN_CARD, READY_TIME_GOLDEN (epic 2)",
+      "DecisionLine and `decision_lines` table (F2, F2-S01 and F2-S16): one line per order, id `ready_time:<order id>`, kind `ready_time`. Its outcome `guessedMin`, `tookMin`, `errorMin`, `endedAs` is F2-S09, filled by F2-S20",
+      "Adviser<S, C> (F4, F4-S01): the median adviser matches it by shape",
+      "Read today: `order_events` (order_id, kitchen_id, event, created_at; events order.accepted, order.ready, order.cancelled), `orders` (id, items only), `kitchens` (id, name, prep_minutes 0 to 180, default 20). Admin or the kitchen's own staff may read them",
+      "Proposed (not applied): function `ready_median_v1(p_kitchen, p_at, p_rules)` and trigger `ready_guess_on_accept` on `order_events` (`docs/ai-plan/sql/2/001_ready_median_v1.sql`, `002_ready_guess.sql`)"
+    ],
+    "flow": [
+      "1. The kitchen taps Accept. Today the server inserts `order.accepted` into `order_events` (web and Android alike).",
+      "2. Proposed: the trigger builds `seen` (hour, weekday, item count, orders on the stove, fixed minutes, trusted median) and writes one `ready_time` line with the rule's guess and, when the median has a view, a shadow. Any error is caught; the Accept goes on.",
+      "3. The cook taps Ready, and later the order ends. F2's fill (F2-S20) writes the outcome: guessed, took, error minutes.",
+      "4. Tonight, with no server change: `readReadyTimeHistory` reads a kitchen's Accept, Ready and Cancel events and item counts since a start time.",
+      "5. `readyTimeReplay` sorts them, and for each order makes `readyTimeSeen` from earlier orders only, the rule's guess (`readyTimeFixed`) and the median's guess (`readyTimeMedianGuess`), then `readyTimeResult` for each with the trust mark of `readyTimePrep`.",
+      "6. `readyTimeScore` gives the average miss, the lean, the share inside 3 minutes, the share more than 5 late and the dropped count, for the rule on all orders and for both on the shared orders.",
+      "7. `readyTimeGate` writes one plain line and pass or not. `readReadyTimeScore` returns all of it for F4's scorecard and F5's page. Nothing is switched; the owner says yes.",
+      "8. The golden set (40 made-up orders) pins every number; the SQL copy is checked against the same answers on the test server (2-S16)."
+    ],
+    "eval": {
+      "expected_output_format": "{ readyMin: number from 1 to 90, readyAt: ISO time } or null when the median is from the default",
+      "max_latency_ms": 50,
+      "min_quality_score": "average miss at least 15% under the fixed rule on 200 real trusted orders, not late more often, and not more than 20% of Ready taps dropped; on the golden set it must give exactly the stored answers",
+      "cost_cap_per_call": "0 (plain code, no model)",
+      "deterministic_fallback": "the kitchen's fixed prep minutes (readyTimeFixed, ready_fixed@1)"
+    },
+    "radar": {
+      "need": "a small TypeScript library for prediction error metrics (median, mean absolute error, bias) to score a ready-time guess",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"...\" --limit 5: two keyword searches found no repos; then --repos simple-statistics/simple-statistics jstat/jstat --limit 0 (11 Dec 2026, report in the session scratchpad, not in repo-radar.md); gh search repos \"prep time prediction food delivery\" found none",
+      "top": [
+        {
+          "repo": "simple-statistics/simple-statistics",
+          "verdict": "borrow",
+          "why": "Score 64, watch: ISC, pushed 3 days ago, 62 contributors. Has median and mean, but brain takes no dependency (F1-S01) and the need is about 10 lines"
+        },
+        {
+          "repo": "jstat/jstat",
+          "verdict": "skip",
+          "why": "Score 0 (raw 39): no push for 286 days"
+        }
+      ],
+      "decision": "Build the median and the scorer in plain code (about 10 lines each), borrowing simple-statistics' even-count median rule (mean of the two middle values, same as Postgres percentile_cont 0.5). Swap the private median for F1's `stats.ts` median when it lands. No new dependency. A tree model (LightGBM) gets its own radar run after 1,000 scored orders."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

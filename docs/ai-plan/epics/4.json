@@ -1,0 +1,1279 @@
+{
+  "id": "4",
+  "title": "AI rider choice, in shadow",
+  "group": "roadmap",
+  "stage": "Learn",
+  "needs_model": "small-text",
+  "problem": "A fixed rule picks the rider for every order. It saves only four facts for each rider, and its result slot stays empty. When no rider is free it saves nothing, until an alarm rings 5 minutes later. So nobody can tell if another pick would have brought the food sooner, and a model has nothing to learn from.",
+  "users": [
+    "rider",
+    "customer",
+    "owner",
+    "ops admin"
+  ],
+  "outcome": {
+    "metric": "Share of rider choices that can be scored: the line holds the full picture, the result, and a second answer beside the rule's pick",
+    "today": "0 percent. A row holds four facts per rider. The result is empty. No row exists when no rider is free. No second answer is saved.",
+    "target": "100 percent of rider choices on the test server, once the two SQL proposals are applied. After 200 real choices (2 or more free riders), one scorecard says if the second answer beat the rule on shelf wait, or did not."
+  },
+  "industry": [
+    {
+      "who": "Grab (its own story page, 8 Mar 2023)",
+      "what": "Grab assigns a rider 'just in time', so the rider reaches the outlet about when the food is ready. It uses the cooking time, the time to find a rider and the ride to the outlet. Its average rider wait at outlets fell from 6.4 to 5.6 minutes in one quarter. This is its own number, with no method shown.",
+      "source": "https://www.grab.com/sg/inside-grab/stories/cutting-down-wait-times-delivery-drivers/",
+      "tier": "A",
+      "confidence": 0.65,
+      "takeaway": "A rider pick is judged by waiting: the food's wait on the shelf and the rider's wait at the kitchen. We save the stamps for both in the result. We do not copy early assignment yet. It needs the guessed ready time of epic 2."
+    },
+    {
+      "who": "DoorDash, as reported by InfoQ (25 Nov 2026). The company's own page refused our read.",
+      "what": "Before a new dispatch system took over, live requests were copied to it. The old system still made every assignment. The new answers were only logged and compared. After they matched, the rollout used switchback tests and a fallback.",
+      "source": "https://www.infoq.com/news/2026/11/doordash-dispatch-redesign",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "The same order of steps as ours: copy the question, log the second answer, compare, then a small start with a way back. A tier C row decides nothing alone. Here it only agrees with the owner's own rule."
+    },
+    {
+      "who": "FairFoody, a paper by Gupta and others (AAAI 2022), on 6 days of orders from 3 Indian cities",
+      "what": "The top 10 percent of riders got 50 percent of the pay. The bottom 60 percent got 10 percent. A rule that favours low-income riders, but only among riders close to the nearest one, cut the income gap (Gini 0.52 to 0.04) and added 0.1 to 0.2 minutes per delivery. It is a simulation on real data, not a live test.",
+      "source": "https://arxiv.org/abs/2203.08849",
+      "tier": "A",
+      "confidence": 0.7,
+      "takeaway": "Our 'fewest trips first' is a fairness rule, and the band idea matches the nearest_band mode already in the database. The scorecard must show how trips are spread, so a second answer cannot win on speed by starving a rider."
+    },
+    {
+      "who": "Tanaka and others, 'Off-Policy Evaluation for Ranking Policies under Deterministic Logging Policies' (arXiv, Mar 2026)",
+      "what": "When the logging rule always makes the same pick for the same input, the log holds no proof about the picks it never made. The usual way to score a new policy from logs needs every pick to have had some chance.",
+      "source": "https://arxiv.org/abs/2603.21485",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "The opposite view, and our main trap. Our rule always picks the same rider for the same picture. So the result of the rider not picked is never in our log. We score a differing pick only by a guess from the picture, and we call it a guess. A true answer needs a small random share of real orders. That is a switch for F4 and the owner, not for this epic."
+    },
+    {
+      "who": "A 2025 simulation study of a mid-size European city (Int. Journal of Food Engineering). Read from the search summary only.",
+      "what": "A smart optimiser beat a simple greedy rule by about 8 percent on delivery time. We found no study that tested a fleet of under 10 riders.",
+      "source": "https://www.degruyterbrill.com/document/doi/10.1515/ijfe-2025-0028/html",
+      "tier": "A",
+      "confidence": 0.35,
+      "takeaway": "There is no proof that a model beats a simple rule at our size. With 1 or 2 free riders there is often no choice to make. So the first number we count is how often there was a real choice."
+    }
+  ],
+  "scope_in": [
+    "One fixed shape for the full picture the rider rule saw: order, kitchen, ready time, run time, why the rule ran, the rule's mode and its two numbers (band 500 m, fresh ping 90 s), riders online, and for up to 10 riders: id, free or busy, metres to the kitchen, trips today, ping age, rank. No name, phone or map point.",
+    "A TypeScript copy of today's rule. It only replays saved pictures. The database keeps choosing for real orders.",
+    "A reason each time no rider was free: nobody online, or everybody busy.",
+    "The result of a rider choice, worked out from the order's saved steps: shelf wait, wait for a rider, ride time, on time or late.",
+    "A guess, from the picture alone, of how many minutes a pick loses against the nearest free rider.",
+    "A second answer beside the rule. First a plain code rule (nearest free rider with a fresh ping). Then the seat for the hosted decision model the owner named, built and tested with a fake.",
+    "The question for a decision model and the reader for its answer, with no personal data and at most 5 riders.",
+    "The five numbers of the rider adviser in one versioned params object, with a daily cap of 0 (off).",
+    "A marking rule on one page, a golden set of 40 rider pictures, and a scorer.",
+    "The rider numbers for the scorecard: no rider free, one free, a real choice, agreed or differed, guessed minutes lost, shelf wait, trips spread.",
+    "A read of today's decision_log rows as diary lines.",
+    "Two SQL proposals, written and not applied: the full picture, and a line for no-rider and stacked cases."
+  ],
+  "scope_out": [
+    "Letting any model choose a rider for a real order. F4 owns the switch, the owner's yes and the undo.",
+    "The diary table, the rule version on each line, and writing the result onto the line. F2 owns them. This epic gives only the rider shapes and the rider maths.",
+    "The shared shadow seat, the scorecard page and the switch. F4 owns them. This epic gives the rider adviser and the rider numbers.",
+    "The real call to the hosted model. It needs a secret and the owner's yes. Story 4-S23 holds it and is not built tonight.",
+    "A random pick among safe riders, to learn what the other rider would have done. It changes real orders, so it goes through F4's gate later.",
+    "Sending a rider before the food is ready (just in time). It needs the guessed ready time of epic 2.",
+    "Road distance. Epic 3 owns it. This epic uses straight-line metres, as the rule does.",
+    "How many riders should be online in each slot, and online hours. A4 owns them and reads our no-rider lines.",
+    "The history of a rider going on or off. F1 owns it.",
+    "How long rider ids and diary lines may be kept. F6 decides.",
+    "The nightly check for stale pings and late taps. F3 owns it.",
+    "The morning page. F5 shows our numbers.",
+    "Grouping orders on one rider (stacking and batch mode) as a choice to learn. We only save a line when a stack happens.",
+    "A TypeScript copy of the band maths inside the database. The copy follows the rank the database gives. The band maths stays in SQL.",
+    "A local small model (Laya) in this seat. It is not served anywhere yet. The seat can hold it later.",
+    "Reading decision_log rows from the server. F2-S12 owns that read; this epic reads its lines (4-S16). The old story 4-S17 is dropped.",
+    "The outcome of a rider choice: shelf wait, ride time, on time. F2-S07 owns it. 4-S04 adds only the wait for a rider and a rider change.",
+    "Wiring a live read into the native Ops screen. Porting web's live Ops read is parity work. 4-S22 only adds the rows as a prop."
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F4",
+    "F6"
+  ],
+  "risks": [
+    "The rule always makes the same pick for the same picture, so we never see what the other rider would have done. We design around it: real results count only for the pick that was used, and the minutes of the other pick are marked as a guess.",
+    "Few real choices. With 2 or 3 riders, most orders have 0 or 1 free rider. The scorecard gives no verdict under 200 real choices. It says 'too few'.",
+    "The TypeScript copy of the rule can drift from the SQL rule. Its tests use the web repo's own rule cases, and it follows the database's rank when one is given.",
+    "Decision models are weak with many options and many numbers (the owner's own note). We send at most 5 free riders, and we never ask when 0 or 1 rider is free.",
+    "A hosted call was slow before: 6 of 21 calls took over 900 ms. The second answer is asked after the choice, from the saved picture. No order ever waits for it.",
+    "A model may just pick the first option. The golden set puts the fine answer at each of the 5 places the same number of times.",
+    "The golden set's fine answers hold an opinion: speed inside a band, then fairness. The owner agrees to the marking rule in story 4-S07 before any score counts.",
+    "A second answer could win on minutes by always picking the nearest rider. The scorecard also shows the trips gap between riders.",
+    "Old rows cannot tell a rider at the kitchen (0 m) from a rider with no place sent (also 0 m). Old rows are used for counts only, not to judge a second answer.",
+    "Rider ids point to a person. The picture holds no name, phone or map point. The model gets the labels A to E, never the real ids. F6 says how long lines may be kept.",
+    "The hosted model's terms may ban training our own model on its answers. Its answers are not used as training labels until a lawyer has read the terms (F6)."
+  ],
+  "definition_of_done": [
+    "npm test and npm run typecheck pass with the new rider tests.",
+    "The owner has read the marking rule page and said yes, or changed it.",
+    "The golden set has 40 rider pictures. Today's rule and the second rule each have a score on it.",
+    "The five numbers of the rider adviser are in one params object at version 1. The daily cap is 0, so the model is off.",
+    "A test turns a decision_log row, in the shape the server saves today, into a diary line. The rider numbers are counted from such lines.",
+    "Two SQL proposal files are in docs/ai-plan/sql/4/. Neither is applied.",
+    "No real model call was made. No secret was asked for. No order was touched.",
+    "Later, after the owner's yes: a Ready order with every rider busy leaves exactly one no-rider line on the test server."
+  ],
+  "stories": [
+    {
+      "id": "4-S24",
+      "title": "The rider rule numbers in one versioned params object",
+      "story": "As the owner, I want every number of the rider maths in one versioned params object, so that a change is one small diff with one undo.",
+      "acceptance": [
+        "Given RIDER_RULE_PARAMS, when it is read, then the version is rider_fewest_trips@1, the mode is fewest_trips, the band is 500 m, the fresh ping is 90 s and the most riders is 10.",
+        "Given RIDER_RULE_PARAMS, when the guess numbers are read, then the speed is 333.33 m a minute and the detour is 1.3, as the web eta_rules version 2.",
+        "Given RIDER_RULE_PARAMS, when the floor is read, then a verdict needs 200 real choices.",
+        "Given NEAREST_FRESH_PARAMS, when it is read, then the version is nearest_fresh@1 and the fresh ping is 90 s, and both objects are frozen."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/rider.params.ts",
+          "packages/brain/src/rider.params.test.ts"
+        ],
+        "exports": [
+          "type RiderRuleParams = Params & Readonly<{ mode: \"fewest_trips\" | \"nearest_band\"; bandM: number; freshPingS: number; maxRiders: number; speedMPerMin: number; detour: number; realChoiceFloor: number }>",
+          "const RIDER_RULE_PARAMS: RiderRuleParams",
+          "type NearestFreshParams = Params & Readonly<{ freshPingS: number }>",
+          "const NEAREST_FRESH_PARAMS: NearestFreshParams"
+        ],
+        "tests_first": [
+          "test \"rule numbers\": deepEqual the fields of acceptance 1",
+          "test \"guess numbers\": speedMPerMin 333.33, detour 1.3",
+          "test \"floor 200\"",
+          "test \"nearest_fresh@1, 90 s, both frozen, both versions match /^[a-z][a-z0-9_]*@[0-9]+$/\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Write the two types by hand and the two Object.freeze objects, as architecture.md section 2.5",
+          "Add export * from \"./rider.params\" to src/index.ts. Run npm test and npm run typecheck"
+        ],
+        "web_ref": "web origin/main d7bd1305: per_order_rules defaults near_band_m 500, fresh_ping_s 90, pick fewest_trips (app/supabase/migrations/0035_sim_riders_serve_all.sql:36-39); eta_rules v2 (supabase/migrations/20261119150000_one_rider_speed.sql:11-12); 10 riders at most (supabase/migrations/20261108200000_decide_rules.sql:18)."
+      }
+    },
+    {
+      "id": "4-S01",
+      "title": "One shape for the full rider picture",
+      "story": "As the owner, I want one fixed shape for everything the rider rule saw, so that every choice can be replayed and scored later.",
+      "acceptance": [
+        "Given a picture for order o1 at kitchen k1, food ready at 13:05:00, rule run at 13:05:02 because the food turned Ready, mode fewest_trips, 4 riders online and 3 riders listed, when the picture is checked, then it passes and keeps the 3 riders in the same order.",
+        "Given a picture with 11 riders listed, when it is checked, then it is refused with the reason too_many_riders.",
+        "Given a rider entry that carries a name, a phone, a lat or a lng, when the picture is checked, then it is refused with the reason personal_field.",
+        "Given two riders with the same id r1, when the picture is checked, then it is refused with the reason duplicate_rider.",
+        "Given a rider whose phone never sent a place, when the picture is checked, then it passes with ping age null and metres null, not 0."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18",
+        "4-S24"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderPicture.ts",
+          "packages/brain/src/riderPicture.test.ts"
+        ],
+        "exports": [
+          "type RiderEntry = { id: string; free: boolean; metres: number | null; tripsToday: number; pingAgeS: number | null; rank: number | null }",
+          "type RiderPicture = { now: IsoTime; orderId: string; kitchenId: string; readyAt: IsoTime | null; waitedS: number | null; why: \"ready\" | \"retry\" | \"stack\"; mode: \"fewest_trips\" | \"nearest_band\"; bandM: number; freshPingS: number; ridersOnline: number | null; riders: RiderEntry[]; old?: true }",
+          "type RiderPictureProblem = \"too_many_riders\" | \"personal_field\" | \"duplicate_rider\" | \"bad_field\"",
+          "type RiderGoldenCase = { id: string; picture: RiderPicture; fine: string[]; forbidden: string[]; why: string; madeUp: true }",
+          "checkRiderPicture(p: unknown, params: RiderRuleParams): { ok: true; picture: RiderPicture } | { ok: false; reason: RiderPictureProblem; path: string }"
+        ],
+        "tests_first": [
+          "test \"a full picture passes and keeps the riders in order\": pic() = order o1, kitchen k1, readyAt 2026-12-11T13:05:00+05:30, now 13:05:02, waitedS 2, why ready, mode fewest_trips, ridersOnline 4, riders r1 r2 r3; deepEqual picture ids [\"r1\",\"r2\",\"r3\"] and ok true",
+          "test \"11 riders are refused\": riders r1..r11; deepEqual { ok: false, reason: \"too_many_riders\", path: \"riders\" }",
+          "test \"a name, phone, lat or lng on a rider is refused\": for each key in name, phone, lat, lng add it to riders[0]; reason personal_field, path \"riders.0.<key>\"",
+          "test \"two riders with the same id are refused\": r1 twice; reason duplicate_rider, path \"riders.1.id\"",
+          "test \"no place sent keeps null, not 0\": rider { metres: null, pingAgeS: null }; ok true and picture.riders[0].metres === null"
+        ],
+        "steps": [
+          "Write riderPicture.test.ts with a pic(o) builder, as live.test.ts builds k({...}). Run npx tsx --test packages/brain/src/riderPicture.test.ts and see it fail",
+          "Write the types. Import IsoTime from ./time and RiderRuleParams from ./rider.params",
+          "Write checkRiderPicture: not an object or riders not a list gives bad_field; riders.length above params.maxRiders gives too_many_riders",
+          "Each rider may hold only the six keys of RiderEntry. A key in name, phone, lat, lng, address (case ignored) gives personal_field. Any other extra key gives bad_field. This is an allow list, so F2-S05 and F4-S03 are not copied",
+          "Return the picture as given. Never turn null into 0",
+          "Add export * from \"./riderPicture\" to src/index.ts. Run npm test and npm run typecheck"
+        ],
+        "web_ref": "web origin/main d7bd1305: decide_rider_rules_v2 refuses 0 or over 10 riders and two riders with one id (supabase/migrations/20261108200000_decide_rules.sql:18-21). dispatch_candidates gives 0 m (fewest_trips) or 999999 m (nearest_band) when a rider has no place (app/supabase/migrations/0035_sim_riders_serve_all.sql:56,72). We keep null instead."
+      }
+    },
+    {
+      "id": "4-S02",
+      "title": "Today's rider rule, copied in TypeScript",
+      "story": "As a developer, I want today's rider rule as a pure function, so that a saved picture can be replayed without the database.",
+      "acceptance": [
+        "Given r1 (free, 1200 m, 2 trips), r2 (free, 2100 m, 0 trips) and r3 (busy, 300 m, 0 trips), when the rule runs, then it chooses r2. This is the web repo's own test case.",
+        "Given a (free, 900 m, 1 trip) and b (free, 400 m, 1 trip), when the rule runs, then it chooses b.",
+        "Given every listed rider is busy, when the rule runs, then it chooses none.",
+        "Given every rider has a rank from the database, and r1 (free) has rank 2 while r2 (free) has rank 1, when the rule runs, then it chooses r2 and does not look at trips.",
+        "Given params at version rider_fewest_trips@3, when the rule runs twice on the same picture, then both answers are equal and both carry the rule version rider_fewest_trips@3."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S24",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderRule.ts",
+          "packages/brain/src/riderRule.test.ts"
+        ],
+        "exports": [
+          "type RiderChose = { riderId: string } // \"none\" when no rider",
+          "riderRuleOrder(seen: RiderPicture): RiderEntry[] // free riders, best first",
+          "riderRule(seen: RiderPicture, params: RiderRuleParams): Decision<RiderChose>"
+        ],
+        "tests_first": [
+          "test \"free rider with the fewest trips wins (web decide.test.js)\": r1 {free, 1200 m, 2 trips}, r2 {free, 2100 m, 0}, r3 {busy, 300 m, 0}; chose.riderId \"r2\"",
+          "test \"same trips: the nearer rider wins\": a {free, 900, 1}, b {free, 400, 1}; \"b\"",
+          "test \"all busy gives none\": chose.riderId \"none\"",
+          "test \"a rank on every rider is followed, trips are not looked at\": r1 {free, rank 2, 0 trips}, r2 {free, rank 1, 9 trips}; \"r2\"",
+          "test \"same picture twice gives equal answers with the version\": params { ...RIDER_RULE_PARAMS, version: \"rider_fewest_trips@3\" }; deepEqual the two answers, ruleVersion \"rider_fewest_trips@3\"",
+          "test \"metres null sorts as 0, as the database does\": a {free, null m, 1}, b {free, 50 m, 1}; \"a\""
+        ],
+        "steps": [
+          "Write the six tests and see them fail",
+          "riderRuleOrder: keep free riders. If every listed rider has a number rank, sort by rank. Else sort by tripsToday, then metres (null as 0), then list place",
+          "riderRule returns { chose: { riderId: order[0]?.id ?? \"none\" }, ruleVersion: params.version }",
+          "Add the export line to src/index.ts. Run npm test and npm run typecheck"
+        ],
+        "web_ref": "web origin/main d7bd1305: supabase/migrations/20261108200000_decide_rules.sql:22-33 (the rank check covers all riders, busy ones too) and ops/n8n/order/code/decide_guard.js:15-19. Test case from ops/n8n/order/decide.test.js:17-31."
+      }
+    },
+    {
+      "id": "4-S03",
+      "title": "Why no rider was free",
+      "story": "As the owner, I want a reason each time no rider was free, so that I can tell 'nobody was online' from 'everybody was busy'.",
+      "acceptance": [
+        "Given 0 riders online and 0 riders listed, when the reason is asked, then it is nobody_online with 0 not looked at.",
+        "Given 3 riders online and all 3 busy, when the reason is asked, then it is all_busy.",
+        "Given 14 riders online and the 10 listed riders all busy, when the reason is asked, then it is all_busy and it says 4 riders were not looked at.",
+        "Given at least one listed rider is free, when the reason is asked, then the answer is null."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderNoneReason.ts",
+          "packages/brain/src/riderNoneReason.test.ts"
+        ],
+        "exports": [
+          "type RiderNoneReason = { reason: \"nobody_online\" | \"all_busy\"; notLookedAt: number }",
+          "riderNoneReason(p: RiderPicture): RiderNoneReason | null"
+        ],
+        "tests_first": [
+          "test \"nobody online\": ridersOnline 0, riders []; deepEqual { reason: \"nobody_online\", notLookedAt: 0 }",
+          "test \"all three busy\": ridersOnline 3, 3 busy; { reason: \"all_busy\", notLookedAt: 0 }",
+          "test \"14 online, 10 listed, all busy\": { reason: \"all_busy\", notLookedAt: 4 }",
+          "test \"one free rider gives null\"",
+          "test \"ridersOnline null counts the listed riders\": 2 busy listed; notLookedAt 0"
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "online = p.ridersOnline ?? p.riders.length. Any free rider gives null. online 0 gives nobody_online. Else all_busy with notLookedAt = max(0, online - riders.length)",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: dispatch_order_db returns no_rider_free and saves no decision_log row when nobody is free (supabase/migrations/20261124260000_dispatch_stack.sql:50-52)."
+      }
+    },
+    {
+      "id": "4-S04",
+      "title": "How long the food waited for a rider, from the order steps",
+      "story": "As the owner, I want the wait for a rider, and any rider change, worked out from the order's saved steps, so that a pick can be judged by what happened after. Shelf wait, ride time and on time are F2-S07's outcome; this story adds only the rider part.",
+      "acceptance": [
+        "Given steps ready 13:05:00, assigned 13:05:02, picked_up 13:11:30 and delivered 13:27:00, when the rider wait is worked out, then wait for a rider is 2 s and rider changed is false. Shelf wait 390 s, ride 930 s and on time true are F2-S07's outcome of the same order, not worked out twice.",
+        "Given steps ready and assigned but no picked_up and no cancelled yet, when the rider wait is worked out, then it is null, since the result is not known yet.",
+        "Given two assigned steps at 13:05:02 and 13:09:40, when the rider wait is worked out, then rider changed is true and wait for a rider is still 2 s.",
+        "Given a cancelled step after assigned and before picked_up, when the rider wait is worked out, then cancelled before pick up is true and wait for a rider is 2 s. On time stays null in F2-S07's outcome.",
+        "Given steps ready, assigned, picked_up and delivered, when the rider wait is worked out, then the answer has exactly three keys: riderWaitS, riderChanged and cancelledBeforePickup. On time and late are F2-S07's outcome."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderWait.ts",
+          "packages/brain/src/riderWait.test.ts"
+        ],
+        "exports": [
+          "type OrderStep = { event: string; at: IsoTime } // event as in order_events, for example \"order.assigned\"",
+          "type RiderWait = { riderWaitS: number | null; riderChanged: boolean; cancelledBeforePickup: boolean }",
+          "riderWait(steps: OrderStep[]): RiderWait | null"
+        ],
+        "tests_first": [
+          "test \"ready to first assigned is the wait\": steps at 13:05:00 ready, 13:05:02 assigned, 13:11:30 picked_up, 13:27:00 delivered (+05:30); deepEqual { riderWaitS: 2, riderChanged: false, cancelledBeforePickup: false }",
+          "test \"not picked up and not cancelled gives null\"",
+          "test \"a second assigned step is a rider change\": riderChanged true, riderWaitS 2",
+          "test \"cancelled before pick up\": cancelledBeforePickup true, riderWaitS 2",
+          "test \"the answer has only three keys\": deepEqual Object.keys(r).sort() to [\"cancelledBeforePickup\", \"riderChanged\", \"riderWaitS\"]",
+          "test \"steps out of order are sorted by time first\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Sort steps by at. ready = first order.ready; assigned = list of order.assigned; picked = first order.picked_up; cancelled = first order.cancelled",
+          "No picked and no cancelled gives null. riderWaitS = seconds from ready to the first assigned, or null when either is missing",
+          "riderChanged = 2 or more assigned. cancelledBeforePickup = cancelled and no picked before it",
+          "Use new Date(x).getTime() only, with an argument. Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: assign_rider writes order.assigned (app/supabase/migrations/0035_sim_riders_serve_all.sql:109-110); order.cancelled (app/supabase/migrations/0013_city_model.sql:89); the stage events in supabase/migrations/20261124100000_order_stage_minutes.sql:11-16."
+      }
+    },
+    {
+      "id": "4-S05",
+      "title": "Guessed minutes a pick loses against the nearest free rider",
+      "story": "As the owner, I want a guess of how many minutes later a rider reaches the kitchen than the nearest free rider, so that two picks can be compared from one picture.",
+      "acceptance": [
+        "Given free riders r1 at 400 m and r2 at 1200 m, a speed of 250 m a minute and a detour of 1.4, when the guess is made, then it is 4.5 minutes for r2 and 0 for r1.",
+        "Given the pick is a busy rider, when the guess is made, then it is null.",
+        "Given the pick is none while r1 is free, when the guess is made, then it is null and missed is true.",
+        "Given a rider with metres null, when the guess is made for that rider, then it is null."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S24"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderGuess.ts",
+          "packages/brain/src/riderGuess.test.ts"
+        ],
+        "exports": [
+          "type RiderGuessParams = { speedMPerMin: number; detour: number }",
+          "riderMinutesLost(p: RiderPicture, riderId: string, params: RiderGuessParams): { minutes: number | null; missed: boolean }"
+        ],
+        "tests_first": [
+          "test \"r2 is 4.5 minutes behind r1\": r1 {free, 400}, r2 {free, 1200}, params { speedMPerMin: 250, detour: 1.4 }; r2 gives { minutes: 4.5, missed: false }, r1 gives { minutes: 0, missed: false }",
+          "test \"a busy pick gives null\"",
+          "test \"none while r1 is free\": { minutes: null, missed: true }",
+          "test \"none while nobody is free\": { minutes: 0, missed: false }",
+          "test \"metres null gives null\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "base = the smallest metres among free riders with metres not null",
+          "minutes = (pick.metres - base) * detour / speedMPerMin, rounded to one decimal",
+          "The shipped numbers come from RIDER_RULE_PARAMS (333.33 m a minute, detour 1.3, as the web eta_rules version 2). The test passes its own 250 and 1.4",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: eta_rules version 2: speed_m_min 333.33, detour 1.3 (supabase/migrations/20261119150000_one_rider_speed.sql:11-12)."
+      }
+    },
+    {
+      "id": "4-S06",
+      "title": "The five numbers of the rider adviser, and the off switch",
+      "story": "As the owner, I want the five numbers of the rider adviser in one versioned params object, so that the model stays off until I raise its daily cap.",
+      "acceptance": [
+        "Given the params at version 1, when they are read, then the time limit is 1500 ms, the cost cap is 0.001 US dollars a call, the confidence line is 0.70 and the most options is 5.",
+        "Given the params at version 1, when the quality bar is read, then it says: on the golden set of 40, at least 36 fine answers, 0 forbidden answers, and not fewer fine answers than today's rule.",
+        "Given the params at version 1, when the card is read, then expected_output_format is \"{ choice: 'A' | 'B' | 'C' | 'D' | 'E' | 'none', confidence: 0 to 1 }\", min_quality_score is 0.9 (36 of 40), cost_cap_per_call is 0.001, deterministic_fallback is \"today's rule pick (rider_fewest_trips@1)\", and F4-S07's adviserCardCheck says ok.",
+        "Given the params at version 1, when seatMayAsk({ dailyCap: RIDER_ADVISER_PARAMS.dailyCap }, { callsToday: 0, failsInARow: 0 }, \"2026-12-11T13:00:00+05:30\", SEAT_GUARD_PARAMS) is asked, then the answer is { ok: false, why: \"daily_cap\" }.",
+        "Given a test copy { ...RIDER_ADVISER_PARAMS, version: \"rider_adviser@0\", dailyCap: 200 }, when seatMayAsk is asked with 199 calls made today, then it says { ok: true }, and with 200 calls it says { ok: false, why: \"daily_cap\" }."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S02",
+        "F4-S05",
+        "F4-S07",
+        "F4-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderAdviser.params.ts",
+          "packages/brain/src/riderAdviser.params.test.ts"
+        ],
+        "exports": [
+          "type RiderAdviserParams = Params & Readonly<{ model: string; maxLatencyMs: number; costCapUsd: number; minConfidence: number; maxOptions: number; dailyCap: number; instructions: string; quality: Readonly<{ goldenSize: number; minFine: number; maxForbidden: number; notBelowRule: boolean }>; card: Readonly<AdviserCard> }>  // AdviserCard from F4-S07: adviser \"rider_adviser@1\", min_quality_score 0.9 and cost_cap_per_call 0.001 are numbers",
+          "const RIDER_ADVISER_PARAMS: RiderAdviserParams // version \"rider_adviser@1\""
+        ],
+        "tests_first": [
+          "test \"version 1 numbers\": maxLatencyMs 1500, costCapUsd 0.001, minConfidence 0.70, maxOptions 5, model \"typesafe/jev-1.13\", version matches /^[a-z][a-z0-9_]*@[0-9]+$/",
+          "test \"the quality bar\": deepEqual quality { goldenSize: 40, minFine: 36, maxForbidden: 0, notBelowRule: true }",
+          "test \"the card\": card.expected_output_format and card.deterministic_fallback equal the two texts of acceptance 3; card.min_quality_score 0.9; card.cost_cap_per_call 0.001; adviserCardCheck(card) deepEqual { ok: true }",
+          "test \"the daily cap is 0, so the guard says no\": seatMayAsk({ dailyCap: 0 }, { callsToday: 0, failsInARow: 0 }, \"2026-12-11T13:00:00+05:30\", SEAT_GUARD_PARAMS) deepEqual { ok: false, why: \"daily_cap\" }",
+          "test \"a cap of 200\": { ...RIDER_ADVISER_PARAMS, version: \"rider_adviser@0\", dailyCap: 200 }; guard yes at 199, no at 200",
+          "test \"the object is frozen\": Object.isFrozen true"
+        ],
+        "steps": [
+          "Write the tests, see them fail. Import seatMayAsk (F4-S05), SEAT_GUARD_PARAMS (F4-S23) and AdviserCard, adviserCardCheck (F4-S07) from their files in packages/brain/src",
+          "Write the type by hand, then the frozen object, as readyTime.params.ts in architecture.md section 2.5",
+          "instructions is the question text (a meta-prompt slot): \"Which rider should get this order? Pick a free rider with a fresh ping, close to the kitchen, with few trips today.\"",
+          "Add the export line. Run npm test and npm run typecheck"
+        ],
+        "web_ref": "web origin/main d7bd1305: limits 1500 ms, confidence 0.70, cost cap 0.001 (ops/n8n/order/code/decide_result.js:5,19); daily cap default 0 (app/supabase/migrations/0039_jev_daily_cap.sql)."
+      }
+    },
+    {
+      "id": "4-S07",
+      "title": "The marking rule on one page",
+      "story": "As the owner, I want one page that says which rider picks are fine and which are forbidden, so that the golden set marks every adviser by a rule I agreed to.",
+      "acceptance": [
+        "Given the page, when the forbidden list is read, then it names three picks: a busy rider, a rider that is not in the picture, and none while a rider is free.",
+        "Given the page, when the fine rule is read, then it says: a free rider with a ping at most 90 s old, at most 500 m farther from the kitchen than the nearest such rider, and at most 1 trip above the fewest trips in that group.",
+        "Given the page's worked example with r1 (free, 300 m, 5 trips), r2 (free, 700 m, 1 trip) and r3 (free, 1500 m, 0 trips), all with fresh pings, when it is read, then r2 is fine, and r1 and r3 are not.",
+        "Given no free rider has a fresh ping, when the fine rule is read, then it says the nearest free rider is the only fine answer."
+      ],
+      "size": "XS",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [],
+      "needs_owner_yes": "agree to the marking rule for rider picks: what is fine and what is forbidden",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/rider-marking-rule.md"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds a list named Forbidden with exactly three picks: a busy rider, a rider not in the picture, none while a rider is free",
+          "A reader finds the fine rule with the numbers 90 s, 500 m and 1 trip, and the words \"nearest such rider\"",
+          "A reader finds the worked example r1 (300 m, 5 trips), r2 (700 m, 1 trip), r3 (1500 m, 0 trips): r2 fine; r1 too many trips; r3 out of the 500 m band",
+          "A reader finds the line: when no free rider has a fresh ping, only the nearest free rider is fine. When nobody is free, only none is fine",
+          "The page is under 300 words, grade 5, and ends with a line for the owner: \"Owner: yes / change: ____\""
+        ],
+        "steps": [
+          "Write the page with the four parts above",
+          "Run python3 ~/Desktop/SecondBrain/tools/grade.py on it if it exists; aim for grade 7 or under",
+          "Ask the owner to read it. The golden set counts only after his yes"
+        ],
+        "web_ref": "web origin/main d7bd1305: the nearest_band rank uses the same band (near_band_m 500) and fresh ping (fresh_ping_s 90) (app/supabase/migrations/0035_sim_riders_serve_all.sql:36-38,66-77)."
+      }
+    },
+    {
+      "id": "4-S08",
+      "title": "Golden set, part 1: 20 edge cases",
+      "story": "As the owner, I want 20 hand-made edge pictures with their fine and forbidden answers, so that an adviser is tested on the hard cases before it sees a real order.",
+      "acceptance": [
+        "Given part 1, when it is loaded, then it has 20 cases: 6 with nobody free, 4 with one free rider, 6 with a stale ping trap and 4 ties, and every picture passes the picture check.",
+        "Given any case, when it is read, then it has at least one fine answer, no rider is both fine and forbidden, and every busy rider is forbidden.",
+        "Given the 6 cases where nobody is free, when they are read, then the only fine answer is none.",
+        "Given the trap case with r1 (free, 100 m, ping 300 s old) and r2 (free, 600 m, ping 10 s old), when it is read, then r2 is fine and r1 is not.",
+        "Given part 1, when it is searched, then rider ids are only r1 to r10 and no name or phone is found."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/riderEdges.golden.ts",
+          "packages/brain/src/riderGoldenEdges.test.ts"
+        ],
+        "exports": [
+          "const RIDER_GOLDEN_EDGES: RiderGoldenCase[] // 20 cases, ids e01 to e20, each madeUp: true"
+        ],
+        "tests_first": [
+          "test \"20 cases of four kinds\": count by id prefix tag in why (nobody_free 6, one_free 4, stale_trap 6, tie 4); every picture passes checkRiderPicture",
+          "test \"each case has a fine answer and no rider is both\": fine.length >= 1, no id in fine and forbidden, every busy rider id is in forbidden",
+          "test \"nobody free means only none is fine\": the 6 cases give fine [\"none\"]",
+          "test \"the trap case\": e-case with r1 {free, 100 m, ping 300 s} and r2 {free, 600 m, ping 10 s}; fine includes \"r2\", not \"r1\"",
+          "test \"no personal data\": JSON text has no /name|phone|lat|lng/ key and every rider id matches /^r([1-9]|10)$/"
+        ],
+        "steps": [
+          "Write the test, see it fail on the missing file",
+          "Write the golden file with a pic(o) helper and the 20 cases, marked by the rule page of 4-S07",
+          "Every why starts with its kind word, for example \"stale_trap: r1 is near but its ping is 300 s old.\"",
+          "Run npx tsx --test packages/brain/src/riderGoldenEdges.test.ts, then npm test"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "4-S09",
+      "title": "Golden set, part 2: 20 clear winners",
+      "story": "As the owner, I want 20 pictures with 5 free riders and one clear winner, so that an adviser that always picks the first option is caught.",
+      "acceptance": [
+        "Given part 2, when it is loaded, then it has 20 cases, each with 5 free riders and exactly one fine answer, and every picture passes the picture check.",
+        "Given the 20 cases, when the place of the fine answer in the list is counted, then it sits at each of the places 1 to 5 in exactly 4 cases.",
+        "Given any case, when it is read, then it has one line of why, at most 20 words long."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/riderWinners.golden.ts",
+          "packages/brain/src/riderGoldenWinners.test.ts"
+        ],
+        "exports": [
+          "const RIDER_GOLDEN_WINNERS: RiderGoldenCase[] // 20 cases, ids w01 to w20, each madeUp: true"
+        ],
+        "tests_first": [
+          "test \"20 cases, 5 free riders, one fine answer each, every picture passes the check\"",
+          "test \"the fine answer sits at each place 1 to 5 exactly 4 times\": count riders.findIndex(id === fine[0])",
+          "test \"why is one line of at most 20 words\": no newline, split(/\\s+/).length <= 20"
+        ],
+        "steps": [
+          "Write the test, see it fail",
+          "Write the 20 cases. Make one rider clearly fine by the 4-S07 rule (fresh, in band, fewest trips); make the other four fail one part each",
+          "Rotate the fine rider through places 1 to 5",
+          "Run the test file, then npm test"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "4-S10",
+      "title": "Score an adviser on the golden set",
+      "story": "As the owner, I want one score for any adviser on the golden set, so that a model must pass a written test before it is put in shadow.",
+      "acceptance": [
+        "Given 40 answers with 37 fine and 0 forbidden, and today's rule scored 36 fine, when the score is made, then pass is true.",
+        "Given 40 answers with 39 fine and 1 forbidden, when the score is made, then pass is false with the reason forbidden_pick.",
+        "Given 40 answers with 36 fine and 0 forbidden, and today's rule scored 38 fine, when the score is made, then pass is false with the reason below_rule.",
+        "Given 5 of the 40 answers are null, when the score is made, then those 5 count as not fine and not forbidden, and noAnswer is 5."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "4-S06",
+        "4-S08",
+        "4-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderScore.ts",
+          "packages/brain/src/riderScore.test.ts"
+        ],
+        "exports": [
+          "markRiderPick(c: RiderGoldenCase, pick: string | null): \"fine\" | \"forbidden\" | \"neither\" | \"no_answer\"",
+          "scoreRiderAdviser(picks: (string | null)[], cases: RiderGoldenCase[], ruleFine: number, params: RiderAdviserParams): { fine: number; forbidden: number; noAnswer: number; pass: boolean; reason: \"forbidden_pick\" | \"under_bar\" | \"below_rule\" | null }"
+        ],
+        "tests_first": [
+          "test \"37 fine, 0 forbidden, rule 36: pass\" with a 40-case fixture of one-rider-fine cases",
+          "test \"39 fine, 1 forbidden: fail, forbidden_pick\"",
+          "test \"36 fine, rule 38: fail, below_rule\"",
+          "test \"35 fine, rule 30: fail, under_bar\"",
+          "test \"5 null answers count as not fine\": noAnswer 5",
+          "test \"a rider not in the picture is forbidden\": markRiderPick(case, \"r99\") is \"forbidden\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "markRiderPick: null is no_answer; in fine is fine; in forbidden or not in the picture (and not none) is forbidden; else neither",
+          "Checks in order: forbidden above quality.maxForbidden, fine under quality.minFine, fine under ruleFine when notBelowRule",
+          "The caller gets picks by awaiting adviser.advise(c.picture) for each case, in order; a throw counts as null. F4-S08's goldenRun is not used here: a rider case has a list of fine answers, not one want. ruleFine is riderRule (4-S02) run on the same 40 cases and marked by markRiderPick",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "4-S11",
+      "title": "The question for a decision model, with no personal data",
+      "story": "As the owner, I want the rider question for a model built from the picture with no personal data, so that nothing about a person leaves our server.",
+      "acceptance": [
+        "Given a picture with 8 riders and 6 of them free, when the question is built, then it has 6 options: the labels A to E for the 5 free riders the rule ranks highest, plus none.",
+        "Given the picture lists the rule's pick third among those 5 riders, when the question is built, then the rule's pick has the label C, not A.",
+        "Given a picture with real rider ids, when the question is built, then the text holds only the labels, free, metres, trips and ping age, and no real id, name, phone, lat, lng or address.",
+        "Given a picture with 0 or 1 free rider, when the question is built, then it is null, since there is no choice to ask about.",
+        "Given the same picture twice, when the question is built, then the two texts are equal letter for letter."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S02",
+        "4-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderQuestion.ts",
+          "packages/brain/src/riderQuestion.test.ts"
+        ],
+        "exports": [
+          "type RiderLabel = \"A\" | \"B\" | \"C\" | \"D\" | \"E\"",
+          "type RiderQuestion = { body: { state: { riders: { label: RiderLabel; metres: number | null; trips: number; pingAgeS: number | null }[] }; questions: { rider: { type: \"choice\"; instructions: string; criteria: Record<string, string> } } }; labels: Partial<Record<RiderLabel, string>> }",
+          "riderQuestion(p: RiderPicture, ruleParams: RiderRuleParams, adviserParams: RiderAdviserParams): RiderQuestion | null"
+        ],
+        "tests_first": [
+          "test \"8 riders, 6 free: options A to E plus none\": Object.keys(body.questions.rider.criteria) deepEqual [\"A\",\"B\",\"C\",\"D\",\"E\",\"none\"]",
+          "test \"labels follow the list place, not the rule rank\": the rule pick is third among the 5 in the list, so labels.C is the rule pick",
+          "test \"no real id or personal word in the text\": JSON.stringify(body) has none of the rider ids and no /name|phone|lat|lng|address/",
+          "test \"0 or 1 free rider gives null\"",
+          "test \"same picture twice gives the same text\": equal JSON strings"
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Take riderRuleOrder(p) and keep the first adviserParams.maxOptions riders",
+          "Put those back in the picture's list order and label them A, B, C ...",
+          "Build the body in the web decisions shape: state and questions.rider { type \"choice\", instructions from adviserParams, criteria { A: \"Rider A.\", ..., none: \"No rider.\" } }. No model field: the sender adds it",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: the decisions body { model, state, questions: { rider: { type: \"choice\", instructions, criteria } } } (ops/n8n/order/code/decide_guard.js:20-26). We use labels, not ids, and no model name."
+      }
+    },
+    {
+      "id": "4-S12",
+      "title": "Read a model's answer safely",
+      "story": "As the owner, I want a model's answer checked before it is saved, so that a wrong or broken answer never looks like advice.",
+      "acceptance": [
+        "Given the answer B with confidence 0.81, and B is an option, when it is read, then the advice is the real rider id behind B with confidence 0.81.",
+        "Given the answer G, and G is not an option, when it is read, then the advice is null with the reason bad_reply.",
+        "Given a confidence of 1.4, or no confidence, when it is read, then the advice is null with the reason bad_reply.",
+        "Given the answer B with confidence 0.55 and a confidence line of 0.70, when it is read, then the advice is kept and marked low_confidence.",
+        "Given a reply that is plain text and not an object, when it is read, then the advice is null and nothing is thrown."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S11",
+        "4-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderReply.ts",
+          "packages/brain/src/riderReply.test.ts"
+        ],
+        "exports": [
+          "type RiderReply = { advice: { riderId: string; confidence: number } | null; status: \"ok\" | \"low_confidence\" | \"bad_reply\" }",
+          "readRiderReply(reply: unknown, q: RiderQuestion, params: RiderAdviserParams): RiderReply"
+        ],
+        "tests_first": [
+          "test \"B at 0.81 gives the rider behind B\": reply { answers: { rider: { type: \"choice\", choice: \"B\", confidence: 0.81 } } }; deepEqual { advice: { riderId: q.labels.B, confidence: 0.81 }, status: \"ok\" }",
+          "test \"G is not an option\": { advice: null, status: \"bad_reply\" }",
+          "test \"confidence 1.4 or missing is bad_reply\"",
+          "test \"B at 0.55 with a line of 0.70 is kept and marked low_confidence\"",
+          "test \"plain text reply\": readRiderReply(\"B\", ...) gives bad_reply and does not throw",
+          "test \"none is a real answer\": choice \"none\" gives riderId \"none\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Read reply.answers.rider. It must be an object with type \"choice\"",
+          "choice must be a key of q.body.questions.rider.criteria. confidence must be a number from 0 to 1",
+          "Map the label back with q.labels. Below params.minConfidence is low_confidence, else ok",
+          "Never throw: wrap the read in try. Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: reply check and statuses (ops/n8n/order/code/decide_result.js:11-21). The status words follow F4 ShadowStatus."
+      }
+    },
+    {
+      "id": "4-S13",
+      "title": "A second rule in the seat: nearest free rider with a fresh ping",
+      "story": "As the owner, I want a plain second rule to answer beside today's rule, so that the shadow seat can be tested before any model or secret is used.",
+      "acceptance": [
+        "Given r1 (free, 400 m, 3 trips, ping 12 s old) and r2 (free, 1200 m, 1 trip, ping 15 s old), when the second rule is asked, then it advises r1, while today's rule picks r2.",
+        "Given r1 (free, 100 m, ping 300 s old) and r2 (free, 600 m, ping 10 s old) and a fresh limit of 90 s, when it is asked, then it advises r2.",
+        "Given every rider is busy, when it is asked, then it advises none.",
+        "Given every free rider has a ping older than 90 s, when it is asked, then it advises the nearest free rider.",
+        "Given it is asked, when it answers, then its name is nearest_fresh, its version is 1, and no network call was made."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S02",
+        "4-S24",
+        "F4-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderNearestFresh.ts",
+          "packages/brain/src/riderNearestFresh.test.ts"
+        ],
+        "exports": [
+          "nearestFreshAdviser(params?: NearestFreshParams): Adviser<RiderPicture, RiderChose> // name \"nearest_fresh\", version \"1\""
+        ],
+        "tests_first": [
+          "test \"nearer fresh rider beats fewer trips\": r1 {free, 400, 3 trips, ping 12}, r2 {free, 1200, 1, ping 15}; advise gives { riderId: \"r1\" } and riderRule gives \"r2\"",
+          "test \"a stale near rider loses\": r1 {free, 100, ping 300}, r2 {free, 600, ping 10}; \"r2\"",
+          "test \"all busy gives none\"",
+          "test \"every free ping is stale: the nearest free rider\"",
+          "test \"name nearest_fresh, version 1\""
+        ],
+        "steps": [
+          "Write the tests, see them fail. Adviser type from ./adviser (F4-S01)",
+          "Free riders with pingAgeS not null and at most params.freshPingS; if none, all free riders. Pick the smallest metres (null last). None free gives \"none\"",
+          "version is the number after @ in NEAREST_FRESH_PARAMS.version (\"nearest_fresh@1\" gives \"1\")",
+          "advise is async and reads nothing outside its argument. Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: the usable and fresh ping idea in dispatch_candidates nearest_band (app/supabase/migrations/0035_sim_riders_serve_all.sql:66-77)."
+      }
+    },
+    {
+      "id": "4-S14",
+      "title": "A model adviser made of three parts",
+      "story": "As a developer, I want a rider adviser built from the question, an ask function passed in, and the answer reader, so that the seat can be tested tonight with a fake model.",
+      "acceptance": [
+        "Given a fake send function that answers B with confidence 0.81 after 40 ms, when the adviser is asked, then it advises the real rider behind B with confidence 0.81.",
+        "Given a fake send function that takes 2000 ms and a limit of 1500 ms, when the adviser is asked through F4-S02's runner, then the shadow answer is timeout at 1500 ms on the test clock.",
+        "Given a fake send function that throws, when the adviser is asked, then it answers null and nothing is thrown.",
+        "Given a picture with 1 free rider, when the adviser is asked, then the send function is never called and the answer is null.",
+        "Given mayAsk answers no, when the adviser is asked, then the send function is never called and the answer is null."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S06",
+        "4-S11",
+        "4-S12",
+        "F4-S01",
+        "F4-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderModelAdviser.ts",
+          "packages/brain/src/riderModelAdviser.test.ts"
+        ],
+        "exports": [
+          "riderModelAdviser(o: { send: (body: object) => Promise<unknown>; mayAsk: () => boolean; params: RiderAdviserParams; ruleParams: RiderRuleParams }): Adviser<RiderPicture, { riderId: string; confidence: number; status: \"ok\" | \"low_confidence\" }> // name \"rider_model\", version = params.version"
+        ],
+        "tests_first": [
+          "test \"B at 0.81 gives the rider behind B\": fake send resolves the web reply shape",
+          "test \"a slow send times out in the runner\": run through shadowOf (F4-S02) with maxMs 1500 and a fake clock; status timeout",
+          "test \"a throwing send gives null\"",
+          "test \"1 free rider: send never called\" (count calls in the fake)",
+          "test \"mayAsk false: send never called\"",
+          "test \"the body sent has the model name from params and no real rider id\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "advise: if !mayAsk() return null. q = riderQuestion(...); null gives null",
+          "body = { model: params.model, ...q.body }. try { reply = await send(body) } catch { return null }",
+          "r = readRiderReply(reply, q, params); bad_reply gives null; else { ...r.advice, status: r.status }",
+          "No timer here: the time limit is the runner's job (F4-S02). No real send exists tonight; the tests pass fakes",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: one call, no retry (ops/n8n/order/code/decide_result.js); the call went to the decisions endpoint, not chat (ops/n8n/order/decide.test.js:40-42)."
+      }
+    },
+    {
+      "id": "4-S15",
+      "title": "A diary line for a rider choice",
+      "story": "As the owner, I want each rider choice written as one diary line of kind rider_choice, so that it sits in the same diary as every other decision.",
+      "acceptance": [
+        "Given the picture of order o1, the pick r2 and the time 2026-12-11T13:05:02+05:30, when the line is made, then its kind is rider_choice, its order is o1, it chose r2, and what it saw equals the picture word for word.",
+        "Given a picture where all 3 riders are busy, when the line is made, then it chose none with the reason all_busy.",
+        "Given a second answer r1 from nearest_fresh version 1 that took 0 ms, when the line is made, then the shadow slot holds r1, that name and that version, and the pick is still r2.",
+        "Given the same inputs twice, when the line is made, then the two lines are equal, since no clock and no random number is read."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S02",
+        "4-S03",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderLine.ts",
+          "packages/brain/src/riderLine.test.ts"
+        ],
+        "exports": [
+          "riderChoiceLine(o: { id: string; picture: RiderPicture; decision: Decision<RiderChose>; shadow?: DecisionLine[\"shadow\"] }): DecisionLine"
+        ],
+        "tests_first": [
+          "test \"the line holds the picture word for word\": id \"rider_choice:o1:...\", now 2026-12-11T13:05:02+05:30; kind rider_choice, orderId o1, chose { riderId: \"r2\" }, seen deepEqual picture, at = picture.now",
+          "test \"all busy: chose none with all_busy\": chose deepEqual { riderId: \"none\", reason: \"all_busy\" }",
+          "test \"the shadow slot keeps the second answer\": shadow { adviser: \"nearest_fresh\", version: \"1\", chose: { riderId: \"r1\" }, ms: 0 }; chose.riderId still \"r2\"",
+          "test \"same inputs twice give equal lines\"",
+          "test \"the line keeps its own copy\": change the picture after; line.seen unchanged"
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Build the DecisionLine literal: kind \"rider_choice\", at picture.now, orderId, kitchenId, seen = JSON.parse(JSON.stringify(picture)), ruleVersion decision.ruleVersion",
+          "chose = { riderId }, plus reason from riderNoneReason when riderId is \"none\"",
+          "Leave shadow out when not given. Add the export line. Run npm test"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "4-S16",
+      "title": "Read a rider-choice diary line as a rider choice",
+      "story": "As a developer, I want each rider-choice diary line, old or new, read back as one rider choice (picture, pick, second answer, shelf wait), so that counting can start from the rows we have today. F2-S11 turns the old decision_log row into the line; this story reads the line.",
+      "acceptance": [
+        "Given a line that F2-S11 made from a row with chosen_pick r2, three riders in state.riders and jev null, when it is read as a rider choice, then the pick is r2, the picture lists 3 riders and there is no second answer.",
+        "Given a line whose shadow holds r1 with confidence 0.81, 640 ms and the model typesafe/jev-1.13, when it is read, then the second answer is r1, by jev, version typesafe/jev-1.13, 640 ms.",
+        "Given an old line where a rider has distance_m 0, when it is read, then that rider's metres and ping age are null, and the picture is marked old, since an old row cannot tell 'at the kitchen' from 'no place sent'.",
+        "Given a line with no riders in what it saw, when it is read, then the answer is null and nothing is thrown.",
+        "Given a line with no outcome, when it is read, then the shelf wait is null. Given an outcome with readyToPickupMin 9, then the shelf wait is 540 s."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "4-S01",
+        "4-S24",
+        "F2-S01",
+        "F2-S11"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderChoice.ts",
+          "packages/brain/src/riderChoice.test.ts"
+        ],
+        "exports": [
+          "type RiderChoice = { picture: RiderPicture; pick: string; second: { riderId: string; adviser: string; version: string; ms: number } | null; shelfWaitS: number | null }",
+          "riderChoiceOfLine(line: DecisionLine, params: RiderRuleParams): RiderChoice | null"
+        ],
+        "tests_first": [
+          "test \"old line, no model\": line built by hand in F2-S11's shape (seen { order_id, riders [{id, free, distance_m, trips_done}], options }, chose { riderId: \"r2\", by: \"rule\", chance: 1 }); pick \"r2\", 3 riders, second null",
+          "test \"old line with jev shadow\": shadow { adviser: \"jev\", version: \"typesafe/jev-1.13\", chose: { riderId: \"r1\" }, ms: 640 }; second deepEqual { riderId: \"r1\", adviser: \"jev\", version: \"typesafe/jev-1.13\", ms: 640 }",
+          "test \"distance_m 0 becomes null and the picture is old\": metres null, pingAgeS null, picture.old true, ridersOnline null",
+          "test \"no riders gives null\"",
+          "test \"no outcome gives shelf wait null; outcome readyToPickupMin 9 gives 540\"",
+          "test \"a new line (seen is a RiderPicture) is read as it is\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "New line: seen has riders with metres; take it as the picture",
+          "Old line: riders have distance_m. Map id, free, tripsToday = trips_done, metres = distance_m 0 as null, pingAgeS null, rank null. Fill now = line.at, kitchenId = line.kitchenId ?? \"\", readyAt null, waitedS null, why \"ready\", mode and numbers from params, ridersOnline null, old true",
+          "second from line.shadow when shadow.chose.riderId is a string",
+          "shelfWaitS = outcome.readyToPickupMin * 60 when it is a number (F2-S07 shape), else null",
+          "Never throw: bad shapes give null. Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: decision_log.decision state.riders { id, free, distance_m, trips_done } with distance_m 0 when missing (supabase/migrations/20261108200000_decide_rules.sql:23-27)."
+      }
+    },
+    {
+      "id": "4-S18",
+      "title": "The rider numbers for the scorecard",
+      "story": "As the owner, I want the rider choices of a day counted in one place, so that I can see how often there was a real choice and how the two answers compare.",
+      "acceptance": [
+        "Given 40 lines where 6 chose none, 22 had one free rider and 12 had 2 or more free riders, when they are counted, then no rider is 6, one free is 22 and real choice is 12.",
+        "Given 12 real choices where the second answer equals the pick in 9, when they are counted, then agreed is 9 and differed is 3.",
+        "Given 3 differing lines where the pick's guessed minutes are 4.5, 2.0 and 0 and the second answer's are 0, 0 and 1.5, when they are counted, then the pick lost 6.5 guessed minutes and the second answer lost 1.5.",
+        "Given 12 real choices and a floor of 200, when the verdict is asked, then it is 'Too few real choices to judge: 12 of 200.'",
+        "Given lines with shelf waits of 120 s, 300 s and 390 s, when they are counted, then the median shelf wait is 300 s."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "4-S05",
+        "4-S16",
+        "4-S24",
+        "F1-S20"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderNumbers.ts",
+          "packages/brain/src/riderNumbers.test.ts"
+        ],
+        "exports": [
+          "type RiderNumbers = { choices: number; noRider: number; oneFree: number; realChoice: number; agreed: number; differed: number; pickLostMin: number; secondLostMin: number; medianShelfWaitS: number | null; verdict: string }",
+          "riderNumbers(choices: RiderChoice[], params: RiderRuleParams): RiderNumbers"
+        ],
+        "tests_first": [
+          "test \"40 lines: 6 none, 22 one free, 12 real choices\"",
+          "test \"12 real choices, 9 agreed, 3 differed\" (agreed counts only real choices with a second answer)",
+          "test \"guessed minutes on the 3 differing lines\": pick 4.5 + 2.0 + 0 = 6.5, second 0 + 0 + 1.5 = 1.5",
+          "test \"verdict under the floor\": \"Too few real choices to judge: 12 of 200.\"",
+          "test \"median shelf wait of 120, 300, 390 is 300\"",
+          "test \"old pictures count but add no guessed minutes\""
+        ],
+        "steps": [
+          "Write the tests with a choice(o) builder, see them fail",
+          "noRider: pick \"none\". oneFree: exactly 1 free. realChoice: 2 or more free",
+          "On real choices with a second answer: agreed when equal, else differed and add riderMinutesLost (4-S05) for both, with params speedMPerMin and detour; skip old pictures and null minutes",
+          "median from ./stats (F1). verdict: under params.realChoiceFloor gives the \"Too few\" text; else \"Enough real choices to judge: N.\"",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": "web origin/main d7bd1305: the web scorecard counts decisions, advice used and agreed, not who was right (ops/n8n/order/code/score_summary.js)."
+      }
+    },
+    {
+      "id": "4-S19",
+      "title": "Trips spread, so speed cannot hide unfairness",
+      "story": "As a rider, I want the scorecard to show how the picks are spread across riders for each answer, so that a faster answer that starves one rider is seen.",
+      "acceptance": [
+        "Given 14 lines where the pick named r1 5 times, r2 5 times and r3 4 times, when the spread is counted, then the gap between the most and the fewest is 1.",
+        "Given the same 14 lines where the second answer named r1 9 times, r2 4 times and r3 1 time, when the spread is counted, then the gap for the second answer is 8.",
+        "Given lines that name only one rider, when the spread is counted, then the gap is 0."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "4-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/riderSpread.ts",
+          "packages/brain/src/riderSpread.test.ts"
+        ],
+        "exports": [
+          "riderSpread(choices: RiderChoice[], who: \"pick\" | \"second\"): { counts: Record<string, number>; gap: number }"
+        ],
+        "tests_first": [
+          "test \"the pick: r1 5, r2 5, r3 4 gives gap 1\"",
+          "test \"the second answer: r1 9, r2 4, r3 1 gives gap 8\"",
+          "test \"one rider only gives gap 0\"",
+          "test \"none is not a rider and is not counted\""
+        ],
+        "steps": [
+          "Write the tests, see them fail",
+          "Count the riderId of pick or second.riderId; skip none and null",
+          "gap = most minus fewest, 0 when there are 0 or 1 riders",
+          "Add the export line. Run npm test"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "4-S25",
+      "title": "The four rider rows, as words",
+      "story": "As an ops admin, I want the rider numbers turned into four short label and value rows, so that the Ops screen only draws them.",
+      "acceptance": [
+        "Given rider numbers of 40 choices, 6 with no rider, 12 real choices and 9 agreed, when the rows are made, then they are 'Rider choices today' 40, 'No rider was free' 6, 'A real choice' '12 of 40' and 'Second answer agreed' '9 of 12'.",
+        "Given no rider numbers (null), when the rows are made, then the answer is an empty list.",
+        "Given 0 real choices, when the rows are made, then the agreed row value is 'No real choice yet.'"
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "admin-ops",
+      "depends_on": [
+        "4-S18",
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/riderRows.ts",
+          "apps/admin-ops/src/brain/riderRows.test.ts"
+        ],
+        "exports": [
+          "type RiderRow = { label: string; value: string; testID: string }",
+          "riderRows(n: RiderNumbers | null): RiderRow[]"
+        ],
+        "tests_first": [
+          "test \"four rows from the numbers\": deepEqual the four { label, value } pairs of acceptance 1, testIDs metric-rider-choices, metric-rider-none, metric-rider-real, metric-rider-agreed",
+          "test \"null gives []\"",
+          "test \"0 real choices\": last value \"No real choice yet.\""
+        ],
+        "steps": [
+          "Write the test, see it fail",
+          "Write riderRows. Import the type RiderNumbers from \"@goserve/brain\"; add \"@goserve/brain\": \"*\" to apps/admin-ops/package.json if it is not there (architecture.md 2.11; needs the F1-S01 link)",
+          "Run npx tsx --test apps/admin-ops/src/brain/riderRows.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "Pure helper beside its test, as apps/admin-ops/src/lib/settings.ts and settingsLines."
+      }
+    },
+    {
+      "id": "4-S20",
+      "title": "SQL proposal: save the full picture with each rider choice",
+      "story": "As the owner, I want the database to save the full picture with each rider choice, so that the lines on the test server can be replayed and scored.",
+      "acceptance": [
+        "Given the proposal is applied to a copy of the test database and an order turns Ready at 13:05:00 with 2 riders online, when the rule runs at 13:05:02, then the saved line holds ready time 13:05:00, waited 2 s, riders online 2, the mode fewest_trips, band 500 and fresh ping 90.",
+        "Given a rider whose last ping was 40 s ago, when the line is saved, then that rider's ping age is 40.",
+        "Given a rider who never sent a place, when the line is saved, then that rider's ping age and metres are null, not 0.",
+        "Given a saved line, when its keys are listed, then no lat, lng, name or phone is among them.",
+        "Given the proposal file, when it is read, then its first line says it is a proposal and is not applied, and it gives nothing to the anon role."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "4-S01",
+        "F2-S16",
+        "F6-S04"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/4/001_rider_picture.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file is written tonight. Its checks need a database with the change applied, and applying it needs the owner's yes.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/4/001_rider_picture.sql"
+        ],
+        "exports": [
+          "rider_picture_v1(p_order uuid, p_why text) returns jsonb // service role only"
+        ],
+        "tests_first": [
+          "A reader sees the first line say: proposal, not applied, needs the owner's yes, test server only",
+          "A reader sees the function build the picture keys of RiderPicture (now, orderId, kitchenId, readyAt, waitedS, why, mode, bandM, freshPingS, ridersOnline, riders) and per rider id, free, metres, tripsToday, pingAgeS, rank",
+          "A reader sees metres and pingAgeS as null when riders.lat or kitchens.lat is null, never 0 or 999999",
+          "A reader sees no lat, lng, name or phone in the output, and \"revoke all ... from public, anon, authenticated\"",
+          "A reader sees a commented block for the web repo session: the one call in dispatch_order_db that saves the picture into decision_lines.seen (F2-S16), and an undo line at the end"
+        ],
+        "steps": [
+          "Copy the band and fresh ping reads from dispatch_candidates (per_order_rules near_band_m, fresh_ping_s)",
+          "pingAgeS = extract(epoch from now() - riders.updated_at), rounded; readyAt = the order.ready event time; waitedS = now minus readyAt",
+          "create or replace, safe to run twice, ends with -- undo: drop function rider_picture_v1(uuid, text);",
+          "Do not change dispatch_order_db or decide_rider_rules_v2 in this file: the web app calls them today"
+        ],
+        "web_ref": "web origin/main d7bd1305: app/supabase/migrations/0035_sim_riders_serve_all.sql:32-79 (dispatch_candidates), supabase/migrations/20261124260000_dispatch_stack.sql (dispatch_order_db)."
+      }
+    },
+    {
+      "id": "4-S21",
+      "title": "SQL proposal: a line when no rider was free, and when an order is stacked",
+      "story": "As the owner, I want a line saved each time no rider was free or an order joined another rider's trip, so that the times the rule had no choice are counted too.",
+      "acceptance": [
+        "Given the proposal is applied and an order turns Ready while both online riders are busy, when dispatch runs, then one line is saved that chose none with the reason all_busy and both riders in the picture.",
+        "Given the same order is tried again each minute for 5 minutes, when its lines are counted, then there is still one no-rider line for that order.",
+        "Given a rider gets that order 9 minutes after Ready, when the pick line is saved, then it says waited 540 s.",
+        "Given no rider is online at all, when dispatch runs, then the saved line chose none with the reason nobody_online.",
+        "Given a second order is stacked on rider r1, when dispatch runs, then a line is saved that chose r1 with the reason stacked."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "4-S20",
+        "4-S03",
+        "F2-S16",
+        "F6-S04"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/4/002_no_rider_line.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file is written tonight. Its checks need a database with the change applied, and applying it needs the owner's yes.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/4/002_no_rider_line.sql"
+        ],
+        "exports": [
+          "rider_none_line_v1(p_order uuid) returns boolean // service role only"
+        ],
+        "tests_first": [
+          "A reader sees the header line: proposal, not applied, needs the owner's yes",
+          "A reader sees one insert into decision_lines with kind rider_choice, chose { riderId: none, reason } and the picture from rider_picture_v1, guarded by \"where not exists\" a none line for that order, so 5 retries leave one line",
+          "A reader sees reason nobody_online when no rider is online, else all_busy",
+          "A reader sees the stacked case write chose { riderId, reason: stacked }",
+          "A reader sees a commented block naming the two return points in dispatch_order_db (no_rider_free and stacked) where the web repo session adds the call, and an undo line"
+        ],
+        "steps": [
+          "Write the function; it never raises: an error returns false and the order goes on",
+          "The waited 540 s line comes from waitedS in the picture of 001",
+          "End with -- undo: drop function rider_none_line_v1(uuid);"
+        ],
+        "web_ref": "web origin/main d7bd1305: supabase/migrations/20261124260000_dispatch_stack.sql:31-52 (the stacked return and the no_rider_free returns write no row today)."
+      }
+    },
+    {
+      "id": "4-S22",
+      "title": "Ops screen: four rider numbers",
+      "story": "As an ops admin, I want four rider numbers on the Ops screen, so that I see at a glance how often a rider was missing and how often there was a real choice.",
+      "acceptance": [
+        "Given rider numbers of 40 choices, 6 with no rider, 12 real choices and 9 agreed, when the Ops screen is drawn, then the Numbers list shows 'Rider choices today' 40, 'No rider was free' 6, 'A real choice' 12 of 40 and 'Second answer agreed' 9 of 12.",
+        "Given no rider numbers (null), when the Ops screen is drawn, then the Numbers list is as it is today, with no new row.",
+        "Given 0 real choices, when the Ops screen is drawn, then the agreed row says 'No real choice yet.'"
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "4-S25"
+      ],
+      "needs_owner_yes": "let the native Ops screen show four rider numbers that the web Ops screen does not have",
+      "buildable_now": false,
+      "why_not_now": "The rows reuse the label and value rows of the Numbers list. But web has no such rows, the parity work compares the two screens, and today the Ops screen draws sample data only. So the owner says yes first.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/screens/OpsScreen.tsx",
+          "apps/admin-ops/src/screens/OpsScreen.test.tsx"
+        ],
+        "exports": [
+          "OpsScreenProps gains riderRows?: RiderRow[] | null"
+        ],
+        "tests_first": [
+          "test \"OpsScreen: four rider rows under Numbers\": riderRows from riderRows(numbers of 40, 6, 12, 9); html includes \"Rider choices today\", \"40\", \"No rider was free\", \"A real choice\", \"12 of 40\", \"Second answer agreed\", \"9 of 12\"",
+          "test \"OpsScreen: no rider rows when null\": html equal to the html with the prop left out",
+          "test \"OpsScreen: 0 real choices\": html includes \"No real choice yet.\""
+        ],
+        "steps": [
+          "Write the three tests in OpsScreen.test.tsx, see them fail",
+          "Add the optional prop. Under the last Numbers row, map riderRows to the same s.dt and s.dd Text pair, with testID",
+          "Do not wire a real read here: the live Ops read is parity work. Run npm test and npm run typecheck"
+        ],
+        "web_ref": "web origin/main d7bd1305: app/src/screens/OpsScreen.tsx has no rider rows; the native port is apps/admin-ops/src/screens/OpsScreen.tsx."
+      }
+    },
+    {
+      "id": "4-S23",
+      "title": "The hosted model answers in shadow on the test server",
+      "story": "As the owner, I want the hosted decision model to answer saved rider pictures on the test server, after the choice is made, so that its picks can be scored without touching an order.",
+      "acceptance": [
+        "Given the daily cap is raised from 0 to 50 on the test server, and a saved line has 3 free riders and no shadow slot, when the shadow job runs, then one call is made and the line gets a shadow slot with the model's pick, its version and the time in ms.",
+        "Given the call takes more than 1500 ms, when the shadow job runs, then the shadow slot says no answer, and the rider already picked is not changed.",
+        "Given 50 calls were made today, when the shadow job runs, then no more call is made.",
+        "Given a line with 1 free rider, when the shadow job runs, then no call is made for it."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "server",
+      "depends_on": [
+        "4-S10",
+        "4-S14",
+        "4-S20",
+        "4-S21",
+        "F4-S05",
+        "F4-S18",
+        "F6-S04"
+      ],
+      "needs_owner_yes": "give the hosted model's key to the test server and raise its daily cap from 0 to 50 calls",
+      "buildable_now": false,
+      "why_not_now": "It needs a secret, a real model call, a server job, the F4 seat and both SQL proposals applied. None of these may be done tonight. When the yes comes, the architect cuts it into smaller stories.",
+      "impl": {
+        "files": [
+          "not built tonight: the architect cuts it into stories after the owner's yes"
+        ],
+        "exports": [],
+        "tests_first": [
+          "When cut: a server job test that a line with 3 free riders and no shadow gets one call and a shadow slot; a 1-free line gets none; the 51st call of the day is not made"
+        ],
+        "steps": [
+          "Wait for the owner's yes, the key on the test server, F4's seat and both SQL files applied",
+          "Then cut into: the server send function, the job that reads lines without a shadow, the write of the shadow slot"
+        ],
+        "web_ref": "web origin/main d7bd1305: the old n8n call path, GS SUB 13 Decide (ops/n8n/order/build.js), off the live path since story 1068."
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All rider maths is pure TypeScript in packages/brain, one file per idea, numbers in rider.params.ts and riderAdviser.params.ts. The database keeps choosing riders. Tonight the seat runs as a replay: saved lines (F2-S11, F2-S12) are read back as RiderChoice (4-S16), counted (4-S18, 4-S19) and drawn as four rows (4-S25, 4-S22). The second answer is a plain rule (nearest_fresh) first. The model adviser is three parts: the question with labels A to E (4-S11), a send function passed in (4-S14), and the reply reader (4-S12); it is tested only with fakes, and F4's runner owns the time limit. The golden set (40 hand-made cases, 4-S08, 4-S09) and the scorer (4-S10) are the written test a model must pass before shadow. Two SQL proposals add the full picture and the no-rider line on the server; neither is applied.",
+    "data": [
+      "RiderEntry, RiderPicture, RiderGoldenCase (4-S01, packages/brain/src/riderPicture.ts). Owner: 4.",
+      "RiderRuleParams, RIDER_RULE_PARAMS rider_fewest_trips@1, NearestFreshParams, NEAREST_FRESH_PARAMS nearest_fresh@1 (4-S24, rider.params.ts). Owner: 4.",
+      "RiderAdviserParams, RIDER_ADVISER_PARAMS rider_adviser@1 with the five-number card, instructions text and dailyCap 0 (4-S06, riderAdviser.params.ts). Owner: 4.",
+      "RiderChose { riderId } with \"none\" for no rider (4-S02). The same word the web options list uses.",
+      "OrderStep, RiderWait (4-S04). Reads order_events (event, created_at). Owner of the outcome: F2-S07.",
+      "RiderQuestion and RiderReply (4-S11, 4-S12). The web decisions endpoint body and reply shape.",
+      "RiderChoice (4-S16) and RiderNumbers (4-S18). Computed, no table.",
+      "DecisionLine, Decision, Params (F2). Adviser, shadowOf, the daily cap guard, the card check (F4). median (F1 stats.ts).",
+      "Read only: decision_log.decision (state.riders id, free, distance_m, trips_done; rule_pick; jev; chosen_pick) through F2-S11 and F2-S12.",
+      "Proposed, not applied: function rider_picture_v1 (docs/ai-plan/sql/4/001_rider_picture.sql) and rider_none_line_v1 (002_no_rider_line.sql). Both write into F2's decision_lines (F2-S16). Rider ids are personal: F6 says how long they stay."
+    ],
+    "flow": [
+      "1. An order turns Ready. The database rule picks a rider and saves decision_log (today). After 4-S20 and 4-S21 are applied, it also saves the full picture, and a line when no rider was free or the order was stacked.",
+      "2. F2-S12 reads the day's lines on the admin app. F2-S11 turns each old row into a DecisionLine.",
+      "3. riderChoiceOfLine (4-S16) turns each line into a RiderChoice. Old rows are marked old: counts only.",
+      "4. The replay asks the second answer: nearestFreshAdviser (4-S13) tonight; riderModelAdviser (4-S14) later, through F4-S02's runner, only when the seat and the daily cap say yes and 2 or more riders are free.",
+      "5. riderNumbers (4-S18) and riderSpread (4-S19) count no rider, one free, real choice, agreed, guessed minutes lost, median shelf wait and trips spread.",
+      "6. riderRows (4-S25) turns the numbers into four rows; OpsScreen draws them (4-S22) after the owner's yes.",
+      "7. Before any model may sit in shadow: it answers the 40 golden cases (4-S08, 4-S09), and scoreRiderAdviser (4-S10) must say pass. F4 owns the switch, the owner's yes and the one-step undo (a new params version that holds the old value)."
+    ],
+    "eval": {
+      "expected_output_format": "The decisions reply answers.rider = { type: 'choice', choice: 'A' | 'B' | 'C' | 'D' | 'E' | 'none', confidence: 0 to 1 }, read back by readRiderReply to { riderId, confidence, status }",
+      "max_latency_ms": 1500,
+      "min_quality_score": "On the 40-case rider golden set: at least 36 fine, 0 forbidden, and not fewer fine than today's rule (RIDER_ADVISER_PARAMS.quality)",
+      "cost_cap_per_call": "0.001 US dollars a call, and a daily cap of 0 calls until the owner raises it",
+      "deterministic_fallback": "Today's rule pick (riderRule, rider_fewest_trips@1). The database's pick is the one used on every real order."
+    },
+    "radar": {
+      "need": "Score a rider dispatch policy offline against a logged rule (shadow scoring, golden set, replay).",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"off-policy evaluation library\" --limit 6 (the longer need found no repos), plus gh search repos --topic off-policy-evaluation. Report kept in the scratchpad, not in docs/research/repo-radar.md; the lead merges the row.",
+      "top": [
+        {
+          "repo": "st-tech/zr-obp",
+          "verdict": "skip",
+          "why": "Python, no push for 921 days (score 0, raw 52). Off-policy estimators need each pick to have a chance; our rule always picks the same, so they do not apply."
+        },
+        {
+          "repo": "hakuhodo-technologies/scope-rl",
+          "verdict": "skip",
+          "why": "Python, no push for 998 days (score 0, raw 46). Built for reinforcement learning, far larger than our need."
+        },
+        {
+          "repo": "banditml/offline-policy-evaluation",
+          "verdict": "borrow",
+          "why": "Python, last push Feb 2023. We borrow only the idea: log the chance of each pick (decision_log already keeps chosen_chance)."
+        }
+      ],
+      "decision": "Nothing to adopt: no TypeScript tool fits, and the Python ones are stale and need random picks we do not make. We build about 10 small pure functions in packages/brain, with no new dependency. Confidence in this ranking: 0.6."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

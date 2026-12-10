@@ -1,0 +1,934 @@
+{
+ "id": "A3",
+ "title": "True-door fixer",
+ "group": "added",
+ "stage": "Learn",
+ "needs_model": "none",
+ "problem": "A customer drops a pin on a map. The pin can sit 50 to 100 metres from the real door. The rider then loses minutes at the end of the trip, and the promise breaks. Today the pin and the rider's positions are both saved, but nothing joins them, so nobody knows which pins are wrong.",
+ "users": [
+  "rider",
+  "customer",
+  "admin",
+  "owner"
+ ],
+ "outcome": {
+  "metric": "Share of delivered orders where the rider stopped more than 50 m from the customer's pin",
+  "today": "Cannot be counted. Only a far tap (over 300 m) in the web rider app leaves a trace line. A phone leaves none.",
+  "target": "Counted for every delivered order with a pin. A repeat place with a wrong pin is on the admin's list after 3 deliveries. No result is promised before the pilot gives the first number."
+ },
+ "industry": [
+  {
+   "who": "Amazon Last Mile (George Forman, Amazon Science, 15 Sep 2021)",
+   "what": "They learn the doorstep point of an address from the GPS of past deliveries to it. They say the GPS at the confirm tap can be anywhere between the door and the parked van, and that a plain average lands in the middle of the street.",
+   "source": "https://www.amazon.science/blog/using-learning-to-rank-to-precisely-locate-where-to-deliver-packages",
+   "tier": "A",
+   "confidence": 0.85,
+   "takeaway": "Copy: one stop is never trusted, and we use the middle value of several stops, not the average. Avoid: their ranking model. It needs map data and scale we do not have. The post gives no error numbers."
+  },
+  {
+   "who": "Grab (Pravin Kakar, Grab engineering blog, 2 Apr 2019)",
+   "what": "They found wrong restaurant pins from driver GPS pings and the collect time stamp. They ranked suspects by order count, by the share of pick-ups away from the pin and by the middle distance. A map team checked each one by hand before the fix.",
+   "source": "https://engineering.grab.com/correcting-restaurant-locations-harnessing-wisdom-of-the-crowd",
+   "tier": "A",
+   "confidence": 0.8,
+   "takeaway": "Copy this shape: a ranked list and a human check. It works with little data. Their own number is 5 times fewer cancels from wrong places. They admit GPS is poor indoors and that the check is still manual."
+  },
+  {
+   "who": "JD Logistics paper (Ruan and others, ICDE 2022, Discovering Actual Delivery Locations from Mis-Annotated Couriers' Trajectories)",
+   "what": "Couriers often confirm a delivery late, so the place of the confirm tap is not safe. The point where the courier stood still is a better sign of the real door.",
+   "source": "https://pure.bit.edu.cn/en/publications/discovering-actual-delivery-locations-from-mis-annotated-couriers/",
+   "tier": "A",
+   "confidence": 0.8,
+   "takeaway": "Copy: use the pings around the time stamp, not one ping. Our door code is told at the door, so our stamp is better than a free tap. Avoid: their deep model. It is built for millions of parcels."
+  },
+  {
+   "who": "A quick-commerce paper (ACM, DOI 10.1145/3564121.3564800, authors not checked)",
+   "what": "It says a wrong GPS point for a customer address breaks the delivery promise and causes cancels. Its first step is a sorter that flags a wrong point from the address text. Only the abstract was read, on an index page.",
+   "source": "https://doi.org/10.1145/3564121.3564800",
+   "tier": "A",
+   "confidence": 0.5,
+   "takeaway": "It backs the problem for quick delivery. We skip the text sorter: it needs a model and much data. The rider's stop is a cheaper signal. This row alone decides nothing."
+  },
+  {
+   "who": "Opposite view: phone GPS studies (PLOS ONE 2019, Smartphone GPS accuracy study in an urban environment, and an older phone study)",
+   "what": "A phone in a city is off by 7 to 13 m on average. Another study saw up to 30 m outdoors and up to 100 m indoors. Read from search summaries only, the page did not open.",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6638960/",
+   "tier": "A",
+   "confidence": 0.6,
+   "takeaway": "A small gap can be plain GPS error, not a wrong pin. So the wrong-pin line is 50 m, a true door needs 3 stops that agree, and no pin is ever moved by the rule itself."
+  }
+ ],
+ "scope_in": [
+  "One door row for each delivered order: the pin as it was, the rider's last pings before the door code went in, the Arriving time and the Delivered time.",
+  "A plain rule that finds the stop, the gap in metres, and the true door of a place after 3 stops that agree.",
+  "A list for the admin: pins that look wrong, the most used first. A person checks and gets the pin fixed.",
+  "Door facts for each place (the door point and the usual door minutes) that feature 3 can read.",
+  "One number for the owner: how many delivered orders ended more than 50 m from the pin.",
+  "A scorer and a written pilot test that say if the learned door beats the pin."
+ ],
+ "scope_out": [
+  "Asking the customer in the app to move the pin. This is the second cut of A3, after the pilot counts the wrong pins. It needs a new screen look, words the customer reads, and a consent line from F6.",
+  "Moving a pin without the customer's yes. Never. The customer owns the pin.",
+  "Showing the rider a second map target. Later, with the in-app ask.",
+  "Using the door facts inside the delivery promise. Feature 3 owns that.",
+  "GPS accuracy on every ping, and the nightly check for weak GPS and late taps. F1 keeps it, F3 checks it.",
+  "How long a rider's place may be kept, and the words on the privacy page. F6.",
+  "A reason for Could not deliver. A2. A stop for a refused order can be added later.",
+  "One door for many customers of the same building. Later, when there is data.",
+  "A diary line. This epic chooses nothing on a live order, so it writes none to F2.",
+  "The kitchen's own pin. The admin sets it by hand in KitchenPin.tsx.",
+  "Any model. Plain code and a middle value are enough here."
+ ],
+ "depends_on": [
+  "F1",
+  "F6"
+ ],
+ "risks": [
+  "On a phone the rider app's JavaScript never sees GPS. The Kotlin service (RiderPing.kt) sends the pings by itself. Design: the join is made on the server from rider_pings, so no app change is needed and web riders are covered too.",
+  "A ping has no accuracy and no order id. A stop can be 10 to 30 m off, more indoors. Design: the wrong-pin line is 50 m, a true door needs 3 stops that agree within 30 m, and we use the middle value.",
+  "The phone sends its last place again when it has no new one. A stop can be stale. Design: one stop never decides, and stops that do not agree give no true door.",
+  "The privacy page promises that rider places are deleted after 30 days. A door row holds a few rider pings. Design: no rider id in the row, the keep time starts at 30 days, F6 decides any longer time, and file 001 is never applied without file 002.",
+  "The rider may stop at the gate or by the bike, not at the door. Design: we call it where riders stop, and a person confirms before any pin moves.",
+  "Little data. Many customers order once. Design: the rule says nothing under 3 stops, and the scorer tells us if it helps before more is built.",
+  "The Arriving tap on a phone is made by hand, so door minutes can be off. Design: the middle value of 3 or more orders is used, and F3 flags late taps.",
+  "When the admin turns the door code off, Delivered is a free tap and can be far from the door. Design: the same guard, stops must agree.",
+  "An order has no address id. Design: a place is one customer plus pins within 20 m of each other.",
+  "The repo already has three copies of the distance maths (metres in RiderScreen.tsx, distanceM in the customer addresses.ts, haversineDistanceKm in shared-utils), and brain may import no package. Design: doorMetres copies the formula of metresApart in packages/api-client/src/live.ts:146-148 with a comment. F1 (rideSummary) and F3 (healthMetres) make the same copy; one shared brain geo file is a later clean-up, not tonight.",
+  "The root package.json lists test files by hand and no later story may edit it. Design: F1-S01 adds the brain globs; A3's api-client read lives in packages/api-client/src/brain/ and its group in apps/admin-ops/src/brain/, so their tests run. Only A3-S16 edits AdminNumbers.test.tsx, which is already listed.",
+  "A3-S16 edits AdminNumbers.tsx, a parity file the developer session works on. Design: the group lives in its own file (A3-S13); the mount is one small XS commit, told to the developer first.",
+  "An account purge blanks the pin but does not delete the order. Design: a trigger on the blanking (A3-S03) deletes that order's door row, so the web purge function is not changed.",
+  "F6's keep list (F6-S04) does not name door_rows yet. Design: A3 does not write F6's list; the lead asks F6 to add door_rows (personal, 30 days, delete with the account)."
+ ],
+ "definition_of_done": [
+  "npm test and npm run typecheck pass with the new door tests in packages/brain.",
+  "The three SQL files (001_door_rows.sql, 002_door_rows_keep.sql, 003_door_rows_v1.sql) are in docs/ai-plan/sql/A3/ and are not applied.",
+  "With no door rows on the server, the admin's Numbers screen looks the same as before.",
+  "With door rows from a fake client, the admin sees the group Pins that look wrong, and the line that counts orders over 50 m.",
+  "docs/research/experiments.md has the row A3 true door with its decision rule.",
+  "After the owner's yes and the first pilot week on the test server: the share of orders over 50 m is a real number, and the owner can read it."
+ ],
+ "stories": [
+  {
+   "id": "A3-S01",
+   "title": "The door numbers, with a version",
+   "story": "As a developer, I want one versioned place for the door numbers, so that every door rule reads the same values and a change is one small diff.",
+   "acceptance": [
+    "Given DOOR_PARAMS, when a test reads it, then version is true_door@1, windowBeforeS is 45, windowAfterS is 5, wrongPinM is 50, samePlaceM is 20, minStops is 3, maxStops is 5 and agreeM is 30.",
+    "Given DOOR_PARAMS, when a test checks its version, then it matches /^[a-z][a-z0-9_]*@[0-9]+$/ and the object is frozen (Object.isFrozen is true)."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S01"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/door.params.ts",
+     "packages/brain/src/door.params.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorParams = Readonly<{ version: string; windowBeforeS: number; windowAfterS: number; wrongPinM: number; samePlaceM: number; minStops: number; maxStops: number; agreeM: number }>",
+     "const DOOR_PARAMS: DoorParams  // Object.freeze({ version: \"true_door@1\", windowBeforeS: 45, windowAfterS: 5, wrongPinM: 50, samePlaceM: 20, minStops: 3, maxStops: 5, agreeM: 30 })"
+    ],
+    "tests_first": [
+     "'the shipped door numbers': assert.deepEqual({ ...DOOR_PARAMS }, { version: 'true_door@1', windowBeforeS: 45, windowAfterS: 5, wrongPinM: 50, samePlaceM: 20, minStops: 3, maxStops: 5, agreeM: 30 }).",
+     "'the version is in the agreed form and the numbers cannot be changed': assert.match(DOOR_PARAMS.version, /^[a-z][a-z0-9_]*@[0-9]+$/); assert.equal(Object.isFrozen(DOOR_PARAMS), true)."
+    ],
+    "steps": [
+     "Write packages/brain/src/door.params.test.ts. Run it; it fails because door.params.ts is missing.",
+     "Write door.params.ts. Type the object by hand, as architecture.md 2.5 says; do not use typeof DOOR_PARAMS. Put a one-line comment on each number (for example windowBeforeS: pings this many seconds before the first order.delivered event). DoorParams is written in full, not as Params & ..., so this story does not wait for F2's params.ts.",
+     "Add `export * from \"./door.params\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/door.params.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "The web params table is key, value, version (app/supabase/migrations/0001_schema.sql:65-74, d7bd1305). true_door@1 maps to key true_door, version 1. The server copy of the two window numbers is the params row door_rules (A3-S02)."
+   }
+  },
+  {
+   "id": "A3-S15",
+   "title": "The door row shape, the metres and a valid fix",
+   "story": "As a developer, I want one place for the door row shape, the distance in metres and the check of one GPS fix, so that every door rule reads the same row and skips the same bad fixes.",
+   "acceptance": [
+    "Given a fix at 2026-12-11T13:04:50+05:30 with lat 25.6177 and lng 85.1170, when doorFixValid checks it, then the answer is true.",
+    "Given a fix with lat 95, or a fix whose at is the word soon and not a time, or a fix whose lng is NaN, when doorFixValid checks it, then the answer is false.",
+    "Given the points (25.61700, 85.11700) and (25.61772, 85.11700), when doorMetres measures them, then the answer rounds to 80."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "F1-S01"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/doorFix.ts",
+     "packages/brain/src/doorFix.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorPoint = { lat: number; lng: number }",
+     "type DoorFix = { at: string; lat: number; lng: number }",
+     "type DoorRow = { orderId: string; customerKey: string; pin: DoorPoint | null; fixes: DoorFix[]; arrivingAt: string | null; deliveredAt: string }",
+     "doorFixValid(f: DoorFix): boolean",
+     "doorMetres(a: DoorPoint, b: DoorPoint): number  // haversine, R = 6371008.8 m, not rounded"
+    ],
+    "tests_first": [
+     "'a fix with a real time and a place on earth is valid': doorFixValid({ at: '2026-12-11T13:04:50+05:30', lat: 25.6177, lng: 85.117 }) === true.",
+     "'a fix off the earth, with no time, or with no number is not valid': lat 95 gives false; lng -181 gives false; at 'soon' gives false; lng NaN gives false.",
+     "'the metres between two points': Math.round(doorMetres({ lat: 25.617, lng: 85.117 }, { lat: 25.61772, lng: 85.117 })) === 80; doorMetres of a point to itself === 0."
+    ],
+    "steps": [
+     "Write packages/brain/src/doorFix.test.ts. Run it; it fails because doorFix.ts is missing.",
+     "Write doorFix.ts. doorFixValid: Number.isFinite(lat) and lat between -90 and 90, Number.isFinite(lng) and lng between -180 and 180, and Number.isFinite(new Date(at).getTime()). doorMetres: copy the one-line formula of metresApart in packages/api-client/src/live.ts:146-148 (R = 6371008.8). Brain may not import a package, so this is a copy; a comment names the source.",
+     "Add `export * from \"./doorFix\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/doorFix.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "The same bounds as the web rider_ping check: p_lat between -90 and 90, p_lng between -180 and 180 (app/supabase/migrations/0024_pilot_numbers.sql:18, d7bd1305)."
+   }
+  },
+  {
+   "id": "A3-S04",
+   "title": "Find where the rider stood at the door",
+   "story": "As the owner, I want the point where the rider stood when the door code went in, so that each delivery leaves one honest stop.",
+   "acceptance": [
+    "Given the order was delivered at 13:05:00 and the rider's fixes are at 13:04:00, 13:04:30, 13:04:40, 13:04:50 and 13:05:00, when doorStop runs, then fixes is 4: the one at 13:04:00 is left out, because it is more than windowBeforeS (45) seconds before the delivery.",
+    "Given those 4 fixes are at (25.61772, 85.11700), (25.61774, 85.11702), (25.61770, 85.11698) and (25.61772, 85.11700), when doorStop runs, then the stop is (25.61772, 85.11700) and fixes is 4.",
+    "Given 3 fixes where one jumped 1 km away, at (25.61772, 85.11700), (25.62672, 85.11700) and (25.61774, 85.11700), when doorStop runs, then the stop has lat 25.61774, so the jump did not move it.",
+    "Given the newest fix is at 13:03:00, 2 minutes before the delivery, when doorStop runs, then the answer is null.",
+    "Given a fix with lat 95 sits in the list, when doorStop runs, then that fix is skipped and the others still count."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S01",
+    "A3-S15",
+    "F1-S20"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/doorStop.ts",
+     "packages/brain/src/doorStop.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorStop = { lat: number; lng: number; fixes: number }",
+     "doorStop(row: Pick<DoorRow, 'fixes' | 'deliveredAt'>, params: DoorParams): DoorStop | null"
+    ],
+    "tests_first": [
+     "Builder: `const fx = (hms: string, lat = 25.61772, lng = 85.117): DoorFix => ({ at: `2026-12-11T${hms}+05:30`, lat, lng })` and `const row = (fixes: DoorFix[]) => ({ fixes, deliveredAt: '2026-12-11T13:05:00+05:30' })`. P = { ...DOOR_PARAMS, version: 'true_door@0' }.",
+     "'only fixes from 45 seconds before to 5 seconds after the delivery count': fixes at 13:04:00, 13:04:30, 13:04:40, 13:04:50, 13:05:00 give fixes 4.",
+     "'the stop is the middle value of the lats and of the lngs': fixes at 13:04:30 (25.61772, 85.117), 13:04:40 (25.61774, 85.11702), 13:04:50 (25.6177, 85.11698), 13:05:00 (25.61772, 85.117) give deepEqual { lat: 25.61772, lng: 85.117, fixes: 4 }.",
+     "'one jump does not move the stop': fixes (25.61772, 85.117), (25.62672, 85.117), (25.61774, 85.117) inside the window give lat 25.61774.",
+     "'no fix in the window is no stop': one fix at 13:03:00 gives null; an empty list gives null.",
+     "'a bad fix is skipped and the others count': fixes (95, 85.117), (25.61772, 85.117), (25.61774, 85.117) give fixes 2."
+    ],
+    "steps": [
+     "Write packages/brain/src/doorStop.test.ts. Run it; it fails.",
+     "Write doorStop.ts: d = new Date(row.deliveredAt).getTime(); keep fixes where doorFixValid(f) and the time t is d - windowBeforeS*1000 <= t <= d + windowAfterS*1000. None kept: null. Else lat = median(lats), lng = median(lngs) (median from ./stats, F1-S20), fixes = kept.length. It never throws: an unreadable deliveredAt gives null.",
+     "Add `export * from \"./doorStop\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/doorStop.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "Borrowed idea: stay points (scikit-mobility detection.stay_locations), cut down to one window around the door code tap. JD Logistics (ICDE 2022): use the pings around the stamp, not one ping."
+   }
+  },
+  {
+   "id": "A3-S05",
+   "title": "Measure the gap between the pin and the stop",
+   "story": "As the owner, I want the metres between the customer's pin and the rider's stop, so that I can see which deliveries ended far from the pin.",
+   "acceptance": [
+    "Given the pin is (25.61700, 85.11700) and the stop is (25.61772, 85.11700), when pinGap runs, then metres is 80 and verdict is off, because 80 is more than wrongPinM (50).",
+    "Given the same pin and a stop at (25.61718, 85.11700), when pinGap runs, then metres is 20 and verdict is ok.",
+    "Given the order has no pin, when pinGap runs, then metres is null and verdict is no_pin.",
+    "Given there is no stop, when pinGap runs, then metres is null and verdict is no_stop."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S01",
+    "A3-S15"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/pinGap.ts",
+     "packages/brain/src/pinGap.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type PinGapVerdict = 'ok' | 'off' | 'no_pin' | 'no_stop'",
+     "type PinGap = { metres: number | null; verdict: PinGapVerdict }",
+     "pinGap(pin: DoorPoint | null, stop: DoorPoint | null, params: DoorParams): PinGap"
+    ],
+    "tests_first": [
+     "'80 m from the pin is off': pinGap({ lat: 25.617, lng: 85.117 }, { lat: 25.61772, lng: 85.117 }, P) deepEqual { metres: 80, verdict: 'off' }.",
+     "'20 m from the pin is ok, and exactly the line is ok': stop (25.61718, 85.117) gives { metres: 20, verdict: 'ok' }; with P.wrongPinM 80 the 80 m stop gives verdict 'ok'.",
+     "'no pin': pinGap(null, stop, P) deepEqual { metres: null, verdict: 'no_pin' }.",
+     "'no stop': pinGap(pin, null, P) deepEqual { metres: null, verdict: 'no_stop' }."
+    ],
+    "steps": [
+     "Write packages/brain/src/pinGap.test.ts. Run it; it fails.",
+     "Write pinGap.ts: no pin first (no_pin), then no stop (no_stop); metres = Math.round(doorMetres(pin, stop)); verdict off when metres > wrongPinM, else ok.",
+     "Add `export * from \"./pinGap\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/pinGap.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "A3-S06",
+   "title": "Group one customer's orders into places",
+   "story": "As the owner, I want orders to the same door grouped as one place, so that the rule can learn from repeat orders.",
+   "acceptance": [
+    "Given customer c1 has 3 door rows delivered on 9, 10 and 11 Dec with pins (25.61700, 85.11700), (25.61705, 85.11700) and (25.61710, 85.11702), when doorPlaces runs, then there is one place with 3 rows, because each pin is within samePlaceM (20 m) of the newest pin.",
+    "Given customer c1 has pins (25.61700, 85.11700) and (25.61800, 85.11700), 111 m apart, when doorPlaces runs, then there are two places.",
+    "Given customers c1 and c2 have the same pin, when doorPlaces runs, then there are two places, one for each customer.",
+    "Given a door row has no pin, when doorPlaces runs, then that row is in no place.",
+    "Given a place has rows delivered on 9, 10 and 11 Dec, when doorPlaces runs, then the place's pin is the pin of the 11 Dec row."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S01",
+    "A3-S15"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/doorPlaces.ts",
+     "packages/brain/src/doorPlaces.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorPlace = { key: string; customerKey: string; pin: DoorPoint; lastAt: string; rows: DoorRow[] }  // rows newest first; key = customerKey + ':' + the newest orderId",
+     "doorPlaces(rows: readonly DoorRow[], params: DoorParams): DoorPlace[]"
+    ],
+    "tests_first": [
+     "Builder: `const r = (orderId: string, customerKey: string, pin: DoorPoint | null, day: number): DoorRow => ({ orderId, customerKey, pin, fixes: [], arrivingAt: null, deliveredAt: `2026-12-${day}T13:05:00+05:30` })`.",
+     "'pins within 20 m of one customer are one place': rows o1 (25.617, 85.117, day 9), o2 (25.61705, 85.117, day 10), o3 (25.6171, 85.11702, day 11) for c1 give 1 place with rows.length 3, key 'c1:o3'.",
+     "'pins 111 m apart are two places': c1 pins (25.617, 85.117) and (25.618, 85.117) give 2 places.",
+     "'two customers never share a place': c1 and c2 with the same pin give 2 places.",
+     "'a row with no pin is in no place': a c1 row with pin null is in no place's rows.",
+     "'the place's pin is its newest row's pin': rows of 9, 10 and 11 Dec give pin deepEqual the 11 Dec pin and lastAt the 11 Dec deliveredAt."
+    ],
+    "steps": [
+     "Write packages/brain/src/doorPlaces.test.ts. Run it; it fails.",
+     "Write doorPlaces.ts: drop rows with no pin; sort a copy newest deliveredAt first; for each row, join the first place of the same customerKey whose pin is within samePlaceM (doorMetres <= samePlaceM), else start a new place with this row's pin. The caller's list keeps its order.",
+     "Add `export * from \"./doorPlaces\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/doorPlaces.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "An order has no address id; orders.drop_lat and drop_lng are the pin (supabase/migrations/20261106120000_kitchen_location_drop_point.sql:5, d7bd1305)."
+   }
+  },
+  {
+   "id": "A3-S07",
+   "title": "Learn the true door from stops that agree",
+   "story": "As a rider, I want the system to learn where riders really stop at a place, so that the next rider does not hunt for the door.",
+   "acceptance": [
+    "Given 3 stops at (25.61772, 85.11700), (25.61774, 85.11702) and (25.61770, 85.11698), when trueDoor runs, then the door is (25.61772, 85.11700) and stops is 3.",
+    "Given only 2 stops, when trueDoor runs, then the answer is null.",
+    "Given 3 stops that sit 111 m from each other, at lat 25.61700, 25.61800 and 25.61900 with lng 85.11700, when trueDoor runs, then the answer is null, because they do not agree.",
+    "Given the 3 stops of the first line and a fourth at (25.61826, 85.11700), 60 m away where the bike was parked, when trueDoor runs, then the fourth is left out and the door is still (25.61772, 85.11700) with stops 3.",
+    "Given 8 stops where the 3 oldest sit 280 m away at an old door (lat 25.62024) and the newest 5 sit at lats 25.61770 to 25.61774, when trueDoor runs, then only the newest maxStops (5) count and the door is (25.61772, 85.11700) with stops 5."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S01",
+    "A3-S15",
+    "F1-S20"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/trueDoor.ts",
+     "packages/brain/src/trueDoor.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorStopAt = DoorPoint & { at: string }  // a stop and its delivery time",
+     "type TrueDoor = { lat: number; lng: number; stops: number }",
+     "trueDoor(stops: readonly DoorStopAt[], params: DoorParams): TrueDoor | null"
+    ],
+    "tests_first": [
+     "Builder: `const st = (lat: number, day: number, lng = 85.117): DoorStopAt => ({ lat, lng, at: `2026-12-${String(day).padStart(2, '0')}T13:05:00+05:30` })`.",
+     "'3 stops that agree give the door': st(25.61772, 9), st(25.61774, 10, 85.11702), st(25.6177, 11, 85.11698) give deepEqual { lat: 25.61772, lng: 85.117, stops: 3 }.",
+     "'2 stops are not enough': the first 2 of those give null.",
+     "'stops that do not agree give no door': lats 25.617, 25.618, 25.619 give null.",
+     "'a stop 60 m away at the bike is left out': the 3 stops plus st(25.61826, 12) give { lat: 25.61772, lng: 85.117, stops: 3 }.",
+     "'only the newest 5 count': st(25.62024, 1..3) and st(25.6177..25.61774, 4..8) give { lat: 25.61772, lng: 85.117, stops: 5 }."
+    ],
+    "steps": [
+     "Write packages/brain/src/trueDoor.test.ts. Run it; it fails.",
+     "Write trueDoor.ts: sort a copy newest at first, keep the first maxStops; m = the median lat and median lng of those; keep stops with doorMetres(stop, m) <= agreeM; fewer than minStops kept gives null; else the door is the median lat and lng of the kept stops, stops = kept.length.",
+     "Add `export * from \"./trueDoor\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/trueDoor.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "Amazon Last Mile (2021): a plain average lands in the street; Grab (2019): the middle distance. So median, never mean."
+   }
+  },
+  {
+   "id": "A3-S08",
+   "title": "Door facts for one place",
+   "story": "As the builder of the honest promise (feature 3), I want one answer with the door point and the usual door minutes of a place, so that the promise can use them.",
+   "acceptance": [
+    "Given a place whose pin is (25.61700, 85.11700) and whose 3 stops agree at (25.61772, 85.11700), when placeDoorFacts runs, then door is (25.61772, 85.11700), source is learned and gapM is 80.",
+    "Given a place with only 2 stops, when placeDoorFacts runs, then door is the pin, source is pin and gapM is null.",
+    "Given the place's orders took 2, 3 and 9 minutes from Arriving to Delivered, when placeDoorFacts runs, then doorMin is 3 (the middle value, rounded to a whole minute).",
+    "Given only 2 orders have both the Arriving time and the Delivered time, when placeDoorFacts runs, then doorMin is null.",
+    "Given any place with 4 rows, the newest with orderId o4, when placeDoorFacts runs, then orders is 4, newestOrderId is o4 and ruleVersion is true_door@1."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S04",
+    "A3-S06",
+    "A3-S07"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/placeDoorFacts.ts",
+     "packages/brain/src/placeDoorFacts.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorFacts = { placeKey: string; customerKey: string; pin: DoorPoint; door: DoorPoint; source: 'learned' | 'pin'; gapM: number | null; stops: number; doorMin: number | null; orders: number; newestOrderId: string; lastAt: string; ruleVersion: string }",
+     "placeDoorFacts(place: DoorPlace, params: DoorParams): DoorFacts"
+    ],
+    "tests_first": [
+     "Builder: `row(orderId, day, stopLat, doorMin?)`: pin (25.617, 85.117), deliveredAt 2026-12-<day>T13:05:00+05:30, 3 fixes at 13:04:40, 13:04:50, 13:05:00 all at (stopLat, 85.117), arrivingAt doorMin minutes before deliveredAt or null. `place(rows)` builds the DoorPlace by hand (rows newest first).",
+     "'3 stops that agree give a learned door and its gap': stops 25.61772 x3 give door { lat: 25.61772, lng: 85.117 }, source 'learned', gapM 80, stops 3.",
+     "'2 stops keep the pin': door deepEqual the pin, source 'pin', gapM null.",
+     "'the usual door minutes are the middle value': door minutes 2, 3, 9 give doorMin 3.",
+     "'fewer than 3 orders with both times give no door minutes': 2, 3 and one null give doorMin null.",
+     "'counts and version': 4 rows, newest o4, give orders 4, newestOrderId 'o4', ruleVersion P.version."
+    ],
+    "steps": [
+     "Write packages/brain/src/placeDoorFacts.test.ts. Run it; it fails.",
+     "Write placeDoorFacts.ts: stops = rows.map(doorStop) with at = row.deliveredAt, nulls dropped; d = trueDoor(stops); door and source from d, else the pin; gapM = Math.round(doorMetres(pin, door)) when learned, else null. doorMin = Math.round(median(minutes)) when at least minStops rows have both times, else null (minutes from arrivingAt to deliveredAt; F1's minutesBetween when it lands, else (b - a) / 60000).",
+     "Add `export * from \"./placeDoorFacts\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/placeDoorFacts.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "door_min in order_stage_minutes_v1 is arriving to delivered (supabase/migrations/20261124100000_order_stage_minutes.sql:1-25, d7bd1305). Feature 3 reads DoorFacts; it is not wired into the promise here."
+   }
+  },
+  {
+   "id": "A3-S09",
+   "title": "List the pins that look wrong",
+   "story": "As an admin, I want a short list of pins that riders keep missing, the most used first, so that I can get them fixed.",
+   "acceptance": [
+    "Given a place with pin (25.61700, 85.11700) and 3 stops that agree 80 m away, when wrongPins runs, then the place is on the list with gapM 80 and orders 3.",
+    "Given a place whose stops agree 20 m from the pin, when wrongPins runs, then it is not on the list.",
+    "Given a place with only 2 stops, both 80 m from the pin, when wrongPins runs, then it is not on the list, because the rule is not sure yet.",
+    "Given two wrong places with 6 orders and 3 orders, when wrongPins runs, then the place with 6 orders is first.",
+    "Given the same customer has a newer place whose pin (25.61765, 85.11700) is 8 m from this place's learned door (25.61772, 85.11700), when wrongPins runs, then this place is not on the list, because the pin was fixed (within samePlaceM, 20 m)."
+   ],
+   "size": "S",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S08"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/wrongPins.ts",
+     "packages/brain/src/wrongPins.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "wrongPins(places: readonly DoorPlace[], params: DoorParams): DoorFacts[]"
+    ],
+    "tests_first": [
+     "Builder: reuse the row and place builders of placeDoorFacts.test.ts (copy them; tests do not import each other).",
+     "'a place whose stops agree 80 m away is on the list': 3 rows with stops at 25.61772 give one item with gapM 80 and orders 3.",
+     "'a place 20 m off is not on the list': stops at 25.61718 give [].",
+     "'2 stops are not enough': 2 rows at 25.61772 give [].",
+     "'the most used first': a place with 6 rows and one with 3 rows, both 80 m off, give orders [6, 3] in that order.",
+     "'a fixed pin takes the place off': the 80 m place (days 9 to 11) plus a newer place of the same customer with pin (25.61765, 85.117) on day 12 give no item with the old placeKey."
+    ],
+    "steps": [
+     "Write packages/brain/src/wrongPins.test.ts. Run it; it fails.",
+     "Write wrongPins.ts: facts = places.map(p => placeDoorFacts(p, params)); keep source 'learned' and gapM > wrongPinM; drop one when another place of the same customerKey has a later lastAt and its pin is within samePlaceM of this door; sort by orders, most first, then gapM, most first.",
+     "Add `export * from \"./wrongPins\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/wrongPins.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "Grab (2019): suspects ranked by order count, a person checks each before the fix."
+   }
+  },
+  {
+   "id": "A3-S10",
+   "title": "Count the deliveries that ended far from the pin",
+   "story": "As the owner, I want one number for how often the rider stopped far from the pin, so that I can watch it fall.",
+   "acceptance": [
+    "Given 4 door rows with gaps of 80 m, 20 m, 10 m and 60 m, when gapShare runs, then withPin is 4, over is 2 and share is 0.5.",
+    "Given one row with no pin and one row with no stop, when gapShare runs, then neither is counted in withPin.",
+    "Given no rows, when gapShare runs, then withPin is 0, over is 0 and share is null."
+   ],
+   "size": "XS",
+   "kind": "logic",
+   "app": "brain",
+   "depends_on": [
+    "A3-S05"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/gapShare.ts",
+     "packages/brain/src/gapShare.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type GapShare = { withPin: number; over: number; share: number | null }",
+     "gapShare(gaps: readonly PinGap[]): GapShare"
+    ],
+    "tests_first": [
+     "'2 of 4 over the line': gaps { metres: 80, verdict: 'off' }, { 20, 'ok' }, { 10, 'ok' }, { 60, 'off' } give deepEqual { withPin: 4, over: 2, share: 0.5 }.",
+     "'no pin and no stop are not counted': adding { null, 'no_pin' } and { null, 'no_stop' } still gives withPin 4.",
+     "'nothing to count is no answer': [] gives { withPin: 0, over: 0, share: null }."
+    ],
+    "steps": [
+     "Write packages/brain/src/gapShare.test.ts. Run it; it fails.",
+     "Write gapShare.ts: withPin = count of verdict ok or off; over = count of off; share = over / withPin, or null when withPin is 0. The line (50 m) is already inside the verdict, so no params here.",
+     "Add `export * from \"./gapShare\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/gapShare.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": ""
+   }
+  },
+  {
+   "id": "A3-S11",
+   "title": "Score the learned door against the pin",
+   "story": "As the owner, I want a test that says if the learned door is nearer to the next real stop than the pin was, so that I trust the rule before more is built on it.",
+   "acceptance": [
+    "Given a place with pin (25.61700, 85.11700), 3 older stops that agree at (25.61772, 85.11700) and a newest stop at (25.61774, 85.11700), when scoreDoors runs, then places is 1, doorBetter is 1, medianDoorM is 2 and medianPinM is 82.",
+    "Given a place with pin (25.61700, 85.11700), 3 older stops at (25.61718, 85.11700) and a newest stop on the pin itself, when scoreDoors runs, then pinBetter is 1 and doorBetter is 0.",
+    "Given a place with only 3 stops, when scoreDoors runs, then it is not scored and places is 0.",
+    "Given no place can be scored, when scoreDoors runs, then doorBetter is 0, pinBetter is 0 and both medians are null."
+   ],
+   "size": "S",
+   "kind": "eval",
+   "app": "brain",
+   "depends_on": [
+    "A3-S04",
+    "A3-S05",
+    "A3-S06",
+    "A3-S07"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/brain/src/doorScore.ts",
+     "packages/brain/src/doorScore.test.ts",
+     "packages/brain/src/index.ts"
+    ],
+    "exports": [
+     "type DoorScore = { places: number; doorBetter: number; pinBetter: number; medianDoorM: number | null; medianPinM: number | null }",
+     "scoreDoors(places: readonly DoorPlace[], params: DoorParams): DoorScore"
+    ],
+    "tests_first": [
+     "Builder: the row and place builders of placeDoorFacts.test.ts (copied).",
+     "'the learned door is nearer to the next stop than the pin': 3 older rows with stops at 25.61772 and a newest row at 25.61774 give deepEqual { places: 1, doorBetter: 1, pinBetter: 0, medianDoorM: 2, medianPinM: 82 }.",
+     "'the pin wins when the next stop is on the pin': 3 older stops at 25.61718 and a newest stop at 25.617 give pinBetter 1 and doorBetter 0.",
+     "'a place with only 3 stops is not scored': places 0.",
+     "'nothing scored': [] gives { places: 0, doorBetter: 0, pinBetter: 0, medianDoorM: null, medianPinM: null }."
+    ],
+    "steps": [
+     "Write packages/brain/src/doorScore.test.ts. Run it; it fails.",
+     "Write doorScore.ts: for each place, stops = rows mapped by doorStop (newest first, nulls dropped). Under minStops + 1 stops: skip. Hold out the newest stop; door = trueDoor(the rest); no door: skip. doorM = doorMetres(door, held), pinM = doorMetres(pin, held). doorBetter when doorM < pinM, pinBetter when pinM < doorM, a tie counts for neither. Medians from ./stats, then Math.round; null when nothing is scored.",
+     "Add `export * from \"./doorScore\";` to packages/brain/src/index.ts, in a-b-c order.",
+     "Run `npx tsx --test packages/brain/src/doorScore.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "A held-out next stop, as the replay idea of architecture.md 5.4: the rule is scored against what happened next, not against itself."
+   }
+  },
+  {
+   "id": "A3-S02",
+   "title": "Proposal: keep one door row for each delivered order",
+   "story": "As the owner, I want the server to keep the pin and the rider's last pings for each delivered order, so that the pin and the stop are joined before the pings are deleted.",
+   "acceptance": [
+    "Given the file docs/ai-plan/sql/A3/001_door_rows.sql, when a reader reads it, then it makes a table door_rows with order_id (primary key, references orders on delete cascade), pin_lat, pin_lng, fixes (jsonb list of at, lat, lng), arriving_at, delivered_at and made_at, and it has no column for the rider's id and none for the customer.",
+    "Given the file, when a reader reads it, then the fill function door_rows_fill_v1() copies the pings of the order's rider_id from windowBeforeS (45) seconds before the first order.delivered event to windowAfterS (5) seconds after, and both numbers come from the params row with key door_rules, with 45 and 5 when the row is missing.",
+    "Given the file, when a reader reads it, then orders of a kitchen or a rider with synthetic true are skipped, the insert ends with on conflict (order_id) do nothing so a second run adds no second row, and only orders delivered more than 1 minute ago and less than 2 days ago are read.",
+    "Given the file, when a reader reads it, then the table has row level security on, revoke all from public, anon and authenticated, and one pg_cron job goserve-door-rows-fill runs the fill every 15 minutes.",
+    "Given the file, when a reader reads its first lines, then they say it is a proposal, it is not applied, it holds personal data under F6, and it must be applied together with 002_door_rows_keep.sql and 003_door_rows_v1.sql; its last lines start with -- undo:."
+   ],
+   "size": "S",
+   "kind": "sql-proposal",
+   "app": "server",
+   "depends_on": [],
+   "needs_owner_yes": "apply docs/ai-plan/sql/A3/001_door_rows.sql together with 002_door_rows_keep.sql and 003_door_rows_v1.sql to the test server",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/ai-plan/sql/A3/001_door_rows.sql"
+    ],
+    "exports": [
+     "table door_rows (order_id uuid primary key references orders(id) on delete cascade, pin_lat double precision, pin_lng double precision, fixes jsonb not null default '[]', arriving_at timestamptz, delivered_at timestamptz not null, made_at timestamptz not null default now())",
+     "function door_rows_fill_v1() returns integer  // rows added; security definer; revoke execute from public, anon, authenticated",
+     "cron job goserve-door-rows-fill, '*/15 * * * *'"
+    ],
+    "tests_first": [
+     "A reader checks: the header names epic A3, story A3-S02, 'Not applied. Needs the owner's yes. Test server only.', F6, and the two partner files 002 and 003.",
+     "A reader checks: no rider id, no session_id, no name, phone or address column in door_rows.",
+     "A reader checks: pin_lat and pin_lng come from orders.drop_lat and drop_lng; arriving_at is the first order.arriving event, delivered_at the first order.delivered event.",
+     "A reader checks: the window reads params where key = 'door_rules' (newest version), fields before_s and after_s, with coalesce to 45 and 5.",
+     "A reader checks: kitchens.synthetic and riders.synthetic are false; on conflict (order_id) do nothing; create table if not exists and create or replace function, so it is safe to run twice; the -- undo: lines unschedule the job and drop the function and the table."
+    ],
+    "steps": [
+     "Write the header comment block (architecture.md 3.3).",
+     "Write the table with RLS on and revoke all. Copy the style of rider_pings (app/supabase/migrations/0024_pilot_numbers.sql:6-10).",
+     "Write door_rows_fill_v1: one insert ... select over orders o joined to the first order.delivered and order.arriving events (the same min() filter as order_stage_minutes_v1), with fixes = (select coalesce(jsonb_agg(jsonb_build_object('at', p.at, 'lat', p.lat, 'lng', p.lng) order by p.at), '[]') from rider_pings p where p.user_id = o.rider_id and p.at between d - before and d + after).",
+     "Schedule it with cron.schedule('goserve-door-rows-fill', '*/15 * * * *', 'select public.door_rows_fill_v1()'), as app/supabase/migrations/0040_prune_rider_pings.sql does.",
+     "Write the -- undo: lines. Read the file against the five acceptance lines."
+    ],
+    "web_ref": "rider_pings: app/supabase/migrations/0024_pilot_numbers.sql:6-10; events: supabase/migrations/20261124100000_order_stage_minutes.sql:9-16; synthetic: app/supabase/migrations/0028_synthetic_city.sql:5-6; cron: app/supabase/migrations/0040_prune_rider_pings.sql (all d7bd1305)."
+   }
+  },
+  {
+   "id": "A3-S03",
+   "title": "Proposal: delete door rows on time and with the account",
+   "story": "As a customer, I want my door rows gone when I delete my account, and gone after a set time, so that my place is not kept longer than promised.",
+   "acceptance": [
+    "Given the file docs/ai-plan/sql/A3/002_door_rows_keep.sql, when a reader reads it, then a settings row door_rows_keep_days starts at 30, the same 30 days the privacy page promises for rider places.",
+    "Given the file, when a reader reads it, then one nightly pg_cron job goserve-prune-door-rows runs door_rows_prune_v1(), which deletes door rows whose delivered_at is older than door_rows_keep_days.",
+    "Given the file, when a reader reads it, then a trigger on orders deletes the door row of an order when its drop_lat goes from a value to null, which is what the account purge does (purge_deleted_accounts_v2 blanks drop_lat and drop_lng), so the web purge function itself is not changed.",
+    "Given the file, when a reader reads its first lines, then they say F6 decides the number of days and that no agent applies the file."
+   ],
+   "size": "XS",
+   "kind": "sql-proposal",
+   "app": "server",
+   "depends_on": [
+    "A3-S02"
+   ],
+   "needs_owner_yes": "apply docs/ai-plan/sql/A3/002_door_rows_keep.sql to the test server with 001; a keep time longer than 30 days needs F6 and the owner's yes",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/ai-plan/sql/A3/002_door_rows_keep.sql"
+    ],
+    "exports": [
+     "settings row ('door_rows_keep_days', '30') on conflict (name) do nothing",
+     "function door_rows_prune_v1() returns integer",
+     "cron job goserve-prune-door-rows, '45 20 * * *' (02:15 India, after the ping prune at 02:00)",
+     "trigger orders_door_rows_forget after update of drop_lat on orders, for each row, when (old.drop_lat is not null and new.drop_lat is null)"
+    ],
+    "tests_first": [
+     "A reader checks: the keep days start at 30, the number of the privacy promise in app/supabase/migrations/0040_prune_rider_pings.sql:1.",
+     "A reader checks: the prune reads the settings row each run and falls back to 30 when it is missing.",
+     "A reader checks: the trigger fires only on the change from a value to null, and deletes only the row of that order.",
+     "A reader checks: the header says F6 decides the days, no agent applies the file, and it goes with 001 and 003; the -- undo: lines remove the job, the trigger, the functions and the settings row."
+    ],
+    "steps": [
+     "Write the header (architecture.md 3.3).",
+     "Write the settings row, door_rows_prune_v1 and its cron.schedule.",
+     "Write the trigger function and the trigger. Do not edit purge_deleted_accounts_v2: architecture.md 3.3 forbids a change to a function the web app calls.",
+     "Write the -- undo: lines. Read the file against the four acceptance lines."
+    ],
+    "web_ref": "Purge: supabase/migrations/20261201190000_purge_money_note.sql:17-34 (the update that blanks drop_lat, drop_lng); settings: supabase/migrations/20261029100000_settings.sql (d7bd1305)."
+   }
+  },
+  {
+   "id": "A3-S17",
+   "title": "Proposal: the admin's read of door rows",
+   "story": "As an admin, I want one server function that hands me the door rows with no person in them, so that the app can list the pins that look wrong.",
+   "acceptance": [
+    "Given the file docs/ai-plan/sql/A3/003_door_rows_v1.sql, when a reader reads it, then door_rows_v1(p_from timestamptz) starts with if not is_admin() then raise exception 'not_admin' using errcode = '42501'.",
+    "Given the file, when a reader reads it, then it answers order_id, customer_key, pin_lat, pin_lng, fixes, arriving_at and delivered_at for rows delivered at or after p_from, and customer_key is md5 of the order's session_id, never the id itself.",
+    "Given the file, when a reader reads it, then execute is revoked from public and anon and granted to authenticated only, and no name, phone or address column is in the answer."
+   ],
+   "size": "XS",
+   "kind": "sql-proposal",
+   "app": "server",
+   "depends_on": [
+    "A3-S02"
+   ],
+   "needs_owner_yes": "apply docs/ai-plan/sql/A3/003_door_rows_v1.sql to the test server, together with 001 and 002",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/ai-plan/sql/A3/003_door_rows_v1.sql"
+    ],
+    "exports": [
+     "function door_rows_v1(p_from timestamptz) returns table (order_id uuid, customer_key text, pin_lat double precision, pin_lng double precision, fixes jsonb, arriving_at timestamptz, delivered_at timestamptz)  // stable, security definer"
+    ],
+    "tests_first": [
+     "A reader checks: the is_admin() line is the first line of the body.",
+     "A reader checks: customer_key = md5(o.session_id) from a join to orders; session_id itself is not returned.",
+     "A reader checks: the answer columns match doorRowOf in A3-S12 word for word.",
+     "A reader checks: the header and the -- undo: line, as architecture.md 3.3."
+    ],
+    "steps": [
+     "Write the header.",
+     "Write the function, copying order_stage_minutes_v1 (supabase/migrations/20261124100000_order_stage_minutes.sql:3-8): stable, security definer, set search_path = public, the is_admin() line.",
+     "Write revoke and grant, then the -- undo: line. Read the file against the three acceptance lines."
+    ],
+    "web_ref": "is_admin(): app/supabase/migrations/0013_city_model.sql:26-31; the admin read shape: supabase/migrations/20261124100000_order_stage_minutes.sql:3-25 (d7bd1305)."
+   }
+  },
+  {
+   "id": "A3-S12",
+   "title": "Read the door rows for the admin",
+   "story": "As an admin, I want the app to read the door rows, so that the list of wrong pins has data.",
+   "acceptance": [
+    "Given a fake client that answers door_rows_v1 with 2 rows, when listDoorRows runs with the start 2026-11-11T00:00:00+05:30, then it returns 2 door rows, each with orderId, customerKey, pin, fixes, arrivingAt and deliveredAt.",
+    "Given the server does not have the function yet (error code PGRST202), when listDoorRows runs, then it returns null and does not throw.",
+    "Given any other server error, or a client that throws, when listDoorRows runs, then it returns null and does not throw.",
+    "Given a row whose fixes value is not a list, when listDoorRows runs, then that row has an empty list of fixes.",
+    "Given a row with pin_lat null, when listDoorRows runs, then its pin is null."
+   ],
+   "size": "S",
+   "kind": "data",
+   "app": "api-client",
+   "depends_on": [
+    "A3-S15",
+    "F1-S23"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "packages/api-client/src/brain/doorRows.ts",
+     "packages/api-client/src/brain/doorRows.test.ts",
+     "packages/api-client/src/brain/index.ts"
+    ],
+    "exports": [
+     "doorRowOf(r: { order_id: string; customer_key: string; pin_lat: number | null; pin_lng: number | null; fixes: unknown; arriving_at: string | null; delivered_at: string }): DoorRow",
+     "listDoorRows(from: string, c?: Pick<SupabaseClient, 'rpc'>): Promise<DoorRow[] | null>"
+    ],
+    "tests_first": [
+     "Fake: `const fake = (data: unknown, error: unknown = null) => ({ rpc: async (name: string, args: unknown) => { asked.push([name, args]); return { data, error }; } })`, cast `as never`.",
+     "'it asks door_rows_v1 from the start and maps 2 rows': rows { order_id: 'o1', customer_key: 'k1', pin_lat: 25.617, pin_lng: 85.117, fixes: [{ at: '2026-12-11T13:04:50+05:30', lat: 25.61772, lng: 85.117 }], arriving_at: '2026-12-11T13:01:00+05:30', delivered_at: '2026-12-11T13:05:00+05:30' } and one more; asked deepEqual [['door_rows_v1', { p_from: '2026-11-11T00:00:00+05:30' }]]; the first answer deepEqual { orderId: 'o1', customerKey: 'k1', pin: { lat: 25.617, lng: 85.117 }, fixes: [...], arrivingAt: '2026-12-11T13:01:00+05:30', deliveredAt: '2026-12-11T13:05:00+05:30' }.",
+     "'a missing function is no answer': error { code: 'PGRST202', message: 'Could not find the function' } gives null.",
+     "'any other error, or a throw, is no answer': error { code: '42501', message: 'not_admin' } gives null; an rpc that throws gives null.",
+     "'fixes that are not a list become an empty list': fixes 'x' gives fixes [].",
+     "'no pin_lat is no pin': pin_lat null gives pin null."
+    ],
+    "steps": [
+     "Write packages/api-client/src/brain/doorRows.test.ts. Run it; it fails.",
+     "Write doorRows.ts, copying the rpc and try/catch shape of fetchDoorMethods (packages/api-client/src/live.ts:192-198), but null on failure, as architecture.md 3.2: try { const { data, error } = await c.rpc('door_rows_v1', { p_from: from }); if (error || !Array.isArray(data)) return null; return data.map(doorRowOf); } catch { return null; }. Default client getClient() from ../live. Import type DoorRow from @goserve/brain. doorRowOf keeps only fixes that are objects; brain skips bad ones later.",
+     "Add `export * from \"./doorRows\";` to packages/api-client/src/brain/index.ts.",
+     "Run `npx tsx --test packages/api-client/src/brain/doorRows.test.ts`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "The read function is A3-S17 (docs/ai-plan/sql/A3/003_door_rows_v1.sql). The rpc style: packages/api-client/src/live.ts:194-210."
+   },
+   "web_ref": "The read function is A3-S17 (docs/ai-plan/sql/A3/003_door_rows_v1.sql). The rpc style: fetchDoorMethods, packages/api-client/src/live.ts:192-198."
+  },
+  {
+   "id": "A3-S13",
+   "title": "The group Pins that look wrong",
+   "story": "As an admin, I want a group named Pins that look wrong on the Numbers screen, so that I can call the customer and get the pin fixed.",
+   "acceptance": [
+    "Given 2 wrong pins, the first with 6 orders, a gap of 80 m and 4 door minutes, when the admin opens Numbers, then the group shows 2 rows and the first row's second line reads: 80 m from the pin · 6 orders · 4 min at the door.",
+    "Given 40 delivered orders with a pin and 3 of them over 50 m, when the admin opens Numbers, then the line above the rows reads: 3 of 40 orders ended more than 50 m from the pin.",
+    "Given door rows exist and no pin looks wrong, when the admin opens Numbers, then the group shows one line: No pin looks wrong.",
+    "Given rows is null (listDoorRows gave no answer), when WrongPins renders, then it renders nothing, so the Numbers screen is the same as before.",
+    "Given a wrong pin whose newest order id is 3f9a1c2e-77aa-4c1b-9d00-1234567890ab, when its row shows, then the first line reads No. 3f9a1c2e, and no customer name, phone, address text or customer key is on the row."
+   ],
+   "size": "S",
+   "kind": "screen",
+   "app": "admin-ops",
+   "depends_on": [
+    "A3-S04",
+    "A3-S05",
+    "A3-S06",
+    "A3-S09",
+    "A3-S10"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "apps/admin-ops/src/brain/WrongPins.tsx",
+     "apps/admin-ops/src/brain/WrongPins.test.tsx",
+     "apps/admin-ops/package.json"
+    ],
+    "exports": [
+     "wrongPinsView(rows: readonly DoorRow[], params?: DoorParams): { line: string; items: { key: string; first: string; second: string }[] }",
+     "const WrongPins: React.FC<{ rows: DoorRow[] | null; testID?: string }>"
+    ],
+    "tests_first": [
+     "Header: `import \"../../../../test-setup\";` and renderToStaticMarkup, as apps/admin-ops/src/screens/AdminNumbers.test.tsx:1-7.",
+     "Builder: `row(orderId, customerKey, day, stopLat, doorMin)`: pin (25.617, 85.117), 3 fixes at (stopLat, 85.117) in the last 20 seconds before delivery, arrivingAt doorMin minutes before. A good row has stopLat 25.617.",
+     "'each wrong pin reads gap, orders and door minutes': 6 rows of customer c1 at 25.61772 with door minutes 4, plus 3 rows of customer c2 at 25.61772 (another customer, so another place), give items.length 2 and items[0].second === '80 m from the pin · 6 orders · 4 min at the door'.",
+     "'the count line': 37 good rows plus 3 rows at 25.61772 give line === '3 of 40 orders ended more than 50 m from the pin'.",
+     "'no wrong pin': 3 good rows render 'No pin looks wrong' and the h2 'Pins that look wrong'.",
+     "'no answer renders nothing': renderToStaticMarkup(<WrongPins rows={null} />) === ''.",
+     "'the first line is the short order number and nothing personal': items[0].first === 'No. 3f9a1c2e' for orderId '3f9a1c2e-77aa-4c1b-9d00-1234567890ab'; the html does not include the customerKey 'c1'."
+    ],
+    "steps": [
+     "Write apps/admin-ops/src/brain/WrongPins.test.tsx. Run it; it fails.",
+     "Write WrongPins.tsx. wrongPinsView: gaps = rows.map(r => pinGap(r.pin, doorStop(r, P), P)); g = gapShare(gaps); line = `${g.over} of ${g.withPin} orders ended more than ${P.wrongPinM} m from the pin`; items from wrongPins(doorPlaces(rows, P), P): first `No. ${newestOrderId.slice(0, 8)}` (the displayId rule of packages/api-client/src/client.ts:46), second `${gapM} m from the pin · ${orders} orders` plus ` · ${doorMin} min at the door` only when doorMin is not null.",
+     "The look reuses adminLayout (apps/admin-ops/src/screens/adminLayout.ts): a.group, a.h2 'Pins that look wrong', a.metaText for the line, a.row, a.label, a.rowLabel (first line), a.rowSubMono (second line). Same as the Per kitchen group of AdminNumbers.tsx:75-86. No new look, so no frame pick is needed.",
+     "Add \"@goserve/brain\": \"*\" to apps/admin-ops/package.json dependencies if it is not there (architecture.md 2.11; needs the F1-S01 link).",
+     "Run `npx tsx --test apps/admin-ops/src/brain/WrongPins.test.tsx`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "Web has no such group. The row shape copies the Per kitchen rows of apps/admin-ops/src/screens/AdminNumbers.tsx:75-86 (a port of web app/src/screens/AdminNumbers.tsx, ac13c7ab)."
+   }
+  },
+  {
+   "id": "A3-S16",
+   "title": "Put the group on the Numbers screen",
+   "story": "As an admin, I want the group Pins that look wrong under Per kitchen on the Numbers screen, so that I see it where I already read the day's numbers.",
+   "acceptance": [
+    "Given the prop doorRows is null, when AdminNumbers renders, then its html is the same as with no doorRows prop at all.",
+    "Given doorRows holds 3 rows 80 m from one customer's pin, when AdminNumbers renders, then the html holds Pins that look wrong after Per kitchen.",
+    "Given now is 2026-12-11T00:00:00.000Z, when doorRowsFrom(now) runs, then it returns 2026-11-11T00:00:00.000Z, the start that a live build passes once to liveBrain.listDoorRows."
+   ],
+   "size": "XS",
+   "kind": "screen",
+   "app": "admin-ops",
+   "depends_on": [
+    "A3-S12",
+    "A3-S13"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "apps/admin-ops/src/screens/AdminNumbers.tsx",
+     "apps/admin-ops/src/screens/AdminNumbers.test.tsx"
+    ],
+    "exports": [
+     "AdminNumbersProps gains doorRows?: DoorRow[] | null  // given: shown as is; not given: read on a live build",
+     "doorRowsFrom(now: Date): string  // now minus 30 days, as an ISO string"
+    ],
+    "tests_first": [
+     "'no door rows leaves the screen as it was': renderToStaticMarkup with { rows: dayNumbers(orders), doorRows: null } === the html with { rows: dayNumbers(orders) }.",
+     "'door rows show the group after Per kitchen': with 3 rows of one customer whose stops are 80 m off, html.indexOf('Pins that look wrong') > html.indexOf('Per kitchen').",
+     "'the read starts 30 days back': doorRowsFrom(new Date('2026-12-11T00:00:00.000Z')) === '2026-11-11T00:00:00.000Z'."
+    ],
+    "steps": [
+     "Add the two tests to apps/admin-ops/src/screens/AdminNumbers.test.tsx (already in the root test list). Run it; the second fails.",
+     "In AdminNumbers.tsx: add the prop; a state doorRead (null at first); in a useEffect, when doorRows is undefined and apiClient.live, call liveBrain.listDoorRows(doorRowsFrom(new Date())), where doorRowsFrom(now) = new Date(now.getTime() - 30 * 86400000).toISOString().then(setDoorRead). Render <WrongPins rows={doorRows !== undefined ? doorRows : doorRead} /> right after the Per kitchen group. An app may read the clock; brain may not.",
+     "This is a parity file. Tell the developer session first, and make it one small commit on its own.",
+     "Run `npx tsx --test apps/admin-ops/src/screens/AdminNumbers.test.tsx`, then `npm test` and `npm run typecheck`."
+    ],
+    "web_ref": "apps/admin-ops/src/screens/AdminNumbers.tsx:50-90 (port of web AdminNumbers.tsx, ac13c7ab). The 30 days match door_rows_keep_days (A3-S03)."
+   }
+  },
+  {
+   "id": "A3-S14",
+   "title": "Write the pilot test for the learned door",
+   "story": "As the owner, I want the test for the learned door written down before the pilot, so that the result decides the next step, not an opinion.",
+   "acceptance": [
+    "Given docs/research/experiments.md, when the story is done, then it has one new row named A3 true door with the hypothesis, the design (scoreDoors on the pilot's door rows), the start (pilot start) and the result pending.",
+    "Given that row, when the owner reads its decision rule, then it says: build the in-app ask only when 10 or more places are scored and the learned door is nearer in 8 of every 10.",
+    "Given the file had rows before, when the story is done, then every old row is still there."
+   ],
+   "size": "XS",
+   "kind": "doc",
+   "app": "docs",
+   "depends_on": [
+    "A3-S11"
+   ],
+   "needs_owner_yes": "",
+   "buildable_now": true,
+   "why_not_now": "",
+   "impl": {
+    "files": [
+     "docs/research/experiments.md"
+    ],
+    "exports": [],
+    "tests_first": [
+     "A reader checks: the new row is named A3 true door, with hypothesis (the learned door is nearer to the next real stop than the pin), design (scoreDoors on the pilot's door rows, rule true_door@1), start (pilot start), result pending.",
+     "A reader checks: the decision rule says build the in-app ask only when places >= 10 and doorBetter / places >= 0.8; else keep counting and do not build.",
+     "A reader checks: `git diff docs/research/experiments.md` shows added lines only."
+    ],
+    "steps": [
+     "Read docs/research/experiments.md and copy the shape of its last row.",
+     "Append the A3 true door row at the end. Change no old row.",
+     "Check the diff has only + lines."
+    ],
+    "web_ref": ""
+   }
+  }
+ ],
+ "architecture": {
+  "summary": "A3 has three parts and no model. First, the server keeps one door row for each delivered order: the pin as it was and the rider's pings from 45 seconds before to 5 seconds after the door code went in, filled by a 15-minute job from rider_pings, with no rider id and no customer column (three SQL proposals, never applied by an agent). Second, plain rules in packages/brain: doorStop takes the middle value of the pings, pinGap measures it against the pin, doorPlaces groups one customer's orders by pins within 20 m, trueDoor learns a door only when 3 of the newest 5 stops agree within 30 m, placeDoorFacts gives feature 3 its door facts, wrongPins ranks the places to fix, gapShare gives the owner's one number, and scoreDoors scores the learned door against the next real stop. Third, the admin app reads the rows through door_rows_v1 (null until the owner applies the files) and shows the group Pins that look wrong on the Numbers screen, in the look of the Per kitchen rows. No pin is ever moved by code; a person calls the customer.",
+  "data": [
+   "DoorParams, DOOR_PARAMS (A3, packages/brain/src/door.params.ts): version true_door@1, windowBeforeS 45, windowAfterS 5, wrongPinM 50, samePlaceM 20, minStops 3, maxStops 5, agreeM 30.",
+   "DoorPoint, DoorFix, DoorRow, doorFixValid, doorMetres (A3, doorFix.ts). DoorRow = { orderId, customerKey, pin, fixes, arrivingAt, deliveredAt }.",
+   "DoorStop (doorStop.ts), PinGap (pinGap.ts), DoorPlace (doorPlaces.ts), DoorStopAt and TrueDoor (trueDoor.ts), DoorFacts (placeDoorFacts.ts), GapShare (gapShare.ts), DoorScore (doorScore.ts): all A3.",
+   "median (F1, stats.ts, F1-S20). minutesBetween (F1, time.ts) when it lands; not required.",
+   "Table door_rows (A3, proposal 001): order_id pk references orders on delete cascade, pin_lat, pin_lng, fixes jsonb, arriving_at, delivered_at, made_at. RLS on, closed to every app.",
+   "Function door_rows_fill_v1() and cron goserve-door-rows-fill (A3, 001). params row key door_rules { before_s: 45, after_s: 5 } (the web params table, exists).",
+   "settings row door_rows_keep_days = 30, door_rows_prune_v1(), cron goserve-prune-door-rows, trigger orders_door_rows_forget (A3, proposal 002). F6 decides any longer keep.",
+   "Function door_rows_v1(p_from) (A3, proposal 003): admin only; customer_key = md5(orders.session_id).",
+   "Read today, not changed: rider_pings (user_id, at, lat, lng), orders (drop_lat, drop_lng, rider_id, session_id), order_events (order.arriving, order.delivered), kitchens.synthetic, riders.synthetic, settings, params (web repo, d7bd1305).",
+   "listDoorRows, doorRowOf (A3, packages/api-client/src/brain/doorRows.ts). WrongPins, wrongPinsView (A3, apps/admin-ops/src/brain/WrongPins.tsx)."
+  ],
+  "flow": [
+   "1. The rider taps Arriving (order.arriving), then enters the door code; the order gets order.delivered. The phone's Kotlin service or the web app keeps writing rider_pings as today.",
+   "2. Every 15 minutes door_rows_fill_v1 finds orders delivered 1 minute to 2 days ago with no door row, skips synthetic kitchens and riders, and writes one row: the pin, the pings of the order's rider in the window, the Arriving and Delivered times.",
+   "3. Nightly, door_rows_prune_v1 deletes rows older than door_rows_keep_days (30). An account purge blanks drop_lat, and the trigger deletes that order's row.",
+   "4. The admin opens Numbers. On a live build the app calls liveBrain.listDoorRows(30 days back), which calls door_rows_v1. Null (not applied, no right, offline) shows no group.",
+   "5. WrongPins runs the brain rules on the rows: doorStop per row, pinGap per row, gapShare for the count line; doorPlaces, then wrongPins (placeDoorFacts inside, trueDoor inside that) for the list.",
+   "6. The admin sees: '3 of 40 orders ended more than 50 m from the pin', then one row per wrong pin, most used first. A person calls the customer; the customer fixes the pin. A newer place near the learned door takes the old one off the list.",
+   "7. After the pilot week, scoreDoors runs on the same rows; the result goes into the A3 true door row of docs/research/experiments.md, and its decision rule says if the in-app ask gets built."
+  ],
+  "eval": null,
+  "radar": {
+   "need": "Detect GPS stay points in a trace and take the median of repeat stops, to learn a true delivery door.",
+   "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"detect GPS stay points in a trace and take the median of repeat stops\" --limit 6 found no repos by search; then gh search repos \"stay point detection\" and \"scikit-mobility\"; then scout.py --repos scikit-mobility/scikit-mobility zhang35/StayPointDetection Turfjs/turf --limit 0 (11 Dec 2026, report in the session scratchpad, not in docs/research/repo-radar.md; the lead merges the row).",
+   "top": [
+    {
+     "repo": "Turfjs/turf",
+     "verdict": "skip",
+     "why": "Score 49. MIT, active, TypeScript. It has distance but no stay points; a new dependency for one six-line haversine, and brain may import no package."
+    },
+    {
+     "repo": "scikit-mobility/scikit-mobility",
+     "verdict": "borrow",
+     "why": "Score 0 (raw 28, no push for 930 days). Python. Its detection.stay_locations (points within a radius for a time) is the idea we cut down to one window around the door code tap."
+    },
+    {
+     "repo": "zhang35/StayPointDetection",
+     "verdict": "skip",
+     "why": "Score 0 (raw 16). No licence, no push for 6 years, Python."
+    }
+   ],
+   "decision": "Build in plain TypeScript in packages/brain: about 15 lines for doorStop and 15 for trueDoor, with F1's median. No new dependency. Borrow the stay-point idea from scikit-mobility and the median, not the mean, from Amazon and Grab. Look again only if a learned door needs a dwell-time model across many pings."
+  }
+ },
+ "status": {
+  "planner": "done",
+  "architect": "done",
+  "review": "fixed"
+ }
+}

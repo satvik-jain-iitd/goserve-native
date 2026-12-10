@@ -1,0 +1,1121 @@
+{
+  "id": "8",
+  "title": "Voice helper for kitchens",
+  "group": "roadmap",
+  "stage": "Decide",
+  "needs_model": "ears-eyes",
+  "problem": "A cook has wet or busy hands. Today the kitchen phone only rings a tone for a new order, and every other fact needs a look and a tap. A cancel, a batch to start, or a count to enter can be missed while the cook stirs a pot. Nothing with voice exists: no spoken line, no voice command, no log of what was said.",
+  "users": [
+    "kitchen cook",
+    "kitchen manager",
+    "owner"
+  ],
+  "outcome": {
+    "metric": "Share of kitchen voice commands understood right on the first try (the intent scorer of story 8-S12), on the golden set first and on real kitchen clips in the pilot.",
+    "today": "Cannot be counted. No voice is heard or spoken in any app.",
+    "target": "Build: spoken lines and the command parser pass the golden set of 60 made-up commands at 90 percent or more, with 0 wrong numbers in counts. Result: on 50 real clips from the pilot kitchen the same 90 percent holds before the owner is asked to turn the microphone on. No result is promised before the pilot."
+  },
+  "industry": [
+    {
+      "who": "Picovoice (vendor tutorial for an on-device restaurant voice helper)",
+      "what": "It splits voice into two paths. Fixed commands go through speech-to-intent with a closed list of phrases and give clean data for the till. Open questions go through free speech to text and a model, which it calls less predictable. Its page gives no accuracy or speed numbers.",
+      "source": "https://picovoice.ai/blog/restaurant-voice-assistant-python/",
+      "tier": "C",
+      "confidence": 0.5,
+      "takeaway": "Copy the split: a short closed list of kitchen commands that plain code can check, never open chat. This is a vendor page, so it only supports a choice our own golden set must test."
+    },
+    {
+      "who": "Deepgram (vendor page on voice for restaurants)",
+      "what": "It admits that general speech models get worse with kitchen noise, cross talk and accents. It says accuracy must be measured in each customer's own place during a pilot, and that the helper hands off to staff when it is unsure. It gives no error rate.",
+      "source": "https://deepgram.com/learn/restaurants-stack-audio-quality-problems",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "Trust the admission, not the sales numbers. Measure on our own kitchen clips before turning the microphone on, and keep the tap as the fallback when the helper is unsure."
+    },
+    {
+      "who": "Swiggy (its own press release with Sarvam, 2026)",
+      "what": "Swiggy added voice ordering in Indian languages for customers, with Sarvam speech models, including orders by phone call. The release gives no accuracy or usage numbers and says nothing about restaurant kitchens.",
+      "source": "https://www.swiggy.com/corporate/press-release/swiggy-partners-with-sarvam-to-bring-indias-first-multilingual-voice-led-commerce-to-food-delivery-instamart-and-dineout",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "A large Indian player picked Sarvam for Hindi voice. It proves the launch, not the quality. Sarvam stays our first hosted speech choice to test, as the decision-models report found."
+    },
+    {
+      "who": "McDonald's and IBM drive-thru voice test (news reports, June 2024)",
+      "what": "News reports say McDonald's ended a voice ordering test in over 100 drive-thrus after three years. Viral videos showed it adding wrong items and wrong counts. Reports called it too inaccurate and too costly.",
+      "source": "https://fortune.com/2024/06/17/mcdonalds-ai-order-taking-drive-thru-ends/",
+      "tier": "C",
+      "confidence": 0.7,
+      "takeaway": "The opposite view. With the Deepgram row, it says wrong numbers are the main risk. It decides nothing alone. The read-back and tap rest on our own gate of 0 wrong counts. The tap stays, and no order status changes by voice."
+    }
+  ],
+  "scope_in": [
+    "Spoken lines built by plain code: a new order, a cancelled order, and a batch to start from the cook plan of epic 5.",
+    "A speaking queue that orders the lines by urgency and never says the same line twice within a set gap.",
+    "A closed list of five kitchen commands: repeat, next batch, how much is left to cook, a left-over count, and unknown.",
+    "A text parser from a transcript to one command, with Hindi number words and a dish name matcher against today's menu.",
+    "The answer to 'how much is left to cook' from the cook plan (epic 5) and the cooked count (epic 6).",
+    "A spoken repeat-back and a tap before any count is saved.",
+    "A golden set of 60 made-up kitchen commands, a scorer, and the five numbers of the speech seat.",
+    "A proposal for a voice log table that keeps text only, never audio, and its save in api-client.",
+    "The speaker on the kitchen phone and the microphone button, after the owner's yes."
+  ],
+  "scope_out": [
+    "The cook plan itself (batches, start-by times): epic 5. This epic only reads it aloud.",
+    "The cooked and left-over count line and its save: epic 6. This epic only fills it by voice.",
+    "Saying the ready-time guess to the cook: never in this epic. Epic 2 keeps the cook's Ready tap clean as its answer key.",
+    "The new-order ring tone: it stays as it is in @goserve/native-loud-alert.",
+    "Changing an order's status by voice (Accept, Start, Ready): later, only after the pilot shows the parser is safe. The tap stays.",
+    "Open questions to a chat model: not planned. The closed command list stays.",
+    "The adviser seat, the switch, the scorecard and the undo: F4.",
+    "The staff notice for voice and how long voice text is kept: F6.",
+    "Spoken lines for the forecast (epic 1), the promise (epic 3) or the rider choice (epic 4): later, when a cook asks for them.",
+    "Keeping any audio file: never. Only the text and the command are kept.",
+    "Voice for the customer, rider or admin apps: not in this epic.",
+    "The keep time of the voice text and the keep rule for voice_lines: F6 (keep list, F6-S03). This epic proposes 30 days.",
+    "Mapping the voice count into the waste count line and saving it: epic 6 (6-S01, 6-S17, 6-S23). This epic gives VoiceCountSave only."
+  ],
+  "depends_on": [
+    "F1",
+    "F4",
+    "F6",
+    "5",
+    "6"
+  ],
+  "risks": [
+    "A kitchen is loud and the staff speak Hinglish. Design: a closed list of five commands, a golden set, then 50 real clips before the microphone is turned on.",
+    "A misheard number saves a wrong count and spoils the waste ledger. Design: every count is spoken back and saved only after a tap; 0 wrong numbers is part of the gate.",
+    "A hosted speech call needs a secret and sends staff voice to another company. Design: no call is built tonight; the seat waits for the owner's yes and the F6 staff notice; no audio is kept.",
+    "Too many spoken lines become noise and staff turn the speaker off. Design: a queue with a repeat gap of 60 seconds and lines older than 5 minutes dropped, all in params.",
+    "Speech on the phone may need a new library. Design: the speaker story waits for a radar run and names what it uses before any install."
+  ],
+  "definition_of_done": [
+    "npm test and npm run typecheck pass with the new brain tests.",
+    "The golden set of 60 made-up commands scores 90 percent or more with 0 wrong counts.",
+    "The owner can read the voice log proposal and see it keeps no audio.",
+    "The five numbers of the speech seat are written, and the seat check passes.",
+    "The speaker and the microphone stay off until the owner says yes."
+  ],
+  "stories": [
+    {
+      "id": "8-S01",
+      "title": "The numbers of the voice helper, version 1",
+      "story": "As the owner, I want every voice number in one versioned params object, so that a change is seen and can be undone.",
+      "acceptance": [
+        "Given VOICE_PARAMS version 1, when it is read, then repeatGapSec is 60, maxAgeSec is 300, confirmWaitSec is 30 and maxCount is 500.",
+        "Given VOICE_PARAMS version 1, when it is read, then language is hi-IN and version is voice_helper@1, in the agreed form <rule>@<number>.",
+        "Given VOICE_PARAMS version 1, when it is read, then maxLineChars is 120, dishesSpoken is 3, batchAheadMin is 30, minWordSim is 0.75, minDishScore is 0.5, minRightShare is 0.9 and maxWrongCounts is 0.",
+        "Given VOICE_PARAMS version 1, when its words are read, then repeat holds 'phir se', next_batch holds 'agla batch', left_to_cook holds 'kitna baaki', count holds 'bacha', and tapText is 'Samajh nahi aaya, tap karo'.",
+        "Given a copy with repeatGapSec of minus 1, when the params check runs, then it refuses it with the words repeatGapSec must be 0 or more."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voice.params.ts",
+          "packages/brain/src/voice.params.test.ts"
+        ],
+        "exports": [
+          "type VoiceWords = Readonly<{ repeat: readonly string[]; next_batch: readonly string[]; left_to_cook: readonly string[]; count: readonly string[] }>",
+          "type VoiceParams = Params & Readonly<{ language: string; repeatGapSec: number; maxAgeSec: number; confirmWaitSec: number; maxCount: number; maxLineChars: number; dishesSpoken: number; batchAheadMin: number; minWordSim: number; minDishScore: number; minRightShare: number; maxWrongCounts: number; words: VoiceWords; tapText: string }>",
+          "const VOICE_PARAMS: VoiceParams  // Object.freeze, version \"voice_helper@1\"; words: repeat ['phir se','dobara','repeat','again'], next_batch ['agla batch','next batch'], left_to_cook ['kitna baaki','kitna bacha hai banana','how much left'], count ['bacha','bache','left']",
+          "checkVoiceParams(p: VoiceParams): string | null  // first problem in plain words, null when good"
+        ],
+        "tests_first": [
+          "'the first numbers are version 1': VOICE_PARAMS.repeatGapSec 60, maxAgeSec 300, confirmWaitSec 30, maxCount 500, language 'hi-IN', version 'voice_helper@1'",
+          "'the limits of lines, dishes and the gate': maxLineChars 120, dishesSpoken 3, batchAheadMin 30, minWordSim 0.75, minDishScore 0.5, minRightShare 0.9, maxWrongCounts 0",
+          "'the words': VOICE_PARAMS.words.repeat includes 'phir se'; next_batch includes 'agla batch'; left_to_cook includes 'kitna baaki'; count includes 'bacha'; tapText is 'Samajh nahi aaya, tap karo'",
+          "'the version has the agreed form': assert.match(VOICE_PARAMS.version, PARAMS_VERSION) (from ./params, F2-S02)",
+          "'a minus gap is refused': checkVoiceParams({ ...VOICE_PARAMS, repeatGapSec: -1 }) is 'repeatGapSec must be 0 or more'; checkVoiceParams(VOICE_PARAMS) is null; minRightShare 1.2 gives 'minRightShare must be 0 to 1'; version 'voice-v1' gives 'version must look like voice_helper@1'"
+        ],
+        "steps": [
+          "Write packages/brain/src/voice.params.test.ts with the five tests (node:test, assert/strict, architecture 2.8). Run it and see it fail.",
+          "Write the VoiceParams type by hand, not typeof (architecture 2.5). Object.freeze the object, its words object and each word list.",
+          "checkVoiceParams: version against PARAMS_VERSION first; then each whole-number field (repeatGapSec, maxAgeSec, confirmWaitSec, maxCount, maxLineChars, dishesSpoken, batchAheadMin, maxWrongCounts) must be 0 or more, '<field> must be 0 or more'; then minWordSim, minDishScore, minRightShare must be 0 to 1, '<field> must be 0 to 1'. First problem wins.",
+          "Word lists are lower case, one space between words. A change of any number or word is a new version (voice_helper@2) in one commit that touches only this file and its test. The undo is the revert.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voice.params\";",
+          "Run npx tsx --test packages/brain/src/voice.params.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture.md 2.5 (versioned params); pattern of 6-S02 waste.params.ts"
+      }
+    },
+    {
+      "id": "8-S02",
+      "title": "The shape of one spoken line and its check",
+      "story": "As a cook, I want each spoken line to be short and clear, so that I hear it in one go over the noise.",
+      "acceptance": [
+        "Given a line of kind cancelled with the text 'Order 1043 cancel. Cooking band karo.' at 12:05, when it is checked, then it is accepted (the answer is null).",
+        "Given a line with empty text, or text of only spaces, when it is checked, then it is refused with the words text is empty.",
+        "Given a line with 121 characters and maxLineChars 120, when it is checked, then it is refused with the words text is over 120 characters; a line of exactly 120 characters is accepted.",
+        "Given a line of kind 'weather', when it is checked, then it is refused with the words kind must be new_order, cancelled, start_batch or answer (answer is the spoken reply of 8-S09 and 8-S10)."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceLine.ts",
+          "packages/brain/src/voiceLine.test.ts"
+        ],
+        "exports": [
+          "type VoiceLineKind = \"answer\" | \"cancelled\" | \"new_order\" | \"start_batch\"",
+          "const VOICE_LINE_KINDS: readonly VoiceLineKind[]  // in urgency order: answer, cancelled, new_order, start_batch",
+          "type VoiceLine = { kind: VoiceLineKind; key: string; text: string; madeAt: IsoTime; orderId?: string }  // key: the same fact gives the same key, for the repeat gap",
+          "voiceLineProblem(line: VoiceLine, params: VoiceParams): string | null"
+        ],
+        "tests_first": [
+          "Builder: line(o: Partial<VoiceLine> = {}) gives { kind: 'cancelled', key: 'cancelled:o1', text: 'Order 1043 cancel. Cooking band karo.', madeAt: at('12:05'), orderId: 'o1' } with o on top (the at() helper: const at = (hm: string, d = \"12\") => new Date(`2026-12-${d}T${hm}:00+05:30`).toISOString();)",
+          "'a short cancel line is good': voiceLineProblem(line(), VOICE_PARAMS) is null",
+          "'empty text is refused': text '' and text '   ' each give 'text is empty'",
+          "'a long line is refused': text 'a'.repeat(121) gives 'text is over 120 characters'; 'a'.repeat(120) gives null",
+          "'an unknown kind is refused': kind 'weather' as never gives 'kind must be new_order, cancelled, start_batch or answer'",
+          "'the kinds are in urgency order': VOICE_LINE_KINDS deepEquals ['answer', 'cancelled', 'new_order', 'start_batch']"
+        ],
+        "steps": [
+          "Write voiceLine.test.ts with the tests above. Run it and see it fail.",
+          "Write the types and voiceLineProblem: kind first, then empty (after trim), then length against params.maxLineChars, with the number in the words. IsoTime is a type import from ./time (F1-S18), VoiceParams from ./voice.params.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceLine\";",
+          "Run npx tsx --test packages/brain/src/voiceLine.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S03",
+      "title": "Words for a new order and a cancelled order",
+      "story": "As a cook, I want the phone to say what a new order holds and which order is cancelled, so that I know without looking.",
+      "acceptance": [
+        "Given ticket 1043 with 2 Dal Tadka and 3 Roti, when the new-order line is made, then the text is 'Naya order 1043: 2 Dal Tadka, 3 Roti' and the kind is new_order.",
+        "Given ticket 1043 with 9 different dishes and dishesSpoken 3, when the new-order line is made, then it names the first 3 and ends with 'aur 6 aur'.",
+        "Given ticket 1043 is cancelled, when the cancel line is made, then the text is 'Order 1043 cancel. Cooking band karo.' and the kind is cancelled.",
+        "Given the same order, when either line is made, then the line holds no customer name, phone or address, because the input type VoiceTicket has only the order id, the ticket number and the dish names and counts."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceOrderLines.ts",
+          "packages/brain/src/voiceOrderLines.test.ts"
+        ],
+        "exports": [
+          "type VoiceTicket = { orderId: string; ticketNo: string; items: { name: string; quantity: number }[] }  // the kitchen app maps an Order: ticketNo = displayId, as KitchenScreen ticketNo()",
+          "voiceNewOrderLine(t: VoiceTicket, at: IsoTime, params: VoiceParams): VoiceLine  // key 'new_order:<orderId>'",
+          "voiceCancelLine(t: VoiceTicket, at: IsoTime): VoiceLine  // key 'cancelled:<orderId>'"
+        ],
+        "tests_first": [
+          "Builder: ticket(items) gives { orderId: 'o1', ticketNo: '1043', items }",
+          "'a new order says each dish and its count': voiceNewOrderLine(ticket([{ name: 'Dal Tadka', quantity: 2 }, { name: 'Roti', quantity: 3 }]), at('12:00'), VOICE_PARAMS) deepEquals { kind: 'new_order', key: 'new_order:o1', text: 'Naya order 1043: 2 Dal Tadka, 3 Roti', madeAt: at('12:00'), orderId: 'o1' }",
+          "'a long order names 3 dishes and counts the rest': 9 items named D1 to D9, quantity 1 each, give text 'Naya order 1043: 1 D1, 1 D2, 1 D3 aur 6 aur'",
+          "'a cancel says stop cooking': voiceCancelLine(ticket([]), at('12:05')) deepEquals { kind: 'cancelled', key: 'cancelled:o1', text: 'Order 1043 cancel. Cooking band karo.', madeAt: at('12:05'), orderId: 'o1' }",
+          "'no personal field can enter': a ticket object with extra fields customerName 'A', customerPhone '9999999999' (cast as never) gives texts that do not contain 'A ' or '9999' and lines whose keys are only kind, key, text, madeAt, orderId",
+          "'each line passes the line check': voiceLineProblem of both lines above is null"
+        ],
+        "steps": [
+          "Write voiceOrderLines.test.ts with the tests above (the at() helper: const at = (hm: string, d = \"12\") => new Date(`2026-12-${d}T${hm}:00+05:30`).toISOString();). Run it and see it fail.",
+          "Write VoiceTicket and the two makers. Build each line from named fields only; never spread the ticket. Text of a dish is `${quantity} ${name}`, joined by ', '; when items are more than params.dishesSpoken, add ` aur ${rest} aur`.",
+          "Ponytail: a very long dish name could pass 120 characters; the speaker story checks each line with voiceLineProblem and skips a bad one.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceOrderLines\";",
+          "Run npx tsx --test packages/brain/src/voiceOrderLines.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "apps/kitchen/src/screens/KitchenScreen.tsx:112 ticketNo (displayId first) and :46 cancelLine (the screen's own cancel words, kept as they are)"
+      }
+    },
+    {
+      "id": "8-S04",
+      "title": "Words for a batch to start, from the cook plan",
+      "story": "As a cook, I want the phone to tell me which batch to start and by when, so that the food is ready before the rush.",
+      "acceptance": [
+        "Given a cook plan wave of 20 Dal Tadka with start-by 11:40 on 12 Dec 2026, when the line is made at 11:20, then the text is '11:40 tak Dal Tadka ke 20 plate shuru karo' and the kind is start_batch.",
+        "Given a plan with 3 waves starting by 11:10, 11:30 and 12:40, when the lines are made at 11:00 with batchAheadMin 30, then only the waves that start by 11:30 or earlier get a line (two lines).",
+        "Given a plan with no waves, when the lines are made, then the list is empty.",
+        "Given a wave that starts by 00:10 on 13 Dec, when the line is made, then the time is said in India time as 00:10."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "8-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceBatchLines.ts",
+          "packages/brain/src/voiceBatchLines.test.ts"
+        ],
+        "exports": [
+          "type VoiceBatchIn = { dishId: string; dishName: string; portions: number; startBy: IsoTime }  // a CookLine of 5-S08 fits as it is",
+          "voiceBatchLines(waves: readonly VoiceBatchIn[], now: IsoTime, params: VoiceParams): VoiceLine[]  // key 'start_batch:<dishId>:<startBy>', madeAt now, in startBy order"
+        ],
+        "tests_first": [
+          "'a wave is said with its start-by time': voiceBatchLines([{ dishId: 'd-dal', dishName: 'Dal Tadka', portions: 20, startBy: at('11:40') }], at('11:20'), VOICE_PARAMS) deepEquals [{ kind: 'start_batch', key: 'start_batch:d-dal:' + at('11:40'), text: '11:40 tak Dal Tadka ke 20 plate shuru karo', madeAt: at('11:20') }]",
+          "'only waves inside the look-ahead': waves at 11:10, 11:30, 12:40 and now at('11:00') give 2 lines, the 11:10 one first",
+          "'no waves, no lines': voiceBatchLines([], at('11:00'), VOICE_PARAMS) deepEquals []",
+          "'the time is India time across midnight': a wave at at('00:10','13') made at at('23:50') gives text starting '00:10 tak'"
+        ],
+        "steps": [
+          "Write voiceBatchLines.test.ts with the tests above (the at() helper: const at = (hm: string, d = \"12\") => new Date(`2026-12-${d}T${hm}:00+05:30`).toISOString();). Run it and see it fail.",
+          "Write the type and the function. Keep a wave when Date.parse(startBy) <= Date.parse(now) + batchAheadMin * 60000. India clock: new Date(Date.parse(startBy) + 330 * 60000).toISOString().slice(11, 16) (architecture 2.6: a fixed shift of 330 minutes). If F1's time.ts already exports an hh:mm helper, use it.",
+          "Do not import cookPlan.ts: the local type keeps this story free of 5-S08. The kitchen screen passes CookPlanChose.lines.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceBatchLines\";",
+          "Run npx tsx --test packages/brain/src/voiceBatchLines.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "5-S08 CookLine (dishId, dishName, portions, startBy)"
+      }
+    },
+    {
+      "id": "8-S05",
+      "title": "The speaking queue",
+      "story": "As a cook, I want the most urgent line first and no line said again and again, so that I keep listening.",
+      "acceptance": [
+        "Given a start_batch line, a new_order line and a cancelled line waiting at 12:00, when the next line is picked, then the cancelled line comes first, then new_order, then start_batch (an answer line beats all three).",
+        "Given the line with key cancelled:o1 was said at 12:00:00, when the same key waits at 12:00:40 with repeatGapSec 60, then it is not picked; at 12:01:00 it is picked.",
+        "Given a new_order line made at 12:00, when the next line is picked at 12:06 with maxAgeSec 300, then it is not picked and it is in the dropped list.",
+        "Given an empty queue, when the next line is picked, then next is null and dropped is empty."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "8-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceQueue.ts",
+          "packages/brain/src/voiceQueue.test.ts"
+        ],
+        "exports": [
+          "type VoiceSaid = { key: string; at: IsoTime }",
+          "type VoiceNext = { next: VoiceLine | null; dropped: VoiceLine[] }",
+          "voiceNext(waiting: readonly VoiceLine[], said: readonly VoiceSaid[], now: IsoTime, params: VoiceParams): VoiceNext  // pure; the caller removes next and dropped from its list"
+        ],
+        "tests_first": [
+          "Builder: line(kind, key, hm) gives a VoiceLine with text 'x', madeAt at(hm)",
+          "'the most urgent kind first': waiting [start_batch, new_order, cancelled] at 12:00 gives next.kind 'cancelled'; without it, 'new_order'; then 'start_batch'; adding an answer line gives 'answer'",
+          "'the same key is not said again inside the gap': said [{ key: 'cancelled:o1', at: at('12:00:00') }] and now at('12:00:40') gives next null; now at('12:01:00') gives the line",
+          "'an old line is dropped': a new_order line made at('12:00') and now at('12:06') gives next null and dropped [that line]",
+          "'an empty queue': voiceNext([], [], at('12:00'), VOICE_PARAMS) deepEquals { next: null, dropped: [] }",
+          "'the same kind goes oldest first': two new_order lines made 12:01 and 12:00 give the 12:00 one"
+        ],
+        "steps": [
+          "Write voiceQueue.test.ts with the tests above (the at() helper with seconds: const at = (hms: string, d = \"12\") => new Date(`2026-12-${d}T${hms.length === 5 ? hms + ':00' : hms}+05:30`).toISOString();). Run it and see it fail.",
+          "Write voiceNext: drop lines with now - madeAt > maxAgeSec; skip lines whose key was said less than repeatGapSec ago (the newest said time of that key); sort the rest by VOICE_LINE_KINDS index, then madeAt; next is the first or null.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceQueue\";",
+          "Run npx tsx --test packages/brain/src/voiceQueue.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S06",
+      "title": "Hindi and English number words to a number",
+      "story": "As a cook, I want to say a count in Hindi or English words, so that I can speak the way I talk.",
+      "acceptance": [
+        "Given the word 'paanch', when it is read, then the number is 5; 'panch' also gives 5.",
+        "Given the words 'bees', 'twelve' and '12', when each is read, then the numbers are 20, 12 and 12.",
+        "Given the word 'tadka', or an empty word, when it is read, then the answer is null.",
+        "Given the words 'sau' and 'hundred', when each is read, then the number is 100."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceNumber.ts",
+          "packages/brain/src/voiceNumber.test.ts"
+        ],
+        "exports": [
+          "const VOICE_NUMBER_WORDS: Readonly<Record<string, number>>  // Hindi 1 to 20, 25, 30, 40, 50, 100 with common spellings; English one to twenty, thirty, forty, fifty, hundred",
+          "voiceNumberOf(word: string): number | null"
+        ],
+        "tests_first": [
+          "'Hindi number words': 'paanch' 5, 'panch' 5, 'bees' 20, 'das' 10, 'ek' 1",
+          "'English words and digits': 'twelve' 12, '12' 12, 'Twelve' 12",
+          "'big words': 'sau' 100, 'hundred' 100",
+          "'not a number': 'tadka', '', '12.5' and '-3' each give null"
+        ],
+        "steps": [
+          "Write voiceNumber.test.ts with the tests above. Run it and see it fail.",
+          "Write the table by hand: ek, do, teen, char/chaar, paanch/panch, chhe/chah, saat, aath, nau, das, gyarah, barah, terah, chaudah, pandrah, solah, satrah, atharah, unnis, bees, pachchis, tees, chalis, pachas, sau; and one to twenty, thirty, forty, fifty, hundred.",
+          "voiceNumberOf: trim and lower case; /^\\d{1,4}$/ gives Number(word); else the table, else null. Compound words (ikkis, bawan) are not in v1; the golden set will show if they are needed.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceNumber\";",
+          "Run npx tsx --test packages/brain/src/voiceNumber.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S07",
+      "title": "Match a spoken dish name to today's menu",
+      "story": "As a cook, I want 'daal tadka' to mean Dal Tadka, so that a small slip still finds the right dish.",
+      "acceptance": [
+        "Given the menu Dal Tadka, Jeera Rice and Roti, when 'daal tadka' is matched, then the dish is Dal Tadka.",
+        "Given the same menu, when 'paneer' is matched, then the answer is null.",
+        "Given the menu Aloo Paratha and Aloo Gobi, when 'aloo' is matched, then the answer is null because two dishes are equally close.",
+        "Given the same first menu, when 'jeera' is matched with minDishScore 0.5, then the dish is Jeera Rice (half its words heard is enough)."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceDish.ts",
+          "packages/brain/src/voiceDish.test.ts"
+        ],
+        "exports": [
+          "type VoiceDish = { dishId: string; name: string }",
+          "voiceWordOf(w: string): string  // lower case; 'aa' to 'a', 'ee' to 'i', 'oo' to 'u'",
+          "voiceDishOf(heard: string, menu: readonly VoiceDish[], params: VoiceParams): VoiceDish | null"
+        ],
+        "tests_first": [
+          "Menu: [{ dishId: 'd-dal', name: 'Dal Tadka' }, { dishId: 'd-jeera', name: 'Jeera Rice' }, { dishId: 'd-roti', name: 'Roti' }]",
+          "'a small slip still finds the dish': voiceDishOf('daal tadka', menu, VOICE_PARAMS) deepEquals { dishId: 'd-dal', name: 'Dal Tadka' }; 'dal tarka' also gives d-dal",
+          "'a dish not on the menu is null': 'paneer' gives null",
+          "'a tie is null': menu Aloo Paratha (d-ap) and Aloo Gobi (d-ag), 'aloo' gives null",
+          "'half the words is enough': 'jeera' gives d-jeera; 'rice' gives d-jeera",
+          "'spelling is folded': voiceWordOf('Daal') is 'dal'; voiceWordOf('Aloo') is 'alu'; voiceWordOf('Jeera') is 'jira'"
+        ],
+        "steps": [
+          "Write voiceDish.test.ts with the tests above. Run it and see it fail.",
+          "Word likeness = 1 - (edit distance / longer length), on voiceWordOf of both words. Write the edit distance in the file (about 10 lines, two rows of numbers). No new dependency.",
+          "A dish score = the share of the dish's words that have a heard word with likeness >= params.minWordSim. Best score wins when it is >= params.minDishScore and no other dish has the same score; else null.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceDish\";",
+          "Run npx tsx --test packages/brain/src/voiceDish.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S08",
+      "title": "A transcript to one kitchen command",
+      "story": "As a cook, I want my words turned into one of five commands, so that the phone does only what I asked.",
+      "acceptance": [
+        "Given the text 'phir se bolo', when it is parsed, then the command is repeat.",
+        "Given the text 'dal tadka kitna baaki' and today's menu, when it is parsed, then the command is left_to_cook with dish Dal Tadka.",
+        "Given the text 'dal tadka paanch bacha', when it is parsed, then the command is count with dish Dal Tadka and left 5.",
+        "Given the text 'agla batch', when it is parsed, then the command is next_batch.",
+        "Given the text 'kal milte hain', or 'paanch bacha' with no dish, when it is parsed, then the command is unknown."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "8-S06",
+        "8-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceCommand.ts",
+          "packages/brain/src/voiceCommand.test.ts"
+        ],
+        "exports": [
+          "type VoiceCommand = { cmd: \"repeat\" } | { cmd: \"next_batch\" } | { cmd: \"left_to_cook\"; dishId: string; dishName: string } | { cmd: \"count\"; dishId: string; dishName: string; left: number } | { cmd: \"unknown\" }",
+          "type VoiceCommandName = VoiceCommand[\"cmd\"]",
+          "voiceCommandOf(text: string, menu: readonly VoiceDish[], params: VoiceParams): VoiceCommand  // pure; never throws; unknown when unsure"
+        ],
+        "tests_first": [
+          "Menu as in voiceDish.test.ts",
+          "'repeat': 'phir se bolo' and 'Phir se!' give { cmd: 'repeat' }",
+          "'how much is left to cook': 'dal tadka kitna baaki' gives { cmd: 'left_to_cook', dishId: 'd-dal', dishName: 'Dal Tadka' }",
+          "'a count': 'dal tadka paanch bacha' gives { cmd: 'count', dishId: 'd-dal', dishName: 'Dal Tadka', left: 5 }; 'roti 12 left' gives roti, 12",
+          "'next batch': 'agla batch' gives { cmd: 'next_batch' }",
+          "'unknown': 'kal milte hain', 'paanch bacha' (no dish) and '' each give { cmd: 'unknown' }"
+        ],
+        "steps": [
+          "Write voiceCommand.test.ts with the tests above. Run it and see it fail.",
+          "Clean the text: lower case, drop all but letters, digits and spaces, one space between words.",
+          "A phrase matches when its words appear in the cleaned text as whole words, side by side (so 'left' does not match 'leftover').",
+          "In this order: a repeat phrase from params.words gives repeat; a next_batch phrase gives next_batch; a word with voiceNumberOf not null plus a count word gives count, when the rest (the text without the number word and the count words) finds a dish by voiceDishOf; a left_to_cook phrase plus a dish gives left_to_cook; else unknown.",
+          "No order status ever changes by voice (scope_out). The parser only answers one of the five commands.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceCommand\";",
+          "Run npx tsx --test packages/brain/src/voiceCommand.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "Industry row 1 (Picovoice): a closed command list checked by code"
+      }
+    },
+    {
+      "id": "8-S09",
+      "title": "The answer to 'how much is left to cook'",
+      "story": "As a cook, I want to ask how many plates of a dish are still to cook today, so that I do not stop to read the plan.",
+      "acceptance": [
+        "Given a plan of 20 Dal Tadka today and 12 cooked so far, when the answer is made, then the text is 'Dal Tadka: 8 plate baaki' and the kind is answer.",
+        "Given a plan of 20 and 22 cooked, when the answer is made, then the text is 'Dal Tadka: plan poora'.",
+        "Given no plan line for Roti, when the answer is made, then the text is 'Roti ka plan nahi hai'."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceLeftToCook.ts",
+          "packages/brain/src/voiceLeftToCook.test.ts"
+        ],
+        "exports": [
+          "voiceLeftToCookLine(dishName: string, planned: number | null, cooked: number, now: IsoTime): VoiceLine  // kind 'answer', key 'answer:left_to_cook:<dishName>'"
+        ],
+        "tests_first": [
+          "'the plates still to cook': voiceLeftToCookLine('Dal Tadka', 20, 12, at('12:00')) deepEquals { kind: 'answer', key: 'answer:left_to_cook:Dal Tadka', text: 'Dal Tadka: 8 plate baaki', madeAt: at('12:00') }",
+          "'more cooked than planned is plan done': ('Dal Tadka', 20, 22) and ('Dal Tadka', 20, 20) give text 'Dal Tadka: plan poora'",
+          "'no plan line': ('Roti', null, 0) gives text 'Roti ka plan nahi hai'"
+        ],
+        "steps": [
+          "Write voiceLeftToCook.test.ts with the tests above (the at() helper: const at = (hm: string, d = \"12\") => new Date(`2026-12-${d}T${hm}:00+05:30`).toISOString();). Run it and see it fail.",
+          "Write the one function. The caller sums CookPlanChose.lines portions of the dish (5-S08) for planned, and the cooked count of epic 6 (the latest count of 6-S26) for cooked; it passes null when the dish has no line.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceLeftToCook\";",
+          "Run npx tsx --test packages/brain/src/voiceLeftToCook.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "5-S08 CookLine.portions; 6-S01 WasteLine.cooked"
+      }
+    },
+    {
+      "id": "8-S10",
+      "title": "A spoken count waits for a yes",
+      "story": "As a kitchen manager, I want a voice count to be read back and saved only after a tap, so that a misheard number never enters the ledger.",
+      "acceptance": [
+        "Given the command count Dal Tadka 5 at 21:00, when it is turned into a pending count, then the read-back text is 'Dal Tadka 5 bacha. Sahi hai?' and nothing is saved yet.",
+        "Given that pending count, when the yes tap comes at 21:00:20 with confirmWaitSec 30, then a count for Dal Tadka with left 5, heard at 21:00:00 and confirmed at 21:00:20, is made for saving.",
+        "Given that pending count, when the tap comes at 21:00:31, then the answer is null: it is dropped and nothing is saved.",
+        "Given the command count Dal Tadka 900 with maxCount 500, when it is turned into a pending count, then it is refused with the words count is over 500."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "8-S02",
+        "8-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voicePending.ts",
+          "packages/brain/src/voicePending.test.ts"
+        ],
+        "exports": [
+          "type VoicePending = { dishId: string; dishName: string; left: number; heardAt: IsoTime; readBack: VoiceLine }  // readBack kind 'answer'",
+          "type VoiceCountSave = { dishId: string; dishName: string; left: number; heardAt: IsoTime; confirmedAt: IsoTime }  // the count sheet of 6-S23 puts left into its WasteLine; the save is epic 6's",
+          "voicePendingOf(c: Extract<VoiceCommand, { cmd: \"count\" }>, at: IsoTime, params: VoiceParams): { ok: true; pending: VoicePending } | { ok: false; why: string }",
+          "voiceConfirmOf(p: VoicePending, tapAt: IsoTime, params: VoiceParams): VoiceCountSave | null"
+        ],
+        "tests_first": [
+          "'a count is read back first': voicePendingOf({ cmd: 'count', dishId: 'd-dal', dishName: 'Dal Tadka', left: 5 }, at('21:00:00'), VOICE_PARAMS) is ok, readBack.text 'Dal Tadka 5 bacha. Sahi hai?', readBack.key 'answer:count:d-dal'",
+          "'a yes in time makes the count': voiceConfirmOf(pending, at('21:00:20'), VOICE_PARAMS) deepEquals { dishId: 'd-dal', dishName: 'Dal Tadka', left: 5, heardAt: at('21:00:00'), confirmedAt: at('21:00:20') }; at('21:00:30') also works",
+          "'a late tap is dropped': voiceConfirmOf(pending, at('21:00:31'), VOICE_PARAMS) is null",
+          "'too many is refused': left 900 gives { ok: false, why: 'count is over 500' }; left -1 or 2.5 gives { ok: false, why: 'count must be a whole number, 0 or more' }"
+        ],
+        "steps": [
+          "Write voicePending.test.ts with the tests above (the at() helper with seconds of 8-S05). Run it and see it fail.",
+          "Write the two functions. The number is checked again here, because a count must never pass on trust. A tap before heardAt gives null too.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voicePending\";",
+          "Run npx tsx --test packages/brain/src/voicePending.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "Industry row 4 (McDonald's) and our gate of 0 wrong counts: no count without a read-back and a tap"
+      }
+    },
+    {
+      "id": "8-S21",
+      "title": "What the phone says back to a command",
+      "story": "As a cook, I want each command to get one short spoken answer, so that I know the phone heard me.",
+      "acceptance": [
+        "Given the last said line 'Order 1043 cancel. Cooking band karo.', when the command repeat comes at 12:02, then the reply has the same text, kind answer and key 'answer:repeat:' plus the time; with nothing said yet, the reply is null.",
+        "Given batch lines for Dal Tadka at 11:40 and Roti at 12:10, when next_batch comes, then the reply text is '11:40 tak Dal Tadka ke 20 plate shuru karo'; with no batch lines, the text is 'Abhi koi batch nahi'.",
+        "Given left_to_cook for d-dal with planned 20 and cooked 12, when the reply is made, then the text is 'Dal Tadka: 8 plate baaki'.",
+        "Given the command unknown, when the reply is made, then the text is 'Samajh nahi aaya, tap karo' and the key is 'answer:tap'; given a count, the reply is null because 8-S10 makes the read-back."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S02",
+        "8-S08",
+        "8-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceReply.ts",
+          "packages/brain/src/voiceReply.test.ts"
+        ],
+        "exports": [
+          "type VoiceReplyContext = { lastSaid: VoiceLine | null; batches: readonly VoiceLine[]; planned: Readonly<Record<string, number>>; cooked: Readonly<Record<string, number>> }  // batches: the output of voiceBatchLines, in startBy order; keys of planned and cooked are dish ids",
+          "voiceReplyOf(c: VoiceCommand, ctx: VoiceReplyContext, now: IsoTime, params: VoiceParams): VoiceLine | null  // pure; kind 'answer'"
+        ],
+        "tests_first": [
+          "'repeat says the last line again': lastSaid a cancelled line with text 'Order 1043 cancel. Cooking band karo.'; voiceReplyOf({ cmd: 'repeat' }, ctx, at('12:02'), VOICE_PARAMS) deepEquals { kind: 'answer', key: 'answer:repeat:' + at('12:02'), text: 'Order 1043 cancel. Cooking band karo.', madeAt: at('12:02') }; lastSaid null gives null",
+          "'next batch says the first batch line': batches [Dal Tadka 11:40 line, Roti 12:10 line] gives text '11:40 tak Dal Tadka ke 20 plate shuru karo', key 'answer:next_batch:' + at('12:02'); batches [] gives text 'Abhi koi batch nahi'",
+          "'left to cook uses the plan and the count': { cmd: 'left_to_cook', dishId: 'd-dal', dishName: 'Dal Tadka' } with planned { 'd-dal': 20 } and cooked { 'd-dal': 12 } gives text 'Dal Tadka: 8 plate baaki'; planned {} gives 'Dal Tadka ka plan nahi hai'",
+          "'unknown says tap, a count says nothing here': { cmd: 'unknown' } gives { kind: 'answer', key: 'answer:tap', text: 'Samajh nahi aaya, tap karo', madeAt: at('12:02') }; a count command gives null"
+        ],
+        "steps": [
+          "Write voiceReply.test.ts with the tests above (the at() helper of 8-S03). Run it and see it fail.",
+          "Write voiceReplyOf as one switch on c.cmd. left_to_cook calls voiceLeftToCookLine(dishName, planned[dishId] ?? null, cooked[dishId] ?? 0, now) (8-S09). unknown uses params.tapText. The words 'Abhi koi batch nahi' are a const in this file, like 'plan poora' in 8-S09.",
+          "The repeat and next_batch keys carry the time, so the queue's repeat gap never blocks a cook who asks again.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceReply\";",
+          "Run npx tsx --test packages/brain/src/voiceReply.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S11",
+      "title": "The golden set of 60 made-up kitchen commands",
+      "story": "As the owner, I want a fixed set of made-up commands with the right answer for each, so that any parser or speech model is tested the same way.",
+      "acceptance": [
+        "Given the golden set file, when it is loaded, then it has 60 cases: 10 each of repeat, next_batch, left_to_cook, count and unknown, and 10 with a missing or misspelt word.",
+        "Given each count case, when it is read, then it names the dish id and the exact number expected.",
+        "Given the golden set, when it is checked for personal data, then no case holds a name, phone number or address (no run of 6 digits, no '@', no road or street word).",
+        "Given each case, when it is read, then madeUp is true and its dish ids are on the golden menu."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "8-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/voiceCommand.golden.ts",
+          "packages/brain/src/voiceCommandGolden.test.ts"
+        ],
+        "exports": [
+          "type VoiceGoldenGroup = VoiceCommandName | \"noisy\"",
+          "type VoiceGoldenCase = { id: string; text: string; want: VoiceCommand; group: VoiceGoldenGroup; madeUp: true }",
+          "const VOICE_GOLDEN_MENU: readonly VoiceDish[]  // Dal Tadka, Jeera Rice, Roti, Aloo Paratha, Aloo Gobi, Paneer Butter Masala",
+          "const VOICE_GOLDEN: readonly VoiceGoldenCase[]  // a top comment: 'golden v0, 11 Dec 2026, made up, 8-S11'; ids vg01 to vg60"
+        ],
+        "tests_first": [
+          "'60 cases, 10 a group': VOICE_GOLDEN.length is 60; each of repeat, next_batch, left_to_cook, count, unknown and noisy has 10",
+          "'a count names the dish and the number': every case with want.cmd 'count' has a dishId on VOICE_GOLDEN_MENU and Number.isInteger(left)",
+          "'no personal text': no text matches /\\d{6,}/, /@/ or /\\b(road|rd|street|nagar|sector|lane|gali)\\b/i",
+          "'all made up, ids unique': every madeUp is true; new Set(ids).size is 60"
+        ],
+        "steps": [
+          "Write the test at packages/brain/src/voiceCommandGolden.test.ts (the test glob does not reach golden/). Run it and see it fail.",
+          "Write the 60 cases by hand, in Hinglish the way a cook talks: 'phir se bolo', 'dobara batao', 'agla batch kya hai', 'dal tadka kitna baaki', 'roti bees bache', 'jeera rice das left'. Unknown: 'kal milte hain', 'gas band karo'. Noisy: 'daal tarka paach bacha', 'agla bach', 'aloo kitna baaki' (want unknown: a tie).",
+          "Write the cases before you run the parser on them. Never change a case to fit the parser.",
+          "Run npx tsx --test packages/brain/src/voiceCommandGolden.test.ts, then npm test and npm run typecheck. No index line: a golden file is imported by path."
+        ],
+        "web_ref": "Same layout as A5-S07 (golden/ratingComment.golden.ts)"
+      }
+    },
+    {
+      "id": "8-S12",
+      "title": "The command scorer and its gate",
+      "story": "As the owner, I want one score for how often the command was right, so that I know if the helper is safe to turn on.",
+      "acceptance": [
+        "Given 60 cases and 55 right answers, when they are scored, then the share right is 0.917 and the gate passes at the floor of 0.9.",
+        "Given 60 cases with 1 count case where the number was wrong, when they are scored, then the gate fails with the words a count number was wrong, even when the share right is over 0.9.",
+        "Given 60 cases and 50 right answers, when they are scored, then pass is false, why holds 'share right 0.833 is under 0.9', and byCommand gives a share for each command that has cases.",
+        "Given no cases, when they are scored, then the share right is null and the gate fails with the words no cases."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "8-S01",
+        "8-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceScore.ts",
+          "packages/brain/src/voiceScore.test.ts"
+        ],
+        "exports": [
+          "voiceSameCommand(a: VoiceCommand, b: VoiceCommand): boolean  // same cmd, same dishId, same left",
+          "type VoiceScoreRow = { want: VoiceCommand; got: VoiceCommand }",
+          "type VoiceScore = { n: number; right: number; share: number | null; byCommand: Record<VoiceCommandName, { n: number; right: number; share: number | null }>; wrongCounts: number; pass: boolean; why: string[] }",
+          "voiceScore(rows: readonly VoiceScoreRow[], params: VoiceParams): VoiceScore"
+        ],
+        "tests_first": [
+          "Builder: rows(nRight, nWrong) makes repeat rows; want repeat and got unknown is a wrong row",
+          "'55 of 60 passes': share 0.917, pass true, why []",
+          "'a wrong count number fails the gate': 59 right plus want count d-dal 5, got count d-dal 6: wrongCounts 1, pass false, why includes 'a count number was wrong'",
+          "'a count heard where none was said is a wrong count too': want unknown, got count d-dal 5 adds 1 to wrongCounts",
+          "'50 of 60 fails and lists each command': pass false, why includes 'share right 0.833 is under 0.9', byCommand.repeat.share is a number",
+          "'no cases': voiceScore([], VOICE_PARAMS) gives share null, pass false, why ['no cases']"
+        ],
+        "steps": [
+          "Write voiceScore.test.ts with the tests above. Run it and see it fail.",
+          "A wrong count is a row where got.cmd is 'count' and voiceSameCommand(want, got) is false. Shares round to 3 places. pass = n > 0 and share >= params.minRightShare and wrongCounts <= params.maxWrongCounts.",
+          "Not F4-S10: scoreLabelLine scores one label on a DecisionLine; a voice command is not a DecisionKind, so this scorer is ours.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceScore\";",
+          "Run npx tsx --test packages/brain/src/voiceScore.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S19",
+      "title": "The command parser passes the golden gate",
+      "story": "As the owner, I want the plain-code parser scored on the golden set in every test run, so that I see at once if a word change breaks it.",
+      "acceptance": [
+        "Given the 60 golden cases and VOICE_PARAMS, when each text is parsed and scored, then the share right is 0.9 or more and wrongCounts is 0.",
+        "Given the same run, when it ends, then the score is printed with the golden version and the params version."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "8-S08",
+        "8-S11",
+        "8-S12"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceRuleScore.test.ts"
+        ],
+        "exports": [
+          "(none) a test file only; it uses voiceCommandOf, VOICE_PARAMS, VOICE_GOLDEN, VOICE_GOLDEN_MENU and voiceScore"
+        ],
+        "tests_first": [
+          "'the parser passes golden v0': const r = voiceScore(VOICE_GOLDEN.map(g => ({ want: g.want, got: voiceCommandOf(g.text, VOICE_GOLDEN_MENU, VOICE_PARAMS) })), VOICE_PARAMS); assert.equal(r.pass, true, r.why.join('; '))",
+          "'the score is printed with its versions': t.diagnostic(JSON.stringify({ golden: 'v0', params: VOICE_PARAMS.version, share: r.share, wrongCounts: r.wrongCounts }))"
+        ],
+        "steps": [
+          "Write the test; run it.",
+          "If it fails, change words in voice.params.ts or the number table in voiceNumber.ts (and their tests). Never change a golden case to fit. Keep @1 until the first ship; after that each change is @2.",
+          "Run npx tsx --test packages/brain/src/voiceRuleScore.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "Same as A5-S21 (commentRuleScore.test.ts)"
+      }
+    },
+    {
+      "id": "8-S13",
+      "title": "The speech seat card and its five numbers",
+      "story": "As the owner, I want the speech-to-text step to have its five numbers written on one card, so that no model is wired without a test and a fallback.",
+      "acceptance": [
+        "Given the speech seat card, when its five numbers are read, then the output format is text with a language tag, max_latency_ms is 2000, the quality floor is 0.9 on the golden set, the cost cap is Rs 0.10 per clip and the fallback is the tap.",
+        "Given the card, when F4's adviserCardCheck runs on it, then it is accepted.",
+        "Given the card with no max_latency_ms, when it is checked, then it is refused with the words missing: max_latency_ms."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F4-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceCard.ts",
+          "packages/brain/src/voiceCard.test.ts"
+        ],
+        "exports": [
+          "const VOICE_SPEECH_CARD: Readonly<AdviserCard & { version: string; costUnit: \"INR per clip\" }>  // version 'voice_speech_card@1'; adviser 'speech-none@0' (none picked yet)"
+        ],
+        "tests_first": [
+          "'the five numbers': expected_output_format \"{ text: string, lang: 'hi-IN' | 'en-IN', confidence?: number }\", max_latency_ms 2000, min_quality_score 0.9, cost_cap_per_call 0.1, costUnit 'INR per clip', deterministic_fallback contains 'tap'",
+          "'the card passes F4's check': adviserCardCheck(VOICE_SPEECH_CARD) deepEquals { ok: true }",
+          "'no time limit is refused': const { max_latency_ms, ...rest } = VOICE_SPEECH_CARD; adviserCardCheck(rest) deepEquals { ok: false, why: 'missing: max_latency_ms' }",
+          "'the version': VOICE_SPEECH_CARD.version is 'voice_speech_card@1'"
+        ],
+        "steps": [
+          "Write voiceCard.test.ts with the tests above. Run it and see it fail.",
+          "Write one frozen object in F4's AdviserCard shape plus version and costUnit. deterministic_fallback: \"the tap: nothing is saved and the cook hears 'Samajh nahi aaya, tap karo'\".",
+          "The quality floor is the same number as VOICE_PARAMS.minRightShare; a test may assert they are equal.",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceCard\";",
+          "Run npx tsx --test packages/brain/src/voiceCard.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "F4-S07 adviserCard.ts; same role as A5-S09 COMMENT_SORTER_CARD"
+      }
+    },
+    {
+      "id": "8-S20",
+      "title": "Hear one clip through the speech seat",
+      "story": "As a cook, I want a slow or unsure speech answer to fall back to the tap, so that a bad hearing never acts.",
+      "acceptance": [
+        "Given a fake speech adviser that returns 'phir se bolo', when the seat is asked, then the command is repeat and the status is ok.",
+        "Given a fake speech adviser that takes 2500 ms and the card limit of 2000 ms, when the seat is asked, then the command is null, the status is timeout and the tell text is 'Samajh nahi aaya, tap karo'.",
+        "Given a fake adviser that fails, answers null, or answers with confidence 0.5 under the floor 0.7, when the seat is asked, then the command is null and the cook is told to tap.",
+        "Given an answer 'kal milte hain', when the seat is asked, then the command is unknown and the cook is told to tap."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "8-S08",
+        "8-S13",
+        "F4-S01",
+        "F4-S02",
+        "F4-S23",
+        "F2-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/voiceHear.ts",
+          "packages/brain/src/voiceHear.test.ts"
+        ],
+        "exports": [
+          "type VoiceClip = { clipId: string; lang: string; ms: number }  // a handle only; brain never holds audio",
+          "type VoiceHeard = { text: string; lang: string; confidence?: number }",
+          "type VoiceHearing = { command: VoiceCommand | null; text: string | null; status: ShadowStatus; ms: number; tell: string | null; heardBy: string }",
+          "voiceHear(clip: VoiceClip, adviser: Adviser<VoiceClip, VoiceHeard>, menu: readonly VoiceDish[], params: VoiceParams, clock: () => number): Promise<VoiceHearing>  // never throws"
+        ],
+        "tests_first": [
+          "'a clear answer becomes a command': fakeAdviser({ name: 'fake-speech', version: '1', answer: { text: 'phir se bolo', lang: 'hi-IN' } }) gives { command: { cmd: 'repeat' }, text: 'phir se bolo', status: 'ok', tell: null, heardBy: 'fake-speech@1' }",
+          "'a slow answer falls back to the tap': mock.timers with apis ['setTimeout','Date'], clock = () => Date.now(); waitMs 2500; after tick(2000) the hearing has command null, status 'timeout', ms 2000, tell 'Samajh nahi aaya, tap karo'",
+          "'a failure, a null and a low confidence all fall back': fail true gives status 'error'; answer null gives 'no_answer'; confidence 0.5 gives 'low_confidence'; each has command null and tell set",
+          "'an unknown command also says tap': answer 'kal milte hain' gives command { cmd: 'unknown' }, status 'ok', tell 'Samajh nahi aaya, tap karo'"
+        ],
+        "steps": [
+          "Write voiceHear.test.ts with the tests above (import { test, mock } from 'node:test'). Run it and see it fail.",
+          "Call F4's shadowOf(clip, adviser, { maxMs: VOICE_SPEECH_CARD.max_latency_ms, minConfidence: SHADOW_PARAMS.minConfidence, clock, valid: h => typeof h.text === 'string' && h.text.trim() !== '', personalKeys: DIARY_GUARD_PARAMS.refusedWords }). Do not write a second timer.",
+          "Status ok: command = voiceCommandOf(text, menu, params); tell = params.tapText when the command is unknown. Any other status: command null, tell params.tapText. heardBy = `${adviser.name}@${adviser.version}`.",
+          "No real speech adviser is built here. The kitchen app passes one after the owner's yes (8-S17).",
+          "Add one line to packages/brain/src/index.ts, in a-b-c order: export * from \"./voiceHear\";",
+          "Run npx tsx --test packages/brain/src/voiceHear.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "architecture.md 5.2 (one call, no retry, a limit); F4-S02 shadowOf"
+      }
+    },
+    {
+      "id": "8-S14",
+      "title": "Proposal: the voice log table, text only",
+      "story": "As the owner, I want each voice command kept as text with its command and its yes or no, so that the parser can be scored on real use without keeping anyone's voice.",
+      "acceptance": [
+        "Given the proposal file docs/ai-plan/sql/8/001_voice_lines.sql, when it is read, then each row holds kitchen id, time, transcript text, command, dish, number, confirmed yes or no, params version, who heard it and how many ms it took.",
+        "Given the same file, when it is searched, then it has no column for audio, staff name or phone, and the transcript is capped at 200 characters.",
+        "Given the same file, when it is read, then row level security is on, all is revoked from public, anon and authenticated, a kitchen's own staff may only insert rows for their kitchen (is_my_kitchen), and only an admin may read (is_admin).",
+        "Given the same file, when it is read, then it names the keep time as set by F6, says Not applied, and ends with an undo comment."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F6-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/8/001_voice_lines.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds the head comment: epic 8, story 8-S14, 'one row per voice command, text only, never audio', and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader finds create table if not exists voice_lines with: id uuid primary key default gen_random_uuid(), kitchen_id uuid not null references kitchens (id), at timestamptz not null default now(), transcript text not null check (char_length(transcript) <= 200), command text not null check (command in ('repeat','next_batch','left_to_cook','count','unknown')), dish_id uuid references menu_items (id) on delete set null, number integer check (number >= 0), confirmed boolean, params_version text not null, heard_by text not null, ms integer",
+          "A reader finds no column named audio, clip, file, name, phone or user_id",
+          "A reader finds: enable row level security; revoke all on voice_lines from public, anon, authenticated; grant insert on voice_lines to authenticated; policy voice_lines_insert_own_kitchen for insert to authenticated with check (is_my_kitchen(kitchen_id)); grant select on voice_lines to authenticated; policy voice_lines_admin_read for select to authenticated using (is_admin())",
+          "A reader finds the keep comment: 'Keep time: set by F6 in the keep list. Proposed to F6: 30 days, then delete. Not kept past an account delete.' and the last lines '-- undo: drop table if exists voice_lines;'"
+        ],
+        "steps": [
+          "Write the file as architecture 3.3 says: head comment, safe to run twice, the table, security, the undo.",
+          "confirmed is null for a command that is not a count; true or false for a count after the tap.",
+          "heard_by is '<adviser>@<version>' of the speech seat, or 'typed' for a golden or test row.",
+          "Do not apply it anywhere."
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0011_kitchen_staff.sql:13-19 (is_my_kitchen), 0013_city_model.sql:26 (is_admin), 0001_schema.sql:10-17 (menu_items.id uuid)"
+      }
+    },
+    {
+      "id": "8-S15",
+      "title": "Save one voice log line",
+      "story": "As the owner, I want each voice command saved by one call, so that real use can be scored later.",
+      "acceptance": [
+        "Given a fake client where the table exists, when a line with command count, dish Dal Tadka and number 5 is saved, then the client gets one insert into voice_lines with those values in snake_case, and the answer is true.",
+        "Given a fake client where the table does not exist (error PGRST205), when a line is saved, then the call returns null and does not throw.",
+        "Given a line that holds an audio field, when it is saved, then the audio field is dropped before the insert.",
+        "Given a client that throws, when a line is saved, then the call returns null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "8-S14",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/voiceLines.ts",
+          "packages/api-client/src/brain/voiceLines.test.ts"
+        ],
+        "exports": [
+          "type VoiceLogLine = { kitchenId: string; at: string; transcript: string; command: string; dishId: string | null; number: number | null; confirmed: boolean | null; paramsVersion: string; heardBy: string; ms: number | null }",
+          "voiceRowOf(l: VoiceLogLine): Record<string, unknown>  // named fields only, snake_case",
+          "saveVoiceLine(l: VoiceLogLine, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<true | null>"
+        ],
+        "tests_first": [
+          "Fake: const fake = (answer) => { const calls = []; return { calls, c: { from: (t) => ({ insert: async (row) => { calls.push({ t, row }); return answer; } }) } }; }",
+          "'one insert with the values': saveVoiceLine({ kitchenId: 'k1', at: '2026-12-12T15:30:00.000Z', transcript: 'dal tadka paanch bacha', command: 'count', dishId: 'd-dal', number: 5, confirmed: true, paramsVersion: 'voice_helper@1', heardBy: 'typed', ms: null }, fake({ error: null }).c as never) is true; calls deepEquals [{ t: 'voice_lines', row: { kitchen_id: 'k1', at: ..., transcript: 'dal tadka paanch bacha', command: 'count', dish_id: 'd-dal', number: 5, confirmed: true, params_version: 'voice_helper@1', heard_by: 'typed', ms: null } }]",
+          "'no table is null': fake({ error: { code: 'PGRST205', message: 'Could not find the table' } }) gives null",
+          "'an audio field never leaves': a line with { ...line, audio: 'AAAA' } as never gives a row with no key 'audio'",
+          "'a throw is null': from throws new Error('offline'); the answer is null"
+        ],
+        "steps": [
+          "Write voiceLines.test.ts with the tests above (copy the fake client style of packages/api-client/src/liveOrders.test.ts). Run it and see it fail.",
+          "Write voiceRowOf with named fields only (never spread the line), and saveVoiceLine in a try: error or throw gives null, else true (architecture 3.2, rules 2 and 7). Import getClient from \"../live\", as liveOrders.ts imports it from \"./live\".",
+          "Add one line to packages/api-client/src/brain/index.ts: export * from \"./voiceLines\";",
+          "Run npx tsx --test packages/api-client/src/brain/voiceLines.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/liveOrders.ts:144-147 readEta (null, never a made-up answer); architecture.md 3.2"
+      }
+    },
+    {
+      "id": "8-S16",
+      "title": "The kitchen phone speaks the lines",
+      "story": "As a cook, I want the kitchen phone to speak the lines from the queue, so that I hear a cancel or a batch while my hands are busy.",
+      "acceptance": [
+        "Given the speaker switch is on and a cancelled line waits, when the queue ticks, then the phone speaks 'Order 1043 cancel. Cooking band karo.' once, in hi-IN.",
+        "Given the speaker switch is off, when lines wait, then nothing is spoken and the new-order ring still plays.",
+        "Given the phone has no speech voice, when a line waits, then nothing is spoken and the screen works as today.",
+        "Given a line was spoken, when the next tick makes the same line again, then it is not spoken again that day (only the repeat command of 8-S21 says it again)."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "8-S03",
+        "8-S04",
+        "8-S05"
+      ],
+      "needs_owner_yes": "pick one of two frames for the speaker switch on the kitchen Today tab, and say yes to adding expo-speech (the Expo SDK text to speech module, radar 11 Dec 2026) and a new device build",
+      "buildable_now": false,
+      "why_not_now": "Needs the owner's frame pick, a new native module (expo-speech) with an npm install and a device build, and a real phone test.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/VoiceSpeaker.tsx",
+          "apps/kitchen/src/brain/VoiceSpeaker.test.tsx"
+        ],
+        "exports": [
+          "VoiceSpeaker(props: { on: boolean; lines: VoiceLine[]; speak?: (text: string, lang: string) => boolean; now?: () => string }): null  // a quiet component, ticks every 2 s"
+        ],
+        "tests_first": [
+          "'a waiting cancel is spoken once': on true, one cancelled line, a fake speak that records calls; after two ticks, calls deepEquals [['Order 1043 cancel. Cooking band karo.', 'hi-IN']]",
+          "'off speaks nothing': on false gives no call",
+          "'no voice speaks nothing': speak returns false; nothing throws",
+          "'a spoken key is not spoken again that day': the same key made again on the next tick gives no new call"
+        ],
+        "steps": [
+          "After the owner's yes: write the test with a fake speak. See it fail.",
+          "If apps/kitchen/package.json has no \"@goserve/brain\": \"*\", add it (architecture 2.11, as 6-S23 does).",
+          "Wrap expo-speech in a null-safe speak, as packages/native-loud-alert/src/index.ts wraps its native module (requireOptionalNativeModule, a try, false when missing). Check Speech.getAvailableVoicesAsync() once for a hi-IN voice.",
+          "Each tick: voiceNext(waiting, said, now, VOICE_PARAMS); speak next.text; keep the day's spoken keys; drop next and dropped from waiting.",
+          "Never touch startRing: the ring stays as it is.",
+          "Run the test, npm test and npm run typecheck; then test on a real Android phone."
+        ],
+        "web_ref": "packages/native-loud-alert/src/index.ts (the null-safe native pattern)"
+      }
+    },
+    {
+      "id": "8-S17",
+      "title": "The microphone button and the speech call",
+      "story": "As a cook, I want to hold one button and speak a command, so that I can ask or count without typing.",
+      "acceptance": [
+        "Given the microphone switch is off, when the kitchen screen opens, then no microphone button shows.",
+        "Given the switch is on and the cook says 'dal tadka paanch bacha', when the speech seat answers, then the read-back 'Dal Tadka 5 bacha. Sahi hai?' is spoken and a yes button shows.",
+        "Given the speech seat answers null, when the cook lets go of the button, then the line 'Samajh nahi aaya, tap karo' is spoken and nothing is saved."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "8-S10",
+        "8-S15",
+        "8-S16",
+        "8-S20",
+        "8-S21"
+      ],
+      "needs_owner_yes": "the speech choice (the phone's own Android recognizer through expo-speech-recognition, or a Sarvam key), the F6 staff notice for voice, and one of two frames for the microphone button",
+      "buildable_now": false,
+      "why_not_now": "Needs the speech choice and maybe a secret, the owner's yes, the F6 staff notice, a new native module with a device build, and a new screen part.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/VoiceMic.tsx",
+          "apps/kitchen/src/brain/VoiceMic.test.tsx"
+        ],
+        "exports": [
+          "VoiceMic(props: { on: boolean; hear: (clip: VoiceClip) => Promise<VoiceHearing>; say: (line: VoiceLine) => void; onCount: (c: VoiceCountSave) => void; save: (l: VoiceLogLine) => Promise<true | null> }): JSX.Element | null"
+        ],
+        "tests_first": [
+          "'off shows no button': on false renders null",
+          "'a count is read back and waits for yes': hear answers count d-dal 5; say gets 'Dal Tadka 5 bacha. Sahi hai?' and a yes button shows; onCount is not called until the yes",
+          "'null means tap': hear answers command null; say gets 'Samajh nahi aaya, tap karo'; onCount is never called",
+          "'every command is logged as text': save gets one VoiceLogLine with no audio field"
+        ],
+        "steps": [
+          "After the owner's yes and a radar smoke test of expo-speech-recognition (requiresOnDeviceRecognition true, lang hi-IN) or the Sarvam call: write the tests with fakes. See them fail.",
+          "Hold to talk. The clip file is deleted at once after the answer. Only text reaches saveVoiceLine.",
+          "For every command but count, say voiceReplyOf(command, ...) (8-S21) when it is not null. A count goes to voicePendingOf (8-S10).",
+          "Run the tests, npm test and npm run typecheck; then a real phone test."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "8-S18",
+      "title": "Pilot test: 50 real clips from the kitchen",
+      "story": "As the owner, I want the helper scored on 50 real clips from our own kitchen, so that I turn the microphone on only if it works there.",
+      "acceptance": [
+        "Given 50 clips recorded at lunch in the pilot kitchen and typed by hand, when the scorer runs, then the share right and the wrong-count total are written in docs/research/experiments.md.",
+        "Given a share right under 0.9 or any wrong count, when the result is read, then the microphone stays off and the note names the top three misheard words.",
+        "Given the clips, when the test ends, then the audio files are deleted and only the typed text is kept."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "docs",
+      "depends_on": [
+        "8-S12",
+        "8-S20"
+      ],
+      "needs_owner_yes": "record 50 clips in the pilot kitchen with the staff's agreement, and spend speech credit on them",
+      "buildable_now": false,
+      "why_not_now": "Needs real pilot audio, the staff's agreement and a speech key.",
+      "impl": {
+        "files": [
+          "docs/research/experiments.md",
+          "packages/brain/src/golden/voiceCommandReal.golden.ts"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds one row: hypothesis (the parser and the chosen speech step get 0.9 or more right with 0 wrong counts on 50 real clips), design, start date, result, decision",
+          "A reader finds the share right, the wrong count total, the speech seat name and version, and VOICE_PARAMS version",
+          "A reader finds the top three misheard words when the gate fails, and the words 'audio deleted, text kept'"
+        ],
+        "steps": [
+          "After the owner's yes and the staff's agreement: record 50 lunch clips, type each by hand.",
+          "Run the speech seat on each clip, then voiceCommandOf, then voiceScore against the typed truth.",
+          "Delete the audio files. Keep only the typed text, as a second golden file golden/voiceCommandReal.golden.ts with madeUp false.",
+          "Write the row. The microphone stays off unless the gate passed and the owner says yes."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All logic is plain TypeScript in packages/brain, one file per idea with the prefix voice. The phone speaks lines that plain code builds from a ticket (8-S03), the cook plan of epic 5 (8-S04) and the plan-against-cooked answer (8-S09); a pure queue (8-S05) picks one line at a time by urgency, with a repeat gap and an age limit from VOICE_PARAMS. A cook's words become one of five commands by a closed parser (8-S08) built from a number reader (8-S06) and a dish matcher (8-S07); no order status ever changes by voice, and a count waits for a read-back and a tap (8-S10). Speech to text sits behind F4's Adviser type and shadowOf runner (8-S20), with its five numbers on a card (8-S13); every failure falls back to the tap. A golden set of 60 made-up commands (8-S11), a scorer (8-S12) and a test that runs the parser on it (8-S19) gate any change. Only text is kept, in a proposed voice_lines table (8-S14) saved by one api-client call (8-S15); the speaker and the microphone (8-S16, 8-S17) wait for the owner's yes.",
+    "data": [
+      "VoiceParams, VOICE_PARAMS (8-S01, packages/brain/src/voice.params.ts): voice_helper@1 { language hi-IN, repeatGapSec 60, maxAgeSec 300, confirmWaitSec 30, maxCount 500, maxLineChars 120, dishesSpoken 3, batchAheadMin 30, minWordSim 0.75, minDishScore 0.5, minRightShare 0.9, maxWrongCounts 0, words { repeat, next_batch, left_to_cook, count }, tapText }",
+      "VoiceLineKind, VoiceLine { kind, key, text, madeAt, orderId? } (8-S02). No personal field: the makers take ids, ticket numbers, dish names and counts only",
+      "VoiceTicket { orderId, ticketNo, items { name, quantity } } (8-S03); the kitchen app maps Order.displayId to ticketNo",
+      "VoiceBatchIn { dishId, dishName, portions, startBy } (8-S04): a CookLine of epic 5 (5-S08) fits as it is",
+      "VoiceSaid, VoiceNext (8-S05)",
+      "VOICE_NUMBER_WORDS (8-S06); VoiceDish { dishId, name } (8-S07)",
+      "VoiceCommand: repeat | next_batch | left_to_cook { dishId, dishName } | count { dishId, dishName, left } | unknown (8-S08)",
+      "VoicePending, VoiceCountSave { dishId, dishName, left, heardAt, confirmedAt } (8-S10). Epic 6 owns the count line (6-S01 WasteLine) and its save (6-S17)",
+      "VoiceGoldenCase, VOICE_GOLDEN (60, madeUp true), VOICE_GOLDEN_MENU (8-S11, packages/brain/src/golden/voiceCommand.golden.ts)",
+      "VoiceReplyContext, voiceReplyOf (8-S21)",
+      "VoiceScoreRow, VoiceScore, voiceSameCommand (8-S12)",
+      "VOICE_SPEECH_CARD (8-S13): F4's AdviserCard (F4-S07) plus version voice_speech_card@1 and costUnit",
+      "VoiceClip { clipId, lang, ms }, VoiceHeard { text, lang, confidence? }, VoiceHearing (8-S20). Reads F4's Adviser, ShadowStatus, shadowOf, SHADOW_PARAMS and F2's DIARY_GUARD_PARAMS",
+      "Table voice_lines (proposal 8-S14, docs/ai-plan/sql/8/001_voice_lines.sql): id, kitchen_id, at, transcript (200 chars max), command, dish_id, number, confirmed, params_version, heard_by, ms. No audio, no staff name, no phone, no user id. Insert by own kitchen staff (is_my_kitchen), read by admin (is_admin). Keep time: F6",
+      "VoiceLogLine and saveVoiceLine (8-S15, packages/api-client/src/brain/voiceLines.ts)",
+      "Reads, owned elsewhere: CookPlanChose.lines (epic 5, 5-S08); the cooked count (epic 6, 6-S01 and 6-S26); the menu (menu_items id and name, read today by the kitchen app); the staff notice for voice (F6)"
+    ],
+    "flow": [
+      "1. The kitchen app sees a new or cancelled ticket and the day's cook plan, and makes lines with voiceNewOrderLine, voiceCancelLine and voiceBatchLines.",
+      "2. Every 2 seconds, voiceNext picks the most urgent line that is not too old and not said inside the repeat gap; the speaker says it once (8-S16, after the owner's yes).",
+      "3. The cook holds the microphone button; the clip goes to the speech adviser through voiceHear, with a 2000 ms limit (8-S17, after the owner's yes).",
+      "4. A late, failed, empty or unsure answer gives command null; the cook hears the tap text and nothing is saved.",
+      "5. A clear answer is parsed by voiceCommandOf into one of five commands. voiceReplyOf (8-S21) makes the spoken answer: repeat says the last line again; next_batch says the next start_batch line; left_to_cook says voiceLeftToCookLine; unknown says the tap text.",
+      "6. A count becomes a pending count with a read-back; only a yes tap inside 30 seconds makes a VoiceCountSave, which the count sheet of epic 6 saves.",
+      "7. Every command, with its transcript and the yes or no, is saved as text by saveVoiceLine. The clip is deleted at once.",
+      "8. The golden test (8-S19) runs in npm test on every change; the pilot (8-S18) scores 50 real clips before the microphone may be turned on."
+    ],
+    "eval": {
+      "expected_output_format": "{ text: string, lang: 'hi-IN' | 'en-IN', confidence?: number } from the speech adviser, then one VoiceCommand from the plain-code parser",
+      "max_latency_ms": 2000,
+      "min_quality_score": "share right 0.9 or more with 0 wrong count numbers (voiceScore, 8-S12): first on golden v0 (60 made-up texts, 8-S11), then on 50 typed pilot clips run through the speech adviser (8-S18)",
+      "cost_cap_per_call": "Rs 0.10 per clip (VOICE_SPEECH_CARD). The phone's own Android recognizer costs 0; Sarvam Saaras is Rs 0.49 a minute, about Rs 0.08 for a 10 s clip",
+      "deterministic_fallback": "the tap: command null, the cook hears 'Samajh nahi aaya, tap karo', nothing is saved; the screen works as today"
+    },
+    "radar": {
+      "need": "an Expo React Native library for speech on the kitchen phone: text to speech and Hindi (hi-IN) speech recognition on Android",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"react native expo speech recognition and text to speech on device android hindi\" --limit 5: no repos found. Then gh search repos --topic speech-recognition --language TypeScript \"react native\" (8 hits), and scout.py --repos jamsch/expo-speech-recognition react-native-voice/voice expo/expo --limit 0 (11 Dec 2026). Report in the session scratchpad, not in repo-radar.md. READMEs of the top three read.",
+      "top": [
+        {
+          "repo": "expo/expo",
+          "verdict": "adopt",
+          "why": "Score 74, smoke-test: MIT, pushed 1 day ago, 100 contributors. Its expo-speech module is text to speech with a language option; the apps already run Expo 58, so it is the speaker of 8-S16 after a smoke test"
+        },
+        {
+          "repo": "jamsch/expo-speech-recognition",
+          "verdict": "borrow",
+          "why": "Score 64, watch: MIT, pushed 5 days ago, 15 contributors. Wraps Android SpeechRecognizer with requiresOnDeviceRecognition, so audio can stay on the phone at no cost. First candidate for the speech adviser of 8-S17, after a smoke test"
+        },
+        {
+          "repo": "react-native-voice/voice",
+          "verdict": "skip",
+          "why": "Score 0 (raw 47): archived, no push for 314 days"
+        }
+      ],
+      "decision": "Build all logic in plain code in packages/brain: the parser, the dish matcher (a 10-line edit distance) and the queue need no library. No dependency is added tonight. For the speaker (8-S16): expo-speech, after the owner's yes and a smoke test on a real phone. For hearing (8-S17): try the phone's own recognizer through expo-speech-recognition first (free, audio stays on the phone), then Sarvam as a hosted adviser; whisper.rn (mybigday, pushed 1 Dec 2026) is a later local option, slow for Hindi at small sizes per small_local_models.md."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

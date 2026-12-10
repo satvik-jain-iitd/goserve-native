@@ -1,0 +1,1312 @@
+{
+  "id": "10",
+  "title": "Partner kitchen autopilot",
+  "group": "roadmap",
+  "stage": "Scale",
+  "needs_model": "none",
+  "problem": "A partner kitchen buys food, keeps stock and calls in staff by feel. Nothing in the apps or on the server keeps a vendor, a purchase price, a stock count or a staff shift. So nobody can say what to buy tomorrow, which vendor is cheaper, or how many cooks the lunch rush needs. A kitchen that runs out of dal loses orders, and one that over-buys throws money away.",
+  "users": [
+    "partner kitchen",
+    "owner"
+  ],
+  "outcome": {
+    "metric": "Days in a week a partner kitchen ran short of an item it needed, and rupees of stock bought above two days of use",
+    "today": "Cannot be counted. No table keeps a vendor, a purchase, a stock count or a shift.",
+    "target": "Counted every day for the top 10 items of each partner kitchen. In a 14 day pilot at one kitchen, the buy list has no more short days than the kitchen's own way, and the kitchen spends under 10 minutes a day on counts and buys."
+  },
+  "industry": [
+    {
+      "who": "IKEA Food, paper in INFORMS Journal on Applied Analytics (Interfaces), 2025: Integrating Forecasting and Inventory Decisions at IKEA Food",
+      "what": "Eight restaurants in Belgium decide how much frozen food to thaw each day. Many dishes share one ingredient. The paper says a forecast for each ingredient alone did not work when dishes share ingredients. Planning from the dishes cut food waste by up to 74.7 percent in their test.",
+      "source": "https://pubsonline.informs.org/doi/10.1287/inte.2025.0307",
+      "tier": "A",
+      "confidence": 0.7,
+      "takeaway": "We get the need for each ingredient from the dish forecast and the recipes (the ingredient sheet of epic 5). We do not forecast each ingredient alone. We do not copy their model. The 74.7 percent is theirs, not ours."
+    },
+    {
+      "who": "Schweitzer and Cachon, Management Science, 2000: decision bias in the newsvendor problem",
+      "what": "People who order a perishable good order the wrong amount in a steady way. They pull their order toward the average demand, even when the maths says more or less.",
+      "source": "https://faculty.wharton.upenn.edu/wp-content/uploads/2012/04/Cachon_schweitzer_ms.pdf",
+      "tier": "A",
+      "confidence": 0.7,
+      "takeaway": "The buy list is advice and a person still buys. We keep what was advised beside what was bought, so the pilot shows who was closer. This was a lab study, so the size of the bias in a kitchen is not known."
+    },
+    {
+      "who": "Toast, guide on par levels (sells restaurant software)",
+      "what": "Par level is the average daily use times the days until the next delivery, plus a safety stock. The order is the par level minus what is on the shelf.",
+      "source": "https://pos.toasttab.com/blog/on-the-line/par-level",
+      "tier": "C",
+      "confidence": 0.5,
+      "takeaway": "We copy the plain formula: use for the cover days, plus a safety share, minus what is on hand, rounded up to the pack size. This row alone decides nothing. It matches the textbook rule."
+    },
+    {
+      "who": "Restaurant365, guide on forecasting for inventory and labor (sells restaurant software)",
+      "what": "Staff hours come from the sales forecast for each part of the day. A small restaurant needs a minimum crew whatever the sales are. More staff are added in steps as sales per hour rise.",
+      "source": "https://restaurant365.com/blog/forecasting-for-restaurants-implications-for-inventory-and-labor/",
+      "tier": "C",
+      "confidence": 0.45,
+      "takeaway": "This row alone decides nothing. It matches the plain sum we would write anyway: orders in the hour divided by orders one person can handle, rounded up, never under the minimum crew. The numbers come from the partner on the intake sheet, and the pilot tests them."
+    },
+    {
+      "who": "Rebel Foods, CTO quoted in Analytics India Magazine (a cloud kitchen chain with 400 plus kitchens)",
+      "what": "They built one in-house system that joins inventory, buying, kitchens and delivery. The CTO names forecasting of perishable stock as a hard data problem of their trade.",
+      "source": "https://analyticsindiamag.com/ai-features/tech-behind-food-tech-unicorn-rebel-foods",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "This row alone decides nothing. It only shows that a big chain built a buying system after it had hundreds of kitchens. We have one to a few, so we start with a short list and plain sums."
+    },
+    {
+      "who": "FSR Magazine, Expert Takes article by Anthony Lye (the opposite view)",
+      "what": "Small restaurants stop counting because it is slow and boring. Staff guess counts, recipes are never typed, and big systems cost 10,000 to 20,000 dollars and take nine months. The advice is to start with the 10 items that cost the most, counted often.",
+      "source": "https://www.fsrmagazine.com/feature/inventory-management-too-expensive-ignore-and-too-complicated-spreadsheets/",
+      "tier": "C",
+      "confidence": 0.5,
+      "takeaway": "The biggest risk is that counts are not kept. This row alone decides nothing, so 10 is only a start number in params (countTopN), tuned in the pilot. An old count makes the item say 'count it', never a guess."
+    }
+  ],
+  "scope_in": [
+    "An intake sheet for vendors, items, pack sizes, lead days and staff numbers of a partner kitchen.",
+    "The shape and the check of a stock count and a purchase.",
+    "Stock on hand from the last count, the buys since, and the planned use.",
+    "A buy list for tomorrow, item by item, from the cook plan's ingredient sheet.",
+    "The cheapest recent vendor for an item, and a flag when a price jumps.",
+    "A suggested cost per plate from the recipe and the latest prices.",
+    "The short list of items worth counting each day.",
+    "Staff needed per hour from the order forecast, and the gaps in a shift plan.",
+    "The staff plan as a decision diary line.",
+    "A made-up golden set and a scorer for the buy list.",
+    "Written proposals for the tables, and a read of counts and buys.",
+    "A screen part and a pilot, both waiting for the owner."
+  ],
+  "scope_out": [
+    "The order forecast for each hour: epic 1.",
+    "Recipes, batch sizes, the cook plan and the ingredient sheet for the day: epic 5. We read its ingredient sheet.",
+    "Cooked and left-over plates and the dish cost typed into the ledger: epic 6. We only suggest a cost.",
+    "Riders per slot: A4. This epic plans kitchen staff, not riders.",
+    "The diary shape, its kinds and its writer: F2. A kind for a buy list is not in F2 today.",
+    "How long staff shift rows are kept, and what is deleted with an account: F6.",
+    "The morning page line about stock and staff: F5.",
+    "The model seat, the switch and the undo: F4. This epic has no model.",
+    "Placing an order with a vendor, paying a vendor, or a vendor app: not planned.",
+    "Wages, attendance and payroll: not planned.",
+    "Reading a vendor bill from a photo: not planned. Photos belong to epic 12 and need a model.",
+    "Speaking the counts in place of typing: epic 8.",
+    "Picking a place for the next kitchen: epic 9.",
+    "Logging the buy list as a diary line: F2 must add a diary kind first. This epic logs only the staff plan (kind 'roster')."
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F6",
+    "1",
+    "5",
+    "6"
+  ],
+  "risks": [
+    "Counts are not kept. We ask for only 10 items, and a count older than 2 days turns the item into 'count it' and never into a guess.",
+    "Vendor prices are a partner's business secret. Each partner reads only its own kitchen's rows, and a customer reads none.",
+    "Staff shifts are about people. The brain sees only a staff id and hours, never a name or a phone. F6 must say how long shift rows are kept before the table is applied.",
+    "F2 has no diary kind for a buy list. The staff plan uses kind 'roster'. The buy list is not logged until F2 adds a kind; until then it is scored only by the golden replay (10-S22) and the pilot (10-S19). The lead must decide this.",
+    "Pilot data will be thin. We use plain sums and a median, and no model, so a wrong number is easy to read and fix.",
+    "Units get mixed (kg and g, l and ml). Only kg, g, l, ml and pc are allowed, the same as epic 5, and every sum is done in g, ml or pc.",
+    "A rule version with two '@' signs fails F2's version check. So ruleVersion is the rule name, an underscore and the params version: 'buy_list_autopilot@1' and 'staff_autopilot@1'."
+  ],
+  "definition_of_done": [
+    "npm test passes with every logic story's tests in packages/brain.",
+    "For a made-up day, the buy list says 20 kg of toor dal with the cheapest recent vendor named.",
+    "The golden replay prints the rule's short days and rupees over beside the 'same as last week' way: 0 and 14150 against 3 and 40375.",
+    "The three proposal files (001, 002, 003) exist under docs/ai-plan/sql/10/ and none is applied.",
+    "The screen part and the pilot are written down and wait for the owner's yes."
+  ],
+  "stories": [
+    {
+      "id": "10-S01",
+      "title": "The autopilot numbers, version 1",
+      "story": "As the owner, I want every tunable number of the autopilot in one versioned params object, so that a change is seen, named and can be undone.",
+      "acceptance": [
+        "Given AUTOPILOT_PARAMS, when a test reads it, then version is 'autopilot@1', safetyShare is 0.2, coverDays is 2, vendorWindowDays is 30, priceJumpShare is 0.15, countTopN is 10, countMaxAgeDays is 2, ordersPerStaffHour is 8, minCrew is 2, historyDays is 7, countWindowDays is 14, priceBuysBack is 4 and priceMinBuys is 2.",
+        "Given a copy with safetyShare 1.5, when it is checked, then it is refused with the reason 'safetyShare must be 0 to 1'.",
+        "Given a copy with minCrew 0, when it is checked, then it is refused with the reason 'minCrew must be 1 or more'.",
+        "Given a copy with an empty version, when it is checked, then it is refused with the reason 'version missing'.",
+        "Given AUTOPILOT_PARAMS itself, when it is checked, then the answer is null (no problem), and its version matches /^[a-z][a-z0-9_]*@[0-9]+$/."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/autopilot.params.ts",
+          "packages/brain/src/autopilot.params.test.ts"
+        ],
+        "exports": [
+          "type AutopilotParams = Params & Readonly<{ safetyShare: number; coverDays: number; vendorWindowDays: number; priceJumpShare: number; countTopN: number; countMaxAgeDays: number; ordersPerStaffHour: number; minCrew: number; historyDays: number; countWindowDays: number; priceBuysBack: number; priceMinBuys: number }>",
+          "const AUTOPILOT_PARAMS: AutopilotParams  // Object.freeze({ version: \"autopilot@1\", safetyShare: 0.2, coverDays: 2, vendorWindowDays: 30, priceJumpShare: 0.15, countTopN: 10, countMaxAgeDays: 2, ordersPerStaffHour: 8, minCrew: 2, historyDays: 7, countWindowDays: 14, priceBuysBack: 4, priceMinBuys: 2 })",
+          "function autopilotParamsCheck(p: AutopilotParams): string | null  // null means fine; else the first problem in plain words"
+        ],
+        "tests_first": [
+          "'the shipped numbers are version autopilot@1': deepEqual of AUTOPILOT_PARAMS with the 13 values of acceptance line 1; assert.match(version, PARAMS_VERSION).",
+          "'safetyShare outside 0 to 1 is refused': autopilotParamsCheck({ ...AUTOPILOT_PARAMS, safetyShare: 1.5 }) === 'safetyShare must be 0 to 1'; -0.1 gives the same.",
+          "'a crew of 0 is refused': minCrew 0 gives 'minCrew must be 1 or more'.",
+          "'an empty version is refused': version '' gives 'version missing'.",
+          "'a day count must be a whole number': coverDays 1.5 gives 'coverDays must be a whole number, 1 or more'. Same rule for vendorWindowDays, countTopN, countMaxAgeDays, ordersPerStaffHour, historyDays, countWindowDays, priceBuysBack, priceMinBuys.",
+          "'the shipped numbers pass': autopilotParamsCheck(AUTOPILOT_PARAMS) === null."
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/autopilot.params.test.ts`. Run `npx tsx --test packages/brain/src/autopilot.params.test.ts` and see them fail.",
+          "Write the type by hand (architecture 2.5: never `typeof`). Import `Params` and `PARAMS_VERSION` from `./params` (F2-S02).",
+          "Check order: version empty, then safetyShare, then priceJumpShare (0 to 1, 'priceJumpShare must be 0 to 1'), then minCrew, then the whole numbers in the order of the type.",
+          "One params object for the whole epic, on purpose: the owner tunes one card. Each rule names itself in its ruleVersion (10-S06, 10-S11).",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./autopilot.params\";`.",
+          "Run `npx tsx --test packages/brain/src/autopilot.params.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "docs/ai-plan/architecture.md 2.5 (one frozen params object with a version string; maps to the web params table, MA/0001_schema.sql:65-74)"
+      }
+    },
+    {
+      "id": "10-S02",
+      "title": "Intake sheet for vendors, items and staff",
+      "story": "As the owner, I want one sheet that asks a partner kitchen its vendors, items and staff numbers, so that the first buy list and staff plan use real facts.",
+      "acceptance": [
+        "Given the sheet docs/ai-plan/intake/10_partner_kitchen.md, when the owner opens it, then each item row asks five things: item name, unit, pack size, days from order to delivery, and usual vendor.",
+        "Given the sheet, when the owner reads the first item row, then it is a filled example: toor dal, kg, pack 5 kg, 1 day, vendor 'Vendor A'.",
+        "Given the sheet, when the owner reaches the staff part, then it asks two things: orders one person handles in an hour (example 8) and the smallest crew when open (example 2).",
+        "Given the sheet, when the owner reads the note on units, then it names the only units allowed: kg, g, l, ml and pc, and it asks for no staff name or phone.",
+        "Given the sheet, when the owner reads the top, then it says which story reads each part: items feed the buy list (10-S06), vendors feed the vendor pick (10-S07), staff numbers feed the staff rule (10-S11)."
+      ],
+      "size": "XS",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/intake/10_partner_kitchen.md"
+        ],
+        "exports": [
+          "(a sheet, no code) three parts: Items (table: item, unit, pack size, lead days, usual vendor), Vendors (name only), Staff numbers (ordersPerStaffHour, minCrew)"
+        ],
+        "tests_first": [
+          "A reader finds an Items table with exactly five columns: item, unit, pack size, days from order to delivery, usual vendor; the first row is 'toor dal | kg | 5 | 1 | Vendor A'; then 9 empty rows (the top 10 items).",
+          "A reader finds a Staff part with two lines: 'Orders one person handles in an hour: ___ (example 8)' and 'Smallest crew when open: ___ (example 2)'.",
+          "A reader finds a Units note: only kg, g, l, ml and pc; and the line 'Do not write any staff name or phone. Staff are counted, not named.'",
+          "A reader finds at the top the three story ids the parts feed, and that the sheet is grade 5 English (no sentence over 15 words)."
+        ],
+        "steps": [
+          "Make the folder `docs/ai-plan/intake/` if it is missing. Write the sheet in plain markdown.",
+          "No code and no test. The reviewer reads it against the four lines above."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S03",
+      "title": "A stock count line and its check",
+      "story": "As a partner kitchen, I want the app to refuse a count that cannot be true, so that a slip of the thumb never reaches the buy list.",
+      "acceptance": [
+        "Given kitchen 'k1', item 'toor dal', amount 4, unit 'kg', counted at 2026-12-10T21:00:00+05:30, when the line is checked, then there is no error and the amount in base units is 4000 g.",
+        "Given amount -1, when the line is checked, then the error says the amount must be 0 or more.",
+        "Given unit 'cups', when the line is checked, then the error says the unit must be kg, g, l, ml or pc.",
+        "Given unit 'pc' and amount 2.5, when the line is checked, then the error says pieces must be whole.",
+        "Given item ' Toor Dal ' with spaces and capitals, when the line is checked, then its item key is 'toor dal', the same key epic 5 uses."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stockCount.ts",
+          "packages/brain/src/stockCount.test.ts"
+        ],
+        "exports": [
+          "type StockUnit = \"kg\" | \"g\" | \"l\" | \"ml\" | \"pc\"",
+          "type StockBaseUnit = \"g\" | \"ml\" | \"pc\"",
+          "type StockCount = { kitchenId: string; item: string; amount: number; unit: string; countedAt: IsoTime }",
+          "type StockChecked = { item: string; base: number; baseUnit: StockBaseUnit }  // item is the key",
+          "function stockItemKey(name: string): string  // trim, lower case",
+          "function stockBaseOf(amount: number, unit: string): { base: number; baseUnit: StockBaseUnit } | null  // null for a unit outside the five",
+          "function stockCountCheck(c: StockCount): StockChecked | { error: string }"
+        ],
+        "tests_first": [
+          "Builder: `sc(o: Partial<StockCount> = {})` gives { kitchenId: 'k1', item: 'toor dal', amount: 4, unit: 'kg', countedAt: '2026-12-10T21:00:00+05:30', ...o }.",
+          "'a good count turns into base units': stockCountCheck(sc()) deepEquals { item: 'toor dal', base: 4000, baseUnit: 'g' }; 2 l gives { base: 2000, baseUnit: 'ml' }.",
+          "'a count below 0 is refused': amount -1 gives { error: 'amount must be 0 or more' }; amount 0 is fine (an empty shelf).",
+          "'a unit outside the five is refused': unit 'cups' gives { error: 'unit must be kg, g, l, ml or pc' }; stockBaseOf(1, 'cups') === null.",
+          "'pieces must be whole': unit 'pc', amount 2.5 gives { error: 'pieces must be whole' }.",
+          "'names meet': item ' Toor Dal ' gives item 'toor dal'; an empty item gives { error: 'item missing' }; countedAt 'yesterday' gives { error: 'countedAt must be an ISO time' }."
+        ],
+        "steps": [
+          "Write `packages/brain/src/stockCount.test.ts`. Run `npx tsx --test packages/brain/src/stockCount.test.ts` and see it fail.",
+          "stockBaseOf: kg and l times 1000, g, ml and pc stay. Round the base to 3 places (`Math.round(x * 1000) / 1000`) to drop float dust.",
+          "Check order: item, countedAt (isIsoTime from ./time, F1-S18), unit, amount (not a finite number or below 0), whole pieces.",
+          "Same units and the same item key as epic 5 (5-S07 ingredientSheet): kg, g, l, ml, pc; trimmed lower case.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./stockCount\";`.",
+          "Run `npx tsx --test packages/brain/src/stockCount.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S04",
+      "title": "A purchase line and its price per unit",
+      "story": "As a partner kitchen, I want each purchase checked and turned into a price per gram, millilitre or piece, so that two vendors can be compared fairly.",
+      "acceptance": [
+        "Given 5 kg of toor dal from 'Vendor A' for 65000 paise on 2026-12-11, when the line is checked, then there is no error and the price is 13 paise per g.",
+        "Given 2 l of oil for 30000 paise, when the price is asked, then it is 15 paise per ml.",
+        "Given a purchase with 0 paise paid, when the line is checked, then the error says the price must be more than 0.",
+        "Given a purchase with no vendor, when the line is checked, then the error says the vendor is missing.",
+        "Given a purchase of 0 kg, when the line is checked, then the error says the amount must be more than 0."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/purchase.ts",
+          "packages/brain/src/purchase.test.ts"
+        ],
+        "exports": [
+          "type Purchase = { kitchenId: string; vendor: string; item: string; amount: number; unit: string; paidPaise: number; boughtAt: IsoTime }",
+          "type PurchaseChecked = StockChecked & { vendor: string; paidPaise: number; pricePerBase: number; boughtAt: IsoTime }  // pricePerBase = paise per g, ml or pc",
+          "function purchaseCheck(p: Purchase): PurchaseChecked | { error: string }"
+        ],
+        "tests_first": [
+          "Builder: `pu(o: Partial<Purchase> = {})` gives { kitchenId: 'k1', vendor: 'Vendor A', item: 'toor dal', amount: 5, unit: 'kg', paidPaise: 65000, boughtAt: '2026-12-11T09:00:00+05:30', ...o }.",
+          "'a price per gram': purchaseCheck(pu()) has base 5000, baseUnit 'g', pricePerBase 13, vendor 'Vendor A'.",
+          "'a price per millilitre': pu({ item: 'oil', amount: 2, unit: 'l', paidPaise: 30000 }) has pricePerBase 15.",
+          "'nothing paid is refused': paidPaise 0 gives { error: 'price must be more than 0' }.",
+          "'no vendor is refused': vendor '' or '  ' gives { error: 'vendor missing' }.",
+          "'a buy of nothing is refused': amount 0 gives { error: 'amount must be more than 0' }; unit 'cups' gives the stockCount error word for word."
+        ],
+        "steps": [
+          "Write `packages/brain/src/purchase.test.ts`. Run it and see it fail.",
+          "Reuse stockCountCheck (10-S03) on { kitchenId, item, amount, unit, countedAt: boughtAt } so units, names and whole pieces have one home. Then check amount > 0, vendor (trimmed, not empty), paidPaise > 0.",
+          "pricePerBase = paidPaise / base. Do not round it: 3.05 paise per g is a real price.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./purchase\";`.",
+          "Run `npx tsx --test packages/brain/src/purchase.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S05",
+      "title": "Stock on hand from the last count",
+      "story": "As a partner kitchen, I want to know what is on the shelf now, so that the buy list does not buy what I already have.",
+      "acceptance": [
+        "Given a toor dal count of 4 kg at 2026-12-10T21:00+05:30, a buy of 10 kg at 2026-12-11T08:00+05:30 and planned use of 9.5 kg on 2026-12-11, when on hand at the end of 2026-12-11 is asked, then it is 4500 g.",
+        "Given a buy of 5 kg at 2026-12-10T18:00+05:30, before that count, when on hand is asked, then that buy is not added.",
+        "Given no count of the item ever, when on hand is asked, then it is null with the reason 'never counted', never 0.",
+        "Given a last count 3 days old and countMaxAgeDays 2, when on hand is asked, then it is null with the reason 'count too old'.",
+        "Given planned use bigger than the count plus the buys, when on hand is asked, then it is 0 and the item is marked 'ran short'."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "10-S03",
+        "10-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/stockOnHand.ts",
+          "packages/brain/src/stockOnHand.test.ts"
+        ],
+        "exports": [
+          "type StockOnHand = { base: number; baseUnit: StockBaseUnit; ranShort: boolean; countedAt: IsoTime } | { base: null; reason: \"never counted\" | \"count too old\" }",
+          "function stockOnHand(q: { now: IsoTime; item: string; counts: readonly StockCount[]; buys: readonly Purchase[]; usedSinceCount: number }, params: AutopilotParams): StockOnHand  // usedSinceCount is in base units"
+        ],
+        "tests_first": [
+          "Builders: the sc() and pu() of 10-S03 and 10-S04. now = '2026-12-12T00:00:00+05:30' (the end of 2026-12-11).",
+          "'count plus buys since, minus use': count 4 kg at 2026-12-10T21:00+05:30, buy 10 kg at 2026-12-11T08:00+05:30, usedSinceCount 9500 gives { base: 4500, baseUnit: 'g', ranShort: false, countedAt: ... }.",
+          "'a buy before the count is not added': also a buy of 5 kg at 2026-12-10T18:00+05:30; the answer is still 4500.",
+          "'never counted is null, never 0': no count of the item gives { base: null, reason: 'never counted' }.",
+          "'an old count is not trusted': count at 2026-12-09T00:00+05:30 and now 2026-12-12T00:00+05:30 (3 days), countMaxAgeDays 2, gives { base: null, reason: 'count too old' }.",
+          "'use bigger than stock ran short': count 4 kg, no buy, usedSinceCount 6000 gives base 0 and ranShort true."
+        ],
+        "steps": [
+          "Write `packages/brain/src/stockOnHand.test.ts`. Run it and see it fail.",
+          "Keep counts of the item key (stockItemKey) that pass stockCountCheck. The last count is the one with the largest Date.parse(countedAt) at or before now.",
+          "Too old when (Date.parse(now) - Date.parse(countedAt)) / 86400000 > params.countMaxAgeDays.",
+          "Add buys of the item that pass purchaseCheck, with countedAt < boughtAt <= now, and the same baseUnit as the count. Leave out the others.",
+          "base = count + buys - usedSinceCount. Below 0 gives 0 and ranShort true. Round to 3 places.",
+          "The caller gives usedSinceCount (from the cook plan's ingredient sheet, 10-S20). This file reads no plan itself.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./stockOnHand\";`.",
+          "Run `npx tsx --test packages/brain/src/stockOnHand.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S20",
+      "title": "Planned use per item from the ingredient sheet",
+      "story": "As a partner kitchen, I want tomorrow's ingredient sheet turned into grams, millilitres and pieces per item, so that the buy list and the stock sum use one unit.",
+      "acceptance": [
+        "Given an ingredient sheet with toor dal 9.5 kg, oil 2 l and eggs 30 pc, when the use is asked, then it is { 'toor dal': 9500, oil: 2000, eggs: 30 }.",
+        "Given an empty sheet, when the use is asked, then it is an empty object, never an error.",
+        "Given the sheet's noRecipe and problems lists, when the use is asked, then they are not in the answer and no total is made up for them."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "5-S07",
+        "10-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/buyListUse.ts",
+          "packages/brain/src/buyListUse.test.ts"
+        ],
+        "exports": [
+          "function buyListUseOf(sheet: IngredientSheet): Record<string, number>  // item key to base units (g, ml, pc)"
+        ],
+        "tests_first": [
+          "'kg, l and pc turn into base units': totals [{ item: 'toor dal', amount: 9.5, unit: 'kg' }, { item: 'oil', amount: 2, unit: 'l' }, { item: 'eggs', amount: 30, unit: 'pc' }] give { 'toor dal': 9500, oil: 2000, eggs: 30 }.",
+          "'an empty sheet is an empty answer': { totals: [], noRecipe: [], problems: [] } gives {}.",
+          "'noRecipe and problems add nothing': a sheet with noRecipe ['Jeera Rice'] and problems ['Dal Tadka: unit cups is not allowed'] and no totals gives {}."
+        ],
+        "steps": [
+          "Write `packages/brain/src/buyListUse.test.ts`. Run it and see it fail.",
+          "Import the type IngredientSheet from ./ingredientSheet (5-S07). For each total use stockBaseOf(amount, unit) (10-S03) and stockItemKey(item).",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./buyListUse\";`.",
+          "Run `npx tsx --test packages/brain/src/buyListUse.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S06",
+      "title": "The buy list for tomorrow",
+      "story": "As a partner kitchen, I want a list of what to buy and how much, so that I neither run out nor over-buy.",
+      "acceptance": [
+        "Given planned toor dal use of 9.5 kg a day for the next 2 cover days, safetyShare 0.2, 4.5 kg on hand and a pack of 5 kg, when the list is made, then toor dal is 20 kg (4 packs).",
+        "Given onion with 30 kg on hand and planned use of 5 kg a day, when the list is made, then onion is not on the list.",
+        "Given ghee with on hand null 'count too old', when the list is made, then ghee is under needsCount and not on the list, even when it has planned use.",
+        "Given atta with no planned use, 0 on hand, a pack of 10 kg and buys of 12 kg on each of the last 7 days, when the list is made, then atta uses the median of 12 kg a day, its basis is 'history' and it is 30 kg (3 packs).",
+        "Given the list, when its answer is read, then ruleVersion is 'buy_list_autopilot@1' (the rule name, then the params number; an '@' inside the rule name would fail the F2 version check)."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "10-S05",
+        "10-S20",
+        "F1-S20",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/buyList.ts",
+          "packages/brain/src/buyList.test.ts"
+        ],
+        "exports": [
+          "type BuyListItemSeen = { item: string; baseUnit: StockBaseUnit; packBase: number; onHand: StockOnHand; plannedPerDay: number | null; pastDailyBuys: number[] }  // all amounts in base units; pastDailyBuys = the last historyDays days, one number a day",
+          "type BuyListSeen = { now: IsoTime; kitchenId: string; day: IstDay; items: BuyListItemSeen[] }  // day = the day the buys are for",
+          "type BuyListLine = { item: string; buyBase: number; baseUnit: StockBaseUnit; packs: number; basis: \"plan\" | \"history\" }",
+          "type BuyListChose = { lines: BuyListLine[]; needsCount: string[]; noBasis: string[] }",
+          "const BUY_LIST_RULE = \"buy_list\"",
+          "function buyList(seen: BuyListSeen, params: AutopilotParams): Decision<BuyListChose>  // ruleVersion = `${BUY_LIST_RULE}_${params.version}`"
+        ],
+        "tests_first": [
+          "Builder: `it(o: Partial<BuyListItemSeen> = {})` gives { item: 'toor dal', baseUnit: 'g', packBase: 5000, onHand: { base: 4500, baseUnit: 'g', ranShort: false, countedAt: '2026-12-11T21:00:00+05:30' }, plannedPerDay: 9500, pastDailyBuys: [], ...o }; now '2026-12-11T22:00:00+05:30', day '2026-12-12'.",
+          "'need for the cover days plus a safety share, minus on hand, rounded up to packs': toor dal gives { item: 'toor dal', buyBase: 20000, baseUnit: 'g', packs: 4, basis: 'plan' } (9500 x 2 x 1.2 = 22800, minus 4500 = 18300, 4 packs of 5000).",
+          "'enough on the shelf is not bought': onion with on hand 30000 and plannedPerDay 5000 is in no list.",
+          "'an old count asks for a count': ghee with onHand { base: null, reason: 'count too old' } is in needsCount ['ghee'] and not in lines.",
+          "'no plan uses the median of past buys': atta with plannedPerDay null, pastDailyBuys [12000 x 7], on hand 0, pack 10000 gives basis 'history', buyBase 30000 (12000 x 2 x 1.2 = 28800, 3 packs).",
+          "'no plan and no history is listed, not guessed': plannedPerDay null and pastDailyBuys [] gives noBasis ['<item>'].",
+          "'the answer names its rule and numbers': ruleVersion === 'buy_list_autopilot@1'; lines are in item order."
+        ],
+        "steps": [
+          "Write `packages/brain/src/buyList.test.ts`. Run it and see it fail.",
+          "Per item: onHand.base null goes to needsCount. Else perDay = plannedPerDay ?? median(pastDailyBuys) (./stats, F1-S20); null goes to noBasis.",
+          "need = perDay x coverDays x (1 + safetyShare) - onHand.base. Round need to 3 places before Math.ceil, to drop float dust. need <= 0 is no line. packs = Math.ceil(need / packBase); buyBase = packs x packBase.",
+          "A packBase of 0 or less: put the item in noBasis (never divide by 0).",
+          "This is a pure decision function (architecture 2.7): two arguments, the same input gives the same answer, it never throws.",
+          "Not logged to the diary yet: F2 has no kind for a buy list (see risks). 10-S14 and 10-S22 score it instead.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./buyList\";`.",
+          "Run `npx tsx --test packages/brain/src/buyList.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Par level: use for the cover days plus safety, minus on hand, up to the pack (industry row 3). Ingredient need comes from the dish plan, not a forecast per ingredient (industry row 1)."
+      }
+    },
+    {
+      "id": "10-S07",
+      "title": "The cheapest recent vendor for an item",
+      "story": "As a partner kitchen, I want the buy list to name the vendor with the lowest recent price, so that I do not pay more than I need to.",
+      "acceptance": [
+        "Given toor dal from 'Vendor A' at 13 paise per g on 2026-12-09 and from 'Vendor B' at 12 paise per g on 2026-12-01, today 2026-12-11 and vendorWindowDays 30, when the vendor is picked, then it is 'Vendor B'.",
+        "Given 'Vendor B' at 12 paise per g on 2026-11-05, which is 36 days old, when the vendor is picked, then it is 'Vendor A'.",
+        "Given two vendors at the same price, when the vendor is picked, then the one bought from last wins.",
+        "Given no buy of the item in the last 30 days, when the vendor is picked, then it is null with the reason 'no recent vendor'."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "10-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/vendorPick.ts",
+          "packages/brain/src/vendorPick.test.ts"
+        ],
+        "exports": [
+          "type VendorPick = { vendor: string; pricePerBase: number; boughtAt: IsoTime } | { vendor: null; reason: \"no recent vendor\" }",
+          "function vendorPick(buys: readonly Purchase[], item: string, now: IsoTime, params: AutopilotParams): VendorPick"
+        ],
+        "tests_first": [
+          "Builder: pu() of 10-S04 with a price set by paidPaise (5 kg). now '2026-12-11T12:00:00+05:30'.",
+          "'the lowest recent price wins': Vendor A 65000 for 5 kg (13 per g) on 2026-12-09, Vendor B 60000 for 5 kg (12 per g) on 2026-12-01 give vendor 'Vendor B', pricePerBase 12.",
+          "'an old price is not used': Vendor B moved to 2026-11-05 (36 days) gives 'Vendor A'.",
+          "'a tie goes to the vendor bought from last': both at 13 per g, Vendor A on 12-09 and Vendor B on 12-10 give 'Vendor B'.",
+          "'no recent buy is no vendor': only the 11-05 buy gives { vendor: null, reason: 'no recent vendor' }.",
+          "'each vendor counts with its own last price': Vendor B at 12 on 12-01 then 14 on 12-08, Vendor A at 13 on 12-09 gives 'Vendor A'."
+        ],
+        "steps": [
+          "Write `packages/brain/src/vendorPick.test.ts`. Run it and see it fail.",
+          "Keep buys of the item key that pass purchaseCheck and have boughtAt >= now - vendorWindowDays days (Date.parse, 86400000 a day) and <= now.",
+          "For each vendor keep its latest buy. Pick the lowest pricePerBase; on a tie the latest boughtAt.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./vendorPick\";`.",
+          "Run `npx tsx --test packages/brain/src/vendorPick.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S08",
+      "title": "A flag when a price jumps",
+      "story": "As the owner, I want to see when an item suddenly costs more, so that I can ask the vendor or change the dish price.",
+      "acceptance": [
+        "Given the last four onion buys at 3000, 3200, 3100 and 3000 paise per kg and a new buy at 3600, with priceJumpShare 0.15 and priceBuysBack 4, when the check runs, then onion is flagged with a jump of 18 percent over the median of 3050 paise per kg (3.05 paise per g).",
+        "Given the same four buys and a new buy at 3400, when the check runs, then onion is not flagged.",
+        "Given only one earlier buy, when the check runs, then there is no flag and the reason is 'too few buys'."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "10-S04",
+        "F1-S20"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/priceJump.ts",
+          "packages/brain/src/priceJump.test.ts"
+        ],
+        "exports": [
+          "type PriceJump = { flagged: boolean; jumpPercent: number; medianPerBase: number; latestPerBase: number } | { flagged: false; reason: \"too few buys\" }",
+          "function priceJump(buys: readonly Purchase[], item: string, params: AutopilotParams): PriceJump"
+        ],
+        "tests_first": [
+          "Builder: `kg(paise, day)` gives pu({ item: 'onion', amount: 1, unit: 'kg', paidPaise: paise, boughtAt: `2026-12-${day}T09:00:00+05:30` }).",
+          "'a jump over the share is flagged': kg(3000,'01'), kg(3200,'02'), kg(3100,'03'), kg(3000,'04'), kg(3600,'05') gives flagged true, jumpPercent 18, Math.round(medianPerBase * 1000) === 3050.",
+          "'a small rise is not flagged': the same with the last at 3400 gives flagged false, jumpPercent 11.",
+          "'too few earlier buys': kg(3000,'01'), kg(3600,'02') gives { flagged: false, reason: 'too few buys' }.",
+          "'only the last priceBuysBack buys count': a sixth, older buy at 9000 on 2026-11-20 does not change the median."
+        ],
+        "steps": [
+          "Write `packages/brain/src/priceJump.test.ts`. Run it and see it fail.",
+          "Keep buys of the item key that pass purchaseCheck. Sort by boughtAt. latest = the last one. earlier = up to priceBuysBack before it.",
+          "earlier.length < priceMinBuys gives 'too few buys'. Else m = median(earlier prices) (./stats). share = latest / m - 1. flagged = share > priceJumpShare. jumpPercent = Math.round(share x 100).",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./priceJump\";`.",
+          "Run `npx tsx --test packages/brain/src/priceJump.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S09",
+      "title": "A suggested cost per plate from the recipe",
+      "story": "As the owner, I want a cost per plate worked out from the recipe and the latest prices, so that I type a true dish cost into the waste ledger.",
+      "acceptance": [
+        "Given Dal Tadka makes 20 portions with 2 kg toor dal at 13 paise per g and 200 g ghee at 60 paise per g, when the cost is asked, then it is 1900 paise a plate.",
+        "Given a recipe where one plate costs 1900.4 paise, when the cost is asked, then it is rounded up to 1901.",
+        "Given a recipe with jeera and no price ever for jeera, when the cost is asked, then it is null and missing lists 'jeera'.",
+        "Given the cost, when it is read, then it carries suggested: true, and the file exports no function that saves a dish cost (the dish cost is typed by a person in epic 6).",
+        "Given toor dal bought at 13 paise per g on 2026-12-01 and 14 paise per g on 2026-12-09, when the latest prices are made, then toor dal is 14."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S04",
+        "5-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/plateCost.ts",
+          "packages/brain/src/plateCost.test.ts"
+        ],
+        "exports": [
+          "function plateCostPrices(buys: readonly Purchase[]): Record<string, number>  // item key to the latest pricePerBase",
+          "type PlateCost = { paise: number; suggested: true } | { paise: null; missing: string[]; suggested: true }",
+          "function plateCost(recipe: readonly RecipeLine[], prices: Record<string, number>): PlateCost  // recipe = the lines of one dish (5-S07 type)"
+        ],
+        "tests_first": [
+          "Builder: `rl(item, amount, unit)` gives { dishId: 'd-dal', makesPortions: 20, item, amount, unit }.",
+          "'the cost of one plate': [rl('toor dal', 2, 'kg'), rl('ghee', 200, 'g')] with { 'toor dal': 13, ghee: 60 } gives { paise: 1900, suggested: true }.",
+          "'a part paisa is rounded up': [rl('toor dal', 2923.1, 'g')] with makesPortions 20 and price 13 (1900.015 a plate) gives 1901.",
+          "'a missing price is null, never 0': add rl('jeera', 20, 'g') with no jeera price gives { paise: null, missing: ['jeera'], suggested: true }.",
+          "'the latest price wins': plateCostPrices of toor dal at 13 on 12-01 and 14 on 12-09 gives { 'toor dal': 14 }.",
+          "'nothing here saves a cost': Object.keys(await import('./plateCost')).sort() deepEquals ['plateCost', 'plateCostPrices']."
+        ],
+        "steps": [
+          "Write `packages/brain/src/plateCost.test.ts`. Run it and see it fail.",
+          "plateCostPrices: keep buys that pass purchaseCheck; per item key the pricePerBase of the latest boughtAt.",
+          "plateCost: per line base = stockBaseOf(amount, unit); cost of the batch = sum of base x price; per plate = batch / makesPortions. A line with a bad unit or no price adds its item key to missing. Missing not empty gives null.",
+          "Math.ceil(Math.round(x x 1000) / 1000) for the plate, so float dust never adds a paisa.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./plateCost\";`.",
+          "Run `npx tsx --test packages/brain/src/plateCost.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S10",
+      "title": "The short list of items to count",
+      "story": "As a partner kitchen, I want to count only the items that matter most, so that the daily count takes a few minutes.",
+      "acceptance": [
+        "Given 12 items bought in the last 14 days and countTopN 10, when the list is made, then it has the 10 items with the most rupees spent, biggest first.",
+        "Given two items with the same rupees spent, when the list is made, then they are in name order.",
+        "Given an item with no buy in the last 14 days, when the list is made, then it is not on the list.",
+        "Given ghee is under needsCount on the buy list, when the list is made, then ghee is on the count list even if it is not in the top 10."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "10-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/countList.ts",
+          "packages/brain/src/countList.test.ts"
+        ],
+        "exports": [
+          "function countList(buys: readonly Purchase[], needsCount: readonly string[], now: IsoTime, params: AutopilotParams): string[]  // item keys, biggest spend first, then needsCount items not already there"
+        ],
+        "tests_first": [
+          "Builder: pu() with item and paidPaise set; now '2026-12-11T22:00:00+05:30'.",
+          "'the top items by rupees spent': 12 items each bought once in the last 14 days with paidPaise 1200, 1100, ... 100 gives the 10 biggest, biggest first.",
+          "'a tie is in name order': 'atta' and 'besan' both 5000 give ['atta', 'besan'].",
+          "'an old buy does not count': an item bought only on 2026-11-20 (21 days) is not on the list.",
+          "'an item that needs a count is always there': needsCount ['ghee'] with ghee outside the top 10 gives ghee last on the list; ghee inside the top 10 is listed once."
+        ],
+        "steps": [
+          "Write `packages/brain/src/countList.test.ts`. Run it and see it fail.",
+          "Keep buys that pass purchaseCheck with boughtAt inside countWindowDays before now. Sum paidPaise per item key.",
+          "Sort by spend down, then name (localeCompare). Take countTopN. Then add needsCount keys (stockItemKey) not yet in.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./countList\";`.",
+          "Run `npx tsx --test packages/brain/src/countList.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Start with the 10 items that cost the most (industry row 6)."
+      }
+    },
+    {
+      "id": "10-S11",
+      "title": "Kitchen staff needed for one hour",
+      "story": "As a partner kitchen, I want the order forecast turned into a number of staff for each hour, so that I call in the right crew for the rush.",
+      "acceptance": [
+        "Given 21 orders expected in slot 2026-12-12T13 at k1, the kitchen open and ordersPerStaffHour 8, when the rule runs, then it says 3 staff and basis 'forecast'.",
+        "Given 2 orders expected and the kitchen open, when the rule runs, then it says 2 staff, the minCrew floor.",
+        "Given the kitchen closed in that hour, when the rule runs, then it says 0 staff and basis 'closed'.",
+        "Given no forecast for an open hour, when the rule runs, then it says 2 staff and basis 'no forecast'.",
+        "Given any answer, when its ruleVersion is read, then it is 'staff_autopilot@1'."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S01",
+        "F1-S19",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/staffNeed.ts",
+          "packages/brain/src/staffNeed.test.ts"
+        ],
+        "exports": [
+          "type StaffNeedSeen = { now: IsoTime; kitchenId: string; slot: SlotKey; open: boolean; ordersExpected: number | null }  // ordersExpected = SlotForecast.mid of epic 1, or null",
+          "type StaffNeedChose = { staff: number; basis: \"forecast\" | \"closed\" | \"no forecast\" }",
+          "const STAFF_RULE = \"staff\"",
+          "function staffNeed(seen: StaffNeedSeen, params: AutopilotParams): Decision<StaffNeedChose>  // ruleVersion = `${STAFF_RULE}_${params.version}`"
+        ],
+        "tests_first": [
+          "Builder: `sn(o: Partial<StaffNeedSeen> = {})` gives { now: '2026-12-11T22:00:00+05:30', kitchenId: 'k1', slot: '2026-12-12T13', open: true, ordersExpected: 21, ...o }.",
+          "'orders divided by orders a person handles, rounded up': sn() gives { chose: { staff: 3, basis: 'forecast' }, ruleVersion: 'staff_autopilot@1' }.",
+          "'never under the smallest crew': ordersExpected 2 gives staff 2, basis 'forecast'.",
+          "'a closed hour needs nobody': open false gives staff 0, basis 'closed'.",
+          "'no forecast falls back to the crew': ordersExpected null gives staff 2, basis 'no forecast'; a value below 0 or not finite is treated as null."
+        ],
+        "steps": [
+          "Write `packages/brain/src/staffNeed.test.ts`. Run it and see it fail.",
+          "staff = Math.max(minCrew, Math.ceil(ordersExpected / ordersPerStaffHour)). Closed comes first.",
+          "Pure decision function (architecture 2.7). The forecast is read by the caller from epic 1; this file never forecasts.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./staffNeed\";`.",
+          "Run `npx tsx --test packages/brain/src/staffNeed.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "A floor plus a step (industry row 4)."
+      }
+    },
+    {
+      "id": "10-S12",
+      "title": "Gaps in a shift plan",
+      "story": "As a partner kitchen, I want my planned shifts checked against the staff needed each hour, so that I see a short hour before it happens.",
+      "acceptance": [
+        "Given shifts for staff ids 's1' 10:00 to 16:00 and 's2' 12:00 to 20:00 on 2026-12-12 and 3 staff needed at 13:00, when the plan is checked, then 13:00 is short by 1.",
+        "Given 2 staff needed at 17:00 and only 's2' on shift, when the plan is checked, then 17:00 is short by 1.",
+        "Given 2 staff needed at 11:00 and only 's1' on shift plus a shift 's3' 11:00 to 15:00, when the plan is checked, then 11:00 is neither short nor over.",
+        "Given a shift from 2026-12-12T18:00+05:30 to 2026-12-13T02:00+05:30, when the plan is checked, then it counts for the hours 18:00 to 01:00 (eight slots, the last is 2026-12-13T01) and is not refused.",
+        "Given the answer, when it is read, then it holds staff ids and counts only, no name and no phone."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S11"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/shiftGaps.ts",
+          "packages/brain/src/shiftGaps.test.ts"
+        ],
+        "exports": [
+          "type ShiftPlan = { staffId: string; start: IsoTime; end: IsoTime }",
+          "type ShiftHour = { slot: SlotKey; need: number; on: string[]; short: number; over: number }",
+          "function shiftGaps(shifts: readonly ShiftPlan[], needs: readonly { slot: SlotKey; staff: number }[]): { hours: ShiftHour[]; problems: string[] }"
+        ],
+        "tests_first": [
+          "Builder: `sh(id, from, to, day = '12')` gives { staffId: id, start: `2026-12-${day}T${from}:00+05:30`, end: ... } (an end hour below the start hour moves to the next day).",
+          "'a short hour': sh('s1','10:00','16:00'), sh('s2','12:00','20:00') and need 3 at '2026-12-12T13' gives { slot: '2026-12-12T13', need: 3, on: ['s1','s2'], short: 1, over: 0 }.",
+          "'a short evening': need 2 at '2026-12-12T17' gives on ['s2'], short 1.",
+          "'just enough': sh('s1','10:00','16:00'), sh('s3','11:00','15:00') and need 2 at '2026-12-12T11' gives short 0, over 0.",
+          "'a shift past midnight': sh('s4','18:00','02:00') and need 1 for the eight slots 2026-12-12T18 to 2026-12-13T01 gives on ['s4'] in each; problems [].",
+          "'no name, no phone': JSON.stringify(answer) has no key other than hours, problems, slot, need, on, short, over; a bad shift (end = start) gives problems ['s9: end is not after start']."
+        ],
+        "steps": [
+          "Write `packages/brain/src/shiftGaps.test.ts`. Run it and see it fail.",
+          "For each need: slot = slotOf(need.slot) (./time, F1-S19). A shift is on when Date.parse(start) <= Date.parse(slot.from) and Date.parse(end) >= Date.parse(slot.to). on is sorted.",
+          "short = Math.max(0, need - on.length); over = Math.max(0, on.length - need).",
+          "No length limit here; the 14 hour limit lives in the table (10-S16).",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./shiftGaps\";`.",
+          "Run `npx tsx --test packages/brain/src/shiftGaps.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S13",
+      "title": "The staff plan as a diary line",
+      "story": "As the owner, I want each day's staff advice kept as a decision diary line, so that the pilot can compare the advice with what happened.",
+      "acceptance": [
+        "Given the staff advice for k1 on 2026-12-12 with 3 staff at 13:00, made at now 2026-12-11T22:00:00+05:30, when the line is made, then its kind is 'roster', its kitchenId is 'k1', its ruleVersion is 'staff_autopilot@1' and its id is 'roster:k1:2026-12-11T16:30:00.000Z' (F2-S03).",
+        "Given the same advice, when the line is made, then seen holds the orders expected per hour and chose holds the staff count per hour.",
+        "Given the advice, when the line is made, then it holds no staff id, no name and no phone, and it passes the F2 check for personal data."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "10-S11",
+        "F2-S01",
+        "F2-S03",
+        "F2-S04",
+        "F2-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/staffDiary.ts",
+          "packages/brain/src/staffDiary.test.ts"
+        ],
+        "exports": [
+          "function staffDiaryLine(x: { now: IsoTime; kitchenId: string; day: IstDay; rows: readonly { slot: SlotKey; ordersExpected: number | null; staff: number }[]; ruleVersion: string }): DecisionLine | DiaryRefused"
+        ],
+        "tests_first": [
+          "Builder: rows [{ slot: '2026-12-12T13', ordersExpected: 21, staff: 3 }, { slot: '2026-12-12T14', ordersExpected: 9, staff: 2 }], now '2026-12-11T22:00:00+05:30'.",
+          "'a roster line for the kitchen': kind 'roster', kitchenId 'k1', ruleVersion 'staff_autopilot@1', id 'roster:k1:2026-12-11T16:30:00.000Z', at = now.",
+          "'seen holds orders, chose holds staff': seen deepEquals { now, day: '2026-12-12', ordersPerHour: { '2026-12-12T13': 21, '2026-12-12T14': 9 } }; chose deepEquals { staffPerHour: { '2026-12-12T13': 3, '2026-12-12T14': 2 } }.",
+          "'no person in it': diaryGuard(line) deepEquals [] (F2-S05) and diaryCheck(line) deepEquals [] (F2-S04); the text of the line has no 'staffId'.",
+          "'an empty rule version is refused': ruleVersion '' gives { refused: 'rule_version_missing' }."
+        ],
+        "steps": [
+          "Write `packages/brain/src/staffDiary.test.ts`. Run it and see it fail.",
+          "id = diaryLineId('roster', now, { kitchenId }) (./diaryId, F2-S03); a refusal is returned as it is. Then diaryLine({ id, kind: 'roster', at: now, kitchenId, seen, ruleVersion, chose }) (./diary, F2-S01).",
+          "Never put a staff id in the line. Shift gaps (10-S12) are for the screen, not the diary.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./staffDiary\";`.",
+          "Run `npx tsx --test packages/brain/src/staffDiary.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S14",
+      "title": "The scorer for the buy list",
+      "story": "As the owner, I want short days and rupees over counted the same way every time, so that a params change and the pilot are judged by one ruler.",
+      "acceptance": [
+        "Given a day where 3 kg of toor dal is on hand and 5 kg is used, when the scorer runs, then that day counts as 1 short day for toor dal.",
+        "Given 30 kg of onion left at day end and planned use of 5 kg a day at 3000 paise per kg, when the scorer runs, then rupees over is 600 rupees (20 kg above 2 days of use).",
+        "Given no rows, when the scorer runs, then it says 0 short days and 0 rupees over.",
+        "Given 2 kg of ghee left at day end and planned use of 400 g a day at 60 paise per g, when the scorer runs, then rupees over is 720 (1200 g above 2 days of use)."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "10-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/buyListScore.ts",
+          "packages/brain/src/buyListScore.test.ts"
+        ],
+        "exports": [
+          "type BuyListScoreRow = { day: IstDay; item: string; had: number; used: number; usePerDay: number; pricePerBase: number }  // base units; had = on the shelf that day after buys arrived; used = what the kitchen needed",
+          "type BuyListScore = { rows: number; shortDays: number; overPaise: number; overRupees: number }",
+          "function buyListScore(rows: readonly BuyListScoreRow[], params: AutopilotParams): BuyListScore"
+        ],
+        "tests_first": [
+          "Builder: `r(o: Partial<BuyListScoreRow> = {})` gives { day: '2026-12-08', item: 'toor dal', had: 3000, used: 5000, usePerDay: 9500, pricePerBase: 13, ...o }.",
+          "'less on the shelf than needed is a short day': [r()] gives shortDays 1, overPaise 0.",
+          "'left over above the cover days is money over': r({ item: 'onion', had: 35000, used: 5000, usePerDay: 5000, pricePerBase: 3 }) gives overPaise 60000, overRupees 600.",
+          "'ghee over': r({ item: 'ghee', had: 2400, used: 400, usePerDay: 400, pricePerBase: 60 }) gives overRupees 720.",
+          "'no rows is a clean score': [] gives { rows: 0, shortDays: 0, overPaise: 0, overRupees: 0 }."
+        ],
+        "steps": [
+          "Write `packages/brain/src/buyListScore.test.ts`. Run it and see it fail.",
+          "short when had < used. left = Math.max(0, had - used). over = Math.max(0, left - coverDays x usePerDay) x pricePerBase. overRupees = overPaise / 100.",
+          "The same scorer is used by the golden run (10-S22) and the pilot (10-S19). One ruler.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./buyListScore\";`.",
+          "Run `npx tsx --test packages/brain/src/buyListScore.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S21",
+      "title": "Golden set: a made-up fortnight at one kitchen",
+      "story": "As the owner, I want a fixed made-up fortnight of plans, use and buys, so that every params change is tested on the same days before it reaches a kitchen.",
+      "acceptance": [
+        "Given the golden set file, when it is loaded, then it has 14 days, 1 kitchen, 5 items with their planned use, counts and buys, and no person in it.",
+        "Given the golden set, when its items are read, then they are toor dal (pack 5000 g, 13 paise per g, plan 9500 g a day), onion (10000 g, 3, 5000), atta (10000 g, 4, 12000), oil (1000 ml, 15, 2000) and ghee (1000 g, 60, 400), each starting with 2 days of plan on the shelf.",
+        "Given the golden set, when its use is read, then use equals plan every day except toor dal 16000 g on 2026-12-10 and 14000 g on 2026-12-13, and atta 18000 g on 2026-12-12.",
+        "Given the golden set, when the kitchen's own buys are read, then every day it bought toor dal 10000 g, onion 10000 g, atta 10000 g, oil 2000 ml and ghee 1000 g."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "10-S14"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/buyList.golden.ts",
+          "packages/brain/src/buyListGolden.test.ts"
+        ],
+        "exports": [
+          "type BuyListGoldenItem = { item: string; baseUnit: StockBaseUnit; packBase: number; pricePerBase: number; plannedPerDay: number; startBase: number }",
+          "type BuyListGoldenDay = { day: IstDay; used: Record<string, number | null>; kitchenBought: Record<string, number> }  // used null = no count that day",
+          "type BuyListGolden = { name: string; madeUp: boolean; kitchenId: string; items: BuyListGoldenItem[]; days: BuyListGoldenDay[] }  // days 1 to 7 are history, 8 to 14 are scored",
+          "const BUY_LIST_GOLDEN: BuyListGolden  // name 'fortnight-1', madeUp true, kitchenId 'k-test', days 2026-12-01 to 2026-12-14"
+        ],
+        "tests_first": [
+          "'14 days, 1 kitchen, 5 items, made up': days.length 14, first '2026-12-01', last '2026-12-14', madeUp true, items.length 5.",
+          "'no person in it': the lower case text of JSON.stringify(BUY_LIST_GOLDEN) has no '\"phone\"', '\"staffid\"', '\"address\"' and no '\"staffname\"'. The key 'name' is allowed: it is the set's own name, 'fortnight-1'.",
+          "'the five items and their numbers': items deepEqual the five rows of acceptance line 2, startBase = 2 x plannedPerDay.",
+          "'the spikes are where they should be': days[9].used['toor dal'] 16000, days[12].used['toor dal'] 14000, days[11].used.atta 18000; every other used value equals plan.",
+          "'the kitchen bought the same every day': each day's kitchenBought deepEquals { 'toor dal': 10000, onion: 10000, atta: 10000, oil: 2000, ghee: 1000 }."
+        ],
+        "steps": [
+          "Write `packages/brain/src/buyListGolden.test.ts` first (it sits in src/ so the package glob runs it). See it fail.",
+          "Write `packages/brain/src/golden/buyList.golden.ts` with the numbers of the acceptance. Build days with a short loop over addDays('2026-11-30', n) (./time, F1-S19); write the three spikes by hand.",
+          "Do not add the golden file to index.ts (as 5-S26). Run `npx tsx --test packages/brain/src/buyListGolden.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S22",
+      "title": "Replay the golden set: the rule beside the old ways",
+      "story": "As the owner, I want the buy list and two plain ways run over the golden fortnight with one scorer, so that I see in numbers if the rule is better before any kitchen uses it.",
+      "acceptance": [
+        "Given the golden set, when the rule and the 'buy the same as last week' way are both scored, then both scores print side by side: the rule has 0 short days and 14150 rupees over; 'same as last week' has 3 short days and 40375 rupees over.",
+        "Given a buy made for a day, when the replay runs, then it is on the shelf at the start of that day, and days 1 to 7 use the kitchen's own buys for every way.",
+        "Given a day whose use is null, when the replay runs, then that day is listed under noCount and not scored, and the stock carries on with the planned use.",
+        "Given the replay result, when its ruleVersion is read, then it is 'buy_list_autopilot@1' for the rule way."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "10-S06",
+        "10-S14",
+        "10-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/buyListReplay.ts",
+          "packages/brain/src/buyListReplay.test.ts"
+        ],
+        "exports": [
+          "type BuyListWay = \"rule\" | \"last_week\" | \"kitchen\"",
+          "type BuyListReplay = { way: BuyListWay; ruleVersion: string; score: BuyListScore; noCount: IstDay[] }",
+          "function buyListReplay(g: BuyListGolden, way: BuyListWay, params: AutopilotParams): BuyListReplay"
+        ],
+        "tests_first": [
+          "'the rule beats last week on the golden fortnight': buyListReplay(BUY_LIST_GOLDEN, 'rule', AUTOPILOT_PARAMS).score is { rows: 35, shortDays: 0, overPaise: 1415000, overRupees: 14150 }; 'last_week' is { rows: 35, shortDays: 3, overPaise: 4037500, overRupees: 40375 }. Print both with console.log so the run shows them side by side.",
+          "'the kitchen way repeats the kitchen's buys': 'kitchen' gives the same score as 'last_week' on this set (the kitchen bought the same each day).",
+          "'a day with no count is not scored': a copy with days[10].used['toor dal'] = null gives noCount ['2026-12-11'] and rows 34.",
+          "'the rule names its numbers': the rule way's ruleVersion is 'buy_list_autopilot@1'; the other ways give 'last_week' and 'kitchen'.",
+          "'a params change shows': safetyShare 0 (version 'autopilot@0') gives a different overPaise than AUTOPILOT_PARAMS."
+        ],
+        "steps": [
+          "Write `packages/brain/src/buyListReplay.test.ts`. Run it and see it fail.",
+          "Walk the 14 days. stock[item] starts at startBase. For day i: buy = days 1 to 7: kitchenBought; else rule: the buy list made at the end of day i-1; last_week: the buy of day i-7 in this same run; kitchen: kitchenBought.",
+          "had = stock + buy. use = used ?? plannedPerDay (null adds the day to noCount once and skips scoring). left = Math.max(0, had - use). Score days 8 to 14 with buyListScore (10-S14).",
+          "The rule's buy for day i+1: buyList({ now: `${day}T22:00:00+05:30`, kitchenId, day: next day, items: [{ item, baseUnit, packBase, onHand: { base: left, baseUnit, ranShort: false, countedAt: now }, plannedPerDay, pastDailyBuys: [] }] }, params) (10-S06); the line's buyBase, else 0.",
+          "Expected numbers were worked out by the architect with a 30 line simulation of these exact steps. If the test differs, check the steps before changing a number.",
+          "It is the replay test of the meta-workflow rule: a params change ships only when this run is pasted in its commit.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it). Time comes in as an argument.",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./buyListReplay\";`.",
+          "Run `npx tsx --test packages/brain/src/buyListReplay.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "10-S15",
+      "title": "Proposal: vendors, purchases and stock counts",
+      "story": "As the owner, I want a written proposal for where vendors, buys and counts are kept, so that the buy list has a home for its facts.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/10/001_vendors_purchases_counts.sql, when it is read, then it makes three tables: vendors (kitchen, name), purchases (kitchen, vendor, item, amount, unit, paid paise, bought at, typed by) and stock counts (kitchen, item, amount, unit, counted at, typed by).",
+        "Given the file, when its checks are read, then a unit outside kg, g, l, ml and pc, an amount below 0 and a paid amount of 0 or less are refused.",
+        "Given the file, when its access rules are read, then staff of a kitchen add and read only their own kitchen's rows, an admin reads all, a customer reads none, and nobody changes or deletes a row.",
+        "Given the file, when its first lines are read, then they say: proposal only, not applied, test server only, needs the owner's yes, and how to undo it."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/10/001_vendors_purchases_counts.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/10/001_vendors_purchases_counts.sql"
+        ],
+        "exports": [
+          "table kitchen_vendors (id uuid primary key default gen_random_uuid(), kitchen_id uuid not null references kitchens(id), name text not null check (length(trim(name)) > 0), typed_by uuid not null default auth.uid(), typed_at timestamptz not null default now(), unique (kitchen_id, name))",
+          "table kitchen_purchases (id bigint generated always as identity primary key, kitchen_id uuid not null references kitchens(id), vendor_id uuid not null references kitchen_vendors(id), item text not null check (length(trim(item)) > 0), amount numeric not null check (amount > 0), unit text not null check (unit in ('kg','g','l','ml','pc')), paid_paise int not null check (paid_paise > 0), bought_at timestamptz not null, typed_by uuid not null default auth.uid(), typed_at timestamptz not null default now())",
+          "table kitchen_stock_counts (id bigint generated always as identity primary key, kitchen_id uuid not null references kitchens(id), item text not null check (length(trim(item)) > 0), amount numeric not null check (amount >= 0), unit text not null check (unit in ('kg','g','l','ml','pc')), counted_at timestamptz not null, typed_by uuid not null default auth.uid(), typed_at timestamptz not null default now())",
+          "indexes on (kitchen_id, bought_at) and (kitchen_id, counted_at)",
+          "policies per table: <t>_staff_insert (insert, with check is_my_kitchen(kitchen_id) and typed_by = auth.uid()); <t>_read (select, using is_my_kitchen(kitchen_id) or is_admin())"
+        ],
+        "tests_first": [
+          "A reader sees the head comment: epic 10, story 10-S15, 'Proposal. Not applied. Needs the owner's yes. Test server only.', and the undo is at the end.",
+          "A reader finds the three tables with the columns above; names are kitchen_ prefixed so they never meet a web table name.",
+          "A reader finds the checks: unit in kg, g, l, ml, pc (both tables); purchase amount > 0 and paid_paise > 0; count amount >= 0.",
+          "A reader finds for each table: row level security on, revoke all from public, anon, authenticated, grant select, insert to authenticated, and only the two policies. No update or delete grant or policy. A customer is not kitchen staff, so is_my_kitchen is false and reads none.",
+          "A reader finds `create table if not exists` and `-- undo: drop table if exists kitchen_stock_counts, kitchen_purchases, kitchen_vendors;`."
+        ],
+        "steps": [
+          "Copy the head, safety and undo shape of docs/ai-plan/sql/6/001_dish_day_counts.sql (architecture 3.3).",
+          "Three tables in one file on purpose: they are one stock book and purchases need vendors. Do not apply it anywhere."
+        ],
+        "web_ref": "git -C platform_backend show origin/main:app/supabase/migrations/0011_kitchen_staff.sql (is_my_kitchen, d7bd1305)"
+      }
+    },
+    {
+      "id": "10-S16",
+      "title": "Proposal: planned kitchen shifts",
+      "story": "As the owner, I want a written proposal for where planned staff shifts are kept, so that the shift check can read real plans.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/10/002_staff_shifts.sql, when it is read, then it makes one table with kitchen, staff user id, start time, end time, typed by and typed at, and no name or phone column.",
+        "Given the file, when its checks are read, then a shift longer than 14 hours is refused.",
+        "Given the file, when its access rules are read, then staff of a kitchen read only their own kitchen's shifts and a customer reads none.",
+        "Given the file, when its first lines are read, then they say: proposal only, not applied, the keep period waits for F6, and needs the owner's yes."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/10/002_staff_shifts.sql to the test server, after F6 sets how long shift rows are kept",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/10/002_staff_shifts.sql"
+        ],
+        "exports": [
+          "table kitchen_staff_shifts (id bigint generated always as identity primary key, kitchen_id uuid not null references kitchens(id), staff_user_id uuid not null, starts_at timestamptz not null, ends_at timestamptz not null, typed_by uuid not null default auth.uid(), typed_at timestamptz not null default now(), check (ends_at > starts_at and ends_at - starts_at <= interval '14 hours'))",
+          "index on (kitchen_id, starts_at)",
+          "policies: shifts_staff_insert (insert, with check is_my_kitchen(kitchen_id)); shifts_read (select, using is_my_kitchen(kitchen_id) or is_admin())"
+        ],
+        "tests_first": [
+          "A reader sees the head comment: epic 10, story 10-S16, 'Proposal. Not applied. Needs the owner's yes. Test server only.', and 'The keep period waits for F6.'",
+          "A reader finds no column for a name or a phone; staff_user_id has no foreign key to auth.users (a deleted account is F6's call).",
+          "A reader finds the check ends_at > starts_at and at most 14 hours, so a shift past midnight is fine.",
+          "A reader finds row level security on, revoke all, grant select, insert to authenticated, only the two policies, and `-- undo: drop table if exists kitchen_staff_shifts;`."
+        ],
+        "steps": [
+          "Copy the shape of 001. Do not apply it anywhere."
+        ],
+        "web_ref": "git -C platform_backend show origin/main:app/supabase/migrations/0011_kitchen_staff.sql"
+      }
+    },
+    {
+      "id": "10-S23",
+      "title": "Proposal: a kitchen's item card",
+      "story": "As the owner, I want a written proposal for where each item's unit, pack size, lead days and usual vendor are kept, so that the buy list knows the pack to round up to.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/10/003_kitchen_items.sql, when it is read, then it makes one table with kitchen, item, unit, pack amount, lead days, usual vendor, typed by and typed at, one row per kitchen and item.",
+        "Given the file, when its checks are read, then a unit outside kg, g, l, ml and pc, a pack of 0 or less and lead days below 0 are refused.",
+        "Given the file, when its access rules are read, then staff of a kitchen read and add only their own kitchen's cards, an admin reads all, and a customer reads none.",
+        "Given the file, when its first lines are read, then they say: proposal only, not applied, test server only, needs the owner's yes, and how to undo it."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "10-S15"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/10/003_kitchen_items.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/10/003_kitchen_items.sql"
+        ],
+        "exports": [
+          "table kitchen_items (kitchen_id uuid not null references kitchens(id), item text not null check (length(trim(item)) > 0), unit text not null check (unit in ('kg','g','l','ml','pc')), pack_amount numeric not null check (pack_amount > 0), lead_days int not null default 1 check (lead_days >= 0), usual_vendor_id uuid references kitchen_vendors(id), typed_by uuid not null default auth.uid(), typed_at timestamptz not null default now(), primary key (kitchen_id, item))",
+          "policies: items_staff_insert (insert, with check is_my_kitchen(kitchen_id)); items_read (select, using is_my_kitchen(kitchen_id) or is_admin())"
+        ],
+        "tests_first": [
+          "A reader sees the head comment: epic 10, story 10-S23, 'Proposal. Not applied. Needs the owner's yes. Test server only.'",
+          "A reader finds the three checks and the primary key (kitchen_id, item).",
+          "A reader finds row level security on, revoke all, grant select, insert to authenticated, the two policies, no update or delete, and `-- undo: drop table if exists kitchen_items;`.",
+          "A reader finds a note: a changed pack size is a new row after the old one is removed by an admin by hand; no update right is given tonight."
+        ],
+        "steps": [
+          "Copy the shape of 001. It needs 001 first (kitchen_vendors). Do not apply it anywhere."
+        ],
+        "web_ref": "The intake sheet of 10-S02 is the first source of these rows."
+      }
+    },
+    {
+      "id": "10-S17",
+      "title": "Read a kitchen's counts and buys",
+      "story": "As a developer, I want one call that reads a kitchen's counts and buys since a day, so that the buy list gets its facts from the server.",
+      "acceptance": [
+        "Given a fake client with 2 counts and 3 buys for k1 since 2026-12-01, when the read runs for k1, then it returns those 2 counts and 3 buys as checked lines.",
+        "Given a fake client that answers 'table does not exist', when the read runs, then it returns null and does not throw.",
+        "Given a fake client with a row in unit 'cups', when the read runs, then that row is left out and listed under problems.",
+        "Given the read for k1 since 2026-12-01, when the calls are looked at, then it asked kitchen_stock_counts and kitchen_purchases with kitchen_id = k1 and the time at or after 2026-12-01T00:00:00+05:30."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "10-S03",
+        "10-S04",
+        "10-S15",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/stockBook.ts",
+          "packages/api-client/src/brain/stockBook.test.ts"
+        ],
+        "exports": [
+          "const STOCK_COUNT_COLS = \"kitchen_id, item, amount, unit, counted_at\"",
+          "const PURCHASE_COLS = \"kitchen_id, item, amount, unit, paid_paise, bought_at, kitchen_vendors(name)\"",
+          "type StockBook = { counts: StockCount[]; buys: Purchase[]; problems: string[] }",
+          "async function readStockBook(kitchenId: string, since: IstDay, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<StockBook | null>"
+        ],
+        "tests_first": [
+          "Fake: copy the `fake` of liveOrders.test.ts ('readEta asks order_tracking ...'): from(t).select(cols).eq(k, v).gte(k, v) resolves { data, error } per table name, and pushes every call into `asked`.",
+          "'it asks both tables for one kitchen since a day': asked holds 'kitchen_stock_counts', STOCK_COUNT_COLS, 'kitchen_id=k1', 'counted_at>=2026-12-01T00:00:00+05:30', then 'kitchen_purchases', PURCHASE_COLS, 'kitchen_id=k1', 'bought_at>=2026-12-01T00:00:00+05:30'.",
+          "'rows become checked lines': 2 count rows and 3 purchase rows give counts.length 2 and buys.length 3; a purchase row maps paid_paise to paidPaise, kitchen_vendors.name to vendor, bought_at to boughtAt.",
+          "'a missing table is no answer': error { code: 'PGRST205', message: 'Could not find the table' } on either table gives null; a fake that throws gives null.",
+          "'a bad row is left out and named': a count row with unit 'cups' is not in counts and problems is ['count toor dal: unit must be kg, g, l, ml or pc']."
+        ],
+        "steps": [
+          "Write `packages/api-client/src/brain/stockBook.test.ts`. Run `npx tsx --test packages/api-client/src/brain/stockBook.test.ts` and see it fail.",
+          "Copy the seam of architecture 3.2: try, two reads, any error or non-array is null, catch is null. Never throw.",
+          "Map rows to StockCount and Purchase (snake_case to camelCase); run stockCountCheck and purchaseCheck from @goserve/brain; a refused row goes to problems as '<count|buy> <item>: <error>'.",
+          "Add one line to `packages/api-client/src/brain/index.ts`: `export * from \"./stockBook\";`.",
+          "Run `npx tsx --test packages/api-client/src/brain/stockBook.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/liveOrders.ts readEta (the null on error) and liveOrders.test.ts (the fake client)"
+      }
+    },
+    {
+      "id": "10-S24",
+      "title": "Read a kitchen's item cards",
+      "story": "As a developer, I want one call that reads a kitchen's item cards, so that the buy list knows each pack size and unit.",
+      "acceptance": [
+        "Given a fake client with 2 item rows for k1 (toor dal, kg, pack 5; oil, l, pack 1), when the read runs, then it returns { item: 'toor dal', baseUnit: 'g', packBase: 5000 } and { item: 'oil', baseUnit: 'ml', packBase: 1000 }.",
+        "Given a fake client that answers 'table does not exist', when the read runs, then it returns null and does not throw.",
+        "Given a row with unit 'cups', when the read runs, then that row is left out."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "10-S03",
+        "10-S23",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/kitchenItems.ts",
+          "packages/api-client/src/brain/kitchenItems.test.ts"
+        ],
+        "exports": [
+          "const KITCHEN_ITEM_COLS = \"item, unit, pack_amount, lead_days\"",
+          "type KitchenItemCard = { item: string; baseUnit: StockBaseUnit; packBase: number; leadDays: number }",
+          "async function readKitchenItems(kitchenId: string, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<KitchenItemCard[] | null>"
+        ],
+        "tests_first": [
+          "'it asks kitchen_items for one kitchen': asked deepEquals ['kitchen_items', KITCHEN_ITEM_COLS, 'kitchen_id=k1'].",
+          "'a row becomes a card in base units': { item: 'Toor Dal', unit: 'kg', pack_amount: 5, lead_days: 1 } gives { item: 'toor dal', baseUnit: 'g', packBase: 5000, leadDays: 1 }.",
+          "'a missing table is no answer': error PGRST205 gives null; a throw gives null.",
+          "'a bad unit is left out': unit 'cups' is not in the answer."
+        ],
+        "steps": [
+          "Write `packages/api-client/src/brain/kitchenItems.test.ts`. See it fail.",
+          "Same seam as 10-S17. Use stockBaseOf and stockItemKey from @goserve/brain.",
+          "Add one line to `packages/api-client/src/brain/index.ts`: `export * from \"./kitchenItems\";`.",
+          "Run `npx tsx --test packages/api-client/src/brain/kitchenItems.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/live.ts kitchenNamesOf (null on a failed read)"
+      }
+    },
+    {
+      "id": "10-S18",
+      "title": "Tomorrow's buy list on the kitchen Today tab",
+      "story": "As a partner kitchen, I want tomorrow's buy list on my Today tab, so that I order from vendors before I close.",
+      "acceptance": [
+        "Given a buy list with toor dal 20 kg from 'Vendor B', when the Today tab opens, then one row shows 'Toor dal', '20 kg' and 'Vendor B'.",
+        "Given ghee under needsCount, when the Today tab opens, then a row asks 'Count ghee' and shows no amount.",
+        "Given the read returned null, when the Today tab opens, then no buy list part is shown and nothing else on the tab moves."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "10-S06",
+        "10-S07",
+        "10-S17",
+        "10-S24"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the buy list rows on the kitchen Today tab",
+      "buildable_now": false,
+      "why_not_now": "It is a new look on a screen, and its table is not applied to the test server.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/BuyListPart.tsx",
+          "apps/kitchen/src/brain/BuyListPart.test.tsx"
+        ],
+        "exports": [
+          "type BuyListPartRow = { item: string; amount: string; vendor: string | null } | { item: string; countIt: true }",
+          "function buyListRows(chose: BuyListChose | null, vendors: Record<string, VendorPick>): BuyListPartRow[] | null  // pure, in the same file",
+          "function BuyListPart(props: { rows: BuyListPartRow[] | null }): JSX.Element | null  // null rows draw nothing"
+        ],
+        "tests_first": [
+          "'a line shows the item, the amount and the vendor': a line toor dal 20000 g and vendor 'Vendor B' gives { item: 'Toor dal', amount: '20 kg', vendor: 'Vendor B' }.",
+          "'a count row has no amount': needsCount ['ghee'] gives { item: 'Ghee', countIt: true }, drawn as 'Count ghee'.",
+          "'no answer draws nothing': buyListRows(null, {}) is null and BuyListPart renders null, so nothing else on the Today tab moves.",
+          "The render test copies the style of apps/kitchen/src/screens/KitchenScreen.test.tsx."
+        ],
+        "steps": [
+          "Wait for the owner's pick of the frames. Then write the test, see it fail, write the part with @goserve/ui-components rows like the Today tab rows (KitchenScreen.tsx, tab 'kitchen').",
+          "The part is placed on the Today tab in one line by the parity developer, not by this story.",
+          "Run `npx tsx --test apps/kitchen/src/brain/BuyListPart.test.tsx`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/kitchen/src/screens/KitchenScreen.tsx (the Today tab, tab key 'kitchen')"
+      }
+    },
+    {
+      "id": "10-S19",
+      "title": "Pilot: the buy list beside the kitchen for 14 days",
+      "story": "As the owner, I want the buy list run in shadow at one partner kitchen for 14 days, so that I see if it beats the kitchen's own way before anyone follows it.",
+      "acceptance": [
+        "Given 14 days of real counts and buys at one kitchen, when the scorer runs, then it prints short days and rupees over for the advice and for what the kitchen really bought.",
+        "Given a day with no count, when the scorer runs, then that day is listed as 'no count' and not scored.",
+        "Given the advice has more short days than the kitchen, when the result is read, then the verdict says 'keep the kitchen's way' and the params are tuned before any switch."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "10-S22",
+        "10-S17",
+        "10-S24"
+      ],
+      "needs_owner_yes": "apply 001_vendors_purchases_counts.sql to the test server and run the 14 day pilot at one partner kitchen",
+      "buildable_now": false,
+      "why_not_now": "It needs the table applied and 14 days of real pilot counts and buys.",
+      "impl": {
+        "files": [
+          "packages/brain/src/buyListPilot.ts",
+          "packages/brain/src/buyListPilot.test.ts"
+        ],
+        "exports": [
+          "type BuyListVerdict = \"keep the kitchen's way\" | \"advice is as good or better\"",
+          "function buyListPilot(g: BuyListGolden, params: AutopilotParams): { rule: BuyListReplay; kitchen: BuyListReplay; noCount: IstDay[]; verdict: BuyListVerdict }"
+        ],
+        "tests_first": [
+          "'both ways are scored on the same days': on BUY_LIST_GOLDEN, rule and kitchen scores equal buyListReplay of 'rule' and 'kitchen'.",
+          "'a day with no count is listed, not scored': a copy with one used null lists that day under noCount.",
+          "'more short days keeps the kitchen's way': a made-up set where the rule has more short days gives verdict \"keep the kitchen's way\"; equal or fewer short days and fewer rupees over gives 'advice is as good or better'."
+        ],
+        "steps": [
+          "The code can be written and tested with made-up sets tonight; the story stays not buildable because its acceptance needs 14 real days.",
+          "buyListPilot takes a BuyListGolden shape and never imports api-client (purity). Turning readStockBook (10-S17) and readKitchenItems (10-S24) rows into that shape is a later story, written after the owner's yes: used per day = the drop between two counts plus the buys between them; a day with no count is null.",
+          "verdict: rule.shortDays > kitchen.shortDays gives \"keep the kitchen's way\"; else 'advice is as good or better' only when rule.overPaise <= kitchen.overPaise, else \"keep the kitchen's way\".",
+          "Add one line to `packages/brain/src/index.ts`, in a-b-c order: `export * from \"./buyListPilot\";`.",
+          "Run `npx tsx --test packages/brain/src/buyListPilot.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "Everything sits in packages/brain as plain sums, with no model. One params object (autopilot.params.ts, 'autopilot@1') holds every tunable number. A count and a purchase are checked once and turned into base units (g, ml, pc); every later sum uses those. The buy list is a pure decision function: planned use (from epic 5's ingredient sheet) for the cover days plus a safety share, minus stock on hand, rounded up to the pack. The vendor pick, the price jump flag, the plate cost and the count list are small helpers on the same purchases. The staff rule turns epic 1's order forecast into a crew per hour, checks it against planned shifts, and logs a 'roster' diary line. A golden fortnight and one scorer judge every params change; the same scorer judges the pilot later.",
+    "data": [
+      "AutopilotParams, AUTOPILOT_PARAMS ('autopilot@1') in packages/brain/src/autopilot.params.ts (epic 10)",
+      "StockUnit, StockBaseUnit, StockCount, StockChecked in stockCount.ts; Purchase, PurchaseChecked in purchase.ts (epic 10)",
+      "StockOnHand (stockOnHand.ts), BuyListSeen, BuyListChose (buyList.ts), VendorPick, PriceJump, PlateCost (epic 10)",
+      "StaffNeedSeen, StaffNeedChose (staffNeed.ts), ShiftPlan, ShiftHour (shiftGaps.ts) (epic 10)",
+      "BuyListScoreRow, BuyListScore, BuyListGolden, BuyListReplay (epic 10)",
+      "Reads: IngredientSheet, RecipeLine (epic 5, 5-S07); SlotForecast.mid (epic 1 via F1-S19 type); median (F1-S20); isIsoTime, slotOf, addDays (F1-S18, F1-S19); Params, PARAMS_VERSION (F2-S02); diaryLine, Decision, DecisionLine (F2-S01); diaryLineId (F2-S03); diaryCheck (F2-S04); diaryGuard (F2-S05). Dish cost stays epic 6 (6-S04); we only suggest one.",
+      "Proposed tables (not applied, epic 10): kitchen_vendors (id, kitchen_id, name, typed_by, typed_at); kitchen_purchases (id, kitchen_id, vendor_id, item, amount, unit, paid_paise, bought_at, typed_by, typed_at); kitchen_stock_counts (id, kitchen_id, item, amount, unit, counted_at, typed_by, typed_at); kitchen_items (kitchen_id, item, unit, pack_amount, lead_days, usual_vendor_id, typed_by, typed_at); kitchen_staff_shifts (id, kitchen_id, staff_user_id, starts_at, ends_at, typed_by, typed_at). Keep period of shifts: F6.",
+      "Reads in api-client (epic 10): readStockBook (stockBook.ts), readKitchenItems (kitchenItems.ts), both null until the tables exist.",
+      "Diary: kind 'roster' (F2 owns the kind and the table decision_lines). No new kind is added here."
+    ],
+    "flow": [
+      "1. The partner fills the intake sheet (10-S02); its rows become kitchen_items and kitchen_vendors after the owner's yes (10-S15, 10-S23).",
+      "2. Staff type counts and buys; the app checks each line with stockCountCheck and purchaseCheck before it is sent (10-S03, 10-S04).",
+      "3. At night, readStockBook and readKitchenItems give the facts (10-S17, 10-S24); a null means 'not recorded yet' and nothing is shown.",
+      "4. Epic 5's ingredient sheet for tomorrow becomes base units per item (10-S20).",
+      "5. stockOnHand gives what is on the shelf, or 'count it' (10-S05).",
+      "6. buyList gives packs to buy per item, needsCount and noBasis (10-S06); vendorPick names the vendor (10-S07); priceJump flags a sudden price (10-S08).",
+      "7. countList gives tomorrow's short count list (10-S10). plateCost suggests a cost to type in epic 6 (10-S09).",
+      "8. staffNeed turns each hour's forecast into a crew (10-S11); shiftGaps marks short and over hours (10-S12); staffDiaryLine keeps the advice as a 'roster' line (10-S13).",
+      "9. Before any params change ships, buyListReplay runs the golden fortnight through buyListScore and the numbers go in the commit (10-S14, 10-S21, 10-S22). The undo is a revert of the params commit.",
+      "10. After the owner's yes, the 14 day pilot scores the advice beside the kitchen's real buys (10-S19). The kitchen keeps buying by itself the whole time."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "a small pure function that turns planned use, stock on hand, a safety share and a pack size into a restaurant buy list (par level reorder)",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need 'restaurant inventory par level reorder buy list ...' and --need 'inventory reorder point par level': both 'No repos found'. Then gh search repos --topic inventory-management, 'reorder point' and topic restaurant-inventory, and scout.py --repos on the top three (report in the session scratchpad, 2026-12-11). Not added to docs/research/repo-radar.md; the lead merges rows.",
+      "top": [
+        {
+          "repo": "crbnos/carbon",
+          "verdict": "skip",
+          "why": "Score 48. A whole manufacturing ERP with MRP on its own Postgres schema; not a library we can call from a phone."
+        },
+        {
+          "repo": "frappe/books",
+          "verdict": "skip",
+          "why": "Score 0 (AGPL, flagged archived). An accounting app, no par level function."
+        },
+        {
+          "repo": "rajeshreddyellenki-web/reorder-point-calculator",
+          "verdict": "borrow",
+          "why": "Score 0 (no licence, one person). Only confirms the textbook reorder point formula; we write it ourselves."
+        }
+      ],
+      "decision": "Nothing to adopt. We borrow the textbook par level formula (Toast guide, industry row 3) and write it as about 30 lines of TypeScript in buyList.ts. No new npm dependency."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

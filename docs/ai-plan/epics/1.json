@@ -1,0 +1,1168 @@
+{
+  "id": "1",
+  "title": "Demand forecast per slot",
+  "group": "roadmap",
+  "stage": "Learn",
+  "needs_model": "none",
+  "problem": "A kitchen does not know how many orders will come in each hour of tomorrow. The cook guesses from memory. A guess that is too high wastes food. A guess that is too low sells out early and loses orders. Today no forecast exists, so no miss can be counted.",
+  "users": [
+    "kitchen staff",
+    "owner"
+  ],
+  "outcome": {
+    "metric": "Forecast miss per kitchen: the orders we guessed for each open hour slot, against the real orders plus the lost orders, as WAPE (total miss divided by total real)",
+    "today": "cannot be counted: no forecast is made or saved",
+    "target": "Every open hour of every kitchen has a guess with a low and a high number, made the evening before. After 4 pilot weeks the owner sees two misses side by side: 'same hour last week' and 'plain average of the last 4 weeks'. The average stays the rule only if its miss is smaller. No size of gain is promised before the pilot measures it"
+  },
+  "industry": [
+    {
+      "who": "Uber, 'Forecasting at Uber: An Introduction', engineering blog, 6 Sep 2018",
+      "what": "Uber forecasts trips by place and hour. They use the naive forecast as the yardstick: for a weekly pattern, the guess is the same hour one week earlier. They test in time order only, and with little data they start with an expanding window. They say every forecast must carry a range, not only one number.",
+      "source": "https://www.uber.com/blog/forecasting-introduction/",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "Copy three things: 'same hour last week' is our first rule and the yardstick, the replay never peeks at later days, and each guess has a low and a high number."
+    },
+    {
+      "who": "DoorDash, 'Cascade' holiday forecasting post, engineering blog, 2023 (read from the search summary only; the page refused the fetch)",
+      "what": "DoorDash forecasts supply and demand by hour and day part with a gradient boosting model over thousands of small areas. They say accuracy drops a lot around holidays, so they built a separate holiday step on top.",
+      "source": "https://careers.doordash.com/?p=9878",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "Even a big team fails on holidays. We mark festival, exam and rain days, leave them out of the plain average, and tell the kitchen 'special day, plan by hand' instead of trusting the number."
+    },
+    {
+      "who": "FreshRetailNet-50K paper (hourly sales of 898 stores, with stock-out marks), arXiv 2505.16319, May 2025",
+      "what": "When a product runs out, sales stop but people still want it. Models trained on plain sales guess too low, which causes the next stock-out sooner. First rebuilding the hidden demand, then forecasting, cut the too-low bias from 7.37% to near zero.",
+      "source": "https://arxiv.org/abs/2505.16319",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "We forecast demand, not sales. A slot cut short by a sold-out dish uses A1's fixed number, or is left out. It is never read as 'nobody wanted it'."
+    },
+    {
+      "who": "Arab and Benitez, hourly sales of thousands of restaurants in Germany, arXiv 2502.03395, Feb 2025",
+      "what": "They compare old statistics, tree models, deep nets and ready-made foundation models on hourly restaurant sales 14 days ahead, with weather, calendar and time of day. Tree-model mixes did best. Foundation models were close with no feature work.",
+      "source": "https://arxiv.org/abs/2502.03395",
+      "tier": "A",
+      "confidence": 0.6,
+      "takeaway": "The small model after the average is a tree model (LightGBM) with hour, weekday and special-day columns. It needs far more history than our pilot has at first, so it only watches."
+    },
+    {
+      "who": "Master's thesis, hourly demand of two restaurants, Kaunas University of Technology, 2026 (read from the search summary only)",
+      "what": "On two single restaurants, XGBoost cut the hourly miss against 'same hour last week' (MAE 27.0 to 17.9, and 11.3 to 6.0). An LSTM network did not beat 'same hour last week' at either one.",
+      "source": "https://epubl.ktu.edu/object/elaba:300204983/300204983.pdf",
+      "tier": "A",
+      "confidence": 0.45,
+      "takeaway": "The opposite view for a small shop: deep nets lose to the plain rule on little data. We do not build a neural net. A tree model must win our own replay before the owner is asked."
+    }
+  ],
+  "scope_in": [
+    "Count real orders and dish portions per India hour slot, per kitchen, with a 0 for open hours that had no order",
+    "Turn sales into demand: add A1's fixed number for slots cut short by a sold-out dish, or leave the slot out",
+    "Two plain rules: 'same hour last week' and 'median of the same hour on the last 4 same weekdays', each with a low and a high number",
+    "Special days (festival, exam, holiday, heavy rain, heat): their shape, a proposal table, a read, and the first hand-made list",
+    "A replay that never peeks, a scorer (WAPE, bias, share inside the band) and a golden set of made-up weeks",
+    "One diary line of kind 'forecast' per kitchen per evening, and one plain sentence for the morning page",
+    "The five numbers of the later small tree model, written before it is built"
+  ],
+  "scope_out": [
+    "Orders we could not take, sold-out windows and the fixed demand of a cut-short slot: A1 owns them; this epic reads them",
+    "Kitchen open and closed history and dish on and off history: F1 owns the change lines",
+    "Riders needed per slot: A4 owns it; it may read this forecast",
+    "How much to cook of each dish, batch sizes and kitchen capacity: epic 5 turns the forecast into a cook plan",
+    "Cooked and left-over counts: epic 6",
+    "Moving orders to a quieter slot: epic 7",
+    "The morning page itself: F5 shows our sentence",
+    "The shadow seat, the scorecard and the on and off switch: F4",
+    "The nightly health check of rows: F3",
+    "A forecast for a new kitchen with no history: epic 9 (Scale)",
+    "Real training of the tree model: not tonight; it waits for pilot weeks and runs on Colab or Kaggle, never on the laptop or the box",
+    "Turning kitchen change lines into on spans: F1 (F1-S04 changeSpans); this epic only reads the spans (1-S21)"
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F4",
+    "A1"
+  ],
+  "risks": [
+    "The pilot starts with no history. A guess on 1 or 2 weeks is noise. Design: the average needs at least 3 past same weekdays (params.minWeeks), else it says 'not enough days' and shows last week's number with that label.",
+    "Sales hide demand when a dish sells out. Design: read A1's fixed number for cut-short slots; when A1 cannot tell, the slot is left out of the average.",
+    "Festivals, exams and rain can double or halve orders. Design: special days are kept out of the average and the guess for a special day carries the label 'special day, plan by hand'.",
+    "Made-up test kitchens would spoil the numbers. Design: synthetic rows are dropped, as in F1's notebook.",
+    "A tree model may look good on few weeks by luck. Design: it only watches, is judged by the same replay and gate (F4), and needs the owner's yes.",
+    "A1 uses F1's one-hour slot too (LostDemandSlotRow.slot is a SlotKey, A1-S07), so no half-hour join is needed. A1's guess (A1-S08) works for any slot length.",
+    "Orders lost to a sold-out dish may be missed or counted twice. Design: orders count only A1 rows with no dish (1-S22, with a ponytail note); A1's architect owns whether such a row exists."
+  ],
+  "definition_of_done": [
+    "For a made-up kitchen, the golden set prints the same numbers every run, and they match the stored answers",
+    "The replay of past weeks prints the WAPE of 'same hour last week' and of the 4-week median, side by side",
+    "A guess for a slot cut short by a sold-out dish uses A1's fixed number, never the low sale",
+    "A festival day in the history is left out of the average, and a festival day ahead carries the 'plan by hand' label",
+    "Each evening's guesses can be written as diary lines of kind 'forecast' that pass F2's check",
+    "The morning page sentence reads, for example: 'Tomorrow 13:00 at k1: about 21 orders (18 to 26), from 4 Fridays.'"
+  ],
+  "stories": [
+    {
+      "id": "1-S01",
+      "title": "The numbers of the forecast, version 1",
+      "story": "As the owner, I want every tunable number of the forecast kept in one versioned params object, so that a change is seen, named and can be undone.",
+      "acceptance": [
+        "Given `FORECAST_PARAMS`, when a test reads it, then version is `forecast@1`, weeksBack is 4, minWeeks is 3, specialKinds is `festival`, `exam`, `holiday`, `heavy_rain`, `heat` in that order, and the object is frozen.",
+        "Given a copy with weeksBack 0, when it is checked, then it is refused with the reason `weeksBack must be 1 or more`.",
+        "Given a copy with minWeeks 5 and weeksBack 4, when it is checked, then it is refused with the reason `minWeeks cannot be above weeksBack`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecast.params.ts",
+          "packages/brain/src/forecast.params.test.ts"
+        ],
+        "exports": [
+          "type ForecastSpecialKind = \"festival\" | \"exam\" | \"holiday\" | \"heavy_rain\" | \"heat\"",
+          "type ForecastParams = Readonly<{ version: string; weeksBack: number; minWeeks: number; specialKinds: readonly ForecastSpecialKind[] }>  // written by hand, not typeof (architecture.md 2.5)",
+          "const FORECAST_PARAMS: ForecastParams  // Object.freeze({ version: 'forecast@1', weeksBack: 4, minWeeks: 3, specialKinds: Object.freeze([...]) })",
+          "function forecastParamsCheck(p: ForecastParams): string | null  // null means fine; else the reason"
+        ],
+        "tests_first": [
+          "'the shipped numbers': FORECAST_PARAMS deepEquals { version: 'forecast@1', weeksBack: 4, minWeeks: 3, specialKinds: ['festival','exam','holiday','heavy_rain','heat'] }; Object.isFrozen is true; version matches /^[a-z][a-z0-9_]*@[0-9]+$/",
+          "'the shipped numbers pass their own check': forecastParamsCheck(FORECAST_PARAMS) is null",
+          "'weeksBack 0 is refused': { ...FORECAST_PARAMS, weeksBack: 0 } gives 'weeksBack must be 1 or more'",
+          "'minWeeks above weeksBack is refused': { ...FORECAST_PARAMS, minWeeks: 5, weeksBack: 4 } gives 'minWeeks cannot be above weeksBack'"
+        ],
+        "steps": [
+          "Write packages/brain/src/forecast.params.test.ts with the four tests. Run it and see each fail.",
+          "Write forecast.params.ts: the two types, the frozen object with one comment per number (4: four same weekdays; 3: fewer is noise, the epic's first risk), and forecastParamsCheck (weeksBack first, then minWeeks).",
+          "The two rule names `last_week@1` and `median_4wk@1` are not params. They are fixed strings in their own files. The params version goes into each diary line's `seen.params` (1-S16).",
+          "Add `export * from \"./forecast.params\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecast.params.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "docs/ai-plan/architecture.md 2.5 (params); LOST_DEMAND_PARAMS (A1-S18) for the same shape"
+      }
+    },
+    {
+      "id": "1-S02",
+      "title": "Orders per hour slot, with a 0 for a quiet open hour",
+      "story": "As kitchen staff, I want the real orders counted for each open hour of a day, so that the forecast learns from every hour, the quiet ones too.",
+      "acceptance": [
+        "Given notebook rows of kitchen `k1` placed on 11 Dec 2026 at 13:05, 13:40 and 13:59 and 14:00 India time, and open slots `2026-12-11T13` and `2026-12-11T14`, when the slots are counted, then `2026-12-11T13` has 3 and `2026-12-11T14` has 1.",
+        "Given open slot `2026-12-11T12` and no order in it, when the slots are counted, then `2026-12-11T12` is in the list with count 0.",
+        "Given an order at 16:10 and no open slot `2026-12-11T16`, when the slots are counted, then no count is made for 16:00 and the order is listed as `outside_open`.",
+        "Given a row marked synthetic at 13:10 in open slot `2026-12-11T13`, when the slots are counted, then it is not counted.",
+        "Given a cancelled order at 13:20 in open slot `2026-12-11T13`, when the slots are counted, then it is counted, because the customer wanted food."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S14",
+        "F1-S19",
+        "1-S01",
+        "1-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastOrderCounts.ts",
+          "packages/brain/src/forecastOrderCounts.test.ts"
+        ],
+        "exports": [
+          "type ForecastOrderIn = { orderId: string; kitchenId: string; placedAt: IsoTime; synthetic: boolean }  // the fields of NotebookOrderHead (F1-S14) it needs; status is not read",
+          "type ForecastOrderCounts = { counts: SlotCount[]; outsideOpen: string[] }  // counts in the order of openSlots, of 'orders'; outsideOpen holds order ids",
+          "function forecastOrderCounts(rows: readonly ForecastOrderIn[], kitchenId: string, openSlots: readonly SlotKey[]): ForecastOrderCounts"
+        ],
+        "tests_first": [
+          "Use a helper `at(\"HH:MM\", day = \"2026-12-11\")` that gives `${day}THH:MM:00+05:30`, as in packages/api-client/src/live.test.ts.",
+          "'orders fall in their India hour': k1 orders at at('13:05'), at('13:40'), at('13:59'), at('14:00'), openSlots ['2026-12-11T13','2026-12-11T14'] give counts [{ kitchenId:'k1', slot:'2026-12-11T13', of:'orders', count:3 }, { ..., slot:'2026-12-11T14', count:1 }]",
+          "'a quiet open hour is 0': openSlots ['2026-12-11T12'] and no order give [{ kitchenId:'k1', slot:'2026-12-11T12', of:'orders', count:0 }]",
+          "'an order outside the open hours is listed, not counted': order 'o9' at at('16:10') with no slot T16 gives outsideOpen ['o9'] and no T16 count",
+          "'synthetic rows are left out, cancelled rows stay': a synthetic row at at('13:10') is not counted; a cancelled row at at('13:20') is counted",
+          "'another kitchen is left out': a k2 row at at('13:10') changes nothing for k1 and is not in outsideOpen"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastOrderCounts: start a Map from openSlots with 0. For each row of this kitchen that is not synthetic: key = slotKeyOf(row.placedAt) (F1-S19); add 1 if the key is in the map, else push row.orderId to outsideOpen. Return the counts in openSlots order.",
+          "Add `export * from \"./forecastOrderCounts\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastOrderCounts.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "packages/api-client/src/brain/notebookOrders.ts (F1-S14, branch ai/lane-A1): NotebookOrderHead; platform_backend origin/main supabase/migrations/0017_day_numbers.sql:5 (the India day bucket)"
+      }
+    },
+    {
+      "id": "1-S03",
+      "title": "Dish portions per hour slot",
+      "story": "As kitchen staff, I want the portions of each dish counted per hour slot, so that the cook plan later knows which dish to make, not only how many orders.",
+      "acceptance": [
+        "Given dish lines of kitchen `k1`: `veg-thali` 2 at 13:05 and 1 at 13:40, `paneer-roll` 1 at 13:40, when the slot `2026-12-11T13` is counted, then `dish:veg-thali` is 3 and `dish:paneer-roll` is 1.",
+        "Given dish `dal-rice` is on the menu list and sold nothing in open slot `2026-12-11T13`, when the slot is counted, then `dish:dal-rice` has count 0 in that slot.",
+        "Given a dish line with quantity 0 or less, when the slot is counted, then the line is skipped and listed in `bad_lines`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S19",
+        "1-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastDishCounts.ts",
+          "packages/brain/src/forecastDishCounts.test.ts"
+        ],
+        "exports": [
+          "type ForecastDishLine = { kitchenId: string; placedAt: IsoTime; dishId: string; qty: number }  // the read of 1-S04 gives this",
+          "type ForecastDishCounts = { counts: SlotCount[]; badLines: ForecastDishLine[] }  // of is `dish:<id>`; sorted by slot, then dish id",
+          "function forecastDishCounts(lines: readonly ForecastDishLine[], kitchenId: string, openSlots: readonly SlotKey[], menuDishIds: readonly string[]): ForecastDishCounts"
+        ],
+        "tests_first": [
+          "Use a helper `at(\"HH:MM\", day = \"2026-12-11\")` that gives `${day}THH:MM:00+05:30`, as in packages/api-client/src/live.test.ts.",
+          "'portions add up per dish': veg-thali 2 at at('13:05') and 1 at at('13:40'), paneer-roll 1 at at('13:40'), openSlots ['2026-12-11T13'], menu ['paneer-roll','veg-thali'] give counts [{ kitchenId:'k1', slot:'2026-12-11T13', of:'dish:paneer-roll', count:1 }, { ..., of:'dish:veg-thali', count:3 }]",
+          "'a menu dish with no sale is 0': menu ['dal-rice'] and no line give [{ ..., of:'dish:dal-rice', count:0 }]",
+          "'a bad quantity is skipped and listed': a line with qty 0 and one with qty -1 are in badLines and add nothing",
+          "'a dish not on the menu list still counts when sold': a line of 'chai' qty 2 in T13 gives a 'dish:chai' count of 2",
+          "'a line outside the open slots adds nothing': a line at at('16:10') changes no count"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastDishCounts: a Map keyed `${slot}|${dishId}`, filled with 0 for every open slot times every menu dish. For each line of this kitchen: qty <= 0 or not a whole number goes to badLines; else add qty when slotKeyOf(placedAt) is an open slot. Sort by slot, then dish id.",
+          "Add `export * from \"./forecastDishCounts\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastDishCounts.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "platform_backend origin/main supabase/migrations/20261027160000_place_order_v2.sql:55 (each item line has menu_item_id and qty)"
+      }
+    },
+    {
+      "id": "1-S04",
+      "title": "Read the dishes of a day's orders, with no person in them",
+      "story": "As a developer, I want one read that gives kitchen, time, dish and quantity for each dish in a time window, so that dish counts are made without any customer detail.",
+      "acceptance": [
+        "Given a fake client with 2 orders on 11 Dec 2026, one with `veg-thali` x2 and one with `veg-thali` x1 and `paneer-roll` x1, when the dish lines are read for that day, then 3 lines come back with kitchenId, placedAt, dishId and qty.",
+        "Given the same orders also carry a name, phone and address, when the lines are read, then no line has a key named name, phone, address, lat, lng or note.",
+        "Given the read fails, when the dish lines are asked for, then the answer is null.",
+        "Given the orders table answers the error `PGRST205` (not there), when the dish lines are read, then the answer is null."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S23",
+        "1-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/forecastDishLines.ts",
+          "packages/api-client/src/brain/forecastDishLines.test.ts"
+        ],
+        "exports": [
+          "const FORECAST_DISH_COLS = \"kitchen_id, created_at, items\"",
+          "async function readForecastDishLines(from: IsoTime, to: IsoTime, c: Pick<SupabaseClient, 'from'> = getClient()): Promise<ForecastDishLine[] | null>"
+        ],
+        "tests_first": [
+          "Use fakeDb and MISSING from ./testFake (made by F1-S14, branch ai/lane-A1).",
+          "'only the three columns are asked': d.asked has 'orders' and 'select kitchen_id, created_at, items', and also 'created_at>=2026-12-11T00:00:00+05:30' and 'created_at<2026-12-12T00:00:00+05:30'",
+          "'one line per item': order o1 (k1, 13:05) items [{ menu_item_id:'veg-thali', qty:2, name:'Veg Thali', price_paise:12000 }] and o2 (k1, 13:40) items [{ menu_item_id:'veg-thali', qty:1 }, { menu_item_id:'paneer-roll', qty:1 }] give 3 lines; the first deepEquals { kitchenId:'k1', placedAt:'2026-12-11T13:05:00+05:30', dishId:'veg-thali', qty:2 }",
+          "'no person reaches a line': the rows also carry customer_name 'Asha Devi', customer_phone '9800000010', address '12 Boring Road'; every line has exactly the keys kitchenId, placedAt, dishId, qty",
+          "'a failed or missing read is null': { orders: { error: MISSING } } gives null; { orders: { throws: true } } gives null",
+          "'an order with no items gives no line': items null gives []"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write readForecastDishLines as readNotebookOrders (F1-S14) does: one select of FORECAST_DISH_COLS, gte and lt on created_at, order created_at ascending, try and catch, error gives null. Map each item to { kitchenId, placedAt, dishId: item.menu_item_id, qty: Number(item.qty) }. Do not read item.name or price.",
+          "Add `export * from \"./forecastDishLines\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/forecastDishLines.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/brain/notebookOrders.ts (branch ai/lane-A1); platform_backend origin/main supabase/migrations/0001_schema.sql:19-32 (orders.items)"
+      }
+    },
+    {
+      "id": "1-S05",
+      "title": "From sales to demand in a cut-short slot",
+      "story": "As kitchen staff, I want a slot where a dish ran out to count what people wanted, not only what was sold, so that tomorrow's guess is not too low.",
+      "acceptance": [
+        "Given `dish:veg-thali` sold 12 in slot `2026-12-11T13` and A1's cut-short guess for that slot is 30, when demand is made, then demand is 30 and the mark is `fixed`.",
+        "Given the same slot and A1's guess is null (cannot tell), when demand is made, then demand is null and the mark is `unknown`.",
+        "Given the slot was not cut short, when demand is made, then demand equals the 12 sold and the mark is `sold`.",
+        "Given 3 orders were counted and A1 counted 2 lost orders (not recovered) in the slot, when demand of `orders` is made, then demand is 5 and the mark is `with_lost`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "1-S02",
+        "1-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastDemand.ts",
+          "packages/brain/src/forecastDemand.test.ts"
+        ],
+        "exports": [
+          "type ForecastDemandMark = \"sold\" | \"fixed\" | \"with_lost\" | \"unknown\"",
+          "type ForecastDemandRow = { kitchenId: string; slot: SlotKey; of: ForecastOf; sold: number; demand: number | null; mark: ForecastDemandMark }",
+          "function forecastDemandOf(count: SlotCount, cut: ForecastCut | null): ForecastDemandRow"
+        ],
+        "tests_first": [
+          "const c = (of, count) => ({ kitchenId: 'k1', slot: '2026-12-11T13', of, count })",
+          "'a cut-short dish uses A1's guess': forecastDemandOf(c('dish:veg-thali', 12), { cutShort: true, guess: 30, lost: 0 }) gives demand 30, mark 'fixed', sold 12",
+          "'cannot tell is unknown, never the low sale': guess null with cutShort true gives demand null, mark 'unknown'",
+          "'a whole slot is what was sold': cut null gives demand 12, mark 'sold'; { cutShort: false, guess: null, lost: 0 } gives the same",
+          "'orders add the lost orders': forecastDemandOf(c('orders', 3), { cutShort: false, guess: null, lost: 2 }) gives demand 5, mark 'with_lost'",
+          "'orders in a cut-short slot also use the guess': c('orders', 3) with { cutShort: true, guess: 9, lost: 2 } gives demand 9, mark 'fixed'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastDemandOf: if cut?.cutShort: guess null gives unknown, else fixed with demand guess. Else if of is 'orders' and cut.lost > 0: demand count + lost, mark with_lost. Else demand count, mark sold. A dish's lost is already inside A1's guess, so a whole dish slot never adds lost.",
+          "Add `export * from \"./forecastDemand\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastDemand.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "FreshRetailNet-50K, arXiv 2505.16319 (the epic's industry row): forecast demand, not sales"
+      }
+    },
+    {
+      "id": "1-S06",
+      "title": "Same hour last week",
+      "story": "As the owner, I want the first rule to be 'the same hour one week ago', so that every later method has a plain yardstick to beat.",
+      "acceptance": [
+        "Given kitchen `k1` had demand 22 in slot `2026-12-04T13`, when the guess for `2026-12-11T13` is made, then mid, lo and hi are 22, days is 1 and the rule version is `last_week@1`.",
+        "Given slot `2026-12-04T13` was not open, when the guess for `2026-12-11T13` is made, then the answer is null with the reason `no_last_week`.",
+        "Given slot `2026-12-04T13` is marked `unknown`, when the guess is made, then the answer is null with the reason `last_week_unknown`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S19",
+        "F2-S01",
+        "1-S01",
+        "1-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastLastWeek.ts",
+          "packages/brain/src/forecastLastWeek.test.ts"
+        ],
+        "exports": [
+          "type ForecastSeen = { now: IsoTime; kitchenId: string; slot: SlotKey; of: ForecastOf; past: ForecastDemandRow[] }",
+          "type ForecastUsed = { day: IstDay; demand: number }",
+          "type ForecastLeft = { day: IstDay; why: 'unknown' | 'special' | 'missing' }",
+          "type ForecastNone = 'no_last_week' | 'last_week_unknown' | 'not_enough_days'",
+          "type ForecastChose = (Omit<SlotForecast, 'kitchenId' | 'slot' | 'of'> & { used: ForecastUsed[]; left: ForecastLeft[]; special?: ForecastSpecialKind; label?: string }) | { none: ForecastNone; lastWeek: number | null; special?: ForecastSpecialKind; label?: string }",
+          "const FORECAST_LAST_WEEK_RULE = 'last_week@1'",
+          "function forecastLastWeek(seen: ForecastSeen, params: ForecastParams): Decision<ForecastChose>"
+        ],
+        "tests_first": [
+          "const row = (slot, demand, mark = 'sold') => ({ kitchenId: 'k1', slot, of: 'orders', sold: demand ?? 0, demand, mark })",
+          "'last week's same hour is the guess': past [row('2026-12-04T13', 22)], slot '2026-12-11T13' gives { chose: { mid: 22, lo: 22, hi: 22, days: 1, used: [{ day: '2026-12-04', demand: 22 }], left: [] }, ruleVersion: 'last_week@1' }",
+          "'no open slot last week is no guess': past [] gives chose { none: 'no_last_week', lastWeek: null }",
+          "'an unknown slot last week is no guess': row('2026-12-04T13', null, 'unknown') gives chose { none: 'last_week_unknown', lastWeek: null }",
+          "'a row of the target day or later is never read': past [row('2026-12-11T13', 99)] gives { none: 'no_last_week' }",
+          "'another kitchen, hour or of is ignored': rows of k2, of T14, and of 'dish:veg-thali' give { none: 'no_last_week' }"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastLastWeek in the Decide shape (architecture.md 2.7): two arguments, one answer, never throws. lastDay = addDays(day of seen.slot, -7) (F1-S19); look up the row with the same kitchenId, of and slot `${lastDay}T${hour}`; read only rows whose slot is before seen.slot (text compare works: slot keys sort as text).",
+          "params is passed for the shape only; this rule reads no number from it.",
+          "Add `export * from \"./forecastLastWeek\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastLastWeek.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "Uber, Forecasting at Uber (the epic's industry row): the naive same-hour-last-week yardstick"
+      }
+    },
+    {
+      "id": "1-S07",
+      "title": "Median of the same hour on the last 4 same weekdays",
+      "story": "As kitchen staff, I want a guess from the same hour of the last few same weekdays, with a low and a high number, so that one odd day does not throw the plan off.",
+      "acceptance": [
+        "Given demand in slot 13 on the Fridays 13 Nov (18), 20 Nov (22), 27 Nov (20) and 4 Dec 2026 (26), and params weeksBack 4 and minWeeks 3, when the guess for `2026-12-11T13` is made, then mid is 21, lo is 18, hi is 26, days is 4 and the rule version is `median_4wk@1`.",
+        "Given only 13 Nov and 4 Dec have demand, when the guess is made, then the answer is no guess with the reason `not_enough_days` and lastWeek 26.",
+        "Given 27 Nov is marked `unknown`, when the guess is made, then it uses 18, 22 and 26, mid is 22 and days is 3.",
+        "Given a demand of 40 on 6 Nov 2026, five weeks back, when the guess is made, then 40 is not used."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S20",
+        "1-S01",
+        "1-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastMedian.ts",
+          "packages/brain/src/forecastMedian.test.ts"
+        ],
+        "exports": [
+          "const FORECAST_MEDIAN_RULE = 'median_4wk@1'",
+          "function forecastMedian(seen: ForecastSeen, params: ForecastParams, skipDays?: ReadonlySet<IstDay>): Decision<ForecastChose>  // skipDays is filled by 1-S08; a skipped day goes to left with why 'special'"
+        ],
+        "tests_first": [
+          "Fridays: '2026-11-13' 18, '2026-11-20' 22, '2026-11-27' 20, '2026-12-04' 26, all at T13 of k1; P = { ...FORECAST_PARAMS, version: 'forecast@0' }",
+          "'the median of four Fridays': slot '2026-12-11T13' gives chose { mid: 21, lo: 18, hi: 26, days: 4, used: (the four, oldest first), left: [] } and ruleVersion 'median_4wk@1'",
+          "'two days are not enough': only 13 Nov and 4 Dec give chose { none: 'not_enough_days', lastWeek: 26 }",
+          "'an unknown day is left out and named': 27 Nov marked unknown gives mid 22, lo 18, hi 26, days 3, left [{ day: '2026-11-27', why: 'unknown' }]",
+          "'five weeks back is not read': a demand of 40 on '2026-11-06' T13 does not change the first answer",
+          "'a missing day is named': with 20 Nov missing, left has { day: '2026-11-20', why: 'missing' } and days is 3"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastMedian: for k = 1..params.weeksBack, day = addDays(targetDay, -7k); find the row as in forecastLastWeek. In skipDays: left 'special'. No row: left 'missing'. demand null: left 'unknown'. Else used. If used.length < params.minWeeks: { none: 'not_enough_days', lastWeek: demand of k = 1 or null }. Else mid = median (F1-S20), lo = min, hi = max, days = used.length.",
+          "Keep used and left oldest first, so the diary line reads like a calendar.",
+          "Add `export * from \"./forecastMedian\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastMedian.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "packages/brain/src/stats.ts median (F1-S20); statsforecast SeasonalWindowAverage (radar row): same idea, median in place of mean"
+      }
+    },
+    {
+      "id": "1-S08",
+      "title": "Special days: kept out of the average, and named on the guess",
+      "story": "As kitchen staff, I want festival, exam, holiday and rain days kept out of the plain average, and named when they come, so that one Chhath day does not spoil four normal weeks.",
+      "acceptance": [
+        "Given the special day `2026-12-04` of kind `festival` and the four Fridays of 1-S07, when the median guess for `2026-12-11T13` is made, then 26 is left out, mid is 20, lo is 18, hi is 22 and days is 3.",
+        "Given the special day `2026-12-11` of kind `exam`, when the guess for `2026-12-11T13` is made, then the guess carries special `exam` and the label `Special day. Plan by hand.`",
+        "Given a special day of kind `cricket`, which is not in params.specialKinds, when the list is checked, then it is refused with the reason `unknown_kind`.",
+        "Given a special day row with an empty source, when the list is checked, then it is refused with the reason `source_missing`.",
+        "Given an empty list of special days, when the guess is made, then it is the same as in 1-S07 and has no special label."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "1-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastSpecial.ts",
+          "packages/brain/src/forecastSpecial.test.ts"
+        ],
+        "exports": [
+          "type ForecastSpecialDay = { day: IstDay; city: string; kind: ForecastSpecialKind; name: string; source: string }",
+          "const FORECAST_SPECIAL_LABEL = 'Special day. Plan by hand.'",
+          "function forecastSpecialCheck(days: readonly { kind: string; source: string }[], params: ForecastParams): 'unknown_kind' | 'source_missing' | null",
+          "function forecastSpecial(seen: ForecastSeen & { specialDays: ForecastSpecialDay[] }, params: ForecastParams): Decision<ForecastChose>"
+        ],
+        "tests_first": [
+          "Reuse the four Fridays of forecastMedian.test.ts.",
+          "'a festival in the past is left out': specialDays [{ day: '2026-12-04', kind: 'festival', ... }] gives mid 20, lo 18, hi 22, days 3, left [{ day: '2026-12-04', why: 'special' }]",
+          "'a special day ahead is named': specialDays [{ day: '2026-12-11', kind: 'exam', ... }] gives chose.special 'exam' and chose.label 'Special day. Plan by hand.'; mid stays 21",
+          "'a special day ahead with no guess still carries the label': only two Fridays and an exam on 11 Dec give { none: 'not_enough_days', lastWeek: 26 } plus special 'exam' and the label",
+          "'the list check': kind 'cricket' gives 'unknown_kind'; source '' gives 'source_missing'; a good list gives null",
+          "'no special day is the same as the median': specialDays [] deepEquals forecastMedian(seen, P)"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastSpecial: skip = the set of days in specialDays; call forecastMedian(seen, params, skip). If the target day is in specialDays, add special (its kind) and label to chose. Return the same ruleVersion 'median_4wk@1'.",
+          "Both branches of ForecastChose already allow special and label (1-S06). Do not change forecastLastWeek.ts.",
+          "Add `export * from \"./forecastSpecial\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastSpecial.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "DoorDash Cascade holiday post (the epic's industry row): a special day is handled apart, not averaged"
+      }
+    },
+    {
+      "id": "1-S09",
+      "title": "Proposal: the special days table",
+      "story": "As the owner, I want one small server table of special days per city, so that festivals, exams, holidays and bad weather are kept in one place.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/1/001_special_days.sql`, when it is read, then it makes a table `special_days` with day, city, kind, name and source, and day plus city plus kind is unique.",
+        "Given the file, when it is read, then kind is checked against `festival`, `exam`, `holiday`, `heavy_rain`, `heat`, and no column holds a person's data.",
+        "Given the file, when it is read, then staff and admins may read rows and only admins may add or change them."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "1-S08"
+      ],
+      "needs_owner_yes": "apply 001_special_days.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/1/001_special_days.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds the header comment: epic 1, story 1-S09, one line of what it adds, and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader finds `create table if not exists special_days (id uuid primary key default gen_random_uuid(), day date not null, city text not null, kind text not null check (kind in ('festival','exam','holiday','heavy_rain','heat')), name text not null, source text not null, created_at timestamptz not null default now(), unique (day, city, kind))`",
+          "A reader finds `alter table special_days enable row level security;` and `revoke all on special_days from public, anon, authenticated;`",
+          "A reader finds a select policy for staff and admins (is_admin() or a kitchen staff check, copied from the web's own policy words) and insert and update for is_admin() only; no delete",
+          "A reader finds no column for a person (no user, phone, name of a person, address, lat or lng), no drop, and the last lines start with `-- undo:` and hold `drop table if exists special_days;`"
+        ],
+        "steps": [
+          "Read the web's RLS words first: git -C platform_backend show origin/main:supabase/migrations/0013_city_model.sql (is_admin and the staff policies).",
+          "Write the file by the rules of architecture.md 3.3. One table only.",
+          "Check by eye against the five lines above. No test runs; nothing is applied."
+        ],
+        "web_ref": "platform_backend origin/main supabase/migrations/0013_city_model.sql (is_admin, staff policies); architecture.md 3.3"
+      }
+    },
+    {
+      "id": "1-S10",
+      "title": "Read the special days",
+      "story": "As a developer, I want one read of the special days of a city between two dates, so that the forecast can leave them out.",
+      "acceptance": [
+        "Given a fake client with rows for Patna on `2026-12-04` (festival) and `2026-12-11` (exam), when the days from `2026-12-01` to `2026-12-11` are read, then 2 rows come back in date order.",
+        "Given the table does not exist yet, when the days are read, then the answer is an empty list and the flag `table_missing` is true.",
+        "Given the read fails for another reason, when the days are read, then the answer is null."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F1-S23",
+        "1-S08",
+        "1-S09"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/forecastSpecialDays.ts",
+          "packages/api-client/src/brain/forecastSpecialDays.test.ts"
+        ],
+        "exports": [
+          "async function readForecastSpecialDays(city: string, from: IstDay, to: IstDay, c: Pick<SupabaseClient, 'from'> = getClient()): Promise<{ days: ForecastSpecialDay[]; tableMissing: boolean } | null>"
+        ],
+        "tests_first": [
+          "Use fakeDb and MISSING from ./testFake.",
+          "'it asks special_days for the city and the dates': d.asked has 'special_days', 'select day, city, kind, name, source', 'city=patna', 'day>=2026-12-01', 'day<2026-12-12' (to plus one day), 'order day asc'",
+          "'rows come back in date order': rows patna 2026-12-11 exam and 2026-12-04 festival give days [festival 04, exam 11] and tableMissing false",
+          "'a missing table is an empty list with the flag': { special_days: { error: MISSING } } gives { days: [], tableMissing: true }",
+          "'any other failure is null': { error: { code: '42501', message: 'denied' } } gives null; { throws: true } gives null"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write readForecastSpecialDays: select the five columns, eq city, gte day from, lt day addDays(to, 1), order day ascending. error.code 'PGRST205' gives { days: [], tableMissing: true } (the forecast still runs and the page can say 'special days not set up'). Any other error or a throw gives null.",
+          "Add `export * from \"./forecastSpecialDays\";` to packages/api-client/src/brain/index.ts.",
+          "Run `npx tsx --test packages/api-client/src/brain/forecastSpecialDays.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/brain/notebookOrders.ts (pattern); docs/ai-plan/sql/1/001_special_days.sql"
+      }
+    },
+    {
+      "id": "1-S11",
+      "title": "The first list of Patna special days",
+      "story": "As the owner, I want the first list of festival, exam and holiday dates for the pilot months written down and checked by me, so that the forecast knows them before they come.",
+      "acceptance": [
+        "Given the list file `docs/ai-plan/data/1/special_days_patna.json`, when 1-S08's check runs on it, then every row passes and every row has a source.",
+        "Given the list, when the owner reads it, then each date has his yes, written as `checked_by: owner` with the date of the check."
+      ],
+      "size": "S",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [
+        "1-S08"
+      ],
+      "needs_owner_yes": "confirm the list of festival, exam and holiday dates for the pilot months",
+      "buildable_now": false,
+      "why_not_now": "The dates must come from a real calendar and be checked by the owner; no agent may make them up.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/data/1/special_days_patna.json"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds a JSON list of { day, city: 'patna', kind, name, source, checked_by: 'owner', checked_at }",
+          "forecastSpecialCheck (1-S08) gives null on the list"
+        ],
+        "steps": [
+          "Wait for the owner's dates and sources. Write them as given. Do not make a date up.",
+          "Run a one-off check: npx tsx -e that imports forecastSpecialCheck and the file, and prints null."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "1-S12",
+      "title": "Proposal: daily weather for the city",
+      "story": "As the owner, I want heavy rain and heat days marked each day from a free weather source, so that a rainy evening is not read as a normal one.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/1/002_weather_days.sql`, when it is read, then a nightly job adds a `heavy_rain` row when the day's rain is 20 mm or more, and a `heat` row when the high is 42 C or more, with source `weather`.",
+        "Given the file, when it is read, then it names the weather source chosen by a radar run, and the source needs no paid key."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "1-S09"
+      ],
+      "needs_owner_yes": "pick the weather source and the two limits, then apply the nightly job on the test server",
+      "buildable_now": false,
+      "why_not_now": "Needs a radar run for a free weather feed, a network call from a server job, and the owner's yes on the limits.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/1/002_weather_days.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "A reader finds a nightly job that adds heavy_rain at 20 mm or more and heat at 42 C or more, with source 'weather', and the name of the free source a radar run chose"
+        ],
+        "steps": [
+          "Run radar for 'free daily rain and high temperature by city, no paid key' first.",
+          "Write the file by architecture.md 3.3."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "1-S13",
+      "title": "The scorer: miss, bias and share inside the band",
+      "story": "As the owner, I want each guess scored against what really came, so that I can see which rule misses less.",
+      "acceptance": [
+        "Given guesses 20, 10 and 30 and real demand 25, 10 and 15, when they are scored, then WAPE is 0.40 (20 of 50), bias is +0.20 (10 of 50 too high) and n is 3.",
+        "Given a guess with lo 18 and hi 26 and real 21, and another with lo 18 and hi 26 and real 30, when the share inside the band is scored, then it is 0.5.",
+        "Given a pair where real demand is null (unknown), when it is scored, then the pair is left out and counted in `dropped`.",
+        "Given real demand that adds to 0, when WAPE is asked, then it is null, never a division by 0."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastScore.ts",
+          "packages/brain/src/forecastScore.test.ts"
+        ],
+        "exports": [
+          "type ForecastPair = { mid: number | null; lo: number | null; hi: number | null; real: number | null }",
+          "type ForecastScore = { n: number; dropped: number; wape: number | null; bias: number | null; inBand: number | null }",
+          "function forecastScore(pairs: readonly ForecastPair[]): ForecastScore"
+        ],
+        "tests_first": [
+          "'miss and bias': mids 20, 10, 30 (lo = hi = mid) and reals 25, 10, 15 give n 3, dropped 0, wape 0.4, bias 0.2",
+          "'share inside the band': { mid 21, lo 18, hi 26, real 21 } and { mid 21, lo 18, hi 26, real 30 } give inBand 0.5; the band ends count as inside",
+          "'an unknown real or a missing guess is dropped': a pair with real null and one with mid null give dropped 2 and are not in n",
+          "'zero real gives null, never a division by 0': reals 0 and 0 give wape null and bias null; n 2",
+          "'nothing to score': [] gives { n: 0, dropped: 0, wape: null, bias: null, inBand: null }"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail. Compare numbers with assert.equal on values that are exact (0.4 = 20/50); when a value is a long fraction, compare with 120 / 530 written as a division.",
+          "Write forecastScore: keep pairs where mid and real are numbers (else dropped). sumReal = sum real. wape = sumReal ? sum|mid - real| / sumReal : null. bias = sumReal ? sum(mid - real) / sumReal : null (plus means too high). inBand = n ? count(lo <= real <= hi) / n : null.",
+          "Add `export * from \"./forecastScore\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastScore.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "Nixtla/utilsforecast losses (radar row): WAPE and bias as plain sums; borrowed as formulas, no dependency"
+      }
+    },
+    {
+      "id": "1-S14",
+      "title": "Replay past weeks, with no peeking",
+      "story": "As the owner, I want past days played again, each guessed only from the days before it, so that I get a fair score of both rules without waiting for new days.",
+      "acceptance": [
+        "Given 5 weeks of demand for kitchen `k1`, when the replay guesses `2026-12-11T13`, then it uses no demand from 11 Dec or later.",
+        "Given the same 5 weeks, when the replay runs, then it gives one row per open slot of the last week, each with the `last_week@1` guess, the `median_4wk@1` guess and the real demand.",
+        "Given the same list in mixed-up order, when the replay runs, then the result is deepEqual to the result for the sorted list.",
+        "Given the replay rows, when 1-S13 scores them, then it gives one score for each rule, side by side."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "1-S06",
+        "1-S07",
+        "1-S08",
+        "1-S13"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastReplay.ts",
+          "packages/brain/src/forecastReplay.test.ts"
+        ],
+        "exports": [
+          "type ForecastReplayRow = { kitchenId: string; slot: SlotKey; of: ForecastOf; real: number | null; lastWeek: ForecastChose; median: ForecastChose }",
+          "function forecastReplay(rows: readonly ForecastDemandRow[], days: readonly IstDay[], specialDays: readonly ForecastSpecialDay[], params: ForecastParams): ForecastReplayRow[]  // one row per demand row whose day is in days; sorted by kitchenId, of, slot",
+          "function forecastReplayScore(out: readonly ForecastReplayRow[]): Record<'last_week@1' | 'median_4wk@1', ForecastScore>"
+        ],
+        "tests_first": [
+          "Build 5 weeks of k1 orders at T13 with a small loop: every day from '2026-11-06' to '2026-12-11', demand = day of month (so each day is different).",
+          "'no peeking': replay of days ['2026-12-11']: the median row's used days are all before '2026-12-11' and lastWeek.used is [{ day: '2026-12-04', demand: 4 }]",
+          "'one row per open slot of the days asked': days 5 Dec to 11 Dec give 7 rows, each with real, lastWeek and median",
+          "'order does not matter': the rows reversed give a result deepEqual to the sorted rows",
+          "'two scores side by side': forecastReplayScore gives keys 'last_week@1' and 'median_4wk@1', each a ForecastScore with n 7"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write forecastReplay: sort rows first (kitchenId, of, slot). For each row in days: past = rows with slot < row.slot (no peek); seen = { now: slotOf(row.slot).from, kitchenId, slot, of, past }; lastWeek = forecastLastWeek(seen, params).chose; median = forecastSpecial({ ...seen, specialDays }, params).chose. real = row.demand.",
+          "Write forecastReplayScore: map each row to a ForecastPair per rule (a `none` answer gives mid null, so it is dropped) and call forecastScore.",
+          "Add the comment `// ponytail: past is filtered per row, O(n^2); fine for pilot weeks of one kitchen. Index by kitchen and hour if a replay of many kitchens is slow.`",
+          "Add `export * from \"./forecastReplay\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastReplay.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "Uber, Forecasting at Uber (the epic's industry row): test in time order only"
+      }
+    },
+    {
+      "id": "1-S15",
+      "title": "The golden set: 6 made-up weeks of one kitchen",
+      "story": "As the owner, I want a fixed set of made-up weeks with known answers, so that the two rules, the later tree model and any server copy are judged on the same test.",
+      "acceptance": [
+        "Given `FORECAST_GOLDEN`, when a test reads it, then it has kitchen `golden-k1` marked `madeUp: true`, open hours 12, 13, 14, 19, 20 and 21 India time, every day from 30 Oct to 10 Dec 2026, and a base demand of 10 in every open hour.",
+        "Given the set, when a test reads it, then it holds one cut-short slot (`2026-12-03T13`, sold 4, A1 guess 10), one unknown slot (`2026-12-02T20`) and one festival day (`2026-12-04`, demand 30 in every open hour).",
+        "Given the set, when the replay of 4 Dec to 10 Dec and the scorer run, then `last_week@1` gives n 41, dropped 1, wape 120/530 and bias -120/530, and `median_4wk@1` gives n 42, wape 120/540 and bias -120/540, as stored in the `expect` block.",
+        "Given the set run twice, when the two results are compared, then every number is the same."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "1-S05",
+        "1-S14"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/forecast.golden.ts",
+          "packages/brain/src/forecastGolden.test.ts"
+        ],
+        "exports": [
+          "type ForecastGolden = { kitchenId: 'golden-k1'; madeUp: true; openHours: number[]; from: IstDay; to: IstDay; counts: SlotCount[]; cuts: Record<SlotKey, ForecastCut>; specialDays: ForecastSpecialDay[]; replayDays: IstDay[]; expect: Record<'last_week@1' | 'median_4wk@1', ForecastScore> }",
+          "const FORECAST_GOLDEN: ForecastGolden  // counts made by a small pure loop inside the file, the three odd slots written out by hand"
+        ],
+        "tests_first": [
+          "The test file sits at packages/brain/src/forecastGolden.test.ts, not in golden/, because the root test glob is packages/brain/src/*.test.ts (F1-S01).",
+          "'the set is what it says': kitchenId 'golden-k1', madeUp true, openHours [12,13,14,19,20,21], 42 days (30 Oct to 10 Dec), counts length 252, every count 10 except the festival day (30) and the cut slot (4)",
+          "'the three odd slots are there': cuts['2026-12-03T13'] is { cutShort: true, guess: 10, lost: 0 }; cuts['2026-12-02T20'] is { cutShort: true, guess: null, lost: 0 }; specialDays has { day: '2026-12-04', kind: 'festival' }",
+          "'the scores match the stored answers': demand = counts.map(c => forecastDemandOf(c, cuts[c.slot] ?? null)); forecastReplayScore(forecastReplay(demand, replayDays, specialDays, FORECAST_PARAMS)) deepEquals FORECAST_GOLDEN.expect",
+          "'the stored answers, worked by hand': expect['last_week@1'] is { n: 41, dropped: 1, wape: 120/530, bias: -120/530, inBand: 35/41 } (4 Dec misses 20 in 6 hours; 9 Dec T20 has no guess because 2 Dec T20 is unknown; 10 Dec T13 uses the fixed 10, not the 4 sold). expect['median_4wk@1'] is { n: 42, dropped: 0, wape: 120/540, bias: -120/540, inBand: 36/42 }",
+          "'the same every run': two runs deepEqual each other"
+        ],
+        "steps": [
+          "Write forecastGolden.test.ts with the five tests and the hand-worked expect numbers above. Run it and see it fail (no golden file yet).",
+          "Write golden/forecast.golden.ts: loop the days with addDays and the six hours; count 10, the festival day 30, '2026-12-03T13' count 4. replayDays = 4 Dec to 10 Dec. Write expect with the fractions as divisions (120 / 530), not rounded decimals.",
+          "If a number differs from the hand count, stop: find which side is wrong before changing expect. Never copy a printed number into expect.",
+          "Do not add golden/ to index.ts. Golden sets are test data, not product code.",
+          "Run `npx tsx --test packages/brain/src/forecastGolden.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "architecture.md 2.2 (golden/<idea>.golden.ts)"
+      }
+    },
+    {
+      "id": "1-S16",
+      "title": "Each evening's guess as a diary line",
+      "story": "As the owner, I want each guess written as a diary line of kind forecast, so that what the rule saw and what came after are kept for scoring.",
+      "acceptance": [
+        "Given the guess for `k1` slot `2026-12-11T13` (mid 21, lo 18, hi 26, days 4, rule `median_4wk@1`) made at `2026-12-10T21:00:00+05:30`, when the line is made, then kind is `forecast`, kitchenId is `k1`, at is `2026-12-10T21:00:00+05:30`, chose holds mid 21, lo 18 and hi 26, ruleVersion is `median_4wk@1`, seen.params is `forecast@1`, and F2's diaryCheck gives no problem.",
+        "Given the same guess, when the line is made, then seen holds the four past demands, their days and any special day left out, and no orderId is set.",
+        "Given the line and real demand 24, when the outcome is added, then outcome is `{ demand: 24 }`.",
+        "Given the same kitchen, slot and evening twice, when two lines are made, then both have the same id, and it starts with `forecast:k1:`.",
+        "Given slot `2026-12-11T14` of the same evening, when its line is made, then its id differs from the line of `2026-12-11T13`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F2-S01",
+        "F2-S03",
+        "F2-S04",
+        "F2-S06",
+        "1-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastDiary.ts",
+          "packages/brain/src/forecastDiary.test.ts"
+        ],
+        "exports": [
+          "function forecastDiaryLine(d: Decision<ForecastChose>, x: { kitchenId: string; slot: SlotKey; of: ForecastOf; at: IsoTime; paramsVersion: string }): DecisionLine | DiaryRefused",
+          "function forecastDiaryOutcome(line: DecisionLine, real: ForecastDemandRow): DecisionLine | DiaryRefused  // outcome { demand, mark }, outcomeAt = slotOf(slot).to"
+        ],
+        "tests_first": [
+          "const D = { chose: { mid: 21, lo: 18, hi: 26, days: 4, used: [{ day: '2026-11-13', demand: 18 }, ...4 rows], left: [] }, ruleVersion: 'median_4wk@1' }; AT = '2026-12-10T21:00:00+05:30'",
+          "'the line of a guess': kind 'forecast', kitchenId 'k1', at AT, no orderId key, chose deepEquals { mid: 21, lo: 18, hi: 26, days: 4 }, ruleVersion 'median_4wk@1', seen deepEquals { slot: '2026-12-11T13', of: 'orders', params: 'forecast@1', used: (the four), left: [] }, and diaryCheck(line) deepEquals []",
+          "'a no guess line keeps its reason': chose { none: 'not_enough_days', lastWeek: 22 } gives line.chose { none: 'not_enough_days', lastWeek: 22 }",
+          "'the outcome is the real demand': forecastDiaryOutcome(line, row with demand 24, mark 'sold') gives outcome { demand: 24, mark: 'sold' } and outcomeAt '2026-12-11T08:30:00.000Z'",
+          "'the id stays the same on a retry, and differs by slot': two lines for the same input have equal ids; slot '2026-12-11T14' gives a different id; the id starts 'forecast:k1:'"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write forecastDiaryLine: base = diaryLineId('forecast', x.at, { kitchenId }) (F2-S03); id = `${base}:${x.slot}:${x.of}`. seen = { slot, of, params: paramsVersion, used, left } (plus special when set). chose = the numbers only (mid, lo, hi, days, and special and label when set), or the none answer as it is. Then diaryLine (F2-S01).",
+          "Write forecastDiaryOutcome with diaryWithOutcome (F2-S06). An unknown demand still goes in as { demand: null, mark: 'unknown' }: the scorer drops it.",
+          "Add `export * from \"./forecastDiary\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastDiary.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "docs/ai-plan/architecture.md 4.3 (a line with no orderId carries seen.slot)"
+      }
+    },
+    {
+      "id": "1-S17",
+      "title": "One plain sentence for the morning page",
+      "story": "As kitchen staff, I want tomorrow's busy hours in one plain sentence, so that I can plan the cooking without reading a table.",
+      "acceptance": [
+        "Given the guess for `k1` slot `2026-12-11T13` (mid 21, lo 18, hi 26, days 4), when the sentence is made, then it reads `Tomorrow 13:00 at k1: about 21 orders (18 to 26), from 4 Fridays.`",
+        "Given a guess of mid 20.5, when the sentence is made, then it says `about 21`, rounded half up.",
+        "Given no guess with reason `not_enough_days` and last week's demand of 22, when the sentence is made, then it reads `Tomorrow 13:00 at k1: last Friday had 22. Not enough days for an average yet.`",
+        "Given a guess that carries special `festival`, when the sentence is made, then it ends with `Special day. Plan by hand.`"
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S19",
+        "1-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastSentence.ts",
+          "packages/brain/src/forecastSentence.test.ts"
+        ],
+        "exports": [
+          "function forecastSentence(chose: ForecastChose, slot: SlotKey, kitchen: string): string"
+        ],
+        "tests_first": [
+          "'the plain sentence': { mid 21, lo 18, hi 26, days 4 }, '2026-12-11T13', 'k1' give 'Tomorrow 13:00 at k1: about 21 orders (18 to 26), from 4 Fridays.'",
+          "'half rounds up': mid 20.5 gives 'about 21'; mid 20.4 gives 'about 20'",
+          "'not enough days': { none: 'not_enough_days', lastWeek: 22 } gives 'Tomorrow 13:00 at k1: last Friday had 22. Not enough days for an average yet.'",
+          "'no history at all': { none: 'no_last_week', lastWeek: null } gives 'Tomorrow 13:00 at k1: no past Friday to go by yet.'",
+          "'a special day ends with the label': the first chose plus special 'festival' and the label ends with ' Special day. Plan by hand.'; one day gives 'from 1 Friday'"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write forecastSentence: hour from slotOf(slot).hour padded to 'HH:00'; the weekday name from istWeekdayOf(slotOf(slot).from) and a fixed list of seven English names; round = Math.floor(x + 0.5); 'Friday' or 'Fridays' by days. Append ' ' + label when set. 'Tomorrow' is fixed: the page shows only tomorrow.",
+          "Add `export * from \"./forecastSentence\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastSentence.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "the epic's definition_of_done line 6 (the sentence, word for word)"
+      }
+    },
+    {
+      "id": "1-S18",
+      "title": "The five numbers of the later tree model",
+      "story": "As the owner, I want the small tree model's five numbers written before it is built, so that it can only watch until it beats the plain median on a written test.",
+      "acceptance": [
+        "Given `FORECAST_TREE_CARD`, when a test reads it, then adviser is `forecast_tree@0`, expected_output_format is `{ mid, lo, hi } per kitchen and hour slot`, max_latency_ms is 60000 for one nightly run, cost_cap_per_call is 0 and deterministic_fallback is `median_4wk@1`.",
+        "Given the card, when a test reads it, then min_quality_score is 0.9 and quality_rule reads `tree WAPE divided by median_4wk@1 WAPE is 0.9 or less on the last 4 replayed weeks, and band share is not lower`.",
+        "Given the card, when F4's five-number check runs on it, then it is accepted."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F4-S07",
+        "1-S13"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastTreeCard.ts",
+          "packages/brain/src/forecastTreeCard.test.ts"
+        ],
+        "exports": [
+          "const FORECAST_TREE_CARD: AdviserCard & { quality_rule: string }  // frozen",
+          "function forecastTreeWins(tree: ForecastScore, median: ForecastScore, card: { min_quality_score: number }): boolean  // tree.wape / median.wape <= card.min_quality_score and tree.inBand >= median.inBand; any null gives false"
+        ],
+        "tests_first": [
+          "'the five numbers': adviser 'forecast_tree@0', expected_output_format '{ mid, lo, hi } per kitchen and hour slot', max_latency_ms 60000, min_quality_score 0.9, cost_cap_per_call 0, deterministic_fallback 'median_4wk@1'",
+          "'the quality rule in words': quality_rule equals the text of acceptance line 2",
+          "'F4's check accepts it': adviserCardCheck(FORECAST_TREE_CARD) deepEquals { ok: true }",
+          "'the win test': tree wape 0.18, median 0.20, band 0.8 vs 0.8 gives true; tree 0.19 vs 0.20 gives false (0.95 > 0.9); band 0.7 vs 0.8 gives false; tree wape null gives false"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write forecastTreeCard.ts: the frozen card and forecastTreeWins. The ratio form keeps min_quality_score a 0 to 1 number, as adviserCardCheck (F4-S07) asks.",
+          "Add `export * from \"./forecastTreeCard\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastTreeCard.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "packages/brain/src/adviserCard.ts (F4-S07); Arab and Benitez 2025, arXiv 2502.03395 (tree models first)"
+      }
+    },
+    {
+      "id": "1-S19",
+      "title": "Train the tree model on pilot weeks, in shadow only",
+      "story": "As the owner, I want a small LightGBM model trained on real pilot weeks off the laptop, so that it can watch beside the median and show if it earns a yes.",
+      "acceptance": [
+        "Given at least 8 pilot weeks of demand for one kitchen, when the model is trained on Colab or Kaggle, then only the small model file and its replay score come back.",
+        "Given its replay score, when F4's gate checks it against `FORECAST_TREE_CARD`, then the result and its reasons are written in `docs/research/experiments.md`.",
+        "Given the gate fails, when the evening guesses are made, then the median stays the rule and the tree model's guess is only kept as shadow."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "server",
+      "depends_on": [
+        "1-S15",
+        "1-S18",
+        "F4-S15"
+      ],
+      "needs_owner_yes": "say yes to start the training run, and later to any switch from shadow",
+      "buildable_now": false,
+      "why_not_now": "Needs real pilot data (8 weeks or more), a radar run for the tree library, and compute off the laptop.",
+      "impl": {
+        "files": [
+          "(off the laptop) a Colab or Kaggle notebook; only the model file and docs/research/experiments.md come back"
+        ],
+        "exports": [
+          "an Adviser<ForecastSeen, { mid: number; lo: number; hi: number }> named forecast_tree, run in shadow by F4's shadowOf"
+        ],
+        "tests_first": [
+          "The golden set (1-S15) runs through the tree first; then forecastTreeWins (1-S18) on the last 4 pilot weeks."
+        ],
+        "steps": [
+          "Radar run for the tree library first.",
+          "Wait for 8 pilot weeks and the owner's yes."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "1-S20",
+      "title": "Tomorrow's busy hours on the kitchen Today tab",
+      "story": "As kitchen staff, I want tomorrow's guessed orders per hour on my Today tab, so that I see the plan where I already work.",
+      "acceptance": [
+        "Given guesses for `k1` at 13:00 (21, 18 to 26) and 20:00 (30, 24 to 35), when the Today tab is opened, then it shows the two hours with `about 21` and `about 30` and their ranges.",
+        "Given no guess for tomorrow, when the tab is opened, then the forecast part says `No forecast yet.` and the rest of the tab is unchanged.",
+        "Given the forecast part is added, when the tab is measured before and after, then no other part moves."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "1-S17"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the forecast part of the Today tab",
+      "buildable_now": false,
+      "why_not_now": "A new look on the kitchen screen needs the owner's pick of frames first.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/ForecastStrip.tsx",
+          "apps/kitchen/src/brain/ForecastStrip.test.tsx"
+        ],
+        "exports": [
+          "ForecastStrip({ lines }: { lines: string[] | null }): JSX.Element  // null shows 'No forecast yet.'"
+        ],
+        "tests_first": [
+          "Shows each sentence of forecastSentence; null shows 'No forecast yet.'; the Today tab of apps/kitchen/src/screens/KitchenScreen.tsx keeps every other part in place"
+        ],
+        "steps": [
+          "Wait for the owner's pick of frames.",
+          "Then build with @goserve/ui-components, beside KitchenScreen.tsx, not inside it."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "1-S21",
+      "title": "Open hours of a day, from the kitchen's on and off spans",
+      "story": "As kitchen staff, I want the list of hours my kitchen was open on a day, so that a quiet open hour counts as 0 and a closed hour is not counted at all.",
+      "acceptance": [
+        "Given kitchen `k1` was on from `2026-12-11T12:00:00+05:30` to `2026-12-11T15:00:00+05:30`, when the open slots of `2026-12-11` are made, then they are `2026-12-11T12`, `2026-12-11T13` and `2026-12-11T14`, in that order.",
+        "Given an on span from 12:40 to 13:10 India time, when the open slots are made, then they are `2026-12-11T12` and `2026-12-11T13`, because the kitchen was open for some minutes of each.",
+        "Given a span that ends at 15:00:00 exactly, when the open slots are made, then `2026-12-11T15` is not in the list.",
+        "Given two spans that both touch the 13:00 hour, when the open slots are made, then `2026-12-11T13` is in the list one time.",
+        "Given a span from 13:00 to 14:00 India time marked open false, when the open slots are made, then `2026-12-11T13` is not in the list."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S04",
+        "F1-S19"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastOpenSlots.ts",
+          "packages/brain/src/forecastOpenSlots.test.ts"
+        ],
+        "exports": [
+          "function forecastOpenSlots(spans: readonly { from: IsoTime; to: IsoTime; open?: boolean }[], day: IstDay): SlotKey[]  // sorted; a slot is open when any span not marked open false has a minute inside it. ChangeSpan (F1-S04) fits this type"
+        ],
+        "tests_first": [
+          "Use a helper `at(\"HH:MM\", day = \"2026-12-11\")` that gives `${day}THH:MM:00+05:30`, as in packages/api-client/src/live.test.ts.",
+          "'a three hour span gives three slots': span at('12:00') to at('15:00') gives ['2026-12-11T12','2026-12-11T13','2026-12-11T14']",
+          "'a span across an hour line opens both hours': at('12:40') to at('13:10') gives ['2026-12-11T12','2026-12-11T13']",
+          "'the end is not inside': a span ending at at('15:00') never gives '2026-12-11T15'",
+          "'two spans in one hour give it once': at('13:00')-at('13:20') and at('13:40')-at('14:00') give ['2026-12-11T13']",
+          "'a span of another day adds nothing': at('12:00','2026-12-10') to at('13:00','2026-12-10') gives []",
+          "'a closed span opens nothing': { from: at('13:00'), to: at('14:00'), open: false } gives []"
+        ],
+        "steps": [
+          "Write the six tests. Run and see them fail.",
+          "Write forecastOpenSlots: for each slot of slotsOfDay(day) (F1-S19), it is open when some span with open !== false has Date.parse(span.from) < Date.parse(slot.to) and Date.parse(span.to) > Date.parse(slot.from). Keep the order of slotsOfDay. Spans come from changeSpans (F1-S04) with thing kitchen, field open, on true; changeSpans returns closed spans too, so the open false check lives here, not in the caller.",
+          "Add `export * from \"./forecastOpenSlots\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastOpenSlots.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "packages/brain/src/changeSpans.ts (F1-S04, branch ai/brain) gives the spans; time.ts slotsOfDay"
+      }
+    },
+    {
+      "id": "1-S22",
+      "title": "A1's lost rows become one cut for a slot",
+      "story": "As kitchen staff, I want A1's sold-out minutes and lost orders turned into one small fact per slot, so that the demand step knows if the slot was cut short and by how much.",
+      "acceptance": [
+        "Given `dish:veg-thali` sold 6 in slot `2026-12-11T13`, open 20 of 60 minutes, and no lost row, when the cut is made with A1's params, then cutShort is true, guess is 18 and lost is 0.",
+        "Given the same dish open all 60 minutes, when the cut is made, then cutShort is false and guess is null.",
+        "Given A1 rows in the slot for `veg-thali` lost 2, for `paneer-roll` lost 5, and a kitchen row (no dish) lost 3, when the cut of `dish:veg-thali` is made, then lost is 2. When the cut of `orders` is made, then lost is 3.",
+        "Given A1 rows of another slot or another kitchen, when the cut is made, then they are not added."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "A1-S06",
+        "A1-S07",
+        "A1-S08",
+        "A1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/forecastCut.ts",
+          "packages/brain/src/forecastCut.test.ts"
+        ],
+        "exports": [
+          "type ForecastCut = { cutShort: boolean; guess: number | null; lost: number }",
+          "function forecastCut(x: { kitchenId: string; slot: SlotKey; of: ForecastOf; sold: number; openMin: number; slotMin: number; rows: readonly LostDemandSlotRow[] }, p: LostDemandParams): ForecastCut"
+        ],
+        "tests_first": [
+          "Use P = { ...LOST_DEMAND_PARAMS, version: 'lost_demand@0' } (minOpenMin 10, maxScale 3).",
+          "'a cut-short dish slot gets A1's guess': sold 6, openMin 20, slotMin 60, rows [] give { cutShort: true, guess: 18, lost: 0 }",
+          "'a whole slot has no guess': openMin 60 gives { cutShort: false, guess: null, lost: 0 }",
+          "'lost is picked by dish, or by no dish for orders': rows k1 T13 veg-thali lost 2, paneer-roll lost 5, dishId null lost 3: of 'dish:veg-thali' gives lost 2; of 'orders' gives lost 3",
+          "'rows of another slot or kitchen are left out': a k2 T13 row and a k1 T14 row add nothing"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write forecastCut: keep rows with the same kitchenId and slot; for of 'orders' keep dishId null, for 'dish:<id>' keep dishId equal to <id>; lost = sum of row.lost. cutShort = openMin < slotMin. guess = cutShort ? lostDemandGuess({ sold, openMin, slotMin, lost }, p) : null (A1-S08). openMin and slotMin come from lostDemandOpenMinutes (A1-S06), called by the caller.",
+          "Add the comment `// ponytail: orders count only A1 rows with no dish, so one order with two sold-out dishes is not counted twice. If A1 never writes a no-dish row for a sold-out refusal, orders miss it; A1's architect owns that row.`",
+          "Add `export * from \"./forecastCut\";` to packages/brain/src/index.ts, in a-b-c order.",
+          "Run `npx tsx --test packages/brain/src/forecastCut.test.ts`, then `npm test` and `npm run typecheck`.",
+          "No clock, no random, no network, no import from react or `@goserve/` (purity.test.ts of F1-S01 checks it)."
+        ],
+        "web_ref": "packages/brain/src/lostDemandGuess.ts and lostDemandSlots.ts (A1-S08, A1-S07)"
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "All forecast logic is pure TypeScript in packages/brain, in files named forecast*.ts, with one params object FORECAST_PARAMS (forecast@1). The chain is: open hours (1-S21) and order or dish rows give counts per slot (1-S02, 1-S03); A1's lost rows give one cut per slot (1-S22); counts plus cuts give demand rows (1-S05); two rules in the Decide shape guess from demand rows (1-S06 last_week@1, 1-S07 and 1-S08 median_4wk@1 with special days left out). A replay that only reads earlier slots (1-S14) and a scorer (1-S13) judge both rules on a golden set worked out by hand (1-S15). Each guess becomes a diary line of kind forecast through F2's helpers (1-S16), and one plain sentence for F5's morning page (1-S17). The api-client adds two reads: dish lines with no person in them (1-S04) and special days (1-S10, a proposal table 1-S09). The later tree model sits behind F4's Adviser seat in shadow, with its five numbers written now (1-S18); the median stays the rule.",
+    "data": [
+      "type ForecastParams, const FORECAST_PARAMS (forecast@1: weeksBack 4, minWeeks 3, specialKinds): epic 1, packages/brain/src/forecast.params.ts",
+      "type ForecastSpecialKind = festival | exam | holiday | heavy_rain | heat: epic 1",
+      "types SlotKey, SlotCount, SlotForecast, ForecastOf; slotKeyOf, slotOf, slotsOfDay, addDays, istWeekdayOf: F1 (time.ts, F1-S19), read only",
+      "median: F1 (stats.ts, F1-S20), read only",
+      "on spans of a kitchen (ChangeSpan): F1 (changeSpans.ts, F1-S04), read only",
+      "NotebookOrderHead (orderId, kitchenId, placedAt, synthetic) from readNotebookOrders: F1 (F1-S14), read only",
+      "LostDemandSlotRow, lostDemandOpenMinutes, lostDemandGuess, LOST_DEMAND_PARAMS: A1 (A1-S06, A1-S07, A1-S08, A1-S18), read only",
+      "types ForecastOrderIn, ForecastOrderCounts, ForecastDishLine, ForecastDishCounts, ForecastCut, ForecastDemandMark, ForecastDemandRow: epic 1",
+      "types ForecastSeen, ForecastUsed, ForecastLeft, ForecastNone, ForecastChose; rule names last_week@1 and median_4wk@1: epic 1",
+      "type ForecastSpecialDay, const FORECAST_SPECIAL_LABEL: epic 1",
+      "types ForecastPair, ForecastScore, ForecastReplayRow; FORECAST_GOLDEN in packages/brain/src/golden/forecast.golden.ts: epic 1",
+      "Decision, DecisionLine, DiaryRefused, diaryLine, diaryLineId, diaryCheck, diaryWithOutcome: F2 (F2-S01, F2-S03, F2-S04, F2-S06), read only",
+      "AdviserCard, adviserCardCheck: F4 (F4-S07); Adviser and shadowOf: F4 (F4-S01, F4-S02), read only",
+      "FORECAST_TREE_CARD (forecastTreeCard.ts): epic 1",
+      "server, read: orders.kitchen_id, orders.created_at, orders.items[].menu_item_id and qty (web 0001_schema.sql:19-32, place_order_v2.sql:55); no person column is asked",
+      "server, proposed: table special_days (id, day, city, kind, name, source, created_at; unique day+city+kind; RLS on, staff read, admin write): epic 1, docs/ai-plan/sql/1/001_special_days.sql",
+      "server, proposed later: nightly weather job adding heavy_rain and heat rows: epic 1, docs/ai-plan/sql/1/002_weather_days.sql (not buildable now)",
+      "server, written by F2: decision_lines rows of kind forecast (this epic makes the line, F2 saves it)"
+    ],
+    "flow": [
+      "1. The admin app opens the morning page (F5). It reads the window of past days with readNotebookOrders (F1-S14), readForecastDishLines (1-S04), F1's change lines, A1's lost rows and readForecastSpecialDays (1-S10). Any null read means 'Not recorded yet'; no number is made up.",
+      "2. For each kitchen and day: changeSpans (F1-S04) gives on spans; forecastOpenSlots (1-S21) gives the open hours.",
+      "3. forecastOrderCounts (1-S02) and forecastDishCounts (1-S03) give SlotCount rows, with 0 for a quiet open hour; synthetic kitchens are dropped.",
+      "4. For each slot: lostDemandOpenMinutes (A1-S06) and forecastCut (1-S22) give the cut; forecastDemandOf (1-S05) turns count plus cut into a demand row marked sold, fixed, with_lost or unknown.",
+      "5. For each open hour of tomorrow: forecastLastWeek (1-S06) and forecastSpecial (1-S08, which calls forecastMedian 1-S07) guess, with seen.now passed in. A special day ahead gets the label 'Special day. Plan by hand.'",
+      "6. forecastSentence (1-S17) makes one line per hour for the morning page; forecastDiaryLine (1-S16) makes one diary line per guess, and F2's save keeps it.",
+      "7. After the slot ends, forecastDiaryOutcome (1-S16) adds the real demand once.",
+      "8. The owner's yardstick: forecastReplay plus forecastReplayScore (1-S14, 1-S13) print WAPE, bias and band share of both rules side by side; the golden set (1-S15) proves they are stable.",
+      "9. Later, not tonight: a LightGBM adviser (1-S19) answers in shadow through F4's seat; forecastTreeWins (1-S18) and F4's gate decide if the owner is even asked."
+    ],
+    "eval": {
+      "expected_output_format": "{ mid: number, lo: number, hi: number } per kitchen, hour slot and of; the same shape as SlotForecast",
+      "max_latency_ms": 60000,
+      "min_quality_score": "0.9: tree WAPE divided by median_4wk@1 WAPE on the last 4 replayed weeks, and band share not lower (forecastTreeWins, 1-S18); golden set 1-S15 first",
+      "cost_cap_per_call": "0 (a small tree model on the box CPU, no paid call)",
+      "deterministic_fallback": "median_4wk@1 with special days left out; when fewer than minWeeks days, last week's number with the label 'Not enough days for an average yet.'"
+    },
+    "radar": {
+      "need": "seasonal naive and median baseline forecast of hourly counts with WAPE scoring",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"...\" (search mode found no repos, twice), then gh search repos --topic time-series-forecasting --language TypeScript, then scout.py --repos Nixtla/statsforecast Nixtla/utilsforecast S-FM/faim-js-client europanite/client-side-time-series-forecast-ai --limit 0, on 2026-12-11. Report at the scratchpad; the lead merges the row into docs/research/repo-radar.md.",
+      "top": [
+        {
+          "repo": "Nixtla/statsforecast",
+          "verdict": "borrow",
+          "why": "Score 62 (watch). Python. Its SeasonalNaive and SeasonalWindowAverage are our two rules; we copy the idea, not the code, because brain runs in Hermes."
+        },
+        {
+          "repo": "Nixtla/utilsforecast",
+          "verdict": "borrow",
+          "why": "Score 57 (watch). Python. Its losses module and seasonal naive yardstick shape our scorer; the formulas are three sums."
+        },
+        {
+          "repo": "europanite/client-side-time-series-forecast-ai",
+          "verdict": "skip",
+          "why": "Score 30. A whole browser app with 4 stars and 3 contributors; not a library we can call."
+        }
+      ],
+      "decision": "No TypeScript library fits and none is needed: the two rules and the scorer are about 60 lines on top of F1's median. We build them in packages/brain with no new dependency. statsforecast stays the reference for the later tree step, which runs in Python on Colab or Kaggle (1-S19)."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

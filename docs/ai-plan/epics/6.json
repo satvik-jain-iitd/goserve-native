@@ -1,0 +1,1535 @@
+{
+  "id": "6",
+  "title": "Waste ledger, dish by dish",
+  "group": "roadmap",
+  "stage": "Decide",
+  "needs_model": "none",
+  "problem": "Today no screen asks what was cooked or what was left. The kitchen cooks by feel, and the owner cannot say how many plates were thrown or what they cost. A dish has a price but no cost. So the roadmap goal, left over divided by cooked under 8 percent, cannot be counted at all.",
+  "users": [
+    "kitchen staff",
+    "owner"
+  ],
+  "outcome": {
+    "metric": "Left over divided by cooked, per dish and per kitchen, per day and per week",
+    "today": "Cannot be counted. No screen asks and no table holds the counts. A dish has no cost.",
+    "target": "Counted on every day the kitchen cooks, for every dish it cooked. Then under 8 percent for the kitchen over 7 days. That is the roadmap goal. The pilot gives the starting number."
+  },
+  "industry": [
+    {
+      "who": "WRI and WRAP for Champions 12.3: The Business Case for Reducing Food Loss and Waste: Restaurants (2019)",
+      "what": "They studied 114 restaurant sites in 12 countries. Food waste fell 26 percent by weight in 12 months. The sites that did best measured waste, split it by cause and cooked less ahead. The report says measuring alone does not cut waste, and that hand counts tend to report too little. Every site used a smart scale from one of two sellers, and both sellers are thanked in the report.",
+      "source": "https://food.ec.europa.eu/system/files/2021-04/fw_lib_wri-business-case-restaurants_2019.pdf",
+      "tier": "B",
+      "confidence": 0.7,
+      "takeaway": "We copy the order of work: count, split by cause, then act on the top dish. We skip the smart scale, because it costs money and our kitchen is small. The size of the saving is not ours until the pilot measures it."
+    },
+    {
+      "who": "IKEA Food, its own account inside the same report",
+      "what": "IKEA ran a pilot in 4 stores for 6 months before it rolled out. Each store has one named Food Waste Champion. It says food waste fell 20 percent in 12 weeks. The report says it could not check these figures.",
+      "source": "https://food.ec.europa.eu/system/files/2021-04/fw_lib_wri-business-case-restaurants_2019.pdf",
+      "tier": "A",
+      "confidence": 0.55,
+      "takeaway": "We copy the small start in one kitchen and the one named person per kitchen who owns the count. We trust this row for the method only. We do not quote the 20 percent as ours."
+    },
+    {
+      "who": "The Ship Inn, a small pub in the UK, its own account inside the same report",
+      "what": "It measured by hand once at the end of each day for a four-week trial. It changed one thing at a time. The figures were not checked by the report.",
+      "source": "https://food.ec.europa.eu/system/files/2021-04/fw_lib_wri-business-case-restaurants_2019.pdf",
+      "tier": "C",
+      "confidence": 0.45,
+      "takeaway": "A small kitchen can count by hand once a day with no device. This row decides nothing alone. It agrees with the Oregon study below."
+    },
+    {
+      "who": "Leverenz, Flores and Eriksson, 'How accurate are food waste tracking systems?', Resources, Conservation and Recycling, 2026. This is the opposite view.",
+      "what": "In 3 hospital kitchens and 1 hotel kitchen, the staff's own waste entries (21 days or more) were set beside a controlled count (6 days). The staff entries were about 29 to 31 percent too low on average, and up to 80 percent too low. The numbers looked exact and were still wrong. Only the abstract was read.",
+      "source": "https://doi.org/10.1016/j.resconrec.2025.108689",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "We never trust a typed left-over number alone. The ledger checks it against cooked minus sold, and sold comes from the orders. A fix is a new line and the old line stays. On 6 pilot days the owner counts too."
+    },
+    {
+      "who": "Oregon Department of Environmental Quality, Wasted Food Study, commercial case study 3 (a college dining hall)",
+      "what": "Staff wrote three things each day: the dish, how much was made and how much was left. The manager used it to cook less of what kept coming back. The team chose this because the kitchen was short of staff. Read from the search summary only. The file did not open on 11 Dec 2026.",
+      "source": "https://cms.oregon.gov/deq/mm/Documents/CommFood-CaseStudy3.pdf",
+      "tier": "A",
+      "confidence": 0.5,
+      "takeaway": "Our count line asks the same three facts: dish, cooked, left. It adds one pick for where the left-over went. Nothing more is asked of the staff."
+    },
+    {
+      "who": "Toast, a seller of restaurant software: its waste log guide",
+      "what": "It tells restaurants to log the item, the amount, the reason and the cost, and to keep kitchen waste apart from plate waste. Read from the search summary only.",
+      "source": "https://pos.toasttab.com/blog/on-the-line/restaurant-waste-log",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "It only agrees that a cause and a cost belong on the line. A seller's guide decides nothing for us."
+    },
+    {
+      "who": "Delivery companies (one search on 11 Dec 2026)",
+      "what": "One search for an engineering post about a cooked and left-over ledger at a delivery company found none. They carry food and do not cook it, so they do not count this.",
+      "source": "no page found",
+      "tier": "C",
+      "confidence": 0.4,
+      "takeaway": "This row decides nothing alone. It only says we found no delivery app to copy. The kitchen and canteen rows above are what we copy. Our edge: we own both the kitchen count and the orders, so we can check one against the other."
+    }
+  ],
+  "scope_in": [
+    "One count line per kitchen, day and dish: plates cooked, plates left, and where the left-over went.",
+    "The ledger sum for each dish: carried in plus cooked equals sold plus lost after cooking plus left plus not explained.",
+    "Plates sold and plates lost after cooking, counted from the orders we already keep.",
+    "The left-over share for a dish, a day and a week, set against the goal of 8 percent.",
+    "A cost per plate for each dish, typed by the owner, with its history.",
+    "Rupees lost per dish.",
+    "A check that flags a count that does not add up, and a list of days with orders and no count.",
+    "Two server proposals (the counts table and the dish cost table). They are written, not applied.",
+    "Reads and writes in api-client that return null until the tables exist.",
+    "A count sheet in the kitchen app, and waste rows and a cost field in the admin app."
+  ],
+  "scope_out": [
+    "How much to cook, recipes, batch sizes and kitchen capacity: epic 5. It reads our cooked counts.",
+    "The demand forecast and the names of the slots: epic 1. Our line keeps a slot label and uses 'day' until epic 1 names the slots.",
+    "The reason for a cancel, a decline or a refusal: epic A2. We only carry its reason code.",
+    "Vendors, purchase prices, raw stock and waste of raw stock (peels, spoiled vegetables): epic 10. Our dish cost is one typed number.",
+    "Changing the menu or a price from cost and waste: epic 11. It reads our dish cost.",
+    "A photo or a weight of the left-over food: epic 12 owns photos. No scale is planned.",
+    "Speaking the counts in place of typing: epic 8.",
+    "The nightly job that runs our missing-count check: F3. The morning page that shows our day summary: F5.",
+    "When a dish sold out: F1 keeps it. Epics A1 and 1 use it.",
+    "Fake orders paid at the door: A6.",
+    "Filling the outcome of a cook_plan line in the decision diary: epic 5, with the diary of F2.",
+    "Food the customer leaves on the plate. We deliver, so we cannot see it. No epic owns it.",
+    "The India day, the India hour and addDays: F1 (F1-S18, F1-S19, time.ts). We only add the kitchen day on top.",
+    "A reason code for every cancel: A2. Until A2-S17 ships, only the fixed server word refused_at_door becomes a code; every other cancel says 'unknown'."
+  ],
+  "depends_on": [
+    "F1",
+    "A2"
+  ],
+  "risks": [
+    "Staff type too little left-over. A study found staff entries about 30 percent too low. Design: the ledger checks left against cooked minus sold from the orders, a fix is a new line and the old one stays, and on 6 pilot days the owner counts too.",
+    "Staff fear blame and stop counting. Design: the kitchen app shows no score and no name beside a number. The words say 'check this count', not who was wrong. One named person per kitchen owns the count.",
+    "Counting takes too long at closing time. Design: two numbers and one pick per dish. A dish left blank is simply not counted. The first pilot week measures the seconds it takes.",
+    "Dal and rice are cooked in pots, not plates. Design: staff count in the plates the pot was meant for. Epic 5 later gives the batch size that turns a pot into plates.",
+    "A dish cost typed once goes stale. Design: every cost has a start day and the old cost stays. An old day keeps its old cost. A dish with no cost shows 'Cost not set', never Rs 0.",
+    "Small counts swing a lot: 1 plate left of 5 is 20 percent. Design: the week view ranks a dish only when 10 plates or more were cooked, and a gap of 3 plates or fewer is never flagged.",
+    "The two tables do not exist yet. Design: every read and write returns null until the owner says yes to the proposals. Each new screen part hides when it gets null.",
+    "What counts as left over is the owner's call. Design: the list sits in params. Thrown, staff meal and given away count. Kept for tomorrow does not, and it is carried into the next day. He can change the list with a new version.",
+    "Measuring alone cuts nothing. Design: the day summary puts the dish that lost the most rupees first, so the next step is clear. Cooking less of it is epic 5.",
+    "Other epics also need to know which kitchen day a time belongs to. Design: one function, kitchenDayOf, on top of F1's istDayOf. F1 has only the India day, so 6-S03 stays. If epic 1 or 5 needs a kitchen day, they import ours."
+  ],
+  "definition_of_done": [
+    "A staff member types cooked and left for the day's dishes at closing time in under 2 minutes.",
+    "The owner opens the admin app and sees, for a day, each dish with cooked, sold, left, lost after cooking, not explained and rupees lost.",
+    "The owner sees one left-over number for the kitchen for the last 7 days, beside the words 'Goal: under 8%'.",
+    "A count that does not add up shows 'check' on the same day, with the number of plates not explained.",
+    "A day with orders and no count is listed as missing.",
+    "The two SQL proposals sit in docs/ai-plan/sql/6/. They are applied to the test server only after the owner's yes.",
+    "npm test and npm run typecheck pass.",
+    "On 6 pilot days the owner's own count is laid beside the staff count, and the gap is written in docs/research/experiments.md."
+  ],
+  "stories": [
+    {
+      "id": "6-S01",
+      "title": "The count line and its check",
+      "story": "As a kitchen staff member, I want the app to refuse a count that cannot be true, so that a slip of the thumb never reaches the ledger.",
+      "acceptance": [
+        "Given Dal Tadka at kitchen K1 on 2026-12-03 with slot 'day', cooked 40, left 6 and went 'thrown', when the line is checked, then there is no error.",
+        "Given cooked 40, left 46 and nothing carried in, when the line is checked, then the error says left is more than what was there.",
+        "Given cooked 12.5, or cooked -3, when the line is checked, then the error says whole plates of 0 or more.",
+        "Given left 6 and no word on where it went, when the line is checked, then the error asks where the left-over went.",
+        "Given left 0 and no word on where it went, when the line is checked, then there is no error."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteLine.ts",
+          "packages/brain/src/wasteLine.test.ts"
+        ],
+        "exports": [
+          "type WasteFate = \"thrown\" | \"staff_meal\" | \"given_away\" | \"kept\"",
+          "const WASTE_FATES: readonly WasteFate[]  // the four, in this order",
+          "type WasteLine = { kitchenId: string; day: IstDay; slot: string; dishId: string; dishName: string; cooked: number; left: number; went: WasteFate | null; savedAt?: IsoTime }  // slot is 'day' until epic 1 names slots",
+          "function wasteLineProblem(line: WasteLine, carriedIn?: number): string | null  // carriedIn defaults to 0"
+        ],
+        "tests_first": [
+          "Builder: `line(o: Partial<WasteLine> = {})` gives { kitchenId: \"k1\", day: \"2026-12-03\", slot: \"day\", dishId: \"d-dal\", dishName: \"Dal Tadka\", cooked: 40, left: 6, went: \"thrown\" } with o on top",
+          "\"a count that adds up has no problem\": wasteLineProblem(line()) is null",
+          "\"left over more than was there is refused\": line({ left: 46 }) gives \"Left cannot be more than cooked.\"; with carriedIn 4 and left 46, \"Left cannot be more than cooked plus 4 kept from yesterday.\"; left 44 with carriedIn 4 is null",
+          "\"plates are whole and 0 or more\": cooked 12.5, cooked -3 and left -1 each give \"Cooked and left must be whole plates, 0 or more.\"",
+          "\"a left-over needs a place it went\": line({ went: null }) gives \"Pick where the left-over went.\"; line({ left: 0, went: null }) is null",
+          "\"an unknown fate is refused\": line({ went: \"binned\" as never }) gives \"Pick where the left-over went.\""
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteLine.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteLine.test.ts`. See them fail.",
+          "Import `IsoTime`, `IstDay` as types from `./time` (F1-S18).",
+          "Check in this order: whole plates (Number.isInteger and >= 0 for cooked, left and carriedIn), then left <= cooked + carriedIn, then went is in WASTE_FATES when left > 0. Return the first problem's words, or null.",
+          "Add `export * from \"./wasteLine\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteLine.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Oregon DEQ case study 3: dish, made, left (epic industry row). No web code: the web repo has no count table (git grep -i 'left_over\\|leftover' origin/main finds none in migrations)."
+      }
+    },
+    {
+      "id": "6-S02",
+      "title": "The ledger's numbers in one versioned place",
+      "story": "As the owner, I want the goal and the limits of the ledger in one versioned place, so that I can change a number and still know which rule made an old ledger.",
+      "acceptance": [
+        "Given the first params, when they are read, then the goal is 0.08 and the version is 'waste_ledger@1', in the agreed form <rule>@<number> (architecture 2.5).",
+        "Given the first params, when they are read, then the fates that count as left over are thrown, staff_meal and given_away, and kept is not one of them.",
+        "Given the first params, when they are read, then the gap limits are 3 plates and 0.10 of what was there, a dish needs 10 cooked plates to be ranked in a week, and kept food carries for 1 day. The India day is not kept here: it comes from istDayOf of F1 (330 minutes ahead of UTC, in one place).",
+        "Given params with a goal of 1.2, or with an empty version, or with the version 'waste-1', when they are checked, then they are refused with one plain line each."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/waste.params.ts",
+          "packages/brain/src/waste.params.test.ts"
+        ],
+        "exports": [
+          "type WasteParams = Readonly<{ version: string; goal: number; lostFates: readonly WasteFate[]; gapPlates: number; gapShare: number; minRankCooked: number; keptCarryDays: number }>",
+          "const WASTE_PARAMS: WasteParams  // Object.freeze, version \"waste_ledger@1\", goal 0.08, lostFates [thrown, staff_meal, given_away], gapPlates 3, gapShare 0.10, minRankCooked 10, keptCarryDays 1",
+          "function checkWasteParams(p: WasteParams): string | null"
+        ],
+        "tests_first": [
+          "\"the first numbers are version 1\": deepEqual on all seven fields of WASTE_PARAMS",
+          "\"kept is never counted as left over\": WASTE_PARAMS.lostFates does not include \"kept\"",
+          "\"the version has the agreed form\": match PARAMS_VERSION (from ./params, F2-S02) on WASTE_PARAMS.version",
+          "\"a goal outside 0 to 1 is refused\": goal 1.2 gives \"goal must be above 0 and below 1\"; goal 0 gives the same",
+          "\"a bad version is refused\": version \"\" and \"waste-1\" each give \"version must look like waste_ledger@1\"; WASTE_PARAMS gives null"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/waste.params.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/waste.params.test.ts`. See them fail.",
+          "Write the type by hand, not `typeof` (architecture 2.5). Freeze the object and its lostFates list.",
+          "checkWasteParams: version against PARAMS_VERSION first, then 0 < goal < 1, then gapPlates, minRankCooked and keptCarryDays are whole and 0 or more, then 0 <= gapShare < 1.",
+          "Add `export * from \"./waste.params\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/waste.params.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S03",
+      "title": "The kitchen day of a time",
+      "story": "As the owner, I want every time put in the right kitchen day, so that a late-night order lands in the day its food was cooked.",
+      "acceptance": [
+        "Given a kitchen open 11:00 to 23:00 and the time 2026-12-03T22:50:00+05:30, when the day is asked, then it is '2026-12-03'.",
+        "Given a kitchen open 18:00 to 02:00 and the time 2026-12-04T00:40:00+05:30, when the day is asked, then it is '2026-12-03'.",
+        "Given a kitchen open 11:00 to 23:00 and the time 2026-12-03T20:15:00Z, which is 01:45 on 4 Dec in India, when the day is asked, then it is '2026-12-04'.",
+        "Given a kitchen with no hours set and the time 2026-12-03T13:05:00+05:30, when the day is asked, then it is '2026-12-03'."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/kitchenDay.ts",
+          "packages/brain/src/kitchenDay.test.ts"
+        ],
+        "exports": [
+          "type KitchenHours = { opensAt: string | null; closesAt: string | null }  // \"HH:MM\" or \"HH:MM:SS\", as kitchens.opens_at and closes_at come",
+          "function kitchenDayOf(at: IsoTime, hours: KitchenHours | null): IstDay"
+        ],
+        "tests_first": [
+          "\"a kitchen that closes before midnight keeps the India day\": kitchenDayOf(\"2026-12-03T22:50:00+05:30\", { opensAt: \"11:00\", closesAt: \"23:00\" }) is \"2026-12-03\"",
+          "\"a kitchen open past midnight keeps the night in the day it opened\": kitchenDayOf(\"2026-12-04T00:40:00+05:30\", { opensAt: \"18:00\", closesAt: \"02:00\" }) is \"2026-12-03\"; at \"2026-12-04T02:00:00+05:30\" it is \"2026-12-04\"",
+          "\"a UTC time is read in India time\": kitchenDayOf(\"2026-12-03T20:15:00Z\", { opensAt: \"11:00\", closesAt: \"23:00\" }) is \"2026-12-04\"",
+          "\"no hours, or odd hours, give the India day\": null, { opensAt: null, closesAt: \"02:00\" } and { opensAt: \"abc\", closesAt: \"02:00\" } each give \"2026-12-03\" for \"2026-12-03T13:05:00+05:30\"",
+          "\"the server's seconds are fine\": { opensAt: \"18:00:00\", closesAt: \"02:00:00\" } gives \"2026-12-03\" for \"2026-12-04T00:40:00+05:30\""
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/kitchenDay.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/kitchenDay.test.ts`. See them fail.",
+          "Parse \"HH:MM\" or \"HH:MM:SS\" with one regex into minutes; anything else is no hours.",
+          "When both hours parse and closes < opens, move the time back by the closing minutes: new Date(Date.parse(at) - closesMin * 60000).toISOString(). Then return istDayOf of it (from ./time, F1-S18). No 330 in this file.",
+          "Add `export * from \"./kitchenDay\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/kitchenDay.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Native rule: dayOf in apps/kitchen/src/screens/KitchenScreen.tsx:73-78 (same shift back by the closing time when closes < opens); to24h at :58-63. That one uses the phone's own zone; this one is India time from istDayOf."
+      }
+    },
+    {
+      "id": "6-S04",
+      "title": "The cost of a dish on a given day",
+      "story": "As the owner, I want each day to use the dish cost that was true on that day, so that a new cost never rewrites an old ledger.",
+      "acceptance": [
+        "Given Dal Tadka with a cost of 3800 paise from 2026-12-01 and 4200 paise from 2026-12-05, when the cost for 2026-12-03 is asked, then it is 3800.",
+        "Given the same two costs, when the cost for 2026-12-05 is asked, then it is 4200.",
+        "Given the same two costs, when the cost for 2026-11-30 is asked, then it is null, never 0.",
+        "Given two costs with the same start day, 3800 typed at 10:00 and 4000 typed at 10:05, when the cost is asked, then the one typed last wins: 4000."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/dishCost.ts",
+          "packages/brain/src/dishCost.test.ts"
+        ],
+        "exports": [
+          "type DishCost = { dishId: string; costPaise: number; fromDay: IstDay; savedAt: IsoTime }",
+          "function dishCostOn(costs: readonly DishCost[], dishId: string, day: IstDay): number | null"
+        ],
+        "tests_first": [
+          "Builder: `c(cost, fromDay, savedAt = \"2026-12-01T10:00:00+05:30\")` gives a DishCost of dish \"d-dal\"",
+          "\"a day uses the cost that started on or before it\": [c(3800, \"2026-12-01\"), c(4200, \"2026-12-05\")] gives 3800 for \"2026-12-03\"",
+          "\"the start day itself uses the new cost\": 4200 for \"2026-12-05\"",
+          "\"a day before any cost is null, never 0\": null for \"2026-11-30\"; null for another dish id",
+          "\"on one start day the cost typed last wins\": c(3800, \"2026-12-01\", \"...T10:00:00+05:30\") and c(4000, \"2026-12-01\", \"...T10:05:00+05:30\") give 4000, in either list order"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/dishCost.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/dishCost.test.ts`. See them fail.",
+          "Filter by dishId and fromDay <= day (IstDay sorts as text). Pick the largest fromDay; on a tie the largest Date.parse(savedAt). Return its costPaise, or null.",
+          "Add `export * from \"./dishCost\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/dishCost.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S05",
+      "title": "Proposal: the table of counts",
+      "story": "As the owner, I want a written proposal for the table that keeps each count, so that I can say yes to one clear server change.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/6/001_dish_day_counts.sql, when it is read, then it makes one table with kitchen, day, slot (default 'day'), dish id, dish name, cooked, left, where it went, who typed and when.",
+        "Given the file, when it is read, then it has a rule that cooked and left are whole numbers of 0 or more, and that 'where it went' is one of thrown, staff_meal, given_away or kept.",
+        "Given the file, when it is read, then staff of a kitchen can add and read lines of their own kitchen only, an admin can read every line, and nobody can change or delete a line.",
+        "Given the file, when its first lines are read, then they say: proposal, test server only, not applied, needs the owner's yes."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/6/001_dish_day_counts.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/6/001_dish_day_counts.sql"
+        ],
+        "exports": [
+          "table dish_day_counts (id bigint generated always as identity primary key, kitchen_id uuid not null references kitchens(id), day date not null, slot text not null default 'day', dish_id uuid not null, dish_name text not null, cooked int not null check (cooked >= 0), left_over int not null check (left_over >= 0), went text check (went in ('thrown','staff_meal','given_away','kept')), by_user uuid not null default auth.uid(), saved_at timestamptz not null default now())",
+          "check (left_over = 0 or went is not null)",
+          "index dish_day_counts_kitchen_day on (kitchen_id, day)",
+          "policies: counts_staff_insert (insert, with check is_my_kitchen(kitchen_id) or is_admin()); counts_staff_read (select, using is_my_kitchen(kitchen_id) or is_admin())"
+        ],
+        "tests_first": [
+          "A reader sees the head comment: epic 6, story 6-S05, 'Proposal. Not applied. Needs the owner's yes. Test server only.'",
+          "A reader finds the column named left_over, not left (left is a SQL word), and dish_id with no foreign key to menu_items, so deleting a dish never fails on its history (the comment says so).",
+          "A reader finds the checks: cooked and left_over whole and 0 or more (int, check >= 0); went is one of the four words; a left-over above 0 needs a went.",
+          "A reader finds row level security on, `revoke all on dish_day_counts from public, anon, authenticated`, then `grant select, insert` to authenticated, and only the two policies. No grant of update or delete, so nobody can change or delete a line.",
+          "A reader finds it safe to run twice with no drop: `create table if not exists`, `create index if not exists`, and each policy made inside `do $$ begin if not exists (select 1 from pg_policies where policyname = '...') then ... end if; end $$`. The last lines start `-- undo:` with `drop table dish_day_counts;`."
+        ],
+        "steps": [
+          "Create `docs/ai-plan/sql/6/001_dish_day_counts.sql`. Copy the head comment shape of architecture 3.3.",
+          "Write the table, the checks, the index, row level security, the revoke, the grant, the two policies, then the undo comment.",
+          "Use is_my_kitchen(uuid) (web app/supabase/migrations/0011_kitchen_staff.sql) and is_admin() (0013_city_model.sql:26). Do not apply it anywhere."
+        ],
+        "web_ref": "origin/main d7bd1305: app/supabase/migrations/0011_kitchen_staff.sql (is_my_kitchen, policy orders_my_kitchen), 0013_city_model.sql:26-31 (is_admin), 0001_schema.sql:10-17 (menu_items id uuid)"
+      }
+    },
+    {
+      "id": "6-S06",
+      "title": "Proposal: the table of dish costs",
+      "story": "As the owner, I want a written proposal for the table that keeps what each dish costs to make, so that the cost has a home and a history.",
+      "acceptance": [
+        "Given the file docs/ai-plan/sql/6/002_dish_costs.sql, when it is read, then it makes one table with dish id, cost in paise, the day the cost starts, who typed and when.",
+        "Given the file, when it is read, then it has a rule that the cost is more than 0, only an admin can add or read a cost, and nobody can change or delete a row.",
+        "Given the file, when its first lines are read, then they say: proposal, test server only, not applied, needs the owner's yes."
+      ],
+      "size": "XS",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/6/002_dish_costs.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/6/002_dish_costs.sql"
+        ],
+        "exports": [
+          "table dish_costs (id bigint generated always as identity primary key, dish_id uuid not null, cost_paise int not null check (cost_paise > 0), from_day date not null, by_user uuid not null default auth.uid(), saved_at timestamptz not null default now())",
+          "index dish_costs_dish on (dish_id, from_day)",
+          "policies: costs_admin_insert (insert, with check is_admin()); costs_admin_read (select, using is_admin())"
+        ],
+        "tests_first": [
+          "A reader sees the head comment: epic 6, story 6-S06, 'Proposal. Not applied. Needs the owner's yes. Test server only.'",
+          "A reader finds cost_paise int with check (cost_paise > 0), from_day date, by_user and saved_at with defaults, and dish_id with no foreign key (a deleted dish keeps its cost history).",
+          "A reader finds row level security on, revoke all from public, anon, authenticated, grant select and insert to authenticated, and only the two is_admin() policies. No update or delete grant.",
+          "A reader finds the `-- undo:` lines at the end: `drop table dish_costs;`."
+        ],
+        "steps": [
+          "Create `docs/ai-plan/sql/6/002_dish_costs.sql` with the same head, safety and undo shape as 001.",
+          "Do not apply it anywhere."
+        ],
+        "web_ref": "origin/main d7bd1305: app/supabase/migrations/0013_city_model.sql:26-31 (is_admin)"
+      }
+    },
+    {
+      "id": "6-S26",
+      "title": "The last count of a dish wins",
+      "story": "As the owner, I want only the last count of a dish in a day used, so that a fix replaces the old number in the ledger while the old line stays kept.",
+      "acceptance": [
+        "Given two lines for Dal Tadka at K1 on 2026-12-03, cooked 40 saved at 22:10 and cooked 50 saved at 22:25, when the last lines are taken, then one line comes back with cooked 50.",
+        "Given lines for two dishes, or for one dish on two days, when the last lines are taken, then each kitchen, day, slot and dish keeps its own line.",
+        "Given two lines with the same saved time, when the last lines are taken, then the one later in the list wins, and the list given is not changed."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteLatest.ts",
+          "packages/brain/src/wasteLatest.test.ts"
+        ],
+        "exports": [
+          "function wasteLatestLines(lines: readonly WasteLine[]): WasteLine[]"
+        ],
+        "tests_first": [
+          "\"the later save wins\": 40 at 22:10 and 50 at 22:25 for d-dal on 2026-12-03 give one line, cooked 50",
+          "\"each dish and day keeps its own line\": d-dal and d-rice on one day give 2 lines; d-dal on two days gives 2 lines",
+          "\"a tie goes to the later one in the list, and the input is not changed\": two lines with the same savedAt give the second; the input array still has 2 items",
+          "\"a line with no saved time loses to one with a time\": savedAt undefined and savedAt 22:10 give the 22:10 one"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteLatest.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteLatest.test.ts`. See them fail.",
+          "Key = kitchenId|day|slot|dishId. Walk the list; Time of a line: t = savedAt ? Date.parse(savedAt) : -Infinity, and NaN also counts as -Infinity. Replace the kept line when the new t >= the kept t. Copy into a new Map; never sort or change the input.",
+          "Add `export * from \"./wasteLatest\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteLatest.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S07",
+      "title": "Plates sold per dish in a kitchen day",
+      "story": "As the owner, I want plates sold per dish counted from the orders, so that nobody types a number the system already knows.",
+      "acceptance": [
+        "Given kitchen K1 on 2026-12-03 with three delivered orders that hold Dal Tadka in amounts 2, 1 and 3, when sold plates are counted, then Dal Tadka is 6.",
+        "Given a cancelled order with 2 Dal Tadka on the same day, when sold plates are counted, then Dal Tadka is still 6.",
+        "Given a delivered order of kitchen K2 with 4 Dal Tadka, when kitchen K1 is counted, then Dal Tadka is still 6.",
+        "Given an order placed at 2026-12-04T00:15:00+05:30 and delivered at 00:40 at a kitchen open 18:00 to 02:00, when 2026-12-03 is counted, then its plates are in, because the day of an order is the kitchen day of the time it was placed.",
+        "Given one delivered order with Dal Tadka on two lines, 1 plain and 2 with an extra, when sold plates are counted, then that order adds 3."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S03"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteSold.ts",
+          "packages/brain/src/wasteSold.test.ts"
+        ],
+        "exports": [
+          "type WasteOrder = { orderId: string; kitchenId: string; status: string; placedAt: IsoTime; deliveredAt: IsoTime | null; cookedAt: IsoTime | null; cancelledAt: IsoTime | null; cancelledBy: string | null; reasonCode: string | null; lines: { dishId: string; name: string; qty: number }[] }  // no personal field",
+          "function wasteSold(orders: readonly WasteOrder[], kitchenId: string, day: IstDay, hours: KitchenHours | null): Record<string, number>  // dish id to plates"
+        ],
+        "tests_first": [
+          "Builder: `o(p: Partial<WasteOrder>)` gives a delivered order of \"k1\" placed \"2026-12-03T13:00:00+05:30\" with lines [{ dishId: \"d-dal\", name: \"Dal Tadka\", qty: 1 }]",
+          "\"delivered plates add up per dish\": three orders with qty 2, 1 and 3 give { \"d-dal\": 6 }",
+          "\"a cancelled order sells nothing\": add o({ status: \"cancelled\", lines qty 2 }); still 6",
+          "\"another kitchen is not counted\": add o({ kitchenId: \"k2\", qty 4 }); still 6",
+          "\"a late-night order sits in the day it was placed\": o({ placedAt: \"2026-12-04T00:15:00+05:30\" }) with hours 18:00 to 02:00 is in \"2026-12-03\"",
+          "\"two lines of one dish in one order add up\": lines qty 1 and qty 2 of \"d-dal\" give 3"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteSold.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteSold.test.ts`. See them fail.",
+          "Keep orders with kitchenId equal, status \"delivered\", and kitchenDayOf(placedAt, hours) === day (./kitchenDay). Add qty per dishId.",
+          "Add a `ponytail:` comment: only delivered counts as sold; an order still on the road at count time shows as not explained, and the check of 6-S11 points at it.",
+          "Add `export * from \"./wasteSold\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteSold.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "orders.items lines carry menu_item_id, name, qty (packages/api-client/src/liveOrders.ts:8, OrderLine)"
+      }
+    },
+    {
+      "id": "6-S08",
+      "title": "Plates lost after cooking",
+      "story": "As the owner, I want every plate that was cooked for an order and never eaten counted, so that a late cancel shows up as waste with its cause.",
+      "acceptance": [
+        "Given an order with 2 Paneer Thali that got its cooking stamp (the first order.preparing or order.ready event) at 13:05 and was cancelled at 13:20 on 2026-12-03, when lost plates are counted, then Paneer Thali has 2 lost.",
+        "Given an order cancelled at 12:02 with no cooking stamp, when lost plates are counted, then it adds 0.",
+        "Given an order cancelled by the rider with the reason code refused_at_door, when lost plates are counted, then its plates are lost, 'by' is 'rider' and the reason is 'refused_at_door'.",
+        "Given a cooked order cancelled by 'admin' with no reason code from A2, when lost plates are counted, then 'by' is 'admin' and the reason is 'unknown', never a guessed reason.",
+        "Given a delivered order, when lost plates are counted, then it adds 0."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteLost.ts",
+          "packages/brain/src/wasteLost.test.ts"
+        ],
+        "exports": [
+          "type WasteLost = { dishId: string; plates: number; by: string; reason: string }  // by: cancelled_by or 'unknown'; reason: the A2 code or 'unknown'",
+          "function wasteLost(orders: readonly WasteOrder[], kitchenId: string, day: IstDay, hours: KitchenHours | null): WasteLost[]"
+        ],
+        "tests_first": [
+          "Builder from wasteSold.test.ts: o({ status: \"cancelled\", cookedAt: \"2026-12-03T13:05:00+05:30\", cancelledAt: \"2026-12-03T13:20:00+05:30\", cancelledBy: \"customer\", lines [Paneer Thali qty 2] })",
+          "\"a cooked order that was cancelled loses its plates\": [{ dishId: \"d-thali\", plates: 2, by: \"customer\", reason: \"unknown\" }]",
+          "\"no cooking stamp loses nothing\": cookedAt null, cancelled 12:02 gives []",
+          "\"a refusal at the door keeps its code\": cancelledBy \"rider\", reasonCode \"refused_at_door\" gives by \"rider\", reason \"refused_at_door\"",
+          "\"no reason code is never guessed\": cancelledBy \"admin\", reasonCode null gives reason \"unknown\"",
+          "\"a delivered order loses nothing\": status delivered gives []",
+          "\"the same dish, by and reason add into one row\": two such orders of 2 and 1 give one row with plates 3"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteLost.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteLost.test.ts`. See them fail.",
+          "Keep orders of the kitchen and day (kitchenDayOf(placedAt, hours)), status \"cancelled\", cookedAt not null and Date.parse(cookedAt) <= Date.parse(cancelledAt ?? cookedAt).",
+          "Group by dishId + by + reason. by = cancelledBy ?? \"unknown\"; reason = reasonCode ?? \"unknown\". Sort by plates, most first, then dishId.",
+          "Add `export * from \"./wasteLost\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteLost.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web origin/main d7bd1305: order.preparing is the Start tap (app/supabase/migrations/0003_order_functions.sql:66-72); orders.cancelled_by is customer, kitchen, admin or rider (supabase/migrations/20261108120000_cancelled_by.sql:7)"
+      }
+    },
+    {
+      "id": "6-S09",
+      "title": "What was carried in from the last count",
+      "story": "As a kitchen staff member, I want food kept from the last count carried into today by the app, so that I type only what I cooked today.",
+      "acceptance": [
+        "Given the line for Dal Makhani on 2026-12-02 with left 4 and went 'kept', when the carry for 2026-12-03 is asked, then it is 4.",
+        "Given the line for 2026-12-02 with left 4 and went 'thrown', when the carry for 2026-12-03 is asked, then it is 0.",
+        "Given no line on 2026-12-02 and a kept line on 2026-12-01, when the carry for 2026-12-03 is asked, then it is 0, because kept food carries for 1 day only.",
+        "Given no earlier line for the dish, when the carry is asked, then it is 0."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S02",
+        "6-S26",
+        "F1-S19"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteCarry.ts",
+          "packages/brain/src/wasteCarry.test.ts"
+        ],
+        "exports": [
+          "function wasteCarry(lines: readonly WasteLine[], dishId: string, day: IstDay, params: WasteParams): number"
+        ],
+        "tests_first": [
+          "\"kept food from yesterday carries in\": a line of d-makhani on 2026-12-02 with left 4, went kept gives 4 for 2026-12-03",
+          "\"thrown food does not carry\": the same with went thrown gives 0",
+          "\"kept food carries one day only\": no line on 12-02 and a kept line on 12-01 gives 0",
+          "\"no earlier line is 0\": [] gives 0",
+          "\"the last count of yesterday is used\": two lines on 12-02, kept 4 at 22:10 and thrown 4 at 22:25, give 0"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteCarry.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteCarry.test.ts`. See them fail.",
+          "Take wasteLatestLines(lines) (./wasteLatest). The lines are of one kitchen; the read of 6-S16 already filters by kitchen. For n from 1 to params.keptCarryDays, look at day addDays(day, -n) (./time, F1-S19); stop at the first day that has a line for the dish. Kept: its left. Else 0.",
+          "Add `export * from \"./wasteCarry\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteCarry.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S10",
+      "title": "The ledger row for one dish",
+      "story": "As the owner, I want one row per dish that adds up, so that I see where every cooked plate went.",
+      "acceptance": [
+        "Given Dal Tadka on 2026-12-03 with carried in 0, cooked 40, sold 31, lost after cooking 2 and left 6 thrown, when the row is made, then 'not explained' is 1 and the left-over share is 0.15.",
+        "Given carried in 4, cooked 60 and left 8 thrown, when the row is made, then the left-over share is 8 divided by 64, which is 0.125.",
+        "Given left 6 that went 'kept', when the row is made, then the counted left-over is 0 and the share is 0.",
+        "Given carried in 0 and cooked 0, when the row is made, then the share is null with the words 'nothing cooked', never 0 and never an error.",
+        "Given a dish that sold 12 plates and has no count line, when the row is made, then its state is 'not counted' and its share is null."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S01",
+        "6-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteRow.ts",
+          "packages/brain/src/wasteRow.test.ts"
+        ],
+        "exports": [
+          "type WasteRow = { dishId: string; dishName: string; carriedIn: number; cooked: number | null; sold: number; lost: number; left: number | null; went: WasteFate | null; there: number | null; countedLeft: number | null; notExplained: number | null; share: number | null; note: \"not counted\" | \"nothing cooked\" | null }",
+          "function wasteRow(dish: { dishId: string; dishName: string }, line: WasteLine | null, carriedIn: number, sold: number, lost: number, params: WasteParams): WasteRow"
+        ],
+        "tests_first": [
+          "Builder `ln(cooked, left, went)` makes a WasteLine of d-dal on 2026-12-03",
+          "\"a row adds up\": ln(40, 6, thrown), carried 0, sold 31, lost 2 gives there 40, notExplained 1, countedLeft 6, share 0.15",
+          "\"carried food is part of what was there\": ln(60, 8, thrown), carried 4 gives share 0.125",
+          "\"kept food is not left over\": ln(40, 6, kept) gives countedLeft 0 and share 0",
+          "\"nothing cooked is not 0 percent\": ln(0, 0, null), carried 0 gives share null, note \"nothing cooked\"",
+          "\"a dish sold with no count is not counted\": line null, sold 12 gives cooked null, left null, share null, note \"not counted\""
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteRow.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteRow.test.ts`. See them fail.",
+          "there = carriedIn + cooked. notExplained = there - sold - lost - left. countedLeft = params.lostFates includes went ? left : 0. share = there > 0 ? countedLeft / there : null.",
+          "Do not round. A screen rounds.",
+          "Add `export * from \"./wasteRow\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteRow.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "The ledger sum of scope_in: carried in + cooked = sold + lost after cooking + left + not explained"
+      }
+    },
+    {
+      "id": "6-S11",
+      "title": "The check on a row that does not add up",
+      "story": "As the owner, I want a count that does not add up flagged the same day, so that a wrong number is fixed before it teaches anyone.",
+      "acceptance": [
+        "Given 40 plates there and 1 not explained, when the row is checked, then its state is 'ok'.",
+        "Given 40 plates there and 7 not explained, when the row is checked, then its state is 'check' and the words are '7 plates not explained'.",
+        "Given 40 plates there and minus 5 not explained, when the row is checked, then its state is 'check' and the words are 'sold 5 more than was cooked'.",
+        "Given 10 plates there and 3 not explained, when the row is checked, then its state is 'ok', because a gap of 3 plates or fewer is never flagged."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S10"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteCheck.ts",
+          "packages/brain/src/wasteCheck.test.ts"
+        ],
+        "exports": [
+          "type WasteCheck = { state: \"ok\" | \"check\" | \"not counted\"; words: string | null }",
+          "function wasteCheck(row: WasteRow, params: WasteParams): WasteCheck"
+        ],
+        "tests_first": [
+          "Builder `r(there, notExplained)` makes a WasteRow with those two fields",
+          "\"a small gap is fine\": r(40, 1) gives { state: \"ok\", words: null }",
+          "\"a big gap asks for a check\": r(40, 7) gives { state: \"check\", words: \"7 plates not explained\" }",
+          "\"selling more than was there asks for a check\": r(40, -5) gives words \"sold 5 more than was cooked\"",
+          "\"3 plates or fewer is never flagged\": r(10, 3) gives \"ok\"; r(10, 4) gives \"check\"",
+          "\"1 plate is 'plate'\": r(5, 4) with gapPlates 0 in test params gives \"4 plates not explained\"; r(5, 1) with gapPlates 0 gives \"1 plate not explained\"",
+          "\"a row with no count is not checked\": row note \"not counted\" gives { state: \"not counted\", words: null }"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteCheck.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteCheck.test.ts`. See them fail.",
+          "gap = |notExplained|. Check when gap > params.gapPlates and gap > params.gapShare * there. Words for a gap above 0: `${n} plate(s) not explained`; below 0: `sold ${n} more than was cooked`.",
+          "Add `export * from \"./wasteCheck\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteCheck.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S12",
+      "title": "Rupees lost on a row",
+      "story": "As the owner, I want waste shown in rupees, so that I fix the dish that costs me most, not the one with the biggest count.",
+      "acceptance": [
+        "Given 6 counted left-over plates of Dal Tadka and a cost of 3800 paise, when the money is worked out, then the left-over cost is 22800 paise, which is Rs 228.",
+        "Given 2 plates lost after cooking at 3800 paise, when the money is worked out, then the lost cost is 7600 paise, which is Rs 76.",
+        "Given a dish with no cost on that day, when the money is worked out, then both costs are null and the row says 'cost not set', never Rs 0.",
+        "Given 6 left-over plates that went 'kept', when the money is worked out, then the left-over cost is 0."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S04",
+        "6-S10"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteMoney.ts",
+          "packages/brain/src/wasteMoney.test.ts"
+        ],
+        "exports": [
+          "type WasteMoney = { leftPaise: number | null; lostPaise: number | null; totalPaise: number | null; note: \"cost not set\" | null }",
+          "function wasteMoney(row: WasteRow, costPaise: number | null): WasteMoney"
+        ],
+        "tests_first": [
+          "\"left-over plates cost money\": countedLeft 6, cost 3800 gives leftPaise 22800",
+          "\"lost plates cost money\": lost 2, cost 3800 gives lostPaise 7600, totalPaise 30400 with the 6 left",
+          "\"no cost is never Rs 0\": cost null gives all three null and note \"cost not set\"",
+          "\"kept food costs nothing\": countedLeft 0 (went kept) gives leftPaise 0",
+          "\"a row not counted still prices its lost plates\": countedLeft null, lost 2 gives leftPaise 0, lostPaise 7600"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteMoney.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteMoney.test.ts`. See them fail.",
+          "Paise only, whole numbers. No rupee sign in brain (the money words are the screen's, via formatRupees).",
+          "Add `export * from \"./wasteMoney\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteMoney.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S13",
+      "title": "The day's ledger for a kitchen",
+      "story": "As the owner, I want one summary of the day for a kitchen, so that I can read the day in one look and the morning page can show it.",
+      "acceptance": [
+        "Given rows for 2026-12-03 with Dal Tadka cooked 40 left 6, Jeera Rice cooked 50 left 2 and Paneer Thali cooked 20 left 1, when the day is summed, then cooked is 110, left over is 9, the share is 0.082 and the goal of 0.08 is not met.",
+        "Given the same day with Jeera Rice left 1, when the day is summed, then the share is 0.073 and the goal is met.",
+        "Given Dal Tadka lost Rs 228 and Jeera Rice lost Rs 44, when the day is summed, then Dal Tadka is the first row and the total lost is Rs 272.",
+        "Given Paneer Thali sold 12 plates and has no count line, when the day is summed, then 'not counted' is 1, the summary is marked 'part', and the share covers Dal Tadka and Jeera Rice only: 8 of 90, which is 0.089.",
+        "Given no count line at all for the day, when the day is summed, then the share is null with the words 'cannot be counted', and the summary carries the params version 'waste_ledger@1'."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S04",
+        "6-S07",
+        "6-S08",
+        "6-S09",
+        "6-S11",
+        "6-S12"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteDay.ts",
+          "packages/brain/src/wasteDay.test.ts"
+        ],
+        "exports": [
+          "type WasteDay = { kitchenId: string; day: IstDay; ruleVersion: string; rows: (WasteRow & { check: WasteCheck; money: WasteMoney })[]; there: number; countedLeft: number; share: number | null; goalMet: boolean | null; lostPaise: number; notCounted: number; part: boolean; note: \"cannot be counted\" | null }",
+          "type WasteDayInput = { kitchenId: string; day: IstDay; hours: KitchenHours | null; lines: readonly WasteLine[]; orders: readonly WasteOrder[]; costs: readonly DishCost[] }",
+          "function wasteDayOf(input: WasteDayInput, params: WasteParams): WasteDay"
+        ],
+        "tests_first": [
+          "Builder `input(o)` with three counted lines on 2026-12-03 and no orders",
+          "\"the day sums the counted dishes\": Dal 40/6, Rice 50/2, Thali 20/1, all thrown, give there 110, countedLeft 9, share rounded to 3 places 0.082, goalMet false",
+          "\"under the goal is met\": Rice left 1 gives share 0.073 (3 places), goalMet true",
+          "\"the dish that lost most money is first\": costs Dal 3800 and Rice 2200 give Dal first, lostPaise 27200 (22800 + 4400); a row with cost not set goes last",
+          "\"a dish sold with no count makes the day part\": a delivered order of 12 Thali and no Thali line give notCounted 1, part true, and share 0.089 (8 of 90, 3 places), Dal and Rice only",
+          "\"no line at all cannot be counted\": lines [] give share null, goalMet null, note \"cannot be counted\", ruleVersion \"waste_ledger@1\"",
+          "\"yesterday's kept food is carried in\": a kept line of 4 on 2026-12-02 for Dal makes Dal's carriedIn 4"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteDay.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteDay.test.ts`. See them fail.",
+          "Take wasteLatestLines; today's lines are those with day === input.day and kitchenId. Dishes = today's line dishes plus dishes in wasteSold and wasteLost (names from the line, else from the order line).",
+          "Per dish: wasteRow(dish, line, wasteCarry(lines, id, day, params), sold[id] ?? 0, lost plates of id summed, params), then wasteCheck and wasteMoney(row, dishCostOn(costs, id, day)).",
+          "Sums use counted rows only. share = there > 0 ? countedLeft / there : null. goalMet = share === null ? null : share < params.goal. lostPaise sums totalPaise, null as 0.",
+          "Sort rows: totalPaise, most first, null last, then dishName.",
+          "Add `export * from \"./wasteDay\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteDay.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S14",
+      "title": "The week's ledger, dish by dish",
+      "story": "As the owner, I want the last 7 days summed dish by dish, so that one odd day does not fool me.",
+      "acceptance": [
+        "Given 7 day ledgers from 2026-11-27 to 2026-12-03 where Dal Tadka adds up to cooked 280 and left over 34, when the week is summed, then its share is 0.121.",
+        "Given Kheer with cooked 8 and left over 3 in the week, when the week is summed, then it is listed as 'too few to rank' and is not in the ranked list.",
+        "Given Dal Tadka lost Rs 1,292 and Jeera Rice lost Rs 308 in the week, when the week is summed, then Dal Tadka is first.",
+        "Given week totals of cooked 638 and left over 50, when the week is summed, then the kitchen share is 0.078 and the goal of 0.08 is met.",
+        "Given a count on only 4 of the 7 days, when the week is summed, then it says 'counted on 4 of 7 days'."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S13"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteWeek.ts",
+          "packages/brain/src/wasteWeek.test.ts"
+        ],
+        "exports": [
+          "type WasteWeekDish = { dishId: string; dishName: string; there: number; countedLeft: number; share: number | null; lostPaise: number }",
+          "type WasteWeek = { kitchenId: string; from: IstDay; to: IstDay; ruleVersion: string; ranked: WasteWeekDish[]; tooFew: WasteWeekDish[]; there: number; countedLeft: number; share: number | null; goalMet: boolean | null; countedDays: number; words: string }",
+          "function wasteWeekOf(days: readonly WasteDay[], to: IstDay, params: WasteParams): WasteWeek  // the 7 days ending on `to`"
+        ],
+        "tests_first": [
+          "\"a dish sums across the week\": Dal adds to there 280, countedLeft 34: share 0.121 (3 places)",
+          "\"few plates are not ranked\": Kheer there 8, left 3 is in tooFew, not in ranked",
+          "\"the costliest dish is first\": Dal 129200 paise, Rice 30800 paise give Dal first",
+          "\"the kitchen share meets the goal\": week totals 638 and 50 give share 0.078 (3 places), goalMet true",
+          "\"missing days are said\": 4 day ledgers with rows give countedDays 4 and words \"counted on 4 of 7 days\"; a day older than to minus 6 is left out"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteWeek.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteWeek.test.ts`. See them fail.",
+          "from = addDays(to, -6). Keep days with from <= day <= to and at least one counted row. Sum per dish over counted rows. Rank when there >= params.minRankCooked; sort by lostPaise, most first.",
+          "Add `export * from \"./wasteWeek\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteWeek.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S15",
+      "title": "Days with orders and no count",
+      "story": "As the owner, I want a list of days the kitchen sold food and did not count, so that a missed count is caught the next morning.",
+      "acceptance": [
+        "Given kitchen K1 with delivered orders on 1, 2 and 3 Dec 2026 and count lines on 1 and 3 Dec, when missing days are asked for 1 to 3 Dec, then the answer is the one day '2026-12-02'.",
+        "Given 4 Dec 2026 with no delivered order and no count line, when missing days are asked, then 4 Dec is not in the answer.",
+        "Given 3 Dec 2026 with count lines for 2 of the 5 dishes that sold, when missing days are asked, then 3 Dec is not in the answer."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "6-S01",
+        "6-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/wasteMissing.ts",
+          "packages/brain/src/wasteMissing.test.ts"
+        ],
+        "exports": [
+          "function wasteMissingDays(orders: readonly WasteOrder[], lines: readonly WasteLine[], kitchenId: string, from: IstDay, to: IstDay, hours: KitchenHours | null): IstDay[]"
+        ],
+        "tests_first": [
+          "\"a day with sales and no count is missing\": delivered orders on 1, 2, 3 Dec and lines on 1 and 3 Dec give [\"2026-12-02\"]",
+          "\"a day with no sales is not missing\": 4 Dec with nothing gives no 4 Dec",
+          "\"a part count is not missing\": 3 Dec with 2 of 5 sold dishes counted is not in the answer",
+          "\"days come in order and stay inside the span\": an order on 30 Nov with from 1 Dec is not in the answer; the answer is sorted"
+        ],
+        "steps": [
+          "Write the tests in `packages/brain/src/wasteMissing.test.ts` with `node:test` and `assert/strict` (architecture 2.8). Run `npx tsx --test packages/brain/src/wasteMissing.test.ts`. See them fail.",
+          "Days with sales: kitchenDayOf(placedAt, hours) of delivered orders of the kitchen. Days with a count: line.day of lines of the kitchen. Answer: sales days not in count days, inside from..to, sorted.",
+          "Add `export * from \"./wasteMissing\";` to `packages/brain/src/index.ts`, in a-b-c order (the file is made by F1-S01).",
+          "Run `npx tsx --test packages/brain/src/wasteMissing.test.ts`, then `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S16",
+      "title": "Read the counts",
+      "story": "As the owner, I want the counts of a kitchen read for a span of days, so that the ledger has its typed numbers.",
+      "acceptance": [
+        "Given two lines for Dal Tadka on 2026-12-03 at kitchen K1, cooked 40 saved at 22:10 and cooked 50 saved at 22:25, when the counts of that day are read, then one line comes back with cooked 50.",
+        "Given lines of kitchen K1 and kitchen K2, when kitchen K1 is read, then only the lines of K1 come back.",
+        "Given the server says the table does not exist, when the counts are read, then the answer is null and nothing is thrown. This is the answer until 6-S05 is applied.",
+        "Given the network fails (the fake throws), when the counts are read, then the answer is null and nothing is thrown, as every read of the seam does (architecture 3.2). The screen then shows 'No counts yet'."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S26",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/wasteCounts.ts",
+          "packages/api-client/src/brain/wasteCounts.test.ts"
+        ],
+        "exports": [
+          "const WASTE_COUNT_COLS = \"kitchen_id, day, slot, dish_id, dish_name, cooked, left_over, went, saved_at\"",
+          "function wasteLineOfRow(r: { kitchen_id: string; day: string; slot: string; dish_id: string; dish_name: string; cooked: number; left_over: number; went: string | null; saved_at: string }): WasteLine",
+          "async function readWasteCounts(kitchenId: string, from: IstDay, to: IstDay, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<WasteLine[] | null>  // the last line of each dish and day"
+        ],
+        "tests_first": [
+          "\"it asks dish_day_counts for one kitchen and a span of days\": asked holds \"dish_day_counts\", WASTE_COUNT_COLS, \"kitchen_id=k1\", \"day>=2026-12-01\", \"day<=2026-12-03\"",
+          "\"a fix replaces the old count\": rows cooked 40 saved 22:10 and cooked 50 saved 22:25 give one line, cooked 50 (wasteLatestLines)",
+          "\"a row maps to a line\": left_over 6 becomes left 6, dish_id becomes dishId",
+          "\"a missing table is no answer\": error { code: \"PGRST205\", message: \"Could not find the table\" } gives null",
+          "\"a throw is no answer\": the fake throws; the answer is null and the test does not throw"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/wasteCounts.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/wasteCounts.test.ts`. See them fail.",
+          "Read: `c.from(\"dish_day_counts\").select(WASTE_COUNT_COLS).eq(\"kitchen_id\", kitchenId).gte(\"day\", from).lte(\"day\", to).order(\"saved_at\", { ascending: true })`.",
+          "Map with wasteLineOfRow, then wasteLatestLines from @goserve/brain. Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./wasteCounts\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "packages/api-client/src/live.ts:180-186 (kitchenNamesOf: try, error or non-list gives null)"
+      }
+    },
+    {
+      "id": "6-S17",
+      "title": "Save one count",
+      "story": "As a kitchen staff member, I want my count saved as a new line each time, so that a fix never wipes what I typed before.",
+      "acceptance": [
+        "Given a good line (Dal Tadka, 2026-12-03, cooked 40, left 6, thrown), when it is saved, then exactly one new row is sent, and no change or delete is sent.",
+        "Given a bad line (cooked 40, left 46, nothing carried in), when it is saved, then no call is made and the answer carries the error from the check.",
+        "Given the same dish saved twice on one day, when both saves end, then two rows were sent in all.",
+        "Given the server says the table does not exist, when a line is saved, then the answer is null. This is the answer until 6-S05 is applied."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S01",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/wasteSave.ts",
+          "packages/api-client/src/brain/wasteSave.test.ts"
+        ],
+        "exports": [
+          "async function saveWasteCount(line: WasteLine, carriedIn: number, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<true | { error: string } | null>"
+        ],
+        "tests_first": [
+          "\"a good line is one insert\": asked holds \"dish_day_counts\", \"insert\" with { kitchen_id: \"k1\", day: \"2026-12-03\", slot: \"day\", dish_id: \"d-dal\", dish_name: \"Dal Tadka\", cooked: 40, left_over: 6, went: \"thrown\" }; no update, upsert or delete is asked; the answer is true",
+          "\"a bad line is never sent\": left 46, carried 0 gives { error: \"Left cannot be more than cooked.\" } and asked is empty",
+          "\"two saves are two rows\": saving the same dish twice gives 2 inserts",
+          "\"a missing table is no answer\": error PGRST205 gives null; a throw gives null"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/wasteSave.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/wasteSave.test.ts`. See them fail.",
+          "Check with wasteLineProblem(line, carriedIn) from @goserve/brain first. Then `c.from(\"dish_day_counts\").insert(row)`. Never send by_user or saved_at; the server fills them. Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./wasteSave\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S18",
+      "title": "Read the dish costs",
+      "story": "As the owner, I want the cost history of every dish read, so that the ledger can turn plates into rupees.",
+      "acceptance": [
+        "Given cost rows for Dal Tadka of 3800 paise from 2026-12-01 and 4200 paise from 2026-12-05, when the costs are read, then both come back, the older first.",
+        "Given a signed-in kitchen staff member, for whom the server gives no rows, when the costs are read, then the answer is an empty list, not an error.",
+        "Given the server says the table does not exist, when the costs are read, then the answer is null. This is the answer until 6-S06 is applied."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S04",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/dishCosts.ts",
+          "packages/api-client/src/brain/dishCosts.test.ts"
+        ],
+        "exports": [
+          "async function readDishCosts(c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<DishCost[] | null>"
+        ],
+        "tests_first": [
+          "\"it asks dish_costs, oldest first\": asked holds \"dish_costs\", \"dish_id, cost_paise, from_day, saved_at\", order from_day then saved_at ascending; rows 3800 from 2026-12-01 and 4200 from 2026-12-05 come back in that order as DishCost",
+          "\"a kitchen member sees an empty list\": data [] gives []",
+          "\"a missing table is no answer\": error PGRST205 gives null; a throw gives null"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/dishCosts.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/dishCosts.test.ts`. See them fail.",
+          "Map snake_case to DishCost. Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./dishCosts\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S19",
+      "title": "Save a dish cost",
+      "story": "As the owner, I want a new dish cost saved with its start day, so that the old cost stays for the old days.",
+      "acceptance": [
+        "Given a cost of 4200 paise from 2026-12-05 for Dal Tadka, when it is saved, then exactly one new row is sent, and no old row is changed.",
+        "Given a cost of 0, or of -500, when it is saved, then no call is made and the error says the cost must be more than 0.",
+        "Given the server says the table does not exist, when a cost is saved, then the answer is null. This is the answer until 6-S06 is applied."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S04",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/dishCostSave.ts",
+          "packages/api-client/src/brain/dishCostSave.test.ts"
+        ],
+        "exports": [
+          "async function saveDishCost(cost: { dishId: string; costPaise: number; fromDay: IstDay }, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<true | { error: string } | null>"
+        ],
+        "tests_first": [
+          "\"a cost is one insert\": 4200 from 2026-12-05 sends { dish_id: \"d-dal\", cost_paise: 4200, from_day: \"2026-12-05\" } to dish_costs with insert only; the answer is true",
+          "\"0 or below is never sent\": 0 and -500 give { error: \"The cost must be more than 0.\" } and asked is empty; 12.5 paise gives the same",
+          "\"a missing table is no answer\": error PGRST205 gives null; a throw gives null"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/dishCostSave.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/dishCostSave.test.ts`. See them fail.",
+          "Check Number.isInteger(costPaise) && costPaise > 0 first. Then insert. Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./dishCostSave\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S25",
+      "title": "Read the orders of a kitchen for the ledger",
+      "story": "As the owner, I want the orders of a kitchen read with their dishes and their cooking and cancel times, so that sold and lost plates come from the orders and nobody types them.",
+      "acceptance": [
+        "Given a fake server with 2 orders of kitchen K1 placed on 3 Dec 2026, when they are read from 2026-12-03T00:00:00+05:30 to 2026-12-05T00:00:00+05:30, then 2 orders come back, each with its id, status, placed time, delivered time, who cancelled, and its dish lines (dish id, name, amount).",
+        "Given the read, when the asked columns are listed, then none of customer_name, customer_phone, address, drop_lat, drop_lng, instructions or pin_code is asked.",
+        "Given events order.preparing at 13:05 and order.cancelled at 13:20 for one order, when it is read, then its cooking stamp is 13:05 and its cancel time is 13:20.",
+        "Given cancel_reason 'refused_at_door', when it is read, then the reason code is 'refused_at_door'; given any other words, then the reason code is null and the words are not kept.",
+        "Given either read fails or throws, when the orders are read, then the answer is null and nothing is thrown."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S07",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/wasteOrders.ts",
+          "packages/api-client/src/brain/wasteOrders.test.ts"
+        ],
+        "exports": [
+          "const WASTE_ORDER_COLS = \"id, kitchen_id, status, created_at, delivered_at, cancelled_by, cancel_reason, items\"",
+          "async function readWasteOrders(kitchenId: string, from: IsoTime, to: IsoTime, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<WasteOrder[] | null>"
+        ],
+        "tests_first": [
+          "Fake: `fake({ orders, events, ordersError, eventsError })` keeps `asked` per call, as liveOrders.test.ts:23-31",
+          "\"orders of one kitchen in a span\": asked holds \"orders\", WASTE_ORDER_COLS, \"kitchen_id=k1\", \"created_at>=2026-12-03T00:00:00+05:30\", \"created_at<2026-12-05T00:00:00+05:30\"; 2 rows give 2 WasteOrders with lines { dishId, name, qty } from items",
+          "\"no personal column is asked\": the asked text has none of customer_name, customer_phone, address, drop_lat, drop_lng, instructions, pin_code",
+          "\"the cooking stamp is the first preparing or ready event\": events order.preparing 13:05, order.ready 13:18, order.cancelled 13:20 give cookedAt 13:05 and cancelledAt 13:20; asked holds event in [order.preparing, order.ready, order.cancelled]",
+          "\"only the fixed refusal word becomes a code\": cancel_reason \"refused_at_door\" gives reasonCode \"refused_at_door\"; \"gas khatam\" gives null",
+          "\"a failed read is no answer\": an orders error, an events error, or a throw each give null"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/wasteOrders.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/wasteOrders.test.ts`. See them fail.",
+          "Read orders: `.from(\"orders\").select(WASTE_ORDER_COLS).eq(\"kitchen_id\", kitchenId).gte(\"created_at\", from).lt(\"created_at\", to).range(0, 999)`. Then events: `.from(\"order_events\").select(\"order_id, event, created_at\").in(\"order_id\", ids).in(\"event\", [...]).order(\"created_at\", { ascending: true })`.",
+          "Keep the first time per event kind per order, as stepTimesOf does (packages/api-client/src/liveOrders.ts:120-124). Reuse the type OrderLine from ../liveOrders for items.",
+          "Add a `ponytail:` comment: one page of 1000 orders; page it like fetchOrders when a kitchen passes that in a span. And: reasonCode only for the fixed word; A2-S17 brings the picked code later.",
+          "Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./wasteOrders\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "web origin/main d7bd1305: app/supabase/migrations/0001_schema.sql:19-42 (orders, order_events), 0003_order_functions.sql:66-72 (event names); native liveOrders.ts:115-124"
+      }
+    },
+    {
+      "id": "6-S29",
+      "title": "One read gives the day's ledger of a kitchen",
+      "story": "As the owner, I want one call that reads the counts, the orders, the costs and the hours and gives the day's ledger, so that a screen asks once and gets the whole day.",
+      "acceptance": [
+        "Given fakes with Dal Tadka counted (cooked 40, left 6, thrown) on 2026-12-03, 31 sold, and a cost of 3800, when the day is read, then the answer is the day ledger of 6-S13 with Dal Tadka's row and 22800 paise lost.",
+        "Given the count read gives null because the table is not there, when the day is read, then the answer is null.",
+        "Given the cost read gives null, when the day is read, then the ledger still comes back and every row says 'cost not set'.",
+        "Given the kitchen is open 18:00 to 02:00, when the day is read, then its hours are read from kitchens (opens_at, closes_at) and an order placed at 00:15 on 4 Dec is in 3 Dec."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "6-S13",
+        "6-S16",
+        "6-S18",
+        "6-S25"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/wasteDayRead.ts",
+          "packages/api-client/src/brain/wasteDayRead.test.ts"
+        ],
+        "exports": [
+          "async function readWasteDay(kitchenId: string, day: IstDay, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<WasteDay | null>"
+        ],
+        "tests_first": [
+          "Fake: one `from(table)` that answers per table name (kitchens, dish_day_counts, orders, order_events, dish_costs)",
+          "\"one call gives the day\": Dal counted 40/6 thrown, 31 delivered plates, cost 3800 give rows[0] Dal with money.leftPaise 22800 and ruleVersion \"waste_ledger@1\"",
+          "\"no count table is no answer\": dish_day_counts error PGRST205 gives null",
+          "\"no cost table still gives the day\": dish_costs error gives a ledger whose rows say money.note \"cost not set\"",
+          "\"the kitchen's hours are used\": kitchens row { opens_at: \"18:00:00\", closes_at: \"02:00:00\" } and an order placed 2026-12-04T00:15:00+05:30 put its plates in 2026-12-03",
+          "\"orders are read for the day and the next\": asked holds created_at>=2026-12-03T00:00:00+05:30 and created_at<2026-12-05T00:00:00+05:30"
+        ],
+        "steps": [
+          "Write the tests in `packages/api-client/src/brain/wasteDayRead.test.ts`. The fake client records each call into `asked`, as `readEta` does in packages/api-client/src/liveOrders.test.ts:23-31, and is cast `as never`. Run `npx tsx --test packages/api-client/src/brain/wasteDayRead.test.ts`. See them fail.",
+          "Read the hours: `.from(\"kitchens\").select(\"opens_at, closes_at\").eq(\"id\", kitchenId).maybeSingle()`; an error is no hours (null).",
+          "lines = readWasteCounts(kitchenId, addDays(day, -WASTE_PARAMS.keptCarryDays), day, c); null gives null. orders = readWasteOrders(kitchenId, `${day}T00:00:00+05:30`, `${addDays(day, 2)}T00:00:00+05:30`, c); null gives null. costs = readDishCosts(c) ?? [].",
+          "Return wasteDayOf({ kitchenId, day, hours, lines, orders, costs }, WASTE_PARAMS). Wrap the whole body in try/catch. An error, a non-list or a throw gives null (architecture 3.2, rules 1 to 3). Never throw.",
+          "Add `export * from \"./wasteDayRead\";` to `packages/api-client/src/brain/index.ts` (made by F1-S23).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S20",
+      "title": "Admin: the waste rows for a day",
+      "story": "As the owner, I want the day's waste shown dish by dish in the admin app, so that I see which dish lost the most money. It reuses the tiles and rows of the day's numbers screen. This story builds the block alone, fed by props; 6-S30 puts it on the screen.",
+      "acceptance": [
+        "Given the day ledger of 2026-12-03 with Dal Tadka (cooked 40, sold 31, left 6, Rs 228 lost) and Jeera Rice (cooked 50, left 2, Rs 44 lost), when the block shows, then Dal Tadka is the first row and reads '40 cooked · 31 sold · 6 left · Rs 228'.",
+        "Given a row in the state 'check' with 7 plates not explained, when the block shows, then the row shows '7 plates not explained' in the same full ink as the dish name.",
+        "Given a kitchen share of 0.082 and a goal of 0.08, when the block shows, then a tile reads '8.2% left over' and its small line reads 'Goal: under 8%'.",
+        "Given a dish with no cost, when the block shows, then its row shows 'Cost not set' where the rupees go.",
+        "Given the read gave null because the table is not there yet, when the block shows, then it shows the one line 'No counts yet' and no rows."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "6-S13"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/WasteDayBlock.tsx",
+          "apps/admin-ops/src/brain/WasteDayBlock.test.tsx"
+        ],
+        "exports": [
+          "interface WasteDayBlockProps { day: WasteDay | null; testID?: string }",
+          "const WasteDayBlock: React.FC<WasteDayBlockProps>",
+          "function wasteRowWords(row: WasteDay[\"rows\"][number]): string  // \"40 cooked · 31 sold · 6 left\""
+        ],
+        "tests_first": [
+          "Test style: renderToStaticMarkup, as apps/admin-ops/src/screens/AdminNumbers.test.tsx; first line `import \"../../../../test-setup\";`",
+          "\"the costliest dish is the first row\": a WasteDay with Dal (40, 31, 6, 22800) and Rice (50, -, 2, 4400): html has \"Dal Tadka\" before \"Jeera Rice\" and \"40 cooked · 31 sold · 6 left\" and \"Rs\\u00a0228\"",
+          "\"a check row says why in full ink\": a row with check { state: \"check\", words: \"7 plates not explained\" }: html has the words in a Text with style a.rowLabel's colour, not a.rowSub's",
+          "\"the tile shows the share and the goal\": share 0.082, goal 0.08: html has \"8.2% left over\" and \"Goal: under 8%\"",
+          "\"no cost says so\": money.note \"cost not set\": html has \"Cost not set\" and no \"Rs\\u00a00\"",
+          "\"no table yet is one line\": day null: html has \"No counts yet\" and no tile"
+        ],
+        "steps": [
+          "Write the tests in `apps/admin-ops/src/brain/WasteDayBlock.test.tsx`. Run `npx tsx --test apps/admin-ops/src/brain/WasteDayBlock.test.tsx`. See them fail.",
+          "Reuse `adminLayout(tokens)` from `../screens/adminLayout`: a.stats, a.stat, a.statK, a.statV and a.statS for the one tile (as AdminNumbers.tsx:68-71), a.group and a.h2 ('Waste today'), a.row, a.label, a.rowLabel, a.rowSubMono, a.mono for rows. Money with formatRupees from @goserve/shared-utils (paise in). No new style.",
+          "Percent: Math.round(share * 1000) / 10 then `${n}%`. Goal words from WASTE_PARAMS.goal the same way.",
+          "If apps/admin-ops/package.json has no `\"@goserve/brain\": \"*\"`, add it (architecture 2.11).",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "Pattern: apps/admin-ops/src/screens/AdminNumbers.tsx:68-86 (tiles, then rows)"
+      }
+    },
+    {
+      "id": "6-S30",
+      "title": "Admin: the waste block on the day's numbers",
+      "story": "As the owner, I want the waste block under 'Per kitchen' on the day's numbers, so that I see waste where I already read the day.",
+      "acceptance": [
+        "Given a waste prop with Dal Tadka's row, when the numbers screen shows, then the block of 6-S20 shows under 'Per kitchen'.",
+        "Given a waste prop of null, when the numbers screen shows, then it shows 'No counts yet' and every other tile and row is as today.",
+        "Given no waste prop and a live build, when the screen opens, then it asks readWasteDay once for the first kitchen row and today's India day; with the sample data it asks nothing and shows no block."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "6-S20",
+        "6-S29"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/screens/AdminNumbers.tsx",
+          "apps/admin-ops/src/screens/AdminNumbers.test.tsx"
+        ],
+        "exports": [
+          "AdminNumbersProps gains `waste?: WasteDay | null`  // undefined: read it when live; null: 'No counts yet'"
+        ],
+        "tests_first": [
+          "\"the waste block sits under Per kitchen\": render with rows and a waste day; html has \"Per kitchen\" before \"Waste today\"",
+          "\"no counts yet changes nothing else\": waste null; html has \"No counts yet\" and still has every word of the test 'AdminNumbers: web tiles and one row per kitchen'",
+          "\"the sample build asks nothing\": apiClient.live is false; render without waste; html has no \"Waste today\" and no \"No counts yet\""
+        ],
+        "steps": [
+          "Add the three tests to the end of `apps/admin-ops/src/screens/AdminNumbers.test.tsx`. Run `npx tsx --test apps/admin-ops/src/screens/AdminNumbers.test.tsx`. See them fail.",
+          "In AdminNumbers: one state `wasteRead`. In the useEffect, when `waste === undefined && apiClient.live && rows?.[0]`, call `liveBrain.readWasteDay(rows[0].kitchen_id, istDayOf(new Date().toISOString()))` once and keep the answer.",
+          "Render `<WasteDayBlock day={...} />` after the Per kitchen group, only when waste is given or live read has run.",
+          "This file belongs to the parity work: make it one small commit, after the developer session says the file is free.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S21",
+      "title": "Admin: the cost text, typed and shown",
+      "story": "As the owner, I want to type a dish cost in rupees the way I type its price, so that a slip of the thumb never becomes a cost.",
+      "acceptance": [
+        "Given a cost of 3800 paise, when it is shown in the field, then the text is '38'; given 3850 paise, then '38.50'.",
+        "Given '42' or '38.50' typed, when it is read, then the cost is 4200 or 3850 paise.",
+        "Given 'abc', '-5', '0' or an empty field, when it is read, then there is no cost and the line is 'Type the cost in rupees, for example 38 or 38.50.'"
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "admin-ops",
+      "depends_on": [],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/dishCostText.ts",
+          "apps/admin-ops/src/brain/dishCostText.test.ts"
+        ],
+        "exports": [
+          "function costTextOf(paise: number): string  // 3800 -> \"38\", 3850 -> \"38.50\"",
+          "function costPaiseOf(text: string): { paise: number } | { error: string }",
+          "const COST_TEXT_ERROR = \"Type the cost in rupees, for example 38 or 38.50.\""
+        ],
+        "tests_first": [
+          "\"a cost shows as rupees\": costTextOf(3800) is \"38\", costTextOf(3850) is \"38.50\"",
+          "\"typed rupees become paise\": costPaiseOf(\"42\") is { paise: 4200 }, costPaiseOf(\" 38.50 \") is { paise: 3850 }",
+          "\"bad text is refused\": \"abc\", \"-5\", \"0\", \"\" and \"38.505\" each give { error: COST_TEXT_ERROR }"
+        ],
+        "steps": [
+          "Write the tests in `apps/admin-ops/src/brain/dishCostText.test.ts`. Run `npx tsx --test apps/admin-ops/src/brain/dishCostText.test.ts`. See them fail.",
+          "Use the same regex as toPaise in apps/admin-ops/src/screens/AdminMenu.tsx:26 (`/^\\d+(\\.\\d{1,2})?$/`), then refuse 0.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminMenu.tsx:26 (toPaise), :162 (the price words)"
+      }
+    },
+    {
+      "id": "6-S27",
+      "title": "Admin: the cost field on a dish",
+      "story": "As the owner, I want to type what a dish costs to make where I already type its price, so that every dish gets a cost without a new screen. It reuses the price field of the dish editor.",
+      "acceptance": [
+        "Given Dal Tadka with a cost of 3800 paise, when its editor opens, then a field 'Cost to make (Rs)' shows 38, built with the same InkSheetField as 'Price (Rs)'.",
+        "Given 42 typed in 'Cost to make' and Save tapped, with nothing else changed, when the save ends, then onSaveCost is called once with ('d-dal', 4200) and onSave is not called.",
+        "Given 'abc' or -5 typed in 'Cost to make', when Save is tapped, then nothing is saved and the line says 'Type the cost in rupees, for example 38 or 38.50.'",
+        "Given no cost prop because the cost read gave null (the table is not there yet), when the editor opens, then the field is not shown and the editor looks as it does today."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "6-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/screens/AdminMenu.tsx",
+          "apps/admin-ops/src/screens/AdminMenu.test.tsx"
+        ],
+        "exports": [
+          "AdminMenuProps gains `costs?: Record<string, number | null>; onSaveCost?: (id: string, paise: number) => string | null | void`",
+          "DishSheet gains `cost?: { paise: number | null }; onSaveCost?: AdminMenuProps[\"onSaveCost\"]`  // no cost prop: no field"
+        ],
+        "tests_first": [
+          "\"the cost field shows the cost\": DishSheet with cost { paise: 3800 }: html has \"Cost to make (Rs)\" and value \"38\"",
+          "\"save sends the cost, not the price\": change cost text to \"42\", press dish-save: onSaveCost got (\"d-dal\", 4200); onSave was not called (nothing else changed)",
+          "\"bad cost text saves nothing\": \"abc\": neither callback is called; the alert has COST_TEXT_ERROR",
+          "\"no cost prop, no field\": DishSheet with no cost: html has no \"Cost to make\""
+        ],
+        "steps": [
+          "Add the four tests to `apps/admin-ops/src/screens/AdminMenu.test.tsx`, in the style already in that file. See them fail.",
+          "In DishSheet: `const [cost, setCost] = useState(props.cost?.paise != null ? costTextOf(props.cost.paise) : \"\")`. Show one more InkSheetField 'Cost to make (Rs)', mono, decimal-pad, under the Price row, only when props.cost is given.",
+          "In save(): when props.cost is given and the text is not empty and changed, run costPaiseOf; on error setError and return before onSave; else call onSaveCost(dish.id, paise) after the dish change.",
+          "AdminMenu passes `cost={costs ? { paise: costs[d.id] ?? null } : undefined}` and onSaveCost through to DishSheet.",
+          "This file belongs to the parity work: one small commit, after the developer session says the file is free.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminMenu.tsx:97-155 (DishSheet, the Price field at :142)"
+      }
+    },
+    {
+      "id": "6-S28",
+      "title": "Admin: the dish editor reads and saves the cost",
+      "story": "As the owner, I want the kitchen's menu to read each dish's cost of today and save a new one from today, so that the cost field shows real numbers and an old day keeps its old cost.",
+      "acceptance": [
+        "Given cost rows for Dal Tadka of 3800 from 2026-12-01 and 4200 from 2026-12-05, when the menu opens on 2026-12-03, then Dal Tadka's editor gets a cost of 3800.",
+        "Given 42 saved on 2026-12-05, when the save runs, then saveDishCost gets dish id, 4200 and the India day '2026-12-05', and the costs are read again.",
+        "Given the cost read gave null, when the menu opens, then no dish gets a cost prop, so no editor shows the field."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "6-S27",
+        "6-S18",
+        "6-S19",
+        "6-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/screens/AdminCity.tsx",
+          "apps/admin-ops/src/screens/AdminCity.test.tsx"
+        ],
+        "exports": [
+          "AdminCityProps gains `readCosts?: () => Promise<DishCost[] | null>; saveCost?: (c: { dishId: string; costPaise: number; fromDay: string }) => Promise<unknown>; today?: string`  // defaults: liveBrain.readDishCosts, liveBrain.saveDishCost, istDayOf(now)"
+        ],
+        "tests_first": [
+          "\"the menu gets today's cost of each dish\": readCosts gives 3800 from 12-01 and 4200 from 12-05, today \"2026-12-03\": the AdminMenu element gets costs { \"d-dal\": 3800 }",
+          "\"a saved cost starts today and is read again\": onSaveCost(\"d-dal\", 4200) with today \"2026-12-05\" calls saveCost({ dishId: \"d-dal\", costPaise: 4200, fromDay: \"2026-12-05\" }) and readCosts a second time",
+          "\"no table, no field\": readCosts gives null: AdminMenu gets costs undefined"
+        ],
+        "steps": [
+          "Add the three tests to `apps/admin-ops/src/screens/AdminCity.test.tsx`, passing fakes as props. See them fail.",
+          "One state `costRows: DishCost[] | null`. Read once in a useEffect when the kitchen view opens (only when apiClient.live, or when readCosts is passed).",
+          "costs = costRows ? Object.fromEntries(dishesOf(k.id).map((d) => [d.id, dishCostOn(costRows, d.id, today)])) : undefined. Pass costs and onSaveCost to AdminMenu (line 311).",
+          "This file belongs to the parity work: one small commit, after the developer session says the file is free.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminCity.tsx:311-312 (where AdminMenu is drawn)"
+      }
+    },
+    {
+      "id": "6-S22",
+      "title": "Kitchen: one dish row of the count sheet",
+      "story": "As a kitchen staff member, I want one row per dish with two numbers and one pick, so that I can count a dish in a few seconds.",
+      "acceptance": [
+        "Given Dal Tadka with nothing typed, when the row shows, then it has the dish name, a 'Cooked' number field and a 'Left' number field, and both open the number keyboard.",
+        "Given 40 in Cooked and 6 in Left, when the row shows, then it asks where the left-over went with four choices: Thrown away, Staff ate it, Given away, Kept for tomorrow.",
+        "Given 40 in Cooked and 46 in Left with nothing carried in, when the Left field is left, then the row says 'Left cannot be more than cooked' and no other row moves.",
+        "Given 4 plates carried in from yesterday, when the row shows, then it says 'Kept from yesterday: 4' under the dish name."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "6-S01",
+        "6-S09"
+      ],
+      "needs_owner_yes": "pick one of 2 or 3 frames for the kitchen count sheet (the dish row, the four-way pick and the Save button)",
+      "buildable_now": false,
+      "why_not_now": "It is a new look: two number fields and a four-way pick on each dish row. The owner picks one of 2 or 3 frames first.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/CountRow.tsx",
+          "apps/kitchen/src/brain/CountRow.test.tsx"
+        ],
+        "exports": [
+          "interface CountRowProps { dishName: string; carriedIn: number; cooked: string; left: string; went: WasteFate | null; onChange(v: { cooked: string; left: string; went: WasteFate | null }): void; problem: string | null }",
+          "const CountRow: React.FC<CountRowProps>"
+        ],
+        "tests_first": [
+          "\"a row has two number fields\": html has \"Cooked\" and \"Left\", both keyboardType number-pad",
+          "\"a left-over asks where it went\": cooked 40, left 6: html has \"Thrown away\", \"Staff ate it\", \"Given away\", \"Kept for tomorrow\"",
+          "\"the problem shows under the row\": problem \"Left cannot be more than cooked.\": html has it",
+          "\"carried food is said\": carriedIn 4: html has \"Kept from yesterday: 4\""
+        ],
+        "steps": [
+          "Wait for the owner's pick of frames. Then write the tests, see them fail, build the row from the picked frame with @goserve/ui-components only.",
+          "The four-way pick is one joined bar (design rule 26). Problem text from wasteLineProblem.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S23",
+      "title": "Kitchen: the count sheet",
+      "story": "As a kitchen staff member, I want one sheet with every dish of today, so that I can count the whole kitchen at closing time and save once.",
+      "acceptance": [
+        "Given a menu of Dal Tadka, Jeera Rice and Paneer Thali where only Dal Tadka sold today, when the sheet opens, then Dal Tadka is the first row and all three dishes have a row.",
+        "Given only Dal Tadka filled (40, 6, Thrown away), when 'Save count' is tapped, then one line is saved and the sheet says 'Saved 1 dish'.",
+        "Given Dal Tadka with cooked 40 and left 46, when 'Save count' is tapped, then onSave is not called and the Dal Tadka row shows 'Left cannot be more than cooked.'",
+        "Given a count saved at 22:10 with Dal Tadka 40 and 6, when the sheet is opened again the same day, then it shows 40 and 6, and a new save adds a new line.",
+        "Given any state of the sheet, when the button shows, then its text is 'Save count' with no number in it."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "6-S16",
+        "6-S17",
+        "6-S22"
+      ],
+      "needs_owner_yes": "pick one of 2 or 3 frames for the kitchen count sheet (the dish row, the four-way pick and the Save button)",
+      "buildable_now": false,
+      "why_not_now": "It is a new look, so it waits for the owner's pick of frames. The save comes in as a prop, so the test needs no server; on the phone it gives null until 001_dish_day_counts.sql is applied.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/CountSheet.tsx",
+          "apps/kitchen/src/brain/CountSheet.test.tsx"
+        ],
+        "exports": [
+          "interface CountSheetProps { dishes: { id: string; name: string }[]; sold: Record<string, number>; last: WasteLine[] | null; carried: Record<string, number>; onSave(lines: WasteLine[]): Promise<number | null> }",
+          "const CountSheet: React.FC<CountSheetProps>"
+        ],
+        "tests_first": [
+          "\"sold dishes come first\": Dal sold, Rice and Thali not: Dal is the first row; 3 rows",
+          "\"save sends filled rows only\": Dal 40/6 thrown: onSave gets 1 line; the sheet says \"Saved 1 dish\"",
+          "\"a row with a problem stops the save\": Dal 40/46: onSave not called and the html has \"Left cannot be more than cooked.\"",
+          "\"the last count shows again\": last has Dal 40/6: the fields hold 40 and 6",
+          "\"the button has no number\": the button text is exactly \"Save count\""
+        ],
+        "steps": [
+          "Wait for the frame pick. Then write the tests in `apps/kitchen/src/brain/CountSheet.test.tsx`, see them fail, and build the sheet from the picked frame with CountRow (6-S22) and @goserve/ui-components only.",
+          "Check each filled row with wasteLineProblem(line, carried[id] ?? 0) before onSave. Sort rows: sold dishes first, most sold first, then by name.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "6-S24",
+      "title": "Kitchen: the count row on Today",
+      "story": "As a kitchen staff member, I want a row on the Today tab that says if today is counted, so that I do not forget the count at closing time.",
+      "acceptance": [
+        "Given the table is there and no count for today, when Today shows, then a row reads 'Count of the day' with 'Not counted yet' under it and a 'Count' button.",
+        "Given a count saved at 22:10 for 9 dishes, when Today shows, then the row reads 'Counted at 22:10 · 9 dishes' and the button reads 'Change'.",
+        "Given the read gave null because the table is not there yet, when Today shows, then the row is not shown and Today looks as it does now."
+      ],
+      "size": "XS",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "6-S16",
+        "6-S23"
+      ],
+      "needs_owner_yes": "pick one of 2 or 3 frames for the kitchen count sheet (the dish row, the four-way pick and the Save button)",
+      "buildable_now": false,
+      "why_not_now": "Its button opens the count sheet of 6-S23, which waits for the owner's pick of frames.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/CountTodayRow.tsx",
+          "apps/kitchen/src/brain/CountTodayRow.test.tsx",
+          "apps/kitchen/src/screens/KitchenScreen.tsx"
+        ],
+        "exports": [
+          "interface CountTodayRowProps { last: WasteLine[] | null; onCount(): void }",
+          "const CountTodayRow: React.FC<CountTodayRowProps>"
+        ],
+        "tests_first": [
+          "\"not counted yet\": last []: html has \"Count of the day\", \"Not counted yet\", \"Count\"",
+          "\"counted\": 9 lines, last saved 22:10: html has \"Counted at 22:10 · 9 dishes\" and \"Change\"",
+          "\"no table, no row\": last null: html is empty"
+        ],
+        "steps": [
+          "Wait for 6-S23. Then write the three tests in `apps/kitchen/src/brain/CountTodayRow.test.tsx`, see them fail, and build the row.",
+          "Mount it on the Today tab of `apps/kitchen/src/screens/KitchenScreen.tsx` in one small commit, after the developer session says the file is free.",
+          "Run `npm test` and `npm run typecheck`."
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "The ledger is pure maths in packages/brain: one small file per story, every name starting with waste, dishCost or kitchenDay. A count line (6-S01) is checked, the last line per dish and day wins (6-S26), and the day ledger (6-S13) joins those lines with plates sold and lost from the orders (6-S07, 6-S08), food carried from yesterday (6-S09) and the cost of the day (6-S04). Every number is in WASTE_PARAMS, version waste_ledger@1. Four api-client reads and two writes in packages/api-client/src/brain answer null until the two SQL proposals are applied; one read (readWasteDay) gives a screen the whole day in one call. The admin app gets a waste block on the day's numbers and a cost field in the dish editor, both built from parts already on screen. The kitchen count sheet waits for the owner's pick of frames. No model is used: this is plain code, step 1 of the ladder.",
+    "data": [
+      "WasteFate, WasteLine, WASTE_FATES (wasteLine.ts, epic 6)",
+      "WasteParams, WASTE_PARAMS: version waste_ledger@1, goal 0.08, lostFates thrown, staff_meal, given_away; gapPlates 3, gapShare 0.10, minRankCooked 10, keptCarryDays 1 (waste.params.ts, epic 6)",
+      "KitchenHours, kitchenDayOf (kitchenDay.ts, epic 6), built on istDayOf and addDays (time.ts, F1-S18, F1-S19)",
+      "DishCost, dishCostOn (dishCost.ts, epic 6)",
+      "WasteOrder (wasteSold.ts, epic 6): order id, kitchen, status, placed, delivered, cooking stamp, cancel time, cancelled by, reason code, dish lines. No personal field",
+      "WasteLost, WasteRow, WasteCheck, WasteMoney, WasteDay, WasteWeek (epic 6)",
+      "Params type and PARAMS_VERSION (params.ts, F2-S02)",
+      "Proposed table dish_day_counts: id, kitchen_id, day, slot (default 'day'), dish_id, dish_name, cooked, left_over, went, by_user, saved_at. Insert and read only (docs/ai-plan/sql/6/001_dish_day_counts.sql, epic 6)",
+      "Proposed table dish_costs: id, dish_id, cost_paise (> 0), from_day, by_user, saved_at. Admin only, insert and read (docs/ai-plan/sql/6/002_dish_costs.sql, epic 6)",
+      "Read today: orders (id, kitchen_id, status, created_at, delivered_at, cancelled_by, cancel_reason, items), order_events (order_id, event, created_at; order.preparing, order.ready, order.cancelled), kitchens (opens_at, closes_at). Owner: the web app",
+      "The A2 reason code (A2-S01, A2-S17): read when it exists, never guessed"
+    ],
+    "flow": [
+      "1. At closing, a staff member types cooked, left and where it went for each dish (kitchen sheet, 6-S22 and 6-S23, after the frame pick).",
+      "2. wasteLineProblem refuses a count that cannot be true; saveWasteCount inserts one new row in dish_day_counts. A fix is one more row.",
+      "3. The owner types a dish cost in the dish editor; saveDishCost inserts one dish_costs row from today.",
+      "4. readWasteDay reads the kitchen's hours, the counts of today and yesterday, the orders of today and the next day with their events, and the costs.",
+      "5. wasteLatestLines keeps the last count per dish and day. wasteSold and wasteLost count plates from the orders, by the kitchen day of the time placed.",
+      "6. wasteRow makes carried in + cooked = sold + lost + left + not explained for each dish; wasteCheck flags a gap; wasteMoney prices it with dishCostOn.",
+      "7. wasteDayOf sums the day, ranks the dish that lost most rupees first, and stamps waste_ledger@1.",
+      "8. The admin numbers screen shows the block. wasteWeekOf and wasteMissingDays are ready for F5's morning page and F3's nightly check."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "A kitchen waste ledger: per dish per day, cooked against sold and left over, with cost.",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need 'food waste tracking kitchen' --limit 6 (a first run with a longer need found no repo), plus gh search repos --topic food-waste. 11 Dec 2026. Output kept in the session scratchpad; docs/research/repo-radar.md not edited (the lead merges rows).",
+      "top": [
+        {
+          "repo": "AngelHuang5335/pantrykind",
+          "verdict": "skip",
+          "why": "Score 35. A home pantry app in Django: what is in the fridge, not plates cooked and sold in a kitchen."
+        },
+        {
+          "repo": "dadaloop82/EverShelf",
+          "verdict": "skip",
+          "why": "A home pantry manager in PHP with expiry dates. No dish, no orders, no ledger."
+        },
+        {
+          "repo": "Syracuse3DPrintingOrg/PantryRaider",
+          "verdict": "skip",
+          "why": "Home kitchen stock on top of Grocy. Wrong shape, and a whole app to adopt."
+        }
+      ],
+      "decision": "Nothing fits: every hit tracks home stock, none matches cooked against sold orders. We build about 15 small pure functions with no new dependency. We borrow the order of work from the WRI and WRAP study: count, split by cause, act on the top dish."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

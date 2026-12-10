@@ -1,0 +1,1259 @@
+{
+  "id": "12",
+  "title": "Photo check at handover",
+  "group": "roadmap",
+  "stage": "Scale",
+  "needs_model": "ears-eyes",
+  "problem": "When a customer says a dish was missing or the food spilled, nobody can see how the bag left the kitchen. No app has a camera step, and the server keeps no photo of packed food. So the kitchen, the rider and the customer argue with no proof. A refund is a guess, and the kitchen cannot learn which packing mistakes repeat.",
+  "users": [
+    "customer",
+    "kitchen staff",
+    "rider",
+    "owner",
+    "admin"
+  ],
+  "outcome": {
+    "metric": "Share of handed-over orders that have one fresh photo of the packed bag, taken in the 10 minutes before the handover",
+    "today": "0. No order has a photo. No app has a camera, and the only storage buckets are `menu` and `upi-qr`.",
+    "target": "Over four pilot weeks at one kitchen: 9 of 10 handed-over orders have a fresh photo, and every 'missing item' or 'spilled' complaint (A5 tags) can be opened beside its photo. A model that says 'sealed bag: yes or no' only watches, and it must reach 0.90 right on the golden set before the owner is asked about any switch."
+  },
+  "industry": [
+    {
+      "who": "Uber Direct (its own developer guide: proof of delivery)",
+      "what": "A merchant can ask for pickup proof by barcode, photo or signature, and drop-off proof by ID, barcode, photo, signature or PIN. The photo is optional, turned on by one flag. Its link comes back in the order data, kept 30 days by the API and 7 days on the dashboard. The page names no model that checks the photo.",
+      "source": "https://developer.uber.com/docs/deliveries/guides/proof-of-delivery",
+      "tier": "A",
+      "confidence": 0.85,
+      "takeaway": "Copy: the photo is a plain record with a link and a short keep time, switched on by one setting. A model is not needed for the photo to be useful. We read this page in full."
+    },
+    {
+      "who": "foodpanda Singapore (rider guide: proof of pick-up)",
+      "what": "For its grocery orders the rider must photograph the bags and upload the photo before tapping Confirm Pickup. The photo must show the bag count and the order code on each bag.",
+      "source": "https://pandariders.sg/guides/proof-of-pick-up-delivery",
+      "tier": "A",
+      "confidence": 0.55,
+      "takeaway": "Copy: the photo sits right before the handover tap, and it shows the bag count. Their page refused our reader (403). We saw only a search summary, so the score is lower."
+    },
+    {
+      "who": "Domino's Australia and New Zealand, DOM Pizza Checker (trade press on its 2019 launch and investor deck)",
+      "what": "A camera over the cut bench grades every pizza against pictures of a right pizza. Domino's says customer quality scores rose more than 15 percent. The press found it matched pizzas to the wrong order at times, could not tell crusts apart in version 1, and fed a store 'scorecard' bonus. Staff saw it as watching them.",
+      "source": "https://www.itnews.com.au/news/dominos-turns-its-pizza-checker-ai-into-a-workplace-panopticon-532153",
+      "tier": "C",
+      "confidence": 0.6,
+      "takeaway": "This is the opposite view. A model check needs many pictures of one fixed product, a fixed camera, and it still mismatches orders. Our thalis change every day and we have few orders. So we start with a plain photo record, and the model only watches. The photo is never used to score a staff member."
+    },
+    {
+      "who": "DoorDash (its own newsroom: SmartScale, built by DoorDash Labs)",
+      "what": "A scale under the packing station weighs each bag and compares it with what the order should weigh. Staff get an alert before the bag leaves. Panera reports 42 percent fewer guest-reported missing items in test cafes.",
+      "source": "https://about.doordash.com/en-ca/news/doordash-launches-smartscale-for-smarter-deliveries",
+      "tier": "A",
+      "confidence": 0.5,
+      "takeaway": "The biggest player checks a packed bag with a scale and a rule, not with a camera model. The number is a seller's own claim about its own product, and the page refused our reader. We note it; it decides nothing."
+    }
+  ],
+  "scope_in": [
+    "The shape of one photo record and a storage path with no name in it",
+    "A rule that says if a photo is fresh and belongs to the order",
+    "A rule that says what the handover screen does: no photo step, ask with a skip, or must",
+    "The share of handed-over orders with a photo, for each kitchen and day",
+    "A golden set, a scorer, the five numbers and a shadow seat for a 'sealed bag: yes or no' model",
+    "A server proposal for a private photo store and its record table",
+    "Save and read a photo record in api-client",
+    "The camera step on the kitchen pickup sheet, and the photo on the customer's order, after the owner picks frames"
+  ],
+  "scope_out": [
+    "The 'was it right' label for each order: A5 owns it (A5-S04); this epic only reads it",
+    "How long photos are kept and what goes when an account is deleted: F6 owns it. F6-S04 lists K22 to K27 today and not `order_photos`; F6 must add it before 12-S10 is applied",
+    "The adviser type, the scorecard, the gate and the switch: F4 owns them",
+    "The diary line of each check: F2 owns its shape",
+    "A reason when a cancel or refund happens: A2 owns it",
+    "Counting dishes in the photo, or reading the bag label: left out; it needs a detector, and the pilot is too small",
+    "A photo at the customer's door (drop-off proof): left out; no epic owns it yet",
+    "A scale under the packing table: left out; it is hardware",
+    "Using the photos to score or rank a staff member: left out on purpose"
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F4",
+    "F6",
+    "A5"
+  ],
+  "risks": [
+    "A photo can show a staff face, a hand or the customer's address label. Design: the screen tells staff to shoot the closed bag from the top; the path and record carry no name; F6 and the lawyer decide the keep time before the pilot.",
+    "A must-photo step can slow the handover when the kitchen is busy. Design: the default mode is `ask` with a Skip; `must` needs the owner's yes per kitchen.",
+    "A model may be wrong on new dishes and bags. Design: it only watches; the rule (photo fresh or not) stays the decision.",
+    "Too few photos to train or test a model in a small pilot. Design: golden set v0 is made-up rows; v1 waits for 200 real photos with an A5 label.",
+    "A new camera library is a new npm dependency. Design: the kitchen camera story waits for a radar run and names the library.",
+    "Staff may feel watched, as at Domino's. Design: no staff score is made from photos; the photo is proof for a complaint only.",
+    "Two epics may share the decision kind `risk` (A6 pay-at-door and this seal check), and an F4 seat key is `seat:<kind>:<kitchen>`. Design: 12-S09 takes the seat mode as an argument and never reads a seat itself; the lead asks F2 for a kind `pack_check` before any seat is saved.",
+    "A photo saved but its row refused leaves a file with no record. Design: the bucket read rule needs a row, so such a file is never shown; the F3 nightly check can list them later."
+  ],
+  "definition_of_done": [
+    "The owner opens one handed-over order on the test server and sees its packed-bag photo",
+    "The owner sees the share of orders with a photo for each kitchen and day",
+    "A customer with a 'missing item' complaint can see the photo of the bag that left the kitchen",
+    "The photo check model, if any, shows its score on the golden set and never changes an order",
+    "No photo path or record holds a name, phone or address"
+  ],
+  "stories": [
+    {
+      "id": "12-S16",
+      "title": "The numbers of the photo step, in one versioned file",
+      "story": "As the owner, I want every number of the photo step and the seal check in one versioned file, so that a change is one small diff I can undo.",
+      "acceptance": [
+        "Given PACK_PHOTO_PARAMS, when it is read, then it is `{ version: 'pack_photo@1', freshMinutes: 10, minWidth: 640, maxBytes: 3000000, defaultMode: 'ask', minBags: 1, maxBags: 10 }`.",
+        "Given PACK_SEAL_PARAMS, when it is read, then it is `{ version: 'pack_seal@1', maxMs: 4000, minConfidence: 0.6, costCapUsd: 0.0006, floor: 0.9 }`.",
+        "Given either object, when its version is checked, then it matches `/^[a-z][a-z0-9_]*@[0-9]+$/` and the object is frozen."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "F2-S02"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packPhoto.params.ts",
+          "packages/brain/src/packPhoto.params.test.ts"
+        ],
+        "exports": [
+          "type PackPhotoMode = \"off\" | \"ask\" | \"must\"",
+          "type PackPhotoParams = Params & Readonly<{ freshMinutes: number; minWidth: number; maxBytes: number; defaultMode: PackPhotoMode; minBags: number; maxBags: number }>",
+          "const PACK_PHOTO_PARAMS: PackPhotoParams",
+          "type PackSealParams = Params & Readonly<{ maxMs: number; minConfidence: number; costCapUsd: number; floor: number }>",
+          "const PACK_SEAL_PARAMS: PackSealParams"
+        ],
+        "tests_first": [
+          "'the photo numbers': PACK_PHOTO_PARAMS deepEquals acceptance 1",
+          "'the seal numbers': PACK_SEAL_PARAMS deepEquals acceptance 2",
+          "'versions in the agreed form and frozen': both match /^[a-z][a-z0-9_]*@[0-9]+$/ and Object.isFrozen is true"
+        ],
+        "steps": [
+          "Write the three tests. Run and see them fail.",
+          "Write packPhoto.params.ts: import type { Params } from './params' (F2-S02). Write each type by hand, not typeof (architecture.md 2.5). Object.freeze each. A comment beside each number says where it comes from (freshMinutes: the planner's 10 minutes; minWidth 640: a readable bag; maxBytes 3 MB: a phone upload on slow data; maxMs 4000: a vision call is slower than the 1500 ms text call of web decide_result.js).",
+          "Add `export * from \"./packPhoto.params\";` to index.ts in a-b-c order.",
+          "Run npx tsx --test packages/brain/src/packPhoto.params.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: ops/n8n/order/code/decide_result.js:5,19 (1500 ms and 0.70 for the text decision; our seal numbers are our own and versioned)"
+      }
+    },
+    {
+      "id": "12-S01",
+      "title": "The shape of one photo record",
+      "story": "As the owner, I want one fixed shape for a packed-bag photo record, so that every app saves the same fields.",
+      "acceptance": [
+        "Given order `o-1`, kitchen `k-1`, taken at `2026-12-11T12:30:00Z` by role `kitchen`, path `pack/k-1/2026-12-11/o-1-1.jpg`, bag count 2, width 1080 and 420000 bytes, when the record is made, then it holds exactly those values, `skipped: false` and the version `pack_photo_record@1`.",
+        "Given a role `customer`, when the record is made, then it is refused with the reason `bad_role`; only `kitchen` and `rider` may take it.",
+        "Given a bag count of 0 or 11, when the record is made, then it is refused with the reason `bad_bag_count`; 1 to 10 is allowed (PACK_PHOTO_PARAMS.minBags and maxBags).",
+        "Given a record, when its keys are listed, then they are exactly `orderId, kitchenId, takenAt, role, path, bagCount, widthPx, bytes, skipped, version`; none is `name`, `phone`, `address`, `lat` or `lng`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01",
+        "12-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packPhoto.ts",
+          "packages/brain/src/packPhoto.test.ts"
+        ],
+        "exports": [
+          "type PackRole = \"kitchen\" | \"rider\"",
+          "const PACK_PHOTO_RECORD_VERSION = \"pack_photo_record@1\"",
+          "type PackPhoto = { orderId: string; kitchenId: string; takenAt: string; role: PackRole; path: string | null; bagCount: number | null; widthPx: number | null; bytes: number | null; skipped: boolean; version: typeof PACK_PHOTO_RECORD_VERSION }",
+          "type PackPhotoRefused = { refused: \"bad_role\" | \"bad_bag_count\" | \"bad_id\" }",
+          "packPhoto(input: { orderId: string; kitchenId: string; takenAt: string; role: string; path: string; bagCount: number; widthPx: number; bytes: number }, params?: PackPhotoParams): PackPhoto | PackPhotoRefused"
+        ],
+        "tests_first": [
+          "'a record keeps what it was given': the input of acceptance 1 deepEquals { ...input, role: 'kitchen', skipped: false, version: 'pack_photo_record@1' }",
+          "'a customer may not take the photo': role 'customer' gives { refused: 'bad_role' }",
+          "'bag count is 1 to 10': 0 and 11 give { refused: 'bad_bag_count' }; 1 and 10 give a record; 2.5 gives bad_bag_count",
+          "'no personal key is in a record': Object.keys(record).sort() deepEquals ['bagCount','bytes','kitchenId','orderId','path','role','skipped','takenAt','version','widthPx']",
+          "'an empty order id is refused': orderId '' gives { refused: 'bad_id' }"
+        ],
+        "steps": [
+          "Write the five tests with one builder `inp(o = {})` that fills acceptance 1's values. Run and see them fail.",
+          "Write packPhoto.ts. import type { PackPhotoParams } and the value PACK_PHOTO_PARAMS from './packPhoto.params' (default argument). Check order: role, ids non-empty, then bag count by Number.isInteger and params.minBags to params.maxBags. Build a new object with only the ten keys (never spread the input).",
+          "Add `export * from \"./packPhoto\";` to packages/brain/src/index.ts in a-b-c order.",
+          "Run npx tsx --test packages/brain/src/packPhoto.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0012_staff_role.sql:2 and 0013_city_model.sql:37 (staff roles are kitchen, owner, staff; a rider lives in riders), which is why the record keeps only kitchen or rider"
+      }
+    },
+    {
+      "id": "12-S18",
+      "title": "The record of a Skip",
+      "story": "As the owner, I want a Skip tap kept as a record too, so that I can tell 'skipped' from 'the step never showed'.",
+      "acceptance": [
+        "Given order `o-1`, kitchen `k-1`, the time `2026-12-11T12:36:00Z` and role `kitchen`, when a Skip record is made, then it holds `path: null`, `bagCount: null`, `widthPx: null`, `bytes: null`, `skipped: true` and the version `pack_photo_record@1`.",
+        "Given the role `customer`, when a Skip record is made, then it is refused with the reason `bad_role`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "12-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packPhoto.ts",
+          "packages/brain/src/packPhoto.test.ts"
+        ],
+        "exports": [
+          "packSkip(input: { orderId: string; kitchenId: string; at: string; role: string }): PackPhoto | PackPhotoRefused"
+        ],
+        "tests_first": [
+          "'a skip is a record with no photo': acceptance 1 input deepEquals { orderId: 'o-1', kitchenId: 'k-1', takenAt: '2026-12-11T12:36:00Z', role: 'kitchen', path: null, bagCount: null, widthPx: null, bytes: null, skipped: true, version: 'pack_photo_record@1' }",
+          "'a customer may not skip': role 'customer' gives { refused: 'bad_role' }"
+        ],
+        "steps": [
+          "Add the two tests to packPhoto.test.ts. Run and see them fail.",
+          "Add packSkip to packPhoto.ts. Reuse the same role and id checks as packPhoto (one small private helper). `at` goes into `takenAt`.",
+          "Run npx tsx --test packages/brain/src/packPhoto.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S02",
+      "title": "The storage path of a photo, with no name in it",
+      "story": "As the owner, I want each photo saved under a path made only of ids and the India day, so that a path never shows who the customer is.",
+      "acceptance": [
+        "Given kitchen `k-1`, order `o-1`, photo number 1 and the time `2026-12-11T20:00:00Z`, when the path is made, then it is `pack/k-1/2026-12-12/o-1-1.jpg`, because 20:00 UTC is the next day in India.",
+        "Given photo number 2 of the same order, when the path is made, then it ends with `o-1-2.jpg`.",
+        "Given an order id with a slash, a dot or a space, such as `o/1`, `../o` or `o 1`, when the path is made, then it is refused with the reason `bad_id`; letters, digits and `-` are allowed, so a uuid passes.",
+        "Given photo number 0 or 11, when the path is made, then it is refused with the reason `bad_number`."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packPath.ts",
+          "packages/brain/src/packPath.test.ts"
+        ],
+        "exports": [
+          "packPathOf(kitchenId: string, orderId: string, n: number, at: string): string | { refused: \"bad_id\" | \"bad_number\" }"
+        ],
+        "tests_first": [
+          "'the path is made of ids and the India day': ('k-1','o-1',1,'2026-12-11T20:00:00Z') gives 'pack/k-1/2026-12-12/o-1-1.jpg'",
+          "'an India morning stays on its day': ('k-1','o-1',1,'2026-12-11T05:00:00Z') gives 'pack/k-1/2026-12-11/o-1-1.jpg'",
+          "'the photo number is the last part': n 2 gives a path ending 'o-1-2.jpg'",
+          "'an odd id is refused': 'o/1', '../o', 'o 1', '' each give { refused: 'bad_id' }; '3f2a9c1e-0b4d-4e6a-9f00-1a2b3c4d5e6f' passes",
+          "'the number is 1 to 10': 0, 11 and 1.5 give { refused: 'bad_number' }"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write packPathOf: both ids must match /^[A-Za-z0-9-]+$/; n must be an integer 1 to 10; the day is istDayOf(at) from './time' (F1-S18). Return `pack/${kitchenId}/${day}/${orderId}-${n}.jpg`.",
+          "Add `export * from \"./packPath\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packPath.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0017_day_numbers.sql:5 (the India day is created_at at time zone 'Asia/Kolkata')"
+      }
+    },
+    {
+      "id": "12-S03",
+      "title": "Is this photo fresh and for this order",
+      "story": "As kitchen staff, I want the app to tell me if my photo is too old or for another order, so that the proof matches the bag that leaves.",
+      "acceptance": [
+        "Given PACK_PHOTO_PARAMS (`freshMinutes: 10, minWidth: 640, maxBytes: 3000000`), a photo of order `o-1` taken at 12:30, 1080 wide and 420000 bytes, and a handover of `o-1` at 12:36, when it is checked, then the answer is `ok`; a photo taken at 12:26, exactly 10 minutes before, is `ok` too.",
+        "Given the same params and a photo taken at 12:20 for a handover at 12:36, when it is checked, then the answer is `stale`.",
+        "Given a photo of order `o-2` for a handover of `o-1`, when it is checked, then the answer is `wrong_order`.",
+        "Given a photo 480 pixels wide, or of 3,500,000 bytes, when it is checked, then the answer is `too_small` or `too_big`.",
+        "Given a photo taken at 12:40 for a handover at 12:36, when it is checked, then the answer is `stale`, because a photo after the handover is not proof of the handover."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "12-S01",
+        "12-S16",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packFresh.ts",
+          "packages/brain/src/packFresh.test.ts"
+        ],
+        "exports": [
+          "type PackFreshAnswer = \"ok\" | \"stale\" | \"wrong_order\" | \"too_small\" | \"too_big\"",
+          "packFresh(photo: { orderId: string; takenAt: string; widthPx: number; bytes: number }, handover: { orderId: string; at: string }, params?: PackPhotoParams): PackFreshAnswer"
+        ],
+        "tests_first": [
+          "'a photo 6 minutes before is ok': takenAt '2026-12-11T12:30:00+05:30', at '2026-12-11T12:36:00+05:30' gives 'ok'; takenAt 12:26 gives 'ok'",
+          "'a photo 16 minutes before is stale': takenAt 12:20 gives 'stale'",
+          "'another order is wrong_order': photo o-2, handover o-1 gives 'wrong_order' even when the time is fine",
+          "'size checks': widthPx 480 gives 'too_small'; bytes 3500000 gives 'too_big'",
+          "'a photo after the handover is stale': takenAt 12:40, at 12:36 gives 'stale'"
+        ],
+        "steps": [
+          "Write the five tests with a builder `ph(o = {})`. Run and see them fail.",
+          "Write packFresh. Order of checks: wrong_order, too_small, too_big, then stale. m = minutesBetween(photo.takenAt, handover.at) from './time'; stale when m < 0 or m > params.freshMinutes. Default params PACK_PHOTO_PARAMS.",
+          "Add `export * from \"./packFresh\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packFresh.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S04",
+      "title": "What the handover does: no step, ask, or must",
+      "story": "As the owner, I want one setting per kitchen that says if a photo is needed before handover, so that a busy kitchen is never blocked unless I said so.",
+      "acceptance": [
+        "Given the mode `off` and no photo, when the handover is asked, then the answer is `go`, `showStep` is false and no photo step shows.",
+        "Given the mode `ask` and no photo, when the handover is asked, then the answer is `ask_with_skip` and `showStep` is true.",
+        "Given the mode `ask`, no photo and a Skip tap, when the handover is asked again, then the answer is `go` and the skip is kept as `skipped: true`.",
+        "Given the mode `must` and a photo whose check (12-S03) is `stale`, or a Skip tap, when the handover is asked, then the answer is `need_photo`; with a check of `ok` it is `go`.",
+        "Given no setting for kitchen `k-9` (`mode: null`) or an unknown word, when the handover is asked, then `chose.mode` is `ask`, the default of `pack_photo@1`, and `ruleVersion` is `pack_photo@1`."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "12-S03",
+        "12-S16",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packHandover.ts",
+          "packages/brain/src/packHandover.test.ts"
+        ],
+        "exports": [
+          "type PackHandoverSeen = { now: string; orderId: string; kitchenId: string; mode: PackPhotoMode | null; check: PackFreshAnswer | null; skipped: boolean }",
+          "type PackHandoverChose = { mode: PackPhotoMode; answer: \"go\" | \"ask_with_skip\" | \"need_photo\"; showStep: boolean; skipped: boolean }",
+          "packHandover(seen: PackHandoverSeen, params: PackPhotoParams): Decision<PackHandoverChose>"
+        ],
+        "tests_first": [
+          "'off never asks': mode 'off', check null gives chose { mode: 'off', answer: 'go', showStep: false, skipped: false }",
+          "'ask with no photo offers a skip': mode 'ask', check null, skipped false gives answer 'ask_with_skip', showStep true",
+          "'a skip in ask mode lets the bag go': skipped true gives answer 'go', skipped true",
+          "'must needs a fresh photo': check 'stale' gives 'need_photo'; check null with skipped true gives 'need_photo' and skipped false; check 'ok' gives 'go'",
+          "'no setting means ask': mode null, and mode 'auto' as never, give chose.mode 'ask' and ruleVersion 'pack_photo@1'"
+        ],
+        "steps": [
+          "Write the five tests with a builder `seen(o = {})` (now '2026-12-11T12:36:00+05:30', orderId 'o-1', kitchenId 'k-1'). Run and see them fail.",
+          "Write packHandover: mode = seen.mode if it is one of off, ask, must, else params.defaultMode. off: go, no step. check 'ok': go. ask: skipped ? go (skipped true) : ask_with_skip. must: need_photo. Return { chose, ruleVersion: params.version }. No clock, no throw.",
+          "Add `export * from \"./packHandover\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packHandover.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: supabase/migrations/20261124120000_kitchen_handover_code.sql:15-53 (kitchen_handover_v1: the right code moves the order to out_for_delivery; the photo step sits before this call and never changes it)"
+      }
+    },
+    {
+      "id": "12-S05",
+      "title": "The share of orders with a photo",
+      "story": "As the owner, I want to see how many handed-over orders had a fresh photo each day, so that I know if the kitchen uses the step.",
+      "acceptance": [
+        "Given 10 handed-over orders of kitchen `k-1` on 11 Dec, 7 fresh photos among them and 3 Skip records, when the share is asked, then it is `{ handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 }`.",
+        "Given a photo that is `stale` by 12-S03, when the share is counted, then that order counts as without a photo (`none`, or `skipped` when it also has a Skip record).",
+        "Given two photos of the same order, when the share is counted, then the order counts once.",
+        "Given no handed-over order that day, when the share is asked, then `share` is `null`, not 0.",
+        "Given a handover at `2026-12-11T19:00:00Z`, when the day 11 Dec is counted, then it is left out, because in India it is 12 Dec."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "12-S03",
+        "12-S18",
+        "F1-S18"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packShare.ts",
+          "packages/brain/src/packShare.test.ts"
+        ],
+        "exports": [
+          "type PackShare = { handed: number; withPhoto: number; skipped: number; none: number; share: number | null }",
+          "packShareOf(handovers: { orderId: string; kitchenId: string; at: string }[], records: PackPhoto[], q: { kitchenId: string; day: string }, params?: PackPhotoParams): PackShare"
+        ],
+        "tests_first": [
+          "'the share of a day': 10 handovers, 7 fresh photo records, 3 skip records give { handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 }",
+          "'a stale photo is not a photo': one photo taken 20 minutes before its handover gives withPhoto 0, none 1",
+          "'one order counts once': two fresh photos of o-1 give withPhoto 1",
+          "'no handover means no share, not 0': [] gives { handed: 0, withPhoto: 0, skipped: 0, none: 0, share: null }",
+          "'the India day decides': a handover at '2026-12-11T19:00:00Z' is not counted for day '2026-12-11'; other kitchens are not counted"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write packShareOf: keep handovers of q.kitchenId whose istDayOf(at) is q.day, one per orderId. For each: withPhoto when any record of that order with skipped false passes packFresh (widthPx and bytes null count as 0, so the caller must fill them); else skipped when a record with skipped true exists; else none. share = round(withPhoto / handed, 2 places), null when handed is 0.",
+          "Add `export * from \"./packShare\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packShare.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S07",
+      "title": "The scorer for a sealed-bag guess",
+      "story": "As the owner, I want each guess marked right, wrong or unsure, so that a model that says 'not sure' is never counted as right.",
+      "acceptance": [
+        "Given the truth `sealed` and the guess `sealed` with confidence 0.9, when it is scored, then the mark is `right`.",
+        "Given the truth `open` and the guess `sealed` with confidence 0.9, when it is scored, then the mark is `wrong`.",
+        "Given the guess `sealed` with confidence 0.4 and the floor `minConfidence: 0.6` in PACK_SEAL_PARAMS, when it is scored, then the mark is `unsure`; a missing guess (`null`) is `unsure` too.",
+        "Given 20 rows with 17 right, 2 wrong and 1 unsure, when the set is scored, then the score is 0.85."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "12-S16"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packSeal.ts",
+          "packages/brain/src/packSeal.test.ts"
+        ],
+        "exports": [
+          "type PackBag = \"sealed\" | \"open\" | \"no_bag\"",
+          "type PackSealSeen = { now: string; orderId: string; kitchenId: string; photoPath: string }",
+          "type PackSealChose = { bag: PackBag; confidence: number }",
+          "type PackSealMark = \"right\" | \"wrong\" | \"unsure\"",
+          "packSealMark(truth: PackBag, guess: PackSealChose | null, params?: PackSealParams): PackSealMark",
+          "packSealScoreOf(rows: { truth: PackBag; guess: PackSealChose | null }[], params?: PackSealParams): { rows: number; right: number; wrong: number; unsure: number; score: number | null }"
+        ],
+        "tests_first": [
+          "'a sure right guess is right': truth 'sealed', guess { bag: 'sealed', confidence: 0.9 } gives 'right'",
+          "'a sure wrong guess is wrong': truth 'open', guess sealed 0.9 gives 'wrong'",
+          "'a guess under the floor is unsure, never right': sealed 0.4 gives 'unsure'; null gives 'unsure'; confidence exactly 0.6 is not unsure",
+          "'the set score is right over all rows': 17 right, 2 wrong, 1 unsure give { rows: 20, right: 17, wrong: 2, unsure: 1, score: 0.85 }",
+          "'an empty set has no score': [] gives score null"
+        ],
+        "steps": [
+          "Write the five tests. Run and see them fail.",
+          "Write packSeal.ts: the four types and the two functions. Unsure when guess is null or guess.confidence < params.minConfidence. Score rounds to 2 places. Default params PACK_SEAL_PARAMS.",
+          "Add `export * from \"./packSeal\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packSeal.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S06",
+      "title": "Golden set v0 for the sealed-bag check (made-up rows)",
+      "story": "As the owner, I want a fixed test set of photo rows with the right answer, so that any photo model is judged on the same rows.",
+      "acceptance": [
+        "Given golden set v0 (`PACK_SEAL_GOLDEN_V0`, kind `risk`, version `pack_seal_golden@0`), when it is loaded, then it has 20 cases, each with an id, `seen.photoPath`, the truth `want.bag` (`sealed`, `open` or `no_bag`), and `madeUp: true`.",
+        "Given golden set v0, when the truths are counted, then there are 10 `sealed`, 6 `open` and 4 `no_bag`.",
+        "Given any row, when its path is read, then it starts with `golden/pack/` and holds no name, phone or address.",
+        "Given golden set v0, when the case ids are listed, then no id is used twice."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "12-S07",
+        "F4-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/packSeal.golden.ts",
+          "packages/brain/src/packSeal.golden.test.ts"
+        ],
+        "exports": [
+          "const PACK_SEAL_GOLDEN_V0: GoldenSet<PackSealSeen, { bag: PackBag }>  // 20 made-up cases"
+        ],
+        "tests_first": [
+          "'v0 has 20 made-up cases': cases.length 20 and every case has madeUp true",
+          "'the truths are 10, 6 and 4': counts of want.bag are sealed 10, open 6, no_bag 4",
+          "'paths are golden paths with no person in them': every seen.photoPath starts with 'golden/pack/' and matches /^[a-z0-9/._-]+$/ (no name, phone or address can fit)",
+          "'ids are unique': new Set(ids).size === 20"
+        ],
+        "steps": [
+          "Write the four tests in packages/brain/src/packSeal.golden.test.ts (beside the other tests, so the root glob packages/brain/src/*.test.ts runs it). Run and see them fail.",
+          "Write golden/packSeal.golden.ts: import type { GoldenSet } from '../golden' (F4-S08) and the types from '../packSeal'. Ids 'ps-01' to 'ps-20'; paths 'golden/pack/ps-01.jpg'; seen.now '2026-12-11T12:30:00+05:30', orderId 'golden-o-01', kitchenId 'golden-k'. Each case has a short note of the made-up scene (for example 'two bags, tape across the top').",
+          "No image file is added tonight; the paths name where v1 photos will live.",
+          "Add `export * from \"./golden/packSeal.golden\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packSeal.golden.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S08",
+      "title": "The five numbers of the sealed-bag check",
+      "story": "As the owner, I want the five numbers of the photo model written before any model is wired, so that nobody can move the bar later.",
+      "acceptance": [
+        "Given the card, when it is read, then `adviser` is `pack_seal_vision@0`, `expected_output_format` is `{ bag: 'sealed' | 'open' | 'no_bag', confidence: number }`, `max_latency_ms` is 4000, `min_quality_score` is 0.90 (on golden set v1), `cost_cap_per_call` is 0.0006 US dollars (about Rs 0.05), and `deterministic_fallback` is `the 12-S03 freshness check only; no seal answer`. Each number equals PACK_SEAL_PARAMS.",
+        "Given the card, when it is passed to the F4 card check, then it passes.",
+        "Given the rule alone on golden set v0, when it is scored, then every row is `unsure`, because the rule cannot see a seal, and its score is 0."
+      ],
+      "size": "XS",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "12-S06",
+        "F4-S07"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packSealCard.ts",
+          "packages/brain/src/packSealCard.test.ts"
+        ],
+        "exports": [
+          "const PACK_SEAL_CARD: AdviserCard",
+          "packSealRuleGuess(seen: PackSealSeen): PackSealChose | null  // always null: the rule cannot see a seal"
+        ],
+        "tests_first": [
+          "'the card holds the five numbers': PACK_SEAL_CARD deepEquals acceptance 1, and max_latency_ms === PACK_SEAL_PARAMS.maxMs, min_quality_score === PACK_SEAL_PARAMS.floor, cost_cap_per_call === PACK_SEAL_PARAMS.costCapUsd",
+          "'the card passes the F4 check': adviserCardCheck(PACK_SEAL_CARD) deepEquals { ok: true }",
+          "'the rule alone scores 0 on v0': packSealScoreOf(PACK_SEAL_GOLDEN_V0.cases.map(c => ({ truth: c.want.bag, guess: packSealRuleGuess(c.seen) }))) gives unsure 20, score 0"
+        ],
+        "steps": [
+          "Write the three tests. Run and see them fail.",
+          "Write packSealCard.ts: import type { AdviserCard } from './adviserCard' and adviserCardCheck in the test only. Build the card from PACK_SEAL_PARAMS, so no number is written twice. Object.freeze it.",
+          "Add `export * from \"./packSealCard\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packSealCard.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S09",
+      "title": "The sealed-bag seat: the rule decides, a model only watches",
+      "story": "As the owner, I want a photo model to answer beside the rule without changing the handover, so that we learn if it helps before it acts.",
+      "acceptance": [
+        "Given a fake adviser that answers `{ bag: 'open', confidence: 0.8 }`, when a photo is checked in mode `ask`, then the handover answer deepEquals what 12-S04 gives for the same seen, and the shadow resolves to `{ adviser, version, chose: { bag: 'open', confidence: 0.8, status: 'ok' }, ms }`.",
+        "Given a fake adviser that waits 5000 ms and `maxMs: 4000`, when a photo is checked, then the handover answer is there before any time passes, and the shadow resolves at 4000 ms with `chose: { status: 'timeout' }` and no bag answer.",
+        "Given the seat mode `off`, or no photo path, when a photo is checked, then the adviser is never called and the shadow is `null`.",
+        "Given the seat mode `decide`, when a photo is checked, then the handover answer is still the rule's, because this epic never lets a model act on a handover."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "12-S04",
+        "12-S08",
+        "F4-S01",
+        "F4-S02",
+        "F2-S22",
+        "F4-S04"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/packSealSeat.ts",
+          "packages/brain/src/packSealSeat.test.ts"
+        ],
+        "exports": [
+          "packSealSeat(seen: PackHandoverSeen & { photoPath: string | null }, seat: { mode: SeatMode }, adviser: Adviser<PackSealSeen, PackSealChose> | null, opts: { clock: () => number; personalKeys: readonly string[] }, params?: { photo: PackPhotoParams; seal: PackSealParams }): { decision: Decision<PackHandoverChose>; shadow: Promise<ShadowSlot<PackSealChose> | null> }"
+        ],
+        "tests_first": [
+          "'the model watches, the rule decides': fakeAdviser({ name: 'fake-seal', version: '1', answer: { bag: 'open', confidence: 0.8 } }); decision deepEquals packHandover(seen, PACK_PHOTO_PARAMS); await shadow gives chose { bag: 'open', confidence: 0.8, status: 'ok' }",
+          "'a slow model never holds the bag': mock.timers.enable({ apis: ['setTimeout','Date'] }), clock () => Date.now(); waitMs 5000; decision is read synchronously; after tick(4000) shadow deepEquals { adviser: 'fake-seal', version: '1', chose: { status: 'timeout' }, ms: 4000 }",
+          "'off or no photo never calls': a wrapper counts advise calls; mode 'off' gives 0 calls and shadow null; photoPath null gives 0 calls and shadow null",
+          "'decide mode still uses the rule': mode 'decide' with the adviser answering open gives the same decision as packHandover",
+          "'a bad reply is caught': answer { bag: 'torn', confidence: 0.9 } gives chose { status: 'bad_reply' }"
+        ],
+        "steps": [
+          "Write the five tests (import { test, mock } from 'node:test'). Run and see them fail.",
+          "Write packSealSeat: decision = packHandover(seen, params.photo) first. If seat.mode is 'off', adviser is null or seen.photoPath is null: shadow = Promise.resolve(null). Else shadow = shadowOf({ now, orderId, kitchenId, photoPath }, adviser, { maxMs: params.seal.maxMs, minConfidence: params.seal.minConfidence, clock, valid, personalKeys }) (F4-S02). valid: bag is one of the three words and confidence is a number 0 to 1.",
+          "Callers pass personalKeys = DIARY_GUARD_PARAMS.refusedWords (F2-S22). The caller writes the diary line (F2): kind 'risk', seen.check 'pack_seal', chose = decision.chose, shadow = the slot.",
+          "Add `export * from \"./packSealSeat\";` to index.ts.",
+          "Run npx tsx --test packages/brain/src/packSealSeat.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S10",
+      "title": "Server proposal: a private photo store and its record table",
+      "story": "As the owner, I want a written proposal for where packed-bag photos live, so that I can say yes before anything changes on the server.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/12/001_order_photos.sql`, when it is read, then it makes one table `order_photos` with id, order_id (references orders, on delete cascade), kitchen_id, path (null for a Skip), role (`kitchen` or `rider`), bag_count (1 to 10 or null), width_px, bytes, skipped, version, taken_at and by_user; it makes no bucket (that is 12-S17).",
+        "Given the same file, when its rules are read, then staff of kitchen `k-1` may add rows only for orders of `k-1` (is_my_kitchen), an admin may read all, the kitchen's staff may read their own kitchen's rows, and a customer may read only the rows of their own order (orders.session_id = auth.uid()).",
+        "Given the same file, when it is read, then it drops nothing, has no update or delete rule, and changes no column of `orders`.",
+        "Given the same file, when it is read, then it holds no keep time; a comment points to the F6 keep list, which must list `order_photos` before this file is applied."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "12-S01"
+      ],
+      "needs_owner_yes": "apply 001_order_photos.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/12/001_order_photos.sql"
+        ],
+        "exports": [
+          "table order_photos (id uuid pk default gen_random_uuid(), order_id uuid not null references orders(id) on delete cascade, kitchen_id uuid not null, path text, role text not null check (role in ('kitchen','rider')), bag_count int check (bag_count between 1 and 10), width_px int, bytes int, skipped boolean not null default false, version text not null, taken_at timestamptz not null, by_user uuid not null default auth.uid(), created_at timestamptz not null default now())"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic 12, story 12-S10, 'one table for packed-bag photo records', and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader checks `create table if not exists`, `enable row level security`, and `revoke all on order_photos from public, anon, authenticated` before any grant",
+          "A reader checks four named policies: photos_kitchen_insert (with check is_my_kitchen(kitchen_id) and kitchen_id equals the order's kitchen), photos_kitchen_read (is_my_kitchen(kitchen_id)), photos_admin_read (is_admin()), photos_customer_read (exists an orders row with this order_id and session_id = auth.uid()::text)",
+          "A reader checks a check constraint: skipped is true and path is null, or skipped is false and path is not null; and path, when set, starts with 'pack/' || kitchen_id",
+          "A reader checks there is no drop, delete, update or alter of orders, no keep time, and the file ends with `-- undo:` that drops only order_photos"
+        ],
+        "steps": [
+          "Read the shape of a table file first: git -C platform_backend show origin/main:supabase/migrations/20261201140000_order_watch.sql (order_alarms, revoke all) and app/supabase/migrations/0011_kitchen_staff.sql (is_my_kitchen).",
+          "Write the file by the rules of architecture.md 3.3. Grant select and insert to authenticated after the revoke, so the policies decide.",
+          "A rider insert rule is left out tonight: role 'rider' is in the shape for later; say so in a comment.",
+          "Do not apply it. Do not run it anywhere."
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0011_kitchen_staff.sql:14-22 (is_my_kitchen and the per-kitchen read rules); app/supabase/migrations/0013_city_model.sql:26-31 (is_admin)"
+      }
+    },
+    {
+      "id": "12-S17",
+      "title": "Server proposal: the private store for bag photos",
+      "story": "As the owner, I want a written proposal for one private photo store, so that no bag photo is ever open to the whole internet.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/12/002_pack_bucket.sql`, when it is read, then it adds one bucket `pack` with public false, and changes neither the `menu` nor the `upi-qr` bucket.",
+        "Given the same file, when its storage rules are read, then kitchen staff may add an object only under `pack/<their kitchen id>/`, nobody may update or delete one, and a read is allowed only when an `order_photos` row with that path is one the reader may see.",
+        "Given the same file, when it is read, then it ends with a `-- undo:` comment that drops only the new policies and the empty bucket."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "12-S10",
+        "12-S02"
+      ],
+      "needs_owner_yes": "apply 002_pack_bucket.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/12/002_pack_bucket.sql"
+        ],
+        "exports": [
+          "storage bucket 'pack' (public false), policies pack_kitchen_insert and pack_read on storage.objects"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic 12, story 12-S17, 'one private bucket for bag photos', and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader checks `insert into storage.buckets (id, name, public) values ('pack', 'pack', false) on conflict (id) do nothing`",
+          "A reader checks pack_kitchen_insert: for insert to authenticated with check bucket_id = 'pack' and is_my_kitchen(split_part(name, '/', 2)::uuid)",
+          "A reader checks pack_read: for select to authenticated using bucket_id = 'pack' and exists (select 1 from order_photos p where p.path = name), so the order_photos rules of 12-S10 decide who sees it",
+          "A reader checks there is no update or delete policy, and the file ends with `-- undo:` that drops the two policies and deletes the bucket row only when it holds no object"
+        ],
+        "steps": [
+          "Copy the shape of app/supabase/migrations/0015_menu_storage.sql (read it with git -C platform_backend show origin/main:<path>), but with public false and the kitchen check in place of is_admin().",
+          "Write a comment: 'menu' and 'upi-qr' are public; this one is not; links are signed for 600 seconds by the app (12-S12).",
+          "Do not apply it. Do not run it anywhere."
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0015_menu_storage.sql:2-5 (the menu bucket and its storage.objects policies)"
+      }
+    },
+    {
+      "id": "12-S19",
+      "title": "Server proposal: the photo mode of each kitchen",
+      "story": "As the owner, I want the photo mode of each kitchen kept on the server with who set it, so that `must` is only ever on where I said yes.",
+      "acceptance": [
+        "Given the file `docs/ai-plan/sql/12/003_pack_photo_mode.sql`, when it is read, then it adds `get_pack_photo_mode_v1(p_kitchen)` for the kitchen's own staff and admins, and `set_pack_photo_mode_v1(p_kitchen, p_mode, p_yes_note)` for admins only.",
+        "Given the same file, when the set function is read, then a mode outside `off`, `ask`, `must` raises `invalid_mode`, and `must` with a blank note raises `needs_owner_yes`.",
+        "Given the same file, when it is read, then each change is a new `params` row with key `pack_photo_mode:<kitchen>`, session `global` and version max + 1; it adds no table and deletes no row."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "12-S16"
+      ],
+      "needs_owner_yes": "apply 003_pack_photo_mode.sql to the test server",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/12/003_pack_photo_mode.sql"
+        ],
+        "exports": [
+          "get_pack_photo_mode_v1(p_kitchen uuid) returns jsonb  -- { ok, mode } with mode null when no row",
+          "set_pack_photo_mode_v1(p_kitchen uuid, p_mode text, p_yes_note text) returns jsonb  -- { ok, version }"
+        ],
+        "tests_first": [
+          "A reader checks the head comment: epic 12, story 12-S19, one line, and 'Not applied. Needs the owner's yes. Test server only.'",
+          "A reader checks get_pack_photo_mode_v1 starts with `if not (is_admin() or is_my_kitchen(p_kitchen)) then raise exception 'not_allowed'` and reads the newest params row with key 'pack_photo_mode:' || p_kitchen",
+          "A reader checks set_pack_photo_mode_v1 starts with `if not is_admin() then raise exception 'not_admin'`, raises 'invalid_mode' and 'needs_owner_yes' as acceptance 2 says, and writes nothing when the mode is the same as now",
+          "A reader checks only `create or replace function` blocks, an insert into params with session_id 'global' and version max + 1, by auth.uid()::text, and a `-- undo:` that drops the two functions"
+        ],
+        "steps": [
+          "Copy the shape of app/supabase/migrations/0031_decision_engine.sql (git -C platform_backend show origin/main:<path>).",
+          "Value written: jsonb_build_object('mode', p_mode, 'by', auth.uid()::text, 'at', now(), 'note', p_yes_note).",
+          "Revoke from public and anon; grant execute to authenticated. Until a screen exists, the owner's choice is set by the web session with this function after his yes.",
+          "Do not apply it. Do not run it anywhere."
+        ],
+        "web_ref": "platform_backend origin/main d7bd1305: app/supabase/migrations/0031_decision_engine.sql:9-35 (a switch as a versioned params row with who and when); app/supabase/migrations/0001_schema.sql:65-74 (params)"
+      }
+    },
+    {
+      "id": "12-S20",
+      "title": "Read the photo mode of a kitchen",
+      "story": "As kitchen staff, I want the app to know my kitchen's photo mode, so that the pickup sheet shows the right step.",
+      "acceptance": [
+        "Given a fake rpc that answers `{ ok: true, mode: 'must' }` for kitchen `k-1`, when the mode is read, then it is `must`, and the call was `get_pack_photo_mode_v1` with `{ p_kitchen: 'k-1' }`.",
+        "Given an answer with the mode `auto`, when the mode is read, then it is `null`, so the default `ask` of 12-S04 is used.",
+        "Given a fake client that says the function does not exist, or that throws, when the mode is read, then the answer is `null`."
+      ],
+      "size": "XS",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "12-S19",
+        "12-S16",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readPackPhotoMode.ts",
+          "packages/api-client/src/brain/readPackPhotoMode.test.ts"
+        ],
+        "exports": [
+          "readPackPhotoMode(kitchenId: string, c?: Pick<SupabaseClient, \"rpc\">): Promise<PackPhotoMode | null>"
+        ],
+        "tests_first": [
+          "'the mode comes back': fake rpc answers { data: { ok: true, mode: 'must' }, error: null } gives 'must'; the call was ['get_pack_photo_mode_v1', { p_kitchen: 'k-1' }]",
+          "'an unknown word is null': mode 'auto' gives null; { ok: true, mode: null } gives null",
+          "'no function gives null': error { code: 'PGRST202', message: 'Could not find the function' } gives null",
+          "'offline gives null, never a throw': rpc throws TypeError('offline') gives null"
+        ],
+        "steps": [
+          "Write the four tests with a fake { rpc } client cast as never (copy packages/api-client/src/liveAddresses.test.ts). Run and see them fail.",
+          "Write readPackPhotoMode by architecture.md 3.2: try, rpc, error or a bad shape gives null. import type { PackPhotoMode } from '@goserve/brain'. Client last, default getClient() from '../live'.",
+          "Add `export * from \"./readPackPhotoMode\";` to packages/api-client/src/brain/index.ts. That file, the liveBrain line and the `@goserve/brain` link in api-client's package.json come from F1-S23.",
+          "Run npx tsx --test packages/api-client/src/brain/readPackPhotoMode.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/liveOrders.ts readEta (null on any failure); packages/api-client/src/liveAdmin.ts:73 (PGRST202)"
+      }
+    },
+    {
+      "id": "12-S11",
+      "title": "Save a photo record",
+      "story": "As kitchen staff, I want the app to send my photo and its record in one call, so that the proof is kept with the order.",
+      "acceptance": [
+        "Given a fake client that accepts the upload, when I save a photo record for order `o-1` at path `pack/k-1/2026-12-11/o-1-1.jpg`, then the file goes to bucket `pack` at that path with content type `image/jpeg` and no overwrite, one row goes to `order_photos` with order_id `o-1` in snake_case, and the answer is `{ ok: true }`.",
+        "Given a fake client whose upload fails, when I save, then no row is written and the answer is `{ ok: false, reason: 'upload' }`.",
+        "Given a fake client that says the bucket is not found, or the table does not exist, when I save, then the answer is `null`, so the app goes on without the step.",
+        "Given a Skip record (path null), when I save it, then nothing is uploaded and only the row is written.",
+        "Given a fake client whose insert fails for another reason, when I save, then the answer is `{ ok: false, reason: 'record' }`."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "12-S10",
+        "12-S17",
+        "12-S01",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/savePackPhoto.ts",
+          "packages/api-client/src/brain/savePackPhoto.test.ts"
+        ],
+        "exports": [
+          "type PackSaved = { ok: true } | { ok: false; reason: \"upload\" | \"record\" }",
+          "rowOfPackPhoto(p: PackPhoto): Record<string, unknown>  // camelCase to snake_case",
+          "savePackPhoto(record: PackPhoto, body: ArrayBuffer | Blob | null, c?: Pick<SupabaseClient, \"from\" | \"storage\">): Promise<PackSaved | null>"
+        ],
+        "tests_first": [
+          "'a photo goes to the pack bucket, then its row': the fake records storage.from('pack').upload('pack/k-1/2026-12-11/o-1-1.jpg', body, { contentType: 'image/jpeg', upsert: false }) then from('order_photos').insert({ order_id: 'o-1', kitchen_id: 'k-1', path: ..., role: 'kitchen', bag_count: 2, width_px: 1080, bytes: 420000, skipped: false, version: 'pack_photo_record@1', taken_at: '2026-12-11T12:30:00Z' }); answer { ok: true }",
+          "'a failed upload writes no row': upload error { statusCode: '500', message: 'boom' } gives { ok: false, reason: 'upload' } and insert was never called",
+          "'no bucket or no table is null': upload error { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' } gives null; insert error { code: 'PGRST205', message: 'Could not find the table' } gives null; a throw gives null",
+          "'a skip writes only the row': record with path null and body null: upload not called, insert called with skipped true",
+          "'a refused row is record': insert error { code: '42501', message: 'new row violates row-level security policy' } gives { ok: false, reason: 'record' }"
+        ],
+        "steps": [
+          "Write the five tests with one fake: { storage: { from: (b) => ({ upload: async (...a) => { asked.push(['upload', b, ...a]); return up } }) }, from: (t) => ({ insert: async (row) => { asked.push(['insert', t, row]); return ins } }) } cast as never. Run and see them fail.",
+          "Write savePackPhoto: try { upload when path is not null; a 'Bucket not found' answer is null, any other error is { ok: false, reason: 'upload' }; then insert rowOfPackPhoto(record); PGRST205 is null, other error is record; else { ok: true } } catch { return null }.",
+          "The answer has a reason, not only true or null (architecture.md 3.2 rule 2), because the kitchen screen offers 'Try again' after an upload failure. It still never throws.",
+          "Add `export * from \"./savePackPhoto\";` to packages/api-client/src/brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/savePackPhoto.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/liveStaff.ts:235 qrAddress (the upi-qr object name check; storage paths in this repo are made from ids only)"
+      }
+    },
+    {
+      "id": "12-S12",
+      "title": "Read the photo of an order",
+      "story": "As a customer with a complaint, I want to open the photo of my bag, so that I see how it left the kitchen.",
+      "acceptance": [
+        "Given a fake client with one row for order `o-1`, when I read its photos, then I get one item `{ path, takenAt, bagCount, url }`, and the link was asked with createSignedUrl(path, 600) on bucket `pack`.",
+        "Given an order with no photo, or only a Skip row, when I read its photos, then I get an empty list.",
+        "Given a fake client that says the table does not exist, when I read, then the answer is `null`.",
+        "Given a row whose signed link fails, when I read, then that item is left out and the others stay."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "12-S10",
+        "12-S17",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readPackPhotos.ts",
+          "packages/api-client/src/brain/readPackPhotos.test.ts"
+        ],
+        "exports": [
+          "type PackPhotoView = { path: string; takenAt: string; bagCount: number | null; url: string }",
+          "readOrderPackPhotos(orderId: string, c?: Pick<SupabaseClient, \"from\" | \"storage\">): Promise<PackPhotoView[] | null>"
+        ],
+        "tests_first": [
+          "'one photo comes back with a 10 minute link': rows [{ path: 'pack/k-1/2026-12-11/o-1-1.jpg', taken_at: '2026-12-11T07:00:00Z', bag_count: 2, skipped: false }] and createSignedUrl answering { data: { signedUrl: 'https://t/x' }, error: null } give [{ path, takenAt: '2026-12-11T07:00:00Z', bagCount: 2, url: 'https://t/x' }]; asked: from('order_photos').select('path, taken_at, bag_count, skipped').eq('order_id','o-1').order('taken_at'), and createSignedUrl(path, 600) on bucket 'pack'",
+          "'no photo is an empty list': [] gives []; a row with skipped true and path null gives [] and no link is asked",
+          "'no table is null': error { code: 'PGRST205', message: 'Could not find the table' } gives null",
+          "'a failed link drops only that photo': two rows, the first link errors, gives one item"
+        ],
+        "steps": [
+          "Write the four tests with a chain fake in the push-to-`asked` style of the readEta test (packages/api-client/src/liveOrders.test.ts:23-30): one object whose select, eq, gte, lt and order each push to `asked` and return the same object, and whose then: (ok) => ok({ data, error }) ends the chain, plus storage.from(b).createSignedUrl. Run and see them fail.",
+          "Write readOrderPackPhotos by architecture.md 3.2. The link time 600 lives in a const PACK_LINK_SECONDS in this file, with a comment that it is not a decision number.",
+          "Add `export * from \"./readPackPhotos\";` to brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/readPackPhotos.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "packages/api-client/src/live.ts:180-186 kitchenNamesOf (null on a failed read)"
+      }
+    },
+    {
+      "id": "12-S21",
+      "title": "Read a kitchen's photo records of one day",
+      "story": "As the owner, I want the day's photo and Skip records of one kitchen, so that the share of 12-S05 can be counted.",
+      "acceptance": [
+        "Given a fake client with two rows of kitchen `k-1` on 11 Dec, when the day is read, then I get two records in camelCase, and the read asked `order_photos` for kitchen `k-1` from `2026-12-11T00:00:00+05:30` to before `2026-12-12T00:00:00+05:30`.",
+        "Given a day with no row, when it is read, then I get an empty list.",
+        "Given a fake client that says the table does not exist, when it is read, then the answer is `null`."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "12-S10",
+        "12-S01",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/readPackDay.ts",
+          "packages/api-client/src/brain/readPackDay.test.ts"
+        ],
+        "exports": [
+          "packPhotoOfRow(r: Record<string, unknown>): PackPhoto",
+          "readPackRecordsOfDay(kitchenId: string, day: string, c?: Pick<SupabaseClient, \"from\">): Promise<PackPhoto[] | null>"
+        ],
+        "tests_first": [
+          "'the day of one kitchen is asked': asked from('order_photos').select(cols).eq('kitchen_id','k-1').gte('taken_at','2026-12-11T00:00:00+05:30').lt('taken_at','2026-12-12T00:00:00+05:30')",
+          "'rows map to records': { order_id: 'o-1', kitchen_id: 'k-1', taken_at, role: 'kitchen', path, bag_count: 2, width_px: 1080, bytes: 420000, skipped: false, version: 'pack_photo_record@1' } maps to the PackPhoto of 12-S01",
+          "'an empty day is an empty list': data [] gives []",
+          "'no table is null': PGRST205 gives null; a throw gives null"
+        ],
+        "steps": [
+          "Write the four tests with a chain fake in the push-to-`asked` style of the readEta test (packages/api-client/src/liveOrders.test.ts:23-30): one object whose select, eq, gte, lt and order each push to `asked` and return the same object, and whose then: (ok) => ok({ data, error }) ends the chain. Run and see them fail.",
+          "Write readPackDay.ts. The next day is addDays from '@goserve/brain' if F1 built it; else the next calendar day by Date.UTC on the day text (pure, one line).",
+          "Add `export * from \"./readPackDay\";` to brain/index.ts.",
+          "Run npx tsx --test packages/api-client/src/brain/readPackDay.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S22",
+      "title": "The words of the photo share",
+      "story": "As the owner, I want the photo share in one plain line, so that I read it at a glance.",
+      "acceptance": [
+        "Given `{ handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 }`, when the line is made, then it is `7 of 10 handed-over orders had a fresh photo. 3 skipped.`",
+        "Given `share: null` and `handed: 0`, when the line is made, then it is `No order was handed over.`",
+        "Given no share at all (`null`, the read failed), when the line is made, then it is `Not recorded yet`, never a 0."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "admin-ops",
+      "depends_on": [
+        "12-S05"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/packShareWords.ts",
+          "apps/admin-ops/src/brain/packShareWords.test.ts"
+        ],
+        "exports": [
+          "packShareWords(share: PackShare | null): string"
+        ],
+        "tests_first": [
+          "'the share in one line': { handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 } gives '7 of 10 handed-over orders had a fresh photo. 3 skipped.'",
+          "'no skip, no skip words': skipped 0 gives '7 of 7 handed-over orders had a fresh photo.'",
+          "'no handover': handed 0, share null gives 'No order was handed over.'",
+          "'no answer is never 0': null gives 'Not recorded yet'"
+        ],
+        "steps": [
+          "Write the four tests. Run and see them fail.",
+          "Write packShareWords. import type { PackShare } from '@goserve/brain'. No rupee sign, no percent: counts only.",
+          "If apps/admin-ops/package.json lacks `@goserve/brain`, add `\"@goserve/brain\": \"*\"`.",
+          "Run npx tsx --test apps/admin-ops/src/brain/packShareWords.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminNumbers.tsx (how a day's counts are shown today)"
+      }
+    },
+    {
+      "id": "12-S23",
+      "title": "Admin: the photo share for each kitchen and day",
+      "story": "As the owner, I want to see the photo share for each kitchen and day in the admin app, so that I know if the step is used.",
+      "acceptance": [
+        "Given rows `[{ kitchenName: 'HSR', share: { handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 } }]`, when PackShareRows renders, then one row shows `HSR` and `7 of 10 handed-over orders had a fresh photo. 3 skipped.`",
+        "Given a row with `share: null` (the photo table is not on the server), when PackShareRows renders, then that row says `Not recorded yet`."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "admin-ops",
+      "depends_on": [
+        "12-S21",
+        "12-S22",
+        "F1-S22"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for where the photo share row sits (the numbers page or the morning page of F5)",
+      "buildable_now": false,
+      "why_not_now": "A new part of an admin screen: it needs the owner's frame pick, and the photo table must exist on the test server.",
+      "impl": {
+        "files": [
+          "apps/admin-ops/src/brain/PackShareRows.tsx",
+          "apps/admin-ops/src/brain/PackShareRows.test.tsx"
+        ],
+        "exports": [
+          "PackShareRows(props: { rows: { kitchenId: string; kitchenName: string; share: PackShare | null }[] }): JSX.Element"
+        ],
+        "tests_first": [
+          "'one row per kitchen with its line': rows [{ kitchenName: 'HSR', share: { handed: 10, withPhoto: 7, skipped: 3, none: 0, share: 0.7 } }] shows 'HSR' and the 12-S22 line",
+          "'no table shows Not recorded yet': share null shows 'Not recorded yet'"
+        ],
+        "steps": [
+          "Wait for the owner's frame pick. Then write the two tests by the pattern of apps/admin-ops/src/screens/AdminNumbers.test.tsx. Run and see them fail.",
+          "The parent joins readPackRecordsOfDay (12-S21) with the handover times of readOrderStages (F1-S22, pickedUp) and calls packShareOf (12-S05).",
+          "Run npx tsx --test apps/admin-ops/src/brain/PackShareRows.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": "apps/admin-ops/src/screens/AdminNumbers.tsx"
+      }
+    },
+    {
+      "id": "12-S13",
+      "title": "Kitchen: the photo step part (no camera call)",
+      "story": "As kitchen staff, I want a small photo step with Take photo, Skip and the bag count, so that I can make the proof where I hand the bag over.",
+      "acceptance": [
+        "Given chose `{ mode: 'ask', answer: 'ask_with_skip', showStep: true }` and no preview, when PackPhotoStep renders, then it shows a `Take photo` button and a `Skip` button.",
+        "Given preview `file:///x.jpg` and bagCount 2, when it renders, then it shows the image and `2 bags`.",
+        "Given answer `need_photo`, when it renders, then it shows the full-ink line `Take a photo of the closed bag first.`",
+        "Given `showStep: false`, when it renders, then it returns null."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "12-S04"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the camera step in the pickup sheet",
+      "buildable_now": false,
+      "why_not_now": "A new look: it needs the owner's frame pick first.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/PackPhotoStep.tsx",
+          "apps/kitchen/src/brain/PackPhotoStep.test.tsx"
+        ],
+        "exports": [
+          "PackPhotoStep(props: { chose: PackHandoverChose; preview: string | null; bagCount: number; onTake: () => void; onSkip: () => void; onBags: (n: number) => void }): JSX.Element | null"
+        ],
+        "tests_first": [
+          "'ask shows Take photo and Skip': chose { mode: 'ask', answer: 'ask_with_skip', showStep: true } renders both buttons",
+          "'a taken photo shows its preview and bag count': preview 'file:///x.jpg', bagCount 2 renders the image and '2 bags'",
+          "'must with no photo shows the full-ink line': answer 'need_photo' renders 'Take a photo of the closed bag first.'",
+          "'off renders nothing': showStep false renders null"
+        ],
+        "steps": [
+          "After the frame pick: write the four tests by the pattern of apps/kitchen/src/screens/PickupCodeSheet.test.tsx. Run and see them fail.",
+          "Write PackPhotoStep with @goserve/ui-components. It holds no state and calls no camera; the parent (12-S24) passes everything in. Text tells staff to shoot the closed bag from the top, with no face and no label.",
+          "Run npx tsx --test apps/kitchen/src/brain/PackPhotoStep.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": "apps/kitchen/src/screens/PickupCodeSheet.tsx:49-79 (the sheet: code boxes, no hand-over button; the last digit hands over)"
+      }
+    },
+    {
+      "id": "12-S24",
+      "title": "Kitchen: put the photo step in the pickup sheet",
+      "story": "As kitchen staff, I want the photo step inside the pickup sheet, so that the proof is made in the same place I hand the bag over.",
+      "acceptance": [
+        "Given the mode `ask` and an order in Ready, when the pickup sheet opens, then the photo step shows above the code boxes and the boxes sit at the same place as in mode `off`.",
+        "Given the mode `must` and no fresh photo, when the pickup sheet opens, then the code boxes are disabled.",
+        "Given the mode `off`, when the pickup sheet opens, then every test of PickupCodeSheet.test.tsx passes unchanged.",
+        "Given a fake take() that gives `{ uri: 'file:///x.jpg', width: 1080, fileSize: 420000 }` and a save that answers `null`, when the last code digit is typed, then onFull is still called once and no error line shows."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "kitchen",
+      "depends_on": [
+        "12-S13",
+        "12-S02",
+        "12-S03",
+        "12-S18",
+        "12-S11",
+        "12-S20"
+      ],
+      "needs_owner_yes": "yes to add expo-image-picker (Expo SDK 58) and make a new device build",
+      "buildable_now": false,
+      "why_not_now": "No camera library is installed. Radar picked expo-image-picker, but a new native module needs the owner's yes and a new device build.",
+      "impl": {
+        "files": [
+          "apps/kitchen/src/brain/PackPhotoGate.tsx",
+          "apps/kitchen/src/brain/PackPhotoGate.test.tsx",
+          "apps/kitchen/src/screens/PickupCodeSheet.tsx"
+        ],
+        "exports": [
+          "PackPhotoGate(props: { orderId: string; kitchenId: string; mode: PackPhotoMode | null; take: () => Promise<{ uri: string; width: number; fileSize: number } | null>; save: typeof savePackPhoto; children: (codeEnabled: boolean) => JSX.Element }): JSX.Element"
+        ],
+        "tests_first": [
+          "'ask shows the step above the boxes': mode 'ask' renders PackPhotoStep and children(true)",
+          "'must with no photo disables the boxes': mode 'must' renders children(false)",
+          "'off is today': mode 'off' renders only children(true)",
+          "'a null save never blocks': take gives a photo, save answers null; children(true) and no error line"
+        ],
+        "steps": [
+          "After the owner's yes and the radar smoke test: write the four tests with a fake take and a fake save. Run and see them fail.",
+          "Write PackPhotoGate: on Take, call take(); build packPathOf (12-S02) and packPhoto (12-S01); check packFresh (12-S03); call save; ask packHandover (12-S04) again. On Skip, packSkip (12-S18) and save. Read the mode with readPackPhotoMode (12-S20) in the screen, not in the gate.",
+          "In PickupCodeSheet.tsx wrap the code boxes in PackPhotoGate. The real take is ImagePicker.launchCameraAsync({ quality: 0.6, allowsEditing: false }) mapped to assets[0].uri, width and fileSize.",
+          "Run npx tsx --test apps/kitchen/src/brain/PackPhotoGate.test.tsx apps/kitchen/src/screens/PickupCodeSheet.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": "apps/kitchen/src/screens/PickupCodeSheet.tsx:49 (the sheet: code boxes, no hand-over button; the last digit hands over)"
+      }
+    },
+    {
+      "id": "12-S14",
+      "title": "Customer: see the packed bag on the order",
+      "story": "As a customer, I want to see the photo of my packed bag on my order, so that I trust what the kitchen sent and can show it when I complain.",
+      "acceptance": [
+        "Given a delivered order with one photo taken at `2026-12-11T07:00:00Z`, when I open the order, then I see the photo under the dish list with the line 'Packed at 12:30' (India time; a past time may show a clock).",
+        "Given an order with no photo, when I open the order, then no empty box or grey line shows.",
+        "Given `showBesideTag: true` (the A5 tag `missing_item` is picked) and one photo, when the card renders, then the small form of the photo shows."
+      ],
+      "size": "S",
+      "kind": "screen",
+      "app": "customer",
+      "depends_on": [
+        "12-S12",
+        "A5-S16"
+      ],
+      "needs_owner_yes": "pick one of two or three frames for the photo on the order screen",
+      "buildable_now": false,
+      "why_not_now": "A new part of the order screen: it needs the owner's frame pick, and the photo table must exist on the test server.",
+      "impl": {
+        "files": [
+          "apps/customer/src/brain/PackPhotoCard.tsx",
+          "apps/customer/src/brain/PackPhotoCard.test.tsx"
+        ],
+        "exports": [
+          "PackPhotoCard(props: { photos: PackPhotoView[] | null; showBesideTag?: boolean }): JSX.Element | null"
+        ],
+        "tests_first": [
+          "'one photo shows with its packed time': photos [{ url: 'https://t/x', takenAt: '2026-12-11T07:00:00Z' }] renders the image and 'Packed at 12:30'",
+          "'no photo renders nothing': [] and null render null (no empty box, no grey line)",
+          "'beside a missing_item tag': showBesideTag true renders the small form"
+        ],
+        "steps": [
+          "After the frame pick: write the three tests. Run and see them fail.",
+          "Write PackPhotoCard with @goserve/ui-components. The India clock time is made with the 330-minute shift, as liveAdmin.ts istDayStart does.",
+          "Run npx tsx --test apps/customer/src/brain/PackPhotoCard.test.tsx, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S15",
+      "title": "Golden set v1: real bag photos labelled by a person",
+      "story": "As the owner, I want 200 real bag photos with a known answer, so that any photo model is judged on our own food.",
+      "acceptance": [
+        "Given golden set v1 (`PACK_SEAL_GOLDEN_V1`, version `pack_seal_golden@1`), when it is loaded, then it has 200 cases and every case has `madeUp: false`.",
+        "Given any case, when its note is read, then it names the labeller's role (for example `kitchen lead`), never a person's name.",
+        "Given golden set v1, when the case ids are listed, then no id is used twice and every path starts with `golden/pack/`."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "12-S06",
+        "12-S11",
+        "A5-S04"
+      ],
+      "needs_owner_yes": "the F6 keep time for photos, and yes to export 200 pilot photos for labelling",
+      "buildable_now": false,
+      "why_not_now": "Needs real pilot photos with an A5 label, and the lawyer's keep time for photos (F6).",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/packSeal.golden.ts",
+          "packages/brain/src/packSeal.golden.test.ts"
+        ],
+        "exports": [
+          "const PACK_SEAL_GOLDEN_V1: GoldenSet<PackSealSeen, { bag: PackBag }>  // 200 real cases, madeUp false"
+        ],
+        "tests_first": [
+          "'v1 has 200 real cases': cases.length 200 and every madeUp false",
+          "'a note names a role, not a person': every note matches /^(kitchen lead|owner|admin):/",
+          "'ids and paths': new Set(ids).size === 200 and every seen.photoPath starts with 'golden/pack/'"
+        ],
+        "steps": [
+          "Wait for the pilot photos, the A5 labels and the F6 keep time. Then write the three tests beside the v0 tests. Run and see them fail.",
+          "Build the label file on Colab or Kaggle from the pilot export, never on the laptop; only the label file comes back. Add PACK_SEAL_GOLDEN_V1 to golden/packSeal.golden.ts.",
+          "Run npx tsx --test packages/brain/src/packSeal.golden.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "12-S25",
+      "title": "One real vision model scored in the shadow seat",
+      "story": "As the owner, I want one real photo model scored on golden set v1, so that a switch is judged on numbers and not on hope.",
+      "acceptance": [
+        "Given golden set v1 and one vision adviser in the 12-S09 seat, when goldenRun runs, then the report holds its score, its p95 time in ms and its cost per call, saved beside PACK_SEAL_CARD.",
+        "Given a score of 0.85, under the floor 0.90, when seatGateOf is asked, then `pass` is false and the seat stays `shadow`.",
+        "Given a p95 over 4000 ms, when seatGateOf is asked, then `pass` is false."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "12-S15",
+        "12-S09",
+        "F4-S08",
+        "F4-S15"
+      ],
+      "needs_owner_yes": "a model key and the daily spend cap for the photo model",
+      "buildable_now": false,
+      "why_not_now": "A real model call needs a secret and the owner's yes; it also waits for golden set v1.",
+      "impl": {
+        "files": [
+          "packages/brain/src/packSealRun.test.ts"
+        ],
+        "exports": [],
+        "tests_first": [
+          "'v1 is scored and written beside the card': goldenRun(PACK_SEAL_GOLDEN_V1, packSealRuleGuess, adviser, sameBag, PACK_SEAL_CARD) gives a report with cases 200",
+          "'under 0.90 the gate says no': a scorecard with score 0.85 gives seatGateOf pass false",
+          "'too slow the gate says no': p95 4500 ms gives pass false"
+        ],
+        "steps": [
+          "Wait for 12-S15, the owner's model key and his spend cap. Write the three tests with a fake adviser first. Run and see them fail. sameBag is (a, b) => a.bag === b.bag, written in the test file.",
+          "The real call runs once, off the laptop, with the key from the Secrets folder; only the report comes back. Write it to docs/research/experiments.md.",
+          "Run npx tsx --test packages/brain/src/packSealRun.test.ts, then npm test and npm run typecheck"
+        ],
+        "web_ref": ""
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "Epic 12 is a plain photo record first and a model second. All logic is pure TypeScript in packages/brain: the record and the Skip record (packPhoto.ts), a path of ids and the India day (packPath.ts), the freshness check (packFresh.ts), the handover rule (packHandover.ts, a decision function (seen, params)), and the daily share (packShare.ts). Every number lives in packPhoto.params.ts (pack_photo@1, pack_seal@1). The sealed-bag model only watches: packSealSeat.ts runs the rule first and asks the adviser through F4's shadowOf, so the handover answer never waits and never changes. The meta-workflow parts: versioned params, a run log (the F2 diary line with kind `risk`, seen.check `pack_seal`, and its shadow slot), a scorer (packSeal.ts), golden set v0 and the replay (F4 goldenRun), promote only through F4's gate and seatChange with the owner's yes, and one-step undo by F4 seatOff. The server side is three proposals: the order_photos table, a private bucket `pack`, and the per-kitchen mode as a params row; the api-client reads and writes answer null until they exist. Two notes for the lead: the planner's version words (`photo-v1`) did not fit the agreed version form, so they are now `pack_photo_record@1` and `pack_photo@1`; and the seal check borrows the kind `risk` until F2 gives it its own kind.",
+    "data": [
+      "PackPhotoMode, PackPhotoParams, PACK_PHOTO_PARAMS (pack_photo@1: freshMinutes 10, minWidth 640, maxBytes 3000000, defaultMode ask, minBags 1, maxBags 10), PackSealParams, PACK_SEAL_PARAMS (pack_seal@1: maxMs 4000, minConfidence 0.6, costCapUsd 0.0006, floor 0.9) in packages/brain/src/packPhoto.params.ts. Owner 12 (12-S16).",
+      "PackRole, PackPhoto { orderId, kitchenId, takenAt, role, path, bagCount, widthPx, bytes, skipped, version 'pack_photo_record@1' }, packPhoto, packSkip in packages/brain/src/packPhoto.ts. Owner 12 (12-S01, 12-S18). No name, phone, address or place.",
+      "packPathOf in packPath.ts: 'pack/<kitchenId>/<India day>/<orderId>-<n>.jpg'. Owner 12 (12-S02).",
+      "PackFreshAnswer and packFresh in packFresh.ts; PackHandoverSeen, PackHandoverChose and packHandover in packHandover.ts; PackShare and packShareOf in packShare.ts. Owner 12.",
+      "PackBag, PackSealSeen { now, orderId, kitchenId, photoPath }, PackSealChose { bag, confidence }, packSealMark, packSealScoreOf in packSeal.ts; PACK_SEAL_GOLDEN_V0 in golden/packSeal.golden.ts; PACK_SEAL_CARD in packSealCard.ts; packSealSeat in packSealSeat.ts. Owner 12.",
+      "Read, owner F1: istDayOf, minutesBetween (time.ts, F1-S18); readOrderStages and StageTimes.pickedUp (F1-S22) for handover times.",
+      "Read, owner F2: Decision, DecisionLine (diary.ts, F2-S01); Params (params.ts, F2-S02); DIARY_GUARD_PARAMS.refusedWords (F2-S22).",
+      "Read, owner F4: Adviser, ShadowSlot, fakeAdviser (F4-S01); shadowOf (F4-S02); SeatMode (F4-S04); AdviserCard, adviserCardCheck (F4-S07); GoldenSet, goldenRun (F4-S08); seatGateOf (F4-S15).",
+      "Read, owner A5: the 'was it right' label `pack_problem` (A5-S04) and the tag row (A5-S16).",
+      "Server, owner 12 (proposals only): table order_photos (id, order_id, kitchen_id, path, role, bag_count, width_px, bytes, skipped, version, taken_at, by_user, created_at), docs/ai-plan/sql/12/001_order_photos.sql; private bucket `pack` and two storage policies, 002_pack_bucket.sql; params rows key 'pack_photo_mode:<kitchen>' with get_pack_photo_mode_v1 and set_pack_photo_mode_v1, 003_pack_photo_mode.sql. Keep time: owner F6.",
+      "api-client, owner 12, in packages/api-client/src/brain/: readPackPhotoMode, savePackPhoto (+ rowOfPackPhoto), readOrderPackPhotos (600 second signed links), readPackRecordsOfDay (+ packPhotoOfRow).",
+      "Apps, owner 12: apps/admin-ops/src/brain/packShareWords.ts and PackShareRows.tsx; apps/kitchen/src/brain/PackPhotoStep.tsx; apps/customer/src/brain/PackPhotoCard.tsx."
+    ],
+    "flow": [
+      "1. The kitchen opens the pickup sheet of a Ready order. The app reads the kitchen's mode: readPackPhotoMode(kitchenId); null means the default `ask`.",
+      "2. packHandover(seen, PACK_PHOTO_PARAMS) says go, ask_with_skip or need_photo. Mode off: the sheet is as today.",
+      "3. Staff take one top-down photo of the closed bag (expo-image-picker, after the owner's yes) and pick the bag count. Or they tap Skip (ask mode only).",
+      "4. The app makes the path (packPathOf) and the record (packPhoto, or packSkip), checks it with packFresh, and asks packHandover again.",
+      "5. savePackPhoto uploads to the private bucket `pack`, then writes one order_photos row. Null or a failure never stops the handover.",
+      "6. Staff type the rider's code as today; kitchen_handover_v1 moves the order on. The photo step never changes that call.",
+      "7. Shadow only: packSealSeat asks a sealed-bag adviser through shadowOf with a 4000 ms limit. The answer goes into the diary line's shadow slot (F2). Nobody acts on it.",
+      "8. The customer opens the order: readOrderPackPhotos gives a 10 minute signed link. With an A5 `missing_item` tag, the photo shows beside it.",
+      "9. The owner opens the admin page: readPackRecordsOfDay plus the handover times (F1-S22) go into packShareOf, and packShareWords makes the line.",
+      "10. Replay: goldenRun (F4-S08) scores an adviser on PACK_SEAL_GOLDEN_V0 tonight and on v1 after the pilot. packSealScoreOf counts right, wrong and unsure.",
+      "11. Promote: only when seatGateOf passes, the score is 0.90 or more on v1, and the owner says yes. Even then this epic keeps the rule's handover answer; a later story may only add a warning line. Undo: F4 seatOff, one new version.",
+      "Tonight: steps 2, 4, 7, 9 and 10 run in tests only. No order, bucket or table on any server is touched."
+    ],
+    "eval": {
+      "expected_output_format": "{ bag: 'sealed' | 'open' | 'no_bag', confidence: number from 0 to 1 }. Anything else is status bad_reply.",
+      "max_latency_ms": 4000,
+      "min_quality_score": "0.90 right (packSealScoreOf, unsure counts as not right) on golden set v1: 200 real pilot photos labelled by a person. Golden set v0 (20 made-up rows) only tests the plumbing.",
+      "cost_cap_per_call": "0.0006 US dollars (about Rs 0.05) per photo, in PACK_SEAL_PARAMS.costCapUsd; the daily call cap is the F4 seat's dailyCap, 0 by default.",
+      "deterministic_fallback": "The 12-S03 freshness check and the 12-S04 handover rule only; no seal answer. The rule always decides the handover."
+    },
+    "radar": {
+      "need": "An Expo React Native library to take one photo in the app and give its file, width and size, for a packed-bag proof step.",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"expo react native camera take photo library\" --limit 5 (no repos found); gh search repos --topic react-native-camera; then scout.py --repos expo/expo mrousavy/react-native-vision-camera react-native-image-picker/react-native-image-picker --limit 0. Report written to the session scratchpad, not to docs/research/repo-radar.md (the lead merges rows). READMEs and the expo-image-picker docs were read: launchCameraAsync gives assets with uri, width and fileSize.",
+      "top": [
+        {
+          "repo": "expo/expo (package expo-image-picker)",
+          "verdict": "adopt",
+          "why": "Score 71 (smoke-test). MIT. The Expo SDK this repo already uses (~58.0.25). launchCameraAsync opens the system camera and returns uri, width and fileSize, which is all 12-S03 needs. Smoke test still to run."
+        },
+        {
+          "repo": "mrousavy/react-native-vision-camera",
+          "verdict": "skip",
+          "why": "Score 64 (watch). A full camera view with frame processors; more than one still photo needs, and a heavier native module."
+        },
+        {
+          "repo": "react-native-image-picker/react-native-image-picker",
+          "verdict": "skip",
+          "why": "Score 56 (watch). Does the same as expo-image-picker but outside the Expo SDK; last push 59 days ago."
+        }
+      ],
+      "decision": "Use expo-image-picker (adopt, after a smoke test, the owner's yes and a new device build; named in 12-S13). Build ourselves only the pure record, path, freshness, handover, share and scorer, which no library does."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}

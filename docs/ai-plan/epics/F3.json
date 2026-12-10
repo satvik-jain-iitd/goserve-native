@@ -1,0 +1,1288 @@
+{
+  "id": "F3",
+  "title": "The data health check",
+  "group": "foundation",
+  "stage": "Record",
+  "needs_model": "none",
+  "problem": "Today nothing checks the rows a model will learn from. Ready and Arriving are taps by people, and a forgotten Ready gets tapped at the handover, where it looks like a real time. The rider phone sends its last place again when it has no new one, and it throws the accuracy number away. A model that learns from these rows learns wrong cook times and wrong ride times, and nobody sees it.",
+  "users": [
+    "owner",
+    "the developer of each learner (features 2, 3, 4 and A3)",
+    "the daily brief (F5)"
+  ],
+  "outcome": {
+    "metric": "Share of yesterday's finished orders that are clean for learning (no finding that spoils a time or a track)",
+    "today": "Cannot be counted. No check runs. The ping accuracy is dropped on the phone.",
+    "target": "Counted every night from the first pilot order. The first 14 pilot days set the starting share. No marked row reaches a learner."
+  },
+  "industry": [
+    {
+      "who": "Alibaba local services (Ele.me), paper by Ding and others, 2021",
+      "what": "They put 12,109 beacons in Shanghai shops to see when couriers really arrived. Only 28.6% of arrival taps were within one minute of the truth. 19.6% were more than 10 minutes off. Couriers forget to tap, or cannot tap with full hands.",
+      "source": "https://people.cs.rutgers.edu/~dz220/paper/VALID.pdf",
+      "tier": "A",
+      "confidence": 0.8,
+      "takeaway": "A tap by a person is not a true time. We cannot buy beacons. So we check each weak tap against a strong stamp we already have (the pick-up code, the door code) and mark the row."
+    },
+    {
+      "who": "Uber Eats engineering blog, 2018",
+      "what": "They say GPS is noisy in cities and is not enough to know when a courier reached the restaurant. They add phone motion data and a model to guess the true state. They also say they lack a true label for the food-ready time.",
+      "source": "https://www.uber.com/en-GB/blog/uber-eats-trip-optimization/",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "We do not trust GPS alone to judge a tap. We mark rides with a silent, unsure or jumping track. We skip motion sensors: too big for one city."
+    },
+    {
+      "who": "DoorDash engineering blog, 2020",
+      "what": "When the courier did not wait, the true food-ready time was never seen. They treat that label as censored. They also say their censor marks are not always right.",
+      "source": "https://careersatdoordash.com/?p=2929",
+      "tier": "A",
+      "confidence": 0.5,
+      "takeaway": "A Ready tap at the handover only says the food was ready by then. We mark it (`ready_at_pickup`). Feature 2 may drop the row or use it as an upper limit. Read from a search summary only: the page did not open."
+    },
+    {
+      "who": "Uber Data Quality Monitor, engineering blog, 2020",
+      "what": "A nightly system learns what is normal for each table and flags a table that looks odd. Uber says alerts per column were too noisy and caused alert fatigue. The method works best with more than two months of history.",
+      "source": "https://www.uber.com/en-NL/blog/monitoring-data-quality-at-scale/",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "We have no history yet. So we use fixed rules, with every number in one versioned object. One summary a night, not one alarm per row."
+    },
+    {
+      "who": "Meta, paper by Shankar and others, 2023 (the other view)",
+      "what": "They block model training when a day's data looks broken. Blocking too often leaves old models in use. Blocking too little ships broken ones. No ready-made method was exact enough for them.",
+      "source": "https://arxiv.org/abs/2303.06094",
+      "tier": "A",
+      "confidence": 0.75,
+      "takeaway": "With few orders we cannot throw whole days away. We never block and never delete. We mark each row only for the use it spoils, and we count how much each rule marks."
+    },
+    {
+      "who": "Android location docs (Google)",
+      "what": "The accuracy number is a radius in metres that holds the true place 68% of the time. The phone clock can jump and can be wrong.",
+      "source": "https://developer.android.com/reference/android/location/Location",
+      "tier": "A",
+      "confidence": 0.9,
+      "takeaway": "Weak GPS gets a plain meaning: accuracy over 50 m. We trust the server time on each row, not the phone clock."
+    },
+    {
+      "who": "Swiggy partner help page",
+      "what": "Prep time runs from order received to Food Ready. If Food Ready is missing or marked too early, they count prep time up to the pick-up.",
+      "source": "https://partner.swiggy.com/PartnerFAQ",
+      "tier": "A",
+      "confidence": 0.4,
+      "takeaway": "An Indian company uses the same cross-check: judge the kitchen tap against the pick-up. Read from a search summary only: the page did not open. This row decides nothing alone."
+    },
+    {
+      "who": "Acceldata blog (a vendor that sells data checks)",
+      "what": "For a small team it says: pick a few checks with a strong signal and little upkeep, such as a daily row count.",
+      "source": "https://www.acceldata.io/blog/practical-data-monitoring-for-small-analytics-solutions",
+      "tier": "C",
+      "confidence": 0.35,
+      "takeaway": "It agrees with Uber's own note on alert fatigue. A tier C row decides nothing alone. We start with 12 checks and add one only when a learner asks."
+    }
+  ],
+  "scope_in": [
+    "Twelve named checks in four groups. Missing times: `missing_step`, `out_of_order`. Late taps: `ready_at_pickup`, `arriving_at_door`, `cook_too_short`, `closed_without_code`. Weak GPS: `no_pings`, `ping_gap`, `weak_accuracy`, `accuracy_missing`, `ping_jump`. Diary: `no_outcome`.",
+    "Each finding says which use it spoils: `cook_time`, `ride_time`, `door_time`, `total_time`, `rider_track` or `decision_line`. A learner drops only the rows that are bad for it.",
+    "Every rule number in one versioned object (`data_health@1`). Each finding keeps the version that made it.",
+    "A summary of the night: orders checked, orders clean, counts per check, one line per kitchen.",
+    "A golden file of 15 made-up orders with the right findings written by hand.",
+    "Proposals for the server, written but not applied: two tables, the step rules, the ping rules, and a timer at 03:30 India time.",
+    "One read of last night's summary, for F5.",
+    "The ping accuracy the rider phone reads and throws away today: one SQL proposal that keeps it (`rider_pings.accuracy_m`, `rider_ping_v2`) and one change to the Android service that sends it. F1 names F3 as the owner of this (F1 scope_out), so F3 takes it.",
+    "A check that runs when a page is opened, over order steps only, so F5 has an answer before the night run is applied (F3-S24, F3-S25)."
+  ],
+  "scope_out": [
+    "Showing the numbers to the owner each morning: F5.",
+    "A stamp for the rider reaching the kitchen, which would make the late Ready check exact: F1 keeps it, feature 3 asks for it.",
+    "The pin against where the rider really stopped: A3.",
+    "A cancel with no reason: A2. A2 can add its own rule to the list.",
+    "Checks on records that do not exist yet (shown times, sold-out log, cooked counts, rider on and off): the owner epic adds a rule when its record exists (F1, A1, 6, A4).",
+    "How long findings are kept, and the yes to join rider positions to orders: F6.",
+    "Live alarms during an order (not accepted, no rider, slow, no ping): `order_watch_v2` on the server does this today. F3 looks back. It does not ring.",
+    "No push and no message to a kitchen or a rider about their taps. The owner reads F5 and talks to them.",
+    "No model, and no statistics that learn what is normal. That needs about two months of rows.",
+    "Very long times (a 3 hour cook) are not marked. Each learner uses a median.",
+    "Fixing or deleting a bad row. F3 only marks.",
+    "A list of the marked rows on a screen. It is added when F5 asks for it.",
+    "The model against rule scorecard: F4.",
+    "Sending the accuracy from the screen's own place watch (no Android service: a browser, a test, the paused iPhone). It is not the main path. Add it when the iPhone build comes back.",
+    "A read function for the two health tables. A named admin policy is enough (architecture 3.3), so there is no extra function."
+  ],
+  "depends_on": [
+    "F1",
+    "F2",
+    "F6"
+  ],
+  "risks": [
+    "The rules live twice, in TypeScript and in SQL, and can drift apart. Design: the golden file of 15 orders is the contract. Both must give the same findings (F3-S13, F3-S19).",
+    "The rule numbers are first guesses. Design: they live in one versioned object, each finding keeps its version, and F3-S20 sets them again from 14 pilot days.",
+    "Too many marks could leave too few rows to learn from. Design: a mark spoils one use, not the whole order. A note such as `accuracy_missing` spoils nothing. The summary shows how much each rule marks.",
+    "A quick honest handover looks like a late Ready tap. Design: the mark means the ready time is an upper limit, not a lie. The exact fix needs the rider-reached-kitchen stamp (F1).",
+    "The phone does not send accuracy today, so `weak_accuracy` sleeps. Design: `accuracy_missing` is counted every night, so the hole stays in sight until F1 closes it.",
+    "The night run itself can fail in silence. Design: each run writes a row with its status. No row for a day means the check did not run, and F5 says so.",
+    "Rider positions are personal. Design: a finding keeps only counts, seconds, metres and speeds. No place, no phone, no name, no rider id. The ping join waits for F6.",
+    "The test server has fake kitchens from the simulator. Design: an order of a kitchen flagged `synthetic` is never checked and never counted."
+  ],
+  "definition_of_done": [
+    "`npm test` passes with the health tests, and the golden file gives 15 of 15.",
+    "A test order with Ready tapped 10 seconds before the pick-up gets the mark `ready_at_pickup`.",
+    "No finding holds a place, a phone, a name or a rider id.",
+    "After your yes on the four SQL files, one row appears in `data_health_runs` each morning for the day before.",
+    "F5 can read yesterday's clean share with one call."
+  ],
+  "stories": [
+    {
+      "id": "F3-S01",
+      "title": "The finding shape and which time uses which step",
+      "story": "As a model builder, I want every finding in one shape, so that I can tell which rule and which version marked a row, and which use it spoils.",
+      "acceptance": [
+        "Given the check name `ready_at_pickup`, the order `o-101` and the version `data_health@1`, when a finding is made, then it holds check `ready_at_pickup`, orderId `o-101`, checkVersion `data_health@1`, spoils [`cook_time`] and teach false.",
+        "Given the check name `accuracy_missing`, when a finding is made, then its spoils list is empty and teach is true, because it is a note and not a bad row.",
+        "Given the check name `not_a_check`, when a finding is asked for, then an error is thrown whose message holds `not_a_check`.",
+        "Given the table of which time uses which steps, when a test reads it, then `cook_time` uses accepted and ready, `ride_time` uses picked_up and arriving, `door_time` uses arriving and delivered, and `total_time` uses placed and delivered."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/health.ts",
+          "packages/brain/src/health.test.ts"
+        ],
+        "exports": [
+          "type HealthStep = \"placed\" | \"accepted\" | \"preparing\" | \"ready\" | \"picked_up\" | \"arriving\" | \"delivered\"",
+          "const HEALTH_STEPS: readonly HealthStep[]  // in this order",
+          "type HealthUse = \"cook_time\" | \"ride_time\" | \"door_time\" | \"total_time\" | \"rider_track\" | \"decision_line\"",
+          "const HEALTH_USES: readonly HealthUse[]  // cook_time, ride_time, door_time, total_time, rider_track, decision_line, in this order",
+          "const HEALTH_ORDER_CHECKS: readonly [\"missing_step\", \"out_of_order\", \"ready_at_pickup\", \"arriving_at_door\", \"cook_too_short\", \"closed_without_code\", \"no_pings\", \"ping_gap\", \"weak_accuracy\", \"accuracy_missing\", \"ping_jump\"]",
+          "type HealthCheckName = (typeof HEALTH_ORDER_CHECKS)[number] | \"no_outcome\"",
+          "const HEALTH_SPOILS: Record<HealthCheckName, readonly HealthUse[]>  // missing_step and out_of_order are [] here; their checks pass spoils from the steps",
+          "const HEALTH_STEP_USES: Record<\"cook_time\" | \"ride_time\" | \"door_time\" | \"total_time\", readonly [HealthStep, HealthStep]>",
+          "function healthUsesOfStep(step: HealthStep): HealthUse[]  // every use whose pair holds the step, in HEALTH_USES order",
+          "type HealthDetail = Record<string, number | string>  // counts, seconds, metres, km/h, step names. Never a place, a phone, a name or a rider id",
+          "type HealthFinding = { check: HealthCheckName; checkVersion: string; day: string; orderId?: string; kitchenId?: string; lineId?: string; spoils: HealthUse[]; teach: boolean; detail: HealthDetail }",
+          "type HealthFindingBase = { checkVersion: string; day: string; orderId?: string; kitchenId?: string; lineId?: string }",
+          "type HealthPing = { at: string; lat: number; lng: number; accuracyM?: number | null }",
+          "type HealthOrder = { orderId: string; kitchenId: string; day: string; status: \"delivered\" | \"cancelled\"; steps: Partial<Record<HealthStep, string>>; closedWithoutCode: boolean; synthetic: boolean; pings: HealthPing[] | null }  // pings null = not read",
+          "function healthFinding(check: string, base: HealthFindingBase, detail?: HealthDetail, spoils?: readonly HealthUse[]): HealthFinding  // teach = spoils.length === 0"
+        ],
+        "tests_first": [
+          "healthFinding of ready_at_pickup spoils cook_time and cannot teach: check `ready_at_pickup`, base { checkVersion: \"data_health@1\", day: \"2026-12-10\", orderId: \"o-101\" } gives spoils [\"cook_time\"], teach false, checkVersion \"data_health@1\", detail {}.",
+          "accuracy_missing is a note: spoils [] and teach true.",
+          "an unknown check name throws: assert.throws(() => healthFinding(\"not_a_check\", base), /not_a_check/).",
+          "an explicit spoils list wins over the table: healthFinding(\"missing_step\", base, { step: \"arriving\" }, [\"ride_time\", \"door_time\"]).spoils deep-equals [\"ride_time\", \"door_time\"].",
+          "the step table: HEALTH_STEP_USES.cook_time is [\"accepted\", \"ready\"], ride_time [\"picked_up\", \"arriving\"], door_time [\"arriving\", \"delivered\"], total_time [\"placed\", \"delivered\"].",
+          "healthUsesOfStep(\"arriving\") is [\"ride_time\", \"door_time\"]; healthUsesOfStep(\"preparing\") is [].",
+          "HEALTH_ORDER_CHECKS has 11 names and every one is a key of HEALTH_SPOILS, and so is no_outcome.",
+          "HEALTH_USES is [\"cook_time\", \"ride_time\", \"door_time\", \"total_time\", \"rider_track\", \"decision_line\"]."
+        ],
+        "steps": [
+          "Write health.test.ts with the eight tests. Run it and see it fail (no health.ts).",
+          "Write health.ts: the types, the five tables (HEALTH_STEPS, HEALTH_USES, HEALTH_ORDER_CHECKS, HEALTH_SPOILS, HEALTH_STEP_USES) and healthFinding. No import. No bare number.",
+          "HEALTH_SPOILS: ready_at_pickup, cook_too_short [cook_time]; arriving_at_door [ride_time, door_time]; closed_without_code [door_time, total_time]; no_pings, ping_gap, weak_accuracy, ping_jump [rider_track]; accuracy_missing, missing_step, out_of_order []; no_outcome [decision_line].",
+          "healthFinding copies the spoils list (never shares the table's array) and leaves out base keys that are undefined.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./health\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/health.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "This replaces the sketch in architecture.md 4.6. Kept: check, checkVersion, day, orderId, kitchenId, teach. Added: spoils, detail as numbers. Dropped: severity, table, rowId (no reader)."
+      }
+    },
+    {
+      "id": "F3-S02",
+      "title": "A finished order with a missing step time is marked",
+      "story": "As a model builder, I want a delivered order with a missing step time marked, so that a learner never fills the hole with a guess.",
+      "acceptance": [
+        "Given a delivered order `o-102` with times for placed, accepted, preparing, ready, picked_up and delivered but none for arriving, when the missing-step check runs, then it gives one finding `missing_step` with step `arriving` that spoils `ride_time` and `door_time`.",
+        "Given a delivered order with all seven step times, when the check runs, then it gives no finding.",
+        "Given an order cancelled at 13:12:00 with times for placed and cancelled only, when the check runs, then it gives no finding.",
+        "Given a delivered order with no ready time and no arriving time, when the check runs, then it gives two findings, and the one for `ready` spoils `cook_time`.",
+        "Given a delivered order with no preparing time, when the check runs, then it gives one finding `missing_step` with step `preparing` and an empty spoils list, because no time uses that step."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthMissingStep.ts",
+          "packages/brain/src/healthMissingStep.test.ts"
+        ],
+        "exports": [
+          "function healthMissingStep(order: HealthOrder, params: HealthParams): HealthFinding[]"
+        ],
+        "tests_first": [
+          "a delivered order with no arriving gives one missing_step: o-102, steps placed..delivered without arriving gives [{ check: \"missing_step\", detail: { step: \"arriving\" }, spoils: [\"ride_time\", \"door_time\"] }] (compare check, detail and spoils).",
+          "a delivered order with all seven steps gives [].",
+          "a cancelled order with only placed 13:00:00 and cancelled at 13:12:00 gives [] (status cancelled: the check is skipped).",
+          "no ready and no arriving gives two findings, in HEALTH_STEPS order: ready first, with spoils [\"cook_time\"].",
+          "no preparing gives one finding with step preparing and spoils []."
+        ],
+        "steps": [
+          "Write the five tests with a builder order({...}) that makes a full delivered HealthOrder on 2026-12-10. See them fail.",
+          "Write healthMissingStep: skip unless status is delivered; for each step in HEALTH_STEPS that has no time, one healthFinding(\"missing_step\", base, { step }, healthUsesOfStep(step)). base = { checkVersion: params.version, day: order.day, orderId, kitchenId }.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthMissingStep\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthMissingStep.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Web order_stage_minutes_v1 (supabase/migrations/20261124100000_order_stage_minutes.sql:3-25, d7bd1305) gives null minutes for a missing step. It does not mark it."
+      }
+    },
+    {
+      "id": "F3-S03",
+      "title": "Step times in the wrong order are marked",
+      "story": "As a model builder, I want an order whose step times run backwards marked, so that no learner sees a cook or a ride of minus minutes.",
+      "acceptance": [
+        "Given order `o-104` with no preparing time, accepted at 13:10:40 and ready at 13:10:05, when the order check runs, then it gives one finding `out_of_order` with from `accepted`, to `ready`, seconds -35, and it spoils `cook_time`.",
+        "Given picked_up at 13:30:00 and arriving at 13:29:00, when the check runs, then it gives one finding `out_of_order` that spoils `ride_time` and `door_time`.",
+        "Given seven step times, each later than the one before, when the check runs, then it gives no finding.",
+        "Given no preparing time, accepted at 13:05:10 and ready at 13:20:00, when the check runs, then it compares accepted with ready, gives no finding and does not throw."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthOutOfOrder.ts",
+          "packages/brain/src/healthOutOfOrder.test.ts"
+        ],
+        "exports": [
+          "function healthOutOfOrder(order: HealthOrder, params: HealthParams): HealthFinding[]"
+        ],
+        "tests_first": [
+          "accepted 13:10:40 then ready 13:10:05 (no preparing) gives one finding with detail { from: \"accepted\", to: \"ready\", seconds: -35 } and spoils [\"cook_time\"].",
+          "picked_up 13:30:00 then arriving 13:29:00 gives one finding with seconds -60 and spoils [\"ride_time\", \"door_time\"].",
+          "seven steps, each later than the one before, give [].",
+          "no preparing, accepted 13:05:10 and ready 13:20:00 gives [] and does not throw.",
+          "two steps at the same second are not out of order (seconds 0 gives [])."
+        ],
+        "steps": [
+          "Write the five tests. See them fail.",
+          "Write healthOutOfOrder: walk HEALTH_STEPS, keep only the steps that have a time, compare each with the next one kept. When seconds = (Date.parse(to) - Date.parse(from)) / 1000 is below 0, one finding. Spoils = the union of healthUsesOfStep(from) and healthUsesOfStep(to), in HEALTH_USES order.",
+          "Runs for a cancelled order too, on the steps it has.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthOutOfOrder\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthOutOfOrder.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S04",
+      "title": "Taps that come in a bunch are marked as late taps",
+      "story": "As a model builder, I want a Ready tap at the handover and an Arriving tap at the door marked, so that a late tap does not teach a wrong cook time or ride time.",
+      "acceptance": [
+        "Given ready at 13:24:50 and picked_up at 13:25:00 (10 seconds), when the late-tap check runs with readyToPickupMinS 30, then it gives one finding `ready_at_pickup` with seconds 10 that spoils `cook_time`.",
+        "Given ready at 13:20:00 and picked_up at 13:25:00 (300 seconds), when the check runs, then it gives no finding.",
+        "Given arriving at 13:41:45 and delivered at 13:42:00 (15 seconds), when the check runs with arrivingToDeliveredMinS 30, then it gives one finding `arriving_at_door` with seconds 15 that spoils `ride_time` and `door_time`.",
+        "Given accepted at 13:05:10 and ready at 13:05:50 (40 seconds), when the check runs with minCookS 60, then it gives one finding `cook_too_short` with seconds 40 that spoils `cook_time`.",
+        "Given ready at 13:24:30 and picked_up at 13:25:00 (exactly 30 seconds), when the check runs, then it gives no finding, because the line is under 30 and not 30."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthLateTaps.ts",
+          "packages/brain/src/healthLateTaps.test.ts"
+        ],
+        "exports": [
+          "function healthLateTaps(order: HealthOrder, params: HealthParams): HealthFinding[]  // ready_at_pickup, arriving_at_door, cook_too_short"
+        ],
+        "tests_first": [
+          "ready 13:24:50, picked_up 13:25:00 gives ready_at_pickup with detail { seconds: 10 } and spoils [\"cook_time\"].",
+          "ready 13:20:00, picked_up 13:25:00 (300 s) gives no ready_at_pickup.",
+          "arriving 13:41:45, delivered 13:42:00 gives arriving_at_door with seconds 15 and spoils [\"ride_time\", \"door_time\"].",
+          "accepted 13:05:10, ready 13:05:50 gives cook_too_short with seconds 40 and spoils [\"cook_time\"].",
+          "exactly 30 seconds (ready 13:24:30, picked_up 13:25:00) gives no finding: the line is seconds < 30.",
+          "a gap below 0 (ready 13:25:05, picked_up 13:25:00) gives no late-tap finding: that is out_of_order's job.",
+          "a missing time gives no late-tap finding for that pair."
+        ],
+        "steps": [
+          "Write the seven tests with params { ...HEALTH_PARAMS, version: \"data_health@0\" }. Use a helper at(\"13:24:50\") that gives \"2026-12-10T13:24:50+05:30\", the same idea as the `at` helper in packages/api-client/src/live.test.ts:7, but ours gives an ISO string, not a Date. See them fail.",
+          "Write healthLateTaps with one small table of three rows: [check, from step, to step, params key]. For each row with both times: seconds = (to - from) / 1000; a finding when 0 <= seconds < params[key].",
+          "Result in the order of the table: ready_at_pickup, arriving_at_door, cook_too_short.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthLateTaps\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthLateTaps.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Industry rows Ele.me (VALID) and Swiggy: judge the weak tap against the strong stamp next to it."
+      }
+    },
+    {
+      "id": "F3-S05",
+      "title": "An order closed without the door code is marked",
+      "story": "As a model builder, I want an order that an admin closed without the door code marked, so that its delivered time, which is a late tap, does not teach the promise.",
+      "acceptance": [
+        "Given a delivered order `o-106` with closedWithoutCode true (its events hold `order.delivered_without_code` at 14:30:00), when the check runs, then it gives one finding `closed_without_code` that spoils `door_time` and `total_time`.",
+        "Given a delivered order that the rider closed with the door code, when the check runs, then it gives no finding.",
+        "Given a cancelled order, when the check runs, then it gives no finding."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthClosedWithoutCode.ts",
+          "packages/brain/src/healthClosedWithoutCode.test.ts"
+        ],
+        "exports": [
+          "function healthClosedWithoutCode(order: HealthOrder, params: HealthParams): HealthFinding[]"
+        ],
+        "tests_first": [
+          "delivered with closedWithoutCode true gives one closed_without_code finding with spoils [\"door_time\", \"total_time\"] and orderId \"o-106\".",
+          "delivered with closedWithoutCode false gives [].",
+          "cancelled with closedWithoutCode true gives []."
+        ],
+        "steps": [
+          "Write the three tests. See them fail.",
+          "Write the function: one finding when status is delivered and closedWithoutCode is true. No other test.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthClosedWithoutCode\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthClosedWithoutCode.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Web admin_deliver_without_code_v1 writes one order_events row `order.delivered_without_code` (supabase/migrations/20261124240000_admin_deliver_method.sql:34-36, d7bd1305)."
+      }
+    },
+    {
+      "id": "F3-S06",
+      "title": "A ride with no pings or a long silence is marked",
+      "story": "As a model builder, I want a ride where the rider phone went silent marked, so that a track with a hole is not used as the true path.",
+      "acceptance": [
+        "Given a ride from pick-up at 13:25:00 to delivery at 13:42:00 with no ping at all, when the gap check runs, then it gives one finding `no_pings` that spoils `rider_track`.",
+        "Given pings every 10 seconds in that ride but none between 13:30:00 and 13:32:20 (140 seconds), when the check runs with pingGapMaxS 90, then it gives one finding `ping_gap` with longestGapS 140.",
+        "Given pings every 10 seconds for the whole ride, when the check runs, then it gives no finding.",
+        "Given the first ping of the ride comes at 13:27:00, 120 seconds after the pick-up, when the check runs, then it gives one finding `ping_gap` with longestGapS 120, because the wait from the pick-up to the first ping counts.",
+        "Given an order whose pings were not read (pings is null), when the gap check runs, then it gives no finding, because a list we did not read is not a silent phone."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthPingGap.ts",
+          "packages/brain/src/healthPingGap.test.ts"
+        ],
+        "exports": [
+          "function healthRidePings(order: HealthOrder): HealthPing[] | null  // the pings from picked_up to delivered, both ends in, sorted by time; null when pings is null or the ride has no two ends",
+          "function healthPingGap(order: HealthOrder, params: HealthParams): HealthFinding[]  // no_pings, ping_gap"
+        ],
+        "tests_first": [
+          "a ride 13:25:00 to 13:42:00 with pings [] gives one no_pings with spoils [\"rider_track\"] and no ping_gap.",
+          "pings every 10 s but none from 13:30:00 to 13:32:20 gives one ping_gap with detail { longestGapS: 140 }.",
+          "pings every 10 s from 13:25:00 to 13:42:00 give [].",
+          "the first ping at 13:27:00 gives ping_gap with longestGapS 120 (pick-up to first ping counts; so does last ping to delivery).",
+          "pings null gives [].",
+          "a cancelled order, or one with no picked_up time, gives [].",
+          "a ping at 13:20:00, before the pick-up, is not used."
+        ],
+        "steps": [
+          "Write the seven tests with a helper every10(from, to, skip?) that makes pings at (25.61, 85.14), accuracyM 12. See them fail.",
+          "Write healthRidePings (it is reused by S07 and S08), then healthPingGap: no ride pings gives no_pings; else the gaps are pick-up to first, each pair, last to delivery; the longest above params.pingGapMaxS gives one ping_gap.",
+          "Gaps are whole seconds: Math.round.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthPingGap\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthPingGap.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "The phone sends the last place again every 10 s (packages/native-rider-location/.../RiderPing.kt:1-3). F1-S09 also counts a longest gap for the ride summary; F3 keeps its own, because a check must not wait for F1."
+      }
+    },
+    {
+      "id": "F3-S07",
+      "title": "A ride with weak GPS accuracy is marked, and missing accuracy is counted",
+      "story": "As a model builder, I want a ride whose pings are mostly unsure marked, and a ride with no accuracy number counted, so that a learner trusts only places the phone was sure of.",
+      "acceptance": [
+        "Given a ride with 100 pings, 40 of them with accuracy over 50 m, when the accuracy check runs with accuracyMaxM 50 and weakShareMax 0.3, then it gives one finding `weak_accuracy` with weakShare 0.4 that spoils `rider_track`.",
+        "Given a ride with 100 pings, 10 of them with accuracy over 50 m, when the check runs, then it gives no finding, because 0.1 is under 0.3.",
+        "Given a ride with 100 pings and no accuracy number on any of them, when the check runs, then it gives one finding `accuracy_missing` with an empty spoils list and no `weak_accuracy` finding.",
+        "Given a ride with zero pings, when the check runs, then it gives no finding, because `no_pings` belongs to the gap check."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthAccuracy.ts",
+          "packages/brain/src/healthAccuracy.test.ts"
+        ],
+        "exports": [
+          "function healthAccuracy(order: HealthOrder, params: HealthParams): HealthFinding[]  // weak_accuracy, accuracy_missing"
+        ],
+        "tests_first": [
+          "100 ride pings, 40 with accuracyM 80, 60 with 12, gives one weak_accuracy with detail { weakShare: 0.4, pings: 100 } and spoils [\"rider_track\"].",
+          "100 pings, 10 with accuracyM 80, gives [].",
+          "100 pings with no accuracyM gives one accuracy_missing, spoils [], and no weak_accuracy.",
+          "0 pings gives []; pings null gives [].",
+          "weakShare exactly 0.3 gives no finding: the line is > weakShareMax.",
+          "50 pings with accuracy and 50 without: the share counts only the 50 that have it."
+        ],
+        "steps": [
+          "Write the six tests. See them fail.",
+          "Write healthAccuracy on healthRidePings(order). No pings: []. None with a number: accuracy_missing. Else weakShare = weak / with a number, rounded to 3 places; above params.weakShareMax gives weak_accuracy. Weak means accuracyM > params.accuracyMaxM.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthAccuracy\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthAccuracy.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Android Location.getAccuracy is a 68% radius in metres (industry row). The Android service has it (RiderLocationService.kt:94) and drops it today; F3-S22 and F3-S23 keep it."
+      }
+    },
+    {
+      "id": "F3-S08",
+      "title": "A jump no bike can make is marked",
+      "story": "As a model builder, I want a jump in the rider track marked, so that a stale place the phone sent again is not read as a real ride.",
+      "acceptance": [
+        "Given two pings 10 seconds apart, the first at (25.61000, 85.14000) and the second at (25.61360, 85.14000), about 400 m away, when the jump check runs with speedMaxKmh 80, then it gives one finding `ping_jump` with metres 400 (within 2), seconds 10 and kmh 144 (within 1), and it spoils `rider_track`.",
+        "Given two pings 10 seconds apart and about 80 m apart (about 29 km/h), when the check runs, then it gives no finding.",
+        "Given a ride with three jumps over 80 km/h, when the check runs, then it gives one finding with jumps 3 and the numbers of the biggest jump.",
+        "Given two pings with the same time and about 300 m apart, when the check runs, then it gives one finding `ping_jump` with seconds 0 and does not divide by zero."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S06"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthPingJump.ts",
+          "packages/brain/src/healthPingJump.test.ts"
+        ],
+        "exports": [
+          "function healthMetres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number  // haversine, earth radius 6371000 m",
+          "function healthPingJump(order: HealthOrder, params: HealthParams): HealthFinding[]"
+        ],
+        "tests_first": [
+          "healthMetres((25.61, 85.14), (25.6136, 85.14)) is within 2 of 400.",
+          "two pings 10 s apart, about 400 m, give one ping_jump with detail metres 400 (within 2), seconds 10, kmh 144 (within 1), jumps 1, spoils [\"rider_track\"].",
+          "about 80 m in 10 s (29 km/h) gives [].",
+          "three jumps over 80 km/h give one finding with jumps 3 and the metres, seconds and kmh of the biggest jump.",
+          "two pings at the same time, about 300 m apart, give one ping_jump with seconds 0 and kmh 1080: the speed uses max(seconds, 1), so nothing is divided by 0.",
+          "the detail has no key lat or lng."
+        ],
+        "steps": [
+          "Write the six tests. See them fail.",
+          "Write healthMetres (copy the formula of haversineDistanceKm in packages/shared-utils/src/geo.ts; brain may not import it) and healthPingJump over healthRidePings(order), pair by pair: kmh = metres / max(seconds, 1) * 3.6. Round metres and kmh to whole numbers.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthPingJump\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthPingJump.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "packages/shared-utils/src/geo.ts haversineDistanceKm (the formula only)."
+      }
+    },
+    {
+      "id": "F3-S09",
+      "title": "A diary line with no outcome after a day is marked",
+      "story": "As the owner, I want a decision line that is a day old and still has no outcome marked, so that I see which decisions can never be scored.",
+      "acceptance": [
+        "Given a decision line of kind `rider_choice` for order `o-103`, made at 2026-12-09T13:00:00+05:30, with no outcome, and the time now is 2026-12-10T13:30:00+05:30, when the diary check runs with outcomeMaxH 24, then it gives one finding `no_outcome` with kind `rider_choice` that spoils `decision_line`.",
+        "Given the same line and the time now is 2026-12-10T01:00:00+05:30 (12 hours later), when the check runs, then it gives no finding.",
+        "Given a line that has an outcome, when the check runs, then it gives no finding, however old the line is.",
+        "Given the same lines and the same time twice, when the check runs twice, then both answers are the same, because the time comes in as an argument and no clock is read."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01",
+        "F3-S21",
+        "F2-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthNoOutcome.ts",
+          "packages/brain/src/healthNoOutcome.test.ts"
+        ],
+        "exports": [
+          "function healthNoOutcome(lines: DecisionLine[], now: string, params: HealthParams): HealthFinding[]  // DecisionLine from ./diary (F2)"
+        ],
+        "tests_first": [
+          "a rider_choice line for o-103 at 2026-12-09T13:00:00+05:30 with no outcome, now 2026-12-10T13:30:00+05:30, gives one no_outcome with lineId, orderId \"o-103\", day \"2026-12-09\", detail { kind: \"rider_choice\", ageH: 24.5 } and spoils [\"decision_line\"].",
+          "now 2026-12-10T01:00:00+05:30 (12 h) gives [].",
+          "a line with an outcome gives [], even 10 days old.",
+          "exactly 24 h gives []: the line is age > outcomeMaxH.",
+          "the same lines and the same now, twice, give deep-equal answers."
+        ],
+        "steps": [
+          "Write the five tests. See them fail.",
+          "Write healthNoOutcome: age in hours = (Date.parse(now) - Date.parse(line.at)) / 3600000, one place after the dot. The finding's day is the India day of line.at: new Date(Date.parse(at) + 330 * 60000).toISOString().slice(0, 10). Mark it with a `ponytail:` comment: use F1's istDayOf when time.ts exists.",
+          "No clock is read. now comes in.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthNoOutcome\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthNoOutcome.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S10",
+      "title": "One call checks one order with every rule",
+      "story": "As a model builder, I want one call that runs every order rule on one order, so that the night run and the tests use the same list of rules.",
+      "acceptance": [
+        "Given an order with Ready tapped 10 seconds before the pick-up and a ping silence of 140 seconds, with accuracy 12 m on every ping, when the whole check runs, then it returns exactly two findings: `ping_gap` and `ready_at_pickup`.",
+        "Given a clean order with seven step times in order and a ping every 10 seconds with accuracy 12 m, when the whole check runs, then it returns an empty list.",
+        "Given an order cancelled before the pick-up, when the whole check runs, then no ping rule runs and the list is empty.",
+        "Given the same order and the same params twice, when the whole check runs twice, then both lists are the same and sorted by check name.",
+        "Given an order of a kitchen flagged synthetic with a Ready tap 10 seconds before the pick-up, when the whole check runs, then it returns an empty list."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S02",
+        "F3-S03",
+        "F3-S04",
+        "F3-S05",
+        "F3-S06",
+        "F3-S07",
+        "F3-S08"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthCheckOrder.ts",
+          "packages/brain/src/healthCheckOrder.test.ts"
+        ],
+        "exports": [
+          "function healthCheckOrder(order: HealthOrder, params: HealthParams): HealthFinding[]  // sorted by check name, then by JSON of detail"
+        ],
+        "tests_first": [
+          "ready 10 s before pick-up, a 140 s ping silence, accuracy 12 m on every ping: the list of check names is exactly [\"ping_gap\", \"ready_at_pickup\"].",
+          "a clean order: seven steps in order, a ping every 10 s with accuracy 12 m, gives [].",
+          "cancelled before the pick-up gives [] and no ping rule runs (pings [] would give no_pings if it did).",
+          "the same order twice gives deep-equal lists, sorted by check name.",
+          "synthetic true gives []."
+        ],
+        "steps": [
+          "Write the five tests. See them fail.",
+          "Write healthCheckOrder: return [] when order.synthetic; else concat healthMissingStep, healthOutOfOrder, healthLateTaps, healthClosedWithoutCode, healthPingGap, healthAccuracy, healthPingJump; sort by check, then JSON.stringify(detail).",
+          "The list of seven calls is the only list of order rules. S13 checks it covers HEALTH_ORDER_CHECKS.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthCheckOrder\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthCheckOrder.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S11",
+      "title": "A learner can ask if an order is clean for its use",
+      "story": "As a model builder, I want to ask if an order is clean for one use, such as `cook_time`, so that I drop only the rows that are bad for my model and keep the rest.",
+      "acceptance": [
+        "Given order `o-101` with one finding `ready_at_pickup`, when a learner asks if it is clean for `cook_time`, then the answer is false.",
+        "Given the same order, when a learner asks if it is clean for `ride_time`, then the answer is true.",
+        "Given an order with no finding, when a learner asks for each of the six uses, then every answer is true.",
+        "Given an order whose only finding is `accuracy_missing`, when a learner asks if it is clean for `rider_track`, then the answer is true, because a note spoils nothing."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthClean.ts",
+          "packages/brain/src/healthClean.test.ts"
+        ],
+        "exports": [
+          "function healthCleanFor(findings: HealthFinding[], use: HealthUse): boolean  // findings of one order"
+        ],
+        "tests_first": [
+          "[ready_at_pickup] is not clean for cook_time.",
+          "[ready_at_pickup] is clean for ride_time.",
+          "[] is clean for each of the six uses.",
+          "[accuracy_missing] is clean for rider_track."
+        ],
+        "steps": [
+          "Write the four tests. Make findings with healthFinding. See them fail.",
+          "Write healthCleanFor: true when no finding's spoils holds use. One line.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthClean\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthClean.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S12",
+      "title": "The summary of the night",
+      "story": "As the owner, I want one summary of the night's check, so that the daily brief can tell me how many of yesterday's orders are clean and which rule marked the most.",
+      "acceptance": [
+        "Given 40 orders that ended on 2026-12-10 and findings that spoil something on 6 of them, when the summary is made, then ordersChecked is 40, ordersClean is 34 and cleanShare is 0.85.",
+        "Given those findings are 3 `ready_at_pickup`, 2 `ping_gap` and 2 `missing_step`, with one order holding two of them, when the summary is made, then the counts per check are 3, 2 and 2.",
+        "Given an order whose only finding is `accuracy_missing`, when the summary is made, then the order counts as clean and the count for `accuracy_missing` is 1.",
+        "Given no order ended that day, when the summary is made, then ordersChecked is 0 and cleanShare is null, not 0 and not 1.",
+        "Given 30 orders of the HSR test kitchen with 27 clean and 10 orders of a second kitchen with 7 clean, when the summary is made, then it holds one line per kitchen with those numbers."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S11"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthSummary.ts",
+          "packages/brain/src/healthSummary.test.ts"
+        ],
+        "exports": [
+          "type HealthKitchenLine = { kitchenId: string; ordersChecked: number; ordersClean: number; cleanShare: number | null }",
+          "type HealthSummary = { day: string; checkVersion: string; ordersChecked: number; ordersClean: number; cleanShare: number | null; perCheck: Partial<Record<HealthCheckName, number>>; kitchens: HealthKitchenLine[] }",
+          "type HealthRun = { day: string; status: \"ok\" | \"failed\"; summary: HealthSummary | null; error: string | null }  // the night run's row, read by F3-S14",
+          "function healthSummary(day: string, orders: HealthOrder[], findings: HealthFinding[], checkVersion: string): HealthSummary"
+        ],
+        "tests_first": [
+          "40 orders on 2026-12-10, findings that spoil something on 6: ordersChecked 40, ordersClean 34, cleanShare 0.85.",
+          "3 ready_at_pickup, 2 ping_gap, 2 missing_step, one order holding two: perCheck { ready_at_pickup: 3, ping_gap: 2, missing_step: 2 }. perCheck counts findings, not orders.",
+          "an order whose only finding is accuracy_missing is clean, and perCheck.accuracy_missing is 1.",
+          "no orders: ordersChecked 0 and cleanShare null.",
+          "30 orders of k-hsr with 27 clean and 10 of k-2 with 7 clean: kitchens is [{ kitchenId: \"k-2\", ordersChecked: 10, ordersClean: 7, cleanShare: 0.7 }, { kitchenId: \"k-hsr\", ordersChecked: 30, ordersClean: 27, cleanShare: 0.9 }], sorted by kitchenId.",
+          "a synthetic order is not counted, and its findings are not counted.",
+          "a no_outcome finding with no orderId is counted in perCheck and in no order."
+        ],
+        "steps": [
+          "Write the seven tests. See them fail.",
+          "Write healthSummary: orders without synthetic ones; an order is clean when healthCleanFor holds for every use (that is: no finding of it has teach false). cleanShare = clean / checked rounded to 3 places, null when checked is 0.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthSummary\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthSummary.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Uber Data Quality Monitor: one summary a night, not one alarm per row."
+      }
+    },
+    {
+      "id": "F3-S13",
+      "title": "A golden file of 15 made-up orders",
+      "story": "As a developer, I want 15 made-up orders with the findings a person wrote by hand, so that the TypeScript rules and the SQL rules are held to the same answers.",
+      "acceptance": [
+        "Given the golden file of 15 made-up orders, when the whole check runs on each one, then all 15 get exactly the findings written in the file.",
+        "Given the 11 names in HEALTH_ORDER_CHECKS, when the golden test runs, then each name shows up in the expected list of at least one golden order, so a new rule with no golden order fails the test.",
+        "Given the golden order `g-01`, which is clean, when the whole check runs, then it gets zero findings.",
+        "Given the golden file, when a test reads it, then no order holds a real name, a real phone or a real address."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "brain",
+      "depends_on": [
+        "F3-S10"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/golden/health.golden.ts",
+          "packages/brain/src/health.golden.test.ts"
+        ],
+        "exports": [
+          "type HealthGoldenCase = { id: string; madeUp: true; why: string; order: HealthOrder; want: HealthCheckName[] }  // want sorted, with repeats",
+          "const HEALTH_GOLDEN: HealthGoldenCase[]  // 15 cases, plain data, so JSON.stringify can hand it to the SQL test (F3-S19)"
+        ],
+        "tests_first": [
+          "every golden case gets exactly its want: healthCheckOrder(c.order, HEALTH_PARAMS).map(f => f.check) deep-equals c.want, for all 15. The message names the case id.",
+          "every name in HEALTH_ORDER_CHECKS is in at least one want.",
+          "g-01 is clean: want [] and the check gives [].",
+          "no personal data: JSON.stringify(HEALTH_GOLDEN) has no key name, phone, address or riderId, and no run of 10 digits.",
+          "there are 15 cases, ids g-01 to g-15, all madeUp true."
+        ],
+        "steps": [
+          "Write health.golden.test.ts first, with HEALTH_GOLDEN imported from ./golden/health.golden. See it fail.",
+          "Write the 15 cases, all on 2026-12-10, kitchen k-hsr, ping places near (25.61, 85.14) with accuracyM 12 unless the case says else: g-01 clean; g-02 no arriving [missing_step]; g-03 no ready and no arriving [missing_step, missing_step]; g-04 no preparing, ready 35 s before accepted [missing_step, out_of_order]; g-05 ready 10 s before pick-up [ready_at_pickup]; g-06 arriving 15 s before delivery [arriving_at_door]; g-07 ready 40 s after accepted [cook_too_short]; g-08 closed without the code [closed_without_code]; g-09 no pings [no_pings]; g-10 140 s silence [ping_gap]; g-11 40 of 100 pings at 80 m [weak_accuracy]; g-12 no accuracy numbers [accuracy_missing]; g-13 a 400 m hop in 10 s [ping_jump]; g-14 cancelled before pick-up []; g-15 synthetic kitchen with a late Ready tap [].",
+          "Tune each case until it holds only its one mark. Never change a rule to fit a case.",
+          "Run npx tsx --test packages/brain/src/health.golden.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S14",
+      "title": "Read last night's summary",
+      "story": "As the owner, I want the app to read last night's health summary in one call, so that the daily brief (F5) can show it without knowing the tables.",
+      "acceptance": [
+        "Given a fake client that returns the run row for 2026-12-10 with orders_checked 40, orders_clean 34 and 3 `ready_at_pickup`, when the read runs for that day, then it returns ordersChecked 40, ordersClean 34, cleanShare 0.85 and 3 for `ready_at_pickup`.",
+        "Given a fake client that says the table does not exist (error code `PGRST205`), when the read runs, then it returns null and does not throw. This is the answer on the test server until F3-S15 is applied.",
+        "Given a fake client with no run row for 2026-12-10, when the read runs, then it returns null, so F5 can say the check did not run.",
+        "Given a fake client that returns a run row with status `failed`, when the read runs, then it returns the status `failed` and no clean share."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F3-S12",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/dataHealth.ts",
+          "packages/api-client/src/brain/dataHealth.test.ts"
+        ],
+        "exports": [
+          "type HealthRunRow = { day: string; status: string; check_version: string; orders_checked: number; orders_clean: number; per_check: Record<string, number> | null; kitchens: { kitchen_id: string; orders_checked: number; orders_clean: number }[] | null; error: string | null }",
+          "function healthRunOf(r: HealthRunRow): HealthRun",
+          "async function readHealthRun(day: string, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<HealthRun | null>"
+        ],
+        "tests_first": [
+          "readHealthRun asks data_health_runs for the eight columns and day=2026-12-10: the fake records [\"data_health_runs\", \"day, status, check_version, orders_checked, orders_clean, per_check, kitchens, error\", \"day=2026-12-10\"].",
+          "a row with orders_checked 40, orders_clean 34, per_check { ready_at_pickup: 3 } gives status \"ok\", summary.ordersChecked 40, ordersClean 34, cleanShare 0.85, perCheck.ready_at_pickup 3.",
+          "error { code: \"PGRST205\", message: \"Could not find the table\" } gives null; a throw inside the fake gives null.",
+          "no row (data null) gives null.",
+          "status failed with error \"step function broke\" gives { status: \"failed\", summary: null, error: \"step function broke\" }."
+        ],
+        "steps": [
+          "Write the five tests with the fake of liveOrders.test.ts (readEta): from -> select -> eq -> maybeSingle. See them fail.",
+          "Write healthRunOf (snake_case to camelCase; cleanShare from the two counts, 3 places, null at 0; kitchens sorted by kitchenId) and readHealthRun in a try/catch that answers null.",
+          "Add one line to packages/api-client/src/brain/index.ts: export * from \"./dataHealth\";",
+          "Run npx tsx --test packages/api-client/src/brain/dataHealth.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Pattern: readEta in packages/api-client/src/liveOrders.ts:144-147 and its test liveOrders.test.ts:23-32."
+      }
+    },
+    {
+      "id": "F3-S15",
+      "title": "Proposal: the two health tables",
+      "story": "As the owner, I want a place on the server for the night's findings and the night's summary, so that the marks outlive the 30-day delete of rider positions.",
+      "acceptance": [
+        "Given `docs/ai-plan/sql/F3/001_health_tables.sql` is applied on the test server, when an admin reads `data_health_runs` and `data_health_findings`, then the read works through the named policy `is_admin()`, and when a customer, a kitchen user or a rider reads them, then zero rows come back.",
+        "Given a finding row for order `o-101`, when it is read, then it holds day, order_id, kitchen_id, line_id, check_name, part, spoils, detail, check_version and created_at, and it holds no lat, no lng, no phone, no name and no rider id.",
+        "Given the same order, check, part and check version are written twice, when the table is read, then one row is there.",
+        "Given the order of a finding is deleted with its account, when the tables are read, then the finding row is gone and the counts in `data_health_runs` are as before.",
+        "Given the file is run twice, when the second run ends, then there is no error and no second table."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F3/001_health_tables.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight. It cannot be run or proved until it is applied to the test server, and that needs the owner's yes.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F3/001_health_tables.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The head comment names F3, F3-S15, says what it adds in one line, and says: Not applied. Needs the owner's yes. Test server only.",
+          "data_health_runs: day date primary key, status text check (status in ('ok','failed')), check_version text not null, orders_checked int, orders_clean int, per_check jsonb default '{}', kitchens jsonb default '[]', error text, started_at timestamptz, ended_at timestamptz.",
+          "data_health_findings: id bigint generated always as identity, day date not null, order_id uuid references orders(id) on delete cascade, kitchen_id uuid, line_id text, check_name text not null (check is a reserved word), part text not null default '', spoils text[] not null, detail jsonb not null default '{}', check_version text not null, created_at timestamptz default now().",
+          "A check constraint: not (detail ?| array['lat','lng','phone','name','rider_id']).",
+          "A unique index on (coalesce(order_id::text, line_id), check_name, part, check_version). part is the step name, or from>to, or ''.",
+          "Both tables: enable row level security; revoke all from public, anon, authenticated; grant select to authenticated; one policy each, for select, using (is_admin()). No insert policy: only the security definer functions of 002 to 004 write.",
+          "Every statement is safe twice: if not exists, and drop policy if exists before create policy. No drop of a table. The last lines are -- undo: drop table data_health_findings; drop table data_health_runs;"
+        ],
+        "steps": [
+          "Read app/supabase/migrations/0013_city_model.sql:26-31 (is_admin) and 0024_pilot_numbers.sql:6-10 with git -C platform_backend show origin/main:<path>.",
+          "Write the file. Do not run it anywhere."
+        ],
+        "web_ref": "app/supabase/migrations/0024_pilot_numbers.sql (rider_pings: RLS on, no policy); supabase/migrations/20261201140000_order_watch.sql:55-64 (order_alarms: revoke all)."
+      }
+    },
+    {
+      "id": "F3-S16",
+      "title": "Proposal: the step rules as a server function",
+      "story": "As the owner, I want the missing-time and late-tap rules to run on the server over one day of orders, so that every finished order gets its marks without any app being open.",
+      "acceptance": [
+        "Given `docs/ai-plan/sql/F3/002_health_steps.sql` is applied, and an order delivered on 10 Dec 2026 (India time) has `order.ready` 10 seconds before `order.picked_up`, when `data_health_steps_v1('2026-12-10')` runs, then one row `ready_at_pickup` with seconds 10 is written.",
+        "Given a delivered order of that day has no `order.arriving` event, when the function runs, then one row `missing_step` with step `arriving` is written.",
+        "Given an order of a kitchen flagged `synthetic`, when the function runs, then no row is written for it and it is not counted.",
+        "Given the `params` table holds key `data_health` (session `global`) with readyToPickupMinS 5 as its newest version, when the function runs on the order with the 10 second gap, then no `ready_at_pickup` row is written, which proves the number comes from `params` and not from the code.",
+        "Given the function runs twice for 2026-12-10, when the findings are read, then each finding is there once."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F3-S15",
+        "F3-S13"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F3/002_health_steps.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight. It cannot be run or proved until it is applied to the test server, and that needs the owner's yes.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F3/002_health_steps.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The head comment names F3-S16 and says: Not applied. Needs the owner's yes. Test server only.",
+          "data_health_rules() returns jsonb: the newest params row with key data_health and session global, merged over the defaults of data_health@1 (the same nine numbers as HEALTH_PARAMS). Its version text is 'data_health@' || version.",
+          "data_health_steps_v1(p_day date) returns int (rows written), security definer, search_path public. It reads order_events of orders whose order.delivered or order.cancelled falls on p_day in Asia/Kolkata, skips kitchens.synthetic, and inserts missing_step, out_of_order, ready_at_pickup, arriving_at_door, cook_too_short and closed_without_code with on conflict do nothing.",
+          "Each rule's line is the same as in the TypeScript file named in its comment (for example healthLateTaps.ts: 0 <= seconds < readyToPickupMinS).",
+          "It reads no actor, reason or by_user column.",
+          "revoke execute from public, anon, authenticated. The last lines are -- undo: drop function data_health_steps_v1(date); drop function data_health_rules();"
+        ],
+        "steps": [
+          "Read supabase/migrations/20261124100000_order_stage_minutes.sql (it reads the same events) and app/supabase/migrations/0001_schema.sql:65-74 (params).",
+          "Write the file. Do not run it."
+        ],
+        "web_ref": "supabase/migrations/20261124100000_order_stage_minutes.sql:3-25, d7bd1305."
+      }
+    },
+    {
+      "id": "F3-S17",
+      "title": "Proposal: the ping rules as a server function",
+      "story": "As the owner, I want the weak GPS rules to run on the server each night, so that a ride gets its marks before its pings are deleted after 30 days.",
+      "acceptance": [
+        "Given `docs/ai-plan/sql/F3/003_health_pings.sql` is applied, and a ride on 10 Dec 2026 from 13:25:00 to 13:42:00 has a ping every 10 seconds but none from 13:30:00 to 13:32:20, when `data_health_pings_v1('2026-12-10')` runs, then one row `ping_gap` with longestGapS 140 is written.",
+        "Given a ride of that day has no ping from its rider, when the function runs, then one row `no_pings` is written.",
+        "Given `rider_pings` has no accuracy column, as today, when the function runs, then it writes one row `accuracy_missing` per ride and gives no error.",
+        "Given any row this function writes, when its detail is read, then it holds only counts, seconds, metres and speeds, and no lat and no lng.",
+        "Given the pings of 10 Dec are deleted on 9 Jan by the 30-day delete, when the findings of 10 Dec are read, then they are still there."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F3-S15",
+        "F3-S13",
+        "F6-S04"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F3/003_health_pings.sql to the test server, after F6 allows the join of rider positions to orders",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight. It joins rider positions to orders, so it waits for F6 and for the owner's yes before it is applied.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F3/003_health_pings.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The head comment names F3-S17, F6, and says: Not applied. Needs the owner's yes, after F6. Test server only.",
+          "data_health_pings_v1(p_day date) returns int. A ride is an order delivered on p_day with a rider_id, from its order.picked_up to its order.delivered. Its pings are rider_pings where user_id = orders.rider_id and at is inside the ride.",
+          "It writes no_pings, ping_gap, weak_accuracy, accuracy_missing and ping_jump, with the lines of healthPingGap.ts, healthAccuracy.ts and healthPingJump.ts. The metres use the haversine with 6371000.",
+          "When to_regclass and the column list say rider_pings has no accuracy_m, it writes accuracy_missing for each ride with pings and does not fail.",
+          "detail holds only longestGapS, pings, weakShare, metres, seconds, kmh, jumps. No lat, no lng, no rider id (the 001 check also refuses them).",
+          "-- undo: drop function data_health_pings_v1(date);"
+        ],
+        "steps": [
+          "Read app/supabase/migrations/0024_pilot_numbers.sql and 0040_prune_rider_pings.sql.",
+          "Write the file. Do not run it."
+        ],
+        "web_ref": "app/supabase/migrations/0040_prune_rider_pings.sql (the 30-day delete runs at 02:00 India time, before this run at 03:30)."
+      }
+    },
+    {
+      "id": "F3-S18",
+      "title": "Proposal: the night run and its timer",
+      "story": "As the owner, I want the check to run by itself at 03:30 India time and leave one summary row, so that I never have to start it and I can see when it did not run.",
+      "acceptance": [
+        "Given `docs/ai-plan/sql/F3/004_health_night.sql` is applied and the time is 03:30 India time on 11 Dec 2026, when the timer fires, then `data_health_night_v1()` checks the orders that ended on 10 Dec India time and writes one row for 2026-12-10 in `data_health_runs`.",
+        "Given 40 real orders ended that day and 6 have a finding that spoils something, when the run ends, then the run row holds orders_checked 40, orders_clean 34 and check_version `data_health@1`.",
+        "Given an order placed at 23:50 on 10 Dec and delivered at 00:20 on 11 Dec, when the run for 10 Dec ends, then that order is not in it. It is checked in the run for 11 Dec.",
+        "Given the step function throws an error, when the run ends, then the run row is still written with status `failed` and the error text.",
+        "Given the file is run twice, when the timers are listed, then one job named `goserve-data-health` is there."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [
+        "F3-S15",
+        "F3-S16"
+      ],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F3/004_health_night.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight. A timer on the server is a server change, and that needs the owner's yes.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F3/004_health_night.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The head comment names F3-S18 and says: Not applied. Needs the owner's yes. Test server only.",
+          "data_health_night_v1(p_day date default ((now() at time zone 'Asia/Kolkata')::date - 1)) returns void. It calls data_health_steps_v1, and data_health_pings_v1 only when to_regprocedure finds it (003 waits for F6).",
+          "It counts orders_checked, orders_clean (no finding with spoils not empty), per_check and kitchens from data_health_findings of that day, and upserts one data_health_runs row (on conflict (day) do update).",
+          "The step and ping calls sit in a begin ... exception when others block: on error it writes status 'failed' and sqlerrm, and does not raise.",
+          "select cron.schedule('goserve-data-health', '0 22 * * *', 'select public.data_health_night_v1()'); with the comment: 22:00 UTC is 03:30 in India; a named job is replaced, so this file can run twice.",
+          "-- undo: select cron.unschedule('goserve-data-health'); drop function data_health_night_v1(date);"
+        ],
+        "steps": [
+          "Read app/supabase/migrations/0040_prune_rider_pings.sql and supabase/migrations/20261201140000_order_watch.sql:115 for the cron style.",
+          "Write the file. Do not run it."
+        ],
+        "web_ref": "app/supabase/migrations/0040_prune_rider_pings.sql:3-7, d7bd1305."
+      }
+    },
+    {
+      "id": "F3-S19",
+      "title": "The SQL rules pass the golden file",
+      "story": "As a developer, I want the server rules run on the same 15 golden orders, so that the SQL and the TypeScript can never give two answers for one order.",
+      "acceptance": [
+        "Given the 15 golden orders are loaded in a scratch database that has files 001 to 004, when the night run ends, then the finding rows match the golden file for all 15 orders.",
+        "Given readyToPickupMinS is 30 in the TypeScript params and 20 in the `params` table, when the match test runs, then it fails and names readyToPickupMinS.",
+        "Given the golden order `g-01`, which is clean, when the night run ends, then no finding row is written for it."
+      ],
+      "size": "S",
+      "kind": "eval",
+      "app": "server",
+      "depends_on": [
+        "F3-S13",
+        "F3-S18"
+      ],
+      "needs_owner_yes": "allow a database test in the web repo that loads the 15 golden orders",
+      "buildable_now": false,
+      "why_not_now": "It needs the four SQL files applied and a database test in the web repo. The web repo is read-only for us.",
+      "impl": {
+        "files": [],
+        "exports": [],
+        "tests_first": [
+          "A database test in the web repo loads JSON.stringify(HEALTH_GOLDEN) into a scratch database with files 001 to 004, runs data_health_night_v1('2026-12-10'), and compares the check_name list per order with want.",
+          "A second test compares every number of HEALTH_PARAMS with data_health_rules() and names the first one that differs (readyToPickupMinS 30 against 20 fails)."
+        ],
+        "steps": [
+          "Not built here. After the owner's yes, the web repo's session writes the test beside scripts/test_order_watch.py."
+        ],
+        "web_ref": "scripts/test_order_watch.py (the web repo's own database test)."
+      }
+    },
+    {
+      "id": "F3-S20",
+      "title": "Set the rule numbers again after 14 pilot days",
+      "story": "As the owner, I want the rule numbers checked against 14 days of real orders, so that the first guesses become numbers I can trust.",
+      "acceptance": [
+        "Given 14 days of pilot orders and their findings, when the tuning note is written, then each rule number shows its value in `data_health@1`, the share of orders it marked, and a new value with the reason.",
+        "Given a rule marked more than 30% of the orders in those 14 days, when the note is written, then that rule is listed first as too loud.",
+        "Given the owner says yes to the new numbers, when version `data_health@2` is written, then the findings made under `data_health@1` stay as they are and keep their version."
+      ],
+      "size": "S",
+      "kind": "doc",
+      "app": "docs",
+      "depends_on": [
+        "F3-S18"
+      ],
+      "needs_owner_yes": "say yes to the new health rule numbers (version data_health@2)",
+      "buildable_now": false,
+      "why_not_now": "It needs 14 days of real pilot orders. There is no pilot data yet.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/F3_health_tuning.md",
+          "packages/brain/src/health.params.ts"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The note has one row per number: name, value at @1, share of orders it marked, new value, reason.",
+          "Rules that marked more than 30% are listed first."
+        ],
+        "steps": [
+          "After 14 pilot days: read the data_health_runs rows, write the note, ask the owner.",
+          "On his yes: one commit that changes only health.params.ts (version data_health@2) and its test, plus a new params row key data_health version 2 on the server."
+        ],
+        "web_ref": ""
+      }
+    },
+    {
+      "id": "F3-S21",
+      "title": "The rule numbers, with a version",
+      "story": "As a model builder, I want every health rule number in one versioned object, so that a finding says which numbers made it and a change is one small diff.",
+      "acceptance": [
+        "Given the health params object, when a test reads it, then version is `data_health@1`, readyToPickupMinS is 30, arrivingToDeliveredMinS is 30, minCookS is 60, pingGapMaxS is 90, accuracyMaxM is 50, weakShareMax is 0.3, speedMaxKmh is 80 and outcomeMaxH is 24.",
+        "Given the version string, when it is matched against `^[a-z][a-z0-9_]*@[0-9]+$`, then it matches.",
+        "Given the object, when a test tries to change readyToPickupMinS, then the value stays 30, because the object is frozen."
+      ],
+      "size": "XS",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F1-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/health.params.ts",
+          "packages/brain/src/health.params.test.ts"
+        ],
+        "exports": [
+          "type HealthParams = Readonly<{ version: string; readyToPickupMinS: number; arrivingToDeliveredMinS: number; minCookS: number; pingGapMaxS: number; accuracyMaxM: number; weakShareMax: number; speedMaxKmh: number; outcomeMaxH: number }>",
+          "const HEALTH_PARAMS: HealthParams"
+        ],
+        "tests_first": [
+          "the shipped numbers are the nine values above.",
+          "the version has the agreed form.",
+          "Object.isFrozen(HEALTH_PARAMS) is true."
+        ],
+        "steps": [
+          "Write the three tests. See them fail.",
+          "Write the type by hand (not typeof, architecture 2.5) and the frozen object. No import, so it needs no F2 story.",
+          "Add one line to packages/brain/src/index.ts: export * from \"./health.params\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/health.params.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "The web keeps rules the same way: params key, value json, version (app/supabase/migrations/0001_schema.sql:65-74). The SQL key is data_health."
+      }
+    },
+    {
+      "id": "F3-S22",
+      "title": "Proposal: keep the ping accuracy on the server",
+      "story": "As a model builder, I want the server to keep how sure the phone was of each place, so that the weak GPS check can wake up.",
+      "acceptance": [
+        "Given `docs/ai-plan/sql/F3/005_ping_accuracy.sql` is applied, when `rider_ping_v2(25.61, 85.14, 12)` is called by a rider, then one new rider_pings row holds accuracy_m 12 and the rider's place is moved, as rider_ping does.",
+        "Given an old phone that still calls `rider_ping(lat, lng)`, when it sends a place, then it works as before and accuracy_m is null.",
+        "Given a caller who is not a rider, when `rider_ping_v2` is called, then it fails with `not_allowed`, as rider_ping does.",
+        "Given the file is run twice, when the second run ends, then there is no error and one column accuracy_m."
+      ],
+      "size": "S",
+      "kind": "sql-proposal",
+      "app": "server",
+      "depends_on": [],
+      "needs_owner_yes": "apply docs/ai-plan/sql/F3/005_ping_accuracy.sql to the test server",
+      "buildable_now": false,
+      "why_not_now": "The file can be written tonight. It changes a table the web app writes, so it needs the owner's yes and the web repo's session.",
+      "impl": {
+        "files": [
+          "docs/ai-plan/sql/F3/005_ping_accuracy.sql"
+        ],
+        "exports": [],
+        "tests_first": [
+          "The head comment names F3-S22 and says: Not applied. Needs the owner's yes. Test server only.",
+          "alter table rider_pings add column if not exists accuracy_m real;",
+          "rider_ping_v2(p_lat double precision, p_lng double precision, p_accuracy_m double precision) returns void, security definer: perform rider_ping(p_lat, p_lng); then update rider_pings set accuracy_m = p_accuracy_m where user_id = auth.uid() and at = now(). now() is the same inside one call, and rider_ping's insert uses the default now().",
+          "A new name, not a third argument on rider_ping: two rider_ping functions with a default would make the old two-argument call fail as ambiguous. The old function is not touched.",
+          "revoke execute from public, anon; grant execute to authenticated. -- undo: drop function rider_ping_v2(double precision, double precision, double precision); alter table rider_pings drop column accuracy_m;"
+        ],
+        "steps": [
+          "Read supabase/migrations/20261114150000_tracking_from_the_order.sql:15-28 (the newest rider_ping).",
+          "Write the file. Do not run it."
+        ],
+        "web_ref": "supabase/migrations/20261114150000_tracking_from_the_order.sql:15-28, d7bd1305."
+      }
+    },
+    {
+      "id": "F3-S23",
+      "title": "The Android service sends the accuracy",
+      "story": "As a model builder, I want the rider phone's own service to send the accuracy it already reads, so that the server keeps it.",
+      "acceptance": [
+        "Given a place with accuracy 12.5, when the body is built, then it is {\"p_lat\":25.61,\"p_lng\":85.14,\"p_accuracy_m\":12.5} and it goes to rpc/rider_ping_v2.",
+        "Given a place with no accuracy, when the body is built, then it has no p_accuracy_m key and it goes to rpc/rider_ping, as today.",
+        "Given rider_ping_v2 answers 404 (the server file is not applied yet), when a place is sent, then the same place is sent again to rpc/rider_ping, so no place is lost."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "rider",
+      "depends_on": [
+        "F3-S22"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": false,
+      "why_not_now": "It is Kotlin inside the native module: npm test cannot run it, and a change needs a new device build and a proof on a phone, which are paused.",
+      "impl": {
+        "files": [
+          "packages/native-rider-location/android/src/main/java/expo/modules/goserveriderlocation/RiderPing.kt"
+        ],
+        "exports": [
+          "fun body(lat: Double, lng: Double, accuracy: Float?): String",
+          "fun post(url: String, key: String, token: String, lat: Double, lng: Double, accuracy: Float?): Int"
+        ],
+        "tests_first": [
+          "A Kotlin unit test, when the module has a test folder: the three cases above."
+        ],
+        "steps": [
+          "Pass the accuracy from RiderLocationService.kt:94 (it is already read there) down to RiderPing.post.",
+          "Post to rider_ping_v2 when accuracy is not null; on 404 post the same place to rider_ping."
+        ],
+        "web_ref": "packages/native-rider-location/android/.../RiderLocationService.kt:94 and RiderPing.kt:20-21, 36-58."
+      }
+    },
+    {
+      "id": "F3-S24",
+      "title": "Orders of one day, built from their steps",
+      "story": "As a model builder, I want the orders that ended on one India day built from their step rows, so that the checks can run when a page is opened, before any night run exists.",
+      "acceptance": [
+        "Given the events placed, accepted, preparing, ready, picked_up, arriving and delivered of order `o-1` at kitchen `k1`, delivered at 13:41 on 10 Dec 2026 India time, when the orders are built for 2026-12-10, then there is one order with status delivered, its seven step times, and pings null.",
+        "Given order `o-2` also has an `order.delivered_without_code` event, when the orders are built, then o-2 has closedWithoutCode true.",
+        "Given an order placed at 23:50 on 10 Dec and delivered at 00:20 on 11 Dec, when the orders are built for 2026-12-10, then it is not in the list, and when they are built for 2026-12-11, then it is.",
+        "Given kitchen `k9` is in the synthetic list, when its order is built, then synthetic is true.",
+        "Given an order with only placed and accepted, when the orders are built, then it is not in the list, because it has not ended."
+      ],
+      "size": "S",
+      "kind": "logic",
+      "app": "brain",
+      "depends_on": [
+        "F3-S01"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/brain/src/healthOrders.ts",
+          "packages/brain/src/healthOrders.test.ts"
+        ],
+        "exports": [
+          "type HealthEventRow = { order_id: string; kitchen_id: string; event: string; created_at: string }",
+          "function healthOrdersOf(day: string, events: HealthEventRow[], syntheticKitchenIds: string[]): HealthOrder[]  // sorted by orderId"
+        ],
+        "tests_first": [
+          "the seven steps of o-1 come back with status delivered, day 2026-12-10, closedWithoutCode false, synthetic false, pings null.",
+          "order.delivered_without_code sets closedWithoutCode true.",
+          "the order that crosses midnight is on 2026-12-11 only.",
+          "k9 in the synthetic list gives synthetic true.",
+          "an order with no delivered and no cancelled event is left out.",
+          "a cancelled order has status cancelled and only the steps it has.",
+          "two order.ready rows: the first one counts."
+        ],
+        "steps": [
+          "Write the seven tests. See them fail.",
+          "Write healthOrdersOf: group by order_id; step time = the first `order.<step>` row; status delivered when order.delivered is there, else cancelled when order.cancelled is there, else leave it out; the end time is that row's created_at; keep the order when the India day of the end time is day (new Date(Date.parse(t) + 330 * 60000).toISOString().slice(0, 10), with a `ponytail:` note to use F1's istDayOf).",
+          "Add one line to packages/brain/src/index.ts: export * from \"./healthOrders\"; (the one export line the architecture asks for).",
+          "Run npx tsx --test packages/brain/src/healthOrders.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "Event names: supabase/migrations/20261124100000_order_stage_minutes.sql:11-16 and the order_events table (app/supabase/migrations/0001_schema.sql:34-42), d7bd1305."
+      }
+    },
+    {
+      "id": "F3-S25",
+      "title": "Check a day when the page is opened",
+      "story": "As the owner, I want the app to check a day's orders when the page is opened, so that F5 can show a clean share tonight, before the night run is applied.",
+      "acceptance": [
+        "Given fakes with 2 orders delivered on 10 Dec 2026, one with Ready tapped 10 seconds before the pick-up, when the live check runs for 2026-12-10, then ordersChecked is 2, ordersClean is 1 and perCheck holds ready_at_pickup 1.",
+        "Given any of the reads fails, when the live check runs, then the answer is null and nothing is thrown.",
+        "Given the live check runs, when the tables and columns it asked for are read, then it asked for no actor, reason or by_user column and never for rider_pings.",
+        "Given no order ended that day, when the live check runs, then ordersChecked is 0, cleanShare is null and no second read of order_events is made."
+      ],
+      "size": "S",
+      "kind": "data",
+      "app": "api-client",
+      "depends_on": [
+        "F3-S10",
+        "F3-S12",
+        "F3-S24",
+        "F1-S23"
+      ],
+      "needs_owner_yes": "",
+      "buildable_now": true,
+      "why_not_now": "",
+      "impl": {
+        "files": [
+          "packages/api-client/src/brain/dataHealthLive.ts",
+          "packages/api-client/src/brain/dataHealthLive.test.ts"
+        ],
+        "exports": [
+          "async function checkHealthDayLive(day: string, c: Pick<SupabaseClient, \"from\"> = getClient()): Promise<{ summary: HealthSummary; findings: HealthFinding[] } | null>"
+        ],
+        "tests_first": [
+          "two delivered orders, one with a late Ready tap: summary.ordersChecked 2, ordersClean 1, perCheck { ready_at_pickup: 1 }. No ping rule fires, because pings are null.",
+          "an error on the first, the second or the kitchens read gives null.",
+          "the fake records every table and column list: order_events with \"order_id\" then \"order_id, kitchen_id, event, created_at\", and kitchens with \"id\"; none holds actor, reason or by_user; rider_pings is never asked.",
+          "no ended order: summary.ordersChecked 0, cleanShare null, and order_events was asked once."
+        ],
+        "steps": [
+          "Write the four tests with a fake that answers by table name. See them fail.",
+          "Read 1: order_events, select order_id, in event [order.delivered, order.cancelled], created_at from `${day}T00:00:00+05:30` to before `${day}T24:00:00+05:30`.",
+          "Read 2: order_events, select order_id, kitchen_id, event, created_at, in order_id the ids of read 1. Read 3: kitchens, select id, eq synthetic true.",
+          "Then healthOrdersOf, healthCheckOrder with HEALTH_PARAMS on each, healthSummary. All inside try/catch; any error answers null.",
+          "Add one line to packages/api-client/src/brain/index.ts: export * from \"./dataHealthLive\";",
+          "Run npx tsx --test packages/api-client/src/brain/dataHealthLive.test.ts, then npm test and npm run typecheck."
+        ],
+        "web_ref": "architecture.md 3.2 (readDecisionLines window) and section 7: tonight a page works the check out when it is opened."
+      }
+    }
+  ],
+  "architecture": {
+    "summary": "F3 is a set of small pure checks in packages/brain. Each check reads one order (its step times, its door code mark, its ride pings) and gives a list of HealthFinding. A finding names its check, its params version and the uses it spoils, so a learner drops only what is bad for it (healthCleanFor). healthSummary turns a day of findings into one row for F5. Tonight the day is checked when a page opens, from order_events only (F3-S24, F3-S25), because no app may read rider_pings. Later the same rules run on the server at 03:30 India time from four SQL proposals, and the 15 golden orders hold the TypeScript and the SQL to one answer.",
+    "data": [
+      "HealthStep, HealthUse, HealthCheckName, HealthDetail, HealthPing, HealthOrder, HealthFinding, HealthFindingBase, HEALTH_STEPS, HEALTH_ORDER_CHECKS, HEALTH_SPOILS, HEALTH_STEP_USES (packages/brain/src/health.ts, F3-S01). Owner: F3. It replaces the sketch in architecture.md 4.6; F4 reads finding.teach.",
+      "HealthParams and HEALTH_PARAMS, version data_health@1 (packages/brain/src/health.params.ts, F3-S21). Owner: F3. Server twin: params row key data_health, session global.",
+      "HealthSummary, HealthKitchenLine, HealthRun (packages/brain/src/healthSummary.ts, F3-S12). Owner: F3. F5 reads them.",
+      "HealthGoldenCase and HEALTH_GOLDEN, 15 made-up orders (packages/brain/src/golden/health.golden.ts, F3-S13). Owner: F3.",
+      "HealthEventRow (packages/brain/src/healthOrders.ts, F3-S24): order_id, kitchen_id, event, created_at of order_events. Owner of the table: the web repo.",
+      "DecisionLine (packages/brain/src/diary.ts). Owner: F2 (F2-S01). Read by healthNoOutcome.",
+      "Read today: order_events (order_id, kitchen_id, event, created_at; never actor, reason, by_user), kitchens (id, synthetic), orders.rider_id (server only), rider_pings (user_id, at, lat, lng; server only, deleted at 30 days). Owner: the web repo.",
+      "Proposed table data_health_runs (day pk, status, check_version, orders_checked, orders_clean, per_check jsonb, kitchens jsonb, error, started_at, ended_at). Owner: F3 (F3-S15).",
+      "Proposed table data_health_findings (id, day, order_id on delete cascade, kitchen_id, line_id, check_name, part, spoils text[], detail jsonb, check_version, created_at; no place, no phone, no name, no rider id). Owner: F3 (F3-S15). How long it is kept: F6.",
+      "Proposed column rider_pings.accuracy_m and function rider_ping_v2. Owner: F3 (F3-S22), because F1 hands it to F3.",
+      "Proposed functions data_health_rules, data_health_steps_v1, data_health_pings_v1, data_health_night_v1 and the cron job goserve-data-health. Owner: F3 (F3-S16 to F3-S18).",
+      "A stamp for the rider reaching the kitchen (would make ready_at_pickup exact). Owner: F1. Not read yet."
+    ],
+    "flow": [
+      "1. Tonight, F5's page calls checkHealthDayLive(day) in api-client (F3-S25).",
+      "2. It reads the ids of orders that ended that India day, then their order_events rows, then the synthetic kitchen ids. No personal column. No rider_pings.",
+      "3. healthOrdersOf(day, events, synthetic) builds one HealthOrder per ended order, with pings null (F3-S24).",
+      "4. healthCheckOrder(order, HEALTH_PARAMS) runs the seven order rules and gives sorted findings. A synthetic order gives none. Pings null means no ping rule fires (F3-S10).",
+      "5. healthSummary(day, orders, findings, version) gives the counts, the clean share and one line per kitchen (F3-S12).",
+      "6. A learner (features 2, 3, 4, A3) asks healthCleanFor(findings, use) and drops only the rows bad for its own use (F3-S11). F4 leaves out lines whose rows have teach false.",
+      "7. healthNoOutcome(lines, now, params) marks diary lines a day old with no outcome (F3-S09). The caller passes now.",
+      "8. After the owner's yes: at 03:30 India time the cron job runs data_health_night_v1, which writes findings with the same rules in SQL, then one data_health_runs row, ok or failed (F3-S15 to F3-S18). The ping rules join in only after F6 (F3-S17).",
+      "9. F5 then reads that row with readHealthRun(day) (F3-S14). Null means the check did not run.",
+      "10. The golden file is the contract: the TypeScript (F3-S13) and the SQL (F3-S19) must give the same findings on the same 15 orders.",
+      "11. After 14 pilot days the numbers are set again as data_health@2, with the owner's yes (F3-S20). Old findings keep @1."
+    ],
+    "eval": null,
+    "radar": {
+      "need": "A TypeScript library to run named rule-based data quality checks over event rows and GPS ping tracks (gaps, impossible speed jumps, weak accuracy).",
+      "ran": "python3 ~/Documents/AGI/plugins/radar/scripts/scout.py --need \"GPS track data quality checks: gaps, impossible speed jumps, weak accuracy, TypeScript\" (and a shorter need): no repos found. Then gh search topic:data-quality language:typescript and \"gps cleaning\": only Python tools and one-star scripts. Then scout.py --repos fivetran/great_expectations sodadata/soda-core Turfjs/turf --limit 0 (2026-12-11). READMEs of the three read. Report in the scratchpad, not in docs/research/repo-radar.md (the lead merges rows).",
+      "top": [
+        {
+          "repo": "fivetran/great_expectations",
+          "verdict": "borrow",
+          "why": "Score 68 (watch). Python only. We borrow the idea: named checks (expectations) with a versioned suite and one result per check."
+        },
+        {
+          "repo": "sodadata/soda-core",
+          "verdict": "borrow",
+          "why": "Score 61 (watch). Python and YAML on a warehouse. We borrow one row per check run with counts, not one alarm per row."
+        },
+        {
+          "repo": "Turfjs/turf",
+          "verdict": "skip",
+          "why": "Score 59 (watch). MIT, JS, has distance. A new dependency for one six-line haversine; packages/shared-utils/src/geo.ts already has the formula, and brain may not import packages."
+        }
+      ],
+      "decision": "No new dependency. We build the 12 checks as small pure TypeScript functions with no import, and borrow the named-check and one-summary-row ideas from Great Expectations and Soda. Confidence in the ranking: 0.6."
+    }
+  },
+  "status": {
+    "planner": "done",
+    "architect": "done",
+    "review": "fixed"
+  }
+}
