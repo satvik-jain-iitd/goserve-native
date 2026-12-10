@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
 import { liveOrder } from "@goserve/api-client";
-import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName } from "./BillScreen";
+import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName, startPhone } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
 
 // Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
@@ -160,4 +160,13 @@ test("orderName (web App.tsx 1132, FND-0176): a live order carries the customer'
   assert.equal(orderName(" Asha ", "Asha Gupta"), "Asha", "the name on You wins, trimmed");
   assert.equal(orderName("   ", "Asha Gupta"), "Asha Gupta", "no name of their own: the sign-in name");
   assert.equal(orderName("", ""), "", "nothing known: empty, not the sample Priya");
+});
+
+// S19b (FND-0188): web App.tsx 146, 1099, 1264, 1306 (d7bd1305): the Bill's phone starts from the address's phone, else the
+// signed-in customer's own phone, as ten digits.
+test("startPhone: the address phone, else the customer's phone, ten digits", () => {
+  assert.equal(startPhone("+91 98765 43210", "9811012345"), "9876543210");
+  assert.equal(startPhone("", "9811012345"), "9811012345");
+  assert.equal(startPhone(undefined, "919811012345"), "9811012345");
+  assert.equal(startPhone("", ""), "");
 });

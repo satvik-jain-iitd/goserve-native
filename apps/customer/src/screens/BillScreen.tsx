@@ -25,6 +25,10 @@ export const firstSoldOut = (items: { menuItemId: string }[], menu: { id: string
   items.find((i) => menu.some((m) => m.id === i.menuItemId && m.stockStatus === "sold_out"))?.menuItemId;
 /** Web App.tsx 1132 (story 1417, FND-0176): a live order carries the customer's own name, else the sign-in name. */
 export const orderName = (name: string, signInName: string): string => name.trim() || signInName;
+/** Web App.tsx 146, 1099, 1264, 1306 (S19b, FND-0188): the Bill's phone starts from the address's phone, else the signed-in
+ *  customer's own phone, as ten digits ("+91 98765 43210" -> "9876543210"). */
+export const startPhone = (addressPhone: string | undefined, customerPhone: string): string =>
+  ((addressPhone ?? "").replace(/\D/g, "") || customerPhone.replace(/\D/g, "")).slice(-10);
 
 export type DoorPaymentType = "upi_door" | "cash";
 // Web lib/doorMethods.ts: cash first, then UPI.
@@ -283,12 +287,13 @@ export interface BillScreenProps {
   /** App's name for the customer and the sign-in name (web App.tsx 144, 147). Never the cart's sample address (FND-0176). */
   name: string;
   signInName: string;
+  customerPhone?: string;   // the signed-in customer's phone (live), when the address has none
   testID?: string;
 }
 
-export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", name, signInName, testID }) => {
+export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", name, signInName, customerPhone = "", testID }) => {
   const { items, pricing, clearCart, removeItem, address, couponCode, setCouponCode, setActiveOrder } = useCart();
-  const saved = (address.contactPhone ?? "").replace(/\D/g, "").slice(-10); // "+91 98765 43210" -> the ten digits
+  const saved = startPhone(address.contactPhone, customerPhone);
   const [phone, setPhone] = useState(saved);
   // Web App.tsx: the methods Admin has on are read when the Bill opens; the pick holds while it stays on, else the first on.
   const [methods, setMethods] = useState<DoorPaymentType[] | null>(null);   // null: the read has not answered yet

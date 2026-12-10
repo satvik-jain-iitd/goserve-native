@@ -483,6 +483,7 @@ const CustomerAppContent: React.FC = () => {
             onChangeAddress={() => setPinMap({ center: mapStart() })}
             name={customerName}
             signInName={signInName}
+            customerPhone={customerPhone}
           />
         )}
 
