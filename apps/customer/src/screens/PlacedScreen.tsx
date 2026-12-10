@@ -89,12 +89,20 @@ export const dueAt = (o: Pick<Order, "createdAt" | "estimatedDeliveryTime">): st
   return m ? new Date(Date.parse(o.createdAt) + Number(m[1]) * 60_000).toISOString() : o.estimatedDeliveryTime;
 };
 
-// Web lib/kitchen.ts cancelKind, the old-row rule: no words is the customer's own cancel, a code is the rider's ("refused_at_door"), any other words are the kitchen's.
-// ponytail: the native order has no cancelled_by, so GoServe's own cancel reads as "Declined" too. Add the field, then port web's "Cancelled" page.
-export const declinedReason = (o: Pick<Order, "status" | "cancellationReason">): string | null => {
+/** S24b, web lib/kitchen.ts 29-36 (d7bd130) cancelKind: who cancelled, from cancelled_by. A row from before the column is read
+ *  from its words: none, or the old customer text, is the customer's; the rider's code is the rider's; any other words are the kitchen's. */
+export type CancelKind = "customer" | "declined" | "rider" | null;
+export const cancelKind = (o: Pick<Order, "status" | "cancelledBy" | "cancellationReason">): CancelKind => {
+  if (o.status !== "cancelled") return null;
+  if (o.cancelledBy === "customer") return "customer";
+  if (o.cancelledBy === "kitchen" || o.cancelledBy === "admin") return "declined";
+  if (o.cancelledBy === "rider") return "rider";
   const why = o.cancellationReason?.trim();
-  return o.status === "cancelled" && why && !/^[a-z_]+$/.test(why) ? why : null;
+  return !why || why === "cancelled by customer" ? "customer" : why === "refused_at_door" ? "rider" : "declined";
 };
+/** The declined page's words (web App.tsx 1316: reason, or empty); null when the order was not declined. */
+export const declinedReason = (o: Pick<Order, "status" | "cancelledBy" | "cancellationReason">): string | null =>
+  cancelKind(o) === "declined" ? o.cancellationReason ?? "" : null;
 
 // Web lib/riderMap.ts riderLink: Google Maps, the route from the rider to the order's pin.
 const riderLink = (o: Order): string | null => {
@@ -316,7 +324,9 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     (delivered || gone) && <InkButton key="feedback" label="Share feedback" onPress={onFeedback ?? (() => {})} testID="share-feedback-button" />,
   ].filter(Boolean);
 
-  const title = status === "placed" ? "Order placed" : declined ? "Declined" : "Your order";
+  const byGoServe = order.cancelledBy === "admin";   // S24b, web PlacedScreen.tsx 110, 151, 181-184
+  const declinedWord = byGoServe ? "Cancelled" : "Declined";
+  const title = status === "placed" ? "Order placed" : declined ? declinedWord : "Your order";
   const liveMark = !delivered && !cancelled && status !== "placed"
     ? online
       ? <View style={s.live as ViewStyle}><View style={s.liveDot as ViewStyle} /><Text style={s.meta}>Live</Text></View>
@@ -335,7 +345,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           label={delivered ? "Order, delivered" : "Order"} testID="placed-slip">
           <View style={s.stampRow as ViewStyle}>
             <View style={[s.stamp as ViewStyle, { borderColor: look.ink, backgroundColor: look.fill }]}>
-              <Text style={[s.stampText as TextStyle, { color: look.ink }]}>{declined ? "Declined" : LABELS[status]}</Text>
+              <Text style={[s.stampText as TextStyle, { color: look.ink }]}>{declined ? declinedWord : LABELS[status]}</Text>
             </View>
           </View>
           {!cancelled && !delivered && view.kind === "time" && (
@@ -403,10 +413,10 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           {declined && (
             <>
               <View style={s.declined as ViewStyle} accessibilityRole="alert">
-                <Text style={[s.declinedText, s.declinedBold]}>{kitchenName || "The kitchen"} could not take this order.</Text>
-                <Text style={s.declinedText}>“{why}”</Text>
+                <Text style={[s.declinedText, s.declinedBold]}>{byGoServe ? "GoServe cancelled this order." : `${kitchenName || "The kitchen"} could not take this order.`}</Text>
+                {(!byGoServe || why?.trim()) ? <Text style={s.declinedText}>“{why}”</Text> : null}
                 {/* ponytail: web's "Declined 8:12 pm · N min after you ordered" needs the time of the cancel; shown only when `times.cancelled` is given. */}
-                {cancelledAt ? <Text style={s.declinedWhen}>Declined {clock12(new Date(cancelledAt))} · {Math.max(0, Math.round((Date.parse(cancelledAt) - placed.getTime()) / 60_000))} min after you ordered</Text> : null}
+                {cancelledAt ? <Text style={s.declinedWhen}>{declinedWord} {clock12(new Date(cancelledAt))} · {Math.max(0, Math.round((Date.parse(cancelledAt) - placed.getTime()) / 60_000))} min after you ordered</Text> : null}
               </View>
               <Text style={s.metaLine}>Nothing was charged.</Text>
             </>

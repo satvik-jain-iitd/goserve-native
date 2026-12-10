@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { PlacedScreen, dueAt, heardFor, nextHeard, rereadArriving, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
+import { PlacedScreen, dueAt, heardFor, nextHeard, rereadArriving, etaView, cancelKind, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
 
 const T0 = Date.parse("2026-12-01T20:00:00");
 const order = (over: Partial<Order> = {}): Order => ({
@@ -245,4 +245,25 @@ test("S23b (web App.tsx 902, 937-945, d7bd130): Arriving is read again every 30 
   const heard = nextHeard(null, "A", null, true);
   assert.equal(heardFor(nextHeard(heard, "A", null, false), "A").arriving, true);   // a failed or late read keeps what is shown
   assert.equal(heardFor(nextHeard(heard, "B", null, false), "B").arriving, false);  // another order starts from none
+});
+
+test("S24b cancelKind (web lib/kitchen.ts 29-36, d7bd130): who cancelled, from cancelled_by; an old row from its words", () => {
+  const c = (cancelledBy?: string, cancellationReason?: string, status = "cancelled") => ({ status, cancelledBy, cancellationReason }) as never;
+  assert.equal(cancelKind(c("customer", "We ran out of gas", "preparing")), null);   // not cancelled
+  assert.equal(cancelKind(c("customer", "anything")), "customer");
+  assert.equal(cancelKind(c("kitchen")), "declined");
+  assert.equal(cancelKind(c("admin")), "declined");
+  assert.equal(cancelKind(c("rider", "We ran out of gas")), "rider");
+  assert.equal(cancelKind(c(undefined, undefined)), "customer");                     // old rows: no words
+  assert.equal(cancelKind(c(undefined, "  cancelled by customer ")), "customer");     // the old customer text
+  assert.equal(cancelKind(c(undefined, "refused_at_door")), "rider");
+  assert.equal(cancelKind(c(undefined, "We ran out of paneer")), "declined");
+  assert.equal(declinedReason(c("admin")), "");                                     // GoServe's cancel with no words is still declined
+  assert.equal(declinedReason(c(undefined, "cancelled by customer")), null);
+  // the page: GoServe's own cancel says Cancelled, and with no words shows no empty quotes (web PlacedScreen.tsx 110, 151, 181-184)
+  const t = text(html({ status: "cancelled", cancelledBy: "admin" }, { times: { cancelled: "2026-12-01T20:04:00" } }));
+  assert.ok(t.includes("|Cancelled|") && t.includes("GoServe cancelled this order.") && t.includes("Cancelled 8:04 pm · 4 min after you ordered"));
+  assert.ok(!t.includes("Declined") && !t.includes("could not take") && !t.includes("“"));
+  const k = text(html({ status: "cancelled", cancelledBy: "kitchen", cancellationReason: "We ran out of paneer" }, {}));
+  assert.ok(k.includes("|Declined|") && k.includes("could not take this order.") && k.includes("“We ran out of paneer”"));
 });
