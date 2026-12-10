@@ -6,6 +6,7 @@
     "EXPO_PUBLIC_VAPID_PUBLIC_KEY": "set",
     "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "set",
     "GOOGLE_SERVICES_JSON_BASE64": "missing",
+    "GOOGLE_MAPS_ANDROID_KEY": "set",
     "E2E_CUSTOMER_EMAIL": "missing",
     "E2E_CUSTOMER_PASSWORD": "missing",
     "E2E_KITCHEN_EMAIL": "missing",
