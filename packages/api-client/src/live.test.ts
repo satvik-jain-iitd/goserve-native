@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, shownArea, watchMenu, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -167,4 +167,21 @@ test("S17f-3 shownArea (web lib/area.ts 36-40, d7bd130): an ok area past its hou
   const closed = { kind: "closed" as const, id: "k1", name: "Hauz Khas Kitchen", opens_at: null };
   assert.equal(shownArea(closed, at("12:00")), closed);
   assert.equal(shownArea(null, at("12:00")), null);
+});
+
+test("S17f-1 watchMenu (web lib/liveMenu.ts 6-15, d7bd130): the kitchen's row and its dishes, one channel; a change calls back; stop removes it", () => {
+  const ons: { event: string; table: string; filter: string }[] = [];
+  let name = "", subscribed = 0, removed: unknown = null, calls = 0;
+  const handlers: (() => void)[] = [];
+  const ch = { on: (_t: string, f: { event: string; table: string; filter: string }, cb: () => void) => { ons.push({ event: f.event, table: f.table, filter: f.filter }); handlers.push(cb); return ch; }, subscribe: () => { subscribed++; return ch; } };
+  const c = { channel: (n: string) => { name = n; return ch; }, removeChannel: async (x: unknown) => { removed = x; return "ok"; } };
+  const stop = watchMenu("k9", () => calls++, c as never);
+  assert.equal(name, "menu-k9");
+  assert.deepEqual(ons, [{ event: "UPDATE", table: "kitchens", filter: "id=eq.k9" }, { event: "*", table: "menu_items", filter: "kitchen_id=eq.k9" }]);
+  assert.equal(subscribed, 1);
+  handlers.forEach((h) => h());
+  assert.equal(calls, 2);
+  assert.equal(removed, null);
+  stop();
+  assert.equal(removed, ch);
 });

@@ -103,6 +103,16 @@ export async function loadMenu(fetchRows: () => Promise<Dish[]>, storage: KeyVal
   throw new Error(NO_INTERNET);
 }
 
+/** S17f-1, web lib/liveMenu.ts 6-15 (d7bd130, story 619): the kitchen's switch and hours (its row) and its dishes follow live.
+ *  Any change calls back; the caller reads again (one change often writes two rows: debounce there). Returns stop. */
+export function watchMenu(kitchenId: string, onChange: () => void, c: SupabaseClient = getClient()): () => void {
+  const channel = c.channel(`menu-${kitchenId}`)
+    .on("postgres_changes" as never, { event: "UPDATE", schema: "public", table: "kitchens", filter: `id=eq.${kitchenId}` } as never, onChange)
+    .on("postgres_changes" as never, { event: "*", schema: "public", table: "menu_items", filter: `kitchen_id=eq.${kitchenId}` } as never, onChange)
+    .subscribe();
+  return () => { void c.removeChannel(channel); };
+}
+
 // ---- which kitchen serves a place (web lib/hours.ts, lib/area.ts) ----
 
 type Hours = { open: boolean; active: boolean; opens_at?: string | null; closes_at?: string | null };
