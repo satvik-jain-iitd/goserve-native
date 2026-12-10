@@ -70,9 +70,18 @@ export type BubbleState = {
 /** yes: Android allows it; no: the rider has not turned it on yet; never: this phone cannot (Android Go), or not Android. */
 export type BubbleAllowed = "yes" | "no" | "never";
 
+/** Expo's bridge (expo-modules-core 58, FrontendConverter.cpp, AnyFrontendConvert) throws on a null or undefined inside an
+ *  object, and every card has one (FND-0167). So each one is left out, at any depth; Kotlin's BubbleState.of reads a
+ *  missing key as null. */
+const noNulls = (v: unknown): unknown =>
+  Array.isArray(v) ? v.filter((x) => x != null).map(noNulls)
+    : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x != null).map(([k, x]) => [k, noNulls(x)]))
+    : v;
+
 /** Show this state when GoServe is not on the screen; null takes the bubble away. */
 export function setDutyBubble(s: BubbleState | null, n: Native | null = native): void {
-  try { n?.setBubble?.(s as unknown as Record<string, unknown> | null); } catch { /* no bubble here */ }
+  try { n?.setBubble?.(s && (noNulls(s) as Record<string, unknown>)); }
+  catch (e) { console.warn("setDutyBubble:", e instanceof Error ? e.message : String(e)); }   // the message only: the state holds a phone number
 }
 export function bubbleAllowed(n: Native | null = native): BubbleAllowed {
   if (!n) return "never";   // the iPhone module answers "never" itself
