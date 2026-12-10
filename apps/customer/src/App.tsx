@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AppState, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
@@ -26,7 +26,7 @@ import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
-import { clearPlace, savePlace, storedOf } from "./lib/place";
+import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -73,14 +73,19 @@ const CustomerAppContent: React.FC = () => {
   // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
   // Step 3: "location"-> AreaScreen (Swiggy-style Map + Pin Dropper + 2.5km Geofence)
   // Step 4: "done"    -> HomeScreen (Final live pure veg menu)
+  // FND-0177 (S15c-2, web App.tsx 98 loadPlace): a live build reads the kept place once, at the start. With one, the setup
+  // was done on this phone: the menu opens on its pin, and its words and saved row come back. With none, the start is as
+  // before. Signed out, Welcome still comes first (the live gate below).
+  const [kept] = useState(() => (apiClient.live ? loadPlace() : null));
+  const [start] = useState(() => startOf(kept, getInitialOnboardingStep()));
   const [onboardingStep, setOnboardingStep] = useState<
     "welcome" | "alerts" | "location" | "pin_map" | "done"
-  >(getInitialOnboardingStep());
+  >(start.step);
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerName, setCustomerName] = useState<string>(apiClient.live ? "" : "Priya");   // FND-0176: no sample name in live (web App.tsx 144)
   const [signInName, setSignInName] = useState("");   // web App.tsx 147 (story 1417): the order takes it when the customer has no name
 
-  const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
+  const [pin, setPin] = useState<string | null>(start.pin ?? (start.step === "done" ? "800001" : null));
   // Live data (the test server, when the build has it): the sign-in and the menu's saved copy live in the app's saved
   // values, and the place decides the kitchen and its menu (web resolveArea). With the sample data both are no-ops.
   useState(() => apiClient.useStore(appStore()));
@@ -167,7 +172,7 @@ const CustomerAppContent: React.FC = () => {
   // The address flow (web App: saved, selectedId, pinMap, why, finding, settingUp). The saved rows live in memory only.
   // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
   const [saved, setSaved] = useState<SavedAddress[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(kept?.id ?? null);
   const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
   const [finding, setFinding] = useState(false);
@@ -227,7 +232,12 @@ const CustomerAppContent: React.FC = () => {
   // Web App.tsx 98 (story 1532, FND-0177): the place is kept on the phone on every change, so a restart can bring it back
   // (S15c). Its own effect: the one above runs only when the pin or the point moves, and the words or the saved row's id
   // (the server's id comes after a new row is made) can change without them.
+  // S15c-2: the kept place's words and point go back into the cart once, on mount. On that first render the cart is still
+  // empty, so the save waits one turn; else it would keep an empty place over the kept one.
+  const restoring = useRef(!!kept);
+  useEffect(() => { if (kept) setAddress(addressOf(kept, address)); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (restoring.current) { restoring.current = false; return; }
     if (apiClient.live && pin) savePlace(storedOf(pin, address, selectedId));
   }, [pin, address, selectedId]);
 

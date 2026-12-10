@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
 import { startAddress } from "../state/CartContext";
-import { addressOf, clearPlace, loadPlace, pointOf, savePlace, storedOf, type StoredPlace } from "./place";
+import { addressOf, clearPlace, loadPlace, pointOf, savePlace, startOf, storedOf, type StoredPlace } from "./place";
 
 const HOME: StoredPlace = { address: "C-4, Green Park Extension", pin: "110016", lat: 28.5677, lng: 77.2432, house: "C-4", landmark: "the park gate", confirmed: true, id: "h1" };
 
@@ -77,4 +77,12 @@ test("addressOf: the kept place goes back into the cart's address, and storedOf 
   for (const p of [HOME, none]) assert.deepEqual(storedOf(p.pin, addressOf(p, startAddress(true)), p.id), p, p.id ?? "no point");
   assert.deepEqual(addressOf(none, startAddress(true)).location, { latitude: 0, longitude: 0 }, "no point is the no-point 0,0");
   assert.equal(addressOf(HOME, startAddress(true)).label, "Other", "every other field is the base's");
+});
+
+// S15c-2: the start. A kept place means the setup was done on this phone: the menu opens on its pin.
+test("startOf: a kept place skips the setup and gives its pin; with none the step is as given and there is no pin", () => {
+  assert.deepEqual(startOf(HOME, "welcome"), { step: "done", pin: "110016" });
+  assert.deepEqual(startOf({ ...HOME, lat: null, lng: null, confirmed: false }, "welcome"), { step: "done", pin: "110016" }, "a place with no point still has its pin");
+  assert.deepEqual(startOf(null, "welcome"), { step: "welcome", pin: null });
+  assert.deepEqual(startOf(null, "pin_map"), { step: "pin_map", pin: null });
 });

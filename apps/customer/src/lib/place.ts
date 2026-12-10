@@ -52,3 +52,8 @@ export const addressOf = (p: StoredPlace, base: DeliveryAddress): DeliveryAddres
   ...base, houseNumber: p.house, streetName: p.address, landmark: p.landmark, pincode: p.pin,
   location: p.lat !== null && p.lng !== null ? { latitude: p.lat, longitude: p.lng } : { latitude: 0, longitude: 0 },
 });
+
+/** The first step and pin (S15c-2): a kept place means the setup was done on this phone, so the menu opens on its pin;
+ *  with none, the step is as given and there is no pin. */
+export const startOf = <S extends string>(kept: StoredPlace | null, step: S): { step: S | "done"; pin: string | null } =>
+  kept ? { step: "done", pin: kept.pin } : { step, pin: null };
