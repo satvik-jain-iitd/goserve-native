@@ -151,6 +151,17 @@ export const cardWords = (address: string | null): { name: string; rest: string 
   const parts = (address ?? "").split(",").map((p) => p.trim()).filter(Boolean);
   return parts.length === 0 ? { name: "Pin on the map", rest: "" } : { name: parts[0], rest: parts.slice(1).join(", ") };
 };
+/** Web lib/pinMap.ts stripsFor: the coloured lines on the pin card. The far line first (past 2 km from where the phone is,
+ *  never a distance: rule 30), then whether a kitchen serves the pin. At most two. `served` null: not known yet, no line. */
+export type Strip = { kind: "ready" | "warn" | "error"; text: string };
+export const FAR_FROM_PHONE_M = 2_000;
+export function pinStrips(o: { served: boolean | null; here: Place | null; pin: Place }): Strip[] {
+  const out: Strip[] = [];
+  if (o.here && distanceM(o.here, o.pin) > FAR_FROM_PHONE_M) out.push({ kind: "warn", text: "Far from your current location" });
+  if (o.served === true) out.push({ kind: "ready", text: "We deliver here" });
+  else if (o.served === false) out.push({ kind: "error", text: "Not in our area yet" });
+  return out.slice(0, 2);
+}
 /** What the rider reads: the house, a landmark as "near ...", then the words the pin gave. Empty parts are left out. */
 export const addressText = (house: string, landmark: string, words: string): string => {
   const near = landmark.trim().replace(/^near\s+(?=\S)/i, "").trim();

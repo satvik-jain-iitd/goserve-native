@@ -3,8 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PinMapScreen, DetailsSheet } from "./PinMapScreen";
-import { HUB, addressText, boxOf, cardWords, detailsReason, isPin, locLine, locWhy, lookAt } from "../lib/addresses";
+import { PinMapScreen, DetailsSheet, pinLayout, pinPoint } from "./PinMapScreen";
+import { HUB, addressText, boxOf, cardWords, detailsReason, isPin, locLine, locWhy, lookAt, pinStrips } from "../lib/addresses";
+import { ink } from "@goserve/design-system";
 
 const noop = () => {};
 const map = (props: Partial<React.ComponentProps<typeof PinMapScreen>> = {}) =>
@@ -13,18 +14,59 @@ const sheet = (props: Partial<React.ComponentProps<typeof DetailsSheet>> = {}) =
   renderToStaticMarkup(React.createElement(DetailsSheet, { pick: { at: HUB, words: { address: "Boring Road, Patna", pin: "800001" } }, onChange: noop, onSave: noop, ...props }));
 const FAR = { lat: 25.2, lng: 85.9 };   // well outside the kitchen's reach
 
-test("the pin step at the kitchen's place: the hint, the search bar, the card", () => {
+const text = (h: string) => h.replace(/<[^>]+>/g, "|");
+
+test("the pin step (web story 1500): the hint, the search bar, the card; no words until Confirm", () => {
   const h = map();
-  for (const w of ["Move the map to set the pin", "Search an area or address", "Current Location", "Boring Road", "Patna", "We deliver here", "Confirm &amp; proceed"]) assert.ok(h.includes(w), w);
+  const at = ["Move the map to set the pin", "Search an area or address", "Current Location", "Pin on the map", "We deliver here", "Confirm &amp; proceed", "© OpenStreetMap contributors"].map((w) => h.indexOf(w));
+  assert.ok(at.every((n) => n >= 0), String(at));
+  assert.ok(!h.includes("Boring Road"), "the words are looked up on Confirm, not at rest");
   assert.ok(!h.includes("Address details"), "the details wait for Confirm");
-  assert.ok(!h.includes("Delhi"));
+  assert.ok(!/\bkm\b/.test(text(h)), "never a distance (rule 30)");
 });
 
-test("a place with no words and no kitchen: says so, never a made-up address", () => {
-  const h = map({ center: FAR });
-  assert.ok(h.includes("Pin on the map"));
-  assert.ok(h.includes("Could not read the address, the pin still counts"));
-  assert.ok(h.includes("Not in our area yet") && !h.includes("We deliver here"));
+test("a place no kitchen serves: the red line; after Confirm's lookup with a real pin code, Invite the founders here", () => {
+  const before = map({ center: FAR });
+  assert.ok(before.includes("Not in our area yet") && !before.includes("We deliver here"));
+  assert.ok(before.includes("Confirm &amp; proceed") && !before.includes("Invite the founders here"));
+  const after = map({ center: FAR, onUnserved: noop, start: { words: { address: "Sample Garden Colony, Sampletown, Sample State", pin: "900001" } } });
+  for (const w of ["Sample Garden Colony", "Sampletown, Sample State", "Not in our area yet", "Invite the founders here"]) assert.ok(after.includes(w), w);
+  const noPin = map({ center: FAR, onUnserved: noop, start: { words: { address: "Somewhere", pin: null } } });
+  assert.ok(!noPin.includes("Invite the founders here"), "no pin code read: Confirm opens the details, as web");
+  const edit = map({ center: FAR, onUnserved: noop, edit: { label: "Home", address: "x", house: null, landmark: null }, lookup: () => ({ address: "Far Place", pin: "900001" }) });
+  assert.ok(!edit.includes("Invite the founders here"), "never when editing");
+});
+
+test("the lines on the card (web stripsFor): far from the phone first, then served; never more than two", () => {
+  const near = { lat: HUB.lat + 0.001, lng: HUB.lng };
+  assert.deepEqual(pinStrips({ served: true, here: null, pin: HUB }), [{ kind: "ready", text: "We deliver here" }]);
+  assert.deepEqual(pinStrips({ served: true, here: near, pin: HUB }).map((x) => x.kind), ["ready"]);
+  assert.deepEqual(pinStrips({ served: false, here: FAR, pin: HUB }), [{ kind: "warn", text: "Far from your current location" }, { kind: "error", text: "Not in our area yet" }]);
+  assert.deepEqual(pinStrips({ served: null, here: null, pin: HUB }), []);
+  const far = map({ center: FAR, here: HUB });
+  assert.ok(far.indexOf("Far from your current location") < far.indexOf("Not in our area yet"));
+});
+
+test("where the pin's point sits (web story 1392): the middle; raised over Current Location; the middle above the sheet", () => {
+  assert.equal(pinPoint({ height: 915, hereTop: 614, sheet: null }), 457.5);   // web pin-map: room enough
+  assert.equal(pinPoint({ height: 915, hereTop: null, sheet: null }), 457.5);
+  assert.equal(pinPoint({ height: 568, hereTop: 300, sheet: null }), 262);     // a short screen: 8 above Current Location's box
+  assert.equal(pinPoint({ height: 915, hereTop: 614, sheet: 518.5 }), 198.25); // web pin-details: the pin's tip at 198.5
+});
+
+test("web's numbers: the card, the strips, the sheet and the bar", () => {
+  const s = pinLayout(ink("day"));
+  assert.deepEqual([s.card.paddingVertical, s.card.paddingHorizontal, s.card.gap, s.card.borderRadius, s.card.left], [24, 20, 12, 16, 16]);
+  assert.deepEqual([s.here.height, s.here.paddingHorizontal, s.here.borderRadius, s.here.marginBottom], [48, 20, 10, 16]);
+  assert.deepEqual([s.back.width, s.search.height, s.top.gap], [48, 48, 12]);
+  assert.deepEqual([s.strip.paddingVertical, s.strip.paddingHorizontal, s.strip.borderRadius, s.strip.fontSize], [10, 12, 6, 14]);
+  assert.equal(s.ready.backgroundColor, ink("day").color.limeSoft);
+  assert.equal(s.warn.backgroundColor, ink("day").color.warmYellow);
+  assert.equal(s.error.backgroundColor, ink("day").color.mdError);
+  assert.deepEqual([s.sheetBody.gap, s.sheetBody.paddingTop, s.sheetBody.paddingHorizontal, s.sheet.borderTopLeftRadius], [16, 20, 16, 20]);
+  assert.deepEqual([s.field.gap, s.input.height, s.bar.height, s.reason.marginBottom], [6, 45.2, 44, 12]);
+  assert.equal(s.sheet.backgroundColor, ink("day").color.raised);
+  assert.equal(s.barOn.backgroundColor, ink("day").color.limeSoft);
 });
 
 test("Edit opens the filled details, with the kicker's row words", () => {
@@ -34,7 +76,7 @@ test("Edit opens the filled details, with the kicker's row words", () => {
   assert.ok(!h.includes("Move the map to set the pin"));
 });
 
-test("details, a new address: web's parts in web's order", () => {
+test("details, a new address: web's parts in web's order; the reason line only while Save sleeps", () => {
   const h = sheet();
   const at = ["Address details", "Boring Road", "Change", "House, street, colony, ward", "Landmark (optional)", "Save as", "Home", "Office", "Other", "Add your house or flat number.", "Save address"].map((w) => h.indexOf(w));
   assert.ok(at.every((n) => n >= 0), String(at));

@@ -262,6 +262,7 @@ const CustomerAppContent: React.FC = () => {
           onBack={() => setPinMap(null)}
           onSearch={(at) => { setPinMap({ ...pinMap, center: at }); setShowDeliverTo(true); }}
           onUnserved={(words) => { setAreaAsk("idle"); setNoKitchenAt(words); }}
+          here={here}
           onSave={saveAddress}
         />
       </View>
