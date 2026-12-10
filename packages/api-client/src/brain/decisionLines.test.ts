@@ -1,7 +1,8 @@
-// F2-S15: save a line (server function save_decision_line_v1, a proposal of F2-S23).
+// F2-S15: save a line (server function save_decision_line_v1, a proposal of F2-S23). F2-S24: read the lines of a day.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rowOfLine, saveDecisionLine } from "./decisionLines";
+import { lineOfRow, readDecisionLines, rowOfLine, saveDecisionLine, DECISION_LINE_COLS } from "./decisionLines";
+import { fakeDb, MISSING } from "./testFake";
 import type { DecisionLine } from "@goserve/brain";
 
 const ID = "promise:o-101:2026-12-11T07:00:00.000Z";
@@ -53,4 +54,29 @@ test("a network fault never stops the caller", async () => {
   wentOn = true;
   assert.equal(got, null);
   assert.equal(wentOn, true);
+});
+
+test("two rows come back as lines, with null fields left out", async () => {
+  const a = rowOfLine(line({ orderId: undefined }));
+  const b = rowOfLine(line({ id: "promise:o-102:2026-12-11T08:00:00.000Z", at: "2026-12-11T08:00:00.000Z", orderId: "o-102", outcome: { tookMin: 40 }, outcomeAt: "2026-12-11T08:40:00.000Z" }));
+  const lines = await readDecisionLines("2026-12-11", fakeDb({ decision_lines: { data: [a, b] } }).client);
+  assert.equal(lines?.length, 2);
+  const first = lines?.find((l) => l.id === ID);
+  for (const k of ["orderId", "shadow", "outcome", "outcomeAt"]) assert.equal(k in (first ?? {}), false, k);
+  assert.deepEqual(lineOfRow(b), line({ id: b.id, at: b.at, orderId: "o-102", outcome: { tookMin: 40 }, outcomeAt: "2026-12-11T08:40:00.000Z" }));
+});
+
+test("the read asks for one India day", async () => {
+  const db = fakeDb({ decision_lines: { data: [] } });
+  await readDecisionLines("2026-12-11", db.client);
+  assert.deepEqual(db.asked, ["decision_lines", `select ${DECISION_LINE_COLS}`, "at>=2026-12-11T00:00:00+05:30", "at<2026-12-12T00:00:00+05:30", "order at desc"]);
+});
+
+test("a missing table is no answer", async () => {
+  assert.equal(await readDecisionLines("2026-12-11", fakeDb({ decision_lines: { error: MISSING } }).client), null);
+  assert.equal(await readDecisionLines("2026-12-11", fakeDb({ decision_lines: { throws: true } }).client), null);
+});
+
+test("an empty day is an empty list", async () => {
+  assert.deepEqual(await readDecisionLines("2026-12-11", fakeDb({ decision_lines: { data: [] } }).client), []);
 });
