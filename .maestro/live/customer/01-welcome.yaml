@@ -25,3 +25,7 @@ appId: in.goserve.customer
     when:
       true: ${E2E_ON == '1'}
     file: sub/signin.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/order.yaml
