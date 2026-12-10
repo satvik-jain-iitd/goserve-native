@@ -3,7 +3,7 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
-import { loadAsked, markAsked } from "./alertsAsked";
+import { loadAsked, markAsked, readOff, writeOff } from "./alertsAsked";
 
 test("the ask is marked once under web's key and stays marked", () => {
   const store = memoryStore();
@@ -20,4 +20,19 @@ test("any other value is not asked; a store that throws is not asked and does no
   const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => {}, kind: "memory" } as never;
   assert.equal(loadAsked(broken), false);
   assert.doesNotThrow(() => markAsked(broken));
+});
+
+// FND-0171 (S10b): web lib/alerts.ts 13-15 (d7bd1305): "off" is the app's own word for this phone, kept as "1" under gs-alerts-off.
+test("readOff and writeOff: off is kept under web's key, on removes it; a blocked store is on and does not throw", () => {
+  const store = memoryStore();
+  assert.equal(readOff(store), false);
+  writeOff(true, store);
+  assert.equal(store.getItem("gs-alerts-off"), "1");
+  assert.equal(readOff(store), true);
+  writeOff(false, store);
+  assert.equal(store.getItem("gs-alerts-off"), null);
+  assert.equal(readOff(store), false);
+  const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); }, kind: "memory" } as never;
+  assert.equal(readOff(broken), false);
+  assert.doesNotThrow(() => { writeOff(true, broken); writeOff(false, broken); });
 });

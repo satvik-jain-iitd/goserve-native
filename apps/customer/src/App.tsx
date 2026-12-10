@@ -29,7 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
-import { loadAsked, markAsked } from "./lib/alertsAsked";
+import { loadAsked, markAsked, readOff, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -100,8 +100,9 @@ const CustomerAppContent: React.FC = () => {
   const [alertsNow, setAlertsNow] = useState<"ask" | "on" | "off" | "none">("ask");
   const [alertsError, setAlertsError] = useState<string | null>(null);
   const [pushToken, setPushToken] = useState<string | null>(null);
-  useEffect(() => { void alertsState().then((st) => setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask")); }, []);
+  useEffect(() => { void alertsState().then((st) => setAlertsNow(st === "on" ? (readOff() ? "ask" : "on") : st === "blocked" ? "off" : "ask")); }, []);   // FND-0171: turned off here stays off
   const turnOnAlerts = async (): Promise<boolean> => {
+    writeOff(false);   // web allowReminder: on clears the mark first
     const st = await askAlerts();
     setAlertsNow(st === "on" ? "on" : st === "blocked" ? "off" : "ask");
     if (st !== "on" || !apiClient.live) return st === "on";
@@ -113,6 +114,7 @@ const CustomerAppContent: React.FC = () => {
     setAlertsError(null);
     if (alertsNow !== "on") { if (!(await turnOnAlerts()) && alertsNow === "off") setAlertsError("Alerts are blocked on this phone. Allow notifications in the phone's settings."); return; }
     if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
+    writeOff(true);   // FND-0171: "off" is kept on the phone (web writeOff)
     setAlertsNow("ask");
   };
   const [signedEmail, setSignedEmail] = useState<string | null>(null);

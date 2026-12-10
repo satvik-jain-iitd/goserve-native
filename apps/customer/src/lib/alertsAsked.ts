@@ -10,3 +10,13 @@ export const loadAsked = (store: InkStore = appStore()): boolean => {
 export const markAsked = (store: InkStore = appStore()): void => {
   try { store.setItem(KEY, "1"); } catch { /* asked again next start */ }
 };
+
+// FND-0171 (S10b): web lib/alerts.ts 13-15 (d7bd1305). The app cannot take the phone's permission back, so "off" is the app's
+// own word for this phone: "1" under gs-alerts-off. On removes it. A blocked store keeps the choice for this start only.
+const OFF_KEY = "gs-alerts-off";
+export const readOff = (store: InkStore = appStore()): boolean => {
+  try { return store.getItem(OFF_KEY) === "1"; } catch { return false; }
+};
+export const writeOff = (off: boolean, store: InkStore = appStore()): void => {
+  try { if (off) store.setItem(OFF_KEY, "1"); else store.removeItem(OFF_KEY); } catch { /* this start only */ }
+};
