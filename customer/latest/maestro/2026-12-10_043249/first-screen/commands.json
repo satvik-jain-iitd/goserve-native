@@ -13,8 +13,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875754349,
-    "duration" : 1,
+    "timestamp" : 1796877315836,
+    "duration" : 0,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -41,8 +41,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875754351,
-    "duration" : 0,
+    "timestamp" : 1796877315839,
+    "duration" : 1,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -64,8 +64,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875754351,
-    "duration" : 5052,
+    "timestamp" : 1796877315840,
+    "duration" : 5770,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -91,8 +91,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1796875759404,
-    "duration" : 7117,
+    "timestamp" : 1796877321610,
+    "duration" : 7203,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -124,8 +124,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875767643,
-    "duration" : 2770,
+    "timestamp" : 1796877329414,
+    "duration" : 1687,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -149,8 +149,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875770414,
-    "duration" : 283,
+    "timestamp" : 1796877331102,
+    "duration" : 142,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -179,8 +179,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875770698,
-    "duration" : 143,
+    "timestamp" : 1796877331244,
+    "duration" : 103,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -204,8 +204,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1796875770845,
-    "duration" : 697,
+    "timestamp" : 1796877331349,
+    "duration" : 563,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {

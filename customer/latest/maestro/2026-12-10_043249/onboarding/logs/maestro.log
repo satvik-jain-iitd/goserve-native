@@ -1,0 +1,126 @@
+04:33:09.565 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+04:33:09.580 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+04:33:09.581 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+04:33:09.582 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+04:33:09.584 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.customer" with clear state RUNNING
+04:33:09.587 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state in.goserve.customer
+04:33:13.133 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.READ_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+04:33:13.511 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.WRITE_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+04:33:13.597 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.customer
+04:33:13.597 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.customer app during launch
+04:33:13.759 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.customer" with clear state COMPLETED
+04:33:13.760 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Wait" RUNNING
+04:33:21.115 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Wait
+04:33:21.865 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+04:33:21.872 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:22.699 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Wait" WARNED
+04:33:22.700 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue with Google" is visible RUNNING
+04:33:22.895 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue with Google" is visible COMPLETED
+04:33:22.896 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Continue with Google" RUNNING
+04:33:23.066 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Continue with Google, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[435,2492][933,2571], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=435, y=2492, width=498, height=79))
+04:33:24.445 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+04:33:24.461 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (684, 2531) using hierarchy based logic for wait
+04:33:26.967 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+04:33:26.968 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Continue with Google" COMPLETED
+04:33:26.968 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Get order alerts" is visible RUNNING
+04:33:27.207 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Get order alerts" is visible COMPLETED
+04:33:27.208 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Turn on alerts" is visible RUNNING
+04:33:27.570 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Turn on alerts" is visible COMPLETED
+04:33:27.573 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "I'll check the app myself" is visible RUNNING
+04:33:27.993 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "I'll check the app myself" is visible COMPLETED
+04:33:27.995 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+04:33:28.001 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 5000
+04:33:28.010 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+04:33:28.010 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:29.626 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+04:33:29.627 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:31.736 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+04:33:31.737 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 02-alerts-ask RUNNING
+04:33:31.741 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+04:33:31.741 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:32.520 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 02-alerts-ask COMPLETED
+04:33:32.520 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "I'll check the app myself" RUNNING
+04:33:32.848 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=I'll check the app myself, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[339,2288][896,2367], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=339, y=2288, width=557, height=79))
+04:33:34.415 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+04:33:34.418 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (617, 2327) using hierarchy based logic for wait
+04:33:36.084 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+04:33:36.084 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "I'll check the app myself" COMPLETED
+04:33:36.085 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Where does the food go?" is visible RUNNING
+04:33:36.700 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Where does the food go?" is visible COMPLETED
+04:33:36.705 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Use my current location" is visible RUNNING
+04:33:37.094 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Use my current location" is visible COMPLETED
+04:33:37.097 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Search for my address" is visible RUNNING
+04:33:37.501 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Search for my address" is visible COMPLETED
+04:33:37.504 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 03-first-open-ask RUNNING
+04:33:37.508 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+04:33:37.511 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:38.244 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 03-first-open-ask COMPLETED
+04:33:38.244 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Search for my address" RUNNING
+04:33:38.619 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Search for my address, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[358,2288][878,2367], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=358, y=2288, width=520, height=79))
+04:33:40.762 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+04:33:40.765 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (618, 2327) using hierarchy based logic for wait
+04:33:49.610 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+04:33:49.610 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Search for my address" COMPLETED
+04:33:49.610 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "No saved address yet" is visible RUNNING
+04:33:50.163 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "No saved address yet" is visible COMPLETED
+04:33:50.165 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 04-deliver-empty RUNNING
+04:33:50.167 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+04:33:50.168 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:33:50.964 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 04-deliver-empty COMPLETED
+04:33:50.964 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Add new address" RUNNING
+04:33:51.376 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Add new address, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[93,940][1143,1010], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=93, y=940, width=1050, height=70))
+04:33:52.881 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+04:33:52.884 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (618, 975) using hierarchy based logic for wait
+04:33:58.731 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+04:33:58.731 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Add new address" COMPLETED
+04:33:58.731 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Confirm & proceed" is visible RUNNING
+04:33:59.251 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Confirm & proceed" is visible COMPLETED
+04:33:59.251 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Move the map to set the pin" is visible RUNNING
+04:33:59.683 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Move the map to set the pin" is visible COMPLETED
+04:33:59.689 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 10000 ms RUNNING
+04:33:59.690 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 10000
+04:33:59.690 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+04:33:59.690 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:34:01.401 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+04:34:01.407 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:34:11.730 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 10000 ms COMPLETED
+04:34:11.731 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 05-pin-map RUNNING
+04:34:11.732 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+04:34:11.733 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+04:34:16.368 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 05-pin-map COMPLETED

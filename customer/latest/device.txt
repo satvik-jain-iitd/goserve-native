@@ -18,7 +18,7 @@ args: [-p, in.goserve.customer, -c, android.intent.category.LAUNCHER, 1]
 data="in.goserve.customer"
 data="android.intent.category.LAUNCHER"
 Events injected: 1
-## Network stats: elapsed time=1230ms (0ms mobile, 0ms wifi, 1230ms not connected)
+## Network stats: elapsed time=1290ms (0ms mobile, 0ms wifi, 1290ms not connected)
 --- wm
 Physical size: 1236x2745
 Physical density: 160
@@ -29,7 +29,7 @@ Override density: 480
 --- font scale
 null
 --- top activity
-    topResumedActivity=ActivityRecord{86fc u0 in.goserve.customer/.MainActivity t8}
-  ResumedActivity: ActivityRecord{86fc u0 in.goserve.customer/.MainActivity t8}
+    topResumedActivity=ActivityRecord{7105e76 u0 in.goserve.customer/.MainActivity t8}
+  ResumedActivity: ActivityRecord{7105e76 u0 in.goserve.customer/.MainActivity t8}
 --- picture
 /home/runner/work/_temp/shots/00-launch.png: PNG image data, 1236 x 2745, 8-bit/color RGBA, non-interlaced
