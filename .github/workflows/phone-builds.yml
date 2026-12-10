@@ -1,0 +1,148 @@
+# Phone builds: the four apps as APK files a real Android phone installs, for the owner's own phone test (doc "GoServe
+# Android: test on a phone and launch on Google Play", round 1). Live builds against the TEST server only: the build stops
+# if the address is not the test server (docs/parity/16-secrets.md). Signed with the React Native debug key (the SHA-1 the
+# four Google sign-in clients carry), so Google sign-in works; Play's own signing comes later, with the upload key.
+# Runs on a push to parity/port whose head commit says [phone], or by hand. The files go to a GitHub pre-release
+# "phone-<commit>" on this repo; nothing is kept in git.
+name: Phone builds (APK, test server)
+
+on:
+  push:
+    branches: [parity/port]
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - ".github/workflows/phone-builds.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phone-builds
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[phone]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer, kitchen, rider, admin-ops]
+    env:
+      APP: ${{ matrix.app }}
+      EXPO_PUBLIC_PARITY: "0"   # live: the app reads the test server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which settings this workflow can read (names only, never a value)
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_MAP_TILES: ${{ secrets.EXPO_PUBLIC_MAP_TILES }}
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.EXPO_PUBLIC_VAPID_PUBLIC_KEY }}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+        run: bash .github/scripts/check-settings.sh
+
+      - name: Only the test server
+        run: |
+          python3 - "$RUNNER_TEMP/shots/settings.json" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          print("server:", s["server"], "| key for this server:", s["key_is_for_this_server"], "| key role:", s["key_role"])
+          ok = s["server"] == "test" and s["key_is_for_this_server"] == "yes" and s["key_role"].startswith("anon")
+          sys.exit(0 if ok else 1)
+          PY
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: npm ci
+
+      - name: Firebase's file for push (when the owner has set it)
+        working-directory: apps/${{ env.APP }}
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then echo "Firebase file: not set, the app builds with no push"; exit 0; fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > google-services.json
+          if python3 - <<'PY'
+          import json, sys
+          pkg = json.load(open("app.json"))["expo"]["android"]["package"]
+          d = json.load(open("google-services.json"))
+          ids = [c["client_info"]["android_client_info"]["package_name"] for c in d.get("client", [])]
+          print("Firebase file: project", d["project_info"]["project_id"], "| lists", pkg, ":", pkg in ids)
+          sys.exit(0 if pkg in ids else 1)
+          PY
+          then echo "GOOGLE_SERVICES_FILE=./google-services.json" >> "$GITHUB_ENV"; else rm -f google-services.json; fi
+
+      - name: Generate the Android project (never kept in git)
+        working-directory: apps/${{ env.APP }}
+        env:
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+        run: npx expo prebuild --platform android --no-install
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Phones: 64-bit ARM, and 32-bit ARM for low-cost phones (many Android Go phones are 32-bit).
+      - name: Build the app for phones (release, with the JavaScript inside)
+        working-directory: apps/${{ env.APP }}/android
+        env:
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+
+      - name: Name the file
+        run: |
+          SHORT=$(git rev-parse --short=7 HEAD)
+          APK=$(ls apps/"$APP"/android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir -p out && cp "$APK" "out/goserve-${APP}-${SHORT}.apk"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.app }}
+          path: out/*.apk
+          retention-days: 14
+
+  release:
+    needs: apk
+    if: always() && needs.apk.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          path: apks
+          merge-multiple: true
+      - name: A pre-release with the APK files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l apks
+          ls apks/*.apk >/dev/null 2>&1 || { echo "no APK was built"; exit 1; }
+          SHORT=$(git rev-parse --short=7 HEAD)
+          cat > notes.md <<EOF
+          Phone builds of the four GoServe apps at ${SHORT}, for testing on a real Android phone.
+
+          - They talk to the TEST server only. Real customers and the production server are never touched.
+          - First uninstall the Play Store's GoServe customer app on the test phone: it has the same app id with Play's signature, so Android refuses to install over it.
+          - On the phone, open this page signed in to GitHub, tap an APK, and allow "Install unknown apps" for the browser when Android asks.
+          - Sign in with the test accounts. Passwords are never written here.
+          EOF
+          gh release create "phone-${SHORT}" apks/*.apk --prerelease --target "$GITHUB_SHA" --title "Phone builds ${SHORT} (test server)" --notes-file notes.md
