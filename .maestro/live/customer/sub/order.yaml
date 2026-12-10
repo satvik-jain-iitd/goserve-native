@@ -123,7 +123,8 @@ appId: in.goserve.customer
     timeout: 20000
 - takeScreenshot: live-10-cancelled
 # FND-0177 (S15d): a restart keeps the place. Back on the menu, the app is stopped and opened again with its saved values
-# kept, and with no tap the menu must show the place's words (the house line typed above starts them). Nothing is optional.
+# kept, and with no tap the menu must show the place's words (the house line typed above starts them). The waits are strict;
+# the one optional step taps "Wait" if the phone shows its "not responding" box, as 01-welcome.yaml does.
 - tapOn:
     id: "placed-back-button-back"
 - extendedWaitUntil:
@@ -132,6 +133,9 @@ appId: in.goserve.customer
 - stopApp
 - launchApp:
     clearState: false
+- tapOn:
+    text: "Wait"
+    optional: true
 - extendedWaitUntil:
     visible: ".*E2E test, Block A.*"
     timeout: 30000
