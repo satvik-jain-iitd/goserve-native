@@ -47,6 +47,10 @@ Do not add a map ID, Street View, Places or Directions to this key: those are bi
    - If the project already has other spend, a ₹1 budget on the whole project would email me at once: then filter it to the Maps SDK for Android service only, or ask me.
    - A budget only emails; it never stops the map.
    - If this fails, give me the clicks (Billing → Budgets & alerts → Create budget) and carry on. A failed budget must not stop the key.
+4b. **Keep it free (owner's ask, 10 Dec 2026).** Only the plain map is free without limit; inside the same SDK, Street View and maps loaded with a map ID are billed.
+   - In P's quotas for Maps SDK for Android, set the daily limit of Dynamic Street View, and of any limit that counts only maps loaded with a map ID, to 0. Do not cap the plain map loads. Use `gcloud beta quotas preferences create` (or `gcloud alpha services quota update`); if neither works, give me the clicks: Console → APIs & Services → Maps SDK for Android → Quotas & system limits.
+   - Keep the key on Maps SDK for Android only (step 7). Do not turn on any other Maps API for it, and do not make a map ID.
+   - Do not set up anything that switches billing off by itself: it would stop every paid service in P and leave the map blank.
 5. **Turn on the map:** `gcloud services enable maps-android-backend.googleapis.com apikeys.googleapis.com --project P`.
 6. **Read the apps' fingerprint.** The test builds in GitHub are signed with the debug key from Expo's app template. Read its SHA-1 in a temporary folder outside every repo:
    ```
@@ -80,6 +84,7 @@ One table:
 | Project id | |
 | Billing linked | yes / no (what I must do) |
 | Budget alert | yes, ₹1 (or what was set) / no (the clicks) |
+| Street View and map-ID quotas | 0 / not set (the clicks) |
 | Maps SDK for Android | on / off |
 | Key name and id (not the key) | |
 | Restrictions | the API; the two apps; the SHA-1 |
