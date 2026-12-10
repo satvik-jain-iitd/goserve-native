@@ -62,3 +62,7 @@ shipquick_latest/
 
 # Python caches of the ledger scripts
 __pycache__/
+
+# Firebase files, written by the Android workflow from a secret (never kept)
+google-services.json
+GoogleService-Info.plist

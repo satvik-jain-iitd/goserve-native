@@ -126,6 +126,25 @@ jobs:
         continue-on-error: true
         run: npm test && npm run typecheck
 
+      # Firebase's Android file (push, web story A7): written from the owner's secret next to app.json, for prebuild only when it
+      # lists this app (Google's build step fails on a file without it). Never kept in git; only the project and the yes/no print.
+      - name: Firebase's file for push (when the owner has set it)
+        working-directory: apps/${{ env.APP }}
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then echo "Firebase file: not set, the app builds with no push"; exit 0; fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > google-services.json
+          if python3 - <<'PY'
+          import json, sys
+          pkg = json.load(open("app.json"))["expo"]["android"]["package"]
+          d = json.load(open("google-services.json"))
+          ids = [c["client_info"]["android_client_info"]["package_name"] for c in d.get("client", [])]
+          print("Firebase file: project", d["project_info"]["project_id"], "| lists", pkg, ":", pkg in ids)
+          sys.exit(0 if pkg in ids else 1)
+          PY
+          then echo "GOOGLE_SERVICES_FILE=./google-services.json" >> "$GITHUB_ENV"; else rm -f google-services.json; fi
+
       # The Google Maps key (DEC-06) is read twice: by prebuild, which writes it into the Android project, and by the
       # build, which bundles the app's settings (extra.nativeMapAndroid) into the JavaScript. Without it in both, the
       # app keeps the tile map. The key never leaves the runner: the app file is not kept.
