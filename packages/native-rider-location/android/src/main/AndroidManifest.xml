@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Only the rider app lists this package, so only the rider app declares a location service (build guide A10).
+       No background-location permission: the service starts while the app is in front, which "while in use" covers. -->
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <application>
+    <!-- stopWithTask: closing the app from the recent apps ends the sharing, as closing web's tab does. -->
+    <service
+      android:name="expo.modules.goserveriderlocation.RiderLocationService"
+      android:exported="false"
+      android:foregroundServiceType="location"
+      android:stopWithTask="true" />
+  </application>
+</manifest>

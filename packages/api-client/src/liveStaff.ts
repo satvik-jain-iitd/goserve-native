@@ -109,6 +109,18 @@ export async function setRiderOnline(userId: string, online: boolean, c: Pick<Su
 export async function sendLocation(lat: number, lng: number, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<boolean> {
   return !(await c.rpc("rider_ping", { p_lat: lat, p_lng: lng })).error;
 }
+/** DEC-20: the rider's sign-in token for the phone's own place service (a fresh one when the service asks), null when signed out. */
+export async function riderToken(fresh = false, c: Pick<SupabaseClient, "auth"> = getClient()): Promise<string | null> {
+  try {
+    const { data } = fresh ? await c.auth.refreshSession() : await c.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch { return null; }
+}
+/** Every new token the app's sign-in gets (refreshed while the app is in front), for the place service. Returns a stop. */
+export function watchRiderToken(onToken: (t: string) => void, c: Pick<SupabaseClient, "auth"> = getClient()): () => void {
+  const { data } = c.auth.onAuthStateChange((event, session) => { if (session?.access_token && (event === "TOKEN_REFRESHED" || event === "SIGNED_IN")) onToken(session.access_token); });
+  return () => data.subscription.unsubscribe();
+}
 export type RiderDoor = { status: "signed_out" } | { status: "not_rider"; hasPassword: boolean } | { status: "rider"; userId: string; row: RiderRow };
 /** Web RiderGate: R1 when no Google sign-in yet, R2 when the account is not on the rider list, else the rider. */
 export async function riderDoor(): Promise<RiderDoor> {

@@ -1,0 +1,11 @@
+{
+  "name": "@goserve/native-rider-location",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The rider's place while online, read and sent by the phone's own foreground service (DEC-20), so it goes on with the screen off. Sends web's rider_ping every 10 s, as web's RiderGate does from the page.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  }
+}

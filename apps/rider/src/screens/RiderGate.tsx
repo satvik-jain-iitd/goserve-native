@@ -1,13 +1,13 @@
 // The rider app's door and duty switch.
 // Port of GoServe web origin/main (ac13c7ab):app/src/screens/RiderGate.tsx (boards R1, R2). States and words are web's.
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiClient, googleWebClientId, liveAuth, liveStaff, realtimeBus } from "@goserve/api-client";
 import { askGoogle } from "@goserve/native-google";
-import { watchPlace } from "@goserve/shared-utils";
+import { shareDutyPlace } from "../lib/dutyPlace";
 import Svg, { Path } from "react-native-svg";
 
 export type RiderGateState = {
@@ -111,16 +111,19 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   }, [live, tries]);
 
   // Web RiderGate (story A5, 1497, 1686): while online, the place is sent at once the first time and then every 10 s (the last
-  // place again when the phone gives no new one); a refusal shows the location line.
+  // place again when the phone gives no new one); a refusal shows the location line. On Android the phone's own service does it
+  // (DEC-20), so it goes on with the screen off. Story 1497: after a refusal, coming back to the front (from the phone's
+  // settings) tries again, so an allowed location is picked up with no restart.
+  const [front, setFront] = useState(0);
+  useEffect(() => {
+    if (!live || !locOff) return;
+    const sub = AppState.addEventListener("change", (s) => { if (s === "active") setFront((n) => n + 1); });
+    return () => sub.remove();
+  }, [live, locOff]);
   useEffect(() => {
     if (!live || !isOnline) { setLocOff(false); return; }
-    let lastSent: number | null = null;
-    let last: { lat: number; lng: number } | null = null;
-    const send = () => { if (!last || !liveStaff.shouldSendLocation(lastSent, Date.now())) return; lastSent = Date.now(); void liveStaff.sendLocation(last.lat, last.lng); };
-    const stop = watchPlace((p) => { setLocOff(false); last = { lat: p.lat, lng: p.lng }; send(); }, (denied) => { last = null; if (denied) setLocOff(true); });
-    const again = setInterval(send, 1_000);
-    return () => { stop(); clearInterval(again); };
-  }, [live, isOnline]);
+    return shareDutyPlace({ spot: () => setLocOff(false), off: (denied) => { if (denied) setLocOff(true); } });
+  }, [live, isOnline, front]);
 
   useEffect(() => {
     if (live || !isOnline) return;

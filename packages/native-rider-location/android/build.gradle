@@ -1,0 +1,19 @@
+// The rider's place while online: a foreground service of type location (DEC-20, build guide section 3, A9 and A10).
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'in.goserve'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.goserveriderlocation"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  implementation 'androidx.core:core-ktx:1.13.1'
+  implementation 'com.google.android.gms:play-services-location:21.3.0'
+}
