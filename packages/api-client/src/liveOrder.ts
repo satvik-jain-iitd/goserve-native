@@ -77,6 +77,10 @@ export function placeLine(code: string, message: string, opensAt?: string | null
 }
 
 export class PlaceError extends Error { constructor(message: string, public code: string) { super(message); } }
+/** FND-0189, web App.tsx 769-790 and lib/orders.ts 69-71 (d7bd1305): a refused staff step shows the server's own line (or the
+ *  no-internet line); already_done means an earlier tap went through, so it is no error (null). Anything else: web's general line. */
+export const refusalLine = (e: unknown): string | null =>
+  e instanceof PlaceError && e.code === "already_done" ? null : e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.";
 export class PriceChanged extends Error { constructor(public quote: Quote) { super(PRICE_CHANGED_LINE); } }
 
 // ---- the profile the kitchen and the rider read (web lib/profile.ts) ----

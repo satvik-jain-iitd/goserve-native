@@ -3,7 +3,7 @@
 // changeStatus and declineOrder (POST /order-actions with the signed-in user's own token; staff keep the server's line).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ensureSession, getClient, server, serverFetch } from "./live";
-import { NO_INTERNET, PlaceError, type PlacedOrder } from "./liveOrder";
+import { NO_INTERNET, PlaceError, refusalLine, type PlacedOrder } from "./liveOrder";
 
 export const HAS_PASSWORD = "This account also has a GoServe password. Staff sign in with Google only. Ask the owner.";
 
@@ -250,4 +250,15 @@ export async function fetchKitchenCard(kitchenId: string, c: Pick<SupabaseClient
 export async function fetchOnlyKitchen(c: Pick<SupabaseClient, "from"> = getClient()): Promise<KitchenCardRow | null> {
   const { data, error } = await c.from("kitchens").select(KITCHEN_COLS).eq("active", true).eq("synthetic", false).limit(2);
   return !error && data?.length === 1 ? (data[0] as KitchenCardRow) : null;
+}
+/** Web story 1794 (App.tsx 784-787): a rider's tap made a moment before the admin cancelled gets the true line, never a code. */
+export const ADMIN_CANCELLED = "This order was cancelled.";
+export async function riderRefusalLine(orderId: string, e: unknown, c: Pick<SupabaseClient, "from"> = getClient()): Promise<string | null> {
+  const line = refusalLine(e);
+  if (line === null) return null;
+  try {
+    const { data } = await c.from("orders").select("id,status,cancelled_by").eq("id", orderId);
+    const row = (data as { id: string; status: string; cancelled_by: string | null }[] | null)?.find((r) => r.id === orderId);
+    return row?.status === "cancelled" && row.cancelled_by === "admin" ? ADMIN_CANCELLED : line;
+  } catch { return line; }
 }

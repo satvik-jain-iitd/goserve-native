@@ -103,10 +103,7 @@ export const cashByRider = (today: Order[], all: Order[], handed: Set<string>): 
 };
 
 /** Today shows "19:00"; an order of another day shows "29 Nov 19:00". */
-/** FND-0189 (S20a), web App.tsx 769-790 and lib/orders.ts 69-71 (d7bd1305): a refused step shows the server's own line (or the
- *  no-internet line); already_done means an earlier tap went through, so it is no error (null). Anything else: web's general line. */
-export const refusalLine = (e: unknown): string | null =>
-  e instanceof liveOrder.PlaceError && e.code === "already_done" ? null : e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.";
+const { refusalLine } = liveOrder;   // FND-0189: one rule for kitchen and rider
 
 export const ticketTime = (iso: string, now: number = Date.now()): string => {
   const d = new Date(iso);

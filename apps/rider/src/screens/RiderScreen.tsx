@@ -9,7 +9,7 @@ import {
   type InkTab, type InkTokens,
 } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
-import { liveCodes, liveStaff, apiClient, realtimeBus } from "@goserve/api-client";
+import { liveCodes, liveOrder, liveStaff, apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
@@ -231,8 +231,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       await run();
       await load();
       return true;
-    } catch {
-      setError("Could not save. Try again.");
+    } catch (e) {
+      // FND-0189 (S20b): the server's own line; already done is a tap that went through; an admin cancel gets web's true line.
+      const line = apiClient.live ? await liveStaff.riderRefusalLine(o.id, e) : liveOrder.refusalLine(e);
+      if (line === null) { await load(); return true; }
+      if (line === liveStaff.ADMIN_CANCELLED) await load();   // the cancelled order leaves the jobs
+      setError(line);
       return false;
     } finally {
       setBusyId(null);

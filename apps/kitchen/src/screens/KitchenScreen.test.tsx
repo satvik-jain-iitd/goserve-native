@@ -11,7 +11,7 @@ require.cache[modalPath]!.exports = { __esModule: true, default: ({ visible, chi
 // A require, not an import: imports run first, before the Modal stub above is in place.
 const {
   KitchenScreen, webStatus, nextStep, staffLabel, newTickets, cookingTickets, readyTickets,
-  cancelLine, justCancelled, to24h, outsideHours, deliveredToday, cashByRider, ticketTime, refusalLine,
+  cancelLine, justCancelled, to24h, outsideHours, deliveredToday, cashByRider, ticketTime,
 } = require("./KitchenScreen") as typeof import("./KitchenScreen");
 import { KitchenGateState } from "./KitchenGate";
 
@@ -268,16 +268,4 @@ test("kitchen: web's numbers (states kitchen-empty, kitchen-new, kitchen-cooking
   const blocked = renderToStaticMarkup(React.createElement(KitchenScreen, { gate, initialOrders: [], alerts: "blocked" }));
   assert.match(blocked, /Alerts are blocked on this phone\. Allow notifications in the phone&#x27;s settings\./);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(KitchenScreen, { gate, initialOrders: [] })), /Alerts are/, "no state known: no band");
-});
-
-// FND-0189 (S20a): web App.tsx 769-790 and lib/orders.ts 69-71 (d7bd1305): a refused step shows the server's own line; a second
-// tap the server calls already_done is a success; anything that is not an Error gets web's general line.
-test("refusalLine: the server's own line; already done is no error; else web's general line", () => {
-  const { liveOrder } = require("@goserve/api-client");
-  assert.equal(refusalLine(new liveOrder.PlaceError("Only the kitchen can mark this ready.", "not_allowed")), "Only the kitchen can mark this ready.");
-  assert.equal(refusalLine(new liveOrder.PlaceError("No internet. Check your internet and try again.", "network")), "No internet. Check your internet and try again.");
-  assert.equal(refusalLine(new liveOrder.PlaceError("Already done.", "already_done")), null);
-  assert.equal(refusalLine(new Error("Something went wrong. Please try again.")), "Something went wrong. Please try again.");
-  assert.equal(refusalLine("boom"), "Something went wrong. Please try again.");
-  assert.equal(refusalLine(new Error("")), "Something went wrong. Please try again.");
 });

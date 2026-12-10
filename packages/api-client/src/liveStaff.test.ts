@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSessionIn, useFetch, useServer, type KeyValue } from "./live";
 import { PlaceError } from "./liveOrder";
-import { changeStatus, declineOrder, kitchenRow } from "./liveStaff";
+import { ADMIN_CANCELLED, changeStatus, declineOrder, kitchenRow, riderRefusalLine } from "./liveStaff";
+import { refusalLine } from "./liveOrder";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 useServer("https://tmxyiz-test.example", "anon"); keepSessionIn(mem());
@@ -119,4 +120,20 @@ test("feedback (web story S-B, 2004): a note with no network is kept and sent la
   assert.equal(await flushQueue(async () => { sent++; }, s), 0);
   assert.equal(sent, 2);
   assert.equal(m.has("gs-feedback-queue"), false);
+});
+
+test("FND-0189 (S20b): one refusal rule for both apps; the rider sees web's true line when the admin cancelled a moment before", async () => {
+  assert.equal(refusalLine(new PlaceError("Only the kitchen can mark this ready.", "not_allowed")), "Only the kitchen can mark this ready.");
+  assert.equal(refusalLine(new PlaceError("Already done.", "already_done")), null);
+  assert.equal(refusalLine(new Error("")), "Something went wrong. Please try again.");
+  assert.equal(refusalLine("boom"), "Something went wrong. Please try again.");
+  const row = (r: unknown) => ({ from: () => ({ select: () => ({ eq: async () => ({ data: r ? [r] : [], error: null }) }) }) });
+  const refused = new PlaceError("This order is no longer on the way.", "bad_state");
+  assert.equal(await riderRefusalLine("o1", refused, row({ id: "o1", status: "cancelled", cancelled_by: "admin" }) as never), ADMIN_CANCELLED);
+  assert.equal(ADMIN_CANCELLED, "This order was cancelled.");
+  assert.equal(await riderRefusalLine("o1", refused, row({ id: "o1", status: "cancelled", cancelled_by: "kitchen" }) as never), "This order is no longer on the way.");
+  assert.equal(await riderRefusalLine("o1", refused, row(null) as never), "This order is no longer on the way.");
+  assert.equal(await riderRefusalLine("o1", new PlaceError("Already done.", "already_done"), row({ id: "o1", status: "cancelled", cancelled_by: "admin" }) as never), null);
+  const broken = { from: () => ({ select: () => ({ eq: async () => { throw new Error("net"); } }) }) };
+  assert.equal(await riderRefusalLine("o1", refused, broken as never), "This order is no longer on the way.");
 });
