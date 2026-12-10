@@ -9,6 +9,7 @@
 > Task :react-native-mmkv:stripReleaseDebugSymbols
 > Task :react-native-mmkv:copyReleaseJniLibsProjectAndLocalJars
 > Task :react-native-mmkv:extractDeepLinksForAarRelease
+> Task :app:minifyReleaseWithR8
 > Task :react-native-mmkv:extractReleaseAnnotations
 > Task :react-native-mmkv:mergeReleaseConsumerProguardFiles
 > Task :react-native-mmkv:mergeReleaseJavaResource
@@ -115,7 +116,6 @@
 > Task :react-native-svg:writeReleaseLintModelMetadata
 > Task :react-native-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-webview:writeReleaseLintModelMetadata
-> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
 > Task :expo:generateReleaseLintVitalModel
 > Task :expo-constants:generateReleaseLintVitalModel
@@ -186,7 +186,7 @@ To disable this warning, set 'org.gradle.daemon.performance.disable-logging=true
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796861062660.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796862368353.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 15m 19s
+BUILD SUCCESSFUL in 15m 1s
 509 actionable tasks: 509 executed
