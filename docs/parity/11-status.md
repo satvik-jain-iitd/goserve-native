@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `19f66cc` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `1d607c9` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -16,7 +16,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 |---|---|---|---|---|---|---|---|---|
 | All items | 873 | 17 | 93 | 0 | 2 | 148 | 0 | 1 |
 
-**Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
+**Native-only items** (in native, with no source in web; not part of the counts above): 47. ORPHAN 47.
 
 ## By kind
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 136. Closed: 9. Superseded: 16.
+Open: 138. Closed: 9. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 66 | 18 | 0 |
+| Open | 52 | 67 | 19 | 0 |
 
-By cause: UPSTREAM 50, BEHAVIOUR 38, CAPABILITY 33, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: UPSTREAM 50, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, TOKEN 3, ORPHAN 2, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 113, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 115, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 113, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 45 (BUILT 44, VERIFIED 1). Checks on Android: 11.
+Work items: 47 (BUILT 46, VERIFIED 1). Checks on Android: 13.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -126,6 +126,8 @@ Work items: 45 (BUILT 44, VERIFIED 1). Checks on Android: 11.
 | WRK-0043 | data | port web's staff gates, order steps, codes, rider settings and lib/admin.ts (city, menu, people, orders, numbers, settings) into packages/api-client (liveStaff, liveAdmin, liveCodes); each app reads them when the build has the server and is not a picture build | REQ-02 | BUILT | 335eba1 f5d8b34 65e2295 c358fb9 1c7151e e03a842 19f66cc | Staff sign in with Google only, as on web (WRK-0044). Not proved on a phone yet: it needs the Android Google clients (prompt google-signin-android-clients-prompt.md) or a staff test account. |
 | WRK-0044 | capability | packages/native-google: Kotlin, Android's Credential Manager, port of web's Play app shell (W6, ADR-029); the iPhone side answers noservices until its build; liveAuth.googleSignIn ports web's googleInApp | REQ-03 | BUILT | 58b37be | Compiles in the next Android build. Works only once the four Android OAuth clients exist (owner prompt). |
 | WRK-0045 | rig | android-shots.yml: mode live ([live] or by hand) builds against the test server with its own flows (.maestro/live) and pictures (<app>/live-latest); the report is scrubbed of the test account | REQ-02 | BUILT | 744ed2c | First live run queued behind the staff pictures. |
+| WRK-0046 | capability | Alerts: the phone's permission asked at web's moment, the device token registered and forgotten (livePush); You: sign out and delete account by web's calls. packages/native-order-card: Kotlin, port of web's Play app shell (OrderNotificationHelper, OrderStage, its layout and icon); the iPhone side draws nothing until its Live Activity | REQ-03 | BUILT | 7b3e251; 16b7413 | The card is drawn from the app while an order is on screen; drawn with the app closed only once push works (Firebase, owner). |
+| WRK-0047 | capability | packages/native-rider-location: a Kotlin foreground service of type location that reads the place (fused location, high accuracy, 10 s) and sends web's rider_ping itself with web's rules; the rider's token handed in by the app, a new one asked for before it ends; apps/rider/src/lib/dutyPlace.ts chooses the service on Android and the screen's watch elsewhere; web story 1497's retry on coming back to the front | REQ-03 | BUILT | 1d607c9 | To prove on a phone: online with the screen off for 15 minutes, places keep arriving every 10 s; then on a budget Xiaomi or Realme with its battery saver (build guide A9). |
 
 ## Decisions for the owner
 
@@ -172,9 +174,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 89 | 2026-12-10 | agent | Builder | The cancel, feedback and door code sheets (WRK-0040, `e4cd889`): three web states captured that web's own list lacks, and the sheets rebuilt from web's numbers on the shared sheet with its glass. Previews 0.16 to 0.20%. New: FND-0159 (feedback kept offline, with the api); FND-0098 and FND-0099 superseded. GoBottomSheet removed (unused). The old sign-in sheet behind You's Continue with Google is a stand-in web does not have (web goes to Google): left until Google sign-in is built. 385 of 385 tests pass. | `apps/customer/src/screens/CancelSheet.tsx`, `apps/customer/src/screens/FeedbackSheet.tsx`, `apps/rider/src/screens/DoorCodeSheet.tsx` |
-| 90 | 2026-12-10 | agent | Builder | The kitchen, rider and admin apps get Android pictures (WRK-0041, `3eb89a8`): their states live in the apps (src/parity.tsx) and the previews take them from there, so both draw the same; a parity build opens a state with a link; three flows (8, 13 and 15 pictures); the workflow photographs the apps a commit message names in [shots: ...], else the customer app, to keep the Actions allowance. The staff apps now have the theme and motion wrappers too. | `apps/*/src/parity.tsx`, `.maestro/`, `.github/workflows/android-shots.yml` |
 | 91 | 2026-12-10 | agent | Builder | The customer app reads the test server (WRK-0042, `d011a91` to `0ce42c4`): kitchen and menu by place, door methods, sign-in by phone code or email with the admin's switches, the server's price on the Bill with its no-price and loading states (two web states captured and built), and Place order. Sample data stays for pictures. Placing for real waits on a signed-in test account |
 | 92 | 2026-12-10 | agent | Checker | The first live check against the test server (VER-0010, run 48487964641): every customer read answered (kitchens, menu, price, switches, door methods, fee); the support number needs a sign-in, as on web. Orders: the list, live updates and cancel ported (`ebee9ad`) |
 | 93 | 2026-12-10 | agent | Builder, Checker | The staff apps on the test server (`335eba1` kitchen, `f5d8b34` rider, `65e2295` admin) and the first native module, Google sign-in (`58b37be`). The admin app's Android pictures read for the first time (VER-0011): all 14 states match web; two small findings (FND-0160, FND-0161) |
 | 94 | 2026-12-10 | agent | Builder | Hand-over codes, the rider's door steps and settings, saved addresses, step times, feedback kept offline, admin city and orders on the test server (WRK-0042, WRK-0043). A live mode for the Android rig (WRK-0045). The kitchen's Android flow stopped at kitchen-new: the screen's first read replaced the given list on a phone; fixed (`67c22ff`) |
+| 95 | 2026-12-10 | agent | Builder, Checker | Order alerts, sign out and delete account, and the live order card on Android's shade (WRK-0046, `7b3e251`, `16b7413`). The first live Android run (VER-0013): the customer app built against the test server opens on the welcome with all three sign-in ways; the Google module compiles. The MOM design system proposal and its web prompt (`6d06837`) for the owner |
+| 96 | 2026-12-10 | agent | Builder | The rider's place from the phone's own service (WRK-0047, `1d607c9`, DEC-20): a Kotlin foreground service sends web's rider_ping every 10 s with the screen off, with web's rules; the app keeps the sign-in and hands in each token. Web's retry on coming back to the front was missing; added (FND-0162). The notice while online is native-only (FND-0163). 420 of 420 tests pass |

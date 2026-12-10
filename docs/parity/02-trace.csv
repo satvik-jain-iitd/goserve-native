@@ -1111,7 +1111,7 @@ AST-icons/rider-maskable-512.png,AST,map,,UNOBSERVED,,,,,,
 CAP-render,CAP,map,apps/customer/package.json:1; apps/customer/src/components/LeafletMap.native.tsx:1,DIFFERS,,FND-0013,,E3: 04-functions.csv (CAP-render),2026-12-09,state WEBVIEW
 CAP-map,CAP,map,apps/customer/src/components/leafletHtml.ts:7; apps/customer/src/components/LeafletMap.native.tsx:4; apps/customer/src/components/LeafletMap.tsx:4,DIFFERS,,FND-0014,DEC-06,E3: 04-functions.csv (CAP-map),2026-12-09,state WEBVIEW
 CAP-place-search,CAP,map,apps/customer/src/lib/geo.ts:3; apps/customer/src/App.tsx:2; apps/customer/src/lib/addresses.ts:2,DIFFERS,,FND-0015,,E3: 04-functions.csv (CAP-place-search),2026-12-09,state MOCK
-CAP-location,CAP,map,apps/customer/src/lib/addresses.ts:6; apps/rider/src/screens/RiderScreen.tsx:5; apps/rider/src/screens/RiderGate.tsx:3,DIFFERS,,FND-0016,DEC-20,E3: 04-functions.csv (CAP-location),2026-12-09,state PARTIAL
+CAP-location,CAP,map,apps/customer/src/lib/addresses.ts:6; apps/rider/src/lib/dutyPlace.ts; packages/native-rider-location,DIFFERS,,FND-0016; FND-0162,DEC-20,E3: 04-functions.csv (CAP-location),2026-12-10,"state PARTIAL; rider service built (WRK-0047), not yet seen on a phone"
 CAP-push,CAP,map,,MISSING,,FND-0017,,E3: 04-functions.csv (CAP-push),2026-12-09,state MISSING
 CAP-auth,CAP,map,,DIFFERS,,FND-0018,,E3: 04-functions.csv (CAP-auth),2026-12-09,state MOCK
 CAP-data,CAP,map,apps/rider/src/screens/RiderScreen.tsx:7; apps/customer/src/screens/HomeScreen.tsx:5; apps/customer/src/screens/BillScreen.tsx:4,DIFFERS,,FND-0019,,E3: 04-functions.csv (CAP-data),2026-12-09,state MOCK
@@ -1179,3 +1179,4 @@ NAT-TOK-type.tiny,NAT,map,packages/design-system/src/typography.ts (type.tiny),O
 NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.monoPrice),ORPHAN,,FND-0005,,E3: 05-tokens.csv; E2: evidence/web/62d2cf4/tokens.json,2026-12-09,"native-only token, part of the old hand-typed set"
 NAT-legacy-tokens,NAT,map,packages/design-system/src/tokens.ts,ORPHAN,,FND-0118,,E3: 05-tokens.csv,2026-12-09,"the old hand-typed token set, still read by the screens"
 NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native 20176d7,2026-12-09,"the older font roles and type scale, still read by the screens"
+NAT-rider-duty-note,NAT,map,packages/native-rider-location (RiderLocationService.note); apps/rider/src/lib/dutyPlace.ts (DUTY_NOTE),ORPHAN,,FND-0163,DEC-20,E3: code at native 1d607c9,2026-12-10,native-only: the Android notice while the rider shares the place
