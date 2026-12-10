@@ -4,6 +4,8 @@ Written 9 Dec 2026 for Satvik (REQ-14). It is set beside the earlier guide in `d
 
 The project today: Expo SDK 58, React Native 0.88, four apps (customer, kitchen, rider, admin) in one monorepo.
 
+**Changed on 10 Dec 2026 (DEC-27):** no iPhone app until Android has launched and has its users. The iPhone rows below stay as the plan for later; until then only Android is built and checked.
+
 **Decided by Satvik on 9 Dec 2026, after this guide was first written:** iPhone is in scope now (DEC-08), and the five extra Kotlin abilities are wanted now, with their screens (DEC-20). Section 4 below is the order with those two decisions applied.
 
 How to read the proof marks: **(S)** checked today against the source listed in section 8. **(R)** measured in this repo. **(K)** long-known platform behaviour, not re-checked today; confirm on a device.

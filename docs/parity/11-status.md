@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `ca7daff` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `ed3be20` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -161,7 +161,7 @@ Nothing.
 3. Foundations left: F3 shared parts (button, sheet, field, from web's `ui/`), F4 the app frame (Day and Night switch, bars, insets, Back), F5 parity mode, F6 the Android rig.
 4. The Android rig is approved (DEC-09) and pushed; nothing is MATCHED until its first pictures are compared.
 5. Read the first report of the Android rig: `git fetch origin parity/android-shots`, then `customer/latest/run.json`, `device.txt`, the pictures. Fix what the first run shows.
-6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. The app id is decided (DEC-05) and applied. Needed from the owner: run the secrets prompt (`prompts/github-secrets-setup-prompt.md`), and add the three missing Android apps and the four iPhone apps to the Firebase project.
+6. Decided 9 Dec 2026: iPhone is in scope now (DEC-08; **paused 10 Dec 2026 by DEC-27: Android first, iPhone after its launch and users**) and the five Kotlin abilities are built with their screens (DEC-20). Order: `docs/architecture/react-native-build-guide.md`, section 4. The app id is decided (DEC-05) and applied. Needed from the owner: run the secrets prompt (`prompts/github-secrets-setup-prompt.md`), and add the three missing Android apps and the four iPhone apps to the Firebase project.
 
 ## Now (10 Dec 2026, after the third screen and the first Android picture)
 
@@ -177,9 +177,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 93 | 2026-12-10 | agent | Builder, Checker | The staff apps on the test server (`335eba1` kitchen, `f5d8b34` rider, `65e2295` admin) and the first native module, Google sign-in (`58b37be`). The admin app's Android pictures read for the first time (VER-0011): all 14 states match web; two small findings (FND-0160, FND-0161) |
 | 94 | 2026-12-10 | agent | Builder | Hand-over codes, the rider's door steps and settings, saved addresses, step times, feedback kept offline, admin city and orders on the test server (WRK-0042, WRK-0043). A live mode for the Android rig (WRK-0045). The kitchen's Android flow stopped at kitchen-new: the screen's first read replaced the given list on a phone; fixed (`67c22ff`) |
 | 95 | 2026-12-10 | agent | Builder, Checker | Order alerts, sign out and delete account, and the live order card on Android's shade (WRK-0046, `7b3e251`, `16b7413`). The first live Android run (VER-0013): the customer app built against the test server opens on the welcome with all three sign-in ways; the Google module compiles. The MOM design system proposal and its web prompt (`6d06837`) for the owner |
 | 96 | 2026-12-10 | agent | Builder | The rider's place from the phone's own service (WRK-0047, `1d607c9`, DEC-20): a Kotlin foreground service sends web's rider_ping every 10 s with the screen off, with web's rules; the app keeps the sign-in and hands in each token. Web's retry on coming back to the front was missing; added (FND-0162). The notice while online is native-only (FND-0163). 420 of 420 tests pass |
 | 97 | 2026-12-10 | agent | Builder | The kitchen's new-order ring (WRK-0048, `b8cf155`): web's tone every 4 s while an order waits for Accept, made and repeated by the phone on the alarm volume, so it sounds on silent and with the app behind another. Native had none (FND-0151). 422 of 422 tests pass |
 | 98 | 2026-12-10 | agent | Builder | Firebase: web's project `goserve-1b31a` already has `in.goserve.customer` (web's Play app), the native customer app's id, so native reuses it; the owner's prompt adds the three staff apps and sets the secret (`d8d5f43`); the Android builds take the file when it is set (WRK-0050, `8cd5aca`). The sign-in code from the SMS with one tap (WRK-0049, `ca7daff`). Owner asked about building on his Mac (25 GB free): Xcode needs more than that, so iPhone builds go to a cloud build and reach his iPhone through TestFlight; the paid Apple Developer membership is needed for that and for push. 424 of 424 tests pass |
+| 99 | 2026-12-10 | owner | Owner | DEC-27: no iPhone app until Android has fully launched and its users have come. Replaces DEC-08 and pauses REQ-16. iPhone builds, the Apple account, Firebase's iPhone apps and APNs key, the Live Activity and iPhone checks stop; the one codebase and the small iPhone stubs stay, so the way back is open. | `docs/parity/06-decisions.md` |
