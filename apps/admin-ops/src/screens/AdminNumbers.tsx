@@ -54,7 +54,8 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (given !== undefined) return;
-    // ponytail: the mock client has one order list for everyone; a real admin call (web listTodayOrders) replaces this.
+    // Live builds read the day_numbers view (web dayNumbers); the stand-in counts its own order list.
+    if (apiClient.live) { apiClient.getDayNumbers().then((r) => setRead(r ?? []), () => setFailed(true)); return; }
     apiClient.getCustomerOrders().then((o) => setRead(dayNumbers(o)), () => setFailed(true));
   }, [given]);
 

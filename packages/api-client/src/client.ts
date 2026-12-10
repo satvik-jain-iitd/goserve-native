@@ -27,6 +27,7 @@ import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
 import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow, type Scope } from "./liveOrders";
+import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
@@ -235,6 +236,26 @@ export class GoServeApiClient {
       this.stopStaff = () => { stopChannel(); stopTimer(); };
     }
     return rows.map((r) => { const o = rowToOrder(r, this.mine.get(r.id)); this.mine.set(r.id, o); return o; });
+  }
+
+  private stopAdmin: (() => void) | null = null;
+  /** Live admin (web listTodayOrders): today's orders and every live order of an older day, across kitchens, read again every 30 s. */
+  async getAdminOrders(): Promise<Order[]> {
+    if (!this.live) return this.getKitchenOrders();
+    const rows = await listTodayOrders();
+    if (!this.stopAdmin) this.stopAdmin = rereadEvery(async () => realtimeBus.publish("ops:refresh", null));
+    return rows.map((r) => rowToOrder({ ...r, session_id: "", items: r.items.map((i) => ({ menu_item_id: i.name, name: i.name, qty: i.qty, price_paise: i.price_paise ?? 0, extras_paise: i.extras_paise })) } as OrderRow, this.mine.get(r.id)));
+  }
+  /** The admin cancels with a reason (rpc cancel_order). Throws the line. */
+  async adminCancel(orderId: string, reason: string): Promise<void> {
+    if (!this.live) return this.cancelOrder(orderId, reason);
+    const line = await adminCancelOrder(orderId, reason);
+    if (line) throw new Error(line);
+  }
+  /** Live: the day's numbers per kitchen, rupees. Null with the sample data (the screen counts its own). */
+  async getDayNumbers(): Promise<{ kitchen_id: string; kitchen_name: string; orders: number; delivered: number; cancelled: number; cash: number }[] | null> {
+    if (!this.live) return null;
+    return (await readDayNumbers()).map((r) => ({ kitchen_id: r.kitchen_id, kitchen_name: r.kitchen_name, orders: r.orders, delivered: r.delivered, cancelled: r.cancelled, cash: Number(r.cash_paise) / 100 }));
   }
 
   /** Story 1775: the delivery fee as the app loaded it (rupees), shown until the price comes; null with the sample data or no answer. */

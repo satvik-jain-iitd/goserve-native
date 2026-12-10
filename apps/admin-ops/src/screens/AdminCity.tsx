@@ -2,7 +2,7 @@
 // Add a kitchen (A7), Add a person, the rider fix sheet, the remove sheets and Edit details.
 // Each inner view draws its own head and Back, as web does. Parity pass 1 (states admin-city, edit-kitchen, remove-kitchen,
 // add-kitchen, add-kitchen-location) from web's numbers at 62d2cf4.
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, Linking, Share, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -14,7 +14,7 @@ import { KitchenLocation } from "./KitchenLocation";
 import { AdminMenu, AddDish } from "./AdminMenu";
 import {
   readCity, addKitchen, setKitchenDetails, setKitchenLocation, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
-  dishesOf, saveDish, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
+  dishesOf, saveDish, listenCity, loadCityLive, loadDishesLive, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
   type KitchenRow, type Person, type PersonKind, type Invite, type KitchenForm, type Loc,
 } from "../lib/city";
 
@@ -95,6 +95,15 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
   const [, setTick] = useState(0);
   const again = () => setTick((t) => t + 1); // the store changed: draw it again
   const [error, setError] = useState<string | null>(null);
+  // Live builds: the city is read from the server when the screen opens; after each change the store is read again and
+  // drawn, and a refusal shows as the line (lib/city.ts). Picture builds keep the city in memory.
+  useEffect(() => {
+    const stop = listenCity(again, setError);
+    void loadCityLive().then((line) => { again(); if (line) setError(line); });
+    return stop;
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const menuOf = view.kind === "kitchen" ? view.id : null;
+  useEffect(() => { if (menuOf) void loadDishesLive(menuOf); }, [menuOf]);
   const [form, setForm] = useState<KitchenForm>(start?.form ?? EMPTY);
   const [formLoc, setFormLoc] = useState<Loc | null>(start?.loc ?? null);
   const [who, setWho] = useState<{ email: string; kind: PersonKind; kitchen: string }>({ email: "", kind: "kitchen", kitchen: "" });

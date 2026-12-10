@@ -54,8 +54,8 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
   const say = useCallback((m: string | null) => { setLine(m); onError?.(m); }, [onError]);
 
   const load = useCallback(async () => {
-    // ponytail: the mock client has one order list for every kitchen; web reads listTodayOrders across kitchens.
-    try { setOrders(await apiClient.getKitchenOrders()); } catch { say("Could not load the orders. Try again."); }
+    // Web listTodayOrders across kitchens (live builds); the stand-in has one list for every kitchen.
+    try { setOrders(await apiClient.getAdminOrders()); } catch { say("Could not load the orders. Try again."); }
   }, [say]);
   useEffect(() => {
     if (initialOrders) return;
@@ -69,7 +69,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
 
   const confirm = async (id: string) => {
     if (!reason.trim()) return say("Give a reason for the cancel.");
-    try { await apiClient.cancelOrder(id, reason.trim()); } catch { return say("Could not cancel the order. Try again."); }
+    try { await apiClient.adminCancel(id, reason.trim()); } catch (e) { return say(apiClient.live && e instanceof Error ? e.message : "Could not cancel the order. Try again."); }
     say(null); setCancelling(false); setReason("");
     await load();
   };

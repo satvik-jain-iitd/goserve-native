@@ -67,3 +67,13 @@ test("the admin's settings: each read with who changed it; each save answers nul
   await adminSave.supportPhone("", c as never);
   assert.deepEqual(calls.at(-1), ["support_phone_set_v2", { p_phone: null }]);
 });
+
+test("the admin's lines: offline is not a refusal; the database's word becomes ours; the kitchen is named", async () => {
+  const { adminMessage, istDayStart } = await import("./liveAdmin");
+  assert.equal(adminMessage(null), null);
+  assert.equal(adminMessage({ message: "TypeError: Network request failed" }), "No connection. Check the network and try again.");
+  assert.equal(adminMessage({ message: "kitchens_name_unique violates" }), "A kitchen with this name already exists.");
+  assert.equal(adminMessage({ message: "already_staff", details: "Saket Kitchen" }), "This person already works for Saket Kitchen. Remove them there first.");
+  assert.equal(adminMessage({ message: "something else" }), "That did not work. Try again.");
+  assert.equal(istDayStart(new Date("2026-12-10T20:00:00Z")), "2026-12-10T18:30:00.000Z");   // 01:30 in India on the 11th: the day began 18:30 UTC on the 10th
+});
