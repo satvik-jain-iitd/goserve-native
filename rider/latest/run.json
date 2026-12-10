@@ -1,15 +1,15 @@
 {
-  "commit": "ca7daff444fdaa1353bba9d1f0da20cca39671de",
+  "commit": "5c44faad76eeee7a5d9e02d422eb22db181f49c2",
   "branch": "parity/port",
   "app": "rider",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48505504321",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48554512757",
   "job": "success",
   "unit_tests": "success",
   "prebuild": "success",
   "build": "success",
   "emulator": "success",
-  "pictures": 29,
+  "pictures": 33,
   "app_on_screen": "yes",
   "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
-  "finished_utc": "2026-12-10T10:40:05Z"
+  "finished_utc": "2026-12-10T13:48:13Z"
 }
