@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, useInk, type GoMapProps } from "@goserve/ui-components";
 import { placeIsServed } from "@goserve/shared-utils";
 import { reverseAddress } from "../lib/geo";
+import { apiClient, liveMap } from "@goserve/api-client";
 import { HUB, addressText, boxOf, cardWords, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinStrips, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
 
 export { pinLayout, pinPoint };
@@ -42,7 +43,7 @@ export function PinMapScreen(props: PinMapScreenProps) {
   return <PinFlow {...props} bottom={insets.bottom} />;
 }
 
-function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, here = null, onBack, onSearch, onSave, onUnserved, lookup = lookAt, reverse = reverseAddress, locate = currentPlace, serve = (p) => placeIsServed({ latitude: p.lat, longitude: p.lng }), map: MapBox, start, bottom }: PinMapScreenProps & { bottom: number }) {
+function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edit, recent, here = null, onBack, onSearch, onSave, onUnserved, lookup = lookAt, reverse = apiClient.live ? liveMap.findAddress : reverseAddress, locate = currentPlace, serve = (p) => placeIsServed({ latitude: p.lat, longitude: p.lng }), map: MapBox, start, bottom }: PinMapScreenProps & { bottom: number }) {
   const [point, setPoint] = useState<Place>(center);
   const [goTo, setGoTo] = useState<Place>(center);              // where the screen moves the map (a move the map made itself is not sent back)
   const [moving, setMoving] = useState(false);                   // web movestart: Confirm waits for the rest
@@ -94,7 +95,7 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const far = !edit && onUnserved && !served && words?.pin && isPin(words.pin) ? words : null;
   const strips: Strip[] = pinStrips({ served, here, pin: point });
   return (
-    <InkPinMap goTo={goTo} here={here} map={MapBox} onStart={() => { setMoving(true); setMoved(true); }} onMove={rest}
+    <InkPinMap ola={(words as { from?: string } | null)?.from === "ola"} goTo={goTo} here={here} map={MapBox} onStart={() => { setMoving(true); setMoved(true); }} onMove={rest}
       onBack={onBack} onSearch={() => onSearch(point)} hint={!moved} kicker={kicker} name={name.name} addr={addr}
       quiet={[failed ? "Could not read the address, the pin still counts" : "", note ?? ""].filter(Boolean)} strips={strips}
       button={{ label: finding ? "Finding the address…" : far ? "Invite the founders here" : confirmLabel, disabled: moving || finding, onPress: () => { if (far) onUnserved?.(far.address, point); else void confirm(); } }}

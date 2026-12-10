@@ -10,3 +10,4 @@ export * as liveAdmin from "./liveAdmin";
 export * as liveCodes from "./liveCodes";
 export * as liveFeedback from "./liveFeedback";
 export * as liveAddresses from "./liveAddresses";
+export * as liveMap from "./liveMap";

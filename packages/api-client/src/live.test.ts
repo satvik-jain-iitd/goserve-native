@@ -104,3 +104,16 @@ test("the order's step times (web story 1507): the first event of each kind; the
     { event: "order.picked_up", created_at: "2026-12-10T06:15:00Z" },
   ]), { placed: "2026-12-10T06:00:00Z", accepted: "2026-12-10T06:01:00Z", out_for_delivery: "2026-12-10T06:15:00Z" });
 });
+
+test("the map's words (web findAddress, story 998): Ola through our function first; any no and OpenStreetMap answers", async () => {
+  const { findAddress, placeSearch } = await import("./liveMap");
+  const { useServer } = await import("./live");
+  useServer("https://tmxyiz-test.example", "anon");
+  const ola = (async (url: string) => (String(url).includes("/functions/v1/geocode") ? new Response(JSON.stringify({ ok: true, address: "Boring Road, Patna", pin: "800001" }), { status: 200 }) : new Response("[]", { status: 200 }))) as unknown as typeof fetch;
+  assert.deepEqual(await findAddress({ lat: 25.6, lng: 85.1 }, ola), { address: "Boring Road, Patna", pin: "800001", from: "ola" });
+  const hits = (async () => new Response(JSON.stringify({ ok: true, results: [{ name: "Gandhi Maidan", address: "Patna", lat: 25.6, lng: 85.14, pin: "800001", served: true, from: "ola" }, { name: "bad" }] }), { status: 200 })) as unknown as typeof fetch;
+  const got = await placeSearch("gandhi", { lat: 25.6, lng: 85.1 }, hits);
+  assert.equal(got?.length, 1);
+  assert.equal(got?.[0].served, true);
+  assert.equal(await placeSearch("x", undefined, (async () => new Response("no", { status: 502 })) as unknown as typeof fetch), null);
+});

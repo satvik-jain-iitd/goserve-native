@@ -132,9 +132,10 @@ export interface InkPinMapProps {
   button: { label: string; disabled?: boolean; onPress: () => void };
   onHere: () => void;                            // Current Location
   details?: React.ReactNode;                     // the details step: the sheet under the map; the card and the search go
+  ola?: boolean;                                 // the words came from Ola Maps: the credit names it first (web PinMapScreen 306)
 }
 
-export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBox = GoMap, onBack, onSearch, hint = false, kicker, name, addr, quiet = [], strips = [], button, onHere, details }: InkPinMapProps) {
+export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBox = GoMap, onBack, onSearch, hint = false, kicker, name, addr, quiet = [], strips = [], button, onHere, details, ola = false }: InkPinMapProps) {
   const { tokens } = useInk();
   const s = pinLayout(tokens);
   const insets = useSafeAreaInsets();
@@ -191,7 +192,7 @@ export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBo
           {quiet.map((q) => <Text key={q} style={[s.addr, s.quiet]} accessibilityLiveRegion="polite">{q}</Text>)}
           {strips.map((x) => <Text key={x.kind} style={[s.strip, s[x.kind]] as TextStyle[]} accessibilityLiveRegion="polite" testID={`strip-${x.kind}`}>{x.text}</Text>)}
           <InkButton label={button.label} disabled={button.disabled} onPress={button.onPress} testID="map-address-confirm-btn" />
-          <Text style={s.credit}>© OpenStreetMap contributors</Text>
+          <Text style={s.credit}>{ola ? "Ola Maps · " : ""}© OpenStreetMap contributors</Text>
         </View>
       )}
       {open && (

@@ -14,7 +14,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient, liveAddresses, liveFeedback, liveOrder } from "@goserve/api-client";
+import { apiClient, liveAddresses, liveFeedback, liveMap, liveOrder } from "@goserve/api-client";
 import { OrdersScreen, word as orderWord } from "./screens/OrdersScreen";
 import { NoKitchen } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
@@ -343,7 +343,7 @@ const CustomerAppContent: React.FC = () => {
           onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
           onEditOnMap={(a) => { setShowDeliverTo(false); setPinMap({ center: a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : HUB, edit: a }); }}
           onRemove={dropSaved}
-          search={(q) => searchPlaces(q, pinMap?.center)}
+          search={apiClient.live ? async (q) => (await liveMap.placeSearch(q, pinMap?.center))?.map((h) => ({ id: `place-${h.lat},${h.lng}`, name: h.name, address: h.address, pin: h.pin, lat: h.lat, lng: h.lng, served: h.served })) ?? null : (q) => searchPlaces(q, pinMap?.center)}
           onPlace={(r) => { setShowDeliverTo(false); setPinMap({ center: { lat: r.lat, lng: r.lng } }); }}
         />
       </View>
