@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `ce43359` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `1b2a393` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 165. Closed: 10. Superseded: 16.
+Open: 164. Closed: 12. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 61 | 81 | 23 | 0 |
+| Open | 59 | 82 | 23 | 0 |
 
-By cause: BEHAVIOUR 58, UPSTREAM 52, CAPABILITY 35, PLATFORM 7, ORPHAN 5, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: BEHAVIOUR 58, UPSTREAM 52, CAPABILITY 35, PLATFORM 6, ORPHAN 5, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 138, E1 10, E4 10, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 138, E4 10, E1 9, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 138, E1 10, E4 10, E2 7. (E1 is a phone, E2 is web rendered, E3 is 
 
 ## Work and checks
 
-Work items: 58 (BUILT 56, VERIFIED 2). Checks on Android: 19.
+Work items: 60 (BUILT 58, VERIFIED 2). Checks on Android: 20.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -135,10 +135,12 @@ Work items: 58 (BUILT 56, VERIFIED 2). Checks on Android: 19.
 | WRK-0052 | rig | .github/workflows/phone-builds.yml: a head commit with [phone] builds the four apps for real phones (arm64 and armv7, release, the debug signing key, the test server only) and makes the pre-release phone-<commit>. The first run's release step was refused by GitHub (403: the workflow may not put a tag on that commit), so the tag now sits on main and the notes name the commit. | REQ-13 | BUILT | b53bc1e; 30b58e0 | VER-0016: the four APKs of b53bc1e were checked as files and put on the pre-release by hand. The release step of 30b58e0 is proven by the next [phone] build. No phone has run them yet. |
 | WRK-0053 | rig | android-shots.yml frees room on the runner before the emulator starts. The live runs died because the emulator's data disk did not fit (7373 MB were needed), not because of sound. | REQ-02 | VERIFIED | a770c62 | VER-0017: run 48566749789 booted on the first try. |
 | WRK-0054 | behaviour | Web story 1580: a Sign in button under the line that says the sign-in ended. Web story 619 with the offers off: the first sold-out dish leaves the Bill and the menu opens with it stamped Sold out; the menu is read when the Bill opens and after a sold_out refusal. | FND-0045 | BUILT | 8098c22; c16262c | Tests: BillScreen.test.tsx (firstSoldOut, the button). Not seen on Android yet. |
-| WRK-0055 | capability | packages/native-order-card: OrderPushService takes Firebase's data message first and draws the order card from it (status, minutes, kitchen, line, phones); any other push goes on to Expo's service. Web's GoServeFCMService.java is the model. | FND-0017; FND-0191 | BUILT | e33c7a4; f3ae1b8 | VER-0019: the first customer build with it failed at Gradle (FND-0191, story S5c). Not seen: a real push on a phone. FND-0173 lists two small differences from web. |
+| WRK-0055 | capability | packages/native-order-card: OrderPushService takes Firebase's data message first and draws the order card from it (status, minutes, kitchen, line, phones); any other push goes on to Expo's service. Web's GoServeFCMService.java is the model. | FND-0017; FND-0191 | BUILT | e33c7a4; f3ae1b8 | VER-0019: the first customer build with it failed at Gradle (FND-0191, story S5c). Not seen: a real push on a phone. FND-0173 lists two small differences from web. VER-0020: the build passes (FND-0191 closed). |
 | WRK-0056 | fix | setDutyBubble takes every null out of the state before it crosses to Kotlin (Expo's converter throws on a null inside an object) and writes the error's message if the call still fails. bubble.yaml waits for the bubble, taps it by its own words, waits for Open GoServe and for the app to come back; no step is optional. | FND-0167; FND-0175 | BUILT | 54d5e85; cd0aff0; 766fc4d | VER-0018: run 48577278720 (caa54a7) shows the bubble; its flow failed at the card (FND-0175). The card's dashed line has a fixed height now (766fc4d). Proof: a rider run with pictures 56 and 57. |
-| WRK-0057 | fix | liveMap.serveAt calls web's serviceability function. Two pure helpers hold web's rules for Confirm (serveAfterLookup, confirmStep). PinMapScreen asks at each rest and on Confirm, and shows web's 'We could not check this place' with Try again. | FND-0168; FND-0174 | BUILT | 68d94cf; 0e46ec5; 2f7adb9; 4db2b61; b6451ad | The screen (2f7adb9), the strict live flow (4db2b61) and the yellow line that stays (b6451ad) are reviewed. Proof: a live run that places and cancels an order (run 48582026533). |
+| WRK-0057 | fix | liveMap.serveAt calls web's serviceability function. Two pure helpers hold web's rules for Confirm (serveAfterLookup, confirmStep). PinMapScreen asks at each rest and on Confirm, and shows web's 'We could not check this place' with Try again. | FND-0168; FND-0174 | BUILT | 68d94cf; 0e46ec5; 2f7adb9; 4db2b61; b6451ad | The screen (2f7adb9), the strict live flow (4db2b61) and the yellow line that stays (b6451ad) are reviewed. Proof: a live run that places and cancels an order (run 48582026533). VER-0020: an order was placed and cancelled (run 48586736675); FND-0168 is closed. FND-0174 is not seen yet. |
 | WRK-0058 | fix | Web's rule (App.tsx 1132): the name saved on You, else the sign-in name. The Bill gets it from App; the sample address's name is not sent on a live order. | FND-0176 | BUILT | 7fbd94b | Proof: an order on the test server with the test customer's own name. |
+| WRK-0059 | fix | Web keeps the place on every change and reads it at the start (App.tsx 95, 98). Stories: the lib (S15a), keep it on every change (S15b), read it at the start (S15c). | FND-0177 | BUILT | 46fc564; d423c8a; 2c218b1 | S15a, S15b and the first half of S15c (addressOf, 2c218b1) are reviewed; all 474 unit tests pass. Pushed with log 124; the live run is the next day. Next: the app reads the kept place at the start (S15c-2). Proof: a live run that starts the app again and still has the place. |
+| WRK-0060 | fix | A pure startAddress(live): empty words and the no-point 0,0 in a live build; the sample address with the sample data. | FND-0192 | BUILT | 3e1992b | Reviewed; all unit tests pass. Pushed with log 124; the live run is the next day. Proof: the placed slip of a live order without the sample city. |
 
 ## Decisions for the owner
 
@@ -185,9 +187,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 118 | 2026-12-10 | owner, agent | Owner, Checker | The owner said he is in Bangalore and does not know where the kitchen in the app's database is. What is known: the phone builds use the test server; its test kitchen is Thali Ghar CP at Connaught Place, Delhi (staff rights were written there today, row 100). Web's seed function was changed on 30 Nov to the 12 kitchens of prod, two of them in HSR Layout, Bengaluru, open all day; the test server holds those only if the Simulator's Seed ran after that. The server was not read. Item B2 stays open: his area, then his yes for a test kitchen there, or the pin set by hand at Connaught Place. New risk R26. | web `supabase/migrations/20261130100000_sim_seed_12_kitchens.sql` @ d7bd130 | volunteered |
 | 119 | 2026-12-10 | agent | Checker | VER-0018: the rider run (48577278720, caa54a7) shows the bubble over the home screen, as board 02. A tap opens the card, but its dashed line takes all the height left and the buttons are off the screen (FND-0175). Cause found in Bubble.kt; fixed in 766fc4d, reviewed. The yellow line that stays is built too (b6451ad, FND-0174). The run ended green though its bubble flow failed: story S13 for the rig. | `parity/android-shots` 7bd76f0 | none |
 | 120 | 2026-12-10 | agent | Checker | An audit of the live paths of all four apps (a helper agent read the code at 4db2b61; six of its lines were read again). The order path, the kitchen's and the rider's steps and the admin's settings talk to the server. Fifteen new findings, FND-0176 to FND-0190: six are S1 (the sample name 'Priya' on every order, nothing kept after a restart, no minutes or rider on the order, a closed kitchen looks empty, the rider's way to the kitchen can open Patna, the kitchen's cash hand-over is not saved). Stories S14 to S17 go first. New risk R27. | `03-findings.csv` FND-0176 to FND-0190 | none |
 | 121 | 2026-12-10 | agent | Checker | VER-0019: the live customer run (48582026533, 23080c1) did not build. The order card's build file names expo-notifications as a Gradle project; Expo 58 gives it as a ready-made library (FND-0191, S1). The cause was read from Expo's own build plugin and sent to the builder (story S5c). The order path is still not proven, and the test kitchen closes at 22:30 India time. | `parity/android-shots` 2ca0ac4 | none |
 | 122 | 2026-12-10 | agent | Implementer, Reviewer | The customer build is mended (f3ae1b8, FND-0191): the order card names expo-notifications the way Expo 58 links it. A live order no longer carries the sample name (7fbd94b, FND-0176, WRK-0058). Both reviewed; all unit tests pass. Pushed with a second live customer run: the proof for FND-0168 is an order placed and cancelled. | `packages/native-order-card/android/build.gradle`; `apps/customer/src/screens/BillScreen.tsx` | none |
 | 123 | 2026-12-10 | agent | Implementer, Reviewer | The rig no longer says passed when a flow failed (ce43359, R21). The script still takes the pictures, scrubs the test account and saves the logcat; then it ends with a failure, and `run.json` carries `flows`. A new test runs both scripts on a fake phone. Reviewed; all 463 unit tests pass. Pushed with a rider run: it is the proof for the rig change and for the bubble card (766fc4d, FND-0175, FND-0167). A push of ledger files alone does not start the rig, so the card's proof rides on this push. | `.github/scripts/android-shots.sh`, `.github/scripts/push-shots.sh`, `tests/shotsRig.test.ts`, `docs/parity/12-risks.md` | none |
+| 124 | 2026-12-10 | agent | Checker, Reviewer | VER-0020: the native customer app placed its first order on the test server and cancelled it (run 48586736675, bd01553): order 51057c62, Rs 37, then nothing to pay. FND-0168 (the pin map asks the server) and FND-0191 (the build) are closed. New: the placed slip adds the sample city 'Patna' (FND-0192, S2); the cart started with the sample address in live builds. The fix is built and reviewed (3e1992b, WRK-0060). The place is now kept on the phone on every change (46fc564, d423c8a, WRK-0059), and a kept place can be turned back into the cart's address (2c218b1); the read at the start is next. All 474 unit tests pass. The four code commits wait for one live run: the test kitchen closes at 22:30 India time, so a live run cannot pass tonight. | `parity/android-shots 5a10c44`: `customer/live-latest`, `docs/parity/10-verification.csv`, `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
