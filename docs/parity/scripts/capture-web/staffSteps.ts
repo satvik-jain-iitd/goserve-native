@@ -40,6 +40,9 @@ export const STAFF: { name: string; path: string; screen: string }[] = [
   { name: "cancel-sheet", path: "/customer/", screen: "C-CancelSheet" },
   { name: "feedback-sheet", path: "/customer/", screen: "C-FeedbackSheet" },
   { name: "rider-door-code", path: "/rider/", screen: "R-DoorCodeSheet" },
+  // Two Bill states the live price brings (added 10 Dec 2026, web's bill-failed.spec and story 1775): no price, and the price on its way.
+  { name: "bill-no-price", path: "/customer/", screen: "C-BillScreen" },
+  { name: "bill-loading", path: "/customer/", screen: "C-BillScreen" },
   { name: "ops-not-allowed", path: "/ops/", screen: "O-OpsScreen" },
   { name: "ops-ready-order", path: "/ops/", screen: "O-OpsScreen" },
 ];
@@ -54,6 +57,8 @@ const onTheWay = () => ({ ...order("out_for_delivery", NOW, ago(25)), rider_id: 
 const IDS = [ID, "0a0a0a0a-1111-4222-8333-444444444444", "0b0b0b0b-1111-4222-8333-444444444444"];
 const packet = (i: number) => ({ ...order("ready", NOW, ago(30 - i)), id: IDS[i], client_order_key: `p${i}`, rider_id: SESSION, customer_name: `Customer ${i + 1}`, address: `House ${i + 1}, Lajpat Nagar II` });
 const still = (page: Page) => page.waitForLoadState("networkidle");
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+const toBill = async (page: Page) => { await page.getByRole("button", { name: "Add Butter Chicken" }).click(); await page.getByRole("button", { name: /View bill/ }).click(); };
 const HERE = { lat: 28.5677, lng: 77.2432 };   // at the kitchen
 // A working rider's phone gives its place. Without this every rider screen carries the red "location is off" band.
 const rider = async (context: BrowserContext, page: Page, orders: object[] = []) => { await phoneAt(context, HERE); const net = await setup(context, page, orders); net.state.kitchens = [KITCHEN]; return net; };
@@ -104,6 +109,21 @@ export const STAFF_STEPS: Record<string, Step> = {
   "rider-today": async (context, page, path) => { await rider(context, page, [{ ...order("delivered", NOW, ago(40)), rider_id: SESSION, delivered_at: NOW }]); await page.goto(path); await page.getByRole("button", { name: "Today", exact: true }).click(); await still(page); },
   "rider-me": async (context, page, path) => { const net = await rider(context, page, [{ ...order("delivered", NOW, ago(40)), rider_id: SESSION }]); net.state.rider = ME; await page.goto(path); await page.getByRole("button", { name: "Me", exact: true }).click(); await still(page); },
 
+  // story 1766, frame s1766f (web's bill-failed.spec B2-1): the server gives no price. "No price yet", one line over the button, Try again.
+  "bill-no-price": async (context, page, path) => {
+    await setup(context, page, [], { quote: false });
+    await context.route("https://test.supabase.co/functions/v1/quote", (r) => r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 502, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify({ ok: false, error: "quote_unavailable" }) }));
+    await page.goto(path); await toBill(page);
+    await expect(page.getByTestId("bill-total")).toHaveText("No price yet"); await still(page);
+  },
+  // story 1775: the price is on its way (the quote has not answered and no fee was loaded). Grey bars stand in the total's place.
+  "bill-loading": async (context, page, path) => {
+    await setup(context, page, [], { quote: false });
+    await context.route("https://test.supabase.co/rest/v1/rpc/delivery_fee_at_v1**", () => { /* never answers */ });
+    await context.route("https://test.supabase.co/functions/v1/quote", (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS }); /* the POST never answers */ });
+    await page.goto(path); await toBill(page);
+    await expect(page.getByTestId("bill-total")).toHaveAttribute("aria-label", "Price loading");
+  },
   // story 1227, board CX1: Cancel order on a placed order asks first (web's cancel-sheet.spec)
   "cancel-sheet": async (context, page, path) => {
     await setup(context, page, [order("placed", "2020-01-01T10:01:00Z")]); await page.goto(path);

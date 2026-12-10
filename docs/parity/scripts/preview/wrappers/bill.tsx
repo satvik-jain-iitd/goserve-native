@@ -2,6 +2,7 @@
 //   bill: Hauz Khas Kitchen · 110016, one Butter Chicken at 320, delivery free, no phone yet, Flat 4, Green Park, cash.
 //   bill-far: the place far from the phone, the phone given, the point set: Place order.
 //   bill-kitchen-changed: Saket Kitchen · 110017; Butter Chicken 320 then 350; Dal Makhani not made here.
+//   bill-no-price / bill-loading: the bill set-up with the server's price failed (502) or still on its way, no fee loaded.
 import React from "react";
 import { BillView, type BillViewProps } from "../../../../../apps/customer/src/screens/BillScreen";
 
@@ -20,3 +21,5 @@ export const BillKitchenPreview: React.FC = () => (
     lines={[{ id: "d1", name: "Butter Chicken", quantity: 1, price: 350, was: 320 }, { id: "d2", name: "Dal Makhani", quantity: 1, price: 220, gone: true }]}
     soldOut={{ name: "Dal Makhani", line: "Dal Makhani is not made by this kitchen.", onRemove: noop }} />
 );
+export const BillNoPricePreview: React.FC = () => <BillView {...base} quoted={false} failure="server" onRetry={noop} />;
+export const BillLoadingPreview: React.FC = () => <BillView {...base} quoted={false} loading />;

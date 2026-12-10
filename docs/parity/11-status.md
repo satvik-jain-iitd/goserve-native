@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `3eb89a8` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `0ce42c4` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
-- **Inventory:** 1132 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
+- **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 553 items. Looked at: 259 (46%). Matched on a phone: 0 of 552. Not looked at: 294.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 555 items. Looked at: 261 (47%). Matched on a phone: 0 of 554. Not looked at: 294.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 873 | 17 | 93 | 0 | 2 | 146 | 0 | 1 |
+| All items | 873 | 17 | 93 | 0 | 2 | 148 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 9 | 1 | 28 |  |  | 1 |  | 1 |
-| States with a web picture | 82 | 3 |  | 49 |  |  | 30 |  |  |
+| States with a web picture | 84 | 3 |  | 49 |  |  | 32 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -39,7 +39,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
 | App | Screens | States listed | States with a web picture | Not looked at | Missing | Differs | Matched | Not ported | Marked shortcuts | Screens web changed since the port |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Customer | 18 | 41 | 41 | 2 | 1 | 14 |  |  | 54 | 15 |
+| Customer | 18 | 43 | 43 | 2 | 1 | 14 |  |  | 54 | 15 |
 | Kitchen | 5 | 9 | 9 | 2 |  | 3 |  |  | 11 | 3 |
 | Rider | 4 | 13 | 13 | 1 |  | 3 |  |  | 19 | 3 |
 | Admin | 10 | 17 | 16 | 2 |  | 8 |  |  | 13 | 4 |
@@ -77,7 +77,7 @@ By proof: E3 113, E4 10, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 41 (BUILT 40, VERIFIED 1). Checks on Android: 9.
+Work items: 42 (BUILT 41, VERIFIED 1). Checks on Android: 9.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -122,6 +122,7 @@ Work items: 41 (BUILT 40, VERIFIED 1). Checks on Android: 9.
 | WRK-0039 | screen | map parts to ui-components (GoMap, InkPinMap); phone place and address words to shared-utils; KitchenLocation owns its pin map as web | REQ-01 | BUILT | 91c5d8a | DEC-06; preview kitchen-pin 0.04%. The Maps key prompt for the owner is in docs/parity/prompts. |
 | WRK-0040 | screen | three new web states captured (cancel-sheet, feedback-sheet, rider-door-code); the sheets rebuilt on the shared sheet with its glass; GoBottomSheet removed (unused) | REQ-01 | BUILT | e4cd889 | previews 0.16 to 0.20% |
 | WRK-0041 | rig | each staff app's states in one list in the app (src/parity.tsx), shared with the previews; parity links; flows for the three apps; the workflow photographs the apps a commit names | REQ-01 | BUILT | 3eb89a8 | first run started at 3eb89a8; its pictures are read next |
+| WRK-0042 | data | port web's data files at 62d2cf4 into packages/api-client (live.ts, liveAuth.ts, liveOrder.ts); the client uses them when the build has the server and is not a picture build; the sample data stays for pictures and previews; a CI check reads the test server with counts only | REQ-02 | BUILT | d011a91 510e5c6 2e6a5df 0ce42c4 | tests with a stand-in server pass (live, liveAuth, liveOrder). Not yet proved against the test server end to end: placing needs a real sign-in, and the four E2E test accounts are not set (16-secrets.md). Two Bill states added and built: bill-no-price, bill-loading. |
 
 ## Decisions for the owner
 
@@ -168,9 +169,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 85 | 2026-12-10 | agent | QA | Before the first build with the key: the workflow read the key only in its names check, so the app would have kept the tile map. Now prebuild and build both get it; the emulator is the google_apis image (Google Maps needs Play services); the onboarding flow photographs the pin map (05-pin-map). Reminder kept: Play's signing SHA-1 must be added to the key before a store build. | `.github/workflows/android-shots.yml`, `.maestro/customer/onboarding.yaml` |
 | 86 | 2026-12-10 | agent | QA | VER-0007: after the fix the glass on Android 14 blurs with a spread of 12 device px, web's blur(4px) exactly. FND-0143 closed. | `docs/parity/10-verification.csv` |
 | 87 | 2026-12-10 | agent | QA | VER-0008: Google Maps draws on Android with the new key. Fixed after it: the Current Location button's place (16 dp into the card on Android) and Google's logo under the card. | `packages/ui-components/src/InkPinMap.tsx`, `packages/ui-components/src/GoMap.native.tsx` |
 | 88 | 2026-12-10 | agent | QA | VER-0009: on Android the pin card and Current Location now keep web's 16 dp gap, and Google's logo shows whole. The owner had asked why they overlapped: that was the first picture, before the fix. | `docs/parity/evidence/android/60bca71/` |
 | 89 | 2026-12-10 | agent | Builder | The cancel, feedback and door code sheets (WRK-0040, `e4cd889`): three web states captured that web's own list lacks, and the sheets rebuilt from web's numbers on the shared sheet with its glass. Previews 0.16 to 0.20%. New: FND-0159 (feedback kept offline, with the api); FND-0098 and FND-0099 superseded. GoBottomSheet removed (unused). The old sign-in sheet behind You's Continue with Google is a stand-in web does not have (web goes to Google): left until Google sign-in is built. 385 of 385 tests pass. | `apps/customer/src/screens/CancelSheet.tsx`, `apps/customer/src/screens/FeedbackSheet.tsx`, `apps/rider/src/screens/DoorCodeSheet.tsx` |
 | 90 | 2026-12-10 | agent | Builder | The kitchen, rider and admin apps get Android pictures (WRK-0041, `3eb89a8`): their states live in the apps (src/parity.tsx) and the previews take them from there, so both draw the same; a parity build opens a state with a link; three flows (8, 13 and 15 pictures); the workflow photographs the apps a commit message names in [shots: ...], else the customer app, to keep the Actions allowance. The staff apps now have the theme and motion wrappers too. | `apps/*/src/parity.tsx`, `.maestro/`, `.github/workflows/android-shots.yml` |
+| 91 | 2026-12-10 | agent | Builder | The customer app reads the test server (WRK-0042, `d011a91` to `0ce42c4`): kitchen and menu by place, door methods, sign-in by phone code or email with the admin's switches, the server's price on the Bill with its no-price and loading states (two web states captured and built), and Place order. Sample data stays for pictures. Placing for real waits on a signed-in test account |

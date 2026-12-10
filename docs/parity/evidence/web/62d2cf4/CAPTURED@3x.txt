@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-10T04:34Z
+captured:   2026-12-10T06:08Z
 themes:     day,night   sizes: 412x915
-states captured: 81   pictures: 316
+states captured: 83   pictures: 330
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: cancel-sheet,feedback-sheet,rider-door-code
+scale:      3   pictures written: 1   only: bill-no-price,bill-loading
