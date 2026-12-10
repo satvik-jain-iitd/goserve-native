@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { consentState, type ConsentLine } from "./consent";
+import { consentNoticeSeen, consentState, type ConsentLine } from "./consent";
 
 const NOW = "2026-12-11T10:00:00Z";
 
@@ -31,4 +31,18 @@ test("no line is never", () => {
 
 test("a needed purpose needs no line", () => {
   assert.equal(consentState([], "u1", "P1", NOW), "needed");
+});
+
+test("a yes for this version is seen", () => {
+  assert.equal(consentNoticeSeen([line({ purpose: "P3", role: "rider" })], "u1", "P3", "notice@1.0.0"), true);
+});
+
+test("a new version is not seen", () => {
+  assert.equal(consentNoticeSeen([line({ purpose: "P3", role: "rider" })], "u1", "P3", "notice@1.1.0"), false);
+});
+
+test("a no or another person is not seen", () => {
+  assert.equal(consentNoticeSeen([line({ purpose: "P3", given: false })], "u1", "P3", "notice@1.0.0"), false);
+  assert.equal(consentNoticeSeen([line({ purpose: "P3", userId: "u2" })], "u1", "P3", "notice@1.0.0"), false);
+  assert.equal(consentNoticeSeen([line({ purpose: "P5" })], "u1", "P3", "notice@1.0.0"), false);
 });

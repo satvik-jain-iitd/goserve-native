@@ -26,3 +26,8 @@ export function consentState(
   if (!last) return "never";
   return last.given ? "given" : "withdrawn";
 }
+
+/** Has this person said yes to this exact notice? A new notice version shows again. */
+export function consentNoticeSeen(lines: readonly ConsentLine[], userId: string, purpose: PurposeId, noticeVersion: string): boolean {
+  return lines.some((l) => l.userId === userId && l.purpose === purpose && l.noticeVersion === noticeVersion && l.given);
+}
