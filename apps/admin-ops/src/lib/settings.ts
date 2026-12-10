@@ -1,8 +1,10 @@
 // The admin's settings, with web's limits and words (origin/main ac13c7ab: lib/feeSetting, swapSetting, earlyFriend,
 // incentive, pastDays, supportPhone, payMethods, otpSwitch, handoverSwitch).
-// ponytail: kept in memory only. Web saves each one through its own database call; swap `store` for those calls when the server is wired.
+// Live builds (the test server) read every setting when the admin opens and send each change to its own database call, as
+// web does; a refusal puts the old value back and shows the line. Picture builds keep them in memory.
 
 import { rs } from "@goserve/shared-utils";
+import { apiClient, liveStaff } from "@goserve/api-client";
 
 export const MAX_FEE_RUPEES = 200;
 export const MAX_SWAP_PCT = 50;
@@ -44,6 +46,56 @@ export function saveSettings(change: Partial<Omit<Settings, "stamps">>, at: stri
   return store;
 }
 export const resetSettings = () => { store = { ...DEFAULTS, stamps: {} }; };
+
+/** Live: read every setting from the server (web reads each block's own). False when it could not be read; the old values stay. */
+export async function loadSettings(): Promise<boolean> {
+  if (!apiClient.live) return true;
+  try {
+    const r = await liveStaff.readAdminSettings();
+    const stamps: Settings["stamps"] = {};
+    for (const [k, v] of Object.entries(r.stamps)) if (v.at) stamps[k as keyof Settings["stamps"]] = { by: v.by, at: v.at };
+    store = {
+      fee: r.fee_paise / 100, swapPct: r.swap_pct, methods: r.methods, qr: r.qr, earlyOn: r.early.on, earlyAmount: r.early.amount_paise / 100,
+      incentiveOn: r.incentive.on, incentive: r.incentive.amount_paise / 100, pastDays: r.past_days, otpLogin: r.otp, emailLogin: r.email,
+      handoverKitchen: r.handover.kitchen, handoverCustomer: r.handover.customer, supportPhone: r.support_phone, stamps,
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Live: one change to the server, by web's own calls. Null when it was saved. */
+async function send(change: Partial<Omit<Settings, "stamps">>, now: Settings): Promise<string | null> {
+  const s = liveStaff.adminSave;
+  const tries: Promise<string | null>[] = [];
+  if ("fee" in change) tries.push(s.fee(now.fee));
+  if ("swapPct" in change) tries.push(s.swapPct(now.swapPct));
+  if ("earlyOn" in change || "earlyAmount" in change) tries.push(s.early(now.earlyOn, now.earlyAmount));
+  if ("incentiveOn" in change || "incentive" in change) tries.push(s.incentive(now.incentiveOn, now.incentive));
+  if ("pastDays" in change) tries.push(s.pastDays(now.pastDays));
+  if ("otpLogin" in change) tries.push(s.otp(now.otpLogin));
+  if ("emailLogin" in change) tries.push(s.email(now.emailLogin));
+  if ("handoverKitchen" in change) tries.push(s.handover("kitchen", now.handoverKitchen));
+  if ("handoverCustomer" in change) tries.push(s.handover("customer", now.handoverCustomer));
+  if ("supportPhone" in change) tries.push(s.supportPhone(now.supportPhone ?? ""));
+  return (await Promise.all(tries)).find((x) => x !== null) ?? null;
+}
+/** Save at once on the screen; live, send it too, and on a refusal put the old value back and say why. */
+export function saveAndSend(change: Partial<Omit<Settings, "stamps">>, at: string, show: (s: Settings) => void, say: (line: string | null) => void): void {
+  const before = store;
+  const now = saveSettings(change, at);
+  show(now);
+  if (!apiClient.live) return;
+  void send(change, now).then((line) => { if (line) { store = before; show(before); say(line); } });
+}
+/** The way to pay at the door, live: the database answers the methods now on, or a line (story 1263). */
+export async function setPayMethodLive(method: DoorMethod, on: boolean, at: string): Promise<{ methods: DoorMethod[] } | { line: string }> {
+  if (!apiClient.live) return setPayMethod(method, on, at);
+  const a = await liveStaff.adminSave.payMethod(method, on);
+  if ("methods" in a) saveSettings({ methods: a.methods }, at);
+  return a;
+}
 
 /** The database keeps one way to pay always on (web story #1263). */
 export function setPayMethod(method: DoorMethod, on: boolean, at: string): { methods: DoorMethod[] } | { line: string } {

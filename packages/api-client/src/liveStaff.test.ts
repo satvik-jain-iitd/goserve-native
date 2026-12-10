@@ -41,3 +41,29 @@ test("the rider's place goes out at once, then every 10 s (web shouldSendLocatio
   assert.equal(shouldSendLocation(1_000, 10_999), false);
   assert.equal(shouldSendLocation(1_000, 11_000), true);
 });
+
+test("the admin's settings: each read with who changed it; each save answers null or the server's line", async () => {
+  const { readAdminSettings, adminSave } = await import("./liveStaff");
+  const st = { updated_by: "Satvik", updated_at: "2026-12-10T05:00:00Z" };
+  const answers: Record<string, unknown> = {
+    delivery_fee_get_v1: { amount_paise: 2500, ...st }, swap_discount_get_v2: { pct: 10, ...st }, payment_methods_get_v2: { methods: ["cash"], ...st }, upi_qr_get_v2: { object: null, ...st },
+    early_friend_get_v2: { on: true, amount_paise: 10000, ...st }, rider_incentive_get_v2: { on: false, amount_paise: 1000, ...st }, rider_past_days_get_v2: { days: 7, ...st },
+    otp_login_get_v2: { on: true, ...st }, email_login_get_v2: { on: false, ...st }, handover_switch_get_v1: { kitchen: { on: false, ...st }, customer: { on: true, ...st } }, support_phone_get_v2: { phone: "9876543210", ...st },
+  };
+  const calls: unknown[] = [];
+  const c = { rpc: async (fn: string, args?: unknown) => { calls.push([fn, args]); return fn in answers ? { data: answers[fn], error: null } : fn === "swap_discount_set_v2" ? { data: { ok: false, message: "Pick a whole number from 0 to 50." }, error: null } : { data: { ok: true }, error: null }; } };
+  const r = await readAdminSettings(c as never);
+  assert.equal(r.fee_paise, 2500);
+  assert.deepEqual(r.methods, ["cash"]);
+  assert.equal(r.qr, false);
+  assert.deepEqual(r.handover, { kitchen: false, customer: true });
+  assert.equal(r.support_phone, "9876543210");
+  assert.deepEqual(r.stamps.fee, { by: "Satvik", at: "2026-12-10T05:00:00Z" });
+  assert.equal(await adminSave.fee(30, c as never), null);
+  assert.deepEqual(calls.at(-1), ["delivery_fee_set_v1", { p_amount_paise: 3000 }]);
+  assert.equal(await adminSave.swapPct(60, c as never), "Pick a whole number from 0 to 50.");
+  await adminSave.supportPhone("98765 43210", c as never);
+  assert.deepEqual(calls.at(-1), ["support_phone_set_v2", { p_phone: "9876543210" }]);
+  await adminSave.supportPhone("", c as never);
+  assert.deepEqual(calls.at(-1), ["support_phone_set_v2", { p_phone: null }]);
+});

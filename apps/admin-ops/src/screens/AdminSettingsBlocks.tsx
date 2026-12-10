@@ -8,7 +8,7 @@ import { RUPEE, rs } from "@goserve/shared-utils";
 import {
   MAX_FEE_RUPEES, INC_MIN, INC_MAX, INC_STEP, MIN_DAYS, MAX_DAYS,
   feeProblem, swapPctProblem, amountProblem, supportPhoneProblem, showPhone,
-  readSettings, saveSettings, setPayMethod, type DoorMethod, type Stamp,
+  readSettings, saveSettings, saveAndSend, setPayMethodLive, type DoorMethod, type Stamp,
 } from "../lib/settings";
 
 const now = () => new Date().toISOString();
@@ -49,8 +49,8 @@ export function SwapSettings() {
   const [text, setText] = useState(String(st.swapPct));
   const [feeLine, setFeeLine] = useState<string | null>(null);
   const [line, setLine] = useState<string | null>(null);
-  const saveFee = () => { const p = feeProblem(feeText); if (p) return setFeeLine(p); setFeeLine(null); setSt(saveSettings({ fee: Number(feeText) }, now())); };
-  const save = () => { const p = swapPctProblem(text); if (p) return setLine(p); setLine(null); setSt(saveSettings({ swapPct: Number(text) }, now())); };
+  const saveFee = () => { const p = feeProblem(feeText); if (p) return setFeeLine(p); setFeeLine(null); saveAndSend({ fee: Number(feeText) }, now(), setSt, setFeeLine); };
+  const save = () => { const p = swapPctProblem(text); if (p) return setLine(p); setLine(null); saveAndSend({ swapPct: Number(text) }, now(), setSt, setLine); };
   return (
     <View accessibilityLabel="Settings">
       <Text style={s.h2} accessibilityRole="header">Settings</Text>
@@ -72,7 +72,7 @@ export function SwapSettings() {
 export function PaymentSettings() {
   const [st, setSt] = useState(readSettings);
   const [line, setLine] = useState<string | null>(null);
-  const flip = (m: DoorMethod, on: boolean) => { const a = setPayMethod(m, on, now()); setLine("line" in a ? a.line : null); setSt(readSettings()); };
+  const flip = (m: DoorMethod, on: boolean) => { void setPayMethodLive(m, on, now()).then((a) => { setLine("line" in a ? a.line : null); setSt(readSettings()); }); };
   return (
     <View accessibilityLabel="Payment methods">
       <Text style={s.h2} accessibilityRole="header">Payment methods</Text>
@@ -100,7 +100,7 @@ export function EarlyFriendSettings() {
     const amount = !on && st.earlyOn ? String(st.earlyAmount) : amountText; // turning off never waits on the amount box
     const p = amountProblem(amount);
     if (p) return setLine(p);
-    setLine(null); setSt(saveSettings({ earlyOn: on, earlyAmount: Number(amount) }, now()));
+    setLine(null); saveAndSend({ earlyOn: on, earlyAmount: Number(amount) }, now(), setSt, setLine);
   };
   return (
     <View accessibilityLabel="Early friend offer">
@@ -118,7 +118,8 @@ export function EarlyFriendSettings() {
 /** Rider app: past days on Today, the incentive switch and, while it is on, the amount for each delivery. */
 export function RiderAppSettings() {
   const [st, setSt] = useState(readSettings);
-  const put = (c: Parameters<typeof saveSettings>[0]) => setSt(saveSettings(c, now()));
+  const [line, setLine] = useState<string | null>(null);
+  const put = (c: Parameters<typeof saveSettings>[0]) => saveAndSend(c, now(), setSt, setLine);
   const last = [st.stamps.pastDays, st.stamps.incentiveOn, st.stamps.incentive].filter((x): x is Stamp => !!x).sort((a, b) => b.at.localeCompare(a.at))[0];
   return (
     <View accessibilityLabel="Rider app">
@@ -133,6 +134,7 @@ export function RiderAppSettings() {
         </Row>
       )}
       {last && <Foot>Last changed by {last.by ?? "the system"}, {when(last.at)}</Foot>}
+      <Err line={line} />
     </View>
   );
 }
@@ -140,10 +142,12 @@ export function RiderAppSettings() {
 /** The phone code login switch. Off until an SMS provider is live. */
 export function PhoneCodeSetting() {
   const [st, setSt] = useState(readSettings);
+  const [line, setLine] = useState<string | null>(null);
   return (
     <View accessibilityLabel="Login">
       <Text style={s.h2} accessibilityRole="header">Login</Text>
-      <Row title="Phone code login" sub="Needs an SMS provider. Off until one is live."><Sw id="otp-login" label="Phone code login" value={st.otpLogin} onChange={(v) => setSt(saveSettings({ otpLogin: v }, now()))} /></Row>
+      <Row title="Phone code login" sub="Needs an SMS provider. Off until one is live."><Sw id="otp-login" label="Phone code login" value={st.otpLogin} onChange={(v) => saveAndSend({ otpLogin: v }, now(), setSt, setLine)} /></Row>
+      <Err line={line} />
     </View>
   );
 }
@@ -151,11 +155,13 @@ export function PhoneCodeSetting() {
 /** The two hand-over code switches. Each works alone; off means the app works as today. */
 export function HandoverCodesSetting() {
   const [st, setSt] = useState(readSettings);
+  const [line, setLine] = useState<string | null>(null);
   return (
     <View accessibilityLabel="Handover codes">
       <Text style={s.h2} accessibilityRole="header">Handover codes</Text>
-      <Row title="Kitchen handoff code" sub="The rider tells the cook a code at pick up. Off: the rider taps Picked up, as today."><Sw id="handover-kitchen" label="Kitchen handoff code" value={st.handoverKitchen} onChange={(v) => setSt(saveSettings({ handoverKitchen: v }, now()))} /></Row>
-      <Row title="Customer handoff code" sub="The customer tells the rider a code at the door. Off: the rider marks Delivered, as today."><Sw id="handover-customer" label="Customer handoff code" value={st.handoverCustomer} onChange={(v) => setSt(saveSettings({ handoverCustomer: v }, now()))} /></Row>
+      <Row title="Kitchen handoff code" sub="The rider tells the cook a code at pick up. Off: the rider taps Picked up, as today."><Sw id="handover-kitchen" label="Kitchen handoff code" value={st.handoverKitchen} onChange={(v) => saveAndSend({ handoverKitchen: v }, now(), setSt, setLine)} /></Row>
+      <Row title="Customer handoff code" sub="The customer tells the rider a code at the door. Off: the rider marks Delivered, as today."><Sw id="handover-customer" label="Customer handoff code" value={st.handoverCustomer} onChange={(v) => saveAndSend({ handoverCustomer: v }, now(), setSt, setLine)} /></Row>
+      <Err line={line} />
     </View>
   );
 }
@@ -165,7 +171,7 @@ export function SupportSettings() {
   const [st, setSt] = useState(readSettings);
   const [text, setText] = useState(st.supportPhone ? showPhone(st.supportPhone) : "");
   const [line, setLine] = useState<string | null>(null);
-  const save = () => { const p = supportPhoneProblem(text); if (p) return setLine(p); setLine(null); setSt(saveSettings({ supportPhone: text.replace(/ /g, "") || null }, now())); };
+  const save = () => { const p = supportPhoneProblem(text); if (p) return setLine(p); setLine(null); saveAndSend({ supportPhone: text.replace(/ /g, "") || null }, now(), setSt, setLine); };
   return (
     <View accessibilityLabel="Support">
       <Text style={s.h2} accessibilityRole="header">Support</Text>

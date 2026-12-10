@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,9 @@ import {
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, InkGoogleButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
+import { apiClient, googleWebClientId, liveAuth, liveStaff } from "@goserve/api-client";
+import { askGoogle } from "@goserve/native-google";
+import { loadSettings } from "../lib/settings";
 
 export type AdminGateState = {
   adminId: string;
@@ -24,7 +27,7 @@ export interface AdminGateProps {
   initialAdminId?: string;
   initialName?: string;
   initialEmail?: string;
-  /** ponytail: no real auth yet; a test or a caller picks the door. Web reads it from isAdmin(). */
+  /** The door to start on (a test or a preview). Live builds read it as web does (is_admin, after claiming an invite). */
   initialStatus?: AdminStatus;
   testID?: string;
 }
@@ -63,13 +66,38 @@ export const AdminGate: React.FC<AdminGateProps> = ({
   initialStatus,
   testID = "admin-gate",
 }) => {
-  const [status, setStatus] = useState<AdminStatus>(initialStatus ?? (getInitialAdminAuthorized() ? "admin" : "signed_out"));
+  const live = apiClient.live;
+  const [status, setStatus] = useState<AdminStatus>(live ? "loading" : initialStatus ?? (getInitialAdminAuthorized() ? "admin" : "signed_out"));
   const authorized = status === "admin";
   const setAuthorized = (ok: boolean) => setStatus(ok ? "admin" : "signed_out");
   const [error, setError] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
+  const [me, setMe] = useState<{ id: string; first: string; email: string | null } | null>(null);
+  const [hasPassword, setHasPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // Web AdminScreen load: who is signed in, an invite claimed, then the admin check; the settings are read before the screen shows.
+  useEffect(() => {
+    if (!live) return;
+    let alive = true;
+    liveStaff.adminDoor().then(async (d) => {
+      if (!alive) return;
+      if (d.status === "admin") { setMe({ id: d.userId, first: d.first, email: d.email }); if (!(await loadSettings())) setError("Could not load. Check your connection and try again."); }
+      setHasPassword(d.status === "not_admin" && d.hasPassword);
+      if (alive) setStatus(d.status);
+    }, () => { if (alive) { setError("Could not load. Check your connection and try again."); setStatus("signed_out"); } });
+    return () => { alive = false; };
+  }, [live, tries]);
 
+  const signIn = async () => {
+    if (!live) { setAuthorized(true); return; }
+    setBusy(true); setError(null);
+    const r = await liveAuth.googleSignIn("signin", () => askGoogle(googleWebClientId()));
+    setBusy(false);
+    if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else if (r.message) setError(r.message);
+  };
   const signOut = () => {
-    setAuthorized(false);
+    if (!live) { setAuthorized(false); return; }
+    void liveStaff.staffSignOut().catch(() => {}).finally(() => { setStatus("loading"); setTries((n) => n + 1); });
   };
 
   // Web AdminScreen (ac13c7ab): the header and "Loading…" while the admin check runs.
@@ -87,7 +115,7 @@ export const AdminGate: React.FC<AdminGateProps> = ({
       <View style={styles.container} testID={testID}>
         {/* State admin-not-admin (parity pass 1): web's numbers through StaffLanding */}
         <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Signed in" label="Not an admin" title="Not an admin account" error={error}>
-          <StaffText>This Google account is not on the admin list. Sign in with the admin account, or ask an admin to add this one.</StaffText>
+          <StaffText>{hasPassword ? liveStaff.HAS_PASSWORD : "This Google account is not on the admin list. Sign in with the admin account, or ask an admin to add this one."}</StaffText>
           <StaffFoot>
             <InkButton testID="admin-sign-out" label="Sign out" onPress={signOut} />
           </StaffFoot>
@@ -101,7 +129,7 @@ export const AdminGate: React.FC<AdminGateProps> = ({
         {/* State admin-signin (parity pass 1): the staff landing with the Google button at the slip's foot */}
         <StaffLanding kicker="Admin · the city in one hand" app="Admin" right="Google" label="Sign in" title="Sign in to run the city" error={error}>
           <StaffFoot>
-            <InkGoogleButton testID="admin-signin-button" mark={false} onPress={() => setAuthorized(true)} />
+            <InkGoogleButton testID="admin-signin-button" mark={false} busy={busy} onPress={() => void signIn()} />
           </StaffFoot>
         </StaffLanding>
       </View>
@@ -116,7 +144,7 @@ export const AdminGate: React.FC<AdminGateProps> = ({
         </View>
       ) : null}
 
-      {children({
+      {children(live && me ? { adminId: me.id, name: me.first, email: me.email ?? "", signOut } : {
         adminId: initialAdminId,
         name: initialName,
         email: initialEmail,

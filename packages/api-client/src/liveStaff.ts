@@ -119,3 +119,70 @@ export async function riderDoor(): Promise<RiderDoor> {
   if (r) return { status: "rider", userId: who.userId, row: r };
   return who.guest ? { status: "signed_out" } : { status: "not_rider", hasPassword: claimed === -1 };
 }
+
+// ---- the admin (web screens/AdminScreen.tsx load, lib/admin.ts isAdmin, and the settings files) ----
+export const isAdmin = async (c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<boolean> => { const { data, error } = await c.rpc("is_admin"); return !error && data === true; };
+export type AdminDoor = { status: "signed_out" } | { status: "not_admin"; hasPassword: boolean } | { status: "admin"; userId: string; first: string; email: string | null };
+/** A1 when there is no Google sign-in yet, A2 when the account is not on the admin list (story 968: an invite is claimed first). */
+export async function adminDoor(c: SupabaseClient = getClient()): Promise<AdminDoor> {
+  const userId = await ensureSession(c);
+  let guest = true, email: string | null = null, full = "";
+  try { const { data } = await c.auth.getUser(); guest = data.user?.is_anonymous !== false; email = data.user?.email ?? null; const m = (data.user?.user_metadata ?? {}) as { full_name?: string; name?: string }; full = String(m.full_name ?? m.name ?? "").trim(); } catch { /* unknown: not signed in */ }
+  const hasPassword = (await claimInvites(c)) === -1;
+  if (await isAdmin(c)) return { status: "admin", userId, first: full.split(/\s+/)[0] || (email ?? "").split("@")[0] || "you", email };
+  return guest ? { status: "signed_out" } : { status: "not_admin", hasPassword };
+}
+
+/** Every admin setting as web reads them (each rpc answers its value with who changed it and when). */
+export type AdminSettingsRead = {
+  fee_paise: number; swap_pct: number; methods: ("cash" | "upi_door")[]; qr: boolean; early: { on: boolean; amount_paise: number }; incentive: { on: boolean; amount_paise: number };
+  past_days: number; otp: boolean; email: boolean; handover: { kitchen: boolean; customer: boolean }; support_phone: string | null;
+  stamps: Record<string, { by: string | null; at: string | null }>;
+};
+async function get<T>(fn: string, c: Pick<SupabaseClient, "rpc">): Promise<T> {
+  const { data, error } = await c.rpc(fn);
+  if (error || data === null || data === undefined) throw error ?? new Error(fn);
+  return data as T;
+}
+type Stamped = { updated_by: string | null; updated_at: string | null };
+export async function readAdminSettings(c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<AdminSettingsRead> {
+  const [fee, swap, pay, qr, early, inc, days, otp, email, hand, phone] = await Promise.all([
+    get<{ amount_paise: number } & Stamped>("delivery_fee_get_v1", c), get<{ pct: number } & Stamped>("swap_discount_get_v2", c),
+    get<{ methods: ("cash" | "upi_door")[] } & Stamped>("payment_methods_get_v2", c), get<{ object: string | null } & Stamped>("upi_qr_get_v2", c),
+    get<{ on: boolean; amount_paise: number } & Stamped>("early_friend_get_v2", c), get<{ on: boolean; amount_paise: number } & Stamped>("rider_incentive_get_v2", c),
+    get<{ days: number } & Stamped>("rider_past_days_get_v2", c), get<{ on: boolean } & Stamped>("otp_login_get_v2", c), get<{ on: boolean } & Stamped>("email_login_get_v2", c),
+    get<Record<"kitchen" | "customer", { on: boolean } & Stamped>>("handover_switch_get_v1", c), get<{ phone: string | null } & Stamped>("support_phone_get_v2", c),
+  ]);
+  const st = (x: Stamped) => ({ by: x.updated_by, at: x.updated_at });
+  return {
+    fee_paise: fee.amount_paise, swap_pct: swap.pct, methods: pay.methods, qr: !!qr.object, early: { on: early.on, amount_paise: early.amount_paise }, incentive: { on: inc.on, amount_paise: inc.amount_paise },
+    past_days: days.days, otp: otp.on, email: email.on, handover: { kitchen: hand.kitchen.on, customer: hand.customer.on }, support_phone: phone.phone,
+    stamps: { fee: st(fee), swapPct: st(swap), methods: st(pay), qr: st(qr), earlyOn: st(early), earlyAmount: st(early), incentiveOn: st(inc), incentive: st(inc), pastDays: st(days), otpLogin: st(otp), emailLogin: st(email), handoverKitchen: st(hand.kitchen), handoverCustomer: st(hand.customer), supportPhone: st(phone) },
+  };
+}
+/** One save, as web's: null when it was saved, else the server's line or ours. */
+async function save(fn: string, args: Record<string, unknown>, c: Pick<SupabaseClient, "rpc">): Promise<string | null> {
+  const { data, error } = await c.rpc(fn, args);
+  if (error) return "Could not save. Try again.";
+  const d = data as { ok?: boolean; message?: unknown } | null;
+  return d?.ok === true ? null : typeof d?.message === "string" ? d.message : "Could not save. Try again.";
+}
+export const adminSave = {
+  fee: (rupees: number, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("delivery_fee_set_v1", { p_amount_paise: rupees * 100 }, c),
+  swapPct: (pct: number, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("swap_discount_set_v2", { p_pct: pct }, c),
+  early: (on: boolean, rupees: number, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("early_friend_set_v2", { p_on: on, p_amount_paise: rupees * 100 }, c),
+  incentive: (on: boolean, rupees: number, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("rider_incentive_set_v2", { p_on: on, p_amount_paise: rupees * 100 }, c),
+  pastDays: (days: number, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("rider_past_days_set_v2", { p_days: days }, c),
+  otp: (on: boolean, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("otp_login_set_v2", { p_on: on }, c),
+  email: (on: boolean, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("email_login_set_v2", { p_on: on }, c),
+  handover: (which: "kitchen" | "customer", on: boolean, c: Pick<SupabaseClient, "rpc"> = getClient()) => save("handover_switch_set_v1", { p_which: which, p_on: on }, c),
+  supportPhone: (text: string, c: Pick<SupabaseClient, "rpc"> = getClient()) => { const t = text.replace(/ /g, ""); return save("support_phone_set_v2", { p_phone: t === "" ? null : t }, c); },
+  /** Story 1263: the database keeps one way to pay on; the answer is the methods now on, or a line. */
+  payMethod: async (method: "cash" | "upi_door", on: boolean, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<{ methods: ("cash" | "upi_door")[] } | { line: string }> => {
+    const { data, error } = await c.rpc("payment_methods_set_v2", { p_method: method, p_on: on });
+    if (error) return { line: "Could not save. Try again." };
+    const d = data as { ok?: boolean; methods?: unknown; message?: unknown } | null;
+    if (d?.ok === true && Array.isArray(d.methods)) return { methods: d.methods as ("cash" | "upi_door")[] };
+    return { line: typeof d?.message === "string" ? d.message : "Could not save. Try again." };
+  },
+};
