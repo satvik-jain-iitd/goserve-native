@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `27fa364` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `df289be` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 138. Closed: 9. Superseded: 16.
+Open: 140. Closed: 10. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 67 | 19 | 0 |
+| Open | 52 | 69 | 19 | 0 |
 
-By cause: UPSTREAM 50, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, TOKEN 3, ORPHAN 2, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: UPSTREAM 52, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, TOKEN 3, ORPHAN 2, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 115, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 117, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -177,9 +177,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 97 | 2026-12-10 | agent | Builder | The kitchen's new-order ring (WRK-0048, `b8cf155`): web's tone every 4 s while an order waits for Accept, made and repeated by the phone on the alarm volume, so it sounds on silent and with the app behind another. Native had none (FND-0151). 422 of 422 tests pass |
 | 98 | 2026-12-10 | agent | Builder | Firebase: web's project `goserve-1b31a` already has `in.goserve.customer` (web's Play app), the native customer app's id, so native reuses it; the owner's prompt adds the three staff apps and sets the secret (`d8d5f43`); the Android builds take the file when it is set (WRK-0050, `8cd5aca`). The sign-in code from the SMS with one tap (WRK-0049, `ca7daff`). Owner asked about building on his Mac (25 GB free): Xcode needs more than that, so iPhone builds go to a cloud build and reach his iPhone through TestFlight; the paid Apple Developer membership is needed for that and for push. 424 of 424 tests pass |
 | 99 | 2026-12-10 | owner | Owner | DEC-27: no iPhone app until Android has fully launched and its users have come. Replaces DEC-08 and pauses REQ-16. iPhone builds, the Apple account, Firebase's iPhone apps and APNs key, the Live Activity and iPhone checks stop; the one codebase and the small iPhone stubs stay, so the way back is open. | `docs/parity/06-decisions.md` |
 | 100 | 2026-12-10 | owner, agent | Owner, Checker | The eight E2E secrets are set by the owner's tab (four accounts on the test project; rights: admin, rider "E2E Rider", kitchen staff at Thali Ghar CP). VER-0014: all four sign in and each app's door opens for its account. Next: Firebase, then Google sign-in for Android (owner's tab); here, a live run that signs in and places one order. |
 | 101 | 2026-12-10 | owner | Owner | Firebase: the three staff Android apps added to web's project `goserve-1b31a` and `GOOGLE_SERVICES_JSON_BASE64` set (09:35 UTC). The run of `16b7413`: kitchen and rider passed; the customer job timed out booting the emulator (the runner, not the app); the customer is photographed again in the run of `ca7daff`, the first build with the Firebase file. |
 | 102 | 2026-12-10 | agent | Builder | Google sign-in on Android: four Android OAuth clients made in the owner's Chrome (Claude in Chrome, with his yes) in Google Cloud project `goserve-512412`, the project of web's Google client: "GoServe native customer/kitchen/rider/admin (test builds)" for `in.goserve.customer`, `.kitchen`, `.rider`, `.admin`, each with the test builds' SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (ids 838054932946-9qi3…, -d2hs…, -1jfh…, -tji4…). The existing clients (web client, "GoServe customer Play", "GoServe customer debug" with SHA-1 85:5F:…:4F:F9) were not touched. Consent screen read only: In production, External, 0 of 100 user cap. A Play release needs Play's signing SHA-1 added later, as for the maps key. Google says new clients can take minutes to hours to work. |
+| 103 | 2026-12-10 | agent | Builder | Web main moved one release past native's pin: #2037 (`62d2cf4` → `d7bd130`). Its app changes ported in `df289be`: the Night ring on a disabled button (story 2031, FND-0164) and the map credit above the details sheet (story 2029, FND-0165); story 2033's settle race cannot happen in native (FND-0166, closed); stories 2009 and 2010 were already in native. The rest of the release is server and tests (the feedback Telegram bell works for native through the same call). The ledger's pictures stay at `62d2cf4` until the next full re-capture. The owner asked that web's improvements keep moving to native: each web release on main is diffed and ported this way. |
