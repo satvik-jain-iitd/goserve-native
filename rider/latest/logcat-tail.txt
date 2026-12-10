@@ -1,16 +1,17 @@
---------- beginning of main
-12-10 15:38:16.666   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
-12-10 15:38:16.701   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
 --------- beginning of system
-12-10 15:38:17.158   529  3534 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 15:38:17.329   529   796 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 15:38:17.562   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-10 15:38:17.563   529   565 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
-12-10 15:38:17.596   529  3534 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 15:38:17.607   529   589 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-10 15:38:17.609   529   589 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
-12-10 15:38:17.722   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 15:38:17.730   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-10 15:38:18.009   529   796 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 15:38:18.425   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 15:38:18.427   869  7956 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 16:48:04.883   529  1913 E Transition: Trying to add a ready-group twice: Display{#0 state=ON size=1236x2745 ROTATION_0}
+--------- beginning of main
+12-10 16:48:06.555   854   938 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-10 16:48:07.865   529  3848 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 16:48:09.867   529   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-10 16:48:09.878   529   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877491/cgroup.freeze
+12-10 16:48:10.058   529  3848 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 16:48:10.108   529   792 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 16:48:10.331   529   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-10 16:48:10.337   529   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877492/cgroup.freeze
+12-10 16:48:10.367   855  8527 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 16:48:10.367   855  8527 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 16:48:10.400   529  3848 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 16:48:10.419   529   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-10 16:48:10.422   529   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10196/cgroup.freeze
+12-10 16:48:10.644   529   792 E AppOps  : attributionTag VCN not declared in manifest of android
