@@ -1,29 +1,32 @@
 
 Waiting for flows to complete...
-[Passed] screens (1m 49s)
+[Passed] screens (1m 32s)
 
-1/1 Flow Passed in 1m 49s
+1/1 Flow Passed in 1m 32s
 
 
 Waiting for flows to complete...
-[Failed] bubble (28s) (Assertion is false: ".*Deliver to.*" is visible)
+[Passed] bubble (49s)
 
-1/1 Flow Failed
+1/1 Flow Passed in 49s
 
-BUBBLE FLOW FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_134726/bubble/screenshots/step-005-assertCondition-Deliver_to.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/41-rider-start.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/42-rider-empty.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/43-rider-location-off.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/44-rider-pickup-one.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/45-rider-pickup-many.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/46-rider-on-the-way.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/47-rider-at-door.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/48-rider-collect.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/49-rider-money-not-collected.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/50-rider-delivered.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/51-rider-today.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/52-rider-me.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/53-rider-door-code.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_134508/screens/takeScreenshot/54-rider-bubble-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_142918/bubble/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_142918/bubble/screenshots/step-016-tapOnElement-Open_GoServe.png
+picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_142918/bubble/takeScreenshot/55-rider-bubble.png
+picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_142918/bubble/takeScreenshot/56-rider-bubble-card.png
+picture from maestro: /home/runner/work/_temp/shots/maestro-bubble/2026-12-10_142918/bubble/takeScreenshot/57-rider-bubble-open.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/41-rider-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/42-rider-empty.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/43-rider-location-off.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/44-rider-pickup-one.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/45-rider-pickup-many.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/46-rider-on-the-way.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/47-rider-at-door.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/48-rider-collect.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/49-rider-money-not-collected.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/50-rider-delivered.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/51-rider-today.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/52-rider-me.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/53-rider-door-code.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_142726/screens/takeScreenshot/54-rider-bubble-ask.png
