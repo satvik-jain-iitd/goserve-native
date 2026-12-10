@@ -23,6 +23,8 @@ export const isPhone = (text: string): boolean => /^[6-9]\d{9}$/.test(text);   /
 /** Web App.tsx `dead` (story 619): the first dish on the Bill, in the Bill's order, that the menu marks sold out. */
 export const firstSoldOut = (items: { menuItemId: string }[], menu: { id: string; stockStatus: string }[]): string | undefined =>
   items.find((i) => menu.some((m) => m.id === i.menuItemId && m.stockStatus === "sold_out"))?.menuItemId;
+/** Web App.tsx 1132 (story 1417, FND-0176): a live order carries the customer's own name, else the sign-in name. */
+export const orderName = (name: string, signInName: string): string => name.trim() || signInName;
 
 export type DoorPaymentType = "upi_door" | "cash";
 // Web lib/doorMethods.ts: cash first, then UPI.
@@ -278,10 +280,13 @@ export interface BillScreenProps {
   onOrderPlaced: () => void;
   onChangeAddress?: () => void;
   kitchenName?: string;
+  /** App's name for the customer and the sign-in name (web App.tsx 144, 147). Never the cart's sample address (FND-0176). */
+  name: string;
+  signInName: string;
   testID?: string;
 }
 
-export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", testID }) => {
+export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, onChangeAddress, kitchenName = "GoServe Central Patna", name, signInName, testID }) => {
   const { items, pricing, clearCart, removeItem, address, couponCode, setCouponCode, setActiveOrder } = useCart();
   const saved = (address.contactPhone ?? "").replace(/\D/g, "").slice(-10); // "+91 98765 43210" -> the ten digits
   const [phone, setPhone] = useState(saved);
@@ -342,7 +347,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
         const text = [address.houseNumber, address.streetName].filter(Boolean).join(", ");
         const fingerprint = JSON.stringify([bag, text]);   // one key per bag and place: a retry is the same order
         if (keyRef.current?.fingerprint !== fingerprint) keyRef.current = { fingerprint, key: generateUUID() };
-        const order = await apiClient.placeLive({ items, address, phone, name: address.contactName ?? "", note, expectedPaise: quote.paise, key: keyRef.current.key, code: couponCode,
+        const order = await apiClient.placeLive({ items, address, phone, name: orderName(name, signInName), note, expectedPaise: quote.paise, key: keyRef.current.key, code: couponCode,
           paymentMethod: door === "upi_door" ? "upi_intent" : "cod", pricing: quote.pricing });
         keyRef.current = null;
         setActiveOrder(order);

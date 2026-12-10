@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
 import { liveOrder } from "@goserve/api-client";
-import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut } from "./BillScreen";
+import { BillScreen, BillView, BillViewProps, TRY_LATER, firstSoldOut, orderName } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
 
 // Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
@@ -33,7 +33,7 @@ const view = (over: Partial<BillViewProps> = {}) =>
 const before = (html: string, a: string, b: string) => html.indexOf(a) > -1 && html.indexOf(a) < html.indexOf(b);
 
 test("BillScreen: an empty cart shows the web empty slip, and no form and no bar", () => {
-  const html = renderToStaticMarkup(React.createElement(CartProvider, null, React.createElement(BillScreen, { onBack: noop, onOrderPlaced: noop })));
+  const html = renderToStaticMarkup(React.createElement(CartProvider, null, React.createElement(BillScreen, { onBack: noop, onOrderPlaced: noop, name: "", signInName: "" })));
   for (const w of ["Your bill", "Nothing on it yet", "Add a dish from the menu.", "See the menu", "To pay"]) assert.ok(html.includes(w), w);
   for (const w of ["Place order", "Serving at", "How you pay", "Add more", "Your plate is empty"]) assert.ok(!html.includes(w), `no "${w}"`);
 });
@@ -154,4 +154,10 @@ test("firstSoldOut: the first dish on the Bill that the menu marks sold out (web
   assert.equal(firstSoldOut(bag, [dish("a"), dish("b"), dish("c")]), undefined, "nothing sold out");
   assert.equal(firstSoldOut([{ menuItemId: "x" }], [dish("a", true)]), undefined, "a dish not on the menu is not sold out");
   assert.equal(firstSoldOut([], [dish("a", true)]), undefined, "an empty bag");
+});
+
+test("orderName (web App.tsx 1132, FND-0176): a live order carries the customer's own name, else the sign-in name, never a sample", () => {
+  assert.equal(orderName(" Asha ", "Asha Gupta"), "Asha", "the name on You wins, trimmed");
+  assert.equal(orderName("   ", "Asha Gupta"), "Asha Gupta", "no name of their own: the sign-in name");
+  assert.equal(orderName("", ""), "", "nothing known: empty, not the sample Priya");
 });

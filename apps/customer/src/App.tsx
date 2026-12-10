@@ -76,7 +76,8 @@ const CustomerAppContent: React.FC = () => {
     "welcome" | "alerts" | "location" | "pin_map" | "done"
   >(getInitialOnboardingStep());
   const [customerPhone, setCustomerPhone] = useState<string>("");
-  const [customerName, setCustomerName] = useState<string>("Priya");
+  const [customerName, setCustomerName] = useState<string>(apiClient.live ? "" : "Priya");   // FND-0176: no sample name in live (web App.tsx 144)
+  const [signInName, setSignInName] = useState("");   // web App.tsx 147 (story 1417): the order takes it when the customer has no name
 
   const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
   // Live data (the test server, when the build has it): the sign-in and the menu's saved copy live in the app's saved
@@ -108,7 +109,7 @@ const CustomerAppContent: React.FC = () => {
   // "Forget me on this phone" and "Delete my account" (web forgetMe, deleteAccount): the phone's push row goes first, then the login.
   const forgetMe = async () => {
     if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
-    setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome");
+    setCustomerName(""); setSignInName(""); setCustomerPhone(""); setOnboardingStep("welcome");
   };
   const deleteAccount = async (): Promise<string | null> => {
     if (!apiClient.live) return "We could not delete your account. Try again.";
@@ -116,7 +117,7 @@ const CustomerAppContent: React.FC = () => {
     const line = await liveAuth.deleteMyAccount();
     if (line) return line;
     void livePush.forgetDevice(token);
-    setSignedIn(false); setCustomerName(""); setCustomerPhone(""); setOnboardingStep("welcome");
+    setSignedIn(false); setCustomerName(""); setSignInName(""); setCustomerPhone(""); setOnboardingStep("welcome");
     return null;
   };
   // Web lib/feedback + orders.sendFeedback (live builds): the note goes to feedback_save_v3; with no network it is kept on the
@@ -140,7 +141,7 @@ const CustomerAppContent: React.FC = () => {
     let alive = true;
     void apiClient.signedIn().then((w) => {
       if (!alive || !w) return;
-      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); setSignedEmail(w.email);
+      setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) { setCustomerName(w.name); setSignInName(w.name); } setSignedEmail(w.email);
       if (!w.signedIn) return;
       void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); });
       // Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
@@ -308,6 +309,7 @@ const CustomerAppContent: React.FC = () => {
           otpLoginOn={otpLoginOn()}
           ways={loginWays ?? undefined}
           onVerified={(verifiedPhone, verifiedName) => {
+            if (verifiedName) setSignInName(verifiedName);   // web App.tsx 1100: a lost sign-in that comes back brings its name too
             if (apiClient.live) { setSignedIn(true); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);
@@ -440,6 +442,8 @@ const CustomerAppContent: React.FC = () => {
             onBack={() => setCurrentScreen("home")}
             onOrderPlaced={() => setCurrentScreen("tracking")}
             onChangeAddress={() => setPinMap({ center: mapStart() })}
+            name={customerName}
+            signInName={signInName}
           />
         )}
 
