@@ -18,6 +18,9 @@ export const riderId = (order: Open, live: boolean): string | null => {
 export const withRider = (order: Order | null, kept: Kept | null): Order | null =>
   order && kept?.card && kept.id === order.id ? { ...order, riderName: kept.card.name, riderPhone: kept.card.phone } : order;
 
+/** S16b-4: the rider's phone for the order card on the shade: this order's own card, else the order's own phone, else null. */
+export const cardRiderPhone = (order: Order | null, kept: Kept | null): string | null => withRider(order, kept)?.riderPhone || null;
+
 /** S16b-3: a live push is built from the server row, which never has the rider (client.ts heard). A pushed order with no rider
  *  takes the rider of the given order of the same id; a pushed order's own rider wins. */
 export const keepRider = (pushed: Order, given: Order | null | undefined): Order =>

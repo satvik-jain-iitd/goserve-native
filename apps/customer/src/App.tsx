@@ -29,7 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
-import { useRiderCard, withRider } from "./lib/riderCard";
+import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -230,19 +230,20 @@ const CustomerAppContent: React.FC = () => {
   }, []);
 
   const { addItem, activeOrder, setAddress, address } = useCart();
-  // The live order card on the shade (web's Play app, item 39), drawn while the app hears the order move (live builds).
-  // ponytail: with the app closed web's card is drawn by its push service; here that waits for the Firebase file (push).
-  useEffect(() => {
-    if (!apiClient.live || !activeOrder) return;
-    const status = activeOrder.status === "arriving" ? "arriving" : webStatus(activeOrder.status) ?? "placed";
-    showOrderCard({ orderId: activeOrder.id, status, kitchen: apiClient.kitchenName(), kitchenPhone: apiClient.kitchenPhone(), riderPhone: activeOrder.riderPhone ?? null, supportPhone });
-  }, [activeOrder?.id, activeOrder?.status]);   // eslint-disable-line react-hooks/exhaustive-deps
   // FND-0178: the minutes of the order on "Your order" (one from History, else the active one) come from the server in live
   // builds, read while it is open (web App.tsx 913-925). The stand-in keeps the order's own estimate.
   const shownOrder = orders.find((o) => o.id === openOrderId) ?? activeOrder;
   const eta = useEta(shownOrder, apiClient.live);
   // FND-0178: the rider's name and phone come from the server once a rider has the order (web App.tsx 879-887).
   const riderCard = useRiderCard(shownOrder, apiClient.live);
+  // The live order card on the shade (web's Play app, item 39), drawn while the app hears the order move (live builds).
+  // ponytail: with the app closed web's card is drawn by its push service; here that waits for the Firebase file (push).
+  // S16b-4: the rider's phone comes from the same card "Your order" reads (riderCard), so the effect runs again when it lands.
+  useEffect(() => {
+    if (!apiClient.live || !activeOrder) return;
+    const status = activeOrder.status === "arriving" ? "arriving" : webStatus(activeOrder.status) ?? "placed";
+    showOrderCard({ orderId: activeOrder.id, status, kitchen: apiClient.kitchenName(), kitchenPhone: apiClient.kitchenPhone(), riderPhone: cardRiderPhone(activeOrder, riderCard), supportPhone });
+  }, [activeOrder?.id, activeOrder?.status, riderCard?.id, riderCard?.card?.phone]);   // eslint-disable-line react-hooks/exhaustive-deps
   // The place decides the kitchen: its pin code, and its point when it has one (a kitchen's reach, web servesPlace).
   useEffect(() => {
     if (!pin) return;

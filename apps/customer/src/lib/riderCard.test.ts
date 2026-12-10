@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Order } from "@goserve/domain-models";
 import type { liveOrders } from "@goserve/api-client";
-import { followRider, keepRider, riderId, withRider } from "./riderCard";
+import { cardRiderPhone, followRider, keepRider, riderId, withRider } from "./riderCard";
 
 const RAVI: liveOrders.RiderCard = { name: "Ravi Kumar", phone: "9811012345" };
 const settle = () => new Promise((r) => setImmediate(r));
@@ -63,4 +63,14 @@ test("a pushed order with no rider keeps the rider of the given order of the sam
   const other = { ...pushed, id: "o-2" } as Order;
   assert.equal(keepRider(other, given), other, "another order keeps nothing");
   assert.equal(keepRider(pushed, null), pushed, "nothing given");
+});
+
+// S16b-4: the order card on the shade calls the rider with the same card "Your order" reads; only this order's own card counts.
+test("cardRiderPhone: this order's card gives the rider's phone; else the order's own phone, else null", () => {
+  const order = o("out_for_delivery");
+  assert.equal(cardRiderPhone(order, { id: "o-1", card: RAVI }), "9811012345");
+  assert.equal(cardRiderPhone(order, { id: "o-2", card: RAVI }), null, "another order's card");
+  assert.equal(cardRiderPhone(o("out_for_delivery", { riderPhone: "9000000000" }), null), "9000000000");
+  assert.equal(cardRiderPhone(order, { id: "o-1", card: null }), null);
+  assert.equal(cardRiderPhone(null, { id: "o-1", card: RAVI }), null);
 });
