@@ -23,7 +23,7 @@ How to keep the rule:
 
 ## What it costs
 
-Google's price list gives "Maps SDK" for Android and iPhone unlimited use at no charge. That holds for a plain map with no map ID, which is how our app draws it. Google still wants a billing account (a card) on the project before it turns the map on. Step 4 adds a small budget alert, so any charge would email me.
+Google's price list gives "Maps SDK" for Android and iPhone unlimited use at no charge. That holds for a plain map with no map ID, which is how our app draws it. Google still wants a billing account (a card) on the project before it turns the map on. Step 4 adds a budget of ₹1, so any charge at all would email me (owner's choice, 10 Dec 2026).
 
 Do not add a map ID, Street View, Places or Directions to this key: those are billed.
 
@@ -43,7 +43,9 @@ Do not add a map ID, Street View, Places or Directions to this key: those are bi
 4. **Budget alert, so a charge can never be a surprise.**
    - Turn on the budgets service: `gcloud services enable billingbudgets.googleapis.com --project P`.
    - Read the account's currency: `gcloud billing accounts describe <ACCOUNT_ID> --format='value(currencyCode)'`.
-   - Create the budget (amount 500 in INR, or about the same in the account's own currency): `gcloud billing budgets create --billing-account=<ACCOUNT_ID> --display-name="GoServe maps guard" --budget-amount=500INR --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0 --filter-projects=projects/P`.
+   - Create the budget (amount 1 in INR, or the smallest unit of the account's own currency): `gcloud billing budgets create --billing-account=<ACCOUNT_ID> --display-name="GoServe maps guard" --budget-amount=1INR --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0 --filter-projects=projects/P`.
+   - If the project already has other spend, a ₹1 budget on the whole project would email me at once: then filter it to the Maps SDK for Android service only, or ask me.
+   - A budget only emails; it never stops the map.
    - If this fails, give me the clicks (Billing → Budgets & alerts → Create budget) and carry on. A failed budget must not stop the key.
 5. **Turn on the map:** `gcloud services enable maps-android-backend.googleapis.com apikeys.googleapis.com --project P`.
 6. **Read the apps' fingerprint.** The test builds in GitHub are signed with the debug key from Expo's app template. Read its SHA-1 in a temporary folder outside every repo:
@@ -77,7 +79,7 @@ One table:
 | Google account used | |
 | Project id | |
 | Billing linked | yes / no (what I must do) |
-| Budget alert | yes, amount and currency / no (the clicks) |
+| Budget alert | yes, ₹1 (or what was set) / no (the clicks) |
 | Maps SDK for Android | on / off |
 | Key name and id (not the key) | |
 | Restrictions | the API; the two apps; the SHA-1 |
