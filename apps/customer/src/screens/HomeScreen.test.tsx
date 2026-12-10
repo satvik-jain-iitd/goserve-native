@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MenuItem } from "@goserve/domain-models";
-import { HomeScreen, type HomeScreenProps, isThali, isSoldOut, rupees, thalisOf, sectionsOf, filterSectionsOf, categoryKey, filterDishes } from "./HomeScreen";
+import { HomeScreen, type HomeScreenProps, closedOf, isThali, isSoldOut, rupees, thalisOf, sectionsOf, filterSectionsOf, categoryKey, filterDishes } from "./HomeScreen";
 import { CartProvider } from "../state/CartContext";
 
 const dish = (id: string, name: string, category: string, isVeg = true, extra: Partial<MenuItem> = {}): MenuItem =>
@@ -150,4 +150,14 @@ test("HomeScreen: the bill bar (state menu-far at 62d2cf4, the owner's rule M146
   const s = homeLayout(ink("day"));
   assert.equal(s.footBar.paddingVertical, 8); assert.equal(s.footBar.paddingHorizontal, 20);
   assert.equal(s.billNote.paddingVertical, 6); assert.equal(s.billNote.fontSize, 14); assert.equal(s.billNote.textAlign, "center");
+});
+
+// S17d: the client's closed words (live, read after the menu load) are used when App gives none; the prop wins.
+test("closedOf: the prop wins, else the client's words, else open", () => {
+  const prop = { main: "Kitchen closed.", sub: "Please look again soon." };
+  const client = { main: "Kitchen closed. Opens at 10:00 am.", sub: "Order from 10:00 am." };
+  assert.equal(closedOf(prop, client), prop);
+  assert.equal(closedOf(undefined, client), client);
+  assert.equal(closedOf(null, client), client);
+  assert.equal(closedOf(undefined, null), null);
 });

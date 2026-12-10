@@ -69,7 +69,7 @@ export interface HomeScreenProps {
   kitchenName?: string;
   openText?: string;      // ponytail: the mock kitchen has no closing time, so no "Open till" line
   greetNote?: string | null;
-  closed?: { main: string; sub: string } | null;   // ponytail: the mock client has no kitchen open/closed state; App.tsx never passes it
+  closed?: { main: string; sub: string } | null;   // given: wins over the client's words (S17d)
   closedNote?: string | null;
   fromCache?: boolean;    // ponytail: no saved copy of the menu on the phone, so this is never true
   slow?: boolean;
@@ -140,6 +140,10 @@ function Loading() {
 }
 
 type Qty = { of: (id: string) => number; add: (d: MenuItem) => void; less: (d: MenuItem) => void };
+
+/** S17d: the closed words the menu shows: the prop wins, else the client's (live), else open. */
+export const closedOf = (prop: { main: string; sub: string } | null | undefined, client: { main: string; sub: string } | null): { main: string; sub: string } | null =>
+  prop ?? client;
 
 function Hero({ veg, nonveg, closed, qty }: { veg?: MenuItem; nonveg?: MenuItem; closed: boolean; qty: Qty }) {
   const styles = useHomeStyles();
@@ -274,12 +278,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const [searchOn, setSearchOn] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [dish, setDish] = useState<MenuItem | null>(null);
+  const [clientClosed, setClientClosed] = useState<{ main: string; sub: string } | null>(null);
   const [tellMe, setTellMe] = useState<"idle" | "done">("idle");   // ponytail: no push is set up; the tap only shows the answer line
 
   const loadMenu = async () => {
     try {
       setError(false);
       setMenu(await apiClient.getMenu());
+      setClientClosed(apiClient.closedWords());   // S17d: live, the place's kitchen is closed (its menu still loads, grey)
     } catch (err) {
       console.error("Failed to load menu", err);
       setError(true);
@@ -291,7 +297,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
     return realtimeBus.subscribe<MenuItem[]>("menu:updated", (items) => setMenu([...items]));
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const closed = !!p.closed;
+  const closedWords = closedOf(p.closed, clientClosed);
+  const closed = !!closedWords;
   useEffect(() => { if (closed) setDish(null); }, [closed]);   // a closing kitchen closes the dish sheet
 
   const qty: Qty = {
@@ -367,7 +374,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
         {closed && (
           <View style={styles.closed}>
             <Stamp text="Closed" />
-            <View style={{ flex: 1 }}><Text style={styles.closedMain}>{p.closed?.main}</Text><Text style={styles.closedSub}>{p.closed?.sub}</Text></View>
+            <View style={{ flex: 1 }}><Text style={styles.closedMain}>{closedWords?.main}</Text><Text style={styles.closedSub}>{closedWords?.sub}</Text></View>
           </View>
         )}
         {closed && (
