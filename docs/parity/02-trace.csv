@@ -1,17 +1,17 @@
 id,kind,grain,native_ref,status,stage,findings,decision,evidence,checked,note
-SCR-C-AccountScreen,SCR,map,apps/customer/src/screens/AccountScreen.tsx,DIFFERS,QUEUED,FND-0044; FND-0089,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
-SCR-A-AdminCity,SCR,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,QUEUED,FND-0037; FND-0090,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-AccountScreen,SCR,map,apps/customer/src/screens/AccountScreen.tsx,DIFFERS,QUEUED,FND-0044; FND-0089; FND-0180,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
+SCR-A-AdminCity,SCR,map,apps/admin-ops/src/screens/AdminCity.tsx,DIFFERS,QUEUED,FND-0037; FND-0090; FND-0184,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-A-AdminDecisions,SCR,map,apps/admin-ops/src/screens/AdminDecisions.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-A-AdminGate,SCR,map,apps/admin-ops/src/screens/AdminGate.tsx,DIFFERS,QUEUED,FND-0038,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminMenu,SCR,map,apps/admin-ops/src/screens/AdminMenu.tsx,DIFFERS,QUEUED,FND-0039,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminNumbers,SCR,map,apps/admin-ops/src/screens/AdminNumbers.tsx,DIFFERS,QUEUED,FND-0040; FND-0091,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
-SCR-A-AdminOrders,SCR,map,apps/admin-ops/src/screens/AdminOrders.tsx,DIFFERS,QUEUED,FND-0041,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
-SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,DIFFERS,QUEUED,FND-0042; FND-0092,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-A-AdminOrders,SCR,map,apps/admin-ops/src/screens/AdminOrders.tsx,DIFFERS,QUEUED,FND-0041; FND-0182,,E3: 14-shortcuts.csv,2026-12-10,differs by the code's own record; not yet observed
+SCR-A-AdminScreen,SCR,map,apps/admin-ops/src/screens/AdminScreen.tsx,DIFFERS,QUEUED,FND-0042; FND-0092; FND-0183,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-A-AdminSettings,SCR,map,apps/admin-ops/src/screens/AdminSettings.tsx,DIFFERS,QUEUED,FND-0093,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-A-AdminSim,SCR,map,apps/admin-ops/src/screens/AdminSim.tsx,DIFFERS,QUEUED,FND-0043,,E3: 14-shortcuts.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-AlertsAsk,SCR,map,apps/customer/src/screens/AlertsAskScreen.tsx,DIFFERS,BUILT,FND-0094; FND-0126; FND-0128,,E3: 15-upstream.csv,2026-12-10,state alerts-ask: pass 1 built (screens/SCR-C-AlertsAsk.md); not seen on Android
 SCR-C-AreaScreen,SCR,map,apps/customer/src/screens/AreaScreen.tsx; packages/ui-components/src/InkRiderLane.tsx,DIFFERS,BUILT,FND-0095; FND-0126,,E3: 15-upstream.csv,2026-12-10,state first-open-ask: pass 1 built (screens/SCR-C-AreaScreen.md); not seen on Android
-SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,QUEUED,FND-0045; FND-0096,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-BillScreen,SCR,map,apps/customer/src/screens/BillScreen.tsx,DIFFERS,QUEUED,FND-0045; FND-0096; FND-0176; FND-0188,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-C-CancelSheet,SCR,map,apps/customer/src/screens/CancelSheet.tsx,CODE-EQUAL,BUILT,,,,2026-12-10,its one state rebuilt (cancel-sheet)
 SCR-C-DeliverToScreen,SCR,map,apps/customer/src/screens/DeliverToScreen.tsx,DIFFERS,QUEUED,FND-0097,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-O-DemoBar,SCR,map,,N-A,QUEUED,,DEC-23,,2026-12-09,"Web shows it only at the site's root address, the demo console, where the page is not locked to one app (app/src/App.tsx:1348, app/src/lib/roles.ts:2). Each native app is one locked role."
@@ -20,10 +20,10 @@ SCR-C-FeedbackSheet,SCR,map,apps/customer/src/screens/FeedbackSheet.tsx,DIFFERS,
 SCR-O-HealthScreen,SCR,map,apps/admin-ops/src/screens/HealthScreen.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-K-KitchenGate,SCR,map,apps/kitchen/src/screens/KitchenGate.tsx,DIFFERS,QUEUED,FND-0051; FND-0100,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
 SCR-A-KitchenLocation,SCR,map,apps/admin-ops/src/screens/KitchenLocation.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
-SCR-K-KitchenScreen,SCR,map,apps/kitchen/src/screens/KitchenScreen.tsx,DIFFERS,QUEUED,FND-0052; FND-0101,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-K-KitchenScreen,SCR,map,apps/kitchen/src/screens/KitchenScreen.tsx,DIFFERS,QUEUED,FND-0052; FND-0101; FND-0187; FND-0189,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-K-KitchenTools,SCR,map,apps/kitchen/src/screens/KitchenTools.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-LocationOffSheet,SCR,map,apps/customer/src/screens/LocationOffSheet.tsx,DIFFERS,QUEUED,FND-0102,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
-SCR-C-MenuScreen,SCR,map,apps/customer/src/screens/HomeScreen.tsx,DIFFERS,QUEUED,FND-0047; FND-0103,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-MenuScreen,SCR,map,apps/customer/src/screens/HomeScreen.tsx,DIFFERS,QUEUED,FND-0047; FND-0103; FND-0179; FND-0190,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-R-MoneyNotCollectedSheet,SCR,map,apps/rider/src/screens/MoneyNotCollectedSheet.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-NoKitchen,SCR,map,apps/customer/src/screens/NoKitchen.tsx,DIFFERS,QUEUED,FND-0104,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-OfflineEmpty,SCR,map,apps/customer/src/screens/OfflineEmpty.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
@@ -33,10 +33,10 @@ SCR-C-OrdersScreen,SCR,map,apps/customer/src/screens/OrdersScreen.tsx,DIFFERS,QU
 SCR-C-OtpSheet,SCR,map,apps/customer/src/screens/OtpSheet.tsx; apps/customer/src/screens/WelcomeScreen.tsx,DIFFERS,OBSERVED,FND-0049; FND-0106,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,state welcome: pass 1 built (screens/SCR-C-OtpSheet.md); the other states are not started
 SCR-K-PickupCodeSheet,SCR,map,apps/kitchen/src/screens/PickupCodeSheet.tsx,DIFFERS,QUEUED,FND-0107,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-PinMapScreen,SCR,map,apps/customer/src/screens/PinMapScreen.tsx,DIFFERS,QUEUED,FND-0108; FND-0014; FND-0157; FND-0168,,E3: 15-upstream.csv,2026-12-10,differs by the code's own record; not yet observed
-SCR-C-PlacedScreen,SCR,map,apps/customer/src/screens/PlacedScreen.tsx,DIFFERS,QUEUED,FND-0050; FND-0109,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-C-PlacedScreen,SCR,map,apps/customer/src/screens/PlacedScreen.tsx,DIFFERS,QUEUED,FND-0050; FND-0109; FND-0178; FND-0186,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-C-RateCard,SCR,map,,MISSING,QUEUED,FND-0110,,E3: 15-upstream.csv,2026-12-09,no native file of this name; new in web after the port
 SCR-R-RiderGate,SCR,map,apps/rider/src/screens/RiderGate.tsx,DIFFERS,QUEUED,FND-0053; FND-0111,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
-SCR-R-RiderScreen,SCR,map,apps/rider/src/screens/RiderScreen.tsx,DIFFERS,QUEUED,FND-0054; FND-0112,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-09,differs by the code's own record; not yet observed
+SCR-R-RiderScreen,SCR,map,apps/rider/src/screens/RiderScreen.tsx,DIFFERS,QUEUED,FND-0054; FND-0112; FND-0181; FND-0185; FND-0189,,"E3: 14-shortcuts.csv, 15-upstream.csv",2026-12-10,differs by the code's own record; not yet observed
 SCR-C-SignIn,SCR,map,apps/customer/src/screens/SignIn.tsx,DIFFERS,QUEUED,FND-0113,,E3: 15-upstream.csv,2026-12-09,differs by the code's own record; not yet observed
 SCR-C-WhereToDeliver,SCR,map,apps/customer/src/screens/WhereToDeliver.tsx,UNOBSERVED,QUEUED,,,,2026-12-09,a native file exists; nothing is known against it yet
 SCR-C-AccountScreen/account,ST,map,apps/customer/src/screens/AccountScreen.tsx,CODE-EQUAL,BUILT,,,E2: evidence/web/62d2cf4/states/account/,2026-12-10,"pass 1; preview 0.08% Day, 0.06% Night; the live row (native only) is off in this state"
@@ -1112,11 +1112,11 @@ CAP-render,CAP,map,apps/customer/package.json:1; apps/customer/src/components/Le
 CAP-map,CAP,map,apps/customer/src/components/leafletHtml.ts:7; apps/customer/src/components/LeafletMap.native.tsx:4; apps/customer/src/components/LeafletMap.tsx:4,DIFFERS,,FND-0014,DEC-06,E3: 04-functions.csv (CAP-map),2026-12-09,state WEBVIEW
 CAP-place-search,CAP,map,apps/customer/src/lib/geo.ts:3; apps/customer/src/App.tsx:2; apps/customer/src/lib/addresses.ts:2,DIFFERS,,FND-0015,,E3: 04-functions.csv (CAP-place-search),2026-12-09,state MOCK
 CAP-location,CAP,map,apps/customer/src/lib/addresses.ts:6; apps/rider/src/lib/dutyPlace.ts; packages/native-rider-location,DIFFERS,,FND-0016; FND-0162,DEC-20,E3: 04-functions.csv (CAP-location),2026-12-10,"state PARTIAL; rider service built (WRK-0047), not yet seen on a phone"
-CAP-push,CAP,map,,MISSING,,FND-0017; FND-0172; FND-0173,,E3: 04-functions.csv (CAP-push),2026-12-10,state MISSING
+CAP-push,CAP,map,,MISSING,,FND-0017; FND-0172; FND-0173; FND-0191,,E3: 04-functions.csv (CAP-push),2026-12-10,state MISSING
 CAP-auth,CAP,map,,DIFFERS,,FND-0018,,E3: 04-functions.csv (CAP-auth),2026-12-09,state MOCK
 CAP-data,CAP,map,apps/rider/src/screens/RiderScreen.tsx:7; apps/customer/src/screens/HomeScreen.tsx:5; apps/customer/src/screens/BillScreen.tsx:4,DIFFERS,,FND-0019,,E3: 04-functions.csv (CAP-data),2026-12-09,state MOCK
 CAP-realtime,CAP,map,packages/api-client/src/client.ts:23; apps/rider/src/screens/RiderGate.tsx:3; apps/admin-ops/src/screens/AdminOrders.tsx:2,DIFFERS,,FND-0020,,E3: 04-functions.csv (CAP-realtime),2026-12-09,state MOCK
-CAP-storage,CAP,map,apps/customer/src/App.tsx:1,MISSING,,FND-0021,,E3: 04-functions.csv (CAP-storage),2026-12-09,state MISSING
+CAP-storage,CAP,map,apps/customer/src/App.tsx:1,MISSING,,FND-0021; FND-0177,,E3: 04-functions.csv (CAP-storage),2026-12-10,state MISSING
 CAP-network,CAP,map,apps/customer/src/App.tsx:2,DIFFERS,,FND-0022,,E3: 04-functions.csv (CAP-network),2026-12-09,state WEB-ONLY
 CAP-back,CAP,map,apps/rider/src/screens/RiderScreen.tsx:2,DIFFERS,,FND-0023,,E3: 04-functions.csv (CAP-back),2026-12-09,state PARTIAL
 CAP-keyboard,CAP,map,apps/customer/src/screens/OtpSheet.tsx:3; apps/customer/src/screens/PinMapScreen.tsx:3,DIFFERS,,FND-0024,,E3: 04-functions.csv (CAP-keyboard),2026-12-09,state PARTIAL
@@ -1180,4 +1180,4 @@ NAT-TOK-type.monoPrice,NAT,map,packages/design-system/src/typography.ts (type.mo
 NAT-legacy-tokens,NAT,map,packages/design-system/src/tokens.ts,ORPHAN,,FND-0118,,E3: 05-tokens.csv,2026-12-09,"the old hand-typed token set, still read by the screens"
 NAT-legacy-fonts,NAT,map,packages/design-system/src/typography.ts,ORPHAN,,FND-0119,,E3: git grep at native 20176d7,2026-12-09,"the older font roles and type scale, still read by the screens"
 NAT-rider-duty-note,NAT,map,packages/native-rider-location (RiderLocationService.note); apps/rider/src/lib/dutyPlace.ts (DUTY_NOTE),ORPHAN,,FND-0163,DEC-20,E3: code at native 1d607c9,2026-12-10,native-only: the Android notice while the rider shares the place
-NAT-rider-bubble,NAT,map,packages/native-rider-location (Bubble.kt); apps/rider/src/lib/bubble.ts,ORPHAN,,FND-0167; FND-0169,DEC-30,E3: code at native f6f5dce,2026-12-10,native-only: the rider bubble over other apps
+NAT-rider-bubble,NAT,map,packages/native-rider-location (Bubble.kt); apps/rider/src/lib/bubble.ts,ORPHAN,,FND-0167; FND-0169; FND-0175,DEC-30,E3: code at native f6f5dce,2026-12-10,native-only: the rider bubble over other apps
