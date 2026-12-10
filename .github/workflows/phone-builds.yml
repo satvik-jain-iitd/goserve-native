@@ -130,6 +130,10 @@ jobs:
           pattern: apk-*
           path: apks
           merge-multiple: true
+      # No --target: run 48564034974 built the four APKs, then got "HTTP 403: Resource not accessible by integration" on
+      # POST /releases when the tag was put on the build commit. The likely cause: the workflow's own token may not make a
+      # tag on a commit whose workflow files are not on main (main has none). So the tag sits on main, and the title and
+      # the notes name the commit the APKs are built from.
       - name: A pre-release with the APK files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -140,9 +144,11 @@ jobs:
           cat > notes.md <<EOF
           Phone builds of the four GoServe apps at ${SHORT}, for testing on a real Android phone.
 
+          The APKs are built from commit ${GITHUB_SHA}, the one in the title. The tag phone-${SHORT} sits on main, because GitHub did not let this workflow put the tag on that commit.
+
           - They talk to the TEST server only. Real customers and the production server are never touched.
           - First uninstall the Play Store's GoServe customer app on the test phone: it has the same app id with Play's signature, so Android refuses to install over it.
           - On the phone, open this page signed in to GitHub, tap an APK, and allow "Install unknown apps" for the browser when Android asks.
           - Sign in with the test accounts. Passwords are never written here.
           EOF
-          gh release create "phone-${SHORT}" apks/*.apk --prerelease --target "$GITHUB_SHA" --title "Phone builds ${SHORT} (test server)" --notes-file notes.md
+          gh release create "phone-${SHORT}" apks/*.apk --prerelease --title "Phone builds ${SHORT} (test server)" --notes-file notes.md
