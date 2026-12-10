@@ -196,9 +196,10 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
     }
   }, []);
   useEffect(() => {
+    if (initialOrders) return;   // a given list (a preview, a test, a parity state) stands as given
     void load();
-    return realtimeBus.subscribe<Order>("ops:refresh", () => void load());   // the mock says every order change here
-  }, [load]);
+    return realtimeBus.subscribe<Order>("ops:refresh", () => void load());   // every order change is told here (the stand-in's bus, or the live watch)
+  }, [load, initialOrders]);
 
   const jobs = riderJobs(orders);
   // While a trip's pickups run, the packets still at the kitchen stay on Pick up; never On the way with a packet left.

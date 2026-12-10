@@ -177,11 +177,13 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   }, []);
 
   useEffect(() => {
-    void load();
-    const off = realtimeBus.subscribe<Order>("ops:refresh", () => void load());   // the mock says every order change here
     const t = setInterval(() => setMinute(hhmm(new Date())), 60_000);   // the minute tick moves "Oldest N min" and lets a cancelled stamp leave
+    // A given list (a preview, a test, a parity state) stands as given: reading the data client would replace it on a phone.
+    if (initialOrders) return () => clearInterval(t);
+    void load();
+    const off = realtimeBus.subscribe<Order>("ops:refresh", () => void load());   // every order change is told here (the stand-in's bus, or the live watch)
     return () => { off(); clearInterval(t); };
-  }, [load]);
+  }, [load, initialOrders]);
 
   const fresh = newTickets(orders);
   const cooking = cookingTickets(orders);
