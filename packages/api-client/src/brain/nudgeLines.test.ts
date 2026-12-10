@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { DecisionLine } from "@goserve/brain";
 import { rowOfLine } from "./decisionLines";
-import { saveNudgeLine } from "./nudgeLines";
+import { answerNudgeLine, saveNudgeLine } from "./nudgeLines";
 
 const LINE: DecisionLine = {
   id: "nudge:k1:2026-12-11T07:20:00.000Z", kind: "nudge", at: "2026-12-11T07:20:00.000Z", kitchenId: "k1",
@@ -49,5 +49,26 @@ test("other kinds and bad lines are not sent", async () => {
   assert.equal(await saveNudgeLine({ ...LINE, kind: "promise" }, f.client), false);
   assert.equal(await saveNudgeLine({ ...LINE, chose: {} }, f.client), false);
   assert.equal(await saveNudgeLine({ ...LINE, seen: { phone: "1" } }, f.client), false);
+  assert.equal(f.calls.length, 0);
+});
+
+const ANSWER = { answer: "took_later", orderId: "o9" } as const;
+
+test("the answer is sent once", async () => {
+  const f = fake({ data: true });
+  assert.equal(await answerNudgeLine(LINE.id, ANSWER, f.client), true);
+  assert.deepEqual(f.calls, [["answer_nudge_line_v1", { p_id: LINE.id, p_answer: "took_later", p_order: "o9" }]]);
+});
+
+test("a failed answer is false", async () => {
+  assert.equal(await answerNudgeLine(LINE.id, ANSWER, fake({ error: { message: "down" } }).client), false);
+  assert.equal(await answerNudgeLine(LINE.id, ANSWER, fake({ throws: true }).client), false);
+  assert.equal(await answerNudgeLine(LINE.id, ANSWER, fake({ data: true, error: { message: "x" } }).client), false);
+  assert.equal(await answerNudgeLine(LINE.id, ANSWER, fake({ data: "yes" }).client), false);
+});
+
+test("left is never sent", async () => {
+  const f = fake({ data: true });
+  assert.equal(await answerNudgeLine(LINE.id, { answer: "left", orderId: "o9" } as never, f.client), false);
   assert.equal(f.calls.length, 0);
 });
