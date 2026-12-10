@@ -199,3 +199,14 @@ export async function riderMoneyNotCollected(orderId: string, reason: string, no
   const r = data as { ok?: boolean; error?: string } | null;
   return r?.ok ? null : r?.error ?? "failed";
 }
+
+// ---- the door steps (web lib/arriving.ts, story 1182): the rider cannot read order_events, so two narrow functions serve them ----
+/** When Arriving was sent for the rider's own order, or null. A reload or a second phone opens step 3 from this. */
+export async function riderArrivingAt(orderId: string, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<string | null> {
+  const { data, error } = await c.rpc("rider_arriving_at", { p_order: orderId });
+  return !error && typeof data === "string" ? data : null;
+}
+/** "I am at the door" while the phone said far (metres) or had no place (null); a failure is ignored, the step still moves. */
+export async function riderAtDoor(orderId: string, metres: number | null, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<void> {
+  try { await c.rpc("rider_at_door", { p_order: orderId, p_metres: metres }); } catch { /* the rider goes on either way */ }
+}

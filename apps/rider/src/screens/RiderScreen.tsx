@@ -9,7 +9,7 @@ import {
   type InkTab, type InkTokens,
 } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
-import { liveCodes, apiClient, realtimeBus } from "@goserve/api-client";
+import { liveCodes, liveStaff, apiClient, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
@@ -183,7 +183,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [tripIds, setTripIds] = useState<string[] | null>(null);
   const [here, setHere] = useState<{ lat: number; lng: number } | "none" | null>(null);   // null: still finding the phone's place
   const [doorTap, setDoorTap] = useState<string | null>(null);
-  const [doorAsk, setDoorAsk] = useState<{ id: string; text: string } | null>(null);
+  const [doorAsk, setDoorAsk] = useState<{ id: string; text: string; away?: number } | null>(null);
   const nearSeen = useRef<string | null>(null);   // once near, Arriving stays for that order
 
   const load = useCallback(async () => {
@@ -209,6 +209,17 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const cash = cashInHand(today, paid);
   const isReady = (o: Order | null) => !!o && webStatus(o.status) === "ready";
   const arrived = (o: Order) => o.status === "arriving" || !!toldAt[o.id];
+  // Live builds: a reload or a second phone opens step 3 from the server's Arriving time (web riderArrivingAt).
+  const onWay = orders.filter((o) => webStatus(o.status) === "out_for_delivery").map((o) => o.id).join(",");
+  useEffect(() => {
+    if (!apiClient.live || !onWay) return;
+    let on = true;
+    void Promise.all(onWay.split(",").map(async (id) => [id, await liveStaff.riderArrivingAt(id)] as const)).then((got) => {
+      if (!on) return;
+      setToldAt((cur) => { const next = { ...cur }; for (const [id, at] of got) if (at && !next[id]) next[id] = at; return next; });
+    });
+    return () => { on = false; };
+  }, [onWay]);
 
   /** One save on the mock client, then a fresh read. True when it worked. */
   const save = async (o: Order, run: () => Promise<void>): Promise<boolean> => {
@@ -280,8 +291,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
     const step = arrived(o) ? 3 : !pin || here === "none" || doorTap === o.id || nearSeen.current === o.id ? 2 : 1;
     return { step, away, awayText: away === null ? null : distanceText(away) };
   };
-  // ponytail: web logs a far "I am at the door" tap on the server (rider_at_door); the mock client has nowhere to keep it.
-  const tapDoor = (o: Order, away: number | null, text: string | null) => (away !== null && away > DOOR_ASK_M ? setDoorAsk({ id: o.id, text: text ?? "far" }) : setDoorTap(o.id));
+  // Web logs a far or placeless "I am at the door" on the server (rider_at_door, live builds); a near one is not logged.
+  const tapDoor = (o: Order, away: number | null, text: string | null) => {
+    if (away !== null && away > DOOR_ASK_M) { setDoorAsk({ id: o.id, text: text ?? "far", away }); return; }
+    if (apiClient.live && away === null) void liveStaff.riderAtDoor(o.id, null);
+    setDoorTap(o.id);
+  };
 
   const changing = changeId && done?.id === changeId ? done : null;   // Change opens the same choices again
   const collecting = changing ?? (collectId ? jobs.find((o) => o.id === collectId) ?? null : null);
@@ -684,7 +699,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
         <InkSheetHead title={doorAsk ? `You are ${doorAsk.text} away. Still at the door?` : ""} onClose={() => setDoorAsk(null)} />
         <View style={L.pair}>   {/* rule 29: two opposite answers, half the width each, forward (Yes) on the right */}
           <InkButton variant="ghost" label="Back" onPress={() => setDoorAsk(null)} style={L.half} />
-          <InkButton label="Yes" onPress={() => { if (asked) setDoorTap(asked.id); setDoorAsk(null); }} style={L.half} />
+          <InkButton label="Yes" onPress={() => { if (asked) { setDoorTap(asked.id); if (apiClient.live) void liveStaff.riderAtDoor(asked.id, doorAsk?.away ?? null); } setDoorAsk(null); }} style={L.half} />
         </View>
       </InkSheet>
       <InkSheet label="Not delivered?" visible={!!refuse} onClose={() => setRefuse(null)} testID="refuse-sheet">
