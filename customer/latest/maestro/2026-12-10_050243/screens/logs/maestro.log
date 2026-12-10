@@ -1,0 +1,107 @@
+05:03:42.701 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+05:03:42.702 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+05:03:42.702 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+05:03:42.702 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+05:03:42.705 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "in.goserve.customer" with clear state RUNNING
+05:03:42.705 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state in.goserve.customer
+05:03:45.602 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.READ_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.READ_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+05:03:45.971 [DEBUG] maestro.Maestro.setPermissionInternal: Failed to set permission android.permission.WRITE_EXTERNAL_STORAGE for app in.goserve.customer: shell command failed (exit -1): 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package in.goserve.customer has not requested permission android.permission.WRITE_EXTERNAL_STORAGE
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+
+05:03:46.039 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app in.goserve.customer
+05:03:46.039 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping in.goserve.customer app during launch
+05:03:46.169 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "in.goserve.customer" with clear state COMPLETED
+05:03:46.170 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on (Optional) "Wait" RUNNING
+05:03:53.501 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Element not found: Text matching regex: Wait
+05:03:53.759 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:03:53.761 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:03:54.171 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on (Optional) "Wait" WARNED
+05:03:54.172 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-customer://parity?screen=home RUNNING
+05:03:54.179 [ INFO] maestro.Maestro.openLink: Opening link goserve-customer://parity?screen=home for app: in.goserve.customer with autoVerify config as false
+05:03:58.537 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-customer://parity?screen=home COMPLETED
+05:03:58.537 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Search dishes" is visible RUNNING
+05:03:58.891 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Search dishes" is visible COMPLETED
+05:03:58.891 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 21-menu RUNNING
+05:03:58.892 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:03:58.893 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:03:59.753 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 21-menu COMPLETED
+05:03:59.754 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-customer://parity?screen=cart RUNNING
+05:03:59.755 [ INFO] maestro.Maestro.openLink: Opening link goserve-customer://parity?screen=cart for app: in.goserve.customer with autoVerify config as false
+05:04:00.979 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-customer://parity?screen=cart COMPLETED
+05:04:00.980 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Your bill" is visible RUNNING
+05:04:01.060 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Your bill" is visible COMPLETED
+05:04:01.060 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 22-bill RUNNING
+05:04:01.061 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:04:01.061 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:04:01.255 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 22-bill COMPLETED
+05:04:01.256 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-customer://parity?screen=history RUNNING
+05:04:01.256 [ INFO] maestro.Maestro.openLink: Opening link goserve-customer://parity?screen=history for app: in.goserve.customer with autoVerify config as false
+05:04:02.110 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-customer://parity?screen=history COMPLETED
+05:04:02.110 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "History" is visible RUNNING
+05:04:02.214 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "History" is visible COMPLETED
+05:04:02.215 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 23-history RUNNING
+05:04:02.215 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:04:02.215 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:04:02.473 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 23-history COMPLETED
+05:04:02.473 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open goserve-customer://parity?screen=account RUNNING
+05:04:02.473 [ INFO] maestro.Maestro.openLink: Opening link goserve-customer://parity?screen=account for app: in.goserve.customer with autoVerify config as false
+05:04:03.489 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open goserve-customer://parity?screen=account COMPLETED
+05:04:03.489 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Saved addresses" is visible RUNNING
+05:04:03.619 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Saved addresses" is visible COMPLETED
+05:04:03.620 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 24-account RUNNING
+05:04:03.620 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:04:03.621 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:04:03.844 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 24-account COMPLETED
+05:04:03.845 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Scrolling DOWN until id: sign-out is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled RUNNING
+05:04:03.979 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Scrolling try count: 0, DeviceWidth: 1236, DeviceWidth: 2745
+05:04:03.980 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Element bounds: Bounds(x=99, y=2212, width=1038, height=156)
+05:04:03.981 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Visibility Percent: 1.0
+05:04:04.001 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: Command centerElement: ScrollUntilVisibleCommand(selector=ElementSelector(textRegex=null, idRegex=sign-out, size=null, below=null, above=null, leftOf=null, rightOf=null, containsChild=null, containsDescendants=null, traits=null, index=null, enabled=null, optional=false, selected=null, checked=null, focused=null, childOf=null, css=null), direction=DOWN, scrollDuration=601, visibilityPercentage=100, timeout=10000, waitToSettleTimeoutMs=null, centerElement=false, originalSpeedValue=40, label=null, optional=false).centerElement
+05:04:04.001 [ INFO] maestro.orchestra.Orchestra.scrollUntilVisible: visibilityPercentageNormalized: 1.0
+05:04:04.001 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Scrolling DOWN until id: sign-out is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled COMPLETED
+05:04:04.001 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on id: sign-out RUNNING
+05:04:04.065 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=, accessibilityText=Sign out of this phone, hintText=, ignoreBoundsFiltering=false, resource-id=sign-out, clickable=true, bounds=[99,2212][1137,2368], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Button, important-for-accessibility=true, error=}, children=[TreeNode(attributes={text=Sign out of this phone, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=, clickable=false, bounds=[99,2255][540,2325], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.TextView, important-for-accessibility=true, error=}, children=[], clickable=false, enabled=true, focused=false, checked=false, selected=false)], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=99, y=2212, width=1038, height=156))
+05:04:05.289 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via settled hierarchy
+05:04:05.291 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Tapping at (618, 2290) using hierarchy based logic for wait
+05:04:07.975 [ INFO] maestro.Maestro.hierarchyBasedTap-ogj28Uc: Something has changed in the UI judging by view hierarchy. Proceed.
+05:04:07.975 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on id: sign-out COMPLETED
+05:04:07.976 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Sign out of this phone?" is visible RUNNING
+05:04:08.081 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Sign out of this phone?" is visible COMPLETED
+05:04:08.081 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot 25-signout-sheet RUNNING
+05:04:08.081 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:04:08.082 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:04:08.642 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot 25-signout-sheet COMPLETED

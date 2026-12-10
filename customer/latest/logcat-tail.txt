@@ -1,39 +1,17 @@
---------- beginning of system
-12-10 04:35:58.269   527  3559 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
 --------- beginning of main
-12-10 04:35:58.734  7790  7813 I ReactNativeJS: Running "main"
-12-10 04:36:05.285   527   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 04:36:05.318   527   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 04:36:05.405   527  2303 E IPCThreadState: Binder transaction failure: 855920/29189/-3
-12-10 04:36:05.573   527  3559 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 04:36:05.736   527   794 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 04:36:05.870   527   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 04:36:05.873   527   563 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 04:36:06.027   527  3559 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 04:36:06.085  1721  2265 E A       : Calling getConfiguration() before NgaConfigurationManager is initialized.
-12-10 04:36:06.085  1721  2265 E A       : com.google.common.f.s: MEDIUM
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.nga.engine.h.a.aq.b(PG:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.nga.engine.h.a.m.get(Unknown Source:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.nga.shared.v.a.o.b(PG:1)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.nga.shared.v.f.a.d.apply(Unknown Source:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at j$.util.Optional.map(Unknown Source:16)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.nga.shared.v.f.a.g.a(PG:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.p.apply(Unknown Source:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at j$.util.Optional.map(Unknown Source:16)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.q.b(PG:10)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.c.run(PG:17)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.common.util.concurrent.dn.run(PG:1)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.common.util.concurrent.do.run(PG:4)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.libraries.i.ae.run(PG:1)
-12-10 04:36:06.085  1721  2265 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-10 04:36:06.085  1721  2265 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.libraries.i.k.run(PG:2)
-12-10 04:36:06.085  1721  2265 E A       : 	at com.google.android.libraries.i.p.run(PG:4)
-12-10 04:36:06.145   527   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 04:36:06.157   527   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 04:36:06.360   863  7888 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 04:36:06.366   527   794 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 04:36:06.439   863  7888 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 05:04:39.850  7502  7526 I ReactNativeJS: Running "main"
+--------- beginning of system
+12-10 05:04:41.362   527  3642 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 05:04:46.419   527   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 05:04:46.463   527   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 05:04:46.482   527  1102 E IPCThreadState: Binder transaction failure: 770079/29189/-3
+12-10 05:04:46.657   527  3642 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 05:04:46.754   527   786 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 05:04:46.822   527   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 05:04:46.822   527   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 05:04:46.910   527  3642 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 05:04:46.941   527   584 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 05:04:46.942   527   584 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 05:04:47.095   850  7611 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 05:04:47.130   850  7611 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 05:04:47.272   527   786 E AppOps  : attributionTag VCN not declared in manifest of android
