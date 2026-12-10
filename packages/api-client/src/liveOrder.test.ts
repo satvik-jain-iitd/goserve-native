@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSessionIn, useFetch, useServer, type KeyValue } from "./live";
-import { closedCopy, fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
+import { closedCopy, closedWordsOf, fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const input: PlaceInput = { kitchenId: "k1", pin: "800001", items: [{ menu_item_id: "d1", qty: 2 }], address: " Flat 4, Boring Road ", key: "key-1", expectedPaise: 29800, code: null, none: true, drop: { lat: 25.6, lng: 85.1 }, instructions: "  ring twice " };
@@ -68,4 +68,14 @@ test("closedCopy: an opening time is named in both lines; paused, or no time, sa
   assert.deepEqual(closedCopy(null), soon);
   assert.deepEqual(closedCopy(null, true), soon);
   assert.deepEqual(closedCopy(""), soon);
+});
+
+// S17c: the words the menu shows while the place's kitchen is closed; none while it is open or unknown.
+test("closedWordsOf: a closed kitchen gives closedCopy of its opening time and pause; any other area gives null", () => {
+  assert.deepEqual(closedWordsOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "10:00:00" }), { main: "Kitchen closed. Opens at 10:00 am.", sub: "Order from 10:00 am." });
+  assert.deepEqual(closedWordsOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "10:00:00", paused: true }), { main: "Kitchen closed.", sub: "Please look again soon." });
+  assert.deepEqual(closedWordsOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: null }), { main: "Kitchen closed.", sub: "Please look again soon." });
+  assert.equal(closedWordsOf({ kind: "ok", kitchen: { id: "k9", name: "Thali Ghar CP", pin_codes: ["110001"], lat: 28.63, lng: 77.22, open: true, active: true } }), null);
+  assert.equal(closedWordsOf({ kind: "none" }), null);
+  assert.equal(closedWordsOf(null), null);
 });

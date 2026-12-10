@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseKitchen, insideHours, isOpenNow, liveOn, loadMenu, menuKitchenId, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, insideHours, isOpenNow, liveOn, kitchenNameOf, loadMenu, menuKitchenId, servesPlace, type AreaKitchen, type Dish, type KeyValue } from "./live";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const k = (o: Partial<AreaKitchen>): AreaKitchen => ({ id: "k1", name: "Hauz Khas Kitchen", pin_codes: ["110016"], lat: 28.55, lng: 77.2, open: true, active: true, ...o });
@@ -148,4 +148,12 @@ test("menuKitchenId: the serving kitchen, or the closed one; none gives null", (
   assert.equal(menuKitchenId({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: null, paused: true }), "k9");
   assert.equal(menuKitchenId({ kind: "none" }), null);
   assert.equal(menuKitchenId(null), null);
+});
+
+// S17c: web App.tsx 1002 (d7bd1305): the kitchen's name, open or closed. No kitchen: none (the screen keeps its own).
+test("kitchenNameOf: the serving kitchen's name, or the closed one's; none gives null", () => {
+  assert.equal(kitchenNameOf({ kind: "ok", kitchen: k({ name: "Thali Ghar CP" }) }), "Thali Ghar CP");
+  assert.equal(kitchenNameOf({ kind: "closed", id: "k9", name: "Thali Ghar CP", opens_at: "10:00:00" }), "Thali Ghar CP");
+  assert.equal(kitchenNameOf({ kind: "none" }), null);
+  assert.equal(kitchenNameOf(null), null);
 });

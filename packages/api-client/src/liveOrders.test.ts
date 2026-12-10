@@ -59,3 +59,8 @@ test("fetchRiderCard asks order_rider for this order; an error is no card", asyn
 test("with the sample data there is no rider card from the server", async () => {
   assert.equal(await apiClient.riderCard("o-1"), null);
 });
+
+test("with the sample data no kitchen is closed and no kitchen name comes from the server", () => {
+  assert.equal(apiClient.closedWords(), null);
+  assert.equal(apiClient.kitchenName(), null);
+});

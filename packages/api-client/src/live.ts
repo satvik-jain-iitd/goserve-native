@@ -127,6 +127,9 @@ export type Area = { kind: "ok"; kitchen: AreaKitchen } | { kind: "closed"; id: 
  *  with no Add (story 1160). No kitchen: none. */
 export const menuKitchenId = (area: Area | null | undefined): string | null =>
   area?.kind === "ok" ? area.kitchen.id : area?.kind === "closed" ? area.id : null;
+/** The kitchen's name, open or closed (web App.tsx 1002). No kitchen: none, so the screen keeps its own. */
+export const kitchenNameOf = (area: Area | null | undefined): string | null =>
+  area?.kind === "ok" ? area.kitchen.name : area?.kind === "closed" ? area.name : null;
 const R = 6371008.8;
 const rad = (d: number) => (d * Math.PI) / 180;
 const metresApart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2));
