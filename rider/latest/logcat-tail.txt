@@ -1,34 +1,15 @@
---------- beginning of system
-12-10 07:36:14.654   526   553 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
 --------- beginning of main
-12-10 07:36:15.756   869  1039 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 07:36:15.762   869  1039 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-10 07:36:18.724  4174  4543 E bwel    : Phenotype registration failed [CONTEXT service_id=51 ]
-12-10 07:36:18.724  4174  4543 E bwel    : java.util.concurrent.TimeoutException: Timed out waiting for Task
-12-10 07:36:18.724  4174  4543 E bwel    : 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at bwel.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-10 07:36:18.724  4174  4543 E bwel    : 	at java.lang.Thread.run(Thread.java:1012)
-12-10 07:36:22.119  1763  2169 E ModelDnldProcssHelpr: pending download info for pending_hotword_model_download_info is null
-12-10 07:36:22.119  1763  2169 E ModelDnldProcssHelpr: pending download info for pending_xgoogle_hotword_model_download_info is null
-12-10 07:36:28.190  2562  3752 E WakeLock: IntentOp:.chimera.container.InitConfigOperation ** IS FORCE-RELEASED ON TIMEOUT **
-12-10 07:36:28.486   526   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 07:36:28.495   526   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-10 07:36:28.826   526  3515 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 07:36:29.001   526   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 07:36:29.009   526   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 07:36:29.058   526   792 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 07:36:29.134   869  1039 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 07:36:29.147   869  1039 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-10 07:36:29.287   526  3515 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 07:36:29.335   526   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 07:36:29.336   526   586 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 07:36:29.521   526   792 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 09:28:10.258   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 09:28:10.339   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 09:28:10.497   536   567 E IPCThreadState: Binder transaction failure: 692838/29189/-22
+--------- beginning of system
+12-10 09:28:11.433   536  3759 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 09:28:11.802   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 09:28:11.813   536   567 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 09:28:11.822  3669  6518 E IPCThreadState: Binder transaction failure: 694136/29202/0
+12-10 09:28:11.822  3669  6518 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
+12-10 09:28:11.830   536  2087 E IPCThreadState: Binder transaction failure: 694142/29202/0
+12-10 09:28:11.950   536  3759 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 09:28:11.965   536   593 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 09:28:11.966   536   593 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 09:28:12.096   536   801 E AppOps  : attributionTag VCN not declared in manifest of android
