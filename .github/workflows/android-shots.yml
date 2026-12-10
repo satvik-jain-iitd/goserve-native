@@ -178,14 +178,19 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      # The first full run (fe1aa28) built the app and then lost the emulator before the script started, with no reason
-      # readable from git. The build leaves little room on the runner, so room is made first, and a step after the
-      # emulator writes what it left behind into the report.
+      # The emulator died before the script started because the disk was full. Run 48545671853 says:
+      # "FATAL | Not enough space to create userdata partition. Available: 7218.19 MB, need 7372.80 MB".
+      # The libpulse warning in that log is not the cause: green runs print it too. So room is made first,
+      # and the free MB after cleaning is written to the report (shots/disk.txt).
       - name: Make room on the runner for the emulator
         run: |
           df -h / | tail -1
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift
+          sudo docker image prune -af || true
           df -h / | tail -1
+          mkdir -p "$RUNNER_TEMP/shots"
+          df -m --output=avail / | tail -1 | tr -d ' ' > "$RUNNER_TEMP/shots/disk.txt"
 
       - name: Emulator, open the app, take the pictures
         id: emulator
