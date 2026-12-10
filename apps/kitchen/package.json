@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@goserve/api-client": "*",
+    "@goserve/brain": "*",
     "@goserve/design-system": "*",
     "@goserve/domain-models": "*",
     "@goserve/native-google": "*",
