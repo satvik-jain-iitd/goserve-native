@@ -29,6 +29,7 @@ import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, typ
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
 import { useEta } from "./lib/eta";
+import { useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -233,6 +234,8 @@ const CustomerAppContent: React.FC = () => {
   // builds, read while it is open (web App.tsx 913-925). The stand-in keeps the order's own estimate.
   const shownOrder = orders.find((o) => o.id === openOrderId) ?? activeOrder;
   const eta = useEta(shownOrder, apiClient.live);
+  // FND-0178: the rider's name and phone come from the server once a rider has the order (web App.tsx 879-887).
+  const riderCard = useRiderCard(shownOrder, apiClient.live);
   // The place decides the kitchen: its pin code, and its point when it has one (a kitchen's reach, web servesPlace).
   useEffect(() => {
     if (!pin) return;
@@ -478,7 +481,7 @@ const CustomerAppContent: React.FC = () => {
 
         {currentScreen === "tracking" && (
           <PlacedScreen
-            order={shownOrder}
+            order={withRider(shownOrder, riderCard)}
             eta={apiClient.live ? eta : undefined}
             kitchenName={apiClient.kitchenName() ?? "GoServe Central Patna"}
             kitchenPhone={apiClient.kitchenPhone()}

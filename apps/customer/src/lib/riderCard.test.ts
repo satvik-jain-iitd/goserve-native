@@ -1,0 +1,53 @@
+// FND-0178 (S16b-2): the rider on "Your order", as web App.tsx 879-887 (d7bd1305, story D2): the card is read once a rider has the
+// order (ready, on the way), again on each status change; a late answer is dropped. The React effect itself is not run here
+// (no effect runner is installed); its parts are: which order is read, the read, and how the card fills the order.
+import "../../../../test-setup";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { Order } from "@goserve/domain-models";
+import type { liveOrders } from "@goserve/api-client";
+import { followRider, riderId, withRider } from "./riderCard";
+
+const RAVI: liveOrders.RiderCard = { name: "Ravi Kumar", phone: "9811012345" };
+const settle = () => new Promise((r) => setImmediate(r));
+const o = (status: Order["status"], over: Partial<Order> = {}) => ({ id: "o-1", status, ...over }) as Order;
+
+test("the card is read only once a rider has the order (ready, on the way), in a live build", () => {
+  assert.equal(riderId(o("ready_for_pickup"), true), "o-1");
+  assert.equal(riderId(o("rider_assigned"), true), "o-1");
+  assert.equal(riderId(o("out_for_delivery"), true), "o-1");
+  assert.equal(riderId(o("arriving"), true), "o-1");
+  assert.equal(riderId(o("preparing"), true), null);
+  assert.equal(riderId(o("delivered"), true), null);
+  assert.equal(riderId(o("cancelled"), true), null);
+  assert.equal(riderId(o("out_for_delivery"), false), null);
+  assert.equal(riderId(null, true), null);
+});
+
+test("this order's own card fills the rider's name and phone; otherwise nothing changes", () => {
+  const order = o("out_for_delivery");
+  assert.deepEqual(withRider(order, { id: "o-1", card: RAVI }), { ...order, riderName: "Ravi Kumar", riderPhone: "9811012345" });
+  const sample = o("out_for_delivery", { riderName: "Sample Rider", riderPhone: "9000000000" });
+  assert.equal(withRider(sample, { id: "o-2", card: RAVI }), sample, "another order's card");
+  assert.equal(withRider(sample, { id: "o-1", card: null }), sample, "no card from the server");
+  assert.equal(withRider(sample, null), sample, "nothing read");
+  assert.equal(withRider(null, { id: "o-1", card: RAVI }), null);
+});
+
+test("the read gives this order's answer, a null one too; an answer after stop is dropped; a failed read gives nothing", async () => {
+  const got: (liveOrders.RiderCard | null)[] = [];
+  const asked: string[] = [];
+  followRider("o-1", async (id) => { asked.push(id); return RAVI; }, (c) => got.push(c));
+  followRider("o-1", async () => null, (c) => got.push(c));
+  followRider("o-1", async () => { throw new Error("down"); }, (c) => got.push(c));
+  await settle();
+  assert.deepEqual(asked, ["o-1"]);
+  assert.deepEqual(got, [RAVI, null]);
+  let answer: (c: liveOrders.RiderCard) => void = () => {};
+  const late: (liveOrders.RiderCard | null)[] = [];
+  const stop = followRider("o-1", () => new Promise((r) => { answer = r; }), (c) => late.push(c));
+  stop();
+  answer(RAVI);
+  await settle();
+  assert.deepEqual(late, []);
+});
