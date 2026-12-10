@@ -16,7 +16,7 @@ export const LAWYER_QUESTIONS_V1: readonly { id: "Q1" | "Q2" | "Q3" | "Q4" | "Q5
 export function lawyerPack(list: KeepList, purposes: Purposes = PURPOSES_V1): string {
   const open = list.rules.filter((r) => r.lawyer === "open").map((r) => r.id);
   const rows = list.rules.map((r) => {
-    const status = r.lawyer === "yes" ? "checked" : r.lawyer === "changed" ? "changed" : r.status;
+    const status = r.lawyer === "yes" ? "checked" : r.lawyer === "changed" ? "changed" : `${r.status}, open`;
     const purpose = `${r.purpose} ${purposeOf(r.purpose, purposes)?.name ?? ""}`.trim();
     const keep = r.keepDays === undefined ? "" : noticeHowLong(r.keepDays);
     return `| ${r.id} | ${r.store}: ${r.what} | ${r.whose} | ${purpose} | ${keep} | ${r.onAccountDelete} | ${status} |`;

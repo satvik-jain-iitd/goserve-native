@@ -33,3 +33,11 @@ test("a checked rule leaves the open line", () => {
 test("the first line warns", () => {
   assert.match(lawyerPack(KEEP_LIST_V1).split("\n")[0]!, /not legal advice/);
 });
+
+test("every row of list v1 says open, and the printed file is the pack", async () => {
+  const t = lawyerPack(KEEP_LIST_V1);
+  for (const l of t.split("\n").filter((x) => x.startsWith("| K"))) assert.ok(l.endsWith(", open |"), l);
+  const { readFileSync } = await import("node:fs");
+  const file = readFileSync(new URL("../../../docs/ai-plan/F6_lawyer_pack.md", import.meta.url), "utf8");
+  assert.equal(file, t, "run the print command at the top of lawyerPack.ts again");
+});
