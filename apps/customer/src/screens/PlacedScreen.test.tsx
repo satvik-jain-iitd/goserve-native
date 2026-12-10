@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { PlacedScreen, dueAt, etaView, declinedReason, riderShortName, webStatus } from "./PlacedScreen";
+import { PlacedScreen, dueAt, etaView, declinedReason, riderShortName, serverEtaView, webStatus } from "./PlacedScreen";
 
 const T0 = Date.parse("2026-12-01T20:00:00");
 const order = (over: Partial<Order> = {}): Order => ({
@@ -172,4 +172,59 @@ test("placed: web's numbers (states eta-working and tracker-rider-row at 62d2cf4
     assert.deepEqual(stampLook(t.color, "cooking"), { ink: t.color.mdOnTertiary, fill: t.color.statusCooking });
     assert.deepEqual(stampLook(t.color, "placed"), { ink: t.color.statusPlaced, fill: "transparent" });
   }
+});
+
+// FND-0178 (S16a-2): the server's minutes, web lib/eta.ts etaView then holdView at d7bd1305. Port of web tests/unit/eta.test.ts
+// (web leaves out the status in S1 and S2; "placed" is the same here: the order waits on the kitchen).
+const AT = "2026-11-08T14:00:00Z";
+const at = (min: number) => Date.parse(AT) + min * 60_000;
+const e = (lo: number | null, late = false, floor?: number | null) => ({ lo, late, at: AT, ...(floor === undefined ? {} : { floor }) });
+
+test("serverEtaView S1: no answer yet, or no number from the server: working it out, never a fixed 20", () => {
+  assert.deepEqual(serverEtaView(null, at(0), "placed"), { kind: "working" });
+  assert.deepEqual(serverEtaView(e(null), at(0), "placed"), { kind: "working" });
+});
+
+test("serverEtaView S2: the server's lo minutes count down between answers, part of a minute rounds up, and stop at 1", () => {
+  assert.deepEqual(serverEtaView(e(25), at(0), "placed"), { kind: "time", min: 25, line: "On time" });
+  assert.deepEqual(serverEtaView(e(25), at(10), "placed"), { kind: "time", min: 15, line: "On time" });
+  assert.deepEqual(serverEtaView(e(25), at(10.5), "placed"), { kind: "time", min: 15, line: "On time" });
+  assert.deepEqual(serverEtaView(e(25), at(40), "placed"), { kind: "time", min: 1, line: "On time" });
+});
+
+test("serverEtaView S3: late keeps the number and the countdown; the line says who it waits on, never a sorry", () => {
+  assert.deepEqual(serverEtaView(e(25, true), at(10), "preparing"), { kind: "time", min: 15, line: "Waiting on the kitchen" });
+  assert.deepEqual(serverEtaView(e(25, true), at(0), "placed"), { kind: "time", min: 25, line: "Waiting on the kitchen" });
+  assert.deepEqual(serverEtaView(e(25, true), at(0), "ready"), { kind: "time", min: 25, line: "Waiting on the rider" });
+  assert.deepEqual(serverEtaView(e(25, true), at(40), "out_for_delivery"), { kind: "time", min: 1, line: "Waiting on the rider" });
+});
+
+test("serverEtaView S4: on time has the one line On time", () => {
+  assert.deepEqual(serverEtaView(e(25), at(0), "preparing"), { kind: "time", min: 25, line: "On time" });
+});
+
+test("serverEtaView item 33: never below the floor, never above the last answer; the waiting line only while the floor holds", () => {
+  assert.deepEqual(serverEtaView(e(25, false, 9), at(0), "ready"), { kind: "time", min: 25, line: "On time" });
+  assert.deepEqual(serverEtaView(e(25, false, 9), at(20), "ready"), { kind: "time", min: 9, line: "Waiting on the rider" });   // the countdown said 5; the floor holds 9
+  assert.deepEqual(serverEtaView(e(25, false, 9), at(20), "preparing"), { kind: "time", min: 9, line: "Waiting on the kitchen" });
+  assert.deepEqual(serverEtaView(e(8, false, 12), at(0), "ready"), { kind: "time", min: 8, line: "Waiting on the rider" });   // never more than the last answer
+  assert.deepEqual(serverEtaView(e(25, false, 1), at(40), "out_for_delivery"), { kind: "time", min: 1, line: "Waiting on the rider" });
+});
+
+test("serverEtaView item 33b: the number the customer saw never goes up; while the true time is above it the line says who the order waits on", () => {
+  // Ready: ride 9 + rider 4 gives 13; the screen showed 9
+  assert.deepEqual(serverEtaView(e(13), at(0), "ready", 9), { kind: "time", min: 9, line: "Waiting on the rider" });
+  assert.deepEqual(serverEtaView(e(13), at(0), "preparing", 9), { kind: "time", min: 9, line: "Waiting on the kitchen" });
+  assert.deepEqual(serverEtaView(e(8), at(0), "ready", 9), { kind: "time", min: 8, line: "On time" });   // it fell: show it
+  assert.deepEqual(serverEtaView(e(13), at(0), "ready"), { kind: "time", min: 13, line: "On time" });   // nothing shown yet
+  assert.deepEqual(serverEtaView(null, at(0), "ready", 9), { kind: "working" });
+});
+
+test("the eta prop: given, even as null, the server's minutes show; left out, the order's own estimate stays", () => {
+  // the order's own estimate says 14 min (order() above); the server says 25
+  const t1 = text(html({}, { eta: { lo: 25, late: false, at: new Date().toISOString(), floor: null } }));
+  assert.ok(t1.includes("|25 min|") && t1.includes("|On time|") && !t1.includes("|14 min|"));
+  const t2 = text(html({}, { eta: null }));
+  assert.ok(t2.includes("|Working out the time|") && !t2.includes(" min|"));
+  assert.ok(text(html()).includes("|14 min|"));
 });

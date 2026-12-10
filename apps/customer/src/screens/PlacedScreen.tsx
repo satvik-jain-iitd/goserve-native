@@ -25,6 +25,7 @@ export interface PlacedScreenProps {
   onBackToHome?: () => void;          // the chevron
   onMenu?: () => void;                // "Order something else" on a declined order
   onFeedback?: () => void;            // "Share feedback" on a finished order
+  eta?: liveOrders.Eta | null;        // the server's minutes (live): given, even as null, they are used; left out, the order's own estimate is
 }
 
 type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
@@ -57,7 +58,7 @@ export const riderShortName = (name?: string | null): string => {
 export type EtaView = { kind: "working" } | { kind: "time"; min: number; line: string };
 // Web lib/eta.ts (etaView + holdView in one). The number counts down, never under 1, and never goes above `last`,
 // the last minute this order showed. While it is held, the line under it says who the order waits on.
-// ponytail: the minutes come from the order's own estimatedDeliveryTime; web reads eta_lo_min and eta_floor_min from the server (order_tracking). Wire those when the native API has them.
+// This one is the stand-in's: it counts from the order's own estimatedDeliveryTime. With the `eta` prop the screen uses serverEtaView.
 export const etaView = (estimatedAt: string | undefined, now: number, status: WebStatus, last?: number): EtaView => {
   const due = estimatedAt ? Date.parse(estimatedAt) : NaN;
   if (isNaN(due)) return { kind: "working" };
@@ -66,6 +67,19 @@ export const etaView = (estimatedAt: string | undefined, now: number, status: We
   const held = raw < 1 || (last !== undefined && min > last);
   const waiting = status === "ready" || status === "out_for_delivery" ? "Waiting on the rider" : "Waiting on the kitchen";
   return { kind: "time", min: last !== undefined ? Math.min(min, last) : min, line: held ? waiting : "On time" };
+};
+
+// FND-0178: the server's minutes (order_tracking), web lib/eta.ts at d7bd1305: etaView, then holdView with `last`. Never a number
+// the server did not give. The number counts down between answers and stops at 1. With a floor it stays at or above it and never
+// above the server's lo; the line names the wait while the floor holds it (an older row with no floor: while it is late).
+export const serverEtaView = (eta: liveOrders.Eta | null | undefined, now: number, status: WebStatus, last?: number): EtaView => {
+  if (!eta || eta.lo === null) return { kind: "working" };
+  const raw = Math.ceil(eta.lo - (now - new Date(eta.at).getTime()) / 60_000);
+  const waiting = status === "ready" || status === "out_for_delivery" ? "Waiting on the rider" : "Waiting on the kitchen";
+  const view: EtaView = eta.floor == null
+    ? { kind: "time", min: Math.max(1, raw), line: eta.late ? waiting : "On time" }
+    : { kind: "time", min: Math.max(1, Math.min(eta.lo, Math.max(eta.floor, raw))), line: raw < eta.floor ? waiting : "On time" };
+  return last === undefined || view.min <= last ? view : { kind: "time", min: last, line: waiting };   // web holdView
 };
 
 // The mock API writes the estimate as words ("14 mins"), counted from the order's start; a real API sends a time.
@@ -180,7 +194,7 @@ const Roll: React.FC<{ start: number; children: React.ReactNode }> = ({ start, c
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
-  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false,
+  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -231,7 +245,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   const early = status === "placed" || status === "accepted";
 
   if (lastShown.current.id !== order.id) lastShown.current = { id: order.id };
-  const view = etaView(dueAt(order), now, status, lastShown.current.min);
+  const view = eta !== undefined ? serverEtaView(eta, now, status, lastShown.current.min) : etaView(dueAt(order), now, status, lastShown.current.min);
   if (view.kind === "time") lastShown.current.min = view.min;
 
   const placed = new Date(order.createdAt);
