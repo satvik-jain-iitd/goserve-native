@@ -2,19 +2,19 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 9 Dec 2026, at native commit `e9ccd77` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `b98ea5f` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1129 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
 ## Where things stand
 
-**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 248 (45%). Matched on a phone: 0 of 549. Not looked at: 302.
+**Map grain (screens, states, parts, tokens, functions, server calls):** 550 items. Looked at: 254 (46%). Matched on a phone: 0 of 549. Not looked at: 296.
 
 **Pixel grain (style classes; resolved as each screen is observed):** 579 items. Looked at: 0 (0%). Matched on a phone: 0 of 579. Not looked at: 579.
 
 | Status | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|
-| All items | 881 | 17 | 88 | 0 | 2 | 140 | 0 | 1 |
+| All items | 875 | 17 | 94 | 0 | 2 | 140 | 0 | 1 |
 
 **Native-only items** (in native, with no source in web; not part of the counts above): 46. ORPHAN 46.
 
@@ -23,7 +23,7 @@ Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 | Kind | Total | UNOBSERVED | MISSING | DIFFERS | ORPHAN | PENDING-OWNER | CODE-EQUAL | MATCHED | N-A |
 |---|---|---|---|---|---|---|---|---|---|
 | Screens | 40 | 10 | 1 | 28 |  |  |  |  | 1 |
-| States with a web picture | 79 | 10 |  | 44 |  |  | 25 |  |  |
+| States with a web picture | 79 | 4 |  | 50 |  |  | 25 |  |  |
 | Shared parts | 30 | 29 | 1 |  |  |  |  |  |  |
 | Tokens | 110 |  |  |  |  |  | 110 |  |  |
 | Native functions | 25 | 2 | 10 | 11 |  | 2 |  |  |  |
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen (the limit is one).
 
 ## Findings
 
-Open: 136. Closed: 8. Superseded: 12.
+Open: 136. Closed: 8. Superseded: 14.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
 | Open | 52 | 68 | 16 | 0 |
 
-By cause: UPSTREAM 54, BEHAVIOUR 37, CAPABILITY 31, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
+By cause: UPSTREAM 52, BEHAVIOUR 38, CAPABILITY 32, PLATFORM 6, TOKEN 3, FONT 2, ORPHAN 1, MOTION 1, ASSET 1.
 
-By proof: E3 115, E4 11, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 114, E4 11, E2 7, E1 4. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 115, E4 11, E2 6, E1 4. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 37 (BUILT 36, VERIFIED 1). Checks on Android: 5.
+Work items: 38 (BUILT 37, VERIFIED 1). Checks on Android: 5.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -118,6 +118,7 @@ Work items: 37 (BUILT 36, VERIFIED 1). Checks on Android: 5.
 | WRK-0035 | fix | web dev ab68460 (stories 2021 and 2010) | REQ-01 | BUILT | 82e66d8 | FND-0145 follows web's fix; closes when main carries it. |
 | WRK-0036 | screen | the inner screen's hidden title; the simulator's rows, scenarios and Start over; Clear everything behind a flag | REQ-01 | BUILT | 2c88a27 | Pixel hints 0.02 to 0.24%; the clear sheet 1.88% (the blur). |
 | WRK-0037 | feature | InkScrim and InkGlassBack (expo-blur), InkBlurRoot in each app; web's 0.5 dim everywhere | REQ-01 | BUILT | e9ccd77 | DEC-26; FND-0143 waits on the Android picture. |
+| WRK-0038 | screen | GoMap (Apple Maps, Google Maps with a key, the tile map otherwise); the pin map and details from web's numbers and story 1500's flow | REQ-01 | BUILT | b98ea5f | DEC-06; previews 0.09 to 0.80%. Google Maps on Android needs the GOOGLE_MAPS_ANDROID_KEY secret. The admin's kitchen pin is next. |
 
 ## Decisions for the owner
 
@@ -164,9 +165,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 74 | 2026-12-10 | agent | Builder | The rider app rebuilt (WRK-0033, `8765dfc`): all eleven rider states, previews 0.00 to 0.52% (the rest the amount, Rs), the money sheet 1.28% (the blur behind it). Pichhle din (story 1442) was missing and is ported, with the server's default of 7 days (FND-0152). Found on the way: a browser's button row is border-box (52 with its line) while a div row is 53, and a radio in a form is 44 high (the Bill's 49 rows) but 20 elsewhere (46 rows). The slip top has had no zigzag since story 1163: the plain slip is now shared. 370 of 370 tests pass. | `apps/rider/src/screens/RiderScreen.tsx` |
 | 75 | 2026-12-10 | owner | Decider | The owner answered: build the blur behind sheets, with web's no-glass look below Android 12 (DEC-26); the pin map on a native map (DEC-06); and yes to the suggestions on DEC-19 (web's press look, font size capped at 1.3) and DEC-21 (pay at the door, as web). | `docs/parity/06-decisions.md` |
 | 76 | 2026-12-10 | agent | Builder | The admin app rebuilt (WRK-0034, `508b38d`): ten states, previews 0.10 to 0.94%. The kitchen page and the add forms draw their own head, as web. Native's settings now start from the server's own defaults (both ways at the door, 7 past days, the email code switch). New findings FND-0154 (Other pages), FND-0155 (typed times), FND-0156 (no photo picker). | `apps/admin-ops/src/screens/` |
 | 77 | 2026-12-10 | owner | Checker | The owner reports web's torn-top fix merged on dev (PR 2023, ab68460; story 2021 stays open until he sees prod). Checked through git: dev's head is ab68460 and main is still 62d2cf4. The same merge carries story 2009 (the Night bell and pin marks: the ink native already uses, DEC-25) and story 2010 (the Night On the way tag). Native follows both in `82e66d8` (WRK-0035). Web stays pinned at main until main carries them. | `packages/ui-components/src/InkSlip.tsx` |
 | 78 | 2026-12-10 | agent | Builder | Rider rules and the Simulator rebuilt (WRK-0036, `2c88a27`): previews 0.24% and 0.02%, Clear everything 1.88% (the blur behind it). Every admin state but the kitchen pin (a map, DEC-06) is now built. 373 of 373 tests pass. | `apps/admin-ops/src/screens/AdminSim.tsx` |
 | 79 | 2026-12-10 | agent | Builder | The glass behind sheets built (WRK-0037, `e9ccd77`, DEC-26): a 4 px blur under web's half-dim on iPhone and Android 12+, nothing drawn below Android 12 (web's own no-glass look). Root cause of the old 1% gaps on every sheet state: the blur web draws behind the page. With it, those previews fall to 0.01 to 0.78%. Found on the way: the menu's dish sheet and the address sheet used dims of their own (0.45, and black at 0.32); both now use web's 0.5. 375 of 375 tests pass. | `packages/ui-components/src/InkGlass.tsx` |
+| 80 | 2026-12-10 | agent | Builder | The customer pin map on the phone's own map (WRK-0038, `b98ea5f`, DEC-06): Apple Maps on iPhone from iOS 17, Google Maps on Android once the build has a maps key, the tile map otherwise, so no phone gets a blank map. Everything on the map rebuilt from web's numbers with web's flow (story 1500: the words are looked up on Confirm); the far line and Invite the founders here. Previews 0.09 to 0.80%. New: FND-0157 (five smaller behaviours), FND-0158 (the words' source); FND-0082 and FND-0108 closed. 378 of 378 tests pass. | `apps/customer/src/screens/PinMapScreen.tsx`, `apps/customer/src/components/GoMap.native.tsx` |

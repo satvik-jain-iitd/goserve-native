@@ -1,6 +1,6 @@
 web commit: 62d2cf4e73d738913f5cd27d453782ffecf3b65f
-captured:   2026-12-09T23:09Z
+captured:   2026-12-09T23:55Z
 themes:     day,night   sizes: 412x915
-states captured: 78   pictures: 298
+states captured: 78   pictures: 310
 set-up steps that failed at this commit (not captured):
-scale:      3   pictures written: 1   only: admin-home,admin-city,admin-numbers,admin-settings,admin-rider-rules,admin-simulator,add-dish,add-kitchen,add-kitchen-location,clear-everything,dish-edit,edit-kitchen,kitchen-pin,remove-kitchen
+scale:      3   pictures written: 1   only: pin-map,pin-map-far,pin-map-far-off,pin-details,edit-on-map,first-open-pin
