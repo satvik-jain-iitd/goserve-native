@@ -20,8 +20,8 @@ Read by the implementer at native 73cf12f and web d7bd130: every `ponytail:` not
 | 14 | HomeScreen.tsx 72 | No "Open till" line; closes_at is there but not passed | built: 921904d, reviewed |
 | 15 | HomeScreen.tsx 76 | "Showing the menu you saw last" never shows: fromCache is not passed | built: 16f61de, reviewed. The line pushes the menu down one line, as web; the owner looks at it in the live run |
 | 16 | BillScreen.tsx 169 | No swap sheet for a sold-out dish (web: only with offers on) | open |
-| 17 | BillScreen.tsx 343 | The coupon may be checked only by the local price maker | to check |
-| 18 | BillScreen.tsx 387 | One TRY_LATER line; web has one line per refusal code | to check |
+| 17 | BillScreen.tsx 343 | STALE for live (read 11 Dec): a live Bill asks the server quote with the code; the local price maker is mock only. Small real gap: native shows a fixed 'That code is not valid.' where web shows the quote's own message | built: 380c536, reviewed |
+| 18 | BillScreen.tsx 387 | STALE for live (read 11 Dec): the live catch shows placeLine's line, the same table as web lib/errorLines.ts 13-33; TRY_LATER is mock only | stale |
 | 19 | PlacedScreen.tsx 93 | No cancelled_by: GoServe's own cancel reads "Declined" | built: FND-0195 |
 | 20 | App.tsx 511, PlacedScreen.tsx 395 | WRONG ROW (corrected 11 Dec): the step times are read live (PlacedScreen.tsx 229-239); the note in App was stale. The real gap: the times are not keyed by order id, so order A's times can show on order B (web App.tsx 926-935, 1319) | story S23a |
 | 21 | PlacedScreen.tsx 359 | No "updated N sec ago" | open |
