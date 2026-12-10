@@ -25,6 +25,8 @@ This is the one list of every secret and setting the GoServe Native repo needs i
 | `E2E_RIDER_EMAIL`, `E2E_RIDER_PASSWORD` | secret | A test rider account | Same | Emulator flows |
 | `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` | secret | A test admin account | Same | Emulator flows |
 
+The four accounts are made by `prompts/e2e-test-accounts-setup-prompt.md` (10 Dec 2026): plus-addresses of the owner's Gmail on the test project only, passwords made and piped straight into the secrets, staff rights written as rows on the test project after his yes.
+
 ## B. Needed for the first iPhone build
 
 | Name | Kind | What it is | Where the value is | Used by |
