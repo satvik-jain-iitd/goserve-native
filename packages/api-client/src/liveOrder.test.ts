@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSessionIn, useFetch, useServer, type KeyValue } from "./live";
-import { fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
+import { closedCopy, fetchQuote, NO_INTERNET, PlaceError, placeLine, placeOrder, PriceChanged, type PlaceInput } from "./liveOrder";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 const input: PlaceInput = { kitchenId: "k1", pin: "800001", items: [{ menu_item_id: "d1", qty: 2 }], address: " Flat 4, Boring Road ", key: "key-1", expectedPaise: 29800, code: null, none: true, drop: { lat: 25.6, lng: 85.1 }, instructions: "  ring twice " };
@@ -54,4 +54,18 @@ test("the quote: the server's bill, or a reason; a 502 is 'no price', a lost net
   assert.deepEqual(await fetchQuote({ kitchenId: "k1", pin: "800001", items: [], code: null }), { ok: false, error: "unavailable", message: "The price is not available. Try again." });
   useFetch((async () => { throw new TypeError("offline"); }) as typeof fetch);
   assert.equal((await fetchQuote({ kitchenId: "k1", pin: "800001", items: [], code: null }) as { error: string }).error, "network");
+});
+
+// S17a: the menu's closed state, web lib/area.ts closedCopy (d7bd1305, story #619): the one fact and the one next step.
+// A kitchen switched off (paused), or with no opening time, has no time to name.
+test("closedCopy: an opening time is named in both lines; paused, or no time, says look again soon", () => {
+  const soon = { main: "Kitchen closed.", sub: "Please look again soon." };
+  assert.deepEqual(closedCopy("10:00:00"), { main: "Kitchen closed. Opens at 10:00 am.", sub: "Order from 10:00 am." });
+  assert.deepEqual(closedCopy("10:00:00", false), { main: "Kitchen closed. Opens at 10:00 am.", sub: "Order from 10:00 am." });
+  assert.deepEqual(closedCopy("18:30:00"), { main: "Kitchen closed. Opens at 6:30 pm.", sub: "Order from 6:30 pm." });
+  assert.deepEqual(closedCopy("12:00:00"), { main: "Kitchen closed. Opens at 12:00 pm.", sub: "Order from 12:00 pm." });
+  assert.deepEqual(closedCopy("10:00:00", true), soon);
+  assert.deepEqual(closedCopy(null), soon);
+  assert.deepEqual(closedCopy(null, true), soon);
+  assert.deepEqual(closedCopy(""), soon);
 });

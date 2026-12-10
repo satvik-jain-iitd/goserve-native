@@ -57,6 +57,12 @@ export const openingClock = (t: string): string => {
   const [h, m] = t.split(":").map(Number);
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 };
+/** The menu's closed state (web lib/area.ts closedCopy, d7bd1305, story #619): the one fact and the one next step. A kitchen
+ *  switched off (paused), or with no opening time, has no time to name. */
+export const closedCopy = (opensAt: string | null, paused = false): { main: string; sub: string } =>
+  opensAt && !paused
+    ? { main: `Kitchen closed. Opens at ${openingClock(opensAt)}.`, sub: `Order from ${openingClock(opensAt)}.` }
+    : { main: "Kitchen closed.", sub: "Please look again soon." };
 /** One line of ours for a refusal of Place order. */
 export function placeLine(code: string, message: string, opensAt?: string | null, status?: number): string {
   if (code === "kill_switch") return "Orders are paused. Please try again soon.";
