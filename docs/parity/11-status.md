@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `df289be` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `88d9db4` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -77,7 +77,7 @@ By proof: E3 117, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 50 (BUILT 49, VERIFIED 1). Checks on Android: 14.
+Work items: 50 (BUILT 49, VERIFIED 1). Checks on Android: 15.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
