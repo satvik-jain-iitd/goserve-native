@@ -2,12 +2,13 @@
 // The owner's rule: the risk rule only scores in shadow. It never blocks or changes an order. Every action is off.
 import { PARAMS_VERSION, type Params } from "./params";
 
-export type RiskRuleParams = Params & Readonly<{ checkRefusals: number; highRefusals: number; bigFirstBillRs: number; burstOrders: number; burstWindowMin: number; lateHourFrom: number }>;
+export type RiskRuleParams = Params & Readonly<{ checkRefusals: number; highRefusals: number; checkMoneyNotPaid: number; bigFirstBillRs: number; burstOrders: number; burstWindowMin: number; lateHourFrom: number }>;
 
 export const RISK_RULE_PARAMS: RiskRuleParams = Object.freeze({
   version: "risk_rule@1",
   checkRefusals: 1,     // one past refusal is worth a look: it may be a one-off
   highRefusals: 2,      // two past refusals is a pattern, not bad luck
+  checkMoneyNotPaid: 1, // one past order where the money was not collected is worth a look
   bigFirstBillRs: 500,  // a first order above two home thalis is rare for a new customer
   burstOrders: 3,       // three orders in one hour from one customer is rare for a home thali
   burstWindowMin: 60,   // the window for the burst count: one sitting
@@ -31,7 +32,7 @@ export const RISK_GATE_PARAMS: RiskGateParams = Object.freeze({
   minBad: 30, // fewer bad orders than this is too few to judge the rule
 });
 
-const RISK_RULE_KEYS = ["checkRefusals", "highRefusals", "bigFirstBillRs", "burstOrders", "burstWindowMin", "lateHourFrom"] as const;
+const RISK_RULE_KEYS = ["checkRefusals", "highRefusals", "checkMoneyNotPaid", "bigFirstBillRs", "burstOrders", "burstWindowMin", "lateHourFrom"] as const;
 
 /** For a rule params object: `missing:<key>` or `bad:<key>`; [] means good. */
 export function riskParamsCheck(p: unknown): string[] {

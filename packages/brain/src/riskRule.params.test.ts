@@ -5,7 +5,7 @@ import { RISK_ACTION_PARAMS, RISK_GATE_PARAMS, RISK_RULE_PARAMS, riskParamsCheck
 import { PARAMS_VERSION } from "./params";
 
 test("v1 numbers", () => {
-  assert.deepEqual(RISK_RULE_PARAMS, { version: "risk_rule@1", checkRefusals: 1, highRefusals: 2, bigFirstBillRs: 500, burstOrders: 3, burstWindowMin: 60, lateHourFrom: 23 });
+  assert.deepEqual(RISK_RULE_PARAMS, { version: "risk_rule@1", checkRefusals: 1, highRefusals: 2, checkMoneyNotPaid: 1, bigFirstBillRs: 500, burstOrders: 3, burstWindowMin: 60, lateHourFrom: 23 });
   assert.equal(Object.isFrozen(RISK_RULE_PARAMS), true);
 });
 
@@ -14,7 +14,7 @@ test("a missing number is named", () => {
   assert.deepEqual(riskParamsCheck(RISK_RULE_PARAMS), []);
   assert.deepEqual(riskParamsCheck({ ...RISK_RULE_PARAMS, version: "risk-rule@1" }), ["bad:version"]);
   assert.deepEqual(riskParamsCheck({ ...RISK_RULE_PARAMS, lateHourFrom: "23" }), ["bad:lateHourFrom"]);
-  assert.deepEqual(riskParamsCheck(null), ["missing:version", "missing:checkRefusals", "missing:highRefusals", "missing:bigFirstBillRs", "missing:burstOrders", "missing:burstWindowMin", "missing:lateHourFrom"]);
+  assert.deepEqual(riskParamsCheck(null), ["missing:version", "missing:checkRefusals", "missing:highRefusals", "missing:checkMoneyNotPaid", "missing:bigFirstBillRs", "missing:burstOrders", "missing:burstWindowMin", "missing:lateHourFrom"]);
 });
 
 test("the version text", () => {

@@ -44,3 +44,9 @@ test("version and purity", () => {
   const d = riskRule(seen({ firstOrder: true, billRs: 650 }), { ...RISK_RULE_PARAMS, version: "risk_rule@0", bigFirstBillRs: 700 });
   assert.deepEqual(d, { chose: { level: "low", reasons: [] }, ruleVersion: "risk_rule@0" });
 });
+
+test("the money-not-paid limit comes from the params", () => {
+  const p = { ...RISK_RULE_PARAMS, checkMoneyNotPaid: 2 };
+  assert.deepEqual(riskRule(seen({ pastMoneyNotCollected: 1 }), p).chose, { level: "low", reasons: [] });
+  assert.deepEqual(riskRule(seen({ pastMoneyNotCollected: 2 }), p).chose, { level: "check", reasons: ["money_not_paid_before"] });
+});

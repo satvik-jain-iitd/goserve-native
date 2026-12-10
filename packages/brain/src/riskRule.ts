@@ -11,7 +11,7 @@ export type RiskChose = { level: RiskLevel; reasons: RiskReason[] };
 
 const RISK_RULES: readonly ((s: RiskSeen, p: RiskRuleParams) => [RiskReason, RiskLevel] | null)[] = [
   (s, p) => (s.pastRefused >= p.highRefusals ? ["refused_before", "high"] : s.pastRefused >= p.checkRefusals ? ["refused_before", "check"] : null),
-  (s) => (s.pastMoneyNotCollected >= 1 ? ["money_not_paid_before", "check"] : null),
+  (s, p) => (s.pastMoneyNotCollected >= p.checkMoneyNotPaid ? ["money_not_paid_before", "check"] : null),
   (s, p) => (s.firstOrder && s.billRs >= p.bigFirstBillRs ? ["big_first_bill", "check"] : null),
   (s, p) => (s.ordersLast60Min >= p.burstOrders ? ["many_orders_fast", "check"] : null),
   (s, p) => (s.firstOrder && s.placedHour >= p.lateHourFrom ? ["late_first_order", "check"] : null),
