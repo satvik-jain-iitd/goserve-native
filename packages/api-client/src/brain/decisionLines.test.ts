@@ -80,3 +80,21 @@ test("a missing table is no answer", async () => {
 test("an empty day is an empty list", async () => {
   assert.deepEqual(await readDecisionLines("2026-12-11", fakeDb({ decision_lines: { data: [] } }).client), []);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once: no id saved, and the read is null", async () => {
+  assert.equal(await saveDecisionLine(line(), bothAtOnce([ID], -1)), ID);
+  assert.equal(await saveDecisionLine(line(), bothAtOnce([ID], 0)), null);
+  assert.notEqual(await readDecisionLines("2026-12-11", bothAtOnce([[rowOfLine(line())]], -1)), null);
+  assert.equal(await readDecisionLines("2026-12-11", bothAtOnce([[rowOfLine(line())]], 0)), null);
+});

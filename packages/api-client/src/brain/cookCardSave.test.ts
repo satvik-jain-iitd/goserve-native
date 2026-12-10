@@ -40,3 +40,19 @@ test("any other error, or a throw, gives the try again line", async () => {
   assert.equal(await saveCookCard("K1", dal, fake({ code: "42501", message: "denied" }).client), "Could not save. Try again.");
   assert.equal(await saveCookCard("K1", dal, fake(null, true).client), "Could not save. Try again.");
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is not a save", async () => {
+  assert.equal(await saveCookCard("K1", dal, bothAtOnce([[{ menu_item_id: "d-dal" }]], -1)), null);
+  assert.equal(await saveCookCard("K1", dal, bothAtOnce([[{ menu_item_id: "d-dal" }]], 0)), "Could not save. Try again.");
+});

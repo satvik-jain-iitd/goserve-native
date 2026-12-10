@@ -61,3 +61,20 @@ test("a failed read of either table is no answer", async () => {
   assert.equal(await readReadyTimeHistory("k1", SINCE, fakeDb({ order_events: events, orders: { error: MISSING } }).client), null);
   assert.equal(await readReadyTimeHistory("k1", SINCE, fakeDb({ order_events: { throws: true } }).client), null);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null, on each of the two reads", async () => {
+  const datas = [[ev("o1", "order.accepted", "13:05"), ev("o1", "order.ready", "13:19")], [{ id: "o1", items: [line(1)] }]];
+  assert.equal((await readReadyTimeHistory("k1", SINCE, bothAtOnce(datas, -1)))?.length, 1);
+  for (const bad of [0, 1]) assert.equal(await readReadyTimeHistory("k1", SINCE, bothAtOnce(datas, bad)), null, `read ${bad}`);
+});

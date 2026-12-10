@@ -55,3 +55,20 @@ test("no personal column is asked", async () => {
   await readStopOrders(W, client);
   assert.doesNotMatch(asked.join(" "), /customer_name|customer_phone|address|drop_lat|drop_lng/);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null, on each of the two reads", async () => {
+  const datas = [events.slice(0, 1), orders.slice(0, 1)];
+  assert.equal((await readStopOrders(W, bothAtOnce(datas, -1)))?.length, 1);
+  for (const bad of [0, 1]) assert.equal(await readStopOrders(W, bothAtOnce(datas, bad)), null, `read ${bad}`);
+});

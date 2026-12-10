@@ -33,3 +33,22 @@ test("an error is null, never thrown", async () => {
   assert.equal(await readMyRating("o-1", thrown as never), null);
   assert.equal(await saveMyRating("o-1", "rider", 5, thrown as never), false);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once: the read is null and the save is false", async () => {
+  const stars = { food: 4, rider: null, has_rider: true };
+  assert.notEqual(await readMyRating("o-1", bothAtOnce([stars], -1)), null);
+  assert.equal(await readMyRating("o-1", bothAtOnce([stars], 0)), null);
+  assert.equal(await saveMyRating("o-1", "food", 2, bothAtOnce([{ ok: true }], -1)), true);
+  assert.equal(await saveMyRating("o-1", "food", 2, bothAtOnce([{ ok: true }], 0)), false);
+});

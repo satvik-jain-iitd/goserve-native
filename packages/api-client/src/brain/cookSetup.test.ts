@@ -50,3 +50,24 @@ test("a client whose from() throws: all three are null and the call resolves", a
   const client = { from: () => { throw new Error("boom"); } } as never;
   assert.deepEqual(await readCookSetup("K1", client), { cards: null, limit: null, recipes: null });
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null for that part only", async () => {
+  const datas = [cards.data.slice(0, 2), limits.data, recipes.data];
+  const ok = await readCookSetup("K1", bothAtOnce(datas, -1));
+  assert.ok(ok.cards && ok.limit && ok.recipes);
+  for (const [bad, part] of (["cards", "limit", "recipes"] as const).entries()) {
+    const s = await readCookSetup("K1", bothAtOnce(datas, bad));
+    for (const p of ["cards", "limit", "recipes"] as const) assert.equal(s[p] === null, p === part, `${part}: ${p}`);
+  }
+});

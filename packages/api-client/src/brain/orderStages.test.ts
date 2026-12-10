@@ -22,3 +22,20 @@ test("no order, no call", async () => {
   assert.deepEqual(await readOrderStages([], db.client), {});
   assert.deepEqual(db.asked, []);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null", async () => {
+  const rows = [ev("o1", "order.placed", "13:00")];
+  assert.notEqual(await readOrderStages(["o1"], bothAtOnce([rows], -1)), null);
+  assert.equal(await readOrderStages(["o1"], bothAtOnce([rows], 0)), null);
+});

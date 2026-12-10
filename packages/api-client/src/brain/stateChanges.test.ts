@@ -30,3 +30,20 @@ test("a row the shape refuses is dropped", async () => {
   const rows = [row("rider", "online", false, true, t("12:00")), row("rider", "opens_at", "09:00", "10:00", t("12:10")), row("rider", "online", true, false, t("13:00"))];
   assert.equal((await readStateChanges(Q, fakeDb({ state_changes: { data: rows } }).client))?.length, 2);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null", async () => {
+  const rows = [row("rider", "online", false, true, t("12:00"))];
+  assert.equal((await readStateChanges(Q, bothAtOnce([rows], -1)))?.length, 1);
+  assert.equal(await readStateChanges(Q, bothAtOnce([rows], 0)), null);
+});

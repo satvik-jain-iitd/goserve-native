@@ -43,3 +43,19 @@ test("words go only with other", async () => {
   await saveStopReason("o1", "rider", "other", "  gate band tha ", b.client);
   assert.deepEqual(b.calls, [["save_stop_reason_v1", { p_order: "o1", p_code: "other", p_words: "gate band tha" }]]);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is not a save", async () => {
+  assert.equal(await saveStopReason("o1", "customer", "too_slow", null, bothAtOnce([{ ok: true }], -1)), true);
+  assert.equal(await saveStopReason("o1", "customer", "too_slow", null, bothAtOnce([{ ok: true }], 0)), null);
+});

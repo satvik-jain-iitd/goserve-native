@@ -56,3 +56,20 @@ test("no order ended that day: 0 checked, share null, order_events asked once", 
   assert.equal(r?.summary.cleanShare, null);
   assert.equal(d.asked.filter((a) => a === "order_events").length, 1);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null, on each of the three reads", async () => {
+  const datas = [[{ order_id: "o-1" }], [{ id: "k9" }], full("o-1")];
+  assert.notEqual(await checkHealthDayLive(DAY, bothAtOnce(datas, -1)), null);
+  for (const bad of [0, 1, 2]) assert.equal(await checkHealthDayLive(DAY, bothAtOnce(datas, bad)), null, `read ${bad}`);
+});

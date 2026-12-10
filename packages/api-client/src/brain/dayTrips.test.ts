@@ -41,3 +41,20 @@ test("an order with no rider is not a trip, and a failed read is no answer", asy
   assert.equal(await readDayTrips("2026-12-12", fakeDb({ orders: { throws: true } }).client), null);
   assert.equal(await readDayTrips("2026-12-12", fakeDb({ orders: { data: [order("o1", "A", null)] }, order_events: { error: MISSING } }).client), null);
 });
+
+// Rule 14: the server sends good data AND an error at once. `bad` is the call (0 = first) that gets the error; -1 is none.
+const bothAtOnce = (datas: unknown[], bad: number) => {
+  let n = 0;
+  const next = () => {
+    const i = n++;
+    const chain: object = new Proxy({}, { get: (_, k) => (k === "then" ? (ok: (r: unknown) => unknown) => Promise.resolve({ data: datas[i], error: i === bad ? { message: "x" } : null }).then(ok) : () => chain) });
+    return chain;
+  };
+  return { from: next, rpc: next } as never;
+};
+
+test("data and an error at once is null, on each of the two reads", async () => {
+  const datas = [[order("o1", "A", t("13:35"))], [ev("o1", "order.assigned", t("13:05"))]];
+  assert.equal((await readDayTrips("2026-12-12", bothAtOnce(datas, -1)))?.length, 1);
+  for (const bad of [0, 1]) assert.equal(await readDayTrips("2026-12-12", bothAtOnce(datas, bad)), null, `read ${bad}`);
+});
