@@ -82,12 +82,13 @@ const CustomerAppContent: React.FC = () => {
   useState(() => apiClient.useStore(appStore()));
   useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
   const loginWays = useLoginWays(apiClient.live);
+  const [supportPhone, setSupportPhone] = useState<string | null>(null);
   // Live: is a real person signed in? null while it is read (web signedIn).
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     if (!apiClient.live) return;
     let alive = true;
-    void apiClient.signedIn().then((w) => { if (!alive || !w) return; setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); });
+    void apiClient.signedIn().then((w) => { if (!alive || !w) return; setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); if (w.signedIn) void apiClient.supportPhone().then((p) => { if (alive) setSupportPhone(p); }); });
     const stop = apiClient.onSessionEnded(() => setSignedIn(false));
     return () => { alive = false; stop(); };
   }, []);
@@ -368,11 +369,13 @@ const CustomerAppContent: React.FC = () => {
         {currentScreen === "tracking" && (
           <PlacedScreen
             order={orders.find((o) => o.id === openOrderId) ?? activeOrder}
-            kitchenName="GoServe Central Patna"
+            kitchenName={apiClient.kitchenName() ?? "GoServe Central Patna"}
+            kitchenPhone={apiClient.kitchenPhone()}
+            supportPhone={supportPhone}
             online={online}
             onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
             onFeedback={() => setShowFeedbackModal(true)}
-            /* ponytail: no kitchen phone, support phone, step times or delivery code in the native API yet, so those parts stay hidden */
+            /* Live builds give the kitchen's and the support phone, and the drop code is read by the screen; ponytail: the step times (web order_events) are not read yet */
           />
         )}
 

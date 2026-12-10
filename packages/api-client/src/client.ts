@@ -29,7 +29,7 @@ import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./
 import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
-import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, readSupportPhone, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** The server's bill (POST /quote) as the apps' PricingBreakdown, in rupees. What the server took off is the one discount row. */
 export const quoteToPricing = (q: Quote): PricingBreakdown => {
@@ -215,6 +215,10 @@ export class GoServeApiClient {
   async getDoorMethods(): Promise<("cash" | "upi_door")[]> {
     return this.live ? fetchDoorMethods() : ["cash", "upi_door"];
   }
+  /** The serving kitchen's phone (live), for Call the kitchen. */
+  kitchenPhone(): string | null { return this.live && this.area?.kind === "ok" ? this.area.kitchen.phone ?? null : null; }
+  /** The support number (live; read only by a signed-in phone, web supportPhone). */
+  async supportPhone(): Promise<string | null> { return this.live ? readSupportPhone().catch(() => null) : null; }
   /** The name of the kitchen that serves the place, once known (live); null keeps the screen's own. */
   kitchenName(): string | null {
     return this.live && this.area?.kind === "ok" ? this.area.kitchen.name : null;
