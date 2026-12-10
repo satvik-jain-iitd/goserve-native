@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `e4cd889` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `3b7824a` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1132 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -120,7 +120,7 @@ Work items: 40 (BUILT 39, VERIFIED 1). Checks on Android: 9.
 | WRK-0037 | feature | InkScrim and InkGlassBack (expo-blur), InkBlurRoot in each app; web's 0.5 dim everywhere | REQ-01 | BUILT | e9ccd77 | DEC-26; FND-0143 waits on the Android picture. |
 | WRK-0038 | screen | GoMap (Apple Maps, Google Maps with a key, the tile map otherwise); the pin map and details from web's numbers and story 1500's flow | REQ-01 | BUILT | b98ea5f | DEC-06; previews 0.09 to 0.80%. Google Maps on Android needs the GOOGLE_MAPS_ANDROID_KEY secret. The admin's kitchen pin is next. |
 | WRK-0039 | screen | map parts to ui-components (GoMap, InkPinMap); phone place and address words to shared-utils; KitchenLocation owns its pin map as web | REQ-01 | BUILT | 91c5d8a | DEC-06; preview kitchen-pin 0.04%. The Maps key prompt for the owner is in docs/parity/prompts. |
-| WRK-0040 | screen | three new web states captured (cancel-sheet, feedback-sheet, rider-door-code); the sheets rebuilt on the shared sheet with its glass; GoBottomSheet removed (unused) | REQ-01 | BUILT |  | previews 0.16 to 0.20% |
+| WRK-0040 | screen | three new web states captured (cancel-sheet, feedback-sheet, rider-door-code); the sheets rebuilt on the shared sheet with its glass; GoBottomSheet removed (unused) | REQ-01 | BUILT | e4cd889 | previews 0.16 to 0.20% |
 
 ## Decisions for the owner
 
