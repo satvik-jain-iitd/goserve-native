@@ -57,7 +57,7 @@ test("where the pin's point sits (web story 1392): the middle; raised over Curre
 test("web's numbers: the card, the strips, the sheet and the bar", () => {
   const s = pinLayout(ink("day"));
   assert.deepEqual([s.card.paddingVertical, s.card.paddingHorizontal, s.card.gap, s.card.borderRadius, s.card.left], [24, 20, 12, 16, 16]);
-  assert.deepEqual([s.here.height, s.here.paddingHorizontal, s.here.borderRadius, s.here.marginBottom], [48, 20, 10, 16]);
+  assert.deepEqual([s.here.height, s.here.paddingHorizontal, s.here.borderRadius, s.here.top], [48, 20, 10, -64], "16 above the card: 48 high, so its top is 64 above the card's");
   assert.deepEqual([s.back.width, s.search.height, s.top.gap], [48, 48, 12]);
   assert.deepEqual([s.strip.paddingVertical, s.strip.paddingHorizontal, s.strip.borderRadius, s.strip.fontSize], [10, 12, 6, 14]);
   assert.equal(s.ready.backgroundColor, ink("day").color.limeSoft);
