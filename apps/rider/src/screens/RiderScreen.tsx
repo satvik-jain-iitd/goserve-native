@@ -112,7 +112,7 @@ export interface RiderScreenProps {
   initialOrders?: Order[];
   initialTab?: RiderTab;
   /** A warm start on the Delivered slip or on Collect payment (tests). */
-  initialView?: { doneId?: string; collectId?: string; moneyOpen?: boolean };
+  initialView?: { doneId?: string; collectId?: string; moneyOpen?: boolean; doorOpen?: boolean };
   /** How orders were paid at the door, and when Arriving was told (a preview or a test). */
   initialPaid?: Paid;
   initialTold?: Record<string, string>;
@@ -165,7 +165,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const [moneyOpen, setMoneyOpen] = useState(initialView?.moneyOpen ?? false);
   const [past, setPast] = useState<null | "list" | string>(initialPast);   // board PD2 ("list") or PD3 (a day's key)
   const [moneyCode, setMoneyCode] = useState(false);   // the customer's code sheet for Money not collected
-  const [door, setDoor] = useState<{ id: string; method: DoorMethod } | null>(null);   // the customer's code sheet
+  const [door, setDoor] = useState<{ id: string; method: DoorMethod } | null>(initialView?.doorOpen && initialView.collectId ? { id: initialView.collectId, method: "cash" } : null);   // the customer's code sheet (open at once in the rider-door-code preview)
   const [refuse, setRefuse] = useState<Order | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(() => new Set());
   const [tripIds, setTripIds] = useState<string[] | null>(null);

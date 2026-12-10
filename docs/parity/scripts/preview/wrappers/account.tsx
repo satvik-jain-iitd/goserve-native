@@ -9,3 +9,13 @@ export const AccountPreview: React.FC<{ look?: "day" | "night" }> = () => (
     onForget={noop} onDeleteAccount={async () => null} onMenu={noop} onAddresses={noop} onOrders={noop} onContinueWithGoogle={noop} onSignOut={noop}
     onFeedback={noop} onPrivacy={noop} onTerms={noop} />
 );
+
+// feedback-sheet: You → Help us improve (story 2004): the sheet over the You page, as App draws it at its root.
+import { StyleSheet as RNStyle, View as RNView } from "react-native";
+const RNW = require("react-native-web");
+import FeedbackSheet from "../../../../../apps/customer/src/screens/FeedbackSheet";
+const InPlace = ({ children, visible }: { children?: React.ReactNode; visible?: boolean }) => (visible === false ? null : <RNView style={RNStyle.absoluteFill}>{children}</RNView>);
+export const FeedbackSheetPreview: React.FC = () => {
+  RNW.Modal = InPlace;
+  return <RNView style={{ flex: 1 }}><AccountPreview /><FeedbackSheet open onClose={() => {}} screen="account" order={null} send={async () => undefined} /></RNView>;
+};

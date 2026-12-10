@@ -13,6 +13,7 @@ import { apiClient } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 
 export interface PlacedScreenProps {
+  initialAskCancel?: boolean;         // the Cancel order sheet is open (the preview of state cancel-sheet)
   order?: Order | null;
   kitchenName?: string;
   kitchenPhone?: string | null;
@@ -179,7 +180,7 @@ const Roll: React.FC<{ start: number; children: React.ReactNode }> = ({ start, c
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
-  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback,
+  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -188,7 +189,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   // The newest copy of this order: the one pushed by the server, else the one given.
   const [pushed, setPushed] = useState<Order | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [askCancel, setAskCancel] = useState(false);
+  const [askCancel, setAskCancel] = useState(initialAskCancel);   // the preview of state cancel-sheet opens it at once
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastShown = useRef<{ id?: string; min?: number }>({});

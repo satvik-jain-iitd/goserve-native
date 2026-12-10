@@ -1,11 +1,20 @@
-// Port of origin/main:app/src/screens/FeedbackSheet.tsx (customer topics, words only).
+// Port of web 62d2cf4:app/src/screens/FeedbackSheet.tsx, the customer's sheet (story 2004, frame fbv1 3): "Help us improve",
+// one free box of up to 500 letters, no topic list, no order tied. Close on the left, Send last on the right (story 1701).
+// After a send the sheet closes and a thank-you card shows for 6 s or until it is tapped.
+// Parity pass 1 (state feedback-sheet), from web's numbers as a phone draws them: the shared sheet with its glass, the shared
+// form field (.ui-field: a 12 mono label 4 over a box of 4 rows, 115 high, with the form's own line), the pair of 44 high
+// buttons 28 under the box (the sheet's 12 plus 16).
+// ponytail: web keeps a report made offline on the phone and sends it later (queueReport, SAVED_CARD); native has no
+// feedback api yet (App passes a stub), so a failed send shows its error and nothing is kept. Upgrade with the api.
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Palette, Radius, Spacing } from "@goserve/design-system";
+import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { InkField, InkInput, InkSheet, InkSmallButton, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 
 export const TEXT_MAX = 300;
+export const CUSTOMER_MAX = 500;   // story 2004 (owner, 7 Dec 2026): "maximum 500 characters"
 export const CUSTOMER_TOPICS = ["Ordering", "Tracking my order", "Paying the rider", "Something else"];
-const SENT_CARD = { title: "Sent. Thank you.", line: "The GoServe team reads every note. Yours makes the app better for everyone." };
+export const SENT_CARD = { title: "Sent. Thank you.", line: "The GoServe team reads every note. Yours makes the app better for everyone." };
+export const EMPTY_LINE = "Write a few words first.";
 
 export type FeedbackReport = { text: string; topic: string; screen: string; order: { id: string; status: string } | null };
 
@@ -13,14 +22,28 @@ type Props = {
   open: boolean;
   onClose: () => void;
   screen: string;
-  order: { id: string; status: string } | null;
+  order: { id: string; status: string } | null;   // kept for the staff apps' sheet; the customer's ties no order (story 2004)
   send: (report: FeedbackReport) => Promise<unknown>;
   topics?: string[];
 };
 
-export default function FeedbackSheet({ open, onClose, screen, order, send, topics = CUSTOMER_TOPICS }: Props) {
+/** Web's numbers: the pair 28 under the box; the error line (.ui-field-error); the card (app.css 84 to 86). */
+export const feedbackLayout = ({ color }: InkTokens) =>
+  ({
+    pair: { flexDirection: "row", gap: 12, paddingTop: 16 },
+    half: { flex: 1 },
+    error: { ...inkType("body", 600, 14, 19.6), color: color.mdError },
+    // .feedback-sent: 20 from the sides, 84 above the foot, 16 / 20 inside, a 4 px brand line at the left, corners 6
+    card: { position: "absolute", left: 20, right: 20, bottom: 84, maxWidth: 512, alignSelf: "center", paddingVertical: 16, paddingHorizontal: 20, borderWidth: 1, borderLeftWidth: 4, borderColor: color.mdOutlineVariant, borderLeftColor: color.mdPrimary, borderRadius: 6, backgroundColor: color.mdSurface, boxShadow: [{ offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: 0, color: "rgba(0, 0, 0, 0.25)" }], zIndex: 45 },
+    cardTitle: { marginBottom: 6, ...inkType("display", 800, 22, 24.2), letterSpacing: -0.22, color: color.mdPrimary },
+    cardLine: { ...inkType("body", 400, 15, 21), color: color.mdOnSurface },
+  }) as const;
+
+export default function FeedbackSheet({ open, onClose, screen, send }: Props) {
+  const { tokens } = useInk();
+  const s = feedbackLayout(tokens);
+  const sheet = sheetLayout(tokens);
   const [text, setText] = useState("");
-  const [topic, setTopic] = useState(topics[0]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [card, setCard] = useState<typeof SENT_CARD | null>(null);
@@ -33,9 +56,10 @@ export default function FeedbackSheet({ open, onClose, screen, order, send, topi
   }, [card]);
 
   async function submit() {
+    if (!text.trim()) { setError(EMPTY_LINE); return; }
     setBusy(true); setError(null); setCard(null);
     try {
-      await send({ text: text.trim().slice(0, TEXT_MAX), topic, screen, order });
+      await send({ text: text.trim().slice(0, CUSTOMER_MAX), topic: "Something else", screen, order: null });
       setCard(SENT_CARD); setText(""); onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -44,56 +68,26 @@ export default function FeedbackSheet({ open, onClose, screen, order, send, topi
 
   return (
     <>
-      <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-        <View style={s.back}>
-          <View style={s.sheet} accessibilityViewIsModal accessibilityLabel="Feedback">
-            <Text style={s.h2}>Feedback</Text>
-            <Text style={s.label}>What happened?</Text>
-            <TextInput style={[s.input, s.area]} value={text} onChangeText={setText} maxLength={TEXT_MAX} multiline numberOfLines={4} textAlignVertical="top" />
-            <Text style={s.label}>What were you doing?</Text>
-            {/* ponytail: web <select> rendered as a stacked list of rows, a picker sheet if topics grow */}
-            <View style={s.input}>
-              {topics.map((t) => (
-                <Pressable key={t} onPress={() => setTopic(t)} style={s.opt} accessibilityRole="radio" accessibilityState={{ selected: t === topic }}>
-                  <Text style={[s.optText, t === topic && s.optOn]}>{t}</Text>
-                </Pressable>
-              ))}
-            </View>
-            {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-            <View style={s.pair}>
-              <Pressable style={[s.btn, s.ghost]} onPress={onClose}><Text style={s.ghostText}>Close</Text></Pressable>
-              <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={submit}><Text style={s.btnText}>{busy ? "Sending…" : "Send"}</Text></Pressable>
-            </View>
+      {open && (
+        <InkSheet label="Help us improve" onClose={onClose} testID="feedback-sheet">
+          <View style={sheet.head as ViewStyle}><Text accessibilityRole="header" style={sheet.title}>Help us improve</Text></View>
+          <InkField label="How can we improve?">
+            <InkInput plain rows={4} style={{ height: 4 * 23.2 + 22 }} maxLength={CUSTOMER_MAX} placeholder="Write anything. We read every note."
+              accessibilityLabel="How can we improve?" value={text} onChangeText={setText} testID="feedback-text" />
+          </InkField>
+          {error && <Text accessibilityRole="alert" style={s.error as TextStyle}>{error}</Text>}
+          <View style={s.pair as ViewStyle}>
+            <View style={s.half}><InkSmallButton label="Close" ghost onPress={onClose} testID="feedback-close" /></View>
+            <View style={s.half}><InkSmallButton label={busy ? "Sending…" : "Send"} disabled={busy} onPress={() => void submit()} testID="feedback-send" /></View>
           </View>
-        </View>
-      </Modal>
+        </InkSheet>
+      )}
       {card && (
-        <Pressable style={s.card} onPress={() => setCard(null)} accessibilityRole="text" testID="feedback-sent">
-          <Text style={s.cardTitle}>{card.title}</Text>
-          <Text style={s.cardLine}>{card.line}</Text>
+        <Pressable style={s.card as ViewStyle} onPress={() => setCard(null)} accessibilityRole="text" accessibilityLiveRegion="polite" testID="feedback-sent">
+          <Text style={s.cardTitle as TextStyle}>{card.title}</Text>
+          <Text style={s.cardLine as TextStyle}>{card.line}</Text>
         </Pressable>
       )}
     </>
   );
 }
-
-const s = StyleSheet.create({
-  back: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { backgroundColor: Palette.surface, padding: Spacing.lg ?? 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  h2: { fontSize: 20, fontWeight: "700", color: Palette.ink, marginBottom: 12 },
-  label: { fontSize: 14, fontWeight: "600", color: Palette.ink, marginTop: 12, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: Palette.muted, borderRadius: Radius.sm, backgroundColor: Palette.surface, color: Palette.ink, padding: 10 },
-  area: { minHeight: 96 },
-  opt: { paddingVertical: 8 },
-  optText: { color: Palette.ink, fontSize: 15 },
-  optOn: { color: Palette.primary, fontWeight: "700" },
-  error: { color: Palette.error, marginTop: 10 },
-  pair: { flexDirection: "row", gap: 12, marginTop: 16 },
-  btn: { flex: 1, height: 48, borderRadius: Radius.sm, backgroundColor: Palette.primary, alignItems: "center", justifyContent: "center" },
-  btnText: { color: Palette.surface, fontWeight: "700", fontSize: 16 },
-  ghost: { backgroundColor: Palette.surface, borderWidth: 1, borderColor: Palette.primary },
-  ghostText: { color: Palette.primary, fontWeight: "700", fontSize: 16 },
-  card: { position: "absolute", left: 16, right: 16, bottom: 24, backgroundColor: Palette.ink, borderRadius: Radius.sm, padding: 14 },
-  cardTitle: { color: Palette.surface, fontWeight: "700", marginBottom: 4 },
-  cardLine: { color: Palette.surface },
-});

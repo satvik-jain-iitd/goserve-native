@@ -1,34 +1,53 @@
-// Port of GoServe web origin/main (ac13c7ab):app/src/screens/DoorCodeSheet.tsx (story 1669). The rider types the customer's 4 digit code; the fourth digit checks it.
+// Port of web 62d2cf4:app/src/screens/DoorCodeSheet.tsx (story 1669, epic 1652, board k4door). The rider types the
+// customer's code at the door: 6 digits, 4 for an order made before story 1942. The last digit checks it; there is no button.
+// The right code ends the sheet and the order is Delivered. The way out is a call: an admin marks it Delivered (story 1671).
+// Parity pass 1 (state rider-door-code), from web's numbers as a phone draws them: the shared sheet with its glass and
+// Close link, the lead, the shared code boxes, the line kept free under them, "Call GoServe" as web's .ui-rx-link.
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, View, Text, TextInput, Pressable, StyleSheet, Linking } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
+import { Linking, Pressable, Text, type TextStyle, type ViewStyle } from "react-native";
+import { InkCodeBoxes, InkSheet, InkSheetHead, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 
 export type CodeAnswer = { kind: "ok" } | { kind: "wrong" } | { kind: "locked" } | { kind: "net" } | { kind: "off" } | { kind: "other"; message: string };
 
-const LINES = {
+export const LINES = {
   wrong: "That code does not match this order. Ask the customer to read it again.",
   locked: "Too many wrong codes. This code is locked. Ask your admin to mark this order delivered.",
   net: "We could not check the code. Check your internet and type it again.",
   off: "The customer's code is switched off now. Close this and mark the order Delivered, as before.",
 } as const;
-export const SWITCHED_ON = "The customer's code is switched on now. Ask the customer for the 4 digit code on their order screen.";
+/** The words follow the boxes: "6 digit code", or "4 digit code" for an older order (web's codeWords). */
+export const codeWords = (len: number) => `${len} digit code`;
+export const switchedOn = (len: number) => `The customer's code is switched on now. Ask the customer for the ${codeWords(len)} on their order screen.`;
 
 export interface DoorCodeSheetProps {
   orderId: string;
   short: string;
-  verify: (code: string) => Promise<CodeAnswer>; // web falls back to riderDeliver; native gets it via props (no network here)
+  verify: (code: string) => Promise<CodeAnswer>;   // web falls back to riderDeliver; native gets it via props (no network here)
   notice?: boolean;
   supportPhone?: string | null;
+  /** 6; 4 for an order made before story 1942. ponytail: web reads it per order (useCodeLength); the mock has no such field. */
+  codeLength?: number;
   onDelivered: () => void;
   onClose: () => void;
 }
 
-export default function DoorCodeSheet({ short, verify, notice, supportPhone, onDelivered, onClose }: DoorCodeSheetProps) {
-  const [code, setCode] = useState("");
+/** Web's numbers (ui.css 30, 371-374, 1152-1155): the code line keeps two lines free, in the error colour, or muted for the
+ *  switched-on notice; the call link is 44 high, 14 muted and underlined. */
+export const doorLayout = ({ color }: InkTokens) =>
+  ({
+    line: { minHeight: 39.2, ...inkType("body", 600, 14, 19.6), color: color.mdError },
+    notice: { minHeight: 39.2, ...inkType("body", 400, 14, 19.6), color: color.textMuted },
+    call: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center" },
+    callText: { ...inkType("body", 400, 14, 20.3), color: color.textMuted, textDecorationLine: "underline" },
+  }) as const;
+
+export default function DoorCodeSheet({ short, verify, notice, supportPhone, codeLength = 6, onDelivered, onClose }: DoorCodeSheetProps) {
+  const { tokens } = useInk();
+  const s = doorLayout(tokens);
+  const lead = sheetLayout(tokens).lead;
   const [line, setLine] = useState<string | null>(null);
   const [kind, setKind] = useState<"idle" | "checking" | "wrong" | "locked" | "other">("idle");
-  const insets = useSafeAreaInsets();
+  const [reset, setReset] = useState(0);
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
@@ -39,57 +58,22 @@ export default function DoorCodeSheet({ short, verify, notice, supportPhone, onD
     if (a.kind === "ok") { onDelivered(); return; }
     setKind(a.kind === "locked" ? "locked" : a.kind === "wrong" ? "wrong" : "other");
     setLine(a.kind === "other" ? a.message : LINES[a.kind]);
-    if (a.kind !== "locked") setCode("");
+    if (a.kind !== "locked") setReset((n) => n + 1);
   };
-  const onChange = (t: string) => {
-    const d = t.replace(/\D/g, "").slice(0, 4);
-    setCode(d);
-    if (d.length === 4) void check(d);
-  };
-  const disabled = kind === "locked" || kind === "checking";
-  const invalid = kind === "wrong" || kind === "locked";
-  const shown = line ?? (notice ? SWITCHED_ON : null);
+  const shown = line ?? (notice ? switchedOn(codeLength) : null);
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
-      <View style={[s.sheet, { paddingBottom: Spacing.base + insets.bottom }]}>
-        <View style={s.head}>
-          <Text style={s.title}>Customer's code</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" hitSlop={12}><Text style={s.close}>Close</Text></Pressable>
-        </View>
-        <Text style={s.lead}>Ask the customer for the 4 digit code on their order screen. Order {short}</Text>
-        <View style={s.boxes}>
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={[s.box, invalid && s.boxBad, disabled && s.boxOff]}><Text style={s.digit}>{code[i] ?? ""}</Text></View>
-          ))}
-          <TextInput style={s.hidden} value={code} onChangeText={onChange} editable={!disabled} keyboardType="number-pad" maxLength={4} autoFocus textContentType="oneTimeCode" accessibilityLabel="Customer's code" />
-        </View>
-        <Text accessibilityRole={line ? "alert" : undefined} style={[s.line, line || !notice ? s.err : s.meta]}>{shown}</Text>
-        {supportPhone ? (
-          <Pressable style={s.btn} onPress={() => Linking.openURL(`tel:${supportPhone}`)} accessibilityRole="button"><Text style={s.btnText}>Call GoServe</Text></Pressable>
-        ) : null}
-      </View>
-    </Modal>
+    <InkSheet label="Customer's code" onClose={onClose} testID="door-code">
+      <InkSheetHead title="Customer's code" onClose={onClose} closeTestID="door-code-close" />
+      <Text style={lead as TextStyle}>Ask the customer for the {codeWords(codeLength)} on their order screen. Order {short}</Text>
+      <InkCodeBoxes length={codeLength} resetKey={reset} label="Customer's code"
+        disabled={kind === "locked" || kind === "checking"} invalid={kind === "wrong" || kind === "locked"} onFull={(c) => void check(c)} />
+      <Text accessibilityRole={line ? "alert" : undefined} style={(line || !notice ? s.line : s.notice) as TextStyle}>{shown ?? ""}</Text>
+      {supportPhone ? (
+        <Pressable style={s.call as ViewStyle} onPress={() => void Linking.openURL(`tel:${supportPhone}`)} accessibilityRole="link" testID="door-code-call">
+          <Text style={s.callText as TextStyle}>Call GoServe</Text>
+        </Pressable>
+      ) : null}
+    </InkSheet>
   );
 }
-
-const s = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: Palette.ink, opacity: 0.45 },
-  sheet: { backgroundColor: Palette.paper, padding: Spacing.base, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md },
-  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: Spacing.md, marginBottom: Spacing.sm },
-  title: { flex: 1, fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
-  close: { fontFamily: FontFamilies.bodyMedium, fontSize: 15, color: Palette.primary },
-  lead: { fontFamily: FontFamilies.body, fontSize: 15, lineHeight: 22, color: Palette.textMuted, marginBottom: Spacing.base },
-  boxes: { flexDirection: "row", gap: Spacing.md, justifyContent: "center", position: "relative" },
-  box: { width: 56, height: 64, borderWidth: 1.5, borderColor: Palette.outlineVariant, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: Palette.paper },
-  boxBad: { borderColor: Palette.error },
-  boxOff: { opacity: 0.5 },
-  digit: { fontFamily: FontFamilies.mono, fontSize: 26, color: Palette.ink },
-  hidden: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.01 },
-  line: { minHeight: 40, marginTop: Spacing.md, fontFamily: FontFamilies.body, fontSize: 14, lineHeight: 20 },
-  err: { color: Palette.error },
-  meta: { color: Palette.textMuted },
-  btn: { marginTop: Spacing.md, minHeight: 48, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Palette.primary, alignItems: "center", justifyContent: "center" },
-  btnText: { fontFamily: FontFamilies.display, fontSize: 16, color: Palette.primary },
-});

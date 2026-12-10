@@ -26,3 +26,9 @@ export const DeclinedPreview: React.FC = () => (
 export const RiderRowPreview: React.FC = () => (
   <PlacedScreen {...base} order={order("out_for_delivery", { ...soon(8), riderPhone: "9888888888", riderName: "Ravi", riderLocation: { latitude: 28.55, longitude: 77.2 } } as Partial<Order>)} />
 );
+
+// cancel-sheet: Cancel order on a placed order (web's cancel-sheet.spec): the sheet over the order page.
+import { StyleSheet as RNStyle, View as RNView } from "react-native";
+const RNW = require("react-native-web");
+const InPlace = ({ children, visible }: { children?: React.ReactNode; visible?: boolean }) => (visible === false ? null : <RNView style={RNStyle.absoluteFill}>{children}</RNView>);
+export const CancelSheetPreview: React.FC = () => { RNW.Modal = InPlace; return <PlacedScreen {...base} order={order("placed")} initialAskCancel />; };

@@ -43,3 +43,6 @@ export const RiderTodayPreview: React.FC = () => (
   <RiderScreen gate={gate("Amit Kumar")} kitchen={kitchen} initialTab="today" initialOrders={[order("0f0f0f0f", "delivered", { customerName: "", actualDeliveryTime: today("09:00") })]} />
 );
 export const RiderMePreview: React.FC = () => <RiderScreen gate={gate("Amit Kumar")} kitchen={kitchen} initialTab="me" initialOrders={[]} />;
+
+// rider-door-code: the customer's code is on, Took cash opens the code sheet (web's rider-door-code.spec DC1).
+export const RiderDoorCodePreview: React.FC = () => { RN.Modal = InPlace; return <RiderScreen gate={gate("Amit Kumar")} {...collectSet} dropCodeOn initialView={{ collectId: "0f0f0f0f-0000", doorOpen: true }} />; };

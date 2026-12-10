@@ -36,6 +36,10 @@ export const STAFF: { name: string; path: string; screen: string }[] = [
   { name: "admin-settings", path: "/admin/", screen: "A-AdminSettings" },
   { name: "admin-rider-rules", path: "/admin/", screen: "A-AdminDecisions" },
   { name: "admin-simulator", path: "/admin/", screen: "A-AdminSim" },
+  // Three sheets web's own list has no state for (added 10 Dec 2026 to rebuild them from web's numbers):
+  { name: "cancel-sheet", path: "/customer/", screen: "C-CancelSheet" },
+  { name: "feedback-sheet", path: "/customer/", screen: "C-FeedbackSheet" },
+  { name: "rider-door-code", path: "/rider/", screen: "R-DoorCodeSheet" },
   { name: "ops-not-allowed", path: "/ops/", screen: "O-OpsScreen" },
   { name: "ops-ready-order", path: "/ops/", screen: "O-OpsScreen" },
 ];
@@ -90,9 +94,25 @@ export const STAFF_STEPS: Record<string, Step> = {
   "rider-collect": async (context, page, path) => { await riderDoor(context, page, path); await page.getByRole("button", { name: "Collect", exact: true }).click(); await expect(page.getByRole("button", { name: /^Took cash/ })).toBeVisible(); },
   "rider-money-not-collected": async (context, page, path) => { await riderDoor(context, page, path); await page.getByRole("button", { name: "Collect", exact: true }).click(); await page.getByRole("button", { name: "Money not collected?" }).click(); await still(page); },
   "rider-delivered": async (context, page, path) => { await riderDoor(context, page, path); await page.getByRole("button", { name: "Collect", exact: true }).click(); await page.getByRole("button", { name: /^Took cash/ }).click(); await expect(page.getByRole("button", { name: "Done", exact: true })).toBeVisible(); },
+  // story 1669, board k4door: the customer's code is switched on, so Took cash opens the code sheet (web's rider-door-code.spec DC1)
+  "rider-door-code": async (context, page, path) => {
+    const net = await rider(context, page, [onTheWay()]); net.state.dropOn = true;
+    await context.route("**/rest/v1/rpc/order_code_len_v1*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "6" }));
+    await page.goto(path); await page.getByRole("button", { name: `Arriving ${short}` }).click();
+    await page.getByRole("button", { name: "Collect", exact: true }).click(); await page.getByRole("button", { name: /^Took cash/ }).click();
+    await expect(page.getByRole("dialog", { name: "Customer's code" })).toBeVisible(); await still(page); },
   "rider-today": async (context, page, path) => { await rider(context, page, [{ ...order("delivered", NOW, ago(40)), rider_id: SESSION, delivered_at: NOW }]); await page.goto(path); await page.getByRole("button", { name: "Today", exact: true }).click(); await still(page); },
   "rider-me": async (context, page, path) => { const net = await rider(context, page, [{ ...order("delivered", NOW, ago(40)), rider_id: SESSION }]); net.state.rider = ME; await page.goto(path); await page.getByRole("button", { name: "Me", exact: true }).click(); await still(page); },
 
+  // story 1227, board CX1: Cancel order on a placed order asks first (web's cancel-sheet.spec)
+  "cancel-sheet": async (context, page, path) => {
+    await setup(context, page, [order("placed", "2020-01-01T10:01:00Z")]); await page.goto(path);
+    await page.getByRole("button", { name: "Cancel order" }).click(); await expect(page.getByRole("dialog", { name: "Cancel this order?" })).toBeVisible(); await still(page); },
+  // story 2004: You → Help us improve, one free box (web's help-improve.spec), over the You page as the account state draws it
+  "feedback-sheet": async (context, page, path) => {
+    const net = await setup(context, page); net.state.phoneUser = true; await page.goto(path);
+    await page.getByRole("button", { name: "Account" }).click(); await expect(page.getByTestId("account")).toBeVisible();
+    await page.getByRole("button", { name: /^Help us improve/ }).click(); await expect(page.getByRole("dialog", { name: "Help us improve" })).toBeVisible(); await still(page); },
   "admin-not-admin": async (context, page, path) => { await setup(context, page); await page.goto(path); await still(page); },
   "admin-home": async (context, page, path) => { await admin(context, page, path, [order("placed", NOW, ago(3))]); },
   "admin-city": async (context, page, path) => { await admin(context, page, path); await page.getByRole("button", { name: "City", exact: true }).click(); await still(page); },
