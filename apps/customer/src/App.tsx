@@ -82,6 +82,15 @@ const CustomerAppContent: React.FC = () => {
   useState(() => apiClient.useStore(appStore()));
   useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
   const loginWays = useLoginWays(apiClient.live);
+  // Live: is a real person signed in? null while it is read (web signedIn).
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!apiClient.live) return;
+    let alive = true;
+    void apiClient.signedIn().then((w) => { if (!alive || !w) return; setSignedIn(w.signedIn); if (w.phone) setCustomerPhone(w.phone); if (w.name) setCustomerName(w.name); });
+    const stop = apiClient.onSessionEnded(() => setSignedIn(false));
+    return () => { alive = false; stop(); };
+  }, []);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
@@ -208,8 +217,12 @@ const CustomerAppContent: React.FC = () => {
     if (id === selectedId) { const next = lastUsed(rest.filter(hasPoint)); if (next) usePlace(next); else setSelectedId(null); }
   };
 
+  // Live (web App.tsx 1262): a signed-out customer meets the welcome before the menu, whatever step this phone reached;
+  // while the sign-in is read nothing shows (web Waiting). With the sample data the onboarding step decides.
+  if (apiClient.live && signedIn === null) return <View style={styles.container}><InkStatusBar /></View>;
+
   // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)
-  if (onboardingStep === "welcome") {
+  if (onboardingStep === "welcome" || (apiClient.live && signedIn === false)) {
     return (
       <View style={styles.container}>
         <InkStatusBar />
@@ -217,6 +230,7 @@ const CustomerAppContent: React.FC = () => {
           otpLoginOn={otpLoginOn()}
           ways={loginWays ?? undefined}
           onVerified={(verifiedPhone, verifiedName) => {
+            if (apiClient.live) { setSignedIn(true); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);
             setOnboardingStep(alertsAsked ? "location" : "alerts");

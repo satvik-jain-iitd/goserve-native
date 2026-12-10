@@ -175,3 +175,19 @@ export const emailWayOn = (setting: boolean | null, s: KeyValue | null = marks()
   if (setting !== null) return setting;
   try { return s?.getItem(EMAIL_LAST_KEY) === "1"; } catch { return false; }
 };
+
+// ---- who is signed in (web App.tsx 1088-1104) ----
+export type Who = { signedIn: boolean; phone: string | null; name: string | null; email: string | null };
+/** The phone's login (a guest's is made when there is none). signedIn: a real user, not a guest. */
+export async function whoIsSignedIn(c: SupabaseClient = getClient()): Promise<Who> {
+  await ensureSession(c);
+  const { data } = await c.auth.getUser();
+  const u = data.user && !data.user.is_anonymous ? data.user : null;
+  const meta = (u?.user_metadata ?? {}) as { full_name?: string; name?: string };
+  return { signedIn: !!u, phone: u?.phone ? u.phone.replace(/^91/, "") : null, name: meta.full_name ?? meta.name ?? null, email: u?.email ?? null };
+}
+/** Story 1586: the phone's real owner lost the login (signed out elsewhere, or refused). Returns a stop function. */
+export function watchSignOut(onEnded: () => void, c: SupabaseClient = getClient()): () => void {
+  const { data } = c.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT" && wasSignedIn()) onEnded(); });
+  return () => data.subscription.unsubscribe();
+}

@@ -335,8 +335,8 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       } catch (e) {
         if (e instanceof liveOrder.PriceChanged) { setQuote({ ok: true, pricing: quoteToPricing(e.quote), paise: e.quote.to_pay_paise }); void apiClient.loadFee().then(setFee); }   // story 1775: the Bill shows the new To pay
         if (e instanceof liveOrder.PlaceError && e.code === "point_required") { (onChangeAddress ?? onBack)(); return; }   // story 1528: set the place on the map again
-        // ponytail: web shows the sign-in wall for a lost sign-in (SessionEnded); here the line says so. Upgrade: the wall.
-        setError(e instanceof liveAuth.SessionEnded ? liveOrder.SIGN_IN_LINE : e instanceof Error ? e.message : TRY_LATER);
+        if (e instanceof liveAuth.SessionEnded) { apiClient.sessionEnded(); return; }   // story 1586: the wall shows; no error line, the bag and the draft stay
+        setError(e instanceof Error ? e.message : TRY_LATER);
       } finally {
         setSending(false);
       }

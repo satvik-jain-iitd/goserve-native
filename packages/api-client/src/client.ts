@@ -24,7 +24,7 @@ import {
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
 import { fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
-import { ensureCustomerSession } from "./liveAuth";
+import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, rereadEvery, rowToOrder, watchOrders, type OrderRow } from "./liveOrders";
 import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, readFee, type LoadedFee, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
@@ -91,6 +91,19 @@ export class GoServeApiClient {
     keepSessionIn(store);
     void ensureSession().catch(() => {});   // web App.tsx: the app opens with a login (a guest's when nobody signed in), so every call says who asks
   }
+  // Story 1586: the customer's sign-in ended. The app shows the wall; the bag and the draft stay.
+  private ended = new Set<() => void>();
+  /** Live: who holds the phone. With the sample data: the onboarding decides, so null. */
+  async signedIn(): Promise<Who | null> { return this.live ? whoIsSignedIn().catch(() => ({ signedIn: false, phone: null, name: null, email: null })) : null; }
+  /** Hear the sign-in end (a refused order, or a sign out on another device). */
+  onSessionEnded(f: () => void): () => void {
+    this.ended.add(f);
+    const stop = this.live ? watchSignOut(f) : () => {};
+    return () => { this.ended.delete(f); stop(); };
+  }
+  /** A screen found the sign-in ended (web sessionEnded): the wall shows, a guest login is made behind it. */
+  sessionEnded(): void { this.ended.forEach((f) => f()); if (this.live) void ensureSession().catch(() => {}); }
+
   /** The place the food goes to: it decides the kitchen, and so the menu (web resolveArea). */
   setPlace(pin: string, from?: { lat: number; lng: number }): void {
     if (this.place?.pin === pin && this.place.from?.lat === from?.lat && this.place.from?.lng === from?.lng) return;
