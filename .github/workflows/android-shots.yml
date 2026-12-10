@@ -28,11 +28,38 @@ permissions:
   contents: write
 
 jobs:
+  # Which apps this run photographs: the one asked for by hand; else the ones a commit message names as
+  # "[shots: kitchen,rider,admin-ops]"; else the customer app. One app costs about 30 minutes of the Actions allowance, so
+  # the staff apps run only when asked.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.p.outputs.apps }}
+    steps:
+      - id: p
+        env:
+          ASKED: ${{ github.event.inputs.app }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          list="$ASKED"
+          if [ -z "$list" ]; then list=$(printf '%s' "$MESSAGE" | sed -n 's/.*\[shots: *\([a-z, -]*\)\].*/\1/p' | head -1); fi
+          [ -z "$list" ] && list="customer"
+          json=$(printf '%s' "$list" | tr ',' '\n' | sed 's/ //g' | grep -E '^(customer|kitchen|rider|admin-ops)$' | sort -u | jq -R . | jq -sc .)
+          [ "$json" = "[]" ] && json='["customer"]'
+          echo "apps=$json" >> "$GITHUB_OUTPUT"
+          echo "apps: $json"
+
   shots:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 1   # one app at a time: each pushes its pictures to the same branch
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
     env:
-      APP: ${{ github.event.inputs.app || 'customer' }}
+      APP: ${{ matrix.app }}
       # Parity mode: the rig's build draws every screen with its motions ended, as web's pictures are taken
       # (the thali was caught half faded on 1844a09). A shipped build never sets it.
       EXPO_PUBLIC_PARITY: "1"

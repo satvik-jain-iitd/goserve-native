@@ -1,10 +1,10 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkBlurRoot } from "@goserve/ui-components";
-import { StatusBar } from "expo-status-bar";
+import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 import { RiderGate } from "./screens/RiderGate";
+import { RIDER_PARITY } from "./parity";
 import { RiderScreen } from "./screens/RiderScreen";
 
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
@@ -15,12 +15,21 @@ export const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <InkBlurRoot>
+      {/* Day and Night by web's rule, as the customer app; a parity build (the Android picture rig) can pin a theme and open
+          a state with a link (src/parity.tsx). A shipped build ignores those links. */}
+      <InkThemeProvider store={appStore()}>
+        <InkParityLinks />
+        <InkMotionProvider still={PARITY_STILL}>
       <View style={styles.container}>
-        <StatusBar style="dark" />
-        <RiderGate>
-          {(gate) => <RiderScreen gate={gate} dropCodeOn={codesOn} />}
-        </RiderGate>
+        <InkStatusBar />
+        <InkParityScreens screens={RIDER_PARITY}>
+          <RiderGate>
+            {(gate) => <RiderScreen gate={gate} dropCodeOn={codesOn} />}
+          </RiderGate>
+        </InkParityScreens>
       </View>
+        </InkMotionProvider>
+      </InkThemeProvider>
       </InkBlurRoot>
     </SafeAreaProvider>
   );

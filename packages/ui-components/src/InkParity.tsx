@@ -41,3 +41,11 @@ export const InkParityLinks: React.FC<{ enabled?: boolean }> = ({ enabled = PARI
   useParityLinks((o) => { if ("theme" in o) pinTheme(o.theme ?? null); }, enabled);
   return null;
 };
+
+/** A staff app's states for the picture rig: in a parity build, a link with screen=<name> draws `screens[name]` in place of
+ *  the app (its sign-in gate and all); each new link starts that state afresh. Off in a shipped build. */
+export const InkParityScreens: React.FC<{ screens: Record<string, () => React.ReactElement>; children: React.ReactNode; enabled?: boolean }> = ({ screens, children, enabled = PARITY_STILL }) => {
+  const [name, setName] = React.useState<string | null>(null);
+  useParityLinks((o) => { if (o.screen && screens[o.screen]) setName(o.screen); }, enabled);
+  return name ? <React.Fragment key={name}>{screens[name]()}</React.Fragment> : <>{children}</>;
+};

@@ -1,0 +1,66 @@
+# The kitchen app: its sign-in, then each working state.
+# A parity build only (EXPO_PUBLIC_PARITY=1): a link opens each state from the app's own list (src/parity.tsx), the same
+# samples the browser previews draw. Day. Each state waits for a word web shows there, then the picture.
+appId: in.goserve.kitchen
+---
+- launchApp:
+    clearState: true
+# If Android shows "isn't responding" for another app, wait it out instead of failing on a hidden screen.
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: '.*Sign in to cook.*'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 31-kitchen-signin
+- openLink: goserve-kitchen://parity?screen=empty
+- extendedWaitUntil:
+    visible: '.*No new orders\. Keep this page open\..*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 32-kitchen-empty
+- openLink: goserve-kitchen://parity?screen=new
+- extendedWaitUntil:
+    visible: '.*Butter Chicken.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 33-kitchen-new
+- openLink: goserve-kitchen://parity?screen=cooking
+- extendedWaitUntil:
+    visible: '.*Start.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 34-kitchen-cooking
+- openLink: goserve-kitchen://parity?screen=order-sheet
+- extendedWaitUntil:
+    visible: '.*Decline.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 35-order-sheet
+- openLink: goserve-kitchen://parity?screen=order-decline
+- extendedWaitUntil:
+    visible: '.*Can''t take.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 36-order-decline
+- openLink: goserve-kitchen://parity?screen=today
+- extendedWaitUntil:
+    visible: '.*Open for orders.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 37-kitchen-today
+- openLink: goserve-kitchen://parity?screen=enter-code
+- extendedWaitUntil:
+    visible: '.*Rider''s code.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 38-kitchen-enter-code

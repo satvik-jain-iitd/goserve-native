@@ -1,0 +1,115 @@
+# The admin app: its sign-in, then each working state.
+# A parity build only (EXPO_PUBLIC_PARITY=1): a link opens each state from the app's own list (src/parity.tsx), the same
+# samples the browser previews draw. Day. Each state waits for a word web shows there, then the picture.
+appId: in.goserve.admin
+---
+- launchApp:
+    clearState: true
+# If Android shows "isn't responding" for another app, wait it out instead of failing on a hidden screen.
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: '.*Sign in to run the city.*'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 61-admin-signin
+- openLink: goserve-admin://parity?screen=home
+- extendedWaitUntil:
+    visible: '.*Live.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 62-admin-home
+- openLink: goserve-admin://parity?screen=city
+- extendedWaitUntil:
+    visible: '.*\+ Add a kitchen.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 63-admin-city
+- openLink: goserve-admin://parity?screen=edit-kitchen
+- extendedWaitUntil:
+    visible: '.*Pin codes.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 64-edit-kitchen
+- openLink: goserve-admin://parity?screen=remove-kitchen
+- extendedWaitUntil:
+    visible: '.*Remove Hauz Khas Kitchen\?.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 65-remove-kitchen
+- openLink: goserve-admin://parity?screen=dish-edit
+- extendedWaitUntil:
+    visible: '.*Dish name.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 66-dish-edit
+- openLink: goserve-admin://parity?screen=add-dish
+- extendedWaitUntil:
+    visible: '.*Short line \(optional\).*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 67-add-dish
+- openLink: goserve-admin://parity?screen=add-kitchen
+- extendedWaitUntil:
+    visible: '.*Kitchen name.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 68-add-kitchen
+- openLink: goserve-admin://parity?screen=add-kitchen-location
+- extendedWaitUntil:
+    visible: '.*Sample Garden Colony, Sample Road.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 69-add-kitchen-location
+- openLink: goserve-admin://parity?screen=kitchen-pin
+- extendedWaitUntil:
+    visible: '.*Save location.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 70-kitchen-pin
+- openLink: goserve-admin://parity?screen=numbers
+- extendedWaitUntil:
+    visible: '.*0 live.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 71-admin-numbers
+- openLink: goserve-admin://parity?screen=settings
+- extendedWaitUntil:
+    visible: '.*Payment methods.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 72-admin-settings
+- openLink: goserve-admin://parity?screen=rider-rules
+- extendedWaitUntil:
+    visible: '.*Rules.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 73-admin-rider-rules
+- openLink: goserve-admin://parity?screen=simulator
+- extendedWaitUntil:
+    visible: '.*Tick now.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 74-admin-simulator
+- openLink: goserve-admin://parity?screen=clear-everything
+- extendedWaitUntil:
+    visible: '.*Clear everything\?.*'
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 75-clear-everything
