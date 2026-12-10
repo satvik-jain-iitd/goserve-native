@@ -46,7 +46,7 @@ export function PlaceHits({ rows, query, onSelect, testID = "place-hits-list" }:
           style={{ paddingVertical: 14, gap: 2, borderBottomWidth: 1, borderBottomColor: tokens.color.mdOutlineVariant }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
             <Text style={s.title}><Matched text={r.name} query={query} bold={inkType("body", 600, 17, 20.4)} /></Text>
-            {/* ponytail: native's place search (OpenStreetMap) does not ask whether a kitchen delivers there; web's does. No word until it is known. */}
+            {/* Live builds: liveMap.placeSearch says whether a kitchen delivers there (App search). Mock only: the OpenStreetMap search does not, so no word. */}
             {r.served === undefined ? null : <InkTag label={r.served ? "We deliver here" : "Not yet"} kind={r.served ? "ready" : "outline"} />}
           </View>
           <Text style={s.sub}>{r.address}</Text>

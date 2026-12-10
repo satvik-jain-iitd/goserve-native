@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MenuItem } from "@goserve/domain-models";
-import { HomeScreen, type HomeScreenProps, closedOf, isThali, isSoldOut, rupees, thalisOf, sectionsOf, filterSectionsOf, categoryKey, filterDishes } from "./HomeScreen";
+import { HomeScreen, type HomeScreenProps, circleInitial, closedOf, isThali, isSoldOut, rupees, thalisOf, sectionsOf, filterSectionsOf, categoryKey, filterDishes } from "./HomeScreen";
 import { CartProvider } from "../state/CartContext";
 
 const dish = (id: string, name: string, category: string, isVeg = true, extra: Partial<MenuItem> = {}): MenuItem =>
@@ -160,4 +160,10 @@ test("closedOf: the prop wins, else the client's words, else open", () => {
   assert.equal(closedOf(undefined, client), client);
   assert.equal(closedOf(null, client), client);
   assert.equal(closedOf(undefined, null), null);
+});
+
+test("S28b circleInitial (web MenuScreen.tsx 69, App.tsx 1295 name={name}, d7bd130): the circle shows the customer's first letter; no name, the person mark", () => {
+  assert.equal(circleInitial(" asha verma"), "A");
+  assert.equal(circleInitial(""), "");
+  assert.equal(circleInitial(undefined), "");
 });

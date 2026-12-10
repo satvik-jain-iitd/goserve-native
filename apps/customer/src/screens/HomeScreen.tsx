@@ -66,7 +66,7 @@ export interface HomeScreenProps {
   onNavigateToHistory?: () => void;
   /** Tests: effects do not run in a static render, so the menu can be handed in. */
   initialMenu?: MenuItem[];
-  name?: string;          // ponytail: App.tsx does not pass the customer's name yet, so the circle shows the person mark
+  name?: string;          // the customer's name: its first letter is the circle (S28b)
   label?: string;         // the chosen saved place's label, else "Serving at" (S28a, App placeLabel)
   kitchenName?: string;
   openText?: string;      // a picture build's words; live builds read the client's (S25b)
@@ -144,6 +144,8 @@ function Loading() {
 type Qty = { of: (id: string) => number; add: (d: MenuItem) => void; less: (d: MenuItem) => void };
 
 /** S17d: the closed words the menu shows: the prop wins, else the client's (live), else open. */
+/** S28b, web MenuScreen.tsx 69 (d7bd130): the circle's letter is the customer's first; no name, none (the person mark shows). */
+export const circleInitial = (name: string | undefined): string => (name ?? "").trim().charAt(0).toUpperCase();
 export const closedOf = (prop: { main: string; sub: string } | null | undefined, client: { main: string; sub: string } | null): { main: string; sub: string } | null =>
   prop ?? client;
 
@@ -329,7 +331,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const ready = menu !== null;   // ponytail: web also waits for the first photos to decode (1.2 s cap); native shows the menu as soon as the data is here
   const empty = ready && all.length === 0;
   const where = (address?.streetName ?? "").trim() || (address?.pincode ? `Pin code ${address.pincode}` : "Choose where to deliver");
-  const initial = (p.name ?? "").trim().charAt(0).toUpperCase();
+  const initial = circleInitial(p.name);
   const greet = p.greetNote || [p.openText ?? apiClient.openText()].filter(Boolean).join(" · ");   // web hides the kitchen's name here; S25b: live, read at each render (the S17f-4 tick renders at closing time)
   const filterIsOn = vegOnly || cats.length > 0;
   const showBar = itemCount > 0 && !closed;   // no View bill bar while the kitchen is closed

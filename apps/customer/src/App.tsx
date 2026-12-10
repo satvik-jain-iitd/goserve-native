@@ -509,6 +509,7 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToAccount={() => setCurrentScreen("account")}
             onOpenAreaModal={() => setShowWhereModal(true)}
             label={placeLabel(saved, selectedId)}
+            name={customerName}
           />
         )}
 
