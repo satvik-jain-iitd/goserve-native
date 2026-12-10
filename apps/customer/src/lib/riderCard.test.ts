@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Order } from "@goserve/domain-models";
 import type { liveOrders } from "@goserve/api-client";
-import { followRider, riderId, withRider } from "./riderCard";
+import { followRider, keepRider, riderId, withRider } from "./riderCard";
 
 const RAVI: liveOrders.RiderCard = { name: "Ravi Kumar", phone: "9811012345" };
 const settle = () => new Promise((r) => setImmediate(r));
@@ -50,4 +50,17 @@ test("the read gives this order's answer, a null one too; an answer after stop i
   answer(RAVI);
   await settle();
   assert.deepEqual(late, []);
+});
+
+// S16b-3: a live push is built from the server row, which never has the rider (client.ts heard). "Your order" shows the pushed
+// copy, so without this the rider line and "Call the rider" would go on the first push, and the ready status itself comes as one.
+test("a pushed order with no rider keeps the rider of the given order of the same id; a pushed order's own rider wins", () => {
+  const given = o("ready_for_pickup", { riderName: "Ravi Kumar", riderPhone: "9811012345" });
+  const pushed = o("out_for_delivery");
+  assert.deepEqual(keepRider(pushed, given), { ...pushed, riderName: "Ravi Kumar", riderPhone: "9811012345" });
+  const own = o("out_for_delivery", { riderName: "Amit Singh", riderPhone: "9822233344" });
+  assert.deepEqual(keepRider(own, given), own, "the pushed order's own rider wins");
+  const other = { ...pushed, id: "o-2" } as Order;
+  assert.equal(keepRider(other, given), other, "another order keeps nothing");
+  assert.equal(keepRider(pushed, null), pushed, "nothing given");
 });

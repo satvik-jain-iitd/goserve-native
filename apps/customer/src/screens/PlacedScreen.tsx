@@ -11,6 +11,7 @@ import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient, liveCodes, liveOrders } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
+import { keepRider } from "../lib/riderCard";
 
 export interface PlacedScreenProps {
   initialAskCancel?: boolean;         // the Cancel order sheet is open (the preview of state cancel-sheet)
@@ -218,7 +219,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
     return () => clearInterval(t);
   }, []);
 
-  const order = pushed && pushed.id === id ? pushed : given;
+  const order = pushed && pushed.id === id ? keepRider(pushed, given) : given;   // the push has no rider: keep the given one (S16b-3)
   const help = supportPhone ? <Pressable style={s.help as ViewStyle} onPress={() => open(`tel:${supportPhone}`)} accessibilityRole="link"><Text style={s.helpText as TextStyle}>Help</Text></Pressable> : null;
   // ponytail: no order to show (a deep link with nothing placed). Web never opens this page without one, so only the header shows.
   if (!order) return <View style={s.screen as ViewStyle} testID="placed-screen"><InkHead title="Your order" chevron onBack={onBackToHome} backLabel={backLabel ?? "Back to menu"} right={help} testID="placed-back-button" /></View>;

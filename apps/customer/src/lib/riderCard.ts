@@ -18,6 +18,11 @@ export const riderId = (order: Open, live: boolean): string | null => {
 export const withRider = (order: Order | null, kept: Kept | null): Order | null =>
   order && kept?.card && kept.id === order.id ? { ...order, riderName: kept.card.name, riderPhone: kept.card.phone } : order;
 
+/** S16b-3: a live push is built from the server row, which never has the rider (client.ts heard). A pushed order with no rider
+ *  takes the rider of the given order of the same id; a pushed order's own rider wins. */
+export const keepRider = (pushed: Order, given: Order | null | undefined): Order =>
+  given && given.id === pushed.id ? { ...pushed, riderName: pushed.riderName || given.riderName, riderPhone: pushed.riderPhone || given.riderPhone } : pushed;
+
 /** Read the card once. Its answer, a null one too, is given (web setRider(r)); a failed read gives nothing, and an answer that
  *  comes after stop is dropped. Returns the stop function. */
 export function followRider(orderId: string, read: (id: string) => Promise<Card | null>, got: (c: Card | null) => void): () => void {
