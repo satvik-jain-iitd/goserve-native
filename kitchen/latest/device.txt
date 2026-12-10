@@ -1,0 +1,35 @@
+app: kitchen
+package: in.goserve.kitchen
+apk: apps/kitchen/android/app/build/outputs/apk/release/app-release.apk
+apk bytes: 27370085
+Performing Streamed Install
+Success
+  bash arg: -p
+  bash arg: in.goserve.kitchen
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, in.goserve.kitchen, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "in.goserve.kitchen"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="in.goserve.kitchen"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=1607ms (0ms mobile, 0ms wifi, 1607ms not connected)
+--- wm
+Physical size: 1236x2745
+Physical density: 160
+Override density: 480
+--- android
+14
+34
+--- font scale
+null
+--- top activity
+    topResumedActivity=ActivityRecord{8bf04b u0 in.goserve.kitchen/.MainActivity t8}
+  ResumedActivity: ActivityRecord{8bf04b u0 in.goserve.kitchen/.MainActivity t8}
+--- picture
+/home/runner/work/_temp/shots/00-launch.png: PNG image data, 1236 x 2745, 8-bit/color RGBA, non-interlaced

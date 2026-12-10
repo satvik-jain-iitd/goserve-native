@@ -1,15 +1,15 @@
 {
-  "commit": "3eb89a8fa2060389d4345ff85173f0ac7040f6c0",
+  "commit": "d3fa08eff21538a64409515dbb18e428ccd3cdac",
   "branch": "parity/port",
   "app": "kitchen",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48476900803",
-  "job": "failure",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/48480204412",
+  "job": "success",
   "unit_tests": "success",
   "prebuild": "success",
   "build": "success",
-  "emulator": "failure",
-  "pictures": 0,
-  "app_on_screen": "",
-  "screen": "",
-  "finished_utc": "2026-12-10T06:01:05Z"
+  "emulator": "success",
+  "pictures": 9,
+  "app_on_screen": "yes",
+  "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
+  "finished_utc": "2026-12-10T07:11:22Z"
 }
