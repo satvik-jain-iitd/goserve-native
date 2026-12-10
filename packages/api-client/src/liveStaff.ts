@@ -210,3 +210,32 @@ export async function riderArrivingAt(orderId: string, c: Pick<SupabaseClient, "
 export async function riderAtDoor(orderId: string, metres: number | null, c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<void> {
   try { await c.rpc("rider_at_door", { p_order: orderId, p_metres: metres }); } catch { /* the rider goes on either way */ }
 }
+
+// ---- what the rider screen reads (web lib/pastDays, payMethods readRiderQr, rider fetchKitchen/fetchOnlyKitchen) ----
+/** The admin's past days for the rider's Today; throws when it cannot be read (the row then says so). */
+export async function readPastDays(c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<number> {
+  const { data, error } = await c.rpc("rider_past_days");
+  const d = data as { days?: unknown } | null;
+  if (error || typeof d?.days !== "number") throw error ?? new Error("no setting");
+  return d.days;
+}
+/** The public address of a QR object, from this app's own server address: the database holds a name, never an address. */
+export const qrAddress = (object: string | null, base: string = server().url): string | null =>
+  object && /^qr-[0-9a-f-]{36}\.(png|jpg|webp)$/.test(object) ? `${base}/storage/v1/object/public/upi-qr/${object}` : null;
+/** The rider's read of the UPI QR: its address, null when none is set, ok false when the read failed. */
+export async function readRiderQr(c: Pick<SupabaseClient, "rpc"> = getClient()): Promise<{ ok: true; url: string | null } | { ok: false }> {
+  try { const { data, error } = await c.rpc("upi_qr_object"); return error ? { ok: false } : { ok: true, url: typeof data === "string" ? qrAddress(data) : null }; } catch { return { ok: false }; }
+}
+export type KitchenCardRow = { name: string; address: string | null; opens_at: string | null; closes_at: string | null; lat: number | null; lng: number | null; phone: string | null };
+const KITCHEN_COLS = "name, address, opens_at, closes_at, lat, lng, phone";
+/** The kitchen to pick up at, by the order's kitchen id. */
+export async function fetchKitchenCard(kitchenId: string, c: Pick<SupabaseClient, "from"> = getClient()): Promise<KitchenCardRow | null> {
+  const { data, error } = await c.from("kitchens").select(KITCHEN_COLS).eq("id", kitchenId).limit(1);
+  if (error) throw error;
+  return (data?.[0] as KitchenCardRow | undefined) ?? null;
+}
+/** Stories 1445/1440: a rider with no order yet: when exactly one real kitchen is active it is his, else null. */
+export async function fetchOnlyKitchen(c: Pick<SupabaseClient, "from"> = getClient()): Promise<KitchenCardRow | null> {
+  const { data, error } = await c.from("kitchens").select(KITCHEN_COLS).eq("active", true).eq("synthetic", false).limit(2);
+  return !error && data?.length === 1 ? (data[0] as KitchenCardRow) : null;
+}

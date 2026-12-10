@@ -117,12 +117,12 @@ export interface RiderScreenProps {
   initialPaid?: Paid;
   initialTold?: Record<string, string>;
   /** The admin's "Past days" number: 0 hides the row; "fail" when the read failed; null while it is on its way.
-   *  ponytail: native does not read it yet (web: rider_past_days), so the server's own default, 7. */
+   *  Live builds read it (web rider_past_days); the stand-in uses the server's own default, 7. */
   pastDays?: number | "fail" | null;
   onRetryPastDays?: () => void;
   /** Open on the past days list, or on one day (a preview or a test). */
   initialPast?: "list" | string | null;
-  // ponytail: the next six are not read from a server (the mock client has no settings); the app passes them when it has them.
+  // Live builds pass these from the server (App.tsx RiderReads); the stand-in keeps the defaults.
   methods?: DoorMethod[];        // the ways to collect at the door that the admin has on
   qrUrl?: string | null;         // the UPI QR the admin uploaded
   dropCodeOn?: boolean;          // the customer's code switch

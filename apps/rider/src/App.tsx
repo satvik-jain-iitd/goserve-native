@@ -2,7 +2,7 @@ import React from "react";
 import { AppState, View, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
-import { apiClient, liveCodes } from "@goserve/api-client";
+import { apiClient, liveCodes, liveStaff } from "@goserve/api-client";
 import { Palette } from "@goserve/design-system";
 import { RiderGate } from "./screens/RiderGate";
 import { RIDER_PARITY } from "./parity";
@@ -11,6 +11,23 @@ import { RiderScreen } from "./screens/RiderScreen";
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
 // Live builds read the switch from the server (below).
 const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
+
+
+/** The rider screen, with what web's rider screen reads besides the orders once the rider is signed in (live builds). */
+const RiderReads: React.FC<{ gate: React.ComponentProps<typeof RiderScreen>["gate"]; dropCodeOn: boolean }> = ({ gate, dropCodeOn }) => {
+  // Live builds: what web's rider screen reads besides the orders (the admin's past days, the ways to collect, the UPI QR,
+  // the kitchen, the support number). The stand-in keeps the screen's own defaults.
+  const [reads, setReads] = React.useState<{ pastDays: number | "fail" | null; methods?: ("cash" | "upi_door")[]; qrUrl?: string | null; kitchen?: { lat?: number | null; lng?: number | null; phone?: string | null; closes?: string | null } | null; supportPhone?: string | null }>({ pastDays: null });
+  const readPast = React.useCallback(() => { void liveStaff.readPastDays().then((d) => setReads((r) => ({ ...r, pastDays: d })), () => setReads((r) => ({ ...r, pastDays: "fail" }))); }, []);
+  React.useEffect(() => {
+    if (!apiClient.live) return;
+    readPast();
+    void Promise.all([liveStaff.readRiderQr(), apiClient.getDoorMethods(), liveStaff.fetchOnlyKitchen().catch(() => null), apiClient.supportPhone()]).then(([q, m, k, phone]) => {
+      setReads((r) => ({ ...r, qrUrl: q.ok ? q.url : null, methods: q.ok ? m : [], kitchen: k ? { lat: k.lat, lng: k.lng, phone: k.phone, closes: k.closes_at?.slice(0, 5) ?? null } : undefined, supportPhone: phone }));
+    });
+  }, [readPast]);
+  return <RiderScreen gate={gate} dropCodeOn={dropCodeOn} {...(apiClient.live ? reads : {})} onRetryPastDays={readPast} />;
+};
 
 export const App: React.FC = () => {
   // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
@@ -36,7 +53,7 @@ export const App: React.FC = () => {
         <InkStatusBar />
         <InkParityScreens screens={RIDER_PARITY}>
           <RiderGate>
-            {(gate) => <RiderScreen gate={gate} dropCodeOn={codeOn} />}
+            {(gate) => <RiderReads gate={gate} dropCodeOn={codeOn} />}
           </RiderGate>
         </InkParityScreens>
       </View>
