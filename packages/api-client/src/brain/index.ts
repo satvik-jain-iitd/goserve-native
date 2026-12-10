@@ -5,6 +5,7 @@ export * from "./dataHealthLive";
 export * from "./dayTrips";
 export * from "./decisionLines";
 export * from "./decisionLog";
+export * from "./diaryDays";
 export * from "./dishCostSave";
 export * from "./dishCosts";
 export * from "./dishThumbs";

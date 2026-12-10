@@ -1,6 +1,15 @@
 // One "export * from" line per idea, in a-b-c order (architecture.md 2.4).
 export * from "./adviser";
 export * from "./adviserCard";
+export * from "./brief";
+export * from "./brief.params";
+export * from "./briefDay";
+export * from "./briefDiary";
+export * from "./briefHealth";
+export * from "./briefOrders";
+export * from "./briefPage";
+export * from "./briefPromise";
+export * from "./briefPush";
 export * from "./changeLine";
 export * from "./changeSpans";
 export * from "./commentScore";
@@ -43,6 +52,7 @@ export * from "./healthClean";
 export * from "./healthClosedWithoutCode";
 export * from "./healthLateTaps";
 export * from "./healthMissingStep";
+export * from "./healthNoOutcome";
 export * from "./healthOrders";
 export * from "./healthOutOfOrder";
 export * from "./healthPingGap";
