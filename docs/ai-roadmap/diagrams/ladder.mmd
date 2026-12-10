@@ -1,0 +1,18 @@
+%% Where does a job go? Top to bottom (it must stay readable on a phone). A job stops at the first step that passes its written test.
+%% Paper boxes run on our own server with no key. Lime boxes need a key.
+flowchart TB
+  job["<b>A new job for the brain</b><br/>one small question and a written test"]:::own
+  code["<b>1 Plain code and maths</b><br/>rules, counts, forecasts from tables"]:::own
+  small["<b>2 A small model on our server</b><br/>a label, a yes or no, a short text"]:::own
+  decision["<b>3 A decision model</b><br/>pick one, give a score, say yes or no"]:::key
+  writer["<b>4 A writing model, free plan</b><br/>a short summary in plain words"]:::key
+  paid["<b>5 A paid model</b><br/>the last step; the reason is written down"]:::key
+
+  job -->|"start with the cheapest"| code
+  code -->|"it fails the test"| small
+  small -->|"it still fails after tuning"| decision
+  decision -->|"it fails, or the job needs words"| writer
+  writer -->|"it fails three times"| paid
+
+  classDef own fill:#f7f3ef,stroke:#45654e,stroke-width:1.5px,color:#263528
+  classDef key fill:#c8d888,stroke:#45654e,stroke-width:1.5px,color:#263528

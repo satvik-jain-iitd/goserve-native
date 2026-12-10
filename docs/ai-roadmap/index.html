@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoServe AI plan</title>
+<meta name="description" content="The vision page of GoServe’s AI plan: how fixed rules become a system that learns from every order, in four stages.">
+<meta name="claude:search" content="GoServe’s AI plan, two pages. Page 1, the vision: how fixed rules become a system that learns from every food order, in four stages; what is built today, what is added, how a model earns a decision, and the list of 24 feature pages. Page 2, the cost benefit analysis: where decision models (Jev, Laya) and small free models fit, which jobs need a paid key, checked prices, the cost of 1,000 orders, risks and open tests. A reading page with three flow diagrams and tables, in sage green and cream. Also called an AI roadmap, AI strategy or AI cost page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout idea: a document. A slim masthead says where the reader stands, a contents rail stays in view on wide
+   screens, and one calm reading column carries the text. The brand owns the frame, the figures and the tags. */
+:root {
+  /* GoServe Ink v3, day (web repo, app/src/styles/tokens.css). One light world by choice: the diagrams are drawn for it. */
+  --cream: #e4e6d9;
+  --paper: #f7f3ef;
+  --ink: #263528;
+  --muted: #46524a;
+  --sage: #bfcfb4;
+  --action: #45654e;
+  --on-action: #f7f3ef;
+  --lime: #c8d888;
+  --font-display: "Bricolage Grotesque", "Anek Latin", system-ui, sans-serif;
+  --font-body: "Anek Latin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --gutter: 24px;
+  --radius: 6px;
+  --radius-tag: 4px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--cream); overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: var(--s5); }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 18px/1.55 var(--font-body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--action); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 180ms var(--ease), text-decoration-color 180ms var(--ease); }
+a:hover { color: var(--ink); }
+a:active { color: var(--ink); text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 2px; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); text-wrap: balance; }
+h1 { font-weight: 800; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; letter-spacing: -0.02em; }
+h2 { font-weight: 700; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.15; letter-spacing: -0.015em; }
+h3 { font-weight: 700; font-size: 21px; line-height: 1.25; letter-spacing: -0.005em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Frame */
+.mast { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s5); max-width: 1168px; margin: 0 auto; padding: var(--s5) var(--gutter); border-bottom: 1px solid var(--sage); }
+.mast__brand { font: 800 24px/1 var(--font-display); letter-spacing: -0.02em; }
+.mast { align-items: center; }
+/* The page switch: one joined bar, two rectangles (never pills). */
+.views { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1.5px solid var(--action); border-radius: var(--radius); overflow: hidden; }
+.views a { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; padding: var(--s2) var(--s4); font: 600 16px/1.2 var(--font-body); color: var(--action); text-decoration: none; text-align: center; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+.views a + a { border-left: 1.5px solid var(--action); }
+.views a .num { font: 500 13px/1 var(--font-mono); }
+.views a:hover { background: var(--sage); color: var(--ink); }
+.views a:active { background: var(--lime); color: var(--ink); }
+.views a[aria-current="page"] { background: var(--action); color: var(--on-action); }
+.views a:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; border-radius: 0; }
+.views a[aria-current="page"]:focus-visible { outline-color: var(--on-action); }
+@media (max-width: 619px) { .views { width: 100%; } }
+.view[hidden] { display: none; }
+.doc > h1 + .dateline { margin-top: var(--s3); color: var(--muted); font-size: 16px; }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s7); max-width: 1168px; margin: 0 auto; padding: var(--s7) var(--gutter) var(--s9); }
+.toc { font-size: 16px; }
+.toc__title { font-weight: 600; color: var(--muted); margin-bottom: var(--s3); }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); counter-reset: toc; }
+.toc li { counter-increment: toc; display: grid; grid-template-columns: 24px 1fr; }
+.toc li::before { content: counter(toc); font: 400 13px/1.7 var(--font-mono); color: var(--muted); }
+.toc a { text-decoration-color: transparent; color: var(--ink); }
+.toc a:hover { text-decoration-color: currentColor; color: var(--action); }
+@media (min-width: 1080px) {
+  .shell { grid-template-columns: 240px minmax(0, 760px); justify-content: space-between; }
+  .toc { position: sticky; top: var(--s5); align-self: start; }
+}
+
+/* Reading column */
+.doc > * + * { margin-top: var(--s5); }
+.doc p, .doc li { max-width: 68ch; }
+.lede { font-size: clamp(20px, 2.1vw, 23px); line-height: 1.45; }
+.doc section { margin-top: var(--s8); }
+.doc section > * + * { margin-top: var(--s5); }
+.doc section > h2 + p { margin-top: var(--s4); }
+.note { color: var(--muted); font-size: 16px; }
+strong { font-weight: 600; }
+
+/* Tags: small rectangles, never pills */
+.tag { display: inline-block; font: 600 14px/1 var(--font-body); padding: var(--s1) var(--s2); border-radius: var(--radius-tag); border: 1px solid var(--ink); color: var(--ink); white-space: nowrap; }
+.tag--built { background: var(--paper); border-color: var(--action); }
+.tag--part { background: var(--paper); border: 1px dashed var(--action); }
+.tag--new { background: var(--lime); border-color: var(--lime); }
+.tag--on-dark { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+
+/* Three asks, as a plain list with rules between */
+.asks { list-style: none; margin: var(--s5) 0 0; padding: 0; border-top: 1px solid var(--sage); }
+.asks li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1) var(--s5); padding: var(--s4) 0; border-bottom: 1px solid var(--sage); max-width: none; }
+.asks b { font: 700 19px/1.3 var(--font-display); }
+@media (min-width: 720px) { .asks li { grid-template-columns: 240px minmax(0, 1fr); } }
+
+/* The four stages */
+.stages { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.stage { position: relative; max-width: none; display: grid; grid-template-rows: auto 1fr; gap: var(--s3); }
+.stage__n { width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid var(--action); border-radius: var(--radius-tag); background: var(--cream); font: 500 15px/1 var(--font-mono); position: relative; z-index: 1; }
+.stage__card { background: var(--paper); border: 1px solid var(--sage); border-radius: var(--radius); padding: var(--s5) var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.stage__card p { max-width: none; font-size: 16px; line-height: 1.45; }
+.stage__when { font-size: 16px; line-height: 1.4; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.stage__gives { border-top: 1px solid var(--sage); padding-top: var(--s3); color: var(--muted); }
+.stage__gives b { display: block; font-weight: 600; }
+.stage--built .stage__n { background: var(--action); color: var(--on-action); }
+.stage__card--now { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.stage__card--now .stage__when, .stage__card--now .stage__gives { color: var(--on-action); }
+.stage__card--next { border: 2px solid var(--action); padding: calc(var(--s5) - 1px) calc(var(--s4) - 1px); }
+@media (min-width: 620px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .stages { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage::before { content: ""; position: absolute; top: 14px; left: 30px; right: calc(-1 * var(--s4)); border-top: 2px dashed var(--action); }
+  .stage:last-child::before { right: 10px; }
+  .stage:last-child::after { content: ""; position: absolute; top: 8px; right: 0; width: 11px; height: 14px; background: var(--action); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+}
+
+/* Three results */
+.results { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.results li { border-top: 2px solid var(--ink); padding-top: var(--s3); display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: var(--s2); align-content: start; max-width: none; }
+.results p { font-size: 16px; line-height: 1.45; max-width: none; }
+.results .measure { font: 400 14px/1.5 var(--font-mono); color: var(--muted); }
+.results .today { font-size: 15px; color: var(--muted); border-top: 1px solid var(--sage); padding-top: var(--s2); }
+.results .today b { display: block; font-weight: 600; color: var(--ink); }
+@media (min-width: 720px) { .results { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Figures */
+.figure { margin: var(--s6) 0 0; border: 1px solid var(--sage); border-radius: var(--radius); padding: var(--s5); }
+.figure__scroll { overflow-x: auto; }
+.figure img { margin: 0 auto; }
+.figure--system img { width: 616px; min-width: 520px; }
+.figure--earn img { width: 422px; min-width: 300px; }
+.figure__hint { display: none; margin: 0 0 var(--s3); font-size: 15px; color: var(--muted); }
+@media (max-width: 699px) {
+  .figure { padding: var(--s3); }
+  .figure__hint { display: block; }
+}
+.figure figcaption { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--sage); font-size: 16px; color: var(--muted); max-width: 68ch; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: 0 0 var(--s4); padding: 0; font-size: 16px; }
+.legend li { display: flex; align-items: center; gap: var(--s2); max-width: none; }
+.legend i { width: 22px; height: 16px; border: 1.5px solid var(--action); background: var(--paper); display: inline-block; }
+.legend .is-part i { border-style: dashed; }
+.legend .is-new i { background: var(--lime); }
+.legend .is-loop i { border: 0; border-top: 3px dotted var(--ink); height: 0; width: 28px; background: none; }
+
+/* Tables that turn into blocks on a phone */
+.table { margin-top: var(--s5); border-top: 2px solid var(--ink); }
+.table table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+.table th, .table td { text-align: left; vertical-align: top; padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: 1px solid var(--sage); }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table thead th { font-weight: 600; font-size: 15px; color: var(--muted); }
+.table tbody th { font: 600 17px/1.35 var(--font-body); }
+.table td.fit { white-space: nowrap; }
+.table caption { caption-side: top; text-align: left; padding: var(--s4) 0 var(--s2); font: 700 21px/1.25 var(--font-display); }
+.table caption small { display: block; margin-top: var(--s1); font: 400 16px/1.45 var(--font-body); color: var(--muted); max-width: 68ch; }
+.table .code { display: inline-block; min-width: 2.2em; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.table .cellnote { display: block; margin-top: var(--s1); color: var(--muted); font-size: 15px; }
+.doc .table + .table { margin-top: var(--s7); }
+.doc section > h3 { margin-top: var(--s7); }
+@media (max-width: 699px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table table, .table caption, .table tbody, .table tr, .table th, .table td { display: block; }
+  .table tr { padding: var(--s3) 0; border-bottom: 1px solid var(--sage); }
+  .table th, .table td { border: 0; padding: 2px 0; }
+  .table td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  .table td.fit { white-space: normal; }
+}
+
+/* Six rules */
+.rules { list-style: none; margin: var(--s6) 0 0; padding: 0; counter-reset: rule; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--s6); border-top: 1px solid var(--sage); }
+.rules li { counter-increment: rule; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 var(--s2); align-content: start; padding: var(--s4) 0; border-bottom: 1px solid var(--sage); max-width: none; }
+.rules li::before { content: counter(rule); font: 800 30px/1 var(--font-display); color: var(--action); grid-row: span 2; }
+.rules b { display: block; font: 700 19px/1.3 var(--font-display); }
+.rules span { display: block; font-size: 16px; line-height: 1.45; color: var(--muted); margin-top: var(--s1); }
+@media (min-width: 760px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The one dark band: the rule, in the roadmap's own words */
+.band { margin-top: var(--s6); background: var(--ink); color: var(--paper); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s2); }
+.band b { font-weight: 600; font-size: 16px; color: var(--lime); }
+.band p { font: 700 clamp(20px, 2.4vw, 25px)/1.3 var(--font-display); max-width: 30em; }
+
+/* Your call */
+.call { list-style: none; margin: var(--s5) 0 0; padding: 0; counter-reset: call; display: grid; gap: var(--s4); }
+.call li { counter-increment: call; background: var(--paper); border: 1px solid var(--sage); border-radius: var(--radius); padding: var(--s5); display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--s1) var(--s2); max-width: none; }
+.call li::before { content: counter(call); font: 800 26px/1.1 var(--font-display); color: var(--action); grid-row: span 2; }
+.call b { font: 700 19px/1.3 var(--font-display); }
+.call span { font-size: 16px; line-height: 1.45; color: var(--muted); }
+
+/* Page 2: evidence marks, a third tag, number cells, the ladder figure */
+.pagetitle { font-weight: 800; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; letter-spacing: -0.02em; }
+.pagetitle + .dateline { margin-top: var(--s3); color: var(--muted); font-size: 16px; }
+.ev { font: 500 13px/1.4 var(--font-body); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; border-bottom: 1px dotted var(--muted); }
+.tag--no { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.table td.n, .table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 699px) { .table td.n { text-align: left; white-space: normal; } }
+.figure--ladder img { width: 320px; min-width: 280px; }
+/* end page 2 */
+.foot { max-width: 1168px; margin: 0 auto; padding: var(--s5) var(--gutter) var(--s8); border-top: 1px solid var(--sage); font-size: 15px; line-height: 1.5; color: var(--muted); display: grid; gap: var(--s2); }
+.foot p { max-width: 75ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <span class="mast__brand">GoServe AI plan</span>
+  <nav class="views" aria-label="Pages of this plan">
+    <a href="#vision"><span class="num">1</span> The vision</a>
+    <a href="#cost-benefit"><span class="num">2</span> Cost benefit analysis</a>
+  </nav>
+</header>
+
+<div class="view" id="vision">
+<div class="shell">
+
+  <nav class="toc" aria-label="On this page">
+    <p class="toc__title">On this page</p>
+    <ol>
+      <li><a href="#why-record">Why the record comes first</a></li>
+      <li><a href="#four-stages">The road has four stages</a></li>
+      <li><a href="#three-results">Three results we can count</a></li>
+      <li><a href="#today-and-new">What is built, what we add</a></li>
+      <li><a href="#earn-control">How a model earns a decision</a></li>
+      <li><a href="#six-rules">Six promises we keep</a></li>
+      <li><a href="#plan-pages">The pages of this plan</a></li>
+      <li><a href="#your-call">Your call</a></li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+    <h1>A kitchen brain that learns from every order</h1>
+    <p class="dateline">Page 1 of 2. Draft 2, 10 Dec 2026.</p>
+    <p class="lede">Today fixed rules run GoServe. They pick the rider, promise the time and choose the kitchen. This plan turns those rules into a brain that learns. It will tell each kitchen how much to cook, give each customer a time we keep, and keep riders moving.</p>
+    <p>One job comes before any model. We do not have the data yet. So first we make sure every order is saved so well that learning can start on day one of the Patna pilot.</p>
+
+    <section id="why-record">
+      <h2>The record comes first, because a lesson not written down is lost</h2>
+      <p>Think of a kirana owner who writes every sale in his bahi-khata from the first day. By next Diwali he knows how much sugar to stock. A shop that starts writing two years late has lost two years of lessons.</p>
+      <p>Our bahi-khata is the record of orders. If it is complete from the first order, no order is wasted as a lesson. This is what you asked for, in three lines:</p>
+      <ul class="asks">
+        <li><b>Ready before the data comes</b><span>The tables and the checks are in place before the pilot starts. A fact we cannot get back later is saved from the first order.</span></li>
+        <li><b>Captured properly</b><span>Each order saves its steps, its times, its places and the rule that decided. A nightly check finds what is missing.</span></li>
+        <li><b>Known to you</b><span>One page each morning will show what came in, what is missing and how each model did against its rule.</span></li>
+      </ul>
+    </section>
+
+    <section id="four-stages">
+      <h2>The road has four stages, and each one feeds the next</h2>
+      <p>These are the four stages of your roadmap. The last part of each card says what that stage gives the next one.</p>
+      <ol class="stages">
+        <li class="stage stage--built">
+          <span class="stage__n num">1</span>
+          <div class="stage__card stage__card--now">
+            <h3>Record</h3>
+            <p class="stage__when">Today <span class="tag tag--on-dark">Built, with gaps</span></p>
+            <p>Rules run the kitchen. Every step is saved.</p>
+            <p class="stage__gives"><b>Gives the next stage</b>Orders, times, rider positions and each rule’s choice.</p>
+          </div>
+        </li>
+        <li class="stage">
+          <span class="stage__n num">2</span>
+          <div class="stage__card stage__card--next">
+            <h3>Learn</h3>
+            <p class="stage__when">Pilot, months 1 to 6 <span class="tag tag--built">Next goal</span></p>
+            <p>The first models learn from real Patna orders. They only watch.</p>
+            <p class="stage__gives"><b>Gives the next stage</b>Forecasts and ready times that beat the rule.</p>
+          </div>
+        </li>
+        <li class="stage">
+          <span class="stage__n num">3</span>
+          <div class="stage__card">
+            <h3>Decide</h3>
+            <p class="stage__when">Months 7 to 18 <span class="tag">Goal</span></p>
+            <p>The forecast becomes the kitchen’s plan for the day.</p>
+            <p class="stage__gives"><b>Gives the next stage</b>Plans that kitchens follow, and waste counted dish by dish.</p>
+          </div>
+        </li>
+        <li class="stage">
+          <span class="stage__n num">4</span>
+          <div class="stage__card">
+            <h3>Scale</h3>
+            <p class="stage__when">Franchise stage <span class="tag">Goal</span></p>
+            <p>One brain runs many kitchens.</p>
+            <p class="stage__gives"><b>Gives the next stage</b>A way to open the next kitchen with a forecast on day one.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="note">Stages 2 to 4 are goals. The Patna pilot will measure them.</p>
+    </section>
+
+    <section id="three-results">
+      <h2>We want three results, and each one can be counted</h2>
+      <p>These are the goals on your roadmap. A feature earns its place only if it moves one of these numbers.</p>
+      <ul class="results">
+        <li><h3>Less food waste</h3><p>The kitchen cooks close to what will sell.</p><p class="measure">Left over ÷ cooked. Roadmap goal: under 8%.</p><p class="today"><b>Today: cannot be counted.</b> No screen asks what was cooked or what was left.</p></li>
+        <li><h3>Faster orders</h3><p>The food is ready when the rider arrives, and the promise is kept.</p><p class="measure">Minutes from order to door. Share of orders inside the promised time.</p><p class="today"><b>Today: can be counted.</b> Each order saves its steps with their times, and its promised time.</p></li>
+        <li><h3>Fewer idle riders</h3><p>The right number of riders is online, and each one keeps moving.</p><p class="measure">Trips per rider in one hour online.</p><p class="today"><b>Today: cannot be counted.</b> We do not keep when a rider went on or off.</p></li>
+      </ul>
+      <p class="note">No result is promised today. The first weeks of the pilot give the starting numbers. Every later claim is measured against them.</p>
+    </section>
+
+    <section id="today-and-new">
+      <h2>In the code, the order record is whole. The decisions and the kitchen facts have holes</h2>
+      <p>Your roadmap marks stage 1 as built. I checked each line of it against the code. Every order and every step is saved with its time, so that part is done. The holes are around it. Closing them is the first work in this plan.</p>
+      <p>The picture shows the whole system from top to bottom. Follow the numbers on the arrows.</p>
+      <figure class="figure figure--system">
+        <ul class="legend" aria-label="How to read the picture">
+          <li><i></i>Built today</li>
+          <li class="is-part"><i></i>Built in part</li>
+          <li class="is-new"><i></i>New in this plan</li>
+          <li class="is-loop"><i></i>The one way a model reaches a real order</li>
+        </ul>
+        <p class="figure__hint">Slide the picture sideways to see all of it.</p>
+        <div class="figure__scroll">
+          <img src="img/system.png" width="616" height="1680" alt="Flow from top to bottom, with seven numbered arrows. One: the four apps send taps and orders to the fixed rules. Two: the rules write down what happened, in three boxes. Orders and steps are built today. Decisions are built in part: today only the rider choice. New facts are new: orders we could not take, cooked and left over, and when kitchens and riders were on. Three: all of it is checked every night by a data health check. Four: clean rows fill the brain’s notebook. Five: the notebook teaches the models. Six: the notebook also gives the morning numbers to your daily brief. Seven, a dotted arrow back up to the rules: a model takes a decision only where it beats the rule.">
+        </div>
+        <figcaption>Solid pale boxes exist today. Dashed boxes exist in part. Lime boxes are new. The dotted arrow is the only way a model can touch a real order.</figcaption>
+      </figure>
+
+      <div class="table">
+        <table>
+          <caption>Stage 1, checked against the code<small>The left column quotes your roadmap. The verdict is mine, from the code.</small></caption>
+          <thead>
+            <tr><th scope="col">Your roadmap says</th><th scope="col">What the code shows</th><th scope="col">Verdict</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Four apps live</th>
+              <td data-label="The code shows">The four web apps are built, and their last change was on 10 Dec. The four Android apps are the same apps rebuilt for phones, and they are still in testing. On 10 Dec the Android customer app placed and cancelled its first order on the test server.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--part">Partly</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Rules decide today</th>
+              <td data-label="The code shows">Rider: a free rider with the fewest trips today, then the nearest. Promise: a fixed 45 minutes. Food-ready time: fixed minutes for each kitchen. Kitchen: the pin code list, or a circle around the kitchen.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--built">True</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Every order and decision recorded</th>
+              <td data-label="The code shows">Orders: yes. Every order and every step is saved with its time and is never edited. Decisions: only the rider choice leaves a line. The time we show, the kitchen we pick and the food-ready guess leave none.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--part">Partly</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Saved, with its rule version</th>
+              <td data-label="The code shows">Each change of a setting is saved as a new version. But the rider choice line always says version 1, so we cannot tell which rule made a choice. It also does not say what happened after.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--part">Partly</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Simulator to test new rules</th>
+              <td data-label="The code shows">On the test server, fake kitchens cook and fake riders ride. A script compares an old and a new rider rule on a made-up lunch rush. It cannot replay a real day yet. No model runs beside a rule on live orders yet.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--part">Partly</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Automated tests on every change</th>
+              <td data-label="The code shows">Every change builds the whole database from zero and runs its tests. The code that runs on the server has its own tests.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--built">True</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Today’s hourly median</th>
+              <td data-label="The code shows">The median exists: the same hour over the last 14 days. But the time we show the customer does not use it. That time comes from fixed minutes set for each kitchen.</td>
+              <td class="fit" data-label="Verdict"><span class="tag tag--part">Partly</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The holes come in three kinds</h3>
+      <ul class="asks">
+        <li><b>Not written down</b><span>Things that happen and leave no line. A decision other than the rider choice. Each delivery time we showed a customer: only the last one is kept. When a kitchen opened or closed, a dish sold out, a price changed, or a rider went on or off.</span></li>
+        <li><b>Never asked</b><span>Things no screen collects. How much was cooked and how much was left. Recipes, and what a dish costs. Photos of the packed food. Most orders we could not take. Weather, exam and festival dates.</span></li>
+        <li><b>Thrown away</b><span>Things we had and delete. Rider positions go after 30 days. When a customer deletes the account, that person’s orders and decision lines go too. Some of this may be our duty in law. So it goes to the lawyer first (page F6): what must go, and what may stay with the name taken off.</span></li>
+      </ul>
+      <p class="note">This is a read of the code, not of the live database. I did not check what is switched on for real customers.</p>
+
+    </section>
+
+    <section id="earn-control">
+      <h2>A model earns a decision. Nobody hands it one</h2>
+      <div class="band">
+        <b>The rule on your roadmap</b>
+        <p>A model takes over a decision only after it beats the rule in a shadow test.</p>
+      </div>
+      <p>Shadow means the model answers the same question as the rule, on the same order, but nobody acts on its answer. Both answers are saved. Later we see which one was right. This plan adds three safety steps to your rule: your yes, a small start and an undo.</p>
+      <p>One part is already there. The rider choice line has a seat for a model’s answer. In October a first model, a hosted decision model called Jev, was wired to that seat as an adviser. It is switched off today, and it never chose a rider. Page 2 of this plan has the details and the cost.</p>
+      <figure class="figure figure--earn">
+        <ul class="legend" aria-label="How to read the picture">
+          <li><i></i>Built today</li>
+          <li class="is-new"><i></i>New in this plan</li>
+          <li class="is-loop"><i></i>The undo</li>
+        </ul>
+        <div class="figure__scroll">
+          <img src="img/earn.png" width="422" height="1140" alt="Six steps from top to bottom. One: the rule decides, as it does today. Two: the model answers too, in shadow, and nobody sees its pick. Three: the scorecard shows which pick was better on real results. Four: you say yes, for one decision in one place. Five: the model decides and the rule stays as the fallback. Six: we keep watch. A dotted arrow goes from step six back to step one: if the model slips, one step undoes it.">
+        </div>
+        <figcaption>The same six steps repeat for every decision: the rider choice, the ready time, the forecast. A model that wins in one kitchen still has to win in the next one.</figcaption>
+      </figure>
+    </section>
+
+    <section id="six-rules">
+      <h2>Six promises we keep on the way</h2>
+      <ol class="rules">
+        <li><b>The rule stays until a model beats it</b><span>Today’s fixed rules keep running. They are also the fallback when a model fails.</span></li>
+        <li><b>Small first</b><span>A plain average comes first, then a small model. A bigger model comes only when the small one fails a written test.</span></li>
+        <li><b>Every decision leaves a diary line</b><span>What was seen, what was chosen, which rule version chose it, and what happened after.</span></li>
+        <li><b>You say yes before any switch</b><span>One decision, one kitchen at a time. Turning a model off takes one step.</span></li>
+        <li><b>A person’s data serves only what they agreed to</b><span>Addresses and rider positions are personal. India’s data law (the DPDP Act, 2023) asks for clear consent and a clear purpose. Today no consent is saved. A lawyer checks our list before the pilot.</span></li>
+        <li><b>We use what exists before we build</b><span>For each feature we first look for a proven open tool or method. We build only what is missing.</span></li>
+      </ol>
+    </section>
+
+    <section id="plan-pages">
+      <h2>The plan has one page per feature. This is the list</h2>
+      <p>Each row below becomes one page. Every page will show the flow today, the change, the data it needs, and the number it must move. There are 24 feature pages: 6 foundations, the 12 features on your roadmap, and 6 features I added. The second tab, Cost benefit analysis, says which tool and which key each one needs.</p>
+
+      <div class="table">
+        <table>
+          <caption>Foundations: six pages that come before any model<small>These are not on your roadmap. They are the answer to “be ready before the data comes”.</small></caption>
+          <thead>
+            <tr><th scope="col">Page</th><th scope="col">What it adds</th><th scope="col">Today</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="code">F1</span>The complete record</th>
+              <td data-label="Adds">Closes the three kinds of holes, so no order is lost as a lesson. It also builds the brain’s notebook: the clean tables the models read.</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">Orders and steps are complete.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">F2</span>The decision diary</th>
+              <td data-label="Adds">One line for every decision: what the rule saw, which version chose, what it chose, and what happened after.</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">The rider choice only.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">F3</span>The data health check</th>
+              <td data-label="Adds">A check every night for missing times, late taps and weak GPS, before a bad row teaches a model.</td>
+              <td data-label="Today"><span class="tag tag--new">New</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">F4</span>The shadow seat, the scorecard and the switch</th>
+              <td data-label="Adds">A model answers beside the rule. A scorecard shows which one was right. Your yes turns the model on, and one step turns it off.</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">The seat and the switch exist. One model was wired as an adviser. It is off.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">F5</span>Your daily brief</th>
+              <td data-label="Adds">One page each morning: what came in, what is missing, and how each model scored against its rule.</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">A daily scorecard flow is in the code. I did not check that it runs.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">F6</span>The consent and data-keeping list</th>
+              <td data-label="Adds">What we keep, for how long, and what each person agreed to. Today the privacy page says data is used only to run the test.</td>
+              <td data-label="Today"><span class="tag tag--new">New</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table">
+        <table>
+          <caption>The 12 features on your roadmap<small>The names and the stages are yours. The last column is what the code does not record yet for that feature.</small></caption>
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Stage</th><th scope="col">Helps most</th><th scope="col">Not recorded yet</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="code num">1</span>Demand forecast per slot</th>
+              <td class="fit" data-label="Stage">Learn</td>
+              <td data-label="Helps most">Kitchen</td>
+              <td data-label="Not recorded yet">Orders we could not take. When a dish sold out. Weather, exam and festival dates.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">2</span>Food-ready time prediction</th>
+              <td class="fit" data-label="Stage">Learn</td>
+              <td data-label="Helps most">Kitchen, rider</td>
+              <td data-label="Not recorded yet">A guessed ready time for each order, to score against the real one.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">3</span>Honest delivery promise</th>
+              <td class="fit" data-label="Stage">Learn</td>
+              <td data-label="Helps most">Customer</td>
+              <td data-label="Not recorded yet">Every time we showed the customer. Road distance. Rider positions older than 30 days.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">4</span>AI rider choice, in shadow</th>
+              <td class="fit" data-label="Stage">Learn</td>
+              <td data-label="Helps most">Rider, customer</td>
+              <td data-label="Not recorded yet">The full picture the rule saw, the result of its choice, and the times no rider was free.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">5</span>Cook-to-forecast plan</th>
+              <td class="fit" data-label="Stage">Decide</td>
+              <td data-label="Helps most">Kitchen</td>
+              <td data-label="Not recorded yet">Recipes, batch sizes, how much a kitchen can cook, and what was really cooked.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">6</span>Waste ledger, dish by dish</th>
+              <td class="fit" data-label="Stage">Decide</td>
+              <td data-label="Helps most">Kitchen, owner</td>
+              <td data-label="Not recorded yet">Counts of cooked and left over. What a dish costs.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">7</span>Nudges to flatten the rush</th>
+              <td class="fit" data-label="Stage">Decide</td>
+              <td data-label="Helps most">Customer, kitchen</td>
+              <td data-label="Not recorded yet">An order for a later slot. Each nudge we showed, and the answer.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">8</span>Voice helper for kitchens</th>
+              <td class="fit" data-label="Stage">Decide</td>
+              <td data-label="Helps most">Kitchen</td>
+              <td data-label="Not recorded yet">It reads features 1 to 6, so they come first. Nothing with voice exists yet.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">9</span>Next-kitchen picker</th>
+              <td class="fit" data-label="Stage">Scale</td>
+              <td data-label="Helps most">Owner</td>
+              <td data-label="Not recorded yet">People who looked from outside our area and did not tap “Tell me when you come here”.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">10</span>Partner kitchen autopilot</th>
+              <td class="fit" data-label="Stage">Scale</td>
+              <td data-label="Helps most">Partner kitchen</td>
+              <td data-label="Not recorded yet">Vendors, purchase prices, stock, staff and shifts.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">11</span>Menu and price tuning</th>
+              <td class="fit" data-label="Stage">Scale</td>
+              <td data-label="Helps most">Owner, customer</td>
+              <td data-label="Not recorded yet">Price history, a rating for each dish, and what a dish costs.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code num">12</span>Photo check at handover</th>
+              <td class="fit" data-label="Stage">Scale</td>
+              <td data-label="Helps most">Customer</td>
+              <td data-label="Not recorded yet">Any photo of the packed food. No app has a camera step.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table">
+        <table>
+          <caption>Added: six features your roadmap does not have<small>Each one feeds a feature above or one of the three results. All six are optional: strike any you do not want.</small></caption>
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Why it matters</th><th scope="col">Feeds</th><th scope="col">Today</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="code">A1</span>Lost-demand log</th>
+              <td data-label="Why">Without it the forecast learns sales, not demand. A dish that sold out at 1 pm looks like nobody wanted it.</td>
+              <td data-label="Feeds">Features 1 and 9</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">“Tell me” requests are kept. Refusals and sold-out times are not.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A2</span>A reason for every cancel, decline and refusal</th>
+              <td data-label="Why">A cancel after cooking wastes a thali. Without a reason the waste ledger cannot say why.</td>
+              <td data-label="Feeds">Feature 6</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">Kitchen and admin type free text. The customer gives none.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A3</span>True-door fixer</th>
+              <td data-label="Why">Minutes are lost in the last 100 metres. A wrong pin on the map breaks the promise.</td>
+              <td data-label="Feeds">Feature 3</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">The pin and the rider’s positions exist. Nothing joins them.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A4</span>Rider roster for each slot</th>
+              <td data-label="Why">Your roadmap picks which rider, never how many. Idle time cannot even be measured today.</td>
+              <td data-label="Feeds">Feature 4, fewer idle riders</td>
+              <td data-label="Today"><span class="tag tag--new">New</span><span class="cellnote">Only an online switch exists.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A5</span>Rating with problem tags</th>
+              <td data-label="Why">Menu tuning and the photo check both need a “was it right” answer for each order.</td>
+              <td data-label="Feeds">Features 11 and 12</td>
+              <td data-label="Today"><span class="tag tag--part">Built in part</span><span class="cellnote">Web has a food score and a rider score, without tags. The Android app has neither.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A6</span>Pay-at-door risk check</th>
+              <td data-label="Why">We take payment only at the door. A fake order burns a thali and a trip. This one is a maybe: the pilot may give too few cases to learn from.</td>
+              <td data-label="Feeds">Less food waste</td>
+              <td data-label="Today"><span class="tag tag--new">New</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section id="your-call">
+      <h2>Your call on three things</h2>
+      <ol class="call">
+        <li><b>Is the vision line right?</b><span>“A kitchen brain that learns from every order.” If the words are wrong, give me yours.</span></li>
+        <li><b>Which added features stay?</b><span>F1 to F6 are needed: every feature stands on them. A1 to A6 are optional. Strike any of those you do not want.</span></li>
+        <li><b>Which three pages do I draw first?</b><span>My pick: F1 the complete record, feature 2 the food-ready time, and feature 4 the rider choice in shadow. That is one foundation and two roadmap features: a base, a first model, and a model beside a rule. You review them, then I draw the next three.</span></li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <p>Sources: your AI roadmap (GoServe, December 2026, 3 pages). The backend code was read on its main branch (version d7bd130) on 10 Dec 2026. The four Android apps were read on branch parity/port the same day. The live database was not read.</p>
+  <p>There are no pilot numbers yet, so this page shows none. The only target on it, waste under 8%, is the goal written on your roadmap.</p>
+</footer>
+</div>
+
+<!--CB:START-->
+<div class="view" id="cost-benefit" hidden>
+<div class="shell">
+
+  <nav class="toc" aria-label="On this page">
+    <p class="toc__title">On this page</p>
+    <ol>
+      <li><a href="#cb-answer">The answer in three numbers</a></li>
+      <li><a href="#cb-ladder">One ladder for every job</a></li>
+      <li><a href="#cb-what">What a decision model is</a></li>
+      <li><a href="#cb-have">What we already have</a></li>
+      <li><a href="#cb-map">Where each tool fits</a></li>
+      <li><a href="#cb-keys">Which keys we need</a></li>
+      <li><a href="#cb-prices">Your price lists, checked</a></li>
+      <li><a href="#cb-cost">What 1,000 orders cost</a></li>
+      <li><a href="#cb-risks">Risks bigger than the price</a></li>
+      <li><a href="#cb-tests">Not proven yet, and the tests</a></li>
+      <li><a href="#cb-call">Your call</a></li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+    <h2 class="pagetitle">Running the brain costs almost nothing. Teaching it is the real work</h2>
+    <p class="dateline">Page 2 of 2. Draft 1, 10 Dec 2026.</p>
+    <p class="lede">You asked three things. Where do decision models and small free models fit in the plan? Which jobs need a paid key? What does it cost, and what do we get? This page answers all three, with the prices you sent checked row by row.</p>
+    <p>The money is small. Most of the brain is counting and forecasting from our own tables, and that runs free on our own server. The real cost is something else: a record of what happened after each decision. We do not have that record yet, and no model can learn without it.</p>
+    <p class="note">How to read the small marks: <span class="ev">S</span> is our own test. <span class="ev">A</span> is the maker’s own page. <span class="ev">B</span> is measured by someone who sells something near it. <span class="ev">C</span> is a blog or a reseller. The number after the letter, from 0 to 1, is how sure I am. Under 0.7 means: test before you decide.</p>
+
+    <section id="cb-answer">
+      <h2>The answer in three numbers</h2>
+      <ul class="results">
+        <li>
+          <h3>18 of 24 pages need no AI key</h3>
+          <p>They are counting, maths and forecasts from our own tables. A forecast of thalis for a lunch slot is a table job. It needs no chat model and no decision model.</p>
+          <p class="measure">My read of the 24 pages. The table is below.</p>
+          <p class="today"><b>Not tested yet.</b> Each page gets a written test before it is built.</p>
+        </li>
+        <li>
+          <h3>About Rs 0.002 for one decision by key</h3>
+          <p>We measured it on our own rider choice flow: one question to Jev cost $0.00002. A thousand orders with four such questions each cost about Rs 8.</p>
+          <p class="measure">Our own test, 15 and 22 Oct 2026 · S 0.8</p>
+          <p class="today"><b>Today we pay nothing.</b> The model is switched off.</p>
+        </li>
+        <li>
+          <h3>Rs 0 more to run a small model ourselves</h3>
+          <p>The server is already ours. A small model on it has no bill for each answer. But the server has 4 cores and it also runs our other tools.</p>
+          <p class="measure">Server facts from our own papers · S 0.7</p>
+          <p class="today"><b>Speed on our server: never measured.</b> This is the first test to run.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="cb-ladder">
+      <h2>Every job climbs one ladder and stops at the first step that passes</h2>
+      <p>This is your own rule from October: code first, then a small model, then a paid model. I kept it and drew it. A job starts at the cheapest step. It moves up only when it fails a test that was written before the try.</p>
+      <figure class="figure figure--ladder">
+        <ul class="legend" aria-label="How to read the picture">
+          <li><i></i>Runs on our own server, with no key.</li>
+          <li class="is-new"><i></i>Needs a key from another company.</li>
+        </ul>
+        <div class="figure__scroll">
+          <img src="img/ladder.png" width="640" height="2472" alt="A ladder of five steps, read from top to bottom. A new job for the brain is one small question with a written test. Step 1 is plain code and maths: rules, counts and forecasts from tables. If it fails the test, step 2 is a small model on our own server, for a label, a yes or no, or a short text. If it still fails after tuning, step 3 is a decision model, which picks one, gives a score or says yes or no. If the job needs words and not a pick, step 4 is a writing model on a free plan. If that fails three times, step 5 is a paid model, and the reason is written down. Steps 1 and 2 run on our own server with no key. Steps 3, 4 and 5 need a key.">
+        </div>
+        <figcaption>The ladder. Steps 1 and 2 are ours and free. Steps 3 to 5 send data to another company, so they also carry the risks listed further down.</figcaption>
+      </figure>
+    </section>
+
+    <section id="cb-what">
+      <h2>A decision model points at one choice. It never writes</h2>
+      <p>A writing model, like the chat tools you know, makes sentences. A decision model does not. You give it the facts and a short list of choices. It points at one choice and says how sure it is. It cannot make up a new choice.</p>
+      <p>Think of the helper at a kirana counter. You show him three jars and ask which one this customer buys. He points at one jar and says “quite sure”. He gives no speech. That is the whole job, and it is why the answer comes fast and costs little.</p>
+            <div class="table">
+        <table>
+          <caption>The three decision models you asked about
+            <small>Jev is rented by the answer. Laya and Kev are free to copy and run. All three answer in the same shape, so one can replace another.</small>
+          </caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">What it is</th><th scope="col">Hindi</th><th scope="col">Fit for our server</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Jev<span class="cellnote">TypeSafe, rented</span></th>
+              <td data-label="What it is">A hosted model. Rs 2 for 1,000 answers. One of the fastest of 28 measured, and 17th of 28 on quality. <span class="ev">B 0.85</span></td>
+              <td data-label="Hindi">Hindi script close to English in one outside test. Hinglish: no test. <span class="ev">A 0.6</span></td>
+              <td data-label="Our server">Does not run on it. It runs in the US.</td>
+            </tr>
+            <tr>
+              <th scope="row">Laya<span class="cellnote">open, free</span></th>
+              <td data-label="What it is">A small reader model with a decision head. Two versions: English, 421 million parts, and many-language, 322 million. Out of the box it is worse than always guessing the most common answer. Tuned, it reached 0.77 in the maker’s test, and an outsider got the same. <span class="ev">A 0.8</span></td>
+              <td data-label="Hindi">The many-language version reads Hindi script. Hinglish: one hobby test only, 31% before tuning and 71% after. <span class="ev">P 0.4</span></td>
+              <td data-label="Our server">The best fit of the three. About 0.2 seconds a question on a 4-core server of another make. On our kind of chip nobody has measured it. <span class="ev">A 0.6</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Kev<span class="cellnote">open, free</span></th>
+              <td data-label="What it is">An open copy of the Jev idea, built on a chat model. Sizes from 0.8 to 27 billion parts. The smallest scored 0.45 against Jev’s 0.73 in an outside test. <span class="ev">A 0.6</span></td>
+              <td data-label="Hindi">English only. Its maker puts other languages out of scope.</td>
+              <td data-label="Our server">A poor fit. It is made for graphics chips, and its maker gives no speed without one. The 4-billion size is over your limit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two notes in your own rule file need a fix. Laya is not one “395M” model: that number is only its base. And “33 ms” was measured on a graphics chip, not on a server like ours. Laya and Kev are each 12 weeks old and each rests on one person, so we keep the rule as the fallback.</p>
+      <h3>What it is good at, and where its own maker says not to use it</h3>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Good fit</th><th scope="col">Bad fit, by the maker’s own list</th></tr></thead>
+          <tbody>
+            <tr>
+              <td data-label="Good fit">A short text and a fixed list. “Which of these six reasons is this cancel note?”</td>
+              <td data-label="Bad fit">Numbers and counting. It does not count well, and a score is not an exact number.</td>
+            </tr>
+            <tr>
+              <td data-label="Good fit">A yes or no with a chance. “Does this order note name an allergy?”</td>
+              <td data-label="Bad fit">Dates and times. The maker says: read the parts, then compare them in code.</td>
+            </tr>
+            <tr>
+              <td data-label="Good fit">Many questions about one text in one call. The text is paid for once.</td>
+              <td data-label="Bad fit">Steps of logic, and long input full of detail that does not matter.</td>
+            </tr>
+            <tr>
+              <td data-label="Good fit">An unsure answer goes to a person. The chance number tells us when.</td>
+              <td data-label="Bad fit">Text written to steer it. In one outside test, crafted text flipped 46% of its right answers. <span class="ev">A 0.65</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>So distances, minutes, prices and counts stay in code. The model gets the result of the maths. It never does the maths. And any text a customer, rider or kitchen types is treated as not trusted.</p>
+    </section>
+
+    <section id="cb-have">
+      <h2>We already have one wired seat, switched off, and one tuned model on a shelf</h2>
+      <p>None of this is new to GoServe. You planned it in October. Here is what the code and your own papers say today.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">The fact</th><th scope="col">How sure</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">The rider choice today</th>
+              <td data-label="The fact">A rule inside the database picks the rider. It answers in about 13 thousandths of a second.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.9</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Jev, the hosted decision model</th>
+              <td data-label="The fact">Wired in October as an adviser for the rider choice. It never chose a rider. It is switched off, and its daily limit is 0 calls.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.9</span></td>
+            </tr>
+            <tr>
+              <th scope="row">What one Jev answer cost us</th>
+              <td data-label="The fact">$0.00002. Money was never the problem. Speed was: 6 of 21 live calls took longer than 0.9 seconds.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.8</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Laya, the free decision model</th>
+              <td data-label="The fact">We tuned it in October on 7 questions about support notes and order notes. Its best run was right 90% of the time, on test text that our own agents wrote. It missed half of the “needs a human” cases.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.8</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Laya on our server</th>
+              <td data-label="The fact">Not there. The tuned model sits in a training notebook. Its speed on our server was never measured.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.9</span></td>
+            </tr>
+            <tr>
+              <th scope="row">What happened after each choice</th>
+              <td data-label="The fact">Not saved. The decision diary has an empty “result” for every row. So nobody can say today if the rule, Jev or Laya picks better.</td>
+              <td data-label="How sure" class="fit"><span class="ev">S 0.9</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>One thing from this list changes the plan. Jev was wired to the rider choice. That choice is made of numbers: distance, trips done, minutes. Numbers are the first thing on the maker’s “do not use it for this” list. Your own Laya plan says the same. So the rider choice should first try a plain score learned from our tables, and keep the decision model as a second opinion.</p>
+    </section>
+
+        <section id="cb-map">
+      <h2>18 of the 24 pages need no AI model. 4 need a small one. 2 need ears or eyes</h2>
+      <p>I went through every page of the plan and asked one question: what is the job inside it? A job that counts, adds or forecasts from our tables stops at step 1. A job that reads a short text stops at step 2 or 3. Only a job that must hear or see goes higher.</p>
+
+      <div class="table">
+        <table>
+          <caption>Group 1: counting, maths and forecasts. 18 pages, no AI key
+            <small>These run on our own server. A forecast here is a table job: it learns from past rows, not from words.</small>
+          </caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">The job inside</th><th scope="col">The tool</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="code">F1</span>The complete record</th><td data-label="The job">Save every step of every order, with no holes.</td><td data-label="The tool">Database work.</td></tr>
+            <tr><th scope="row"><span class="code">F2</span>The decision diary</th><td data-label="The job">One line for each decision, and what happened after.</td><td data-label="The tool">Database work.</td></tr>
+            <tr><th scope="row"><span class="code">F3</span>The data health check</th><td data-label="The job">Find missing times, late taps and weak GPS each night.</td><td data-label="The tool">Written checks that run each night.</td></tr>
+            <tr><th scope="row"><span class="code">F4</span>The shadow seat, the scorecard and the switch</th><td data-label="The job">Let a model answer beside the rule, and count who was right.</td><td data-label="The tool">Plumbing in code. The seat needs no key. A hosted model that sits in it does.</td></tr>
+            <tr><th scope="row"><span class="code">F5</span>Your daily brief</th><td data-label="The job">One page each morning from the numbers.</td><td data-label="The tool">Counts and a fixed template. A writing model could add five plain lines later: step 4.</td></tr>
+            <tr><th scope="row"><span class="code">F6</span>The consent and data-keeping list</th><td data-label="The job">What we keep, for how long, who agreed.</td><td data-label="The tool">A written list and a few database fields.</td></tr>
+            <tr><th scope="row"><span class="code">1</span>Demand forecast per slot</th><td data-label="The job">How many thalis for each slot.</td><td data-label="The tool">“Same slot last week” first. Then a tree model, the kind that won the big retail forecast contest. A chat model is not needed. <span class="ev">A 0.8</span></td></tr>
+            <tr><th scope="row"><span class="code">2</span>Food-ready time prediction</th><td data-label="The job">Minutes until this order is ready.</td><td data-label="The tool">The kitchen’s own middle time first. Then the same kind of table model, on our own timings.</td></tr>
+            <tr><th scope="row"><span class="code">3</span>Honest delivery promise</th><td data-label="The job">Ready time, plus ride time, plus a safety margin.</td><td data-label="The tool">Maths on our own timings. It needs road time from a maps key or our own router. That is not an AI key.</td></tr>
+            <tr><th scope="row"><span class="code">5</span>Cook-to-forecast plan</th><td data-label="The job">Forecast, times recipe, times batch size.</td><td data-label="The tool">Arithmetic.</td></tr>
+            <tr><th scope="row"><span class="code">6</span>Waste ledger, dish by dish</th><td data-label="The job">Cooked minus sold, for each dish.</td><td data-label="The tool">Counting. The typed reasons go to group 2.</td></tr>
+            <tr><th scope="row"><span class="code">7</span>Nudges to flatten the rush</th><td data-label="The job">Which slot to offer, and did the offer work.</td><td data-label="The tool">Rules, and a fair count of two versions.</td></tr>
+            <tr><th scope="row"><span class="code">9</span>Next-kitchen picker</th><td data-label="The job">Where people want us and we are not.</td><td data-label="The tool">Counting requests on a map.</td></tr>
+            <tr><th scope="row"><span class="code">10</span>Partner kitchen autopilot</th><td data-label="The job">What to buy, how much stock, how many staff.</td><td data-label="The tool">The forecast and stock maths. Reading a supplier’s bill from a photo is an extra that needs eyes: group 3.</td></tr>
+            <tr><th scope="row"><span class="code">A1</span>Lost-demand log</th><td data-label="The job">Write down the orders we could not take.</td><td data-label="The tool">Database work.</td></tr>
+            <tr><th scope="row"><span class="code">A3</span>True-door fixer</th><td data-label="The job">Where riders really stop, against the pin on the map.</td><td data-label="The tool">Geometry on the rider positions we already save.</td></tr>
+            <tr><th scope="row"><span class="code">A4</span>Rider roster for each slot</th><td data-label="The job">How many riders the forecast needs.</td><td data-label="The tool">Queue maths on the forecast.</td></tr>
+            <tr><th scope="row"><span class="code">A6</span>Pay-at-door risk check</th><td data-label="The job">Is this order likely fake.</td><td data-label="The tool">Rules first. The pilot may give too few cases for any model.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table">
+        <table>
+          <caption>Group 2: a pick, or a short text to read. 4 pages
+            <small>Each one starts with no model. A small model on our own server comes next. A key is the last choice, and it costs about Rs 0.002 for each answer.</small>
+          </caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">First, with no model</th><th scope="col">Then, a small model</th><th scope="col">Key</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="code">4</span>AI rider choice, in shadow</th>
+              <td data-label="First">A score for each rider, learned from our own tables once results are saved.</td>
+              <td data-label="Then">The rule picks the best five, a decision model picks one, as your October plan says. It runs in shadow only.</td>
+              <td data-label="Key"><span class="tag tag--part">Optional</span><span class="cellnote">Jev is wired. Laya on our server needs no key.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">11</span>Menu and price tuning</th>
+              <td data-label="First">Sales, ratings and prices are numbers: maths.</td>
+              <td data-label="Then">What people wrote about a dish becomes a tag: too oily, too little, cold.</td>
+              <td data-label="Key"><span class="tag tag--built">No key</span><span class="cellnote">If the small model passes its test.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A2</span>A reason for every cancel, decline and refusal</th>
+              <td data-label="First">A short list to tap in the app. A tap needs no model.</td>
+              <td data-label="Then">Typed text from a kitchen or an admin is sorted into the same list.</td>
+              <td data-label="Key"><span class="tag tag--built">No key</span><span class="cellnote">If the small model passes its test.</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">A5</span>Rating with problem tags</th>
+              <td data-label="First">Tags to tap under the stars.</td>
+              <td data-label="Then">A typed comment is sorted into the same tags.</td>
+              <td data-label="Key"><span class="tag tag--built">No key</span><span class="cellnote">If the small model passes its test.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table">
+        <table>
+          <caption>Group 3: ears or eyes. 2 pages
+            <small>These are the only two pages that may need a paid key. Both are late in the plan.</small>
+          </caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">The job inside</th><th scope="col">On our own server</th><th scope="col">By key</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="code">8</span>Voice helper for kitchens</th>
+              <td data-label="The job">Hear a cook in Hindi in a loud kitchen. Match it to a short list of asks. Speak the answer.</td>
+              <td data-label="Our server">Possible but slow. A small Whisper took about half the length of the speech to write it down, on a 4-core board of another make. Its Hindi error rate without tuning: not found. Speaking back is fast and has Hindi voices. <span class="ev">P 0.6</span></td>
+              <td data-label="By key">The honest first choice. About Rs 0.49 for a minute of speech. The match to a short list of asks then goes to a small model or a decision model.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="code">12</span>Photo check at handover</th>
+              <td data-label="The job">Look at a photo of the packed food. Is it there, is it sealed, is it the right order.</td>
+              <td data-label="Our server">Not proven. A small photo sorter needs a few hundred of our own photos for each answer, and we have none. The best-known free detector, YOLO, has a licence that asks a closed app to open its code or pay. <span class="ev">A 0.8</span></td>
+              <td data-label="By key">A decision model with eyes, at first. We switch to our own once we have photos to teach with.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The same tools fit jobs outside the 24 pages</h3>
+      <p>You asked where else in the company these models can work. These six jobs came from your own October list and from the maker’s list of uses. None is built.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Job</th><th scope="col">What the model would do</th><th scope="col">Tool</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Order notes for the kitchen</th><td data-label="What">Flag “no onion” or an allergy, so the cook sees it in bold. In our October test the allergy flag was right on every test row, but those rows were written by our own agents. <span class="ev">S 0.6</span></td><td data-label="Tool">A small model on our server.</td></tr>
+            <tr><th scope="row">A new partner kitchen’s menu</th><td data-label="What">Match their dish names to our dish list. A person says yes to each match.</td><td data-label="Tool">A decision model. A one-time job for each kitchen.</td></tr>
+            <tr><th scope="row">Support messages</th><td data-label="What">Sort a message: refund, late order, wrong food, needs a person.</td><td data-label="Tool">A small model on our server. Unsure ones go to a person.</td></tr>
+            <tr><th scope="row">Your questions on Telegram</th><td data-label="What">Match “how was lunch today?” to one of a fixed set of reports.</td><td data-label="Tool">A decision model. Later.</td></tr>
+            <tr><th scope="row">Late-order warning</th><td data-label="What">Is this order at risk of being late? The facts are all numbers.</td><td data-label="Tool">A rule first, then a score learned from tables. Not a decision model.</td></tr>
+            <tr><th scope="row">Supplier bills</th><td data-label="What">Check the values read from a photo of a bill. The maker shows this exact use for a restaurant. <span class="ev">A 0.3</span></td><td data-label="Tool">Needs eyes: a key. Later.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+        <section id="cb-keys">
+      <h2>We need one AI key now, and we already have it</h2>
+      <p>You asked which jobs need a key. A key is a pass to another company’s machine. Here is every key the 24 pages could need, and when.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Key</th><th scope="col">What it is for</th><th scope="col">Do we have it</th><th scope="col">Cost</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">OpenRouter<span class="cellnote">an AI key</span></th>
+              <td data-label="For">One key for 48 decision models, Jev among them, and for free writing models. Used for a second opinion in shadow, or when a small model on our server fails its test.</td>
+              <td data-label="Have it"><span class="tag tag--built">Yes</span><span class="cellnote">In n8n, with a $2 limit.</span></td>
+              <td data-label="Cost">Rs 2 for 1,000 answers. A fee on each top-up: at least $0.80, so top up $15 or more. Credit may run out after a year.</td>
+            </tr>
+            <tr>
+              <th scope="row">Speech to text<span class="cellnote">an AI key, for feature 8</span></th>
+              <td data-label="For">Turn a cook’s Hindi into text. One maker, Sarvam, names Hinglish, noise and phone-line sound on its page.</td>
+              <td data-label="Have it"><span class="tag tag--no">No</span><span class="cellnote">Not needed before stage 3.</span></td>
+              <td data-label="Cost">Sarvam: Rs 0.49 a minute, Rs 100 free. Others from $0.04 an hour. <span class="ev">A 0.8</span></td>
+            </tr>
+            <tr>
+              <th scope="row">A model with eyes<span class="cellnote">an AI key, for feature 12</span></th>
+              <td data-label="For">Look at the photo of the packed food. Google’s decision model takes photos, and its paid plan does not train on them.</td>
+              <td data-label="Have it"><span class="tag tag--no">No</span><span class="cellnote">Not needed before stage 4.</span></td>
+              <td data-label="Cost">Not priced yet. How many word-pieces a photo costs is not on the pages I read.</td>
+            </tr>
+            <tr>
+              <th scope="row">Maps<span class="cellnote">not an AI key</span></th>
+              <td data-label="For">Addresses today. Road time for the delivery promise later.</td>
+              <td data-label="Have it"><span class="tag tag--built">Yes</span><span class="cellnote">Ola Maps, for addresses.</span></td>
+              <td data-label="Cost">Not checked in this research.</td>
+            </tr>
+            <tr>
+              <th scope="row">Kaggle and Colab<span class="cellnote">free accounts</span></th>
+              <td data-label="For">Graphics chips to tune a small model. Never your laptop, never our server.</td>
+              <td data-label="Have it"><span class="tag tag--built">Yes</span></td>
+              <td data-label="Cost">Free. Our October tuning run took 12 minutes on one free chip. <span class="ev">S 0.8</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>No page needs a paid key from OpenAI, Anthropic or Google today. Free plans exist, but most pay with data: Google’s free plan trains on what we send. So a free plan is for test text only, never for what a customer typed.</p>
+    </section>
+
+        <section id="cb-prices">
+      <h2>Your price lists were mostly right. Four rows were wrong or old</h2>
+      <p>I checked each row on the maker’s own page on 10 Dec 2026. Prices are US dollars for one million word-pieces sent in. For all the decision models the answer itself is free.</p>
+      <div class="table">
+        <table>
+          <caption>Rows that were wrong, old, or have a catch</caption>
+          <thead><tr><th scope="col">What the list said</th><th scope="col">Verdict</th><th scope="col">What the page says today</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">OpenRouter with our own key: first 1M requests free</th><td data-label="Verdict"><span class="tag tag--no">Wrong</span></td><td data-label="Today">The free part is $25,000 of use a month, counted by cost. Then 5%.</td></tr>
+            <tr><th scope="row">OpenAI Luna Decisions: 200 questions in one request</th><td data-label="Verdict"><span class="tag tag--no">Old</span></td><td data-label="Today">400. The 200 limit was the trial period.</td></tr>
+            <tr><th scope="row">Parallel Decisions: a free plan on OpenRouter</th><td data-label="Verdict"><span class="tag tag--no">Old</span></td><td data-label="Today">It was free for 7 days. The free entry is gone.</td></tr>
+            <tr><th scope="row">“Clef” Clef-flash, $0.038</th><td data-label="Verdict"><span class="tag tag--part">Half right</span></td><td data-label="Today">The price is right. The maker is Cloudflare, not “Clef”.</td></tr>
+            <tr><th scope="row">Jev and Luna bill the shared facts once</th><td data-label="Verdict"><span class="tag tag--part">Half proven</span></td><td data-label="Today">True for Jev. OpenAI’s page does not say it.</td></tr>
+            <tr><th scope="row">Decision Models s1-fast, $0.032</th><td data-label="Verdict"><span class="tag tag--part">A catch</span></td><td data-label="Today">That price is a shared-host plan where unknown hosts “may store content”. One question per request.</td></tr>
+            <tr><th scope="row">DeepSeek Flash, $0.15 off-peak</th><td data-label="Verdict"><span class="tag tag--part">A catch</span></td><td data-label="Today">Double at peak, and peak covers 11:30 am to 3:30 pm in India: our lunch. Its policy allows training on what we send.</td></tr>
+            <tr><th scope="row">OpenRouter fee, 5.5%</th><td data-label="Verdict"><span class="tag tag--part">A catch</span></td><td data-label="Today">At least $0.80 each time. On a $5 top-up that is 16%. From $15 it is 5.5%.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Confirmed as you sent them:</strong> Celeris $0.004, Bespoke Nimble $0.04, Jev $0.042, Microsoft-Decision-1 and 1.1 $0.042, OpenAI Luna Decisions $0.10, every line about Google’s Gemini Decision 1, Claude Haiku 5.5 at $0.10 in and $0.50 out, Gemini 2.5 Flash-Lite at $0.10 and $0.40, Opper’s 3% fee, Eden AI, Parallel at $1 for 1,000 requests, and that Anthropic has no decision model. <span class="ev">A 0.9</span></p>
+      <div class="table">
+        <table>
+          <caption>What the lists missed
+            <small>One OpenRouter key reaches 48 decision models from 18 makers. An outside tester, Artificial Analysis, scores 28 of them. A higher score is better.</small>
+          </caption>
+          <thead><tr><th scope="col">Model</th><th scope="col" class="n">Price</th><th scope="col" class="n">Speed</th><th scope="col" class="n">Score, rank of 28</th><th scope="col">Free plan</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SubQ Snap 1.3</th><td data-label="Price" class="n">$0.04</td><td data-label="Speed" class="n">138 ms</td><td data-label="Score" class="n">77, 1st</td><td data-label="Free plan">None shown.</td></tr>
+            <tr><th scope="row">Perplexity Decider v1.3</th><td data-label="Price" class="n">$0.02</td><td data-label="Speed" class="n">289 ms</td><td data-label="Score" class="n">70, 10th</td><td data-label="Free plan">Yes, on OpenRouter. 50 a day, or 1,000 a day after $10 of credit.</td></tr>
+            <tr><th scope="row">Microsoft-Decision-1.1</th><td data-label="Price" class="n">$0.042</td><td data-label="Speed" class="n">123 ms</td><td data-label="Score" class="n">68, 14th</td><td data-label="Free plan">None shown.</td></tr>
+            <tr><th scope="row">Jev 1.14, the one we wired</th><td data-label="Price" class="n">$0.042</td><td data-label="Speed" class="n">92 ms</td><td data-label="Score" class="n">66, 17th</td><td data-label="Free plan">None shown.</td></tr>
+            <tr><th scope="row">Google Gemini Decision 1</th><td data-label="Price" class="n">$0.10</td><td data-label="Speed" class="n">211 ms</td><td data-label="Score" class="n">66, 18th</td><td data-label="Free plan">Yes, 10,000 a day. But the free plan trains on what we send, and people may read it.</td></tr>
+            <tr><th scope="row">Celeris-1.1, the cheapest</th><td data-label="Price" class="n">$0.004</td><td data-label="Speed" class="n">61 ms</td><td data-label="Score" class="n">62, 22nd</td><td data-label="Free plan">None shown.</td></tr>
+            <tr><th scope="row">Cloudflare Clef-flash</th><td data-label="Price" class="n">$0.038</td><td data-label="Speed" class="n">not tested</td><td data-label="Score" class="n">not tested</td><td data-label="Free plan">Yes. About 6,000 of our questions a day, and the text is not kept.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Jev is fast but sits in the middle on quality. You named Jev, so it stays the one we test first. If it fails the Hinglish test, the next try is a change of one name in the same key, not a new build. <span class="ev">B 0.85</span></p>
+      <p class="note">One more old line, in your own rule file: Groq’s free plan no longer has Llama 3.1 8B or Llama 4 Scout. Both were shut down in mid 2026. <span class="ev">A 0.9</span></p>
+    </section>
+
+        <section id="cb-cost">
+      <h2>A thousand orders cost about Rs 8 by key, and Rs 0 on our own server</h2>
+      <p>The base is one real call: our rider choice question in October was 477 word-pieces. The rupee rate is Rs 92.71 for a dollar, the Reserve Bank’s reference rate on 10 Dec 2026. Four questions for each order is your own planning number from October.</p>
+      <div class="table">
+        <table>
+          <caption>Four questions for each order, on Jev through OpenRouter, fee included</caption>
+          <thead><tr><th scope="col">Orders a day</th><th scope="col" class="n">Questions a month</th><th scope="col" class="n">Cost a month</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">100, a pilot</th><td data-label="Questions a month" class="n">12,000</td><td data-label="Cost a month" class="n">about Rs 24</td></tr>
+            <tr><th scope="row">1,000</th><td data-label="Questions a month" class="n">1,20,000</td><td data-label="Cost a month" class="n">about Rs 235</td></tr>
+            <tr><th scope="row">5,000, your October plan</th><td data-label="Questions a month" class="n">6,00,000</td><td data-label="Cost a month" class="n">about Rs 1,180</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">All three rows are my sums from the checked price. They are not bills. The order counts are examples, not a forecast.</p>
+      <div class="table">
+        <table>
+          <caption>The same 1,000 orders on other tools</caption>
+          <thead><tr><th scope="col">Tool</th><th scope="col" class="n">Cost for 1,000 orders</th><th scope="col">The catch</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A small model on our own server</th><td data-label="Cost" class="n">Rs 0</td><td data-label="The catch">Speed on our server is not measured. Tuning it is free but takes our labelled rows.</td></tr>
+            <tr><th scope="row">Celeris, the cheapest decision model</th><td data-label="Cost" class="n">Rs 0.72</td><td data-label="The catch">22nd of 28 on quality.</td></tr>
+            <tr><th scope="row">Jev</th><td data-label="Cost" class="n">Rs 7.84</td><td data-label="The catch">17th of 28. Runs in the US.</td></tr>
+            <tr><th scope="row">Gemini 2.5 Flash-Lite, a cheap writing model</th><td data-label="Cost" class="n">Rs 25</td><td data-label="The catch">About ten times slower than a decision model.</td></tr>
+            <tr><th scope="row">Claude Haiku 5.5, a cheap writing model</th><td data-label="Cost" class="n">Rs 27 to 35</td><td data-label="The catch">A few points more right in outside tests, at 1.4 seconds an answer against 0.13.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>So price does not choose the tool. Even the dearest row is small next to one wasted thali, and you know what a thali costs you; the system does not record it yet. What chooses the tool is the six risks below, and whether we have results to score it with.</p>
+      <p>What we get back is counted on page 1: less food thrown away, fewer idle riders, faster orders. I give no rupee gain here. There are no pilot orders, so any such number would be made up.</p>
+    </section>
+
+        <section id="cb-risks">
+      <h2>Six risks matter more than the price</h2>
+      <p>A key that costs a few rupees a month can still cost us trust, time or a contract. These are the six I would decide on, in this order.</p>
+      <ol class="rules">
+        <li><b>The data leaves India</b><span>No maker names India as a place where the data is handled. Jev runs in the US. Its contract keeps a right to use “telemetry” and names no delete date. Free plans often train on what we send. So no name, phone or address goes into any call. The Jev call we wired already keeps to this: it sends ids, distances and trip counts only. <span class="ev">A 0.8</span></span></li>
+        <li><b>Your October decision needs a legal check</b><span>You decided on 13 Oct that Jev’s answers may be used to teach Laya. The maker’s contract, read on 10 Dec, bans using its answers “to train a model to imitate the output of the Services”. Until the maker or a lawyer says yes in writing, Laya should learn only from real results and from labels our own people give. <span class="ev">A 0.9</span></span></li>
+        <li><b>A slow call in a place where people wait</b><span>Our rule answers in 13 thousandths of a second. The old flow that called Jev took 0.8 seconds at the middle, and 6 of 21 calls took over 0.9 seconds. The maker’s servers are in the US. So a hosted model stays out of any step where a customer or a rider waits. It works in shadow, or at night. <span class="ev">S 0.8</span></span></li>
+        <li><b>Nobody has tested Hinglish</b><span>The maker names no languages. Outside tests found Hindi in its own script close to English, but an Indian language typed in English letters lost 18 points. No test of Hinglish exists. In our own October test the English Laya read Hindi script right only 12% of the time, so we need its many-language version. <span class="ev">A 0.6</span> <span class="ev">S 0.8</span></span></li>
+        <li><b>One small server does everything</b><span>It has 4 cores and no graphics chip. It also runs n8n and two databases, and our own notes say it sometimes goes down. Your measured rule holds: a model of 1 billion parts or less works best, and nothing above 4 billion finishes. Every model on it keeps the rule as its fallback. <span class="ev">S 0.7</span></span></li>
+        <li><b>Typed text can trick it</b><span>In an outside test, crafted text flipped 46% of Jev’s right answers, and a wrong argument worked almost as well as a direct order. The test’s own advice: do not act on the chance number alone. So no model decides a refund, a block or any money by itself. <span class="ev">A 0.65</span></span></li>
+      </ol>
+      <p class="note">Two smaller ones. Ola Maps’ terms say its address answers must never be sent to a model, and our code already keeps to that. And the maker of Jev is three months old, gives no uptime promise, and its prepaid credit runs out after 12 months. <span class="ev">A 0.85</span></p>
+    </section>
+
+        <section id="cb-tests">
+      <h2>What is not proven yet, and the small test for each</h2>
+      <p>Nothing on this page is proven on real GoServe orders. There are none yet. So each open claim gets one small test with its pass mark written first. None of these runs without your yes.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">The open question</th><th scope="col">The small test</th><th scope="col">It passes when</th><th scope="col">It needs</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Is a small model fast enough on our server?</th>
+              <td data-label="The test">Put the tuned Laya on the server and ask it 200 questions.</td>
+              <td data-label="Passes when">95 of 100 answers come in under half a second. That is your own mark from October.</td>
+              <td data-label="Needs">Your yes for the server, and it costs nothing.</td>
+            </tr>
+            <tr>
+              <th scope="row">Can a decision model read Hinglish notes?</th>
+              <td data-label="The test">200 real order notes and cancel notes, labelled by two people. Compare a keyword rule, the tuned Laya and Jev.</td>
+              <td data-label="Passes when">9 of 10 are right, and it is right about how sure it is.</td>
+              <td data-label="Needs">Real notes from the pilot. Under Rs 1 for the Jev part.</td>
+            </tr>
+            <tr>
+              <th scope="row">Does any model pick riders better than the rule?</th>
+              <td data-label="The test">Save what happened after each choice. Then replay 500 choices through the rule and the model.</td>
+              <td data-label="Passes when">More orders arrive on time with the model’s pick than with the rule’s.</td>
+              <td data-label="Needs">Page F2 built, and pilot orders.</td>
+            </tr>
+            <tr>
+              <th scope="row">How slow is a hosted call from India?</th>
+              <td data-label="The test">100 calls to Jev from our server. Write down the middle time and the slow end.</td>
+              <td data-label="Passes when">We only learn the number. It decides which jobs may use a key.</td>
+              <td data-label="Needs">Your yes to lift the daily limit from 0 for one test. Under Rs 1.</td>
+            </tr>
+            <tr>
+              <th scope="row">Does a table forecast beat “same slot last week”?</th>
+              <td data-label="The test">Four weeks of pilot orders. Forecast week 4 both ways.</td>
+              <td data-label="Passes when">The table model’s miss is smaller, slot by slot.</td>
+              <td data-label="Needs">Four weeks of orders.</td>
+            </tr>
+            <tr><th scope="row">Can a free model hear a cook in a loud kitchen?</th><td data-label="The test">30 short clips recorded in a real kitchen. Write them down with a small model and with one hosted service.</td><td data-label="Passes when">The ask is matched right 9 times in 10.</td><td data-label="Needs">Clips from a kitchen. Rs 100 of free credit covers the hosted side.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+        <section id="cb-call">
+      <h2>Your call on three things</h2>
+      <ol class="call">
+        <li><b>Do all keys stay off until the diary saves results?</b><span>My pick: yes. Without “what happened after”, a model’s answer cannot be scored, so even a cheap call buys nothing. The first spend is page F2, and it is our own work, not a key.</span></li>
+        <li><b>May I measure a small model’s speed on our server?</b><span>My pick: yes. It is one small test on the server, not on your laptop. It tells us if group 2 can run free. It needs your yes because it touches the server.</span></li>
+        <li><b>Do we park “Jev’s answers teach Laya” until the contract is clear?</b><span>My pick: yes. Real results are better teachers in any case. Your own plan says so: answers from Jev can only teach Laya to copy Jev.</span></li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+    <p>Sources for page 2: the makers’ own price and rule pages, OpenRouter, Artificial Analysis and outside papers, all read on 10 Dec 2026; our own code on its main branch (version d7bd130) and our own plans and test runs from October and November 2026. The full report with every link is in the project at docs/research/reports/Decision models for GoServe AI plan.md.</p>
+  <p>Nothing here was tested on real GoServe orders. No model was run, bought or switched on for this page. Rupee figures use Rs 92.71 for a dollar and are sums, not bills.</p>
+</footer>
+</div>
+<!--CB:END-->
+
+<script>
+// Two pages in one artifact. The hash names a page (#vision, #cost-benefit) or a part inside one of them.
+(() => {
+  const views = [...document.querySelectorAll(".view")];
+  const tabs = [...document.querySelectorAll(".views a")];
+  const show = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    const view = (target && target.closest(".view")) || views[0];
+    const switched = view.hidden;
+    views.forEach((v) => { v.hidden = v !== view; });
+    tabs.forEach((a) => {
+      if (a.getAttribute("href") === "#" + view.id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    // A page that was hidden could not be scrolled to by the browser, so it is done here, with no slide.
+    if (switched) {
+      if (target && target !== view) target.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  };
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+<noscript><style>.view[hidden] { display: block !important; }</style></noscript>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+%% The whole system in one flow: what is built today, what is built in part, what this plan adds.
+%% Facts: web repo origin/main d7bd130 (orders, order_events, decision_log, params), read 10 Dec 2026.
+%% gate:loop models->rules
+flowchart TB
+  apps["<b>Four apps</b><br/>customer, kitchen, rider, admin"]:::built
+  rules["<b>Fixed rules decide</b><br/>which rider, what time, which kitchen"]:::built
+  subgraph kept[" "]
+    direction TB
+    kepthead["<b>What we write down</b>"]:::head
+    record["<b>Orders and steps</b><br/>every order and step, with its time"]:::built
+    diary["<b>Decisions</b><br/>today the rider choice only;<br/>we add every decision and its result"]:::partly
+    facts["<b>New facts</b><br/>orders we could not take, cooked and left over,<br/>when kitchens and riders were on"]:::added
+    kepthead ~~~ record ~~~ diary ~~~ facts
+  end
+  health["<b>Data health check</b><br/>missing times, late taps, weak GPS"]:::added
+  notebook["<b>The brain's notebook</b><br/>clean tables the models read"]:::added
+  models["<b>Models</b><br/>first in shadow, later in charge"]:::added
+  brief["<b>Your daily brief</b><br/>what came in, what is missing,<br/>how each model scored"]:::partly
+  apps -->|"1 taps and orders"| rules
+  rules -->|"2 writes down what happened"| kept
+  kept -->|"3 is checked every night"| health
+  health -->|"4 clean rows"| notebook
+  notebook -->|"5 teaches"| models
+  notebook -->|"6 the morning numbers"| brief
+  models -.->|"7 takes a decision only where it beats the rule"| rules
+  classDef built fill:#f7f3ef,stroke:#45654e,stroke-width:1.5px,color:#263528
+  classDef partly fill:#f7f3ef,stroke:#45654e,stroke-width:2px,stroke-dasharray:7 5,color:#263528
+  classDef added fill:#c8d888,stroke:#45654e,stroke-width:1.5px,color:#263528
+  classDef head fill:#e4e6d9,stroke:#e4e6d9,color:#263528
+  style kept fill:#e4e6d9,stroke:#46524a,stroke-width:1.5px

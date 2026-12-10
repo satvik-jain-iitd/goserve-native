@@ -1,0 +1,36 @@
+{
+  "note": "GoServe Ink v3 day tokens, from the web repo origin/main (app/src/styles/tokens.css at d7bd1305). Diagrams sit on the cream page ground; built boxes are paper, new boxes are lime.",
+  "canvas": "#e4e6d9",
+  "allowed": [
+    "#e4e6d9",
+    "#f7f3ef",
+    "#263528",
+    "#46524a",
+    "#bfcfb4",
+    "#45654e",
+    "#c8d888"
+  ],
+  "mermaid": {
+    "themeVariables": {
+      "fontFamily": "Roboto, sans-serif",
+      "fontSize": "16px",
+      "primaryColor": "#f7f3ef",
+      "primaryTextColor": "#263528",
+      "primaryBorderColor": "#45654e",
+      "lineColor": "#263528",
+      "secondaryColor": "#e4e6d9",
+      "tertiaryColor": "#e4e6d9",
+      "clusterBkg": "#e4e6d9",
+      "clusterBorder": "#bfcfb4",
+      "edgeLabelBackground": "#e4e6d9",
+      "titleColor": "#263528",
+      "textColor": "#263528"
+    },
+    "flowchart": {
+      "htmlLabels": true,
+      "padding": 14,
+      "nodeSpacing": 44,
+      "rankSpacing": 56
+    }
+  }
+}

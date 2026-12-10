@@ -1,0 +1,19 @@
+%% How a model earns control. Top to bottom (it must stay readable on a phone). The loop back is the undo.
+%% gate:loop watch->rule
+flowchart TB
+  rule["<b>1 The rule decides</b><br/>as it does today"]:::built
+  shadow["<b>2 The model answers too</b><br/>in shadow; nobody sees its pick"]:::added
+  score["<b>3 The scorecard</b><br/>which pick was better, on real results"]:::added
+  yes["<b>4 You say yes</b><br/>for one decision, in one place"]:::added
+  charge["<b>5 The model decides</b><br/>the rule stays as the fallback"]:::added
+  watch["<b>6 We keep watch</b><br/>the scorecard never stops"]:::added
+
+  rule -->|"both run on the same order"| shadow
+  shadow -->|"both picks are saved"| score
+  score -->|"the model wins"| yes
+  yes -->|"switch on"| charge
+  charge -->|"every day"| watch
+  watch -.->|"it slips: one-step undo"| rule
+
+  classDef built fill:#f7f3ef,stroke:#45654e,stroke-width:1.5px,color:#263528
+  classDef added fill:#c8d888,stroke:#45654e,stroke-width:1.5px,color:#263528

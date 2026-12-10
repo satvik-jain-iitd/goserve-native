@@ -1,0 +1,86 @@
+{
+  "system": {
+    "dir": "TB",
+    "crossings": 0,
+    "through": 0,
+    "backward": 0,
+    "unlabelled": 0,
+    "overlaps": 0,
+    "textOut": 0,
+    "childCut": 0,
+    "labelOnBox": 0,
+    "badColours": 0,
+    "minFont": 16,
+    "bends": 12,
+    "length": 2227,
+    "issues": [],
+    "clusters": [
+      {
+        "id": "kept",
+        "text": "",
+        "x": 47,
+        "y": 464,
+        "w": 304,
+        "h": 544
+      }
+    ],
+    "size": {
+      "w": 616,
+      "h": 1680
+    },
+    "pngScale": 2,
+    "seed": 0,
+    "pngKB": 211,
+    "pass": true
+  },
+  "earn": {
+    "dir": "TB",
+    "crossings": 0,
+    "through": 0,
+    "backward": 0,
+    "unlabelled": 0,
+    "overlaps": 0,
+    "textOut": 0,
+    "childCut": 0,
+    "labelOnBox": 0,
+    "badColours": 0,
+    "minFont": 16,
+    "bends": 12,
+    "length": 1614,
+    "issues": [],
+    "clusters": [],
+    "size": {
+      "w": 421,
+      "h": 1140
+    },
+    "pngScale": 2,
+    "seed": 0,
+    "pngKB": 113,
+    "pass": true
+  },
+  "ladder": {
+    "dir": "TB",
+    "crossings": 0,
+    "through": 0,
+    "backward": 0,
+    "unlabelled": 0,
+    "overlaps": 0,
+    "textOut": 0,
+    "childCut": 0,
+    "labelOnBox": 0,
+    "badColours": 0,
+    "minFont": 16,
+    "bends": 0,
+    "length": 544,
+    "issues": [],
+    "clusters": [],
+    "size": {
+      "w": 320,
+      "h": 1236
+    },
+    "pngScale": 2,
+    "seed": 0,
+    "pngKB": 121,
+    "pass": true
+  }
+}
