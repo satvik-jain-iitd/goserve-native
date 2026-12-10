@@ -61,6 +61,7 @@ export interface BillViewProps {
   soldOut?: { name: string; line?: string; onRemove: () => void } | null;   // a dish this kitchen does not make: the box with its one way out
   sending: boolean;
   error: string | null;
+  onSignIn?: () => void;   // web story 1580: the sign-in line carries its own way out, a Sign in button under it
   onBack: () => void;
   onPlace: () => void;
   /** Story 1775: the price (the server's quote) is on its way: grey bars stand in the total's place. */
@@ -130,7 +131,7 @@ export const billLayout = ({ color, size, shadow }: InkTokens) =>
 
 export const BillView: React.FC<BillViewProps> = ({
   lines, pricing, kitchenName, pin, address, far = false, confirmed, onChangePlace, onConfirmPlace, note, onNote, phone, savedPhone, onPhone,
-  codeError, onApply, onRemove, door, methods = ["cash", "upi_door"], onDoor, under, soldOut, sending, error, onBack, onPlace, testID = "bill-screen",
+  codeError, onApply, onRemove, door, methods = ["cash", "upi_door"], onDoor, under, soldOut, sending, error, onSignIn, onBack, onPlace, testID = "bill-screen",
   loading = false, failure = null, onRetry, quoted = true, fee = null,
 }) => {
   const insets = useSafeAreaInsets();
@@ -241,6 +242,7 @@ export const BillView: React.FC<BillViewProps> = ({
               </View>
             )}
             {!!error && <Text style={f.error} accessibilityRole="alert">{error}</Text>}
+            {error === liveOrder.SIGN_IN_LINE && onSignIn && <InkButton variant="ghost" label="Sign in" onPress={onSignIn} testID="bill-sign-in" />}
           </View>
         )}
       </ScrollView>
@@ -383,7 +385,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       phone={phone} savedPhone={saved} onPhone={setPhone}
       codeError={codeError} onApply={apply} onRemove={() => { setCodeError(null); setCouponCode(undefined); }}
       door={door} methods={methods ?? []} onDoor={setDoor}
-      sending={sending} error={error}
+      sending={sending} error={error} onSignIn={() => { setError(null); apiClient.sessionEnded(); }}
       onBack={onBack} onPlace={place}
     />
   );

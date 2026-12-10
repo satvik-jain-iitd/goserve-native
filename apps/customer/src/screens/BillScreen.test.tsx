@@ -4,8 +4,20 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { calculateCartPricing } from "@goserve/validation";
-import { BillScreen, BillView, BillViewProps } from "./BillScreen";
+import { liveOrder } from "@goserve/api-client";
+import { BillScreen, BillView, BillViewProps, TRY_LATER } from "./BillScreen";
 import { CartProvider } from "../state/CartContext";
+
+// Static markup cannot tap: each tappable's handler is caught by its testID as the element is made (as in AccountScreen.test.tsx).
+const taps = new Map<string, () => void>();
+const spy = (holder: any, key: string) => {
+  const real = holder[key];
+  if (typeof real !== "function") return;
+  holder[key] = (type: any, p: any, ...rest: any[]) => { if (p?.testID && p.onPress) taps.set(p.testID, p.onPress); return real(type, p, ...rest); };
+};
+spy(React, "createElement");
+for (const k of ["jsx", "jsxs"]) spy(require("react/jsx-runtime"), k);
+spy(require("react/jsx-dev-runtime"), "jsxDEV");
 
 const items = [{ id: "c1", menuItemId: "m1", name: "Rajma Chawal Bowl", price: 139, quantity: 2, isVeg: true, totalItemPrice: 278 }];
 const noop = () => {};
@@ -117,4 +129,20 @@ test("BillView: no internet and no price: the whole Bill is the no-internet scre
   for (const over of [{ failure: "server" as const, quoted: false }, { failure: "offline" as const, quoted: false, loading: true }, { failure: "offline" as const, quoted: true }]) {
     assert.ok(view({ ...over, onRetry: noop }).includes("Your bill"), JSON.stringify(over));
   }
+});
+
+test("BillView: the sign-in line carries its own way out, a Sign in button under it (web story 1580)", () => {
+  let n = 0;
+  taps.clear();
+  const html = view({ error: liveOrder.SIGN_IN_LINE, onSignIn: () => { n++; } });
+  assert.ok(before(html, liveOrder.SIGN_IN_LINE, 'data-testid="bill-sign-in"'), "the button sits under the line");
+  assert.ok(/data-testid="bill-sign-in"[^]*?>Sign in</.test(html), "the button says Sign in");
+  // only that line, and only when the screen gives a way to sign in (web: error === SIGN_IN_LINE && onSignIn)
+  assert.ok(!view({ error: TRY_LATER, onSignIn: noop }).includes("bill-sign-in"), "no button under another line");
+  assert.ok(!view({ error: liveOrder.SIGN_IN_LINE }).includes("bill-sign-in"), "no button without onSignIn");
+  assert.ok(!view({ onSignIn: noop }).includes("bill-sign-in"), "no button without a line");
+  const tap = taps.get("bill-sign-in");
+  assert.ok(tap, "the button has a handler");
+  tap();
+  assert.equal(n, 1, "a tap calls onSignIn once");
 });
