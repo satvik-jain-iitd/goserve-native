@@ -74,6 +74,8 @@ test("Edit opens the filled details, with the kicker's row words", () => {
   for (const w of ["Edit address", "Save changes", 'value="Flat 4, Green Park"', "Name this place", 'value="Nani"']) assert.ok(h.includes(w), w);
   assert.ok(!h.includes("Search an area or address"), "no search bar over the details");
   assert.ok(!h.includes("Move the map to set the pin"));
+  // web story 2029 (d7bd130): on the details step the credit sits on the map, just above the sheet, on its own paper
+  assert.ok(h.includes("map-credit-on-map") && h.includes("© OpenStreetMap contributors"), "the credit on the map");
 });
 
 test("details, a new address: web's parts in web's order; the reason line only while Save sleeps", () => {

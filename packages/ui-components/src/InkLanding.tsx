@@ -94,7 +94,7 @@ export const landingBadge = (height: number) => {
 };
 
 /** The landing page's styles as plain numbers, so a test can hold them against web's measured values. */
-export const landingLayout = ({ color, size, shadow }: InkTokens) =>
+export const landingLayout = ({ theme, color, size, shadow }: InkTokens) =>
   ({
     page: { flex: 1, backgroundColor: color.mdBackground },
     content: { flexGrow: 1, paddingHorizontal: size.gutter },
@@ -117,7 +117,9 @@ export const landingLayout = ({ color, size, shadow }: InkTokens) =>
     ghost: { borderWidth: 1, borderColor: color.mdOutline },   // web: 1 px of --md-outline, words in --md-primary
     danger: { backgroundColor: color.mdError },
     ghostDanger: { borderWidth: 1, borderColor: color.mdError },
-    disabled: { backgroundColor: color.disabledBg, borderWidth: 0 },
+    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
+    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
+    disabled: { backgroundColor: color.disabledBg, borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted },
     label: { ...inkType("body", 600, 18, 26.1), textAlign: "center" },
     primaryLabel: { color: color.mdOnPrimary },
     ghostLabel: { color: color.mdPrimary },

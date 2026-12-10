@@ -7,7 +7,7 @@ import { inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
 import { InkIcon, type InkIconName } from "./InkIcons";
 
-export const controlsLayout = ({ color, size }: InkTokens) =>
+export const controlsLayout = ({ theme, color, size }: InkTokens) =>
   ({
     // the switch: 52 x 32 (small 44 x 24), a pill; off: the off colour with a 1 px edge inside; on: the action colour
     track: { width: 52, height: 32, borderRadius: 16, backgroundColor: color.switchOff, borderWidth: 1, borderColor: color.switchEdge },
@@ -41,7 +41,9 @@ export const controlsLayout = ({ color, size }: InkTokens) =>
     btnSmall: { paddingHorizontal: 14 },
     btnSmallText: { ...inkType("body", 600, 14, 20.3) },
     // .ui-btn:disabled: the disabled fill and words, no line (ui.css 948)
-    btnOff: { backgroundColor: color.disabledBg, borderWidth: 0 },
+    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
+    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
+    btnOff: { backgroundColor: color.disabledBg, borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted },
     btnOffText: { color: color.disabledText },
   }) as const;
 

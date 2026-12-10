@@ -38,6 +38,8 @@ test("landing: the big button's numbers are web's, filled and ghost, Day and Nig
   assert.deepEqual([d.primary.backgroundColor, d.primaryLabel.color, d.ghost.borderWidth, d.ghost.borderColor, d.ghostLabel.color], ["#45654e", "#ffffff", 1, "#45654e", "#45654e"]);
   assert.deepEqual([n.primary.backgroundColor, n.primaryLabel.color, n.ghost.borderColor, n.ghostLabel.color], ["#c8d888", "#263528", "#c8d888", "#c8d888"]);
   assert.deepEqual([d.disabled.backgroundColor, d.disabledLabel.color], ["#dcdfd6", "#4f5a50"]);   // web story 1170: a solid fill, readable words
+  // web story 2031 (d7bd130): at Night a 1 px inner ring in the muted words' colour shows the box; Day has none
+  assert.deepEqual([d.disabled.borderWidth, n.disabled.borderWidth, n.disabled.borderColor], [0, 1, "#a9b3c9"]);
   assert.deepEqual(d.pressed.transform, [{ scale: 0.97 }]);
 });
 

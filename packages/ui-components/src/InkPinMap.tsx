@@ -56,6 +56,9 @@ export const pinLayout = ({ color, size, shadow }: InkTokens) => {
     warn: { backgroundColor: color.warmYellow, color: color.mdOnTertiary },
     error: { backgroundColor: color.mdError, color: color.mdOnError },
     credit: { ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
+    // .ui-pinmap-credit.on-map (web story 2029, d7bd130): on the details step the credit sits on the map just above the sheet,
+    // 16 from the left, on its own paper (2 / 6 inside, corners s). On Android it stands above Google's logo, which must stay seen.
+    creditOnMap: { position: "absolute", left: 16, bottom: Platform.OS === "android" ? 36 : 8, zIndex: 2, paddingVertical: 2, paddingHorizontal: 6, borderRadius: size.radiusS, overflow: "hidden", backgroundColor: color.mdSurface },
     // .ui-pinmap-details: the sheet from the foot, 20 / 16 / 16 inside, 16 between, corners 20, white, shadow M
     sheet: { flexShrink: 1, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: color.raised, boxShadow: [...shadow.shadowM], zIndex: 700 },
     sheetBody: { gap: 16, paddingTop: 20, paddingHorizontal: 16 },
@@ -158,6 +161,7 @@ export function InkPinMap({ goTo, zoom, here = null, onStart, onMove, map: MapBo
         <View style={s.pin as ViewStyle} pointerEvents="none" testID="map-pin" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <WebPin color={tokens.color.mdPrimary} ink={tokens.color.mdOnSurface} />
         </View>
+        {open && <Text style={[s.credit, s.creditOnMap] as TextStyle[]} testID="map-credit-on-map">{ola ? "Ola Maps · " : ""}© OpenStreetMap contributors</Text>}
         {hint && !open && !cramped && (
           <View style={s.hint as ViewStyle} pointerEvents="none" accessibilityLiveRegion="polite">
             <View style={s.hintTip as ViewStyle} />

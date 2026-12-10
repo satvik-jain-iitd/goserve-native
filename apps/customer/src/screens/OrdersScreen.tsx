@@ -54,7 +54,7 @@ export interface OrdersScreenProps {
 
 /** Web's History numbers (ui.css 304 to 324 and 701 to 708, .ui-saved-card 736), measured as a phone draws them (state
  *  orders at 62d2cf4): the head 49 high with no Back; the cards 16 under it, 20 at the sides, corners 16, the surface. */
-export const ordersLayout = ({ color, size }: InkTokens) =>
+export const ordersLayout = ({ theme, color, size }: InkTokens) =>
   ({
     screen: { flex: 1, backgroundColor: color.mdBackground },
     // the head: 12 at the top (or below the status bar), the title, 12 under, a 1 px line
@@ -84,7 +84,9 @@ export const ordersLayout = ({ color, size }: InkTokens) =>
     // the small outline button: 112 x 44, 8 inside, Anek 600 14
     again: { width: 112, minHeight: 44, paddingHorizontal: 8, borderWidth: 1, borderColor: color.mdPrimary, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
     againText: { ...inkType("body", 600, 14, 20.3), color: color.mdPrimary },
-    againOff: { borderWidth: 0, backgroundColor: color.disabledBg },
+    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
+    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
+    againOff: { borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted, backgroundColor: color.disabledBg },
     againOffText: { color: color.disabledText },
     // .ui-view-all: 48 high, 16 in from the sides; the action colour, 16 / 600; the arrow 18
     all: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 48, marginHorizontal: 16 },
