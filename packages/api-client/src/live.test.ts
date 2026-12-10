@@ -42,3 +42,26 @@ test("the menu copy (web menu.ts): kept on an answer; shown with no answer; an e
   assert.deepEqual(await loadMenu(async () => [], s), { dishes: [dish], fromCache: true });
   await assert.rejects(loadMenu(fail, mem(), undefined, { offline: true }), /No internet/);
 });
+
+test("a server dish becomes the apps' dish: paise to rupees, a sold-out dish stays marked (story 619)", async () => {
+  const { dishToMenuItem } = await import("./client");
+  const d: Dish = { id: "d1", name: "Veg Thali", price_paise: 14900, category: "Thalis", veg: true, available: false, image_url: null, description: null } as Dish;
+  const m = dishToMenuItem(d);
+  assert.equal(m.price, 149);
+  assert.equal(m.category, "Thalis");
+  assert.equal(m.isVeg, true);
+  assert.equal(m.stockStatus, "sold_out");
+  assert.equal(m.imageUrl, "");
+});
+
+test("with no server set the client keeps the sample data: both door methods, the sample kitchen for a served pin", async () => {
+  const { GoServeApiClient } = await import("./client");
+  const c = new GoServeApiClient();
+  assert.equal(c.live, false);
+  assert.deepEqual(await c.getDoorMethods(), ["cash", "upi_door"]);
+  assert.equal((await c.getArea()).kind, "none");     // no place yet
+  c.setPlace("800001");
+  assert.equal((await c.getArea()).kind, "ok");
+  assert.equal(c.kitchenName(), null);                // the screen keeps its own name
+  assert.ok((await c.getMenu()).length > 0);
+});

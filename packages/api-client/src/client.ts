@@ -22,9 +22,36 @@ import {
   MOCK_HUB_METRICS,
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
+import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+
+/** A dish of the server (menu_items) as the apps' MenuItem. The server keeps paise; a sold-out dish stays, marked (story 619). */
+export const dishToMenuItem = (d: Dish): MenuItem => ({
+  id: d.id, name: d.name, category: d.category ?? "Dishes", price: d.price_paise / 100, description: d.description ?? "", portionDetails: "",
+  isVeg: d.veg === true, imageUrl: d.image_url ?? "", rating: 0, ratingCount: 0, stockStatus: d.available === false ? "sold_out" : "in_stock", prepTimeMinutes: 0,
+});
 
 export class GoServeApiClient {
   private menu: MenuItem[] = [...MOCK_MENU_ITEMS];
+  // Live data (the test server) when the build carries it and it is not a picture build; else the sample data below.
+  readonly live: boolean = liveOn();
+  private store: KeyValue | null = null;
+  private place: { pin: string; from?: { lat: number; lng: number } } | null = null;
+  private area: Area | null = null;
+
+  /** The app's saved values: the sign-in and the menu's saved copy live there. Call once at start. */
+  useStore(store: KeyValue): void { this.store = store; if (this.live) keepSessionIn(store); }
+  /** The place the food goes to: it decides the kitchen, and so the menu (web resolveArea). */
+  setPlace(pin: string, from?: { lat: number; lng: number }): void {
+    if (this.place?.pin === pin && this.place.from?.lat === from?.lat && this.place.from?.lng === from?.lng) return;
+    this.place = { pin, from }; this.area = null;
+  }
+  /** Which kitchen serves the place now: live, from the server's kitchens; else the sample kitchen when the pin is served. */
+  async getArea(): Promise<Area> {
+    if (!this.place) return { kind: "none" };
+    if (!this.live) return isPincodeServiceable(this.place.pin) ? { kind: "ok", kitchen: { id: "k1", name: "GoServe Central Patna", pin_codes: [this.place.pin], lat: null, lng: null, open: true, active: true } } : { kind: "none" };
+    this.area = chooseKitchen(await fetchKitchens(), this.place.pin, this.place.from);
+    return this.area;
+  }
   private orders: Map<string, Order> = new Map();
   private rider: RiderProfile = { ...MOCK_ACTIVE_RIDER };
   private hubMetrics: HubMetrics = { ...MOCK_HUB_METRICS };
@@ -114,8 +141,24 @@ export class GoServeApiClient {
     };
   }
 
+  /** The door methods Admin has on (web payment_methods_on), cash first. The sample data has both on. */
+  async getDoorMethods(): Promise<("cash" | "upi_door")[]> {
+    return this.live ? fetchDoorMethods() : ["cash", "upi_door"];
+  }
+  /** The name of the kitchen that serves the place, once known (live); null keeps the screen's own. */
+  kitchenName(): string | null {
+    return this.live && this.area?.kind === "ok" ? this.area.kitchen.name : null;
+  }
+
   async getMenu(): Promise<MenuItem[]> {
-    return [...this.menu];
+    if (!this.live) return [...this.menu];
+    // Live: the menu of the kitchen that serves the place, with web's saved copy per kitchen (story 48, 930).
+    const area = this.area ?? (await this.getArea());
+    if (area.kind !== "ok") return [];
+    const id = area.kitchen.id;
+    const store = this.store ?? { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    const got = await loadMenu(() => fetchMenuRows(id), store, `${MENU_KEY}.${id}`);
+    return got.dishes.map(dishToMenuItem);
   }
 
   async createOrder(payload: {

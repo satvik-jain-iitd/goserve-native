@@ -76,6 +76,10 @@ const CustomerAppContent: React.FC = () => {
   const [customerName, setCustomerName] = useState<string>("Priya");
 
   const [pin, setPin] = useState<string | null>(getInitialOnboardingStep() === "done" ? "800001" : null);
+  // Live data (the test server, when the build has it): the sign-in and the menu's saved copy live in the app's saved
+  // values, and the place decides the kitchen and its menu (web resolveArea). With the sample data both are no-ops.
+  useState(() => apiClient.useStore(appStore()));
+  useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
@@ -327,6 +331,7 @@ const CustomerAppContent: React.FC = () => {
       <View style={styles.screenWrapper}>
         {currentScreen === "home" && (
           <HomeScreen
+            key={apiClient.live ? `menu-${pin ?? "none"}` : "menu"}
             onNavigateToCart={() => setCurrentScreen("cart")}
             onNavigateToTracking={() => setCurrentScreen("tracking")}
             onNavigateToHistory={() => setCurrentScreen("history")}

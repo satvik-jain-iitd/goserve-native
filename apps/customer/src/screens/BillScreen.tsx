@@ -3,7 +3,7 @@
 // The slip, the Offers, who and where, how you pay, and a foot that says what is missing: phone first, then the map, then Place order.
 // Owner rules over web: no km for the customer (web prints it on the place row), and amounts read "Rs" (DEC-22).
 // BillView is the screen as props (the web shape); BillScreen fills it from the cart.
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TextInput, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PricingBreakdown } from "@goserve/domain-models";
@@ -236,7 +236,11 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
   const { items, pricing, clearCart, address, couponCode, setCouponCode, setActiveOrder } = useCart();
   const saved = (address.contactPhone ?? "").replace(/\D/g, "").slice(-10); // "+91 98765 43210" -> the ten digits
   const [phone, setPhone] = useState(saved);
-  const [door, setDoor] = useState<DoorPaymentType | null>("cash"); // ponytail: web reads the methods Admin has on (payment_methods_on) and picks from them; the mock client has no such read, so both show and cash, the first, is picked
+  // Web App.tsx: the methods Admin has on are read when the Bill opens; the pick holds while it stays on, else the first on.
+  const [methods, setMethods] = useState<DoorPaymentType[] | null>(null);   // null: the read has not answered yet
+  useEffect(() => { let on = true; void apiClient.getDoorMethods().then((m) => { if (on) setMethods(m); }); return () => { on = false; }; }, []);
+  const [pick, setDoor] = useState<DoorPaymentType | null>("cash");
+  const door: DoorPaymentType | null = methods && pick && methods.includes(pick) ? pick : methods?.[0] ?? null;
   const [note, setNote] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -277,7 +281,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       testID={testID}
       lines={items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price }))}
       pricing={pricing}
-      kitchenName={kitchenName}
+      kitchenName={apiClient.kitchenName() ?? kitchenName}
       pin={address.pincode}
       address={[address.houseNumber, address.streetName].filter(Boolean).join(", ")}
       confirmed={!!point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude)}
@@ -286,7 +290,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
       note={note} onNote={setNote}
       phone={phone} savedPhone={saved} onPhone={setPhone}
       codeError={codeError} onApply={apply} onRemove={() => { setCodeError(null); setCouponCode(undefined); }}
-      door={door} onDoor={setDoor}
+      door={door} methods={methods ?? []} onDoor={setDoor}
       sending={sending} error={error}
       onBack={onBack} onPlace={place}
     />
