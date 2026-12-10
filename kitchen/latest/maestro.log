@@ -1,11 +1,15 @@
 
 Waiting for flows to complete...
-[Failed] screens (41s) (Assertion is false: ".*Butter Chicken.*" is visible)
+[Passed] screens (54s)
 
-1/1 Flow Failed
+1/1 Flow Passed in 54s
 
-MAESTRO FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_071027/screens/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_071027/screens/screenshots/step-012-assertCondition-Butter_Chicken.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_071027/screens/takeScreenshot/31-kitchen-start.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_071027/screens/takeScreenshot/32-kitchen-empty.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/31-kitchen-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/32-kitchen-empty.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/33-kitchen-new.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/34-kitchen-cooking.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/35-order-sheet.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/36-order-decline.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/37-kitchen-today.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_085828/screens/takeScreenshot/38-kitchen-enter-code.png

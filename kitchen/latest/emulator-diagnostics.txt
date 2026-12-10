@@ -1,14 +1,14 @@
 --- disk
-/dev/mapper/cow-root   72G   62G  9.8G  87% /
+/dev/root        72G   66G  6.3G  92% /
 --- memory
-Mem:            7775         848        4328          27        2929        6927
+Mem:            7931         879        4588          43        2821        7052
 --- kvm
-crw-rw-rw- 1 root kvm 10, 232 Dec 10 07:11 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 10 08:59 /dev/kvm
 runner adm users docker systemd-journal
 --- apk
--rw-r--r-- 1 runner runner 27370085 Dec 10 07:06 app-release.apk
-drwxr-xr-x 4 runner runner     4096 Dec 10 07:06 baselineProfiles
--rw-r--r-- 1 runner runner      708 Dec 10 07:06 output-metadata.json
+-rw-r--r-- 1 runner runner 28667816 Dec 10 08:53 app-release.apk
+drwxr-xr-x 4 runner runner     4096 Dec 10 08:53 baselineProfiles
+-rw-r--r-- 1 runner runner      708 Dec 10 08:53 output-metadata.json
 --- sdk folders
 build-tools cmake cmdline-tools emulator extras licenses ndk packages-list.txt platform-tools platforms system-images 
 --- emulator

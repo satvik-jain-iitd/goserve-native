@@ -1,41 +1,19 @@
 --------- beginning of main
-12-10 07:11:18.902   525   554 E IPCThreadState: Binder transaction failure: 626820/29189/-22
-12-10 07:11:18.923   525   918 E IPCThreadState: Binder transaction failure: 626851/29189/-3
+12-10 08:59:38.398  3131  3430 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796893118469
+12-10 08:59:38.435  3131  5976 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796893118470
+12-10 08:59:41.010   525   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 08:59:41.018   525   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-10 08:59:41.056   525  1995 E IPCThreadState: Binder transaction failure: 769723/29189/-3
 --------- beginning of system
-12-10 07:11:19.306   525  3905 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 07:11:19.501  1653  2621 E WakeLock: IntentOp:.chimera.container.InitConfigOperation ** IS FORCE-RELEASED ON TIMEOUT **
-12-10 07:11:19.631   525   779 E AppOps  : attributionTag VCN not declared in manifest of android
-12-10 07:11:19.716  3600  6651 E IPCThreadState: Binder transaction failure: 629249/29202/0
-12-10 07:11:19.716  3600  6651 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
-12-10 07:11:19.737  1644  2182 E A       : Calling getConfiguration() before NgaConfigurationManager is initialized.
-12-10 07:11:19.737  1644  2182 E A       : com.google.common.f.s: MEDIUM
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.nga.engine.h.a.aq.b(PG:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.nga.engine.h.a.m.get(Unknown Source:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.nga.shared.v.a.o.b(PG:1)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.nga.shared.v.f.a.d.apply(Unknown Source:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at j$.util.Optional.map(Unknown Source:16)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.nga.shared.v.f.a.g.a(PG:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.p.apply(Unknown Source:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at j$.util.Optional.map(Unknown Source:16)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.q.b(PG:10)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.staticplugins.opa.aj.c.b.c.run(PG:17)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.common.util.concurrent.dn.run(PG:1)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.common.util.concurrent.do.run(PG:4)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.libraries.i.ae.run(PG:1)
-12-10 07:11:19.737  1644  2182 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-10 07:11:19.737  1644  2182 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.libraries.i.k.run(PG:2)
-12-10 07:11:19.737  1644  2182 E A       : 	at com.google.android.libraries.i.p.run(PG:4)
-12-10 07:11:19.793   525  1818 E IPCThreadState: Binder transaction failure: 629377/29202/0
-12-10 07:11:19.838   525   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 07:11:19.845   525   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-10 07:11:19.949   525  3905 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-10 07:11:19.964   858  1024 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-10 07:11:19.969   858  1024 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-10 07:11:20.040   525   577 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 07:11:20.043   525   577 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-10 07:11:20.204  6673  6673 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
-12-10 07:11:20.339   525   779 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 08:59:41.195   525  3561 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 08:59:41.314   525   790 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 08:59:41.466   856  7160 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-10 08:59:41.479   856  7160 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-10 08:59:41.575   525   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 08:59:41.596   525   562 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-10 08:59:41.736   525  3561 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-10 08:59:41.767   525   587 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 08:59:41.772  6555  6734 E WorkSourceUtil: Could not find package: dev.mobile.maestro
+12-10 08:59:41.777   525   587 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-10 08:59:41.931   525   790 E AppOps  : attributionTag VCN not declared in manifest of android
+12-10 08:59:42.098   525   605 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml

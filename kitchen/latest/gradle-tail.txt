@@ -1,12 +1,3 @@
-> Task :react-native-svg:generateReleaseLintModel
-> Task :react-native-svg:prepareLintJarForPublish
-> Task :react-native-webview:createFullJarRelease
-> Task :react-native-webview:extractProguardFiles
-> Task :react-native-webview:generateReleaseLintModel
-> Task :react-native-webview:prepareLintJarForPublish
-> Task :app:generateReleaseLintVitalReportModel
-> Task :react-native-mmkv:checkReleaseAarMetadata
-> Task :react-native-mmkv:stripReleaseDebugSymbols
 > Task :react-native-mmkv:copyReleaseJniLibsProjectAndLocalJars
 > Task :react-native-mmkv:extractDeepLinksForAarRelease
 > Task :react-native-mmkv:extractReleaseAnnotations
@@ -87,6 +78,15 @@
 > Task :expo-dom-webview:mergeReleaseJavaResource
 > Task :expo-dom-webview:syncReleaseLibJars
 > Task :expo-dom-webview:bundleReleaseLocalLintAar
+> Task :goserve-native-google:checkReleaseAarMetadata
+> Task :goserve-native-google:stripReleaseDebugSymbols NO-SOURCE
+> Task :goserve-native-google:copyReleaseJniLibsProjectAndLocalJars
+> Task :goserve-native-google:extractDeepLinksForAarRelease
+> Task :goserve-native-google:extractReleaseAnnotations
+> Task :goserve-native-google:mergeReleaseConsumerProguardFiles
+> Task :goserve-native-google:mergeReleaseJavaResource
+> Task :goserve-native-google:syncReleaseLibJars
+> Task :goserve-native-google:bundleReleaseLocalLintAar
 > Task :expo-constants:checkReleaseAarMetadata
 > Task :expo-constants:stripReleaseDebugSymbols NO-SOURCE
 > Task :expo-constants:copyReleaseJniLibsProjectAndLocalJars
@@ -100,12 +100,14 @@
 > Task :expo-dom-webview:writeReleaseLintModelMetadata
 > Task :expo-log-box:writeReleaseLintModelMetadata
 > Task :expo-modules-core:writeReleaseLintModelMetadata
+> Task :goserve-native-google:writeReleaseLintModelMetadata
 > Task :expo:lintVitalAnalyzeRelease SKIPPED
 > Task :expo:writeReleaseLintModelMetadata
 > Task :expo-constants:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-dom-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
+> Task :goserve-native-google:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-nitro-modules:writeReleaseLintModelMetadata
 > Task :react-native-mmkv:lintVitalAnalyzeRelease SKIPPED
 > Task :react-native-mmkv:writeReleaseLintModelMetadata
@@ -122,6 +124,7 @@
 > Task :expo-dom-webview:generateReleaseLintVitalModel
 > Task :expo-log-box:generateReleaseLintVitalModel
 > Task :expo-modules-core:generateReleaseLintVitalModel
+> Task :goserve-native-google:generateReleaseLintVitalModel
 > Task :react-native-mmkv:generateReleaseLintVitalModel
 > Task :react-native-nitro-modules:generateReleaseLintVitalModel
 > Task :react-native-safe-area-context:generateReleaseLintVitalModel
@@ -155,6 +158,10 @@
 > Task :expo-modules-core:mergeReleaseResources
 > Task :expo-modules-core:verifyReleaseResources
 > Task :expo-modules-core:assembleRelease
+> Task :goserve-native-google:bundleReleaseAar
+> Task :goserve-native-google:mergeReleaseResources
+> Task :goserve-native-google:verifyReleaseResources
+> Task :goserve-native-google:assembleRelease
 > Task :react-native-mmkv:bundleReleaseAar
 > Task :react-native-mmkv:mergeReleaseResources
 > Task :react-native-mmkv:verifyReleaseResources
@@ -175,18 +182,11 @@
 > Task :react-native-webview:mergeReleaseResources
 > Task :react-native-webview:verifyReleaseResources
 > Task :react-native-webview:assembleRelease
-The Daemon will expire after the build after running out of JVM Metaspace.
-The project memory settings are likely not configured or are configured to an insufficient value.
-The daemon will restart for the next build, which may increase subsequent build times.
-These settings can be adjusted by setting 'org.gradle.jvmargs' in 'gradle.properties'.
-The currently configured max heap space is '2 GiB' and the configured max metaspace is '512 MiB'.
-For more information on how to set these values, please refer to https://docs.gradle.org/9.4.1/userguide/build_environment.html#sec:configuring_jvm_memory in the Gradle documentation.
-To disable this warning, set 'org.gradle.daemon.performance.disable-logging=true'.
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796885634678.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796892003403.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/kitchen/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 12m 41s
-509 actionable tasks: 509 executed
+BUILD SUCCESSFUL in 14m
+547 actionable tasks: 547 executed

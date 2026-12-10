@@ -125,6 +125,25 @@
                       "children" : [ {
                         "attributes" : {
                           "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "kitchen-gate",
+                          "clickable" : "false",
+                          "bounds" : "[0,0][1236,2745]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.view.ViewGroup",
+                          "important-for-accessibility" : "true"
+                        },
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
                           "resource-id" : "kitchen-screen",
                           "clickable" : "false",
                           "bounds" : "[0,0][1236,2745]",
@@ -217,48 +236,10 @@
                         "selected" : false
                       }, {
                         "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "kitchen-alerts",
-                          "clickable" : "false",
-                          "bounds" : "[60,255][1176,447]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.view.View",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "text" : "Alerts are blocked on this phone. Allow notifications in the phone's settings.",
-                          "ignoreBoundsFiltering" : "false",
-                          "clickable" : "false",
-                          "bounds" : "[99,294][1137,408]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.TextView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
                           "text" : "No new tickets",
                           "ignoreBoundsFiltering" : "false",
                           "clickable" : "false",
-                          "bounds" : "[366,1378][869,1450]",
+                          "bounds" : "[366,1246][869,1318]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
@@ -277,7 +258,7 @@
                           "text" : "No new orders. Keep this page open.",
                           "ignoreBoundsFiltering" : "false",
                           "clickable" : "false",
-                          "bounds" : "[301,1474][935,1535]",
+                          "bounds" : "[301,1342][935,1403]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
@@ -296,7 +277,7 @@
                           "text" : "Today · 0 done",
                           "ignoreBoundsFiltering" : "false",
                           "clickable" : "false",
-                          "bounds" : "[479,1607][757,1655]",
+                          "bounds" : "[479,1475][757,1523]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
@@ -380,7 +361,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -398,7 +379,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -494,7 +475,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -512,7 +493,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -608,7 +589,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -626,7 +607,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "ld2",
+                                "class" : "pr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -937,7 +918,7 @@
                   "ignoreBoundsFiltering" : "false",
                   "resource-id" : "com.android.systemui:id/status_bar_end_side_content",
                   "clickable" : "false",
-                  "bounds" : "[1005,0][1152,72]",
+                  "bounds" : "[1058,0][1152,72]",
                   "enabled" : "true",
                   "focused" : "false",
                   "checked" : "false",
@@ -951,7 +932,7 @@
                     "ignoreBoundsFiltering" : "false",
                     "resource-id" : "com.android.systemui:id/system_icons",
                     "clickable" : "false",
-                    "bounds" : "[1005,0][1152,72]",
+                    "bounds" : "[1058,0][1152,72]",
                     "enabled" : "true",
                     "focused" : "false",
                     "checked" : "false",
@@ -964,7 +945,7 @@
                     "attributes" : {
                       "ignoreBoundsFiltering" : "false",
                       "clickable" : "false",
-                      "bounds" : "[1005,0][1129,72]",
+                      "bounds" : "[1058,0][1129,72]",
                       "enabled" : "true",
                       "focused" : "false",
                       "checked" : "false",
@@ -974,86 +955,6 @@
                       "important-for-accessibility" : "false"
                     },
                     "children" : [ {
-                      "attributes" : {
-                        "ignoreBoundsFiltering" : "false",
-                        "resource-id" : "com.android.systemui:id/wifi_combo",
-                        "clickable" : "false",
-                        "bounds" : "[1005,3][1058,69]",
-                        "enabled" : "true",
-                        "focused" : "false",
-                        "checked" : "false",
-                        "scrollable" : "false",
-                        "selected" : "false",
-                        "class" : "android.widget.FrameLayout",
-                        "important-for-accessibility" : "false"
-                      },
-                      "children" : [ {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/wifi_group",
-                          "clickable" : "false",
-                          "bounds" : "[1013,3][1058,69]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.LinearLayout",
-                          "important-for-accessibility" : "false"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "com.android.systemui:id/wifi_combo",
-                            "clickable" : "false",
-                            "bounds" : "[1013,13][1058,58]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.FrameLayout",
-                            "important-for-accessibility" : "false"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "accessibilityText" : "Wifi signal full.,No internet",
-                              "ignoreBoundsFiltering" : "false",
-                              "resource-id" : "com.android.systemui:id/wifi_signal",
-                              "clickable" : "false",
-                              "bounds" : "[1013,13][1058,58]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "android.widget.ImageView",
-                              "important-for-accessibility" : "true"
-                            },
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      } ],
-                      "clickable" : false,
-                      "enabled" : true,
-                      "focused" : false,
-                      "checked" : false,
-                      "selected" : false
-                    }, {
                       "attributes" : {
                         "ignoreBoundsFiltering" : "false",
                         "resource-id" : "com.android.systemui:id/wifi_combo",
