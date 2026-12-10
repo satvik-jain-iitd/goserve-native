@@ -4,6 +4,15 @@
 appId: in.goserve.rider
 ---
 - launchApp
+# The first run (5c44faa) sent the link before the app had started, and the app stayed on its own start page.
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: '.*(Waiting for a delivery|You are offline|Deliveries).*'
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 10000
 - openLink: goserve-rider://parity?screen=bubble
 - extendedWaitUntil:
     visible: '.*Deliver to.*'
