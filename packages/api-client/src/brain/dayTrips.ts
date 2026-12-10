@@ -2,16 +2,13 @@
 // Ready = the first order.ready; given = the last order.assigned (assign_rider writes one on every assign);
 // the rider is the one who holds the order now. No name, phone or address column is read. Null on any failed read.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addDays, slotOf, type IsoTime, type IstDay } from "@goserve/brain";
+import { addDays, slotOf, type IsoTime, type IstDay, type RiderTrip } from "@goserve/brain";
 import { getClient } from "../live";
 
-// The shape of brain's RiderTrip (riderLedger.ts, A4-S07). Swap to `import type { RiderTrip } from "@goserve/brain"`
-// once brain's index.ts exports riderLedger.
-type DayTrip = { orderId: string; riderId: string | null; readyAt: IsoTime | null; givenAt: IsoTime | null; deliveredAt: IsoTime | null };
 type OrderRow = { id: string; rider_id: string | null; delivered_at: IsoTime | null };
 type EventRow = { order_id: string; event: string; created_at: IsoTime };
 
-export async function readDayTrips(day: IstDay, c: Pick<SupabaseClient, "from"> = getClient()): Promise<DayTrip[] | null> {
+export async function readDayTrips(day: IstDay, c: Pick<SupabaseClient, "from"> = getClient()): Promise<RiderTrip[] | null> {
   try {
     const o = await c.from("orders").select("id, rider_id, delivered_at")
       .gte("created_at", slotOf(`${day}T00`).from).lt("created_at", slotOf(`${addDays(day, 1)}T00`).from);
