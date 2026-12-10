@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 11 Dec 2026, at native commit `a631dce` on branch `parity/port`
+- **Made:** 11 Dec 2026, at native commit `615a2af` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 163. Closed: 14. Superseded: 16.
+Open: 164. Closed: 14. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 59 | 82 | 22 | 0 |
+| Open | 59 | 83 | 22 | 0 |
 
-By cause: BEHAVIOUR 59, UPSTREAM 52, CAPABILITY 35, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: BEHAVIOUR 60, UPSTREAM 52, CAPABILITY 35, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 138, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 139, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 138, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 66 (BUILT 63, VERIFIED 3). Checks on Android: 21.
+Work items: 67 (BUILT 64, VERIFIED 3). Checks on Android: 21.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -147,6 +147,7 @@ Work items: 66 (BUILT 63, VERIFIED 3). Checks on Android: 21.
 | WRK-0064 | fix | Small stories: the ask is kept (S10a), off is kept (S10b), a failed turn-on writes off back (S10c), the switch shows the failure words (S10d). | FND-0170; FND-0171 | BUILT | f8ea3d4; d4a4129; 5c23cd1; 9c6da12 | Reviewed; all 518 unit tests pass and the customer typecheck passes. Proof: one run on a phone: restart shows no second ask; off stays off after a restart. |
 | WRK-0065 | fix | S5b: the push's pin reaches the card. S9: the bubble ask stacks its buttons. T1: the kitchen and rider screen tests hold the clock at one fixed noon. | FND-0173; FND-0169 | BUILT | 4c61d86; 8cf5168; 64c4fa3 | Reviewed; all 520 unit tests pass at 00:02 IST, when 6 failed before T1. Proof still needed: an Android rig run that compiles the Kotlin, and a rider picture of the ask. |
 | WRK-0066 | fix | S20a: the kitchen's catches. S20b: one shared rule, the rider's catch, and web's line for an admin cancel. | FND-0189 | BUILT | f436aa1; e37b070 | Reviewed; 521 unit tests pass; kitchen and rider typechecks pass. Proof: a live run where a refused step shows the server's line. |
+| WRK-0067 | fix | S19c: a late phone fills the Bill. S22b: the name and a real Sign out. S22c: Continue with Google is the wall's Google sign-in; no stand-in sheet in live. | FND-0194; FND-0188 | BUILT | 73cf12f; 390f40d; 615a2af | Reviewed; 528 unit tests pass and the customer typecheck passes. Proof: a phone run of Account. |
 
 ## Decisions for the owner
 
@@ -193,9 +194,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 128 | 2026-12-10 | agent | Implementer, Reviewer | The order screen uses the rider's card and a pushed order keeps it (1d815c7, adb030b). A closed kitchen: its menu loads, shows the closed words, has no Add, and Order again is off (350f903, 4676deb, a2e1134, bbbbbbb, 0c4af3d). The Bill's phone starts from the customer's phone (773ba4b). All reviewed; all 512 unit tests pass. New finding FND-0193 and work row WRK-0063. Nothing closes: all wait for one live run. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 129 | 2026-12-10 | agent | Implementer, Reviewer | The order card calls the server's rider (33229d3; it reached the remote before its review, by the reviewer's slip, and was reviewed right after: pass). Alerts: the ask is kept (f8ea3d4), off is kept (d4a4129), a failed turn-on writes off back (5c23cd1) and is said under the switch (9c6da12). All reviewed; all 518 unit tests pass. New work row WRK-0064. Nothing closes: all wait for a live run. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 130 | 2026-12-11 | agent | Implementer, Reviewer | The push card takes the push's door PIN (4c61d86). The rider's bubble ask stacks its buttons (8cf5168). The implementer found that 6 kitchen and rider tests failed just after midnight, because their orders made '10 minutes ago' fell into yesterday; the tests now hold the clock at a fixed noon (64c4fa3). All reviewed; 520 of 520 pass at 00:02 IST. New work row WRK-0065. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 131 | 2026-12-11 | agent | Implementer, Reviewer | A refused kitchen or rider step now shows the server's own line, and a second tap the server calls already done is a success (f436aa1, e37b070). The rider gets web's line when the admin cancelled the order a moment before. Reviewed. New work row WRK-0066. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
 | 132 | 2026-12-11 | agent | Implementer, Reviewer | Closing time closes the open menu and Order again with no reload (548e1b6, f50f9e6). Tell me (FND-0190) was traced and parked: the server's open_alert_add_v2 accepts only web push phones, so a native phone would always be told to allow alerts first; that needs a change in the web repo, the owner's call. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | FND-0190 waits for the owner |
 | 133 | 2026-12-11 | agent | Implementer, Reviewer | The open menu follows the kitchen live: its switch, hours and dishes (e699986, a631dce). A failed re-read keeps the old menu. Reviewed; 525 unit tests pass. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv` | none |
+| 134 | 2026-12-11 | agent | Implementer, Reviewer | An audit listed 25 live gaps in the customer app (plans/live-gaps-audit-2026-12-11.md). The worst, a stand-in sign-in sheet reachable from Account in a live build, is fixed: Account shows who is signed in, Sign out works, Continue with Google is real (390f40d, 615a2af). A late phone fills the Bill (73cf12f). New finding FND-0194, work row WRK-0067. | `docs/parity/03-findings.csv`, `docs/parity/09-work.csv`, `docs/parity/plans/live-gaps-audit-2026-12-11.md` | 22 audit rows still open |
