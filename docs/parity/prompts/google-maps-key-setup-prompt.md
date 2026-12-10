@@ -47,7 +47,7 @@ Do not add a map ID, Street View, Places or Directions to this key: those are bi
    - If the project already has other spend, a ₹1 budget on the whole project would email me at once: then filter it to the Maps SDK for Android service only, or ask me.
    - A budget only emails; it never stops the map.
    - If this fails, give me the clicks (Billing → Budgets & alerts → Create budget) and carry on. A failed budget must not stop the key.
-4b. **Keep it free (owner's ask, 10 Dec 2026).** Only the plain map is free without limit; inside the same SDK, Street View and maps loaded with a map ID are billed.
+4b. **Keep it free (owner's ask, 10 Dec 2026). Do this right after step 5, once the map is on.** Only the plain map is free without limit; inside the same SDK, Street View and maps loaded with a map ID are billed.
    - In P's quotas for Maps SDK for Android, set the daily limit of Dynamic Street View, and of any limit that counts only maps loaded with a map ID, to 0. Do not cap the plain map loads. Use `gcloud beta quotas preferences create` (or `gcloud alpha services quota update`); if neither works, give me the clicks: Console → APIs & Services → Maps SDK for Android → Quotas & system limits.
    - Keep the key on Maps SDK for Android only (step 7). Do not turn on any other Maps API for it, and do not make a map ID.
    - Do not set up anything that switches billing off by itself: it would stop every paid service in P and leave the map blank.
