@@ -5,6 +5,7 @@ import { PROMISE_PARAMS } from "./promise.params";
 import { promiseFixed } from "./promiseFixed";
 import { promiseP80 } from "./promiseP80";
 import { promiseSum } from "./promiseSum";
+import { istHourOf } from "./time";
 
 test("the near and far cases are made up", () => {
   assert.ok(PROMISE_GOLDEN.length >= 20);
@@ -31,4 +32,25 @@ test("every rule gives the written promise", () => {
 test("no person in the set", () => {
   const keys = (x: unknown): string[] => (x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [k, ...keys(v)]) : []);
   for (const c of PROMISE_GOLDEN) assert.ok(keys(c).every((k) => !/name|phone|address|lat|lng/i.test(k)), c.id);
+});
+
+test("the golden set has 30 made-up orders in four groups", () => {
+  assert.equal(PROMISE_GOLDEN.length, 30);
+  const count = (g: string) => PROMISE_GOLDEN.filter((c) => c.group === g).length;
+  assert.deepEqual([count("near"), count("far"), count("rush"), count("thin")], [10, 10, 5, 5]);
+});
+
+test("rush cases sit in the lunch hour", () => {
+  for (const c of PROMISE_GOLDEN.filter((x) => x.group === "rush")) {
+    assert.equal(istHourOf(c.p80.now), 13, c.id);
+    assert.ok(c.p80.pastMin.length >= 20 && c.p80.pastMin.every((m) => m >= 40 && m <= 60), c.id);
+  }
+});
+
+test("thin history falls back", () => {
+  for (const c of PROMISE_GOLDEN.filter((x) => x.group === "thin")) {
+    assert.ok(c.p80.pastMin.length < 20, c.id);
+    assert.equal(c.want.p80, 45, c.id);
+    assert.equal(c.want.p80Version, "promise_p80_fallback@1", c.id);
+  }
 });

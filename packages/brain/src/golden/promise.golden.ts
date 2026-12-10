@@ -2,7 +2,7 @@
 // Each `want` is worked out by hand from the formulas, not from a run:
 // p80 = start + (n - 1) x 0.8 for run(start, n); sum = cook + 5 wait + straightM x stretch / 333 + 10 buffer;
 // both rounded up to 5, floor 25, cap 60. Fewer than 20 past minutes: the fixed 45, version promise_p80_fallback@1.
-// No name, phone, address or place in any case. Part 2 (rush and thin, 3-S18) adds 10 more.
+// No name, phone, address or place in any case. Part 2 (3-S18) adds 5 rush and 5 thin cases.
 import type { PromiseP80Seen } from "../promiseP80Seen";
 import type { PromiseSumSeen } from "../promiseSum";
 
@@ -52,4 +52,16 @@ export const PROMISE_GOLDEN: readonly PromiseGoldenCase[] = Object.freeze([
   c("far-08", "far", "gk2", run(32, 20), { straightM: 5000, fixedPrepMin: 20, cookGuessMin: 15 }, { fixed: 45, p80: 50, p80Version: P80, sum: 50 }), // 47.2; 49.5
   c("far-09", "far", "gk2", run(20, 25), { straightM: 7000, fixedPrepMin: 15, stretch: 1.2 }, { fixed: 45, p80: 40, p80Version: P80, sum: 60 }), // 39.2; 55.2
   c("far-10", "far", "gk2", run(10, 30), { straightM: 4001, fixedPrepMin: 5 }, { fixed: 45, p80: 35, p80Version: P80, sum: 40 }),             // 33.2; 35.6
+  // rush (3-S18): the 13:00 India hour, 20 or more past minutes from 40 to 60
+  c("rush-01", "rush", "gk1", run(40, 21), { straightM: 2000, fixedPrepMin: 15 }, { fixed: 45, p80: 60, p80Version: P80, sum: 40 }),          // 56.0; 37.8
+  c("rush-02", "rush", "gk1", run(41, 20), { straightM: 3000, fixedPrepMin: 20 }, { fixed: 45, p80: 60, p80Version: P80, sum: 50 }),          // 56.2; 46.7
+  c("rush-03", "rush", "gk1", Array(20).fill(40), { straightM: 2500, fixedPrepMin: 15, cookGuessMin: 18 }, { fixed: 45, p80: 40, p80Version: P80, sum: 45 }), // 40.0; 42.8
+  c("rush-04", "rush", "gk2", run(40, 20), { straightM: 3500, fixedPrepMin: 15, stretch: 1.4 }, { fixed: 45, p80: 60, p80Version: P80, sum: 45 }), // 55.2; 44.7
+  c("rush-05", "rush", "gk2", [...Array(10).fill(40), ...Array(10).fill(50)], { straightM: 1500, fixedPrepMin: 25 }, { fixed: 45, p80: 50, p80Version: P80, sum: 50 }), // 50.0; 45.9
+  // thin (3-S18): 19 or fewer past minutes, so the p80 rule falls back to the fixed 45
+  c("thin-01", "thin", "gk1", run(30, 19), { straightM: 2000, fixedPrepMin: 15 }, { fixed: 45, p80: 45, p80Version: FALLBACK, sum: 40 }),     // 37.8
+  c("thin-02", "thin", "gk1", [], { straightM: 1000, fixedPrepMin: 15 }, { fixed: 45, p80: 45, p80Version: FALLBACK, sum: 35 }),              // 33.9
+  c("thin-03", "thin", "gk2", run(20, 5), { straightM: 3000, fixedPrepMin: 15 }, { fixed: 45, p80: 45, p80Version: FALLBACK, sum: 45 }),      // 41.7
+  c("thin-04", "thin", "gk2", [35], { straightM: 6000, fixedPrepMin: 20 }, { fixed: 45, p80: 45, p80Version: FALLBACK, sum: 60 }),            // 58.4
+  c("thin-05", "thin", "gk2", run(25, 10), { straightM: 800, fixedPrepMin: 10, cookGuessMin: 9 }, { fixed: 45, p80: 45, p80Version: FALLBACK, sum: 30 }), // 27.1
 ]);
