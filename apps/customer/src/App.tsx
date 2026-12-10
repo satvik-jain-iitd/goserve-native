@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useClosedWords } from "./lib/closedTick";
 import { AppState, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
@@ -214,6 +215,7 @@ const CustomerAppContent: React.FC = () => {
   // Order again: the same dishes go into the bill. A dish that left the menu is skipped.
   // S17e (web App.tsx 1297): nothing is added while the kitchen is closed, or while one Order again runs.
   const [againBusy, setAgainBusy] = useState(false);
+  useClosedWords();   // S17f-4: App renders again when the closed words change (closing time), so Order again reads them again
   const handleOrderAgain = async (o: Order) => {
     if (againOffOf(apiClient.closedWords(), againBusy)) return;
     setAgainBusy(true);

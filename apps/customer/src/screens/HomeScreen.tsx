@@ -1,6 +1,7 @@
 // The customer menu. Port of web origin/main:app/src/screens/MenuScreen.tsx (boards 02, 02a, 02b, 02c, 03):
 // header, greeting, thali hero, sections, filter sheet, dish sheet. Web's words and order, one to one.
 // Web's TabBar is the BottomNav that App.tsx draws under every screen.
+import { followClosed } from "../lib/closedTick";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Switch, Image, Modal, StyleSheet, Dimensions, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -296,6 +297,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
     // The kitchen marks a dish sold out: the open menu shows it at once.
     return realtimeBus.subscribe<MenuItem[]>("menu:updated", (items) => setMenu([...items]));
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => followClosed(() => apiClient.closedWords(), setClientClosed), []);   // S17f-4: closing time closes the open menu, no reload
 
   const closedWords = closedOf(p.closed, clientClosed);
   const closed = !!closedWords;
