@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, type TextStyle, type ViewStyle } from "react-native";
 import { InkButton, InkWelcomeFrame, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { apiClient, liveAuth } from "@goserve/api-client";
 
 export type OtpResult = { ok: true } | { ok: false; error: string; message: string };
 export type OtpFail = OtpResult & { ok: false };
@@ -19,8 +20,8 @@ export interface SignInApi {
   emailSignIn: (email: string, password: string) => Promise<OtpResult>;
 }
 const soon = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), 400));
-// ponytail: no SMS and no auth in native yet. Every send, code and password passes, and every email is new.
-// Upgrade: web lib/otp.ts (the otp function and Supabase auth).
+// The stand-in for picture builds and builds with no server: every send, code and password passes, and every email is new.
+// The live steps are liveSignIn below.
 export const mockSignIn: SignInApi = {
   sendCode: () => soon({ ok: true }), verifyCode: () => soon({ ok: true }),
   emailState: () => soon({ ok: true as const, state: "new" as const }), emailSignUp: () => soon({ ok: true }), emailSignIn: () => soon({ ok: true }),
@@ -82,7 +83,12 @@ export interface SignInStepsProps {
   start?: { step?: SignInStep; phone?: string; email?: string; has?: EmailState; digits?: string; wait?: number; error?: OtpFail | null };
 }
 
-export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerified, api = mockSignIn, start }) => {
+/** The live steps (web lib/otp.ts on the test server), when the build has the server and is not a picture build. */
+export const liveSignIn: SignInApi = {
+  sendCode: liveAuth.sendCode, verifyCode: liveAuth.verifyCode, emailState: liveAuth.emailState, emailSignUp: liveAuth.emailSignUp, emailSignIn: liveAuth.emailSignIn,
+};
+
+export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerified, api = apiClient.live ? liveSignIn : mockSignIn, start }) => {
   const { tokens } = useInk();
   const s = stepsLayout(tokens);
   const [step, setStep] = useState<SignInStep>(start?.step ?? way);

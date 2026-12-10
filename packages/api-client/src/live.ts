@@ -27,6 +27,11 @@ export function keepSessionIn(store: KeyValue): void { saved = store; client = n
 /** Point the client at a server (the live check in CI, tests). The apps use the build's own values. */
 export function useServer(url: string, key: string): void { made = { url, key }; client = null; }
 
+/** The server the client talks to (its address and public key), for the server's functions (web import.meta.env). */
+export const server = (): { url: string; key: string } => ({ url: made?.url ?? URL_, key: made?.key ?? KEY_ });
+/** The app's saved values, where the sign-in lives (null before keepSessionIn). */
+export const savedValues = (): KeyValue | null => saved ?? null;
+
 export const getClient = (): SupabaseClient => {
   const url = made?.url ?? URL_, key = made?.key ?? KEY_;
   if (!url || !key) throw new Error("The app is not set up: missing Supabase keys.");

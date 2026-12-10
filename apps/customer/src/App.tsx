@@ -6,6 +6,7 @@ import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { useLoginWays } from "./lib/loginWays";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
 import { AreaScreen } from "./screens/AreaScreen";
 import { DeliverToScreen } from "./screens/DeliverToScreen";
@@ -80,6 +81,7 @@ const CustomerAppContent: React.FC = () => {
   // values, and the place decides the kitchen and its menu (web resolveArea). With the sample data both are no-ops.
   useState(() => apiClient.useStore(appStore()));
   useEffect(() => { if (pin) apiClient.setPlace(pin); }, [pin]);
+  const loginWays = useLoginWays(apiClient.live);
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // ponytail: kept in memory only, so it is asked again after the app is closed. Upgrade: AsyncStorage (not installed), the same key as web.
@@ -213,6 +215,7 @@ const CustomerAppContent: React.FC = () => {
         <InkStatusBar />
         <WelcomeScreen
           otpLoginOn={otpLoginOn()}
+          ways={loginWays ?? undefined}
           onVerified={(verifiedPhone, verifiedName) => {
             setCustomerPhone(verifiedPhone);
             if (verifiedName) setCustomerName(verifiedName);

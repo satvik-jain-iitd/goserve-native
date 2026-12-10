@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { keepSessionIn, useServer, type KeyValue } from "./live";
+import { claimDevice, emailState, emailWayOn, GUEST_KEY, leaveDevice, OWNER_KEY, otpWayOn, readMobileReady, sendCode, useFetch, wasSignedIn } from "./liveAuth";
+
+const mem = (init: Record<string, string> = {}): KeyValue & { m: Map<string, string> } => {
+  const m = new Map(Object.entries(init));
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
+};
+const answer = (status: number, body: unknown) => (async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as typeof fetch;
+
+test("the phone's holder (web deviceOwner): a new account clears the last one's place and draft; a guest never takes a real owner's phone", () => {
+  const s = mem({ "gs-place": "x", "gs-draft": "y", "gs-theme": "dark" });
+  assert.equal(claimDevice({ id: "u1", guest: false }, s), false);   // the first owner: nothing to clear
+  assert.equal(s.getItem(OWNER_KEY), "u1");
+  assert.equal(wasSignedIn(s), true);
+  assert.equal(claimDevice({ id: "g9", guest: true }, s), false);   // a lost login: the owner's things wait
+  assert.equal(s.getItem("gs-place"), "x");
+  assert.equal(claimDevice({ id: "u2", guest: false }, s), true);   // another person signs in
+  assert.equal(s.getItem("gs-place"), null);
+  assert.equal(s.getItem("gs-theme"), "dark");                       // the phone's own settings stay
+  s.setItem("gs-draft", "z"); leaveDevice(s);
+  assert.equal(s.getItem("gs-draft"), null);
+  assert.equal(s.getItem(OWNER_KEY), "u2");                          // story 1996: the owner mark stays
+});
+
+test("a guest finishing their own sign-in keeps the area and draft (story 1139)", () => {
+  const s = mem({ [OWNER_KEY]: "g1", [GUEST_KEY]: "1", "gs-place": "x" });
+  assert.equal(claimDevice({ id: "u1", guest: false }, s, true), false);
+  assert.equal(s.getItem("gs-place"), "x");
+  assert.equal(s.getItem(GUEST_KEY), null);
+});
+
+test("the sign-in ways: the setting wins, else the last read, else off", () => {
+  assert.equal(otpWayOn(true, mem()), true);
+  assert.equal(otpWayOn(null, mem({ "gs-otp-last": "1" })), true);
+  assert.equal(otpWayOn(null, mem()), false);
+  assert.equal(emailWayOn(false, mem({ "gs-email-last": "1" })), false);
+  assert.equal(emailWayOn(null, mem({ "gs-email-last": "1" })), true);
+});
+
+test("the otp function: the server's words on a refusal, ours only for a lost network or an answer outside the contract", async () => {
+  useServer("https://tmxyiz-test.example", "anon"); keepSessionIn(mem());
+  const seen: { url: string; auth: string }[] = [];
+  useFetch((async (url: string, init: RequestInit) => { seen.push({ url, auth: (init.headers as Record<string, string>).authorization }); return new Response(JSON.stringify({ ok: false, error: "too_many_sends", message: "Wait a minute." }), { status: 429 }); }) as unknown as typeof fetch);
+  assert.deepEqual(await sendCode("9876543210"), { ok: false, error: "too_many_sends", message: "Wait a minute." });
+  assert.equal(seen[0].url, "https://tmxyiz-test.example/functions/v1/otp/send");
+  assert.equal(seen[0].auth, "Bearer anon");   // no login on the phone yet: the public key (the app makes a guest login when it opens)
+  useFetch(answer(500, { ok: false, error: "otp_unavailable" }));
+  assert.equal((await sendCode("9876543210") as { message: string }).message, "Codes are down for a moment. Try again in a minute.");
+  useFetch(answer(502, "<html>"));
+  assert.equal((await sendCode("9876543210") as { error: string }).error, "network");
+  useFetch((async () => { throw new TypeError("offline"); }) as typeof fetch);
+  assert.equal((await emailState("a@b.co") as { error: string }).error, "network");
+  useFetch(answer(200, { ok: true, state: "password" }));
+  assert.deepEqual(await emailState("a@b.co"), { ok: true, state: "password" });
+  useFetch(answer(200, { ready: false }));
+  assert.equal(await readMobileReady(), false);
+  useFetch(answer(200, {}));
+  assert.equal(await readMobileReady(), null);
+});

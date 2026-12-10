@@ -22,7 +22,7 @@ import {
   MOCK_HUB_METRICS,
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
-import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
+import { chooseKitchen, ensureSession, fetchDoorMethods, fetchKitchens, fetchMenuRows, keepSessionIn, liveOn, loadMenu, MENU_KEY, type Area, type Dish, type KeyValue } from "./live";
 
 /** A dish of the server (menu_items) as the apps' MenuItem. The server keeps paise; a sold-out dish stays, marked (story 619). */
 export const dishToMenuItem = (d: Dish): MenuItem => ({
@@ -39,7 +39,12 @@ export class GoServeApiClient {
   private area: Area | null = null;
 
   /** The app's saved values: the sign-in and the menu's saved copy live there. Call once at start. */
-  useStore(store: KeyValue): void { this.store = store; if (this.live) keepSessionIn(store); }
+  useStore(store: KeyValue): void {
+    this.store = store;
+    if (!this.live) return;
+    keepSessionIn(store);
+    void ensureSession().catch(() => {});   // web App.tsx: the app opens with a login (a guest's when nobody signed in), so every call says who asks
+  }
   /** The place the food goes to: it decides the kitchen, and so the menu (web resolveArea). */
   setPlace(pin: string, from?: { lat: number; lng: number }): void {
     if (this.place?.pin === pin && this.place.from?.lat === from?.lat && this.place.from?.lng === from?.lng) return;
