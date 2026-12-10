@@ -28,6 +28,7 @@ import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { readWho } from "./lib/who";
+import { useEta } from "./lib/eta";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
@@ -228,6 +229,10 @@ const CustomerAppContent: React.FC = () => {
     const status = activeOrder.status === "arriving" ? "arriving" : webStatus(activeOrder.status) ?? "placed";
     showOrderCard({ orderId: activeOrder.id, status, kitchen: apiClient.kitchenName(), kitchenPhone: apiClient.kitchenPhone(), riderPhone: activeOrder.riderPhone ?? null, supportPhone });
   }, [activeOrder?.id, activeOrder?.status]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // FND-0178: the minutes of the order on "Your order" (one from History, else the active one) come from the server in live
+  // builds, read while it is open (web App.tsx 913-925). The stand-in keeps the order's own estimate.
+  const shownOrder = orders.find((o) => o.id === openOrderId) ?? activeOrder;
+  const eta = useEta(shownOrder, apiClient.live);
   // The place decides the kitchen: its pin code, and its point when it has one (a kitchen's reach, web servesPlace).
   useEffect(() => {
     if (!pin) return;
@@ -473,7 +478,8 @@ const CustomerAppContent: React.FC = () => {
 
         {currentScreen === "tracking" && (
           <PlacedScreen
-            order={orders.find((o) => o.id === openOrderId) ?? activeOrder}
+            order={shownOrder}
+            eta={apiClient.live ? eta : undefined}
             kitchenName={apiClient.kitchenName() ?? "GoServe Central Patna"}
             kitchenPhone={apiClient.kitchenPhone()}
             supportPhone={supportPhone}
