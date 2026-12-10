@@ -32,7 +32,7 @@ export interface PinMapScreenProps {
   onBack: () => void;
   onSearch: (at: Place) => void;
   onSave: (a: Saved) => void;
-  onUnserved?: (words: string, at: Place) => void;   // web onInvite: "Invite the founders here" on a pin no kitchen serves; not used when editing
+  onUnserved?: (words: string, at: Place, pin: string) => void;   // web onInvite: "Invite the founders here" on a pin no kitchen serves; not used when editing
   lookup?: (p: Place) => Looked | null;                // words known with no call (the kitchen's own point)
   reverse?: (p: Place) => Promise<Looked | null>;     // the map service's words for a point
   locate?: () => Promise<Place>;
@@ -128,7 +128,7 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
       onBack={onBack} onSearch={() => onSearch(point)} hint={!moved} kicker={kicker} name={name.name} addr={addr}
       quiet={[failed ? "Could not read the address, the pin still counts" : "", note ?? ""].filter(Boolean)} strips={strips}
       button={noAnswer ? { label: "Try again", disabled: busy, onPress: () => settle(point) }
-        : { label: finding ? "Finding the address…" : far ? "Invite the founders here" : confirmLabel, disabled: moving || finding || busy, onPress: () => { if (far) onUnserved?.(far.address, point); else void confirm(); } }}
+        : { label: finding ? "Finding the address…" : far ? "Invite the founders here" : confirmLabel, disabled: moving || finding || busy, onPress: () => { if (far) onUnserved?.(far.address, point, far.pin ?? ""); else void confirm(); } }}
       onHere={() => void toPhone()}
       details={pick ? <DetailsSheet pick={pick} edit={edit} recent={recent && !edit} draft={draft.current} onDraft={(d) => { draft.current = d; }} onChange={() => setPick(null)} onSave={onSave} bottom={bottom} /> : undefined} />
   );

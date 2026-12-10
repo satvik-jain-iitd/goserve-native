@@ -3,7 +3,7 @@ import React from "react";
 import test from "node:test";
 import assert from "node:assert";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NoKitchen, shownOffer } from "./NoKitchen";
+import { NoKitchen, areaAnswer, shownOffer } from "./NoKitchen";
 
 test("NoKitchen: component instantiates cleanly as React component", () => {
   assert.strictEqual(typeof NoKitchen, "function");
@@ -119,4 +119,15 @@ test("S27-0 shownOffer (web App.tsx 375, 380, d7bd130): a live build promises mo
   assert.strictEqual(shownOffer(false, null), 10000);      // picture builds: the sample
   const h = renderToStaticMarkup(React.createElement(NoKitchen, { address: "Sector 62, Noida, Uttar Pradesh 201301", ask: "done", offerPaise: shownOffer(true, null), onChange: () => {} }));
   assert.ok(!h.includes("off"), "no Rs off line in a live build with no server offer");
+});
+
+test("S27b areaAnswer (web App.tsx 383-391, d7bd130): a stored ask is done with the server's offer; a refusal stays idle with its line", () => {
+  assert.deepStrictEqual(areaAnswer({ ok: true, offerPaise: 10000 }), { ask: "done", error: null, offer: 10000 });
+  assert.deepStrictEqual(areaAnswer({ ok: true, offerPaise: null }), { ask: "done", error: null, offer: null });
+  assert.deepStrictEqual(areaAnswer({ ok: false, line: "That pin code is not valid." }), { ask: "idle", error: "That pin code is not valid.", offer: null });
+  // a refused ask keeps the button and shows the line; the letter shows only once the ask is stored
+  const refused = renderToStaticMarkup(React.createElement(NoKitchen, { address: "HSR Layout, Bengaluru", ask: "idle", error: "That pin code is not valid.", onChange: () => {}, onTell: () => {} }));
+  assert.ok(refused.includes("Tell me when you come here") && refused.includes("That pin code is not valid."));
+  const stored = renderToStaticMarkup(React.createElement(NoKitchen, { address: "HSR Layout, Bengaluru", ask: "done", offerPaise: 10000, onChange: () => {} }));
+  assert.ok(!stored.includes("Tell me when you come here") && stored.includes("100 off"));
 });

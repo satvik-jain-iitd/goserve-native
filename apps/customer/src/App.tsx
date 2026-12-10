@@ -19,7 +19,7 @@ import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveFeedback, li
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
 import { OrdersScreen, againOffOf, word as orderWord } from "./screens/OrdersScreen";
-import { NoKitchen, shownOffer } from "./screens/NoKitchen";
+import { NoKitchen, areaAnswer, shownOffer } from "./screens/NoKitchen";
 import { placeIsServed } from "@goserve/shared-utils";
 import { searchPlaces } from "./lib/geo";
 import { AccountScreen } from "./screens/AccountScreen";
@@ -206,7 +206,18 @@ const CustomerAppContent: React.FC = () => {
   const [here, setHere] = useState<Spot | null>(null);   // story 1608: the phone's last found place; the saved row it is at carries "here"
   const [settingUp, setSettingUp] = useState(false);   // the first Save address: "Finding your kitchen", then the menu
   const [noKitchenAt, setNoKitchenAt] = useState<string | null>(null);
-  const [areaAsk, setAreaAsk] = useState<"idle" | "done">("idle");
+  const [areaAsk, setAreaAsk] = useState<"idle" | "busy" | "done">("idle");
+  // S27b (web App.tsx 371-392): the ask is stored on the server for this pin and point; its offer and its error line.
+  const [areaWhere, setAreaWhere] = useState<{ pin: string; at: Place } | null>(null);
+  const [areaOffer, setAreaOffer] = useState<number | null>(null);
+  const [areaError, setAreaError] = useState<string | null>(null);
+  const tellWhenWeCome = async () => {
+    if (!apiClient.live) { setAreaAsk("done"); return; }   // picture builds: the letter, with the sample offer
+    if (!areaWhere || areaAsk === "busy") return;
+    setAreaAsk("busy"); setAreaError(null);
+    const a = areaAnswer(await liveAddresses.areaRequest(areaWhere.pin, areaWhere.at));
+    setAreaAsk(a.ask); setAreaError(a.error); setAreaOffer(a.offer);
+  };
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [openOrderId, setOpenOrderId] = useState<string | undefined>(undefined);
@@ -403,9 +414,10 @@ const CustomerAppContent: React.FC = () => {
         <NoKitchen
           address={noKitchenAt}
           ask={areaAsk}
-          offerPaise={shownOffer(apiClient.live, null) /* S27-0: no false Rs 100; S27b passes the server's offer */}
+          error={areaError}
+          offerPaise={shownOffer(apiClient.live, areaOffer)}
           onChange={() => { setNoKitchenAt(null); if (!pinMap) setPinMap({ center: mapStart() }); }}
-          onTell={() => setAreaAsk("done") /* ponytail: no "tell me" API in native yet; the ask is not stored */}
+          onTell={() => void tellWhenWeCome()}
         />
       </View>
     );
@@ -424,7 +436,7 @@ const CustomerAppContent: React.FC = () => {
           confirmLabel={pinMap.edit ? "Save changes" : "Confirm & proceed"}
           onBack={() => setPinMap(null)}
           onSearch={(at) => { setPinMap({ ...pinMap, center: at }); setShowDeliverTo(true); }}
-          onUnserved={(words) => { setAreaAsk("idle"); setNoKitchenAt(words); }}
+          onUnserved={(words, at, pin) => { setAreaAsk("idle"); setAreaError(null); setAreaOffer(null); setAreaWhere({ pin, at }); setNoKitchenAt(words); }}   // a new place: a new ask (web 392)
           here={here}
           onSave={saveAddress}
         />

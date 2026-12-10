@@ -43,9 +43,14 @@ export interface NoKitchenProps {
 export const shownOffer = (live: boolean, server: number | null): number | null =>
   live ? (server && server > 0 ? server : null) : 10000;
 
+/** S27b, web App.tsx 383-391 (d7bd130): the screen after the ask. Stored: done, with the server's offer (or none). Refused: idle again,
+ *  with the server's line, so the button can be tapped again. */
+export const areaAnswer = (r: { ok: true; offerPaise: number | null } | { ok: false; line: string }): { ask: "idle" | "done"; error: string | null; offer: number | null } =>
+  r.ok ? { ask: "done", error: null, offer: r.offerPaise } : { ask: "idle", error: r.line, offer: null };
+
 export function NoKitchen({
   address,
-  ask = "idle",
+  ask,
   error = null,
   offerPaise = 10000, // Rs 100 off promise
   onChange,
@@ -54,7 +59,7 @@ export function NoKitchen({
 }: NoKitchenProps) {
   const insets = useSafeAreaInsets();
   const [copied, setCopied] = useState(false);
-  const [isAsking, setIsAsking] = useState(ask === "done");
+  const [isAsking, setIsAsking] = useState(false);   // only when the caller does not say (no ask prop)
 
   const placeName = cardWords(address.trim() || null).name;   // web: the first part of the place, as on the card
   const offText = offerPaise ? `${rs(Math.round(offerPaise / 100))} off` : null;
@@ -94,10 +99,11 @@ export function NoKitchen({
 
   const handleTell = () => {
     onTell?.();
-    setIsAsking(true);
+    if (ask === undefined) setIsAsking(true);
   };
 
-  if (isAsking) {
+  // S27b: with an ask from the caller, the letter shows only once the server stored it (a refusal keeps the button and its line).
+  if (ask === "done" || (ask === undefined && isAsking)) {
     return <FounderNote place={cardWords(address.trim() || null).name} offText={offText} onShare={handleShare} copied={copied} onChange={onChange} />;
   }
 
