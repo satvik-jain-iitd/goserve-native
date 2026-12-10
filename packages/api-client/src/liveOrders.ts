@@ -127,3 +127,15 @@ export function watchEvents(orderId: string, onChange: () => void, c: SupabaseCl
   const channel = c.channel(`arriving-${orderId}`).on("postgres_changes" as never, { event: "INSERT", schema: "public", table: "order_events", filter: `order_id=eq.${orderId}` } as never, onChange).subscribe();
   return () => { void c.removeChannel(channel); };
 }
+
+// ---- the order's minutes (web lib/eta.ts readEta, d7bd1305, story 1015; FND-0178) ----
+// order_tracking carries eta_lo_min, eta_late and eta_floor_min, kept by the database on every status change and rider ping.
+// Never a number the server did not give: no row, or a failed read, is no answer.
+export type Eta = { lo: number | null; late: boolean; at: string; floor?: number | null };
+export type EtaRow = { eta_lo_min: number | null; eta_late: boolean | null; eta_floor_min: number | null; updated_at: string };
+export const etaOf = (r: EtaRow | null): Eta | null =>
+  r ? { lo: r.eta_lo_min ?? null, late: !!r.eta_late, at: r.updated_at, floor: r.eta_floor_min ?? null } : null;
+export async function readEta(orderId: string, c: Pick<SupabaseClient, "from"> = getClient()): Promise<Eta | null> {
+  const { data, error } = await c.from("order_tracking").select("eta_lo_min, eta_late, eta_floor_min, updated_at").eq("order_id", orderId).maybeSingle();
+  return error ? null : etaOf(data as EtaRow | null);
+}
