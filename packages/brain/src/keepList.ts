@@ -1,7 +1,7 @@
 // The keep list: every store that holds a person's data, one rule each (F6).
 // Version 1 copies what the web code does today (origin/main d7bd1305):
 // delete_my_account (20261116110000), otp_purge_v2 (20261124200000, 24 hours),
-// pilot_prune of rider_pings (0040, 30 days). Every rule waits for the lawyer (lawyer "open").
+// pilot_prune of rider_pings (0040, 30 days). K22 to K27 are new stores of the AI plan. Every rule waits for the lawyer (lawyer "open").
 // A change is one edit here plus a version bump; the tests are the check.
 import type { KeepList, KeepOnDelete, KeepRule, KeepSeenIn, KeepWhose } from "./keepRule";
 
@@ -15,6 +15,17 @@ function today(
   return Object.freeze({
     id, store, what, whose, personal: true, purpose, keepDays, onAccountDelete,
     status: "today", lawyer: "open", seenIn, owner: "web", ...extra,
+  } satisfies KeepRule);
+}
+
+// A store this AI plan adds: proposed, not on the server yet. owner = the epic that makes it.
+function proposed(
+  id: string, store: string, owner: string, whose: KeepWhose, purpose: string,
+  keepDays: KeepRule["keepDays"], onAccountDelete: KeepOnDelete, what: string, extra: Partial<KeepRule> = {},
+): KeepRule {
+  return Object.freeze({
+    id, store, what, whose, personal: true, purpose, keepDays, onAccountDelete,
+    status: "proposed", lawyer: "open", seenIn: "new_in_plan", owner, ...extra,
   } satisfies KeepRule);
 }
 
@@ -59,6 +70,12 @@ export const KEEP_LIST_V1: KeepList = Object.freeze({
     today("K19", "session_links", "customer", "P1", UNTIL_DELETE, "delete", "outside_purge", "Links between a phone's session and a login."),
     today("K20", "open_alerts", "customer", "P5", UNTIL_DELETE, "delete", "outside_purge", "Alerts not yet seen."),
     today("K21", "google_drive_feedback", "customer", "P6", UNTIL_DELETE, "keep", "outside_purge", "Feedback pictures and reports outside the database (Google Drive). Deleted by hand on request."),
+    proposed("K22", "decision_lines", "F2", "customer", "P4", UNTIL_DELETE, "delete", "Decision lines of the AI plan, like decision_log today."),
+    proposed("K23", "state_changes", "F1", "rider", "P4", 365, "keep", "Each change of an order's or a rider's state, with its time."),
+    proposed("K24", "shown_times", "F1", "customer", "P4", UNTIL_DELETE, "delete", "The times shown to a customer. They go with the order (on delete cascade)."),
+    proposed("K25", "ride_summaries", "F1-S17", "rider", "P4", 365, "keep", "One summary per ride, with no position in it.", { personal: false }),
+    proposed("K26", "data_health_findings", "F3", "none", "P4", 90, "delete", "Findings of the data health checks.", { personal: false }),
+    proposed("K27", "consent_lines", "F6", "any", "P1", UNTIL_DELETE, "delete", "Each yes or no a person gives to a purpose."),
   ]),
 });
 

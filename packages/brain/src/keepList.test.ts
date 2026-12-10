@@ -38,3 +38,50 @@ test("the list is clean", () => {
 test("nothing is checked yet", () => {
   for (const r of KEEP_LIST_V1.rules) assert.equal(r.lawyer, "open", r.id);
 });
+
+test("decision_lines is like decision_log", () => {
+  const r = keepRuleOf(KEEP_LIST_V1, "decision_lines");
+  assert.equal(r?.purpose, "P4");
+  assert.equal(r?.status, "proposed");
+  assert.equal(r?.onAccountDelete, keepRuleOf(KEEP_LIST_V1, "decision_log")?.onAccountDelete);
+  assert.equal(r?.onAccountDelete, "delete");
+  assert.equal(r?.owner, "F2");
+  assert.equal(r?.seenIn, "new_in_plan");
+});
+
+test("the F1 stores are proposed for learning", () => {
+  for (const s of ["state_changes", "shown_times"]) {
+    const r = keepRuleOf(KEEP_LIST_V1, s);
+    assert.equal(r?.purpose, "P4", s);
+    assert.equal(r?.status, "proposed", s);
+  }
+});
+
+test("a ride summary is not personal and waits for the lawyer", () => {
+  const r = keepRuleOf(KEEP_LIST_V1, "ride_summaries");
+  assert.equal(r?.personal, false);
+  assert.equal(r?.status, "proposed");
+  assert.equal(r?.lawyer, "open");
+});
+
+test("health findings keep 90 days", () => {
+  const r = keepRuleOf(KEEP_LIST_V1, "data_health_findings");
+  assert.equal(r?.keepDays, 90);
+  assert.equal(r?.status, "proposed");
+});
+
+test("consent lines are on the list", () => {
+  const r = keepRuleOf(KEEP_LIST_V1, "consent_lines");
+  assert.equal(r?.whose, "any");
+  assert.equal(r?.purpose, "P1");
+  assert.equal(r?.keepDays, "until_account_delete");
+  assert.equal(r?.onAccountDelete, "delete");
+  assert.equal(r?.status, "proposed");
+  assert.equal(r?.lawyer, "open");
+});
+
+test("the list is still clean, with K01 to K27", () => {
+  assert.deepEqual(keepListProblems(KEEP_LIST_V1), []);
+  assert.equal(KEEP_LIST_V1.rules.length, 27);
+  assert.equal(KEEP_LIST_V1.rules.at(-1)?.id, "K27");
+});
