@@ -2,7 +2,7 @@
 
 Made by `scripts/status.py` from the ledger files. Do not edit by hand.
 
-- **Made:** 10 Dec 2026, at native commit `f6f5dce` on branch `parity/port`
+- **Made:** 10 Dec 2026, at native commit `0e46ec5` on branch `parity/port`
 - **Web reference:** `62d2cf4`   **Native start:** `4db1bc5`   **Port base:** `ac13c7a`
 - **Inventory:** 1134 web items (web commit 62d2cf4e73d738913f5cd27d453782ffecf3b65f)
 
@@ -61,15 +61,15 @@ In build now: SCR-C-AlertsAsk, SCR-C-AreaScreen, SCR-C-CancelSheet, SCR-R-DoorCo
 
 ## Findings
 
-Open: 141. Closed: 10. Superseded: 16.
+Open: 147. Closed: 10. Superseded: 16.
 
 | Severity | S1 | S2 | S3 | S4 |
 |---|---|---|---|---|
-| Open | 52 | 69 | 20 | 0 |
+| Open | 54 | 72 | 21 | 0 |
 
-By cause: UPSTREAM 52, BEHAVIOUR 39, CAPABILITY 33, PLATFORM 6, ORPHAN 3, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
+By cause: UPSTREAM 52, BEHAVIOUR 43, CAPABILITY 34, PLATFORM 6, ORPHAN 4, TOKEN 3, FONT 2, MOTION 1, ASSET 1, LAYOUT 1.
 
-By proof: E3 118, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is code read.)
+By proof: E3 122, E4 10, E1 8, E2 7. (E1 is a phone, E2 is web rendered, E3 is code read.)
 
 ## Native functions
 
@@ -77,7 +77,7 @@ By proof: E3 118, E4 10, E2 7, E1 6. (E1 is a phone, E2 is web rendered, E3 is c
 
 ## Work and checks
 
-Work items: 51 (BUILT 50, VERIFIED 1). Checks on Android: 15.
+Work items: 57 (BUILT 55, VERIFIED 2). Checks on Android: 17.
 
 | Work item | Kind | What | Closes | Stage | Commits | Not checked yet |
 |---|---|---|---|---|---|---|
@@ -132,6 +132,12 @@ Work items: 51 (BUILT 50, VERIFIED 1). Checks on Android: 15.
 | WRK-0049 | capability | packages/native-sms-code: Kotlin, Google's SMS User Consent API (no SMS permission): after each code sent the app listens; Google's sheet asks to allow the one message; its six digits fill the boxes and the user taps Verify, as web; the older code sheet now asks Android's autofill with sms-otp | REQ-03 | BUILT | ca7daff | To try on a phone once the test accounts exist: Continue with mobile, the SMS arrives, Google's sheet, Allow, the boxes fill. |
 | WRK-0050 | rig | android-shots.yml writes the owner's GOOGLE_SERVICES_JSON_BASE64 next to app.json only when it lists the app, and each app's config (apps/withFirebase.js) gives it to prebuild; never kept in git. The owner's prompt reuses web's Firebase project goserve-1b31a (the customer id is already there) and adds kitchen, rider and admin | REQ-03 | BUILT | 8cd5aca | Waits for the owner's Firebase prompt (docs/parity/prompts/firebase-android-apps-prompt.md). |
 | WRK-0051 | feature | Kotlin overlay in native-rider-location (Bubble.kt; setBubble, bubbleAllowed, openBubbleSetting; events onBubbleOpen, onBubbleHidden); rider app feed (lib/bubble.ts) from RiderGate and RiderScreen; the one ask; Me row; rig flow .maestro/rider-bubble with Android's switch set by appops | DEC-29 | BUILT | f6f5dce | Waits for the rider rig run's pictures 54 to 57 and a phone check (Samsung 'Appear on top', Android Go). |
+| WRK-0052 | rig | .github/workflows/phone-builds.yml: a head commit with [phone] builds the four apps for real phones (arm64 and armv7, release, the debug signing key, the test server only) and makes the pre-release phone-<commit>. The first run's release step was refused by GitHub (403: the workflow may not put a tag on that commit), so the tag now sits on main and the notes name the commit. | REQ-13 | BUILT | b53bc1e; 30b58e0 | VER-0016: the four APKs of b53bc1e were checked as files and put on the pre-release by hand. The release step of 30b58e0 is proven by the next [phone] build. No phone has run them yet. |
+| WRK-0053 | rig | android-shots.yml frees room on the runner before the emulator starts. The live runs died because the emulator's data disk did not fit (7373 MB were needed), not because of sound. | REQ-02 | VERIFIED | a770c62 | VER-0017: run 48566749789 booted on the first try. |
+| WRK-0054 | behaviour | Web story 1580: a Sign in button under the line that says the sign-in ended. Web story 619 with the offers off: the first sold-out dish leaves the Bill and the menu opens with it stamped Sold out; the menu is read when the Bill opens and after a sold_out refusal. | FND-0045 | BUILT | 8098c22; c16262c | Tests: BillScreen.test.tsx (firstSoldOut, the button). Not seen on Android yet. |
+| WRK-0055 | capability | packages/native-order-card: OrderPushService takes Firebase's data message first and draws the order card from it (status, minutes, kitchen, line, phones); any other push goes on to Expo's service. Web's GoServeFCMService.java is the model. | FND-0017 | BUILT | e33c7a4 | Not compiled on CI until a customer build runs. Not seen: a real push on a phone. FND-0173 lists two small differences from web. |
+| WRK-0056 | fix | setDutyBubble takes every null out of the state before it crosses to Kotlin (Expo's converter throws on a null inside an object) and writes the error's message if the call still fails. bubble.yaml waits for the bubble, taps it by its own words, waits for Open GoServe and for the app to come back; no step is optional. | FND-0167 | BUILT | 54d5e85; cd0aff0 | Run 48577278720 (caa54a7) is the proof. |
+| WRK-0057 | fix | liveMap.serveAt calls web's serviceability function. Two pure helpers hold web's rules for Confirm (serveAfterLookup, confirmStep). PinMapScreen asks at each rest and on Confirm, and shows web's 'We could not check this place' with Try again. | FND-0168 | BUILT | 68d94cf; 0e46ec5 | The screen's own change (story S11c) and the strict live flow (S12) follow. Proof: a live run that places and cancels an order. |
 
 ## Decisions for the owner
 
@@ -178,9 +184,9 @@ Nothing.
 
 | # | Date | Actor | Hat | Step | Artifact | Owner contact |
 |---|---|---|---|---|---|---|
-| 102 | 2026-12-10 | agent | Builder | Google sign-in on Android: four Android OAuth clients made in the owner's Chrome (Claude in Chrome, with his yes) in Google Cloud project `goserve-512412`, the project of web's Google client: "GoServe native customer/kitchen/rider/admin (test builds)" for `in.goserve.customer`, `.kitchen`, `.rider`, `.admin`, each with the test builds' SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (ids 838054932946-9qi3…, -d2hs…, -1jfh…, -tji4…). The existing clients (web client, "GoServe customer Play", "GoServe customer debug" with SHA-1 85:5F:…:4F:F9) were not touched. Consent screen read only: In production, External, 0 of 100 user cap. A Play release needs Play's signing SHA-1 added later, as for the maps key. Google says new clients can take minutes to hours to work. |
-| 103 | 2026-12-10 | agent | Builder | Web main moved one release past native's pin: #2037 (`62d2cf4` → `d7bd130`). Its app changes ported in `df289be`: the Night ring on a disabled button (story 2031, FND-0164) and the map credit above the details sheet (story 2029, FND-0165); story 2033's settle race cannot happen in native (FND-0166, closed); stories 2009 and 2010 were already in native. The rest of the release is server and tests (the feedback Telegram bell works for native through the same call). The ledger's pictures stay at `62d2cf4` until the next full re-capture. The owner asked that web's improvements keep moving to native: each web release on main is diffed and ported this way. |
-| 104 | 2026-12-10 | owner | Owner | DEC-28: no receipt printer (GoServe does not print slips); dropped from DEC-20's native abilities. The owner asked what the rider bubble does before deciding on it. |
-| 105 | 2026-12-10 | owner, agent | Owner, Designer | DEC-29: the rider bubble is wanted before launch, design first. The design canvas "GoServe rider bubble" (GoServe design system, Day and Night): online, a new trip, on a trip, the trip card, drag down to hide, the card by Night, the rider app's one ask, and the setting in Me. Waits for the owner's yes before the Kotlin overlay is built. |
-| 106 | 2026-12-10 | agent | Reviewer | The rider bubble design audited against the rider app (Android pictures 41 to 53) and the GoServe design system: 13 rider journeys defined, 8 inconsistencies (A1 to A8) and 9 missing states (M1 to M9), Android's rules (the permission's settings list, Android Go cannot have it, Samsung's name), and how it plugs into the place service (DEC-20). Doc "Rider bubble: journeys, audit and integration" (https://claude.ai/artifact/7UfPPEfgZ1qmWW5BCTTLe3). A2 to A7 fixed on the canvas; six decisions wait for the owner. |
-| 107 | 2026-12-10 | agent | Implementer | DEC-30 and WRK-0051: the rider bubble built (f6f5dce). Kotlin overlay Bubble.kt (paper button, pill, square card, drag to the edge, the cross, one buzz) and the module's setBubble, bubbleAllowed, openBubbleSetting; the rider app's feed (lib/bubble.ts, 20 tests), the one ask before the first Go online and the Me row. 444 of 444 tests pass, types clean. The rider rig run photographs the ask (54) and the bubble over the home screen, its card and the way back (55 to 57). FND-0167 (ORPHAN), trace NAT-rider-bubble. |
+| 111 | 2026-12-10 | agent | Implementer, Reviewer | The Bill: the Sign in button under the sign-in line (8098c22) and a sold-out dish leaves the Bill and the menu opens (c16262c). WRK-0054. Reviewed against web d7bd130. | `apps/customer/src/screens/BillScreen.tsx` | none |
+| 112 | 2026-12-10 | agent | Implementer, Reviewer | The order card from a push with the app closed: `OrderPushService` in `native-order-card` (e33c7a4, WRK-0055). FND-0173 lists two small differences from web's Java service. Not compiled on CI yet; no real push seen yet. | `OrderPushService.kt` | none |
+| 113 | 2026-12-10 | agent | Checker, Implementer | The rider bubble was never drawn on the rig: run 48563785337 passed with pictures 55 to 57 showing only the home screen. Cause: a null inside the state makes Expo's converter throw, and a catch hid it. Fix 54d5e85; the flow now fails without the bubble (cd0aff0). WRK-0056. Picture 54 (the ask) differs from the canvas: FND-0169. Pushed as caa54a7; run 48577278720 is the proof. | `packages/native-rider-location/src/index.ts`; `.maestro/rider-bubble/bubble.yaml` | none |
+| 114 | 2026-12-10 | agent | Checker | A closed kitchen app cannot ring: the server sends a kitchen alert by web push only. Native cannot fix this alone, so a prompt for the web repo was written (FND-0151). Nothing in the web repo was changed. | `prompts/web-kitchen-alert-native-prompt.md` (caa54a7) | none |
+| 115 | 2026-12-10 | owner, agent | Owner, Checker | The owner asked if Cowork's list of what is built is true. Answer: mostly, with four corrections: the release page was made by hand, not by the build; 52 of the 141 open findings are S1; the push card and the sold-out dish were built after the phone build; the SMS code cannot fill by itself on the test server, and a closed kitchen app cannot ring. | chat | volunteered |
+| 116 | 2026-12-10 | agent | Checker | VER-0017, the other half: the live run said passed but placed no order. Every step after sign-in was optional. The path stops at the place: FND-0168 (S1), the pin map checks a fixed point in Patna, so the test kitchen's own door in Delhi is 'Not in our area yet'. Fix in work: 68d94cf, 0e46ec5 (WRK-0057), then the screen and a strict flow. New risks R21 to R25. Three alerts differences found by reading: FND-0170, FND-0171, FND-0172. The owner was told not to start his test on the old build. | `parity/android-shots` 5f298c4: `customer/live-latest/commands.json` | none |
