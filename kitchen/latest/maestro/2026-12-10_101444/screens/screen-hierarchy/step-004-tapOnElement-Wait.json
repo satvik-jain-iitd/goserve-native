@@ -361,7 +361,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -379,7 +379,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -475,7 +475,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -493,7 +493,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -589,7 +589,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -607,7 +607,7 @@
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "pr2",
+                                "class" : "sr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -918,7 +918,7 @@
                   "ignoreBoundsFiltering" : "false",
                   "resource-id" : "com.android.systemui:id/status_bar_end_side_content",
                   "clickable" : "false",
-                  "bounds" : "[1058,0][1152,72]",
+                  "bounds" : "[1005,0][1152,72]",
                   "enabled" : "true",
                   "focused" : "false",
                   "checked" : "false",
@@ -932,7 +932,7 @@
                     "ignoreBoundsFiltering" : "false",
                     "resource-id" : "com.android.systemui:id/system_icons",
                     "clickable" : "false",
-                    "bounds" : "[1058,0][1152,72]",
+                    "bounds" : "[1005,0][1152,72]",
                     "enabled" : "true",
                     "focused" : "false",
                     "checked" : "false",
@@ -945,7 +945,7 @@
                     "attributes" : {
                       "ignoreBoundsFiltering" : "false",
                       "clickable" : "false",
-                      "bounds" : "[1058,0][1129,72]",
+                      "bounds" : "[1005,0][1129,72]",
                       "enabled" : "true",
                       "focused" : "false",
                       "checked" : "false",
@@ -955,6 +955,86 @@
                       "important-for-accessibility" : "false"
                     },
                     "children" : [ {
+                      "attributes" : {
+                        "ignoreBoundsFiltering" : "false",
+                        "resource-id" : "com.android.systemui:id/wifi_combo",
+                        "clickable" : "false",
+                        "bounds" : "[1005,3][1058,69]",
+                        "enabled" : "true",
+                        "focused" : "false",
+                        "checked" : "false",
+                        "scrollable" : "false",
+                        "selected" : "false",
+                        "class" : "android.widget.FrameLayout",
+                        "important-for-accessibility" : "false"
+                      },
+                      "children" : [ {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/wifi_group",
+                          "clickable" : "false",
+                          "bounds" : "[1013,3][1058,69]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.LinearLayout",
+                          "important-for-accessibility" : "false"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "ignoreBoundsFiltering" : "false",
+                            "resource-id" : "com.android.systemui:id/wifi_combo",
+                            "clickable" : "false",
+                            "bounds" : "[1013,13][1058,58]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.FrameLayout",
+                            "important-for-accessibility" : "false"
+                          },
+                          "children" : [ {
+                            "attributes" : {
+                              "accessibilityText" : "Wifi signal full.,No internet",
+                              "ignoreBoundsFiltering" : "false",
+                              "resource-id" : "com.android.systemui:id/wifi_signal",
+                              "clickable" : "false",
+                              "bounds" : "[1013,13][1058,58]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.widget.ImageView",
+                              "important-for-accessibility" : "true"
+                            },
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          } ],
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      } ],
+                      "clickable" : false,
+                      "enabled" : true,
+                      "focused" : false,
+                      "checked" : false,
+                      "selected" : false
+                    }, {
                       "attributes" : {
                         "ignoreBoundsFiltering" : "false",
                         "resource-id" : "com.android.systemui:id/wifi_combo",
