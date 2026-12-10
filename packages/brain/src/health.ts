@@ -66,3 +66,7 @@ export function healthFinding(check: string, base: HealthFindingBase, detail: He
   if (base.lineId !== undefined) out.lineId = base.lineId;
   return out;
 }
+
+/** The base of every finding about one order: the params version, its day, its order and its kitchen. */
+export const healthBaseOf = (order: HealthOrder, params: { version: string }): HealthFindingBase =>
+  ({ checkVersion: params.version, day: order.day, orderId: order.orderId, kitchenId: order.kitchenId });
