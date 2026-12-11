@@ -15,6 +15,7 @@ export * from "./forecastDishLines";
 export * from "./forecastSpecialDays";
 export * from "./kitchenItems";
 export * from "./laterSlot";
+export * from "./laterSlotCounts";
 export * from "./lostDemandRefusals";
 export * from "./menuRatings";
 export * from "./menuSales";
