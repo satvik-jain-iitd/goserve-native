@@ -15,7 +15,7 @@ import { PinMapScreen } from "./screens/PinMapScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { BillScreen } from "./screens/BillScreen";
 import { PlacedScreen } from "./screens/PlacedScreen";
-import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
+import { apiClient, googleWebClientId, liveAddresses, liveAuth, liveBrain, liveFeedback, liveMap, liveOrder, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { showOrderCard } from "@goserve/native-order-card";
 import { OrdersScreen, againOffOf, ordersNow, word as orderWord } from "./screens/OrdersScreen";
@@ -438,7 +438,7 @@ const CustomerAppContent: React.FC = () => {
           confirmLabel={pinMap.edit ? "Save changes" : "Confirm & proceed"}
           onBack={() => setPinMap(null)}
           onSearch={(at) => { setPinMap({ ...pinMap, center: at }); setShowDeliverTo(true); }}
-          onUnserved={(words, at, pin) => { setAreaAsk("idle"); setAreaError(null); setAreaOffer(null); setAreaWhere({ pin, at }); setNoKitchenAt(words); }}   // a new place: a new ask (web 392)
+          onUnserved={(words, at, pin) => { setAreaAsk("idle"); setAreaError(null); setAreaOffer(null); setAreaWhere({ pin, at }); setNoKitchenAt(words); if (apiClient.live) void liveBrain.noteLostDemand({ code: "not_served", stage: "look", items: [], kitchenId: null, pin, once: `look:${pin}` }); }}   // a new place: a new ask (web 392)
           here={here}
           onSave={saveAddress}
         />
