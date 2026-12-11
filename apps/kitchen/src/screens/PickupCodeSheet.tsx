@@ -6,6 +6,7 @@
 import React, { useEffect } from "react";
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { PackPhotoStep, type PackPhotoStepProps } from "../brain/PackPhotoStep";
 import { InkCodeBoxes, InkSheet, InkSheetHead, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 
 export const LINES = {
@@ -32,6 +33,8 @@ export interface PickupCodeSheetProps {
   codeLength?: number;
   onFull: (code: string) => void;
   onClose: () => void;
+  /** 12-S13: the packed-bag photo step, under the code. Left out: no step (mode off by default, pack_photo@2). */
+  photo?: PackPhotoStepProps;
 }
 
 /** Web's numbers for this sheet (ui.css 628, 233, 1152 to 1155). */
@@ -46,7 +49,7 @@ export const pickupLayout = ({ color }: InkTokens) =>
     doneP: { ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
   }) as const;
 
-export function PickupCodeSheet({ ticket, short, kind, line, resetKey = 0, codeLength = 6, onFull, onClose }: PickupCodeSheetProps) {
+export function PickupCodeSheet({ ticket, short, kind, line, resetKey = 0, codeLength = 6, onFull, onClose, photo }: PickupCodeSheetProps) {
   const { tokens } = useInk();
   const s = pickupLayout(tokens);
   const lead = sheetLayout(tokens).lead;
@@ -74,6 +77,7 @@ export function PickupCodeSheet({ ticket, short, kind, line, resetKey = 0, codeL
       <InkCodeBoxes length={codeLength} resetKey={resetKey} label="Rider's code"
         disabled={kind === "locked" || kind === "checking"} invalid={kind === "wrong" || kind === "locked"} onFull={onFull} />
       <Text accessibilityRole={line ? "alert" : undefined} style={s.line as TextStyle}>{line ?? ""}</Text>
+      {photo ? <PackPhotoStep {...photo} /> : null}
     </InkSheet>
   );
 }
