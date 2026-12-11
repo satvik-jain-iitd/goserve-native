@@ -18,6 +18,7 @@ export * from "./lostDemandRefusals";
 export * from "./menuRatings";
 export * from "./menuSales";
 export * from "./nextKitchenDemand";
+export * from "./nextKitchenLoad";
 export * from "./nextKitchenPinCentres";
 export * from "./notebook";
 export * from "./notebookOrders";
