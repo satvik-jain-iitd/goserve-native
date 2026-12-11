@@ -38,6 +38,7 @@ export * from "./riskCheck";
 export * from "./riskEnds";
 export * from "./riskSignals";
 export * from "./rosterDay";
+export * from "./saveSeat";
 export * from "./shownTimes";
 export * from "./stateChanges";
 export * from "./stopEvents";
