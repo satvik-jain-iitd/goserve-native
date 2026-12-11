@@ -34,6 +34,7 @@ export * from "./readyTimeHistory";
 export * from "./readyTimeScore";
 export * from "./riderOnlineLines";
 export * from "./riskEnds";
+export * from "./riskSignals";
 export * from "./rosterDay";
 export * from "./shownTimes";
 export * from "./stateChanges";
