@@ -9,9 +9,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
-import { apiClient, liveCodes, liveOrders } from "@goserve/api-client";
+import { apiClient, liveCodes, liveOrders, type liveBrain } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 import { keepRider } from "../lib/riderCard";
+import { RateCardLive, type RateDeps } from "../brain/RateCardLive";
+import { PackPhotoCard } from "../brain/PackPhotoCard";
+import { CancelReasonAsk } from "../brain/CancelReasonRows";
 
 export interface PlacedScreenProps {
   initialAskCancel?: boolean;         // the Cancel order sheet is open (the preview of state cancel-sheet)
@@ -27,6 +30,9 @@ export interface PlacedScreenProps {
   onMenu?: () => void;                // "Order something else" on a declined order
   onFeedback?: () => void;            // "Share feedback" on a finished order
   eta?: liveOrders.Eta | null;        // the server's minutes (live): given, even as null, they are used; left out, the order's own estimate is
+  rate?: RateDeps;
+  packPhotos?: liveBrain.PackPhotoView[] | null;
+  askWhy?: { save?: typeof liveBrain.saveStopReason };   // A2-S18: "Why did you cancel?" on the customer's own cancelled order, at the end. Left out: no ask   // 12-S14: the packed bag, at the end under the slip. Left out, null or none: nothing drawn                    // A5-S27: "How was it?" under the slip of a delivered order. Left out: no card (the live app is unchanged until App passes it)
 }
 
 type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
@@ -214,7 +220,7 @@ export const heardFor = (heard: Heard | null, id: string): { times: Record<strin
   heard?.id === id ? { times: heard.times, arriving: heard.arriving } : { times: null, arriving: false };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
-  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta,
+  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta, rate, packPhotos, askWhy,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -374,6 +380,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
         </InkSlip>
 
         <View style={s.after as ViewStyle}>
+          {delivered && rate !== undefined && <RateCardLive orderId={order.id} hadRider={Boolean(order.riderId || order.riderName)} {...rate} />}
           {mapUrl && (
             <Pressable style={s.riderRow as ViewStyle} onPress={() => open(mapUrl)} accessibilityRole="link" accessibilityLabel="See the rider on Google Maps" testID="rider-map-row">
               <View style={s.riderIcon as ViewStyle}><InkIcon name="map" size={22} color={tokens.color.mdPrimary} /></View>
@@ -433,6 +440,8 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           )}
 
           {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+          <PackPhotoCard photos={packPhotos ?? null} />
+          {gone && askWhy !== undefined && <CancelReasonAsk orderId={order.id} {...askWhy} />}
         </View>
       </ScrollView>
 

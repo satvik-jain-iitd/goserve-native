@@ -12,6 +12,7 @@ import { calculateCartPricing } from "@goserve/validation";
 import { apiClient, liveAuth, liveBrain, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
 import { generateUUID } from "@goserve/shared-utils";
 import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { LaterSlotCard } from "../brain/LaterSlotCard";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
 
@@ -86,6 +87,7 @@ export interface BillViewProps {
   quoted?: boolean;
   /** The delivery fee this app loaded (rupees), shown in the Delivery row until the price comes (story 1775). */
   fee?: number | null;
+  later?: React.ComponentProps<typeof LaterSlotCard> | null;   // 7-S16: the later-slot offer at the end of the page. Left out or null: no card (nothing shows it yet)
   testID?: string;
 }
 
@@ -145,7 +147,7 @@ export const billLayout = ({ color, size, shadow }: InkTokens) =>
 export const BillView: React.FC<BillViewProps> = ({
   lines, pricing, kitchenName, pin, address, far = false, confirmed, onChangePlace, onConfirmPlace, note, onNote, phone, savedPhone, onPhone,
   codeError, onApply, onRemove, door, methods = ["cash", "upi_door"], onDoor, under, soldOut, sending, error, onSignIn, onBack, onPlace, testID = "bill-screen",
-  loading = false, failure = null, onRetry, quoted = true, fee = null,
+  loading = false, failure = null, onRetry, quoted = true, fee = null, later,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -258,6 +260,7 @@ export const BillView: React.FC<BillViewProps> = ({
             {error === liveOrder.SIGN_IN_LINE && onSignIn && <InkButton variant="ghost" label="Sign in" onPress={onSignIn} testID="bill-sign-in" />}
           </View>
         )}
+        {later && <LaterSlotCard {...later} />}
       </ScrollView>
       {!empty && (
         <>

@@ -13,6 +13,7 @@ import { liveCodes, liveOrder, liveStaff, apiClient, realtimeBus } from "@goserv
 import { formatRupees, hhmmDay as hhmm, KITCHEN_HUB } from "@goserve/shared-utils";
 import { RiderGateState } from "./RiderGate";
 import MoneyNotCollectedSheet from "./MoneyNotCollectedSheet";
+import { PlaceNotice, askPlaceFirst, type PlaceNoticeGate } from "../brain/PlaceNotice";
 import { bubbleAllowed, openBubbleSetting, watchBubble, type BubbleAllowed } from "@goserve/native-rider-location";
 import { bubbleAsked, bubbleFeed, bubbleSwitch, markBubbleAsked, saveBubbleSwitch, type BubbleJob } from "../lib/bubble";
 import DoorCodeSheet from "./DoorCodeSheet";
@@ -132,6 +133,8 @@ export interface RiderScreenProps {
   kitchen?: KitchenCard | null;
   supportPhone?: string | null;
   onFeedback?: () => void;
+  /** F6-S15: the place notice before the first Go online. Left out: Go online is as before (nothing reads consent yet). */
+  placeNotice?: PlaceNoticeGate;
   testID?: string;
 }
 
@@ -148,7 +151,7 @@ const DEFAULT_KITCHEN: KitchenCard = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_H
 
 export const RiderScreen: React.FC<RiderScreenProps> = ({
   gate = null, initialOrders, initialTab, initialView, initialPaid, initialTold, pastDays = 7, onRetryPastDays, initialPast = null, methods = DEFAULT_METHODS, qrUrl = null, dropCodeOn = false, pickupCode: givenPick = null,
-  kitchen = DEFAULT_KITCHEN, supportPhone = null, onFeedback, testID = "rider-screen",
+  kitchen = DEFAULT_KITCHEN, supportPhone = null, onFeedback, placeNotice, testID = "rider-screen",
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens, theme } = useInk();
@@ -365,7 +368,13 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   useEffect(() => watchBubble({ open: () => { setTab("job"); setPast(null); } }), []);
   const flipBubble = (v: boolean) => { saveBubbleSwitch(appStore(), v); bubbleFeed.switchOn(v); setBubbleOn(v); };
   /** Go online; the first time on an Android phone that can have it, the one ask comes first (board "the one ask"). */
+  const [placeAsk, setPlaceAsk] = useState(false);
   const goOnline = () => {
+    if (!gate) return;
+    if (askPlaceFirst(placeNotice)) { setPlaceAsk(true); return; }   // F6-S15: the notice comes first, once
+    onlineNow();
+  };
+  const onlineNow = () => {
     if (!gate) return;
     if (Platform.OS === "android" && bubbleOn && allow === "no" && !bubbleAsked(appStore())) { setBubbleAsk(true); return; }
     void gate.flipOnline();
@@ -765,6 +774,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
 
       <InkTabs current={tab} onPick={setTab} tabs={tabs} />
 
+      {placeNotice && placeAsk && <PlaceNotice items={placeNotice.items} onLater={() => setPlaceAsk(false)} onYes={() => { setPlaceAsk(false); placeNotice.onYes(); onlineNow(); }} />}
       <InkSheet label="Still at the door?" visible={!!asked} onClose={() => setDoorAsk(null)} testID="door-ask">
         <InkSheetHead title={doorAsk ? `You are ${doorAsk.text} away. Still at the door?` : ""} onClose={() => setDoorAsk(null)} />
         <View style={L.pair}>   {/* rule 29: two opposite answers, half the width each, forward (Yes) on the right */}
