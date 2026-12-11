@@ -9,10 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
-import { apiClient, liveCodes, liveOrders } from "@goserve/api-client";
+import { apiClient, liveCodes, liveOrders, type liveBrain } from "@goserve/api-client";
 import { CancelSheet } from "./CancelSheet";
 import { keepRider } from "../lib/riderCard";
 import { RateCardLive, type RateDeps } from "../brain/RateCardLive";
+import { PackPhotoCard } from "../brain/PackPhotoCard";
 
 export interface PlacedScreenProps {
   initialAskCancel?: boolean;         // the Cancel order sheet is open (the preview of state cancel-sheet)
@@ -28,7 +29,8 @@ export interface PlacedScreenProps {
   onMenu?: () => void;                // "Order something else" on a declined order
   onFeedback?: () => void;            // "Share feedback" on a finished order
   eta?: liveOrders.Eta | null;        // the server's minutes (live): given, even as null, they are used; left out, the order's own estimate is
-  rate?: RateDeps;                    // A5-S27: "How was it?" under the slip of a delivered order. Left out: no card (the live app is unchanged until App passes it)
+  rate?: RateDeps;
+  packPhotos?: liveBrain.PackPhotoView[] | null;   // 12-S14: the packed bag, at the end under the slip. Left out, null or none: nothing drawn                    // A5-S27: "How was it?" under the slip of a delivered order. Left out: no card (the live app is unchanged until App passes it)
 }
 
 type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
@@ -216,7 +218,7 @@ export const heardFor = (heard: Heard | null, id: string): { times: Record<strin
   heard?.id === id ? { times: heard.times, arriving: heard.arriving } : { times: null, arriving: false };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
-  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta, rate,
+  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta, rate, packPhotos,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -436,6 +438,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           )}
 
           {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+          <PackPhotoCard photos={packPhotos ?? null} />
         </View>
       </ScrollView>
 
