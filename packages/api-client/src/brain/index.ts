@@ -16,6 +16,7 @@ export * from "./laterSlot";
 export * from "./lostDemandRefusals";
 export * from "./menuRatings";
 export * from "./menuSales";
+export * from "./nextKitchenDemand";
 export * from "./nextKitchenPinCentres";
 export * from "./notebook";
 export * from "./notebookOrders";
