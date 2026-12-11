@@ -5,12 +5,19 @@ import React from "react";
 import { ScrollView, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { useInk } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
+import { SeatRows } from "../brain/SeatRows";
+import type { SeatWordsRow } from "../brain/seatWords";
+import { SeatSheet, type SeatSheetProps } from "../brain/SeatOnOffSheet";
 
 export interface AdminDecisionsProps {
   testID?: string;
+  /** F4-S21: who decides each choice here (seatRowsOf), under the Rules row. Left out or null: the screen is as today. */
+  seats?: SeatWordsRow[] | null;
+  /** F4-S22: the turn-on and turn-off sheet for one seat, open while given. Left out: no sheet. */
+  seatSheet?: SeatSheetProps;
 }
 
-export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions" }) => {
+export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions", seats, seatSheet }) => {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const c = tokens.color;
@@ -29,6 +36,8 @@ export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-
           </View>
         </View>
       </View>
+      {seats ? <SeatRows rows={seats} /> : null}
+      {seatSheet ? <SeatSheet {...seatSheet} /> : null}
     </ScrollView>
   );
 };
