@@ -18,6 +18,8 @@
 --   is_my_kitchen(uuid), false for null: app/supabase/migrations/0011_kitchen_staff.sql:14-17.
 
 insert into storage.buckets (id, name, public) values ('pack', 'pack', false) on conflict (id) do nothing;
+-- At most 3 MB a photo, the same as maxBytes in packPhoto.params.ts (owner, 12 Dec 2026).
+update storage.buckets set file_size_limit = 3000000 where id = 'pack';
 
 do $$ begin
   if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'pack_kitchen_insert') then
