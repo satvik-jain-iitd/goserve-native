@@ -48,3 +48,13 @@ The developer found these while building. The lead fixes the cards after the rev
 | 2026-12-11 | 3-S16 | (none) | minConfidence 0: the p80 gives no confidence. | 1681245 |
 | 2026-12-11 | F5-S08 | (none) | judged 0 with same + differ above 0 counts as a choice. | 1681245 |
 | 2026-12-11 | 5-S04 | (none) | Reuses smallRatio with another meaning; rename later. | 1681245 |
+| 2026-12-12 | 10-S17, 10-S24 | copy the inline readEta fake | Tests use the shared fakeDb; `asked` holds `select <cols>`. | f353fc3, 96a692d |
+| 2026-12-12 | 12-S20 | an unknown word is null | Also null unless ok is true; the caller falls back to the default off (pack_photo@2). | 35dcbf7 |
+| 2026-12-12 | 12-S11 | (none) | by_user is never sent (server default auth.uid()). A path with no body, or an upload over 3 MB, answers reason upload. | 4fc4959 |
+| 2026-12-12 | 12-S12 | a failed link drops only that photo | A link call that throws also drops only that photo. | d537491 |
+| 2026-12-12 | 7-S15 | (none) | gs_nudge_day goes up whenever a line is made, in watch mode too. A day-limit refusal returns no reason word. apps/customer gets @goserve/brain (package.json + lock). | e93f22e |
+| 2026-12-12 | A5-S14 | (none) | kitchen_week_ratings_v1 is admin only; a kitchen login gets null. Owner, 12 Dec 2026: right, only the admin sees the week ratings for now. | 811524c |
+| 2026-12-12 | A1-S12, A1-S14 | client default getClient() as argument | getClient() is called inside the try, so a missing server gives null, never a rejected promise (the screens call with void). | e783450, 26a47e5 |
+| 2026-12-12 | A1-S15, A1-S24, 9-S13 | wiring | HomeScreen (closed box), BillScreen (refused bill or order) and App.tsx onUnserved each call liveBrain.noteLostDemand with void. Nothing on screen changes. | a7edd32, c6fc78d, 97a65d7 |
+| 2026-12-12 | F4-S20 | (none) | ok false with no error gives why not_saved; only PGRST202 or a throw give null. Error words matched with includes. | 90298f5 |
+| 2026-12-12 | A1-S16 | run git fetch first | Checked against d7bd130 without fetch; fetch and re-check before the web work starts. | ce3c421 |
