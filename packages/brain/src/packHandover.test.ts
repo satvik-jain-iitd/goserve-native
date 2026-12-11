@@ -29,10 +29,11 @@ test("must needs a fresh photo", () => {
   assert.equal(packHandover(seen({ mode: "must", check: "ok" }), P).chose.answer, "go");
 });
 
-test("no setting means ask", () => {
+test("no setting means off (owner, 11 Dec 2026: the photo is optional, no step by default)", () => {
   for (const mode of [null, "auto" as never]) {
     const r = packHandover(seen({ mode }), P);
-    assert.equal(r.chose.mode, "ask");
-    assert.equal(r.ruleVersion, "pack_photo@1");
+    assert.equal(r.chose.mode, "off");
+    assert.equal(r.chose.showStep, false);
+    assert.equal(r.ruleVersion, "pack_photo@2");
   }
 });

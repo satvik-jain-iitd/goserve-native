@@ -7,11 +7,11 @@ export type PackPhotoMode = "off" | "ask" | "must";
 export type PackPhotoParams = Params & Readonly<{ freshMinutes: number; minWidth: number; maxBytes: number; defaultMode: PackPhotoMode; minBags: number; maxBags: number }>;
 
 export const PACK_PHOTO_PARAMS: PackPhotoParams = Object.freeze({
-  version: "pack_photo@1",
+  version: "pack_photo@2",
   freshMinutes: 10,     // the planner's 10 minutes: an older photo is not of this handover
   minWidth: 640,        // narrower than 640 px and the bag cannot be read
   maxBytes: 3_000_000,  // 3 MB: a phone upload on slow data
-  defaultMode: "ask",   // a kitchen with no mode set is asked, never forced
+  defaultMode: "off",   // owner, 11 Dec 2026: the photo is optional; no step unless an admin sets ask or must (@1 was ask)
   minBags: 1,
   maxBags: 10,          // as packPathOf's photo number cap (12-S02)
 });

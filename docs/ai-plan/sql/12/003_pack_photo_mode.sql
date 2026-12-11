@@ -6,7 +6,7 @@
 -- Value: { mode, by (user id), at (time), note (the owner's yes) }. Ids and words only. No personal data.
 -- 'must' is only ever on where the owner said yes: 'must' with a blank note is refused (needs_owner_yes).
 -- Who reads: get_pack_photo_mode_v1, the kitchen's own staff and admins. Answer { ok, mode }; mode is null when no row.
---   The app then uses defaultMode 'ask' (packages/brain/src/packPhoto.params.ts:14, story 12-S16).
+--   The app then uses defaultMode 'off' (packages/brain/src/packPhoto.params.ts:14, story 12-S16; owner, 11 Dec 2026).
 -- Who writes: set_pack_photo_mode_v1, admins only. Answer { ok, version }.
 --   Until a screen exists, the web session calls it after the owner's yes.
 -- Web refs (platform_backend origin/main d7bd1305):
