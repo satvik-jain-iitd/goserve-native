@@ -1,6 +1,7 @@
 export * from "./briefInputs";
 export * from "./briefReaders";
 export * from "./candidatePlaces";
+export * from "./consentLines";
 export * from "./cookCardSave";
 export * from "./cookSetup";
 export * from "./dataHealth";
