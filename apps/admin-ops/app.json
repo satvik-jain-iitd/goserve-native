@@ -3,7 +3,7 @@
     "name": "GoServe Control Tower",
     "slug": "goserve-admin",
     "version": "1.0.0",
-    "orientation": "default",
+    "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
@@ -17,7 +17,8 @@
     },
     "ios": {
       "bundleIdentifier": "in.goserve.admin",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "requireFullScreen": true
     },
     "platforms": [
       "ios",

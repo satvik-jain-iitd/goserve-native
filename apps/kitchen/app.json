@@ -3,7 +3,7 @@
     "name": "GoServe Kitchen KDS",
     "slug": "goserve-kitchen",
     "version": "1.0.0",
-    "orientation": "default",
+    "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
@@ -17,7 +17,8 @@
     },
     "ios": {
       "bundleIdentifier": "in.goserve.kitchen",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "requireFullScreen": true
     },
     "platforms": [
       "ios",
