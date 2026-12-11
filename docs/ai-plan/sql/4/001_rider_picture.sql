@@ -88,6 +88,9 @@ grant execute on function rider_picture_v1(uuid, text) to service_role;
 -- save_decision_line_v1(p_line jsonb) is F2-S23 (docs/ai-plan/sql/F2/002_save_decision_line_v1.sql). It returns null for a bad line.
 -- If F2-S23 is not applied yet, the same fields go straight into decision_lines (F2-S16) with one insert.
 -- The picture goes into decision_lines.seen. The pick is saved as a who code, never the raw rider id.
+-- WARNING (lead, 12 Dec): do NOT add the call below while F2-S17 (F2/003_rider_choice_version.sql) is applied.
+-- Its trigger already saves one rider_choice line per pick, so this call would save a second line for the
+-- same pick. Keep one line: put rider_picture_v1(order, 'ready') into the seen of F2-S17's line instead.
 --
 --   perform save_decision_line_v1(jsonb_build_object(
 --     'id', 'rider_choice:' || v_order.id::text || ':' || extract(epoch from now())::bigint::text,
