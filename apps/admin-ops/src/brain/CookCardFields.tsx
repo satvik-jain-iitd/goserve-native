@@ -20,6 +20,12 @@ export const cookCardTextOf = (c: CookCard | null): CookCardText => ({
 
 /** checkCookCard's words name the field first; the one about holding belongs to Hold time. */
 const fieldOf = (problem: string): NumberField => NUMBERS.find((f) => problem.startsWith(f)) ?? "holdMin";
+/** The words sit under their own box, so the field name goes; another field is named by its label. "portionsPerBatch must be 1 or more" -> "Must be 1 or more". */
+const plainWords = (problem: string): string => {
+  let w = problem;
+  for (const f of NUMBERS) w = w.startsWith(`${f} `) ? w.slice(f.length + 1) : w.replaceAll(f, LABEL[f].toLowerCase());
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
 const num = (t: string) => (t.trim() === "" ? null : Number(t));
 
 /** A bad card sends nothing and puts each problem at its field; a good one is saved once. Never throws past onSave. */
@@ -27,7 +33,7 @@ export async function saveCookCardText(dish: { id: string; name: string }, t: Co
   const batch = t.mode === "batch";
   const card = { dishId: dish.id, dishName: dish.name, mode: t.mode, ...Object.fromEntries(NUMBERS.map((f) => [f, batch ? num(t[f]) : null])) } as CookCard;
   const problems: CookCardProblems = {};
-  for (const p of checkCookCard(card)) problems[fieldOf(p)] ??= p;
+  for (const p of checkCookCard(card)) problems[fieldOf(p)] ??= plainWords(p);
   if (Object.keys(problems).length) return { problems, error: null };
   return { problems, error: await onSave(card) };
 }
