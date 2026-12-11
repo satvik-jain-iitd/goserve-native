@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { liveBrain } from "@goserve/api-client";
 import { RateCard } from "./RateCard";
 import { TagRow } from "./TagRow";
+import { DishThumbs, sendThumb, type Dish } from "./DishThumbs";
 import { rateRowSaver, type RateRowState } from "./rateRow";
 
 type Field = "food" | "rider";
@@ -14,7 +15,7 @@ type SaveStars = (orderId: string, field: Field, score: number) => Promise<boole
 type SaveTags = (orderId: string, field: Field, tags: readonly string[]) => Promise<true | null | { refused: string }>;
 export type RateStart = { food: number | null; rider: number | null; hasRider: boolean; foodTags: string[]; riderTags: string[]; loadFailed: boolean };
 /** What the order page passes: the api-client functions by default; a test or a preview passes fakes or a start. */
-export type RateDeps = { read?: Read; saveStars?: SaveStars; saveTags?: SaveTags; start?: RateStart };
+export type RateDeps = { read?: Read; saveStars?: SaveStars; saveTags?: SaveTags; start?: RateStart; dishes?: Dish[]; saveThumbs?: typeof liveBrain.saveDishThumbs };
 
 /** The read, never a rejection: null or a throw is a failed read. */
 export async function loadRate(orderId: string, hadRider: boolean, read: Read = liveBrain.readMyRatingTags): Promise<RateStart> {
@@ -40,7 +41,8 @@ export function RateCardLive({ orderId, hadRider, read, start, ...saves }: { ord
   return <RateCardFrom orderId={orderId} start={got} {...saves} />;
 }
 
-export function RateCardFrom({ orderId, start, saveStars = liveBrain.saveMyRating, saveTags }: { orderId: string; start: RateStart; saveStars?: SaveStars; saveTags?: SaveTags }) {
+/** 11-S17: `dishes` adds a thumbs row per dish after the stars; left out (or empty), no dish rows. */
+export function RateCardFrom({ orderId, start, saveStars = liveBrain.saveMyRating, saveTags, dishes = [], saveThumbs }: { orderId: string; start: RateStart } & Omit<RateDeps, "read" | "start">) {
   // Saved stars show from the start; `saved: null` keeps the head empty until a tap, as web (its rows fill only on a tap).
   const [rows, setRows] = useState<Partial<Record<Field, RateRowState>>>(() => ({
     food: { shown: start.food, saved: null, busy: false, failed: false },
@@ -48,6 +50,11 @@ export function RateCardFrom({ orderId, start, saveStars = liveBrain.saveMyRatin
   }));
   const [tags, setTags] = useState<Record<Field, string[]>>({ food: start.foodTags, rider: start.riderTags });
   const [tagFailed, setTagFailed] = useState(false);
+  const [thumbs, setThumbs] = useState<Record<string, boolean>>({});
+  const pickThumb = (dishId: string, liked: boolean | null) => {
+    setThumbs((t) => { const n = { ...t }; if (liked === null) delete n[dishId]; else n[dishId] = liked; return n; });
+    void sendThumb(orderId, dishId, liked, saveThumbs);
+  };
   const savers = useRef<Partial<Record<Field, ReturnType<typeof rateRowSaver>>>>({});
   const saverOf = (f: Field) => (savers.current[f] ??= rateRowSaver(f, start[f], (x, n) => saveStars(orderId, x, n), (s) => setRows((r) => ({ ...r, [f]: s }))));
   const toggle = (f: Field) => (next: string[]) => {
@@ -58,6 +65,7 @@ export function RateCardFrom({ orderId, start, saveStars = liveBrain.saveMyRatin
   const fields: Field[] = start.hasRider ? ["food", "rider"] : ["food"];
   return (
     <RateCard hasRider={start.hasRider} rows={rows} loadFailed={start.loadFailed} tagFailed={tagFailed} onTap={(f, n) => saverOf(f).tap(n)}>
+      <DishThumbs dishes={dishes} picks={thumbs} onPick={pickThumb} />
       {fields.map((f) => <TagRow key={f} field={f} score={rows[f]?.shown ?? null} picked={tags[f]} onToggle={toggle(f)} />)}
     </RateCard>
   );
