@@ -5,6 +5,7 @@
 --   004_promise_line.sql (F2-S18). The outcome fill (F2's 006_outcome_fill.sql) is not needed: delivered_at is read from orders.
 -- Run as an admin (decision_lines is admin read only, F2-S16) or in the SQL editor of the test server.
 -- Set the psql variables first: kitchen_id, since (the time the 5 test orders began), from_day and to_day (India days, both inside).
+-- How to run: psql -v kitchen_id=<uuid> -v since=<time> -v from_day=<day> -v to_day=<day> -f this file. `supabase db query` cannot read psql variables: there, replace the four values by hand.
 -- Personal data (F6): ids, times and minutes only. No name, phone, address, drop point, lat or lng is read.
 -- The scorecard is the SQL twin of promiseScore (packages/brain/src/promiseScore.ts, 3-S07) on the replay columns of
 --   promiseReplay (3-S08): n delivered, onTimeShare (took <= promised), meanEarlyMin (mean of max(0, promised - took)),
