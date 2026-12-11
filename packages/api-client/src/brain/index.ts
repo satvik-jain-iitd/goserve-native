@@ -31,6 +31,7 @@ export * from "./readyTimeScore";
 export * from "./riderOnlineLines";
 export * from "./riskEnds";
 export * from "./rosterDay";
+export * from "./savePackPhoto";
 export * from "./shownTimes";
 export * from "./stateChanges";
 export * from "./stockBook";
