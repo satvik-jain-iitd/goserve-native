@@ -102,7 +102,7 @@
       "title": "The numbers of the photo step, in one versioned file",
       "story": "As the owner, I want every number of the photo step and the seal check in one versioned file, so that a change is one small diff I can undo.",
       "acceptance": [
-        "Given PACK_PHOTO_PARAMS, when it is read, then it is `{ version: 'pack_photo@1', freshMinutes: 10, minWidth: 640, maxBytes: 3000000, defaultMode: 'ask', minBags: 1, maxBags: 10 }`.",
+        "Given PACK_PHOTO_PARAMS, when it is read, then it is `{ version: 'pack_photo@2', freshMinutes: 10, minWidth: 640, maxBytes: 3000000, defaultMode: 'off', minBags: 1, maxBags: 10 }`.",
         "Given PACK_SEAL_PARAMS, when it is read, then it is `{ version: 'pack_seal@1', maxMs: 4000, minConfidence: 0.6, costCapUsd: 0.0006, floor: 0.9 }`.",
         "Given either object, when its version is checked, then it matches `/^[a-z][a-z0-9_]*@[0-9]+$/` and the object is frozen."
       ],
@@ -725,7 +725,7 @@
       "story": "As kitchen staff, I want the app to know my kitchen's photo mode, so that the pickup sheet shows the right step.",
       "acceptance": [
         "Given a fake rpc that answers `{ ok: true, mode: 'must' }` for kitchen `k-1`, when the mode is read, then it is `must`, and the call was `get_pack_photo_mode_v1` with `{ p_kitchen: 'k-1' }`.",
-        "Given an answer with the mode `auto`, when the mode is read, then it is `null`, so the default `ask` of 12-S04 is used.",
+        "Given an answer with the mode `auto`, when the mode is read, then it is `null`, so the default `off` of 12-S04 is used (owner, 11 Dec 2026: the photo is optional).",
         "Given a fake client that says the function does not exist, or that throws, when the mode is read, then the answer is `null`."
       ],
       "size": "XS",

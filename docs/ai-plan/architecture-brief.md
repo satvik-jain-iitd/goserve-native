@@ -26,6 +26,7 @@ Each page is one epic. Each epic is cut into small stories.
 6. Planners and architects write only inside `docs/ai-plan/`. They do not commit, push, or switch branch.
 7. A person's data: addresses, phone numbers and rider positions are personal. A story that keeps or joins them names F6.
 8. No web search carries the product's name or the owner's name.
+9. Options, not friction (owner, 11 Dec 2026, for every similar decision). A new extra step for staff or customers (a photo, a check, a tap, a form) is an option that starts off. The app never blocks the work by default. Stronger modes (ask, must) stay in the code, and only an admin turns them on per kitchen. The process makes people do it, not the technology. Example: the packed-bag photo (epic 12) has the default `off`.
 
 ## 3. Story rules
 
