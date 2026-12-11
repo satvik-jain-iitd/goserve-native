@@ -16,6 +16,8 @@ import { PickupCodeSheet, LINES, PickupAnswer, PickupKind } from "./PickupCodeSh
 import { KitchenGateState } from "./KitchenGate";
 import { ForecastStrip, type ForecastRow } from "../brain/ForecastStrip";
 import { BuyListPart, type BuyListPartRow } from "../brain/BuyListPart";
+import { CountTodayRow } from "../brain/CountTodayRow";
+import type { WasteLine } from "@goserve/brain";
 
 export type KitchenTab = "new" | "cooking" | "kitchen";
 
@@ -128,6 +130,10 @@ export interface KitchenScreenProps {
   forecast?: readonly ForecastRow[] | null;
   /** 10-S18: tomorrow's buy list, at the bottom of Today. Left out or null (no read): nothing. */
   buyList?: BuyListPartRow[] | null;
+  /** 6-S24: today's count lines for the "Count today's leftovers" row, the last part of Today. Left out or null (no table): no row. */
+  countLast?: WasteLine[] | null;
+  /** 6-S24: opens the count sheet (6-S23). */
+  onCount?: () => void;
   /** Web's `pickup_code_on` switch: "Enter code" shows on a Ready ticket with a rider only while it is on. Off by default, as on web. */
   pickupCodeOn?: boolean;
   /** Checks the rider's code and, when right, moves the order On the way (web: kitchenHandover). */
@@ -154,7 +160,7 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, countLast, onCount, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
   const styles = useKitchenStyles();
   const { tokens } = useInk();
   const sheetLook = sheetLayout(tokens);
@@ -458,6 +464,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
               </Pressable>
               {forecast !== undefined && <ForecastStrip rows={forecast} />}
               <BuyListPart rows={buyList ?? null} />
+              <CountTodayRow last={countLast ?? null} onCount={onCount ?? (() => {})} />
             </>
           ) : <Text style={styles.noGate}>The open switch and the dishes are on the kitchen app, after a Google sign-in.</Text>}
         </ScrollView>
