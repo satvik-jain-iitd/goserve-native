@@ -13,6 +13,7 @@ export * from "./dishThumbs";
 export * from "./doorRows";
 export * from "./forecastDishLines";
 export * from "./forecastSpecialDays";
+export * from "./kitchenItems";
 export * from "./laterSlot";
 export * from "./lostDemandRefusals";
 export * from "./menuRatings";
