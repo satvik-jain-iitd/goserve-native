@@ -8,8 +8,9 @@ import { adminLayout } from "./adminLayout";
 import type { Order } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
 import { apiClient, realtimeBus } from "@goserve/api-client";
-import type { RiskChose } from "@goserve/brain";
+import type { RiskChose, StopCode, StopLine } from "@goserve/brain";
 import { RiskRow } from "../brain/RiskRow";
+import { StopReasonFix } from "../brain/StopReasonFix";
 
 import { webStatus, type WebStatus } from "@goserve/domain-models";
 export { webStatus, type WebStatus };
@@ -47,10 +48,12 @@ export interface AdminOrdersProps {
   initialOrders?: Order[];
   /** A6-S14: the open order's shadow risk, a row under the bill. Left out, null or low: no row (nothing reads it yet). */
   risk?: RiskChose | null;
+  /** A2-S21: the open cancelled order's stop line and the owner's fix save, at the end of the page. Left out: nothing (no live save yet). */
+  stopFix?: { line: StopLine; onSave(code: StopCode): Promise<void> };
   testID?: string;
 }
 
-export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, risk, testID = "admin-orders" }) => {
+export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, risk, stopFix, testID = "admin-orders" }) => {
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [line, setLine] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -162,6 +165,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
               </View>
             </View>
           )}
+          {st === "cancelled" && stopFix?.line.orderId === o.id && <StopReasonFix line={stopFix.line} onSave={stopFix.onSave} />}
           {cancelling && (
             <View style={a.pad as ViewStyle}>
               <InkField label="Reason"><InkInput value={reason} onChangeText={setReason} accessibilityLabel="Reason" testID="admin-cancel-reason" /></InkField>
