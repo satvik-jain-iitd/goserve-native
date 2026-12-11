@@ -33,6 +33,7 @@ export * from "./ratings";
 export * from "./readyTimeHistory";
 export * from "./readyTimeScore";
 export * from "./riderOnlineLines";
+export * from "./riskCheck";
 export * from "./riskEnds";
 export * from "./riskSignals";
 export * from "./rosterDay";
