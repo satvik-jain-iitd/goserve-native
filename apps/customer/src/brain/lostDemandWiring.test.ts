@@ -20,3 +20,15 @@ test("the Tell me tap notes one ask and keeps its words", () => {
 test("an open kitchen notes nothing", () => {
   assert.match(home, /if \(closed && watchId\)[^\n]*noteLostDemand/);
 });
+
+const bill = readFileSync(join(__dirname, "..", "screens", "BillScreen.tsx"), "utf8");
+
+test("the Bill notes a refused bill", () => {
+  assert.match(bill, /noteLostDemand\(\{[^}]*stage: "bill"/);
+});
+
+test("the Bill notes a refused order before the error line", () => {
+  const at = bill.search(/noteLostDemand\(\{[^}]*stage: "place"/);
+  assert.ok(at > 0);
+  assert.ok(at < bill.indexOf("setError(e instanceof Error"));
+});

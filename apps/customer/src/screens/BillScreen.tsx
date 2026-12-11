@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PricingBreakdown } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
 import { calculateCartPricing } from "@goserve/validation";
-import { apiClient, liveAuth, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
+import { apiClient, liveAuth, liveBrain, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
 import { generateUUID } from "@goserve/shared-utils";
 import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { useCart } from "../state/CartContext";
@@ -324,6 +324,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
     void apiClient.quote(items, couponCode).then((q) => {
       if (n !== asked.current) return;
       if (!q.ok && q.error === "coupon_invalid") { setCodeError(codeLine(q.message)); setCouponCode(undefined); return; }   // the next ask goes with no code
+      if (!q.ok && q.failure === "server") void liveBrain.noteLostDemand({ code: q.error, stage: "bill", items, kitchenId: apiClient.watchedKitchen(), pin: address.pincode ?? null });   // A1-S24: a refused bill leaves a line
       setQuote(q);
     });
   };
@@ -364,6 +365,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
         clearCart();
         onOrderPlaced();
       } catch (e) {
+        if (e instanceof liveOrder.PlaceError) void liveBrain.noteLostDemand({ code: e.code, stage: "place", items, kitchenId: apiClient.watchedKitchen(), pin: address.pincode ?? null });   // A1-S24: a refused order leaves a line
         if (e instanceof liveOrder.PlaceError && e.code === "sold_out") setMenuRead((n) => n + 1);   // story 619: read the menu again; the sold-out dish leaves the bag
         if (e instanceof liveOrder.PriceChanged) { setQuote({ ok: true, pricing: quoteToPricing(e.quote), paise: e.quote.to_pay_paise }); void apiClient.loadFee().then(setFee); }   // story 1775: the Bill shows the new To pay
         if (e instanceof liveOrder.PlaceError && e.code === "point_required") { (onChangeAddress ?? onBack)(); return; }   // story 1528: set the place on the map again
