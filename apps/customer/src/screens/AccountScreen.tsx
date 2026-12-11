@@ -7,6 +7,7 @@ import { View, Text, ScrollView, Pressable, Image, type TextStyle, type ViewStyl
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkButton, InkField, InkIcon, InkInput, InkSheet, InkSheetTitle, InkSwitch, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import SignIn from "./SignIn";
+import { ConsentNotice } from "../brain/ConsentNotice";
 
 export type Look = "day" | "night";
 
@@ -25,6 +26,8 @@ export interface AccountScreenProps {
   onPrivacy: () => void; onTerms: () => void;
   look?: Look; onLook?: (t: Look) => void;
   build?: string;
+  /** F6-S14: what we keep and the yes or no switches (draft words), after the sign-out card. Left out: not shown. */
+  privacy?: Omit<React.ComponentProps<typeof ConsentNotice>, "onDone">;
 }
 
 export const buildLabel = (build: string | undefined): string => `Build ${build && build !== "dev" ? build.slice(0, 7) : "dev"}`;
@@ -97,7 +100,7 @@ export const accountLayout = ({ color, size }: InkTokens) =>
 export const AccountScreen: React.FC<AccountScreenProps> = ({
   name, phone, address, photo, email, onName, onPhone, alerts, onAlerts, alertsError, live, onForget, onDeleteAccount,
   onMenu, onAddresses, onOrders, signedInName, signInError, onContinueWithGoogle, onSignOut, onFeedback, onPrivacy, onTerms,
-  look: lookProp, onLook, build,
+  look: lookProp, onLook, build, privacy,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens, pinTheme } = useInk();
@@ -218,6 +221,8 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
             <Pressable testID="sign-out" accessibilityRole="button" onPress={() => setSigningOut(true)} style={s.row as ViewStyle}><Text style={[s.rowText, s.riskyText]}>Sign out of this phone</Text></Pressable>
             <Pressable testID="delete-account" accessibilityRole="button" onPress={() => setDeleting({ busy: false, error: null })} style={s.row as ViewStyle}><Text style={[s.rowText, s.riskyText]}>Delete my account</Text></Pressable>
           </View>
+
+          {privacy && <ConsentNotice {...privacy} />}
 
           <View style={s.legal as ViewStyle}>
             <Text testID="privacy" accessibilityRole="link" onPress={onPrivacy} style={[s.legalText as TextStyle, s.legalLink]}>Privacy</Text>
