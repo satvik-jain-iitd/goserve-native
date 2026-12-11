@@ -72,7 +72,9 @@ revoke all on kitchen_purchases from public, anon, authenticated;
 grant select, insert on kitchen_purchases to authenticated;
 drop policy if exists kitchen_purchases_staff_insert on kitchen_purchases;
 create policy kitchen_purchases_staff_insert on kitchen_purchases for insert to authenticated
-  with check (is_my_kitchen(kitchen_id) and typed_by = auth.uid());
+  with check (is_my_kitchen(kitchen_id) and typed_by = auth.uid()
+    -- the vendor must be a vendor of the same kitchen
+    and exists (select 1 from kitchen_vendors v where v.id = vendor_id and v.kitchen_id = kitchen_purchases.kitchen_id));
 drop policy if exists kitchen_purchases_read on kitchen_purchases;
 create policy kitchen_purchases_read on kitchen_purchases for select to authenticated
   using (is_my_kitchen(kitchen_id) or is_admin());
