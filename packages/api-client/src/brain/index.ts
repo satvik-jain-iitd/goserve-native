@@ -14,6 +14,7 @@ export * from "./dishThumbs";
 export * from "./doorRows";
 export * from "./forecastDishLines";
 export * from "./laterSlot";
+export * from "./lostDemandDay";
 export * from "./lostDemandRefusals";
 export * from "./lostDemandSave";
 export * from "./menuRatings";
