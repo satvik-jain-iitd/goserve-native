@@ -8,7 +8,7 @@ This list (keep_list@1.0.0) is not legal advice. Every rule marked open waits fo
 - Q4: Does learning from name-off orders (P4) need its own yes?
 - Q5: Is a rider's place history worker data, with other rules?
 
-Rules still open: K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27, K28
+Rules still open: K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K13, K14, K15, K16, K17, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27, K28, K29
 
 ## The keep list
 
@@ -42,3 +42,4 @@ Rules still open: K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K1
 | K26 | data_health_findings: Findings of the data health checks. | none | P4 Learn from past orders, with no name in them | 90 days | delete | proposed, open |
 | K27 | consent_lines: Each yes or no a person gives to a purpose. | any | P1 Run your order | Until you delete your account | delete | proposed, open |
 | K28 | order_photos: Photos of a packed bag, taken by choice (no photo by default). Deleted after 30 days (owner, 11 Dec 2026). | customer | P1 Run your order | 30 days | delete | proposed, open |
+| K29 | order_rating_tags: Tags a customer picks with the stars. Kept like the stars, until the account is deleted (owner, 11 Dec 2026). | customer | P6 Feedback and stars | Until you delete your account | delete | proposed, open |

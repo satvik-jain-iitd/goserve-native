@@ -80,10 +80,10 @@ test("consent lines are on the list", () => {
   assert.equal(r?.lawyer, "open");
 });
 
-test("the list is still clean, with K01 to K28", () => {
+test("the list is still clean, with K01 to K29", () => {
   assert.deepEqual(keepListProblems(KEEP_LIST_V1), []);
-  assert.equal(KEEP_LIST_V1.rules.length, 28);
-  assert.equal(KEEP_LIST_V1.rules.at(-1)?.id, "K28");
+  assert.equal(KEEP_LIST_V1.rules.length, 29);
+  assert.equal(KEEP_LIST_V1.rules.at(-1)?.id, "K29");
 });
 
 test("packed-bag photos are kept 30 days (owner, 11 Dec 2026)", () => {
@@ -91,4 +91,11 @@ test("packed-bag photos are kept 30 days (owner, 11 Dec 2026)", () => {
   assert.equal(r?.keepDays, 30);
   assert.equal(r?.onAccountDelete, "delete");
   assert.equal(r?.status, "proposed");
+});
+
+test("rating tags are kept like stars (owner, 11 Dec 2026)", () => {
+  const tags = keepRuleOf(KEEP_LIST_V1, "order_rating_tags");
+  const stars = keepRuleOf(KEEP_LIST_V1, "order_ratings");
+  assert.equal(tags?.keepDays, stars?.keepDays);
+  assert.equal(tags?.onAccountDelete, "delete");
 });

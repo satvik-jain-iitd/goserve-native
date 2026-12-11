@@ -77,6 +77,7 @@ export const KEEP_LIST_V1: KeepList = Object.freeze({
     proposed("K26", "data_health_findings", "F3", "none", "P4", 90, "delete", "Findings of the data health checks.", { personal: false }),
     proposed("K27", "consent_lines", "F6", "any", "P1", UNTIL_DELETE, "delete", "Each yes or no a person gives to a purpose."),
     proposed("K28", "order_photos", "12", "customer", "P1", 30, "delete", "Photos of a packed bag, taken by choice (no photo by default). Deleted after 30 days (owner, 11 Dec 2026)."),
+    proposed("K29", "order_rating_tags", "A5", "customer", "P6", UNTIL_DELETE, "delete", "Tags a customer picks with the stars. Kept like the stars, until the account is deleted (owner, 11 Dec 2026)."),
   ]),
 });
 

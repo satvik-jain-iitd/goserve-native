@@ -8,8 +8,8 @@
 -- The tag codes and the version come from packages/brain/src/ratingTags.ts (RATING_TAGS, rating_tags@1).
 -- Who reads: nobody yet. Who writes: nobody yet. Row level security is on and there is no policy.
 -- Only the service role, or a later security definer function, touches it.
--- Personal data: epic F6 owns how long rows are kept. F6 must add a keep row for order_rating_tags
--- before this file is applied (F6-S04 does not have it today).
+-- Personal data: keep list K29 (owner, 11 Dec 2026): kept like the stars, until the account is deleted.
+-- Rows go with their order (on delete cascade).
 -- Not touched: order_ratings, order_rating_changes, rate_my_order_v1, my_order_rating_v1.
 -- Web refs (origin/main d7bd1305):
 --   orders (id uuid), app/supabase/migrations/0001_schema.sql:19-20.
