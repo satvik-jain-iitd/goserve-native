@@ -14,6 +14,7 @@ import { CancelSheet } from "./CancelSheet";
 import { keepRider } from "../lib/riderCard";
 import { RateCardLive, type RateDeps } from "../brain/RateCardLive";
 import { PackPhotoCard } from "../brain/PackPhotoCard";
+import { CancelReasonAsk } from "../brain/CancelReasonRows";
 
 export interface PlacedScreenProps {
   initialAskCancel?: boolean;         // the Cancel order sheet is open (the preview of state cancel-sheet)
@@ -30,7 +31,8 @@ export interface PlacedScreenProps {
   onFeedback?: () => void;            // "Share feedback" on a finished order
   eta?: liveOrders.Eta | null;        // the server's minutes (live): given, even as null, they are used; left out, the order's own estimate is
   rate?: RateDeps;
-  packPhotos?: liveBrain.PackPhotoView[] | null;   // 12-S14: the packed bag, at the end under the slip. Left out, null or none: nothing drawn                    // A5-S27: "How was it?" under the slip of a delivered order. Left out: no card (the live app is unchanged until App passes it)
+  packPhotos?: liveBrain.PackPhotoView[] | null;
+  askWhy?: { save?: typeof liveBrain.saveStopReason };   // A2-S18: "Why did you cancel?" on the customer's own cancelled order, at the end. Left out: no ask   // 12-S14: the packed bag, at the end under the slip. Left out, null or none: nothing drawn                    // A5-S27: "How was it?" under the slip of a delivered order. Left out: no card (the live app is unchanged until App passes it)
 }
 
 type WebStatus = "placed" | "accepted" | "preparing" | "ready" | "out_for_delivery" | "delivered" | "cancelled";
@@ -218,7 +220,7 @@ export const heardFor = (heard: Heard | null, id: string): { times: Record<strin
   heard?.id === id ? { times: heard.times, arriving: heard.arriving } : { times: null, arriving: false };
 
 export const PlacedScreen: React.FC<PlacedScreenProps> = ({
-  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta, rate, packPhotos,
+  order: given, kitchenName = "", kitchenPhone, supportPhone, backLabel, times, dropCode, online = true, onBackToHome, onMenu, onFeedback, initialAskCancel = false, eta, rate, packPhotos, askWhy,
 }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
@@ -439,6 +441,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
 
           {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
           <PackPhotoCard photos={packPhotos ?? null} />
+          {gone && askWhy !== undefined && <CancelReasonAsk orderId={order.id} {...askWhy} />}
         </View>
       </ScrollView>
 
