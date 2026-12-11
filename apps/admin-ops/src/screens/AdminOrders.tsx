@@ -8,6 +8,8 @@ import { adminLayout } from "./adminLayout";
 import type { Order } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
 import { apiClient, realtimeBus } from "@goserve/api-client";
+import type { RiskChose } from "@goserve/brain";
+import { RiskRow } from "../brain/RiskRow";
 
 import { webStatus, type WebStatus } from "@goserve/domain-models";
 export { webStatus, type WebStatus };
@@ -43,10 +45,12 @@ export interface AdminOrdersProps {
   kitchenPhone?: string | null;
   /** For tests: the orders, so the screen does not wait for a read. */
   initialOrders?: Order[];
+  /** A6-S14: the open order's shadow risk, a row under the bill. Left out, null or low: no row (nothing reads it yet). */
+  risk?: RiskChose | null;
   testID?: string;
 }
 
-export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, testID = "admin-orders" }) => {
+export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, risk, testID = "admin-orders" }) => {
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [line, setLine] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -136,6 +140,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
             <InkSlipRule />
             <View style={slipLayout(tokens).total as ViewStyle}><Text style={slipLayout(tokens).totalWord as TextStyle}>Cash at door</Text><Text style={slipLayout(tokens).totalFigure as TextStyle}>{money(o.pricing.grandTotal)}</Text></View>
           </InkSlip>
+          {risk !== undefined && <RiskRow chose={risk} />}
           <View style={[a.group as ViewStyle, a.pad as ViewStyle]} accessibilityLabel="Call">
             <Text style={a.h2 as TextStyle} accessibilityRole="header">Call</Text>
             {call(o.customerName || "No name", "Customer", o.customerPhone)}
