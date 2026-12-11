@@ -59,3 +59,19 @@ The developer found these while building. The lead fixes the cards after the rev
 | 2026-12-12 | F4-S20 | (none) | ok false with no error gives why not_saved; only PGRST202 or a throw give null. Error words matched with includes. | 90298f5 |
 | 2026-12-12 | A1-S16 | run git fetch first | Checked against d7bd130 without fetch; fetch and re-check before the web work starts. | ce3c421 |
 | 2026-12-12 | 1-S20 | ForecastStrip({ lines: string[] }) | Frame A needs hour, about and range apart: ForecastStrip({ rows: {hour, about, range}[] \| null }), built by forecastRowsOf with forecastSentence's rounding. An hour with no average gives no row. KitchenScreen prop forecast left out: no strip (the live app is unchanged until the read is wired); null: "No forecast yet." | 56fa018 |
+| 2026-12-12 | 10-S18 | count row { item; countIt: true } | Also carries vendor, so it ends its vendor's group. Placed on Today by the story (frames brief rule 2). | 449ee35 |
+| 2026-12-12 | 5-S27 | file CookPlanRows.tsx | Clashes with cookPlanRows.ts on a case-blind disk: built as CookPlanPart.tsx, export CookPlanRows. The plan line sits under the dish name. | bb6f1cb |
+| 2026-12-12 | 6-S22 | four-way pick as one joined bar | Four full-width radio rows (QA pick, rule 4: four options). | 16dc3d5 |
+| 2026-12-12 | 6-S23 | props | Adds kitchenId, day, onClose and a start prop for tests and previews. Save flow tested through saveCount, valuesOf, countOrder. | a1c0861 |
+| 2026-12-12 | 6-S24 | a "Count of the day" row with Count or Change | One row "Count today's leftovers ›" with the state on the line under it (QA pick). | e6f10bf |
+| 2026-12-12 | 12-S13 | (none) | Skip left, Take photo right, both outline; a 1 to 10 bag stepper. Must mode: no Skip. | 4921a83 |
+| 2026-12-12 | A2-S20 | (none) | OrderSheet prop reasonRows; KitchenScreen does not pass it yet. The four filled sentences in DECLINE_WORDS are QA-lane wording. | 6267cd9 |
+| 2026-12-12 | 7-S17 | (none) | Skipped: 7-S21 (the web ask) is not built. | - |
+| 2026-12-12 | A5-S15 | RateCard with no failed-save state | Optional `tagFailed` prop (head says "Not saved"). Head shows "Saved ✓" as on web. Ported from web origin/main d7bd1305. | f76ba7c |
+| 2026-12-12 | A5-S27 | RateCardLive(read, saveStars, saveTags) | Also takes `start?` (an answer already read) for tests and previews. Head stays empty until a tap, as on web. | f3e66f4 |
+| 2026-12-12 | 11-S17 | "Send tapped" | No Send: each tap saves, like the stars. An unpick sends nothing (saveDishThumbs cannot send liked null). App must pass `dishes`. | 3c9785c |
+| 2026-12-12 | 12-S14 | "Packed at 12:30" | "Packed at 12:30 pm" (past time, clock allowed). Sits at the end of the area under the slip, so nothing moves (rule 23). | 3902834 |
+| 2026-12-12 | 7-S16 | "Get it at 2:00 to 2:30 pm", later or now | Rule 30 wins: "Get it freshly made in about 2 hours." and one outline button "Get it later". Place order is "now". No price line: no price in the nudge data. | 8a0c093 |
+| 2026-12-12 | A2-S18 | `{ value, words, onPick, onWords }` | Adds `onSend` and `saved?` for Other's words. The ask sits on the cancelled order; the cancel sheet is unchanged. | 5865430 |
+| 2026-12-12 | F6-S14 | wire saveConsent in App.tsx | Not wired. Optional `onDone`; Account gets the part by prop. Wiring waits for F6-S11 SQL and the owner's yes. Words are drafts, wait for the lawyer. | 50a0128 |
+| 2026-12-12 | F6-S15 | RiderScreen calls consentNoticeSeen and saveConsent | Caller passes `{ items, seen, onYes }`. Rider app has no @goserve/brain dependency, types only. App wiring is a follow-up. | f9ec1d9 |
