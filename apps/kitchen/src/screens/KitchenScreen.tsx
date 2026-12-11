@@ -14,6 +14,7 @@ import { OrderSheet } from "./OrderSheet";
 import { KitchenTools } from "./KitchenTools";
 import { PickupCodeSheet, LINES, PickupAnswer, PickupKind } from "./PickupCodeSheet";
 import { KitchenGateState } from "./KitchenGate";
+import { ForecastStrip, type ForecastRow } from "../brain/ForecastStrip";
 
 export type KitchenTab = "new" | "cooking" | "kitchen";
 
@@ -122,6 +123,8 @@ export interface KitchenScreenProps {
   /** The dishes to show at once on Today (a preview or a test); without it the list loads from the api. */
   initialDishes?: MenuItem[];
   onFeedback?: () => void;
+  /** 1-S20: tomorrow's busy hours, drawn at the bottom of Today. Left out: no strip (nothing reads the forecast yet). null: "No forecast yet." */
+  forecast?: readonly ForecastRow[] | null;
   /** Web's `pickup_code_on` switch: "Enter code" shows on a Ready ticket with a rider only while it is on. Off by default, as on web. */
   pickupCodeOn?: boolean;
   /** Checks the rider's code and, when right, moves the order On the way (web: kitchenHandover). */
@@ -148,7 +151,7 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
   const styles = useKitchenStyles();
   const { tokens } = useInk();
   const sheetLook = sheetLayout(tokens);
@@ -450,6 +453,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
                 <Text style={styles.rowText}>Send feedback</Text>
                 <Text style={styles.go} accessibilityElementsHidden importantForAccessibility="no">›</Text>
               </Pressable>
+              {forecast !== undefined && <ForecastStrip rows={forecast} />}
             </>
           ) : <Text style={styles.noGate}>The open switch and the dishes are on the kitchen app, after a Google sign-in.</Text>}
         </ScrollView>
