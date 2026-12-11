@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>1-S20 frames: tomorrow's busy hours on the kitchen Today tab</title>
+<style>
+  :root{--bg:#e4e6d9;--paper:#f7f3ef;--ink:#1f2a22;--green:#45654e;--line:#bfcfb4;--muted:#56605a}
+  body{margin:0;background:#2b2f2c;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2f2ee}
+  header{padding:24px 32px 8px}
+  header h1{margin:0 0 6px;font-size:22px}
+  header p{margin:0;max-width:980px;line-height:1.5;color:#d9ddd5}
+  .row{display:flex;gap:32px;padding:24px 32px 40px;flex-wrap:wrap}
+  .frame{width:412px}
+  .frame h2{font-size:18px;margin:0 0 4px;color:#fff}
+  .frame .why{font-size:14px;color:#d9ddd5;margin:0 0 12px;min-height:60px;line-height:1.45}
+  .phone{width:412px;height:915px;background:var(--bg);color:var(--ink);position:relative;border-radius:22px;overflow:hidden;box-shadow:0 0 0 2px #111}
+  .mono{font-family:ui-monospace,"DM Mono",Menlo,monospace}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line)}
+  .top b{font-size:26px;color:var(--green);font-weight:800}
+  .top span{font-size:12px}
+  .note{margin:12px 20px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:14px;line-height:1.4}
+  .foot{text-align:center;font-size:12px;margin:22px 0 10px}
+  .item{margin:0 20px;padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .item .t{font-size:16px;font-weight:600}
+  .item .s{font-size:12px;margin-top:4px}
+  .sec{margin:14px 20px 0;font-size:12px;font-weight:700}
+  .btn{border:1px solid var(--green);border-radius:6px;padding:10px 14px;font-size:14px;color:var(--green);font-weight:600;background:transparent}
+  .switch{width:52px;height:32px;border-radius:16px;background:var(--green);position:relative}
+  .switch:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff}
+  .tabs{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--paper);border-top:1px solid var(--line);display:flex}
+  .tabs div{flex:1;text-align:center;font-size:12px;padding-top:36px}
+  .tabs .on{font-weight:700}
+  .new{outline:3px solid #d33;outline-offset:2px;border-radius:4px}
+  /* A: rows */
+  .hr{display:flex;justify-content:space-between;align-items:baseline;margin:0 20px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .hr .h{font-size:16px;font-weight:600}
+  .hr .n{font-size:16px}
+  .hr .r{font-size:12px;color:var(--muted);margin-left:8px}
+  /* B: bars */
+  .bars{margin:10px 20px 0;display:flex;align-items:flex-end;gap:6px;height:90px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .bars div{flex:1;background:var(--green);opacity:.35;border-radius:3px 3px 0 0;position:relative}
+  .bars div.pk{opacity:1}
+  .bars div.pk span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--ink)}
+  .axis{margin:4px 20px 0;display:flex;justify-content:space-between;font-size:12px}
+  /* C: one line */
+  .line1{margin:10px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:15px;line-height:1.45}
+  .empty{font-size:13px;color:#cfd4cb;margin-top:10px}
+  .empty b{color:#fff}
+</style></head>
+<body>
+<header>
+  <h1>1-S20: tomorrow's busy hours on the kitchen Today tab. Pick one of three.</h1>
+  <p>Base: the live Today tab (web 62d2cf4, 412 px phone). Every frame puts the new part at the bottom, in the empty space under "Send feedback". So no other part moves (design rule 23) and the tab still fits without a scroll. The red box is the only change. Sample numbers: 1 pm about 21 (18 to 26), 8 pm about 30 (24 to 35). These numbers are samples (rule 20).</p>
+</header>
+<div class="row">
+
+<div class="frame">
+  <h2>A. Two rows, like the Dishes list</h2>
+  <p class="why">The same row look as Dishes and Cash. Easy to read in a hot kitchen. Shows only the busy hours, not all 24 (rule 14: better by removing).</p>
+  <div class="phone">
+    <div class="top"><b>Today</b><span class="mono">Hauz Khas Kitchen</span></div>
+    <div class="foot mono">Today · 1 done · ₹640 cash today</div>
+    <div class="item"><div><div class="t">Open for orders</div><div class="s mono">Till 23:59 · off shows "closed" at once</div></div><div class="switch"></div></div>
+    <div class="sec">Dishes</div>
+    <div class="item"><div class="t" style="font-weight:400">▣ Butter Chicken</div><div class="btn">Sold out</div></div>
+    <div class="sec">Cash from riders</div>
+    <div class="item"><div><div class="t">Amit Kumar</div><div class="s mono">₹640 in hand</div></div><div class="btn">Confirm hand-over</div></div>
+    <div class="sec">Account</div>
+    <div class="item"><div><div class="t">Signed in as</div><div class="s mono">This Google account</div></div><div class="btn">Sign out</div></div>
+    <div class="item"><div class="t" style="font-weight:400">Send feedback</div><div>›</div></div>
+    <div class="new" style="margin-top:6px">
+      <div class="sec">Tomorrow's busy hours</div>
+      <div class="hr"><span class="h">1 pm</span><span><span class="n">about 21</span><span class="r mono">18 to 26</span></span></div>
+      <div class="hr"><span class="h">8 pm</span><span><span class="n">about 30</span><span class="r mono">24 to 35</span></span></div>
+    </div>
+    <div class="tabs"><div>New</div><div>Cooking</div><div class="on">Today</div></div>
+  </div>
+  <p class="empty">No forecast: the section shows one line, <b>No forecast yet.</b></p>
+</div>
+
+<div class="frame">
+  <h2>B. Small bars for the whole day</h2>
+  <p class="why">One look shows the shape of the day: quiet morning, lunch peak, dinner peak. Only the two peaks carry a number, so the bars stay calm.</p>
+  <div class="phone">
+    <div class="top"><b>Today</b><span class="mono">Hauz Khas Kitchen</span></div>
+    <div class="foot mono">Today · 1 done · ₹640 cash today</div>
+    <div class="item"><div><div class="t">Open for orders</div><div class="s mono">Till 23:59 · off shows "closed" at once</div></div><div class="switch"></div></div>
+    <div class="sec">Dishes</div>
+    <div class="item"><div class="t" style="font-weight:400">▣ Butter Chicken</div><div class="btn">Sold out</div></div>
+    <div class="sec">Cash from riders</div>
+    <div class="item"><div><div class="t">Amit Kumar</div><div class="s mono">₹640 in hand</div></div><div class="btn">Confirm hand-over</div></div>
+    <div class="sec">Account</div>
+    <div class="item"><div><div class="t">Signed in as</div><div class="s mono">This Google account</div></div><div class="btn">Sign out</div></div>
+    <div class="item"><div class="t" style="font-weight:400">Send feedback</div><div>›</div></div>
+    <div class="new" style="margin-top:6px;padding-bottom:6px">
+      <div class="sec">Tomorrow's orders by hour</div>
+      <div class="bars">
+        <div style="height:12%"></div><div style="height:20%"></div><div class="pk" style="height:62%"><span>1 pm ~21</span></div><div style="height:40%"></div><div style="height:18%"></div><div style="height:15%"></div><div style="height:30%"></div><div style="height:55%"></div><div class="pk" style="height:88%"><span>8 pm ~30</span></div><div style="height:45%"></div><div style="height:20%"></div>
+      </div>
+      <div class="axis mono"><span>11 am</span><span>4 pm</span><span>10 pm</span></div>
+    </div>
+    <div class="tabs"><div>New</div><div>Cooking</div><div class="on">Today</div></div>
+  </div>
+  <p class="empty">No forecast: no bars, one line, <b>No forecast yet.</b></p>
+</div>
+
+<div class="frame">
+  <h2>C. One plain sentence</h2>
+  <p class="why">The smallest change. One card with one sentence, the way a manager would say it. No numbers to read twice.</p>
+  <div class="phone">
+    <div class="top"><b>Today</b><span class="mono">Hauz Khas Kitchen</span></div>
+    <div class="foot mono">Today · 1 done · ₹640 cash today</div>
+    <div class="item"><div><div class="t">Open for orders</div><div class="s mono">Till 23:59 · off shows "closed" at once</div></div><div class="switch"></div></div>
+    <div class="sec">Dishes</div>
+    <div class="item"><div class="t" style="font-weight:400">▣ Butter Chicken</div><div class="btn">Sold out</div></div>
+    <div class="sec">Cash from riders</div>
+    <div class="item"><div><div class="t">Amit Kumar</div><div class="s mono">₹640 in hand</div></div><div class="btn">Confirm hand-over</div></div>
+    <div class="sec">Account</div>
+    <div class="item"><div><div class="t">Signed in as</div><div class="s mono">This Google account</div></div><div class="btn">Sign out</div></div>
+    <div class="item"><div class="t" style="font-weight:400">Send feedback</div><div>›</div></div>
+    <div class="new" style="margin-top:6px;padding-bottom:4px">
+      <div class="sec">Tomorrow</div>
+      <div class="line1">Busiest at <b>1 pm</b> (about 21 orders) and <b>8 pm</b> (about 30 orders).</div>
+    </div>
+    <div class="tabs"><div>New</div><div>Cooking</div><div class="on">Today</div></div>
+  </div>
+  <p class="empty">No forecast: the card says <b>No forecast yet.</b></p>
+</div>
+
+</div>
+</body></html>
