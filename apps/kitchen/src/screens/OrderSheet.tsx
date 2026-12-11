@@ -9,6 +9,8 @@ import { InkButton, NoteBand, InkSlipRule, inkType, mixColor, useInk, type InkTo
 import { InkScrim } from "@goserve/ui-components";
 import { Order } from "@goserve/domain-models";
 import { hhmm } from "@goserve/shared-utils";
+import type { StopCode } from "@goserve/brain";
+import { DeclineReasonRows, declineThenSave } from "../brain/DeclineReasonRows";
 
 export const MIN_REASON = 20; // web app/src/lib/orders.ts
 /** Web lib/kitchen.ts hhmm: "08:58" today, "1 Jan 10:00" on another day. */
@@ -26,7 +28,9 @@ export interface OrderSheetProps {
   onDecline: (order: Order, reason: string) => Promise<string | null>;
   onClose: () => void;
   /** The step it opens on (tests and previews): the decline step, with these words typed. */
-  start?: { deciding?: boolean; reason?: string };
+  start?: { deciding?: boolean; reason?: string; picked?: StopCode };
+  /** A2-S20: five reason rows on the decline step that fill the words; the picked code is saved after the decline. Left out: the step is as today. */
+  reasonRows?: boolean;
   testID?: string;
 }
 
@@ -60,7 +64,7 @@ export const orderSheetLayout = ({ color, size }: InkTokens) =>
     foot: { marginTop: 12, ...inkType("mono", 400, 12, 17.4), color: color.textMuted, textAlign: "center" },
   }) as const;
 
-export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = false, error = null, onAccept, onDecline, onClose, start, testID = "order-sheet" }) => {
+export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = false, error = null, onAccept, onDecline, onClose, start, reasonRows = false, testID = "order-sheet" }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const s = orderSheetLayout(tokens);
@@ -68,6 +72,7 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = f
   const [reason, setReason] = useState(start?.reason ?? "");
   const [focus, setFocus] = useState(false);
   const [declineError, setDeclineError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<StopCode | null>(start?.picked ?? null);
 
   if (!order || !visible) return null;
 
@@ -76,9 +81,9 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = f
   const long = reason.trim().length >= MIN_REASON;
   const decline = async () => {
     if (!long) return;
-    const err = await onDecline(order, reason.trim());
+    const err = await declineThenSave(() => onDecline(order, reason.trim()), order.id, reasonRows ? picked : null, reason.trim());
     if (err) setDeclineError(err);
-    else { setDeciding(false); setReason(""); onClose(); }
+    else { setDeciding(false); setReason(""); setPicked(null); onClose(); }
   };
   const note = order.kitchenNotes?.trim();
 
@@ -112,6 +117,7 @@ export const OrderSheet: React.FC<OrderSheetProps> = ({ order, visible, busy = f
                 <Text style={s.when}>{placed}</Text>
               </View>
               <Text style={s.lead}>Tell the customer why. They read these exact words on their phone, so write a full sentence.</Text>
+              {reasonRows ? <DeclineReasonRows value={picked} onPick={(code, words) => { setPicked(code); setReason(words); }} /> : null}
               <Text style={s.kicker}>Reason</Text>
               <TextInput testID="decline-why" accessibilityLabel="Reason" multiline value={reason} onChangeText={setReason} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
                 placeholderTextColor={mixColor(tokens.color.textMuted, tokens.color.mdSurface, 0.65)} style={[s.text as TextStyle, focus && (s.textOn as TextStyle)]} />
