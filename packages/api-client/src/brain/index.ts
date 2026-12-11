@@ -25,6 +25,7 @@ export * from "./notebookOrders";
 export * from "./nudgeLines";
 export * from "./orderStages";
 export * from "./promiseScore";
+export * from "./ratingTags";
 export * from "./ratings";
 export * from "./readPackDay";
 export * from "./readPackPhotoMode";
