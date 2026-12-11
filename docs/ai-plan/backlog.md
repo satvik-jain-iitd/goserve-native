@@ -10,7 +10,7 @@ Made by `docs/ai-plan/tools/plan.py render`. Do not edit by hand.
 | 4 | F4 | The shadow seat, the scorecard and the switch | Record | F1, F2, F6 | 25 | 0 | 22 | 3 | 0 |
 | 5 | F5 | Your daily brief | Record | F1, F2, F3, F4, A1, A4 | 20 | 0 | 17 | 3 | 0 |
 | 6 | F6 | The consent and data-keeping list | Record | F1, F2 | 18 | 0 | 13 | 5 | 0 |
-| 7 | 1 | Demand forecast per slot | Learn | F1, F2, F4, A1 | 22 | 0 | 17 | 5 | 0 |
+| 7 | 1 | Demand forecast per slot | Learn | F1, F2, F4, A1 | 22 | 1 | 17 | 4 | 0 |
 | 8 | 2 | Food-ready time prediction | Learn | F1, F2 | 18 | 0 | 16 | 1 | 1 |
 | 9 | 3 | Honest delivery promise | Learn | F1, F2, F4, 2 | 18 | 0 | 16 | 2 | 0 |
 | 10 | 4 | AI rider choice, in shadow | Learn | F1, F2, F4, F6 | 24 | 0 | 19 | 5 | 0 |
@@ -219,7 +219,7 @@ Made by `docs/ai-plan/tools/plan.py render`. Do not edit by hand.
 | 1-S17 | One plain sentence for the morning page | S | brain | F1-S19, 1-S08 | Ready to build |
 | 1-S18 | The five numbers of the later tree model | XS | brain | F4-S07, 1-S13 | Ready to build |
 | 1-S19 | Train the tree model on pilot weeks, in shadow only | S | server | 1-S15, 1-S18, F4-S15 | Waits for your yes |
-| 1-S20 | Tomorrow's busy hours on the kitchen Today tab | S | kitchen | 1-S17 | Waits for your yes |
+| 1-S20 | Tomorrow's busy hours on the kitchen Today tab | S | kitchen | 1-S17 | Built (9d465dc) |
 | 1-S21 | Open hours of a day, from the kitchen's on and off spans | XS | brain | F1-S04, F1-S19 | Ready to build |
 | 1-S22 | A1's lost rows become one cut for a slot | S | brain | A1-S06, A1-S07, A1-S08, A1-S18 | Ready to build |
 

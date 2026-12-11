@@ -51,9 +51,9 @@ a:active{color:var(--warn)}
 <div class="counts">
 <div class="count"><b>24 of 24</b>epics defined</div>
 <div class="count"><b>562</b>stories written</div>
-<div class="count"><b>0</b>stories built</div>
+<div class="count"><b>1</b>stories built</div>
 <div class="count"><b>438</b>ready to build</div>
-<div class="count"><b>120</b>wait for your yes</div>
+<div class="count"><b>119</b>wait for your yes</div>
 <div class="count"><b>4</b>cannot be built tonight</div>
 </div>
 <h2>What waits for your yes</h2><div class="scroll"><table><tr><th>Story</th><th>What you would say yes to</th></tr>
@@ -88,7 +88,6 @@ a:active{color:var(--warn)}
 <tr><td class="sid">1-S11</td><td>confirm the list of festival, exam and holiday dates for the pilot months</td></tr>
 <tr><td class="sid">1-S12</td><td>pick the weather source and the two limits, then apply the nightly job on the test server</td></tr>
 <tr><td class="sid">1-S19</td><td>say yes to start the training run, and later to any switch from shadow</td></tr>
-<tr><td class="sid">1-S20</td><td>pick one of two or three frames for the forecast part of the Today tab</td></tr>
 <tr><td class="sid">2-S16</td><td>apply docs/ai-plan/sql/2/001_ready_median_v1.sql and docs/ai-plan/sql/2/002_ready_guess.sql to the test server, after F2&#x27;s diary table (F2-S16) and outcome fill (F2-S20) are there</td></tr>
 <tr><td class="sid">3-S13</td><td>apply docs/ai-plan/sql/3/001_promise_p80_v1.sql and 002_promise_shadow.sql to the test server</td></tr>
 <tr><td class="sid">3-S14</td><td>turn the learned promise on for one kitchen, after its scorecard passes the gate</td></tr>
@@ -709,7 +708,7 @@ a:active{color:var(--warn)}
 <p class="note">Needs your yes: pick one of two frames for the rider notice; apply F6-S11 first</p>
 </section>
 </div></details>
-<details class="epic" id="e1"><summary><span class="eid">1</span><h3>Demand forecast per slot</h3><span class="meta">Learn, 22 stories, 0 built, reviewed</span></summary><div class="body">
+<details class="epic" id="e1"><summary><span class="eid">1</span><h3>Demand forecast per slot</h3><span class="meta">Learn, 22 stories, 1 built, reviewed</span></summary><div class="body">
 <h4>The problem</h4><p>A kitchen does not know how many orders will come in each hour of tomorrow. The cook guesses from memory. A guess that is too high wastes food. A guess that is too low sells out early and loses orders. Today no forecast exists, so no miss can be counted.</p>
 <h4>The number it moves</h4><p>Forecast miss per kitchen: the orders we guessed for each open hour slot, against the real orders plus the lost orders, as WAPE (total miss divided by total real). Today: cannot be counted: no forecast is made or saved. Target: Every open hour of every kitchen has a guess with a low and a high number, made the evening before. After 4 pilot weeks the owner sees two misses side by side: &#x27;same hour last week&#x27; and &#x27;plain average of the last 4 weeks&#x27;. The average stays the rule only if its miss is smaller. No size of gain is promised before the pilot measures it.</p>
 <h4>How top companies do it</h4><div class="scroll"><table><tr><th>Who</th><th>What they do</th><th>What we take</th><th>Trust</th></tr>
@@ -784,9 +783,8 @@ a:active{color:var(--warn)}
 <p>As the owner, I want a small LightGBM model trained on real pilot weeks off the laptop, so that it can watch beside the median and show if it earns a yes.</p><ul><li>Given at least 8 pilot weeks of demand for one kitchen, when the model is trained on Colab or Kaggle, then only the small model file and its replay score come back.</li><li>Given its replay score, when F4&#x27;s gate checks it against `FORECAST_TREE_CARD`, then the result and its reasons are written in `docs/research/experiments.md`.</li><li>Given the gate fails, when the evening guesses are made, then the median stays the rule and the tree model&#x27;s guess is only kept as shadow.</li></ul>
 <p class="note">Needs your yes: say yes to start the training run, and later to any switch from shadow</p>
 </section>
-<section class="story"><header><span class="sid">1-S20</span><strong>Tomorrow&#x27;s busy hours on the kitchen Today tab</strong><span class="chip yes">Waits for your yes</span><span class="chip">S, screen, kitchen</span></header>
+<section class="story"><header><span class="sid">1-S20</span><strong>Tomorrow&#x27;s busy hours on the kitchen Today tab</strong><span class="chip built">Built (9d465dc)</span><span class="chip">S, screen, kitchen</span></header>
 <p>As kitchen staff, I want tomorrow&#x27;s guessed orders per hour on my Today tab, so that I see the plan where I already work.</p><ul><li>Given guesses for `k1` at 13:00 (21, 18 to 26) and 20:00 (30, 24 to 35), when the Today tab is opened, then it shows the two hours with `about 21` and `about 30` and their ranges.</li><li>Given no guess for tomorrow, when the tab is opened, then the forecast part says `No forecast yet.` and the rest of the tab is unchanged.</li><li>Given the forecast part is added, when the tab is measured before and after, then no other part moves.</li></ul>
-<p class="note">Needs your yes: pick one of two or three frames for the forecast part of the Today tab</p>
 </section>
 <section class="story"><header><span class="sid">1-S21</span><strong>Open hours of a day, from the kitchen&#x27;s on and off spans</strong><span class="chip ready">Ready to build</span><span class="chip">XS, logic, brain</span></header>
 <p>As kitchen staff, I want the list of hours my kitchen was open on a day, so that a quiet open hour counts as 0 and a closed hour is not counted at all.</p><ul><li>Given kitchen `k1` was on from `2026-12-11T12:00:00+05:30` to `2026-12-11T15:00:00+05:30`, when the open slots of `2026-12-11` are made, then they are `2026-12-11T12`, `2026-12-11T13` and `2026-12-11T14`, in that order.</li><li>Given an on span from 12:40 to 13:10 India time, when the open slots are made, then they are `2026-12-11T12` and `2026-12-11T13`, because the kitchen was open for some minutes of each.</li><li>Given a span that ends at 15:00:00 exactly, when the open slots are made, then `2026-12-11T15` is not in the list.</li><li>Given two spans that both touch the 13:00 hour, when the open slots are made, then `2026-12-11T13` is in the list one time.</li><li>Given a span from 13:00 to 14:00 India time marked open false, when the open slots are made, then `2026-12-11T13` is not in the list.</li></ul>
