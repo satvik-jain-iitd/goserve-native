@@ -46,3 +46,9 @@ test("a failed read says Not loaded; the tag row comes in as children, under the
   assert.match(html, />Not loaded</);
   assert.ok(html.indexOf("tags here") > html.lastIndexOf("5 of 5"));
 });
+
+test("A5-S27: a failed tag save says Not saved, with no star line", () => {
+  const html = draw({ tagFailed: true });
+  assert.match(html, />Not saved</);
+  assert.doesNotMatch(html, /Could not save/);
+});

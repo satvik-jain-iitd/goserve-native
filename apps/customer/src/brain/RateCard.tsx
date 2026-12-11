@@ -30,14 +30,16 @@ export type RateCardProps = {
   hasRider: boolean;
   rows: Partial<Record<Field, RateRowState>>;
   loadFailed: boolean;
+  /** A5-S27: the last tag save failed (the old tags are back): the head says Not saved. */
+  tagFailed?: boolean;
   onTap(field: Field, score: number): void;
   children?: React.ReactNode;
 };
 
-export function RateCard({ hasRider, rows, loadFailed, onTap, children }: RateCardProps) {
+export function RateCard({ hasRider, rows, loadFailed, tagFailed = false, onTap, children }: RateCardProps) {
   const { tokens } = useInk();
   const s = rateLayout(tokens);
-  const head = rateHead(Object.values(rows), loadFailed);
+  const head = tagFailed ? "Not saved" : rateHead(Object.values(rows), loadFailed);
   const fields: Field[] = hasRider ? ["food", "rider"] : ["food"];
   return (
     <View style={s.card as ViewStyle} accessibilityLabel="How was it?" testID="rate-card">
