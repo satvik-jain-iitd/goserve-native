@@ -13,3 +13,38 @@ The developer found these while building. The lead fixes the cards after the rev
 | 2026-12-11 | F4-S01 | brain may use setTimeout | Purity forbids it: fakeAdviser takes an injected `sleep`, like `clock`. | d957172 |
 | 2026-12-11 | F4 ShadowStatus | the 6 words of architecture 4.4 | Adds "no_answer" and "refused". | d957172 |
 | 2026-12-11 | 4-S04 | (none) | riderWait gives null when the ready step or the assigned step is missing. | 7480744 |
+| 2026-12-11 | A4 cards | StateChange, stateChangeOf, stateSpansOf | Built names: ChangeLine, changeLine, changeSpans. | e950175 |
+| 2026-12-11 | A4-S07 | (none) | A trip with a null rider counts as a hole; only a trip with no delivered time is skipped. | 74dbb3d |
+| 2026-12-11 | A4-S04 | (none) | An off line with no "on" line before it makes no session. | 4821d1a |
+| 2026-12-11 | api-client fakes | (none) | Add a test where the fake gives data and an error together: two mutations on error checks were not caught by the first tries. | 745f2a1 |
+| 2026-12-11 | F3-S14 | maybeSingle | Reads with eq plus the first row. | 5de71a4 |
+| 2026-12-11 | F3 healthMetres | reuse rideSummary metres | A copy of the formula: the F1 helper is not exported. Export it later and delete the copy. | 5de71a4 |
+| 2026-12-11 | F3-S07 | pings | Counts only pings that carry an accuracy number. | 5de71a4 |
+| 2026-12-11 | F6 notice words | (none) | Drafts only. They wait for the owner. | 33af2f1 |
+| 2026-12-11 | 11-S12 | column names | A guess until the 11-S11 SQL is applied. | 03f69f4 |
+| 2026-12-11 | 6-S14 | 10 cooked | A dish is ranked at 10 or more plates there. | 3402a76 |
+| 2026-12-11 | 11-S26 | (none) | Also counts night slots from the day before. | 0a03e4b |
+| 2026-12-11 | 11-S22 | workhorse numbers | Rows only for dishes on the menu; the test numbers were changed. | 0a03e4b |
+| 2026-12-11 | 12-S05 | (none) | The last handover wins. | 0a03e4b |
+| 2026-12-11 | F5-S04, F5-S05 | NotebookRow | Use OrderRow. | ffa5c3a |
+| 2026-12-11 | 6-S20 look | (none) | "8.2% left over" in a big tile may wrap: owner frame question. | 3402a76 |
+| 2026-12-11 | api-client testFake | (none) | No lte, range, insert, maybeSingle or limit; several tests use inline fakes. Extend testFake once, later. | fe3452d |
+| 2026-12-11 | 10-S09 | (none) | An empty recipe gives paise null, not 0. | be3728b |
+| 2026-12-11 | 8-S15 | (none) | The transcript is capped at 200 characters. | be3728b |
+| 2026-12-11 | 8-S11 | (none) | A misheard number word expects unknown. | be3728b |
+| 2026-12-11 | 8-S19 | (none) | The text parser scores 0.933 on the golden set, 0 wrong counts. | be3728b |
+| 2026-12-11 | F4-S02 | (none) | shadowOf takes an injected sleep; the losing timer ends by itself at maxMs. It refuses a seen with a personal key before it calls the adviser. | 2d62a19 |
+| 2026-12-11 | F4-S23 | (none) | Version is confidence_table@1. | 2d62a19 |
+| 2026-12-11 | F4-S12 | (none) | ok and low_confidence both count as answered. | 2d62a19 |
+| 2026-12-11 | F4-S25 | (none) | A turn-on after a failed gate returns the gate's first reason. | 2d62a19 |
+| 2026-12-11 | 4-S11 | acceptance line 3 | Does not apply: there is no free field. | 2d62a19 |
+| 2026-12-11 | 4-S01 | (none) | A rider id that is not a string gives bad_field. | 2d62a19 |
+| 2026-12-11 | A6-S05 | (none) | risk_action@1 ships mode shadow with no action on. The only would-be action is kitchen_calls_first; there is no block. Going live is a new params version after the owner's yes. | 532278f |
+| 2026-12-11 | A6-S04 | (none) | The "money not paid before" limit is a bare 1, not in params. Dev moves it in a follow-up. | 532278f |
+| 2026-12-11 | 2-S14 | maybeSingle | Reads a list and takes the first row. | 532278f |
+| 2026-12-11 | 1-S14 | (none) | The no-peek filter is a second safety net no test can prove. | 532278f |
+| 2026-12-11 | 1-S06, 1-S07 | (none) | Rule versions last_week@1 and median_4wk@1. | 532278f |
+| 2026-12-11 | F5-S10 | (none) | The phone check missed +91, 91 or 0 in front; fixed in 4c48514. Still not caught: a number split by a space in the middle ("98000 00010"). | 4c48514 |
+| 2026-12-11 | 3-S16 | (none) | minConfidence 0: the p80 gives no confidence. | 1681245 |
+| 2026-12-11 | F5-S08 | (none) | judged 0 with same + differ above 0 counts as a choice. | 1681245 |
+| 2026-12-11 | 5-S04 | (none) | Reuses smallRatio with another meaning; rename later. | 1681245 |
