@@ -10,7 +10,7 @@ import { StatusBar } from "expo-status-bar";
 import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
-import { apiClient, realtimeBus, watchMenu } from "@goserve/api-client";
+import { apiClient, liveBrain, realtimeBus, watchMenu } from "@goserve/api-client";
 import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
@@ -314,6 +314,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const closedWords = closedOf(p.closed, clientClosed);
   const closed = !!closedWords;
   useEffect(() => { if (closed) setDish(null); }, [closed]);   // a closing kitchen closes the dish sheet
+  // A1-S15: a look at a closed kitchen leaves one lost-demand line (once per kitchen while the app runs). Nothing on screen changes.
+  useEffect(() => { if (closed && watchId) void liveBrain.noteLostDemand({ code: "kitchen_closed", stage: "look", items: [], kitchenId: watchId, pin: null, once: `look:${watchId}` }); }, [closed, watchId]);
 
   const qty: Qty = {
     of: (id) => cartItems.find((i) => i.menuItemId === id)?.quantity ?? 0,
@@ -394,7 +396,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
         {closed && (
           <View style={styles.closedAsk}>
             {tellMe === "done" ? <Text style={styles.body}>We will tell you when it opens.</Text>
-              : <GoButton title="Tell me when it opens" size="sm" onPress={() => setTellMe("done")} />}
+              : <GoButton title="Tell me when it opens" size="sm" onPress={() => { setTellMe("done"); if (watchId) void liveBrain.noteLostDemand({ code: "kitchen_closed", stage: "ask", items: [], kitchenId: watchId, pin: null, once: `ask:${watchId}` }); }} />}
           </View>
         )}
         {(p.fromCache || copy.fromCache) && <Text style={styles.offline}>{(p.fromCache ? p.slow : copy.slow) ? "GoServe is slow right now. Showing the menu you saw last." : "No connection. Showing the menu you saw last."}</Text>}
