@@ -1,28 +1,28 @@
 
 Waiting for flows to complete...
-[Passed] onboarding (57s)
-[Passed] screens (50s)
-[Passed] first-screen (16s)
-[Passed] night (34s)
+[Passed] onboarding (1m 13s)
+[Passed] screens (42s)
+[Passed] first-screen (22s)
+[Passed] night (40s)
 
-4/4 Flows Passed in 2m 37s
+4/4 Flows Passed in 2m 57s
 
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/first-screen/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/first-screen/takeScreenshot/01-first-screen.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/screenshots/step-016-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/takeScreenshot/11-welcome-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/takeScreenshot/12-alerts-ask-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/takeScreenshot/13-first-open-ask-night.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/night/takeScreenshot/14-welcome-night-again.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/onboarding/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/onboarding/takeScreenshot/02-alerts-ask.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/onboarding/takeScreenshot/03-first-open-ask.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/onboarding/takeScreenshot/04-deliver-empty.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/onboarding/takeScreenshot/05-pin-map.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/takeScreenshot/21-menu.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/takeScreenshot/22-bill.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/takeScreenshot/23-history.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/takeScreenshot/24-account.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-10_201112/screens/takeScreenshot/25-signout-sheet.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/first-screen/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/first-screen/takeScreenshot/01-first-screen.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/screenshots/step-016-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/takeScreenshot/11-welcome-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/takeScreenshot/12-alerts-ask-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/takeScreenshot/13-first-open-ask-night.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/night/takeScreenshot/14-welcome-night-again.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/onboarding/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/onboarding/takeScreenshot/02-alerts-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/onboarding/takeScreenshot/03-first-open-ask.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/onboarding/takeScreenshot/04-deliver-empty.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/onboarding/takeScreenshot/05-pin-map.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/takeScreenshot/21-menu.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/takeScreenshot/22-bill.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/takeScreenshot/23-history.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/takeScreenshot/24-account.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-11_133141/screens/takeScreenshot/25-signout-sheet.png
