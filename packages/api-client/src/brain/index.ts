@@ -31,6 +31,7 @@ export * from "./riskEnds";
 export * from "./rosterDay";
 export * from "./shownTimes";
 export * from "./stateChanges";
+export * from "./stockBook";
 export * from "./stopEvents";
 export * from "./stopPicks";
 export * from "./stopReasonSave";
