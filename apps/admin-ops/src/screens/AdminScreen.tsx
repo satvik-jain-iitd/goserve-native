@@ -1,7 +1,10 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Order } from "@goserve/domain-models";
+import type { RiskChose, StopLine } from "@goserve/brain";
+import { apiClient } from "@goserve/api-client";
+import { orderRisk, orderStopLine } from "../brain/liveReads";
 import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { AdminOrders } from "./AdminOrders";
@@ -92,6 +95,18 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [setView, setSetView] = useState<SettingsView | null>(initialSettings ?? null);
   const [cityView, setCityView] = useState<CityView>(initialCity ?? { kind: "list" });
   const onCount = useCallback((live: number, total: number) => setOrderCount({ live, total }), []);
+  // W13: the open order's shadow risk and stop line, read live; a failed read leaves undefined, so the page is as today.
+  const [shown, setShown] = useState<Order | null>(null);
+  const [risk, setRisk] = useState<RiskChose | undefined>();
+  const [stopLine, setStopLine] = useState<StopLine | undefined>();
+  useEffect(() => {
+    setRisk(undefined); setStopLine(undefined);
+    if (!shown) return;
+    let on = true;
+    void orderRisk(shown, apiClient.live).then((r) => { if (on) setRisk(r); });
+    void orderStopLine(shown, apiClient.live).then((l) => { if (on) setStopLine(l); });
+    return () => { on = false; };
+  }, [shown]);
   const kitchens = readCity().kitchens;
 
   const n = cityCount(kitchens);
@@ -122,7 +137,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     );
   }
 
-  const ordersView = <AdminOrders openOrderId={openOrder} onOpenOrder={setOpenOrder} onCount={onCount} initialOrders={initialOrders} kitchenName={kitchens[0]?.name ?? "Kitchen"} />;
+  const ordersView = <AdminOrders openOrderId={openOrder} onOpenOrder={setOpenOrder} onCount={onCount} initialOrders={initialOrders} risk={risk} stopFix={stopLine ? { line: stopLine } : undefined} onShow={setShown} kitchenName={kitchens[0]?.name ?? "Kitchen"} />;
   if (tab === "orders" && openOrder) return <View style={a.screen as ViewStyle} testID={testID}><InkStatusBar />{ordersView}</View>;   // A4 sits over the tabs
 
   const tabs: InkTab<AdminTab>[] = [

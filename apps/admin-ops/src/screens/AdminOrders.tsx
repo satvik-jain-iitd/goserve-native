@@ -48,12 +48,14 @@ export interface AdminOrdersProps {
   initialOrders?: Order[];
   /** A6-S14: the open order's shadow risk, a row under the bill. Left out, null or low: no row (nothing reads it yet). */
   risk?: RiskChose | null;
-  /** A2-S21: the open cancelled order's stop line and the owner's fix save, at the end of the page. Left out: nothing (no live save yet). */
-  stopFix?: { line: StopLine; onSave(code: StopCode): Promise<void> };
+  /** A2-S21: the open cancelled order's stop line and the owner's fix save, at the end of the page. Left out: nothing. No onSave: the words only. */
+  stopFix?: { line: StopLine; onSave?(code: StopCode): Promise<void> };
+  /** W13: the open order (null when none), so the parent can read its risk and stop line. */
+  onShow?: (o: Order | null) => void;
   testID?: string;
 }
 
-export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, risk, stopFix, testID = "admin-orders" }) => {
+export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId = null, onOpenOrder, onError, kitchenName = "GoServe Central Patna", kitchenPhone = null, initialOrders, risk, stopFix, onShow, testID = "admin-orders" }) => {
   const [orders, setOrders] = useState<Order[]>(initialOrders ?? []);
   const [line, setLine] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -112,6 +114,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
 
   const o = openOrderId ? orders.find((x) => x.id === openOrderId) ?? null : null;
   const st = o ? webStatus(o.status) : null;
+  useEffect(() => { onShow?.(o); }, [o?.id, o?.status]);   // eslint-disable-line react-hooks/exhaustive-deps -- a new order or a new status, not each render
   if (o && st) { // A4
     const steps = trackerSteps(st);
     const canCancel = CANCELLABLE.includes(st);
