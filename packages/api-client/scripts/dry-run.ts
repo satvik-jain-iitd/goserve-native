@@ -9,7 +9,7 @@ import { saveStopReason } from "../src/brain/stopReasonSave";
 import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
 import { codeSwitch, dropCode, kitchenHandover, pickupCode, riderDeliver } from "../src/liveCodes";
 import { fetchQuote, placeOrder, PriceChanged } from "../src/liveOrder";
-import { listRiders } from "../src/liveAdmin";
+import { adminCancelOrder, LIVE, listRiders } from "../src/liveAdmin";
 import { cancelMyOrder, fetchOrders } from "../src/liveOrders";
 import { changeStatus, declineOrder, sayArriving, sendLocation, setRiderOnline } from "../src/liveStaff";
 
@@ -18,6 +18,7 @@ const KITCHEN_ID = "eb06af37-2083-4baf-b039-98839074ed83";   // "HSR Sector 7 Te
 const ORDERS = 6, ACCEPT = 4, DELIVER = 3, RATE = 2;
 const DECLINE_WORDS = "Sorry, we have too many orders right now.";   // the kitchen app's words for too_busy (DeclineReasonRows)
 const DROP_LABEL = "Dry run test";
+const END_WORDS = "Dry run: ended by the admin";
 
 /** Null when the address is the test server and the key is its public key; else the one plain line why not. */
 export function refuse(url: string, key: string): string | null {
@@ -100,6 +101,7 @@ async function main(): Promise<void> {
     console.log(tally("other riders set offline", others.slice(still.length), others.length));
     if (still.length) throw new Stop("another rider is still online");
   });
+  await endLeftovers("the admin ends what an earlier run left open");
 
   // D2: the customer places six orders, as the customer app does (area, menu, quote, then place). No payment is asked:
   // an order placed this way is paid at the door, so no money moves.
@@ -211,6 +213,21 @@ async function main(): Promise<void> {
   });
 }
 
+/** D6: the admin cancels, with a reason, every open order the test customer has at the test kitchen (this run's or an
+ *  earlier run's). The E2E customer is a test account, so all of its open orders there are dry-run orders. */
+async function endLeftovers(name: string): Promise<void> {
+  await step(name, async () => {
+    actAs("admin");
+    const { data, error } = await getClient().from("orders").select("id").eq("kitchen_id", KITCHEN_ID)
+      .eq("session_id", ids.get("customer") ?? "").in("status", LIVE);   // admin_read; ids only, never printed
+    if (error) throw new Stop("the admin could not read the open orders");
+    const open = (data ?? []) as { id: string }[], ended: string[] = [];
+    for (const o of open) if ((await adminCancelOrder(o.id, END_WORDS)) === null) ended.push(o.id);
+    console.log(tally("left open, ended by the admin", ended, open.length));
+    if (ended.length < open.length) throw new Stop("the admin could not end every open order");
+  });
+}
+
 let riderOnline = false;
 async function signOutAll(): Promise<void> {
   if (riderOnline) { actAs("rider"); await setRiderOnline(ids.get("rider") ?? "", false).catch(() => false); }   // the test rider takes no more orders
@@ -218,8 +235,10 @@ async function signOutAll(): Promise<void> {
 }
 
 if (process.argv[1]?.endsWith("dry-run.ts")) {
+  // D6: at the end, and after a failure, the admin ends what the run left open (when the admin is signed in).
+  const end = async () => { if (stores.has("admin")) await endLeftovers("the admin ends what this run left open").catch((e) => { console.log(failLine(current, e)); }); };
   main().then(
-    async () => { await signOutAll(); console.log("dry run: done"); process.exit(0); },
-    async (e) => { console.log(failLine(current, e)); await signOutAll(); process.exit(1); },
+    async () => { await end(); await signOutAll(); console.log("dry run: done"); process.exit(0); },
+    async (e) => { console.log(failLine(current, e)); await end(); await signOutAll(); process.exit(1); },
   );
 }
