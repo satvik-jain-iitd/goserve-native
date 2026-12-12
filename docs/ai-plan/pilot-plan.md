@@ -18,7 +18,7 @@ Each step needs the owner's yes before it starts. One step at a time.
 | # | Step | Who | Needs | Time (range) |
 | --- | --- | --- | --- | --- |
 | 1 | Apply the SQL files on the test server (done 12 Dec, but F1/004, 3/003, 9/005) | QA | owner yes per group | done |
-| 2 | Wire the new parts into the live screens, one small story per part | dev, QA review | step 1 | 4 to 8 days |
+| 2 | Wire the new parts into the live screens, one small story per part (owner said "haan" on 12 Dec; started, lane W) | dev, QA review | step 1 | 4 to 8 days |
 | 3 | A test build of the 4 apps, pointed at the test server | dev | owner yes (device build) | 1 to 2 days |
 | 4 | Dry run at "HSR Sector 7 Test Kitchen": made-up orders, every part checked | QA, owner | steps 2 and 3 | 2 to 3 days |
 | 5 | Fix what the dry run finds | dev, QA | step 4 | 2 to 5 days |
