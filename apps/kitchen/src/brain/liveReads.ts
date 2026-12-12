@@ -42,11 +42,11 @@ export function buyListPartRows(live: boolean, kitchenId: string, now: IsoTime, 
 }
 
 // ---- W3 (5-S27): today's cook plan ----
-/** The plan kept for today (todayCookPlan, 5-S17) as rows; no plan is the one empty row; no answer leaves the part out. */
+/** The plan kept for today (todayCookPlan, 5-S17) as rows. No plan or no answer leaves the part out: an always-empty line tells the cook nothing (QA, rule 14). */
 export function cookPlanPartRows(live: boolean, kitchenId: string, now: IsoTime, read: typeof liveBrain.todayCookPlan = liveBrain.todayCookPlan): Promise<CookPlanRow[] | undefined> {
   return liveProp(live, async () => {
     const r = await read(kitchenId, now);
-    return r.reason === "no_answer" ? null : cookPlanRowsOf(r.plan);
+    return r.plan ? cookPlanRowsOf(r.plan) : null;
   });
 }
 
