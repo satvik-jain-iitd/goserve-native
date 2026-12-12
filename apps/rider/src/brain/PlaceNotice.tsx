@@ -6,12 +6,20 @@
 import React from "react";
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { InkButton, InkSheet, InkSheetHead, inkType, sheetLayout, useInk } from "@goserve/ui-components";
-import type { NoticeItem } from "@goserve/brain";
+import { KEEP_LIST_V1, consentNoticeSeen, noticeItems, type ConsentLine, type NoticeItem } from "@goserve/brain";
 
 /** What RiderScreen is given: the items, whether this rider already said yes to this notice, and the save of the yes. */
 export type PlaceNoticeGate = { items: NoticeItem[]; seen: boolean; onYes(): void };
 
 /** Go online asks first only when a notice is passed and this rider has not said yes to it. */
+/** W12: the rider's notice (draft words, packages/brain). */
+export const RIDER_NOTICE = noticeItems(KEEP_LIST_V1, "rider");
+
+/** W12: the gate RiderScreen gets. Only a live build with the rider's own consent lines read; not live or a failed read
+ *  (null) gives undefined, so Go online works as before. */
+export const placeNoticeOf = (live: boolean, lines: readonly ConsentLine[] | null, userId: string, onYes: () => void): PlaceNoticeGate | undefined =>
+  live && lines ? { items: RIDER_NOTICE.items, seen: consentNoticeSeen(lines, userId, "P3", RIDER_NOTICE.version), onYes } : undefined;
+
 export const askPlaceFirst = (p: PlaceNoticeGate | undefined): boolean => !!p && !p.seen;
 
 export function PlaceNotice({ items, onYes, onLater, visible = true }: { items: NoticeItem[]; onYes(): void; onLater(): void; visible?: boolean }) {
