@@ -6,6 +6,10 @@ import type { ForecastOrderIn, IsoTime } from "@goserve/brain";
 import { getClient } from "../live";
 
 export const FORECAST_ORDER_COLS = "id, kitchen_id, created_at";
+// PostgREST answers at most 1000 rows by default. A full page may be a cut answer, and a cut answer would undercount
+// tomorrow without telling anyone, so it is no answer: no forecast beats a wrong one (QA).
+// ponytail: one page only; page with .range() when a pilot kitchen passes about 35 orders a day.
+export const FORECAST_ORDER_CAP = 1000;
 
 type Row = { id: string; kitchen_id: string; created_at: IsoTime };
 
@@ -14,7 +18,7 @@ type Row = { id: string; kitchen_id: string; created_at: IsoTime };
 export async function readForecastOrders(kitchenId: string, since: IsoTime, c: Pick<SupabaseClient, "from"> = getClient()): Promise<ForecastOrderIn[] | null> {
   try {
     const { data, error } = await c.from("orders").select(FORECAST_ORDER_COLS).eq("kitchen_id", kitchenId).gte("created_at", since);
-    if (error || !Array.isArray(data)) return null;
+    if (error || !Array.isArray(data) || data.length >= FORECAST_ORDER_CAP) return null;
     return (data as Row[]).map((r) => ({ orderId: r.id, kitchenId: r.kitchen_id, placedAt: r.created_at, synthetic: false }));
   } catch {
     return null;
