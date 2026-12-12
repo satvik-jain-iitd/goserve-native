@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { failLine, refuse, Stop, tally } from "./dry-run";
+import { codeWord, failLine, refuse, Stop, tally } from "./dry-run";
 
 // Offline only: the pure parts of the dry run. No test ever calls a server.
 const jwt = (claims: object) => `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.y`;
@@ -29,4 +29,6 @@ test("the printer never prints an id or an email", () => {
   assert.equal(tally("orders placed", rows, 6), "orders placed: 1 of 6");
   assert.doesNotMatch(out, /@|eb06af37|Main Road/);
   assert.match(out, /not_served/);
+  assert.equal(codeWord("someone@example.com"), "?");
+  assert.equal(codeWord("too_many_tags"), "too_many_tags");
 });

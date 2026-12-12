@@ -3,6 +3,8 @@
 // It refuses any server but the test one, and any key but the public (anon) one.
 //   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... E2E_*=... npx tsx packages/api-client/scripts/dry-run.ts
 import { randomUUID } from "node:crypto";
+import { saveMyRating } from "../src/brain/ratings";
+import { saveMyRatingTags } from "../src/brain/ratingTags";
 import { saveStopReason } from "../src/brain/stopReasonSave";
 import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
 import { codeSwitch, dropCode, kitchenHandover, pickupCode, riderDeliver } from "../src/liveCodes";
@@ -12,7 +14,7 @@ import { changeStatus, declineOrder, sayArriving, sendLocation, setRiderOnline }
 
 const TEST_REF = /^tmxyiz/;   // the test project; production must never be used here (owner's rule, check-settings.sh)
 const KITCHEN_ID = "eb06af37-2083-4baf-b039-98839074ed83";   // "HSR Sector 7 Test Kitchen" on the test server (not a secret)
-const ORDERS = 6, ACCEPT = 4, DELIVER = 3;
+const ORDERS = 6, ACCEPT = 4, DELIVER = 3, RATE = 2;
 const DECLINE_WORDS = "Sorry, we have too many orders right now.";   // the kitchen app's words for too_busy (DeclineReasonRows)
 
 /** Null when the address is the test server and the key is its public key; else the one plain line why not. */
@@ -34,10 +36,11 @@ export function refuse(url: string, key: string): string | null {
 export const tally = (label: string, rows: readonly unknown[], of: number): string => `${label}: ${rows.length} of ${of}`;
 /** The plain line of a failed step: the step, and only a code word of the error (never its message, which may carry data). */
 export function failLine(step: string, e: unknown): string {
-  const code = (e as { code?: unknown } | null)?.code;
-  const word = typeof code === "string" && /^[a-z_]{1,40}$/.test(code) ? code : e instanceof Stop ? e.why : e instanceof Error ? e.constructor.name : "error";
-  return `stopped at "${step}": ${word}`;
+  const code = codeWord((e as { code?: unknown } | null)?.code);
+  return `stopped at "${step}": ${code !== "?" ? code : e instanceof Stop ? e.why : e instanceof Error ? e.constructor.name : "error"}`;
 }
+/** A server's error code, only when it is a plain code word; anything else is "?". */
+export const codeWord = (x: unknown): string => (typeof x === "string" && /^[a-z_]{1,40}$/.test(x) ? x : "?");
 /** A failed step with our own plain words. */
 export class Stop extends Error { constructor(public why: string) { super(why); } }
 
@@ -103,7 +106,7 @@ async function main(): Promise<void> {
     try {
       while (placed.length < ORDERS) {
         const q = await fetchQuote(base);
-        if (!q.ok) throw new Stop(`no price (${q.error})`);
+        if (!q.ok) throw new Stop(`no price (${codeWord(q.error)})`);
         const { order } = await placeOrder({ ...base, address: "Dry run test", key: randomUUID(), expectedPaise: q.quote.to_pay_paise, drop }).catch((e) => {
           throw e instanceof PriceChanged ? new Stop("the price changed between the quote and the order") : e;
         });
@@ -178,6 +181,20 @@ async function main(): Promise<void> {
   } finally {
     console.log([tally("kitchen ready", ready, DELIVER), tally("rider picked up", pickedUp, DELIVER), tally("rider delivered", delivered, DELIVER)].join("\n"));
   }
+
+  // D4: the customer rates two delivered orders, as the "How was it?" card saves them: stars, and a tag on low food stars.
+  actAs("customer");
+  const rated: string[] = [];
+  await step("the customer rates delivered orders", async () => {
+    try {
+      for (const id of delivered.slice(0, RATE)) {
+        if (!(await saveMyRating(id, "food", 2)) || !(await saveMyRating(id, "rider", 5))) throw new Stop("the stars were not saved");
+        const tags = await saveMyRatingTags(id, "food", ["cold"]);
+        if (tags !== true) throw new Stop(tags ? `the tags were refused (${codeWord(tags.refused)})` : "the tags were not saved");
+        rated.push(id);
+      }
+    } finally { console.log(tally("orders rated (stars and tags)", rated, RATE)); }
+  });
 }
 
 let riderOnline = false;
