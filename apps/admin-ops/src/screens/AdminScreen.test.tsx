@@ -69,3 +69,11 @@ test("admin Settings: web's ten rows in web's order, then You, then the native-o
   const st = stage(React.createElement(AdminSettings, { onOpen: () => {}, me: { first: "Amit", email: null } }));
   assert.deepEqual(st.order(), ["settings-row-pay", "settings-row-offers", "settings-row-fees", "settings-row-rider", "settings-row-login", "settings-row-handover", "settings-row-support", "settings-row-rules", "settings-row-sim", "settings-row-feedback", "settings-signout", "settings-row-ops", "settings-row-health"]);
 });
+
+test("W14: settingsInner hands the read seats to Decisions; none given keeps the one Rules row", async () => {
+  const { settingsInner } = await import("./AdminScreen");
+  const draw = (seats?: { kind: "risk"; label: string; words: string }[]) =>
+    renderToStaticMarkup(React.createElement(React.Fragment, null, settingsInner("rules", undefined, { seats })));
+  assert.ok(draw([{ kind: "risk", label: "Risk", words: "The rule decides." }]).includes("seat-risk"));
+  assert.ok(!draw().includes("seat-rows") && draw().includes("engine-rules"));
+});

@@ -37,6 +37,12 @@ import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
+import { consentOn, rateOf, saveTurn, useLiveRead } from "./brain/liveWiring";
+import { KEEP_LIST_V1, PURPOSES_V1, noticeItems, type PurposeId } from "@goserve/brain";
+
+// W11 (F6-S14): the customer's notice. WORDS ARE DRAFTS from packages/brain; they wait for the lawyer.
+const NOTICE = noticeItems(KEEP_LIST_V1, "customer");
+const OPTIONAL = PURPOSES_V1.list.filter((p) => !p.needed);
 
 const getInitialOnboardingStep = (): "welcome" | "alerts" | "location" | "pin_map" | "done" => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
@@ -160,6 +166,11 @@ const CustomerAppContent: React.FC = () => {
   // FND-0188: each sign-in at the wall reads who is signed in again (web reads it at each page load, and the saved rows when
   // signedIn turns true). Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
   const [signIns, setSignIns] = useState(0);
+  // W11 (F6-S14): the signed-in person's own consent lines, read again on each sign-in. A failed read: no notice in Account.
+  const consentKey = signedIn ? `me:${signIns}` : null;
+  const consentLines = useLiveRead(consentKey, apiClient.live, () => liveBrain.readMyConsent());
+  const [turned, setTurned] = useState<Partial<Record<PurposeId, boolean>>>({});
+  useEffect(() => setTurned({}), [consentKey]);
   useEffect(() => {
     if (!apiClient.live) return;
     return readWho(
@@ -270,6 +281,8 @@ const CustomerAppContent: React.FC = () => {
   const eta = useEta(shownOrder, apiClient.live);
   // FND-0178: the rider's name and phone come from the server once a rider has the order (web App.tsx 879-887).
   const riderCard = useRiderCard(shownOrder, apiClient.live);
+  // W8 (12-S14): the packed-bag photo of the open order, read again when its status moves. A failed read: no photo.
+  const packPhotos = useLiveRead(shownOrder?.id ?? null, apiClient.live, liveBrain.readOrderPackPhotos, shownOrder?.status);
   // The live order card on the shade (web's Play app, item 39), drawn while the app hears the order move (live builds).
   // ponytail: with the app closed web's card is drawn by its push service; here that waits for the Firebase file (push).
   // S16b-4: the rider's phone comes from the same card "Your order" reads (riderCard), so the effect runs again when it lands.
@@ -536,6 +549,9 @@ const CustomerAppContent: React.FC = () => {
             online={online}
             onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
             onFeedback={() => setShowFeedbackModal(true)}
+            rate={rateOf(apiClient.live, shownOrder)}
+            packPhotos={packPhotos}
+            askWhy={apiClient.live ? {} : undefined}
             /* Live builds give the kitchen's and the support phone; the screen reads the drop code and the step times itself */
           />
         )}
@@ -579,6 +595,11 @@ const CustomerAppContent: React.FC = () => {
             onFeedback={() => setShowFeedbackModal(true)}
             onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
             onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}
+            privacy={consentLines && {
+              items: NOTICE.items, optional: OPTIONAL, on: { ...consentOn(consentLines), ...turned },
+              // a turn shows at once and saves; a failed save turns the switch back (the part has no error line)
+              onToggle: (p, given) => { setTurned((t) => ({ ...t, [p]: given })); void saveTurn(p, given, NOTICE.version).then((ok) => { if (!ok) setTurned((t) => ({ ...t, [p]: !given })); }); },
+            }}
           />
         )}
       </View>

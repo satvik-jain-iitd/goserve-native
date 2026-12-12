@@ -17,6 +17,8 @@ import { KitchenGateState } from "./KitchenGate";
 import { ForecastStrip, type ForecastRow } from "../brain/ForecastStrip";
 import { BuyListPart, type BuyListPartRow } from "../brain/BuyListPart";
 import { CountTodayRow } from "../brain/CountTodayRow";
+import { CookPlanRows } from "../brain/CookPlanPart";
+import type { CookPlanRow } from "../brain/cookPlanRows";
 import type { WasteLine } from "@goserve/brain";
 
 export type KitchenTab = "new" | "cooking" | "kitchen";
@@ -132,6 +134,10 @@ export interface KitchenScreenProps {
   buyList?: BuyListPartRow[] | null;
   /** 6-S24: today's count lines for the "Count today's leftovers" row, the last part of Today. Left out or null (no table): no row. */
   countLast?: WasteLine[] | null;
+  /** 5-S27: today's cook plan rows, the last part of Today. Left out (no read): nothing. */
+  cookPlan?: CookPlanRow[];
+  /** A2-S20: the five reason rows on the decline step; the pick is saved after the decline. Left out: the step is as today. */
+  reasonRows?: boolean;
   /** 6-S24: opens the count sheet (6-S23). */
   onCount?: () => void;
   /** Web's `pickup_code_on` switch: "Enter code" shows on a Ready ticket with a rider only while it is on. Off by default, as on web. */
@@ -160,7 +166,7 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, countLast, onCount, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, countLast, onCount, cookPlan, reasonRows = false, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
   const styles = useKitchenStyles();
   const { tokens } = useInk();
   const sheetLook = sheetLayout(tokens);
@@ -465,6 +471,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
               {forecast !== undefined && <ForecastStrip rows={forecast} />}
               <BuyListPart rows={buyList ?? null} />
               <CountTodayRow last={countLast ?? null} onCount={onCount ?? (() => {})} />
+              {cookPlan ? <CookPlanRows rows={cookPlan} testID="cook-plan" /> : null}
             </>
           ) : <Text style={styles.noGate}>The open switch and the dishes are on the kitchen app, after a Google sign-in.</Text>}
         </ScrollView>
@@ -480,6 +487,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         onAccept={(o) => void step(o)}
         onDecline={decline}
         onClose={() => setOpenId(null)}
+        reasonRows={reasonRows}
       />
 
       {coding && coded && (
