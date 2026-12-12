@@ -1,0 +1,52 @@
+name: Dry run (test server)
+
+# The four test accounts walk real orders at the test kitchen through the apps' own calls (packages/api-client/scripts/dry-run.ts).
+# By hand only. It prints counts and yes/no only, and refuses any server but the test one and any key but the public one.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only the test server
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys
+          url, key = os.environ.get("EXPO_PUBLIC_SUPABASE_URL", ""), os.environ.get("EXPO_PUBLIC_SUPABASE_ANON_KEY", "")
+          ref = url.split("//")[-1].split(".")[0] if url else ""
+          server = "test" if ref.startswith("tmxyiz") else "NOT THE TEST SERVER"
+          try:
+              part = key.split(".")[1]
+              claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+              mine, role = ("yes" if claims.get("ref") == ref else "no"), claims.get("role", "")
+          except Exception:
+              mine, role = "cannot tell", ""
+          print("server:", server, "| key for this server:", mine, "| key role:", "anon" if role == "anon" else "NOT anon")
+          sys.exit(0 if server == "test" and mine == "yes" and role == "anon" else 1)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: The dry run (counts and yes/no only)
+        env:
+          E2E_CUSTOMER_EMAIL: ${{ secrets.E2E_CUSTOMER_EMAIL }}
+          E2E_CUSTOMER_PASSWORD: ${{ secrets.E2E_CUSTOMER_PASSWORD }}
+          E2E_KITCHEN_EMAIL: ${{ secrets.E2E_KITCHEN_EMAIL }}
+          E2E_KITCHEN_PASSWORD: ${{ secrets.E2E_KITCHEN_PASSWORD }}
+          E2E_RIDER_EMAIL: ${{ secrets.E2E_RIDER_EMAIL }}
+          E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: npx tsx packages/api-client/scripts/dry-run.ts
