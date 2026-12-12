@@ -12,3 +12,10 @@
 - **Fix**: QA picks the frame per the recorded rules, writes the pick and its reason on the card and the canvas ("Picked by QA, owner delegated 12 Dec"), dev builds, QA posts the built picture on the review board for his later look.
 - **Applies when**: AI plan screen stories in goserve-native whose only gate is a frame pick.
 - **Does not apply to**: new npm dependencies or device builds (8-S16, 8-S17), model keys, money, SQL on any server, legal words (F6 notice text stays a draft for the lawyer), anything on production.
+
+## 2026-12-12 · `git commit -a` swept in the owner's unstaged deletions (QA session)
+- **Situation, exactly**: goserve-native, branch parity/port. The working tree had 34 unstaged deletions under "Competitor videos/" (the owner's, never staged). To fix one word in docs/parity/07-log.md, QA ran `git commit -qam ...` and pushed 09d88d5, which also deleted the 34 files in git.
+- **Root cause**: `-a` stages every tracked change, not only the file just edited. The dirty tree was in the session-start status and was not re-checked.
+- **Fix**: 7th commit after 09d88d5 restored them (`git checkout HEAD~1 -- "Competitor videos"`, commit, push), then the files were removed from the disk again so the owner's tree is unchanged (34 unstaged deletions).
+- **Applies when**: committing in a working tree with any change you did not make.
+- **Does not apply to**: a clean tree, or a worktree only this session edits (lane worktrees). There `-a` is safe, but `git add <path>` is still the habit.
