@@ -26,11 +26,13 @@ test("W1: no kitchen hours, an hour with orders on three Sundays gives its row",
   assert.deepEqual(asked, ["orders k1 2026-11-14T18:30:00.000Z", "hours k1"]);
 });
 
-test("W1: with kitchen hours a quiet open hour counts 0", async () => {
+test("W1: with kitchen hours a quiet open hour counts 0 and its 0 to 0 row is left out", async () => {
   const rows = await forecastPartRows(true, "k1", NOW, { orders: async () => sundays, hours: async () => ({ opens_at: "11:00:00", closes_at: "23:00:00" }) });
-  assert.equal(rows?.length, 12);   // 11 am to 10 pm
-  assert.deepEqual(rows?.[2], { hour: "1 pm", about: "about 4", range: "0 to 5" });   // 0, 4, 5, 3: median 3.5
-  assert.deepEqual(rows?.[0], { hour: "11 am", about: "about 0", range: "0 to 0" });
+  assert.deepEqual(rows, [{ hour: "1 pm", about: "about 4", range: "0 to 5" }]);   // 0, 4, 5, 3: median 3.5; 11 am to 10 pm else all 0
+});
+
+test("W1: when every hour shows 0 to 0, the strip is left out", async () => {
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => [], hours: async () => ({ opens_at: "11:00:00", closes_at: "23:00:00" }) }), undefined);
 });
 
 test("W1: too few Sundays leaves the strip out, not an always-empty line", async () => {

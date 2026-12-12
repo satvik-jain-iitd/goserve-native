@@ -48,9 +48,11 @@ export function forecastPartRows(live: boolean, kitchenId: string, now: IsoTime,
     const spans = openSpans(hours, days);
     const open = spans ? days.flatMap((d) => forecastOpenSlots(spans, d)) : [...new Set(orders.map((o) => slotKeyOf(o.placedAt)))];
     const past = forecastOrderCounts(orders, kitchenId, open).counts.map((c) => forecastDemandOf(c, null));
-    const rows = forecastRowsOf(slotsOfDay(tomorrow).map(({ key }) => ({
+    const guesses = slotsOfDay(tomorrow).map(({ key }) => ({
       slot: key, chose: forecastMedian({ now, kitchenId, slot: key, of: "orders", past }, FORECAST_PARAMS).chose,
-    })));
+    }));
+    // A row that says "about 0 · 0 to 0" tells the cook nothing (QA, rule 14): drop the hours whose high end shows 0.
+    const rows = forecastRowsOf(guesses.filter(({ chose }) => !("hi" in chose) || Math.floor(chose.hi + 0.5) > 0));
     return rows.length ? rows : null;
   });
 }
