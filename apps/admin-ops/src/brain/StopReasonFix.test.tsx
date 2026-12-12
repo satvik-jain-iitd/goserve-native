@@ -6,7 +6,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
 import { REASON_WORDS_PARAMS, stopLineOf, stopReasonsFor, type StopCode, type StopLine } from "@goserve/brain";
-import { StopReasonFix, stopFixRows } from "./StopReasonFix";
+import { STOP_FIX_FAILED, StopReasonFix, stopFixRows } from "./StopReasonFix";
 import { AdminOrders } from "../screens/AdminOrders";
 
 const line = (extra: Partial<StopLine> = {}): StopLine => ({
@@ -27,15 +27,16 @@ test("the words and the actor's rows show", () => {
   assert.equal((html.match(/role="radio"/g) ?? []).length, 5);
 });
 
-test("a pick saves as the owner's fix", async () => {
+test("a pick saves as the owner's fix and shows no error", async () => {
   const saved: StopCode[] = [];
   const rows = stopFixRows(line(), async (c) => { saved.push(c); });
-  await rows.find((r) => r.label === "Gas, power or staff problem")!.onPick();
+  assert.equal(await rows.find((r) => r.label === "Gas, power or staff problem")!.onPick(), null);
   assert.deepEqual(saved, ["kitchen_problem"]);
 });
 
-test("a failed save is quiet", async () => {
-  await stopFixRows(line(), async () => { throw new Error("offline"); })[0].onPick();
+test("a failed save never throws and answers the line to show (rule 28)", async () => {
+  assert.equal(await stopFixRows(line(), async () => { throw new Error("offline"); })[0].onPick(), STOP_FIX_FAILED);
+  assert.doesNotMatch(draw(line()), /stop-fix-failed/, "no error line before a failed save");
 });
 
 test("a fix wins on the next read", () => {

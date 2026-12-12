@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Order } from "@goserve/domain-models";
 import type { RiskChose, StopLine } from "@goserve/brain";
 import { apiClient } from "@goserve/api-client";
-import { kitchenSeats, orderRisk, orderStopLine } from "../brain/liveReads";
+import { kitchenSeats, orderRisk, orderStopLine, saveStopFix } from "../brain/liveReads";
 import type { SeatWordsRow } from "../brain/seatWords";
 import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
@@ -148,7 +148,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     );
   }
 
-  const ordersView = <AdminOrders openOrderId={openOrder} onOpenOrder={setOpenOrder} onCount={onCount} initialOrders={initialOrders} risk={risk} stopFix={stopLine ? { line: stopLine } : undefined} onShow={setShown} kitchenName={kitchens[0]?.name ?? "Kitchen"} />;
+  const ordersView = <AdminOrders openOrderId={openOrder} onOpenOrder={setOpenOrder} onCount={onCount} initialOrders={initialOrders} risk={risk} stopFix={stopLine ? { line: stopLine, onSave: (c) => saveStopFix(stopLine, c).then(() => setStopLine({ ...stopLine, code: c, source: "owner" })) } : undefined} onShow={setShown} kitchenName={kitchens[0]?.name ?? "Kitchen"} />;
   if (tab === "orders" && openOrder) return <View style={a.screen as ViewStyle} testID={testID}><InkStatusBar />{ordersView}</View>;   // A4 sits over the tabs
 
   const tabs: InkTab<AdminTab>[] = [

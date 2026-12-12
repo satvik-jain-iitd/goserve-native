@@ -1,9 +1,9 @@
 // W13 and W14: the admin app's live AI reads map to the screen's props; a failed read or a build that is not live leaves undefined.
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { DecisionLine } from "@goserve/brain";
+import type { DecisionLine, StopLine } from "@goserve/brain";
 import type { liveBrain } from "@goserve/api-client";
-import { kitchenSeats, orderRisk, orderStopLine } from "./liveReads";
+import { kitchenSeats, orderRisk, orderStopLine, saveStopFix } from "./liveReads";
 
 type StopOrder = liveBrain.StopOrder;
 const order = { id: "o1", kitchenId: "k1", status: "cancelled", createdAt: "2026-12-12T10:00:00.000Z" } as const;
@@ -74,4 +74,19 @@ test("W14 seats: not live, or no kitchen: no read", async () => {
   assert.equal(await kitchenSeats("k1", false, read), undefined);
   assert.equal(await kitchenSeats(undefined, true, read), undefined);
   assert.equal(calls, 0);
+});
+
+// ---- W13b (A2-S21): the owner's fix saves through save_stop_reason_v1 ----
+const fixLine = { orderId: "o1", kitchenId: "k1", by: "kitchen", code: "unknown" } as StopLine;
+
+test("W13b: a fix saves the picked code for the order, checked against the stopper's list", async () => {
+  const asked: unknown[] = [];
+  await saveStopFix(fixLine, "kitchen_problem", async (...a) => (asked.push(a), true));
+  assert.deepEqual(asked, [["o1", "kitchen", "kitchen_problem", null]]);
+});
+
+test("W13b: a save that is not true throws, so the sheet shows the failed line", async () => {
+  await assert.rejects(saveStopFix(fixLine, "kitchen_problem", async () => null));
+  await assert.rejects(saveStopFix(fixLine, "kitchen_problem", async () => ({ refused: "Pick a reason from the list." })));
+  await assert.rejects(saveStopFix({ ...fixLine, by: "system" } as StopLine, "kitchen_problem", async () => true), /no person stopped it/);
 });

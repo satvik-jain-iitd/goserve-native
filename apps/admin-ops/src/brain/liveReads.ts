@@ -1,8 +1,8 @@
 // W13 (A6-S14, A2-S21) and W14 (F4-S21): the live AI reads behind the admin order page and the Decisions screen. Each answers the prop or undefined: a failed,
 // refused or not-live read draws nothing, and nothing here waits in a tap's way (AdminScreen fires them and moves on).
-// The stop fix save stays off (A2/002 lacks the person codes), so only the stop line is read.
+// W13b: the stop fix save is on (A2/003 lets the admin save every person code, test server, log 159).
 import { liveBrain } from "@goserve/api-client";
-import { REASON_WORDS_PARAMS, stopLineOf, type RiskChose, type RiskLevel, type StopLine } from "@goserve/brain";
+import { REASON_WORDS_PARAMS, stopLineOf, type RiskChose, type RiskLevel, type StopCode, type StopLine } from "@goserve/brain";
 import { webStatus, type Order } from "@goserve/domain-models";
 import { seatRowsOf, type SeatWordsRow } from "./seatWords";
 
@@ -41,4 +41,12 @@ export async function kitchenSeats(kitchenId: string | undefined, live: boolean,
   } catch {
     return undefined;
   }
+}
+
+/** W13b (A2-S21): save the owner's fix through save_stop_reason_v1. The server sets the role (admin, is_fix) from the login;
+ *  the actor here only checks the code against the list the sheet showed, which is the stopper's. Not saved: a throw, so the sheet says so. */
+export async function saveStopFix(line: StopLine, code: StopCode, save = liveBrain.saveStopReason): Promise<void> {
+  const by = line.by;
+  if (by !== "customer" && by !== "kitchen" && by !== "rider" && by !== "admin") throw new Error("no person stopped it");
+  if ((await save(line.orderId, by, code, null)) !== true) throw new Error("not saved");
 }
