@@ -2,6 +2,8 @@
 // or a slow answer leaves the prop undefined, so the screen draws what it drew before. No tap or order waits on these.
 import { useEffect, useState } from "react";
 import type { OrderItem } from "@goserve/domain-models";
+import { liveBrain } from "@goserve/api-client";
+import type { ConsentLine, PurposeId } from "@goserve/brain";
 import type { RateDeps } from "./RateCardLive";
 import type { Dish } from "./DishThumbs";
 
@@ -37,4 +39,16 @@ export function useLiveRead<T>(key: string | null, live: boolean, read: (key: st
     return () => { on = false; };
   }, [key, live, again]);   // eslint-disable-line react-hooks/exhaustive-deps
   return key !== null && kept?.key === key ? kept.v : undefined;
+}
+
+/** W11 (F6-S14): the switches from the person's own consent lines; the newest line of each use wins. */
+export function consentOn(lines: readonly ConsentLine[]): Partial<Record<PurposeId, boolean>> {
+  const on: Partial<Record<PurposeId, boolean>> = {};
+  for (const l of [...lines].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) on[l.purpose] = l.given;
+  return on;
+}
+
+/** W11: one switch turn saved (saveConsent, F6-S12). True only when saved; the caller turns the switch back otherwise. */
+export async function saveTurn(p: PurposeId, given: boolean, version: string, save: typeof liveBrain.saveConsent = liveBrain.saveConsent): Promise<boolean> {
+  return (await save(p, given, version).catch(() => null)) === true;
 }

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dishesOf, rateOf, readLive } from "./liveWiring";
+import { consentOn, dishesOf, rateOf, readLive, saveTurn } from "./liveWiring";
 
 const app = readFileSync(join(__dirname, "..", "App.tsx"), "utf8");
 const line = (menuItemId: string, name: string) => ({ id: `l-${name}`, menuItemId, name, price: 100, quantity: 1, isVeg: true, totalItemPrice: 100 });
@@ -56,4 +56,36 @@ test("W10: the order page gets the ask only when live; the save is the part's ow
   assert.match(app, /askWhy=\{apiClient\.live \? \{\} : undefined\}/);
   const rows = readFileSync(join(__dirname, "CancelReasonRows.tsx"), "utf8");
   assert.match(rows, /save: Save = liveBrain\.saveStopReason/);
+});
+
+// W11 (F6-S14): the notice and choices in Account. readMyConsent (F6-S12) gives the switches; a turn saves saveConsent
+// and turns back when the save fails. A null or a throw: no notice drawn (Account as today). Not live: no read.
+const cl = (purpose: "P4" | "P5", given: boolean, at: string) => ({ userId: "u", role: "customer" as const, purpose, noticeVersion: "notice@v1", given, at });
+
+test("W11: the read's lines map to the switches, the newest line of each use wins", async () => {
+  const lines = [cl("P4", true, "2026-12-11T06:00:00Z"), cl("P5", true, "2026-12-11T05:00:00Z"), cl("P4", false, "2026-12-11T07:00:00Z")];
+  assert.deepEqual(consentOn((await readLive(true, async () => lines))!), { P4: false, P5: true });
+  assert.deepEqual(consentOn([]), {});
+});
+
+test("W11: a failed read leaves privacy undefined; not live, no read", async () => {
+  assert.equal(await readLive(true, async () => null), undefined);
+  let calls = 0;
+  assert.equal(await readLive(false, async () => { calls++; return []; }), undefined);
+  assert.equal(calls, 0);
+});
+
+test("W11: a turn saves the use, the answer and the notice version; only true keeps it", async () => {
+  const got: unknown[][] = [];
+  assert.equal(await saveTurn("P5", true, "notice@v1", async (...a) => { got.push(a); return true; }), true);
+  assert.deepEqual(got, [["P5", true, "notice@v1"]]);
+  assert.equal(await saveTurn("P5", true, "notice@v1", async () => null), false);
+  assert.equal(await saveTurn("P5", true, "notice@v1", async () => { throw new Error("down"); }), false);
+});
+
+test("W11: Account gets privacy only once the read answered; a failed turn goes back", () => {
+  assert.match(app, /const consentKey = signedIn \? `me:\$\{signIns\}` : null;/);
+  assert.match(app, /useLiveRead\(consentKey, apiClient\.live, \(\) => liveBrain\.readMyConsent\(\)\)/);
+  assert.match(app, /privacy=\{consentLines && \{/);
+  assert.match(app, /if \(!ok\) setTurned/);
 });
