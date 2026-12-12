@@ -15,6 +15,10 @@ Today he needs a kitchen in HSR.
 
 Each step needs the owner's yes before it starts. One step at a time.
 
+Production rule (owner, 12 Dec 2026): everything stays on dev (the test server, goserve-dev) for now.
+No change goes to the production database until the native app goes live.
+First everything is tested on dev, and what does not work is fixed. Only then production.
+
 | # | Step | Who | Needs | Time (range) |
 | --- | --- | --- | --- | --- |
 | 1 | Apply the SQL files on the test server (done 12 Dec, but F1/004, 3/003, 9/005) | QA | owner yes per group | done |
@@ -22,7 +26,7 @@ Each step needs the owner's yes before it starts. One step at a time.
 | 3 | A test build of the 4 apps, pointed at the test server | dev | owner yes (device build) | 1 to 2 days |
 | 4 | Dry run at "HSR Sector 7 Test Kitchen": made-up orders, every part checked | QA, owner | steps 2 and 3 | 2 to 3 days |
 | 5 | Fix what the dry run finds | dev, QA | step 4 | 2 to 5 days |
-| 6 | Release to production and open the real HSR kitchen | owner | owner yes, lawyer answer on consent words | owner's date |
+| 6 | Release to production and open the real HSR kitchen | owner | the native app goes live; all tested and fixed on dev; owner yes; lawyer answer on consent words | owner's date |
 | 7 | Real pilot: 14 to 21 days of real orders in HSR | owner, kitchen staff | step 6 | 14 to 21 days |
 
 The whole run before the real pilot is about 2 to 4 weeks.
