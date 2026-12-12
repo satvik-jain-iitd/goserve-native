@@ -1,5 +1,5 @@
 // 12-S13: the photo step in the pickup sheet. It holds no state and calls no camera; the parent (12-S24) passes
-// everything in. QA's pick (owner delegated, 12 Dec): one row, Skip on the left, Take photo on the right, both outline.
+// everything in. QA's pick (owner delegated, 12 Dec): one row, Skip (outline) on the left, Take photo (filled) on the right: rule 29, the main button is filled and on the right.
 // Mode off (the default, pack_photo@2) draws nothing (fence 9: an option, never friction).
 import React from "react";
 import { Image, Text, View, type ViewStyle } from "react-native";
@@ -39,7 +39,7 @@ export function PackPhotoStep({ chose, preview, bagCount, onTake, onSkip, onBags
       <Text style={s.rowSub}>Shoot the closed bag from the top. No face, no label.</Text>
       <View style={[o.pair as ViewStyle, { paddingTop: 12 }]}>
         {must ? null : <InkButton variant="ghost" label="Skip" onPress={onSkip} style={o.half} testID="pack-skip" />}
-        <InkButton variant="ghost" label="Take photo" onPress={onTake} style={o.half} testID="pack-take" />
+        <InkButton label="Take photo" onPress={onTake} style={o.half} testID="pack-take" />
       </View>
     </View>
   );

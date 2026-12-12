@@ -29,9 +29,10 @@ export function PlaceNotice({ items, onYes, onLater, visible = true }: { items: 
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: "row", gap: 8 } as ViewStyle}>   {/* rule 29: opposite answers side by side, forward on the right */}
-        <InkButton variant="ghost" label="Not now" onPress={onLater} style={{ flex: 1, paddingHorizontal: 12 }} testID="place-later" />
-        <InkButton label="Go online" onPress={onYes} style={{ flex: 1, paddingHorizontal: 12 }} testID="place-yes" />
+      {/* rule 29: a yes the business wants and that is good for the rider (like allow location) stacks, the main button last (rule 8) */}
+      <View style={{ gap: 8 } as ViewStyle}>
+        <InkButton variant="ghost" label="Not now" onPress={onLater} testID="place-later" />
+        <InkButton label="Go online" onPress={onYes} testID="place-yes" />
       </View>
     </InkSheet>
   );
