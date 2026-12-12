@@ -15,6 +15,7 @@ export * from "./dishCosts";
 export * from "./dishThumbs";
 export * from "./doorRows";
 export * from "./forecastDishLines";
+export * from "./forecastOrders";
 export * from "./forecastSpecialDays";
 export * from "./kitchenItems";
 export * from "./kitchenRatings";

@@ -4,11 +4,51 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { CookPlanChose, Purchase, StockCount, WasteDay, WasteLine } from "@goserve/brain";
-import { buyListPartRows, cookPlanPartRows, countLastLines, countSheetFacts, saveCountLines } from "./liveReads";
+import { buyListPartRows, cookPlanPartRows, forecastPartRows, countLastLines, countSheetFacts, saveCountLines } from "./liveReads";
 
 const NOW = "2026-12-12T21:00:00+05:30";
 let calls = 0;
 const never = async () => { calls++; return null; };   // counts: a build that is not live must call no read
+
+// ---- W1 (1-S20): tomorrow's busy hours from the last four Sundays' orders ----
+// NOW is Saturday 12 Dec, so tomorrow is Sunday 13 Dec; the Sundays before it are 15, 22, 29 Nov and 6 Dec.
+const at1pm = (day: string, n: number, kitchenId = "k1") => Array.from({ length: n }, (_, i) => ({ orderId: `${day}-${i}`, kitchenId, placedAt: `${day}T13:${String(i).padStart(2, "0")}:00+05:30`, synthetic: false }));
+const sundays = [...at1pm("2026-11-22", 4), ...at1pm("2026-11-29", 5), ...at1pm("2026-12-06", 3), ...at1pm("2026-12-06", 9, "k2")];
+const noHours = { opens_at: null, closes_at: null };
+
+test("W1: no kitchen hours, an hour with orders on three Sundays gives its row", async () => {
+  const asked: string[] = [];
+  const rows = await forecastPartRows(true, "k1", NOW, {
+    orders: async (k, since) => (asked.push(`orders ${k} ${since}`), sundays),
+    hours: async (k) => (asked.push(`hours ${k}`), noHours),
+  });
+  assert.deepEqual(rows, [{ hour: "1 pm", about: "about 4", range: "3 to 5" }]);   // 15 Nov had no order: missing, not 0
+  assert.deepEqual(asked, ["orders k1 2026-11-14T18:30:00.000Z", "hours k1"]);
+});
+
+test("W1: with kitchen hours a quiet open hour counts 0", async () => {
+  const rows = await forecastPartRows(true, "k1", NOW, { orders: async () => sundays, hours: async () => ({ opens_at: "11:00:00", closes_at: "23:00:00" }) });
+  assert.equal(rows?.length, 12);   // 11 am to 10 pm
+  assert.deepEqual(rows?.[2], { hour: "1 pm", about: "about 4", range: "0 to 5" });   // 0, 4, 5, 3: median 3.5
+  assert.deepEqual(rows?.[0], { hour: "11 am", about: "about 0", range: "0 to 0" });
+});
+
+test("W1: too few Sundays leaves the strip out, not an always-empty line", async () => {
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => at1pm("2026-12-06", 3), hours: async () => noHours }), undefined);
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => [], hours: async () => noHours }), undefined);
+});
+
+test("W1: a failed read leaves the strip out", async () => {
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => null, hours: async () => noHours }), undefined);
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => sundays, hours: async () => null }), undefined);
+  assert.equal(await forecastPartRows(true, "k1", NOW, { orders: async () => { throw new Error("network"); }, hours: async () => noHours }), undefined);
+});
+
+test("W1: not live, no read is called", async () => {
+  calls = 0;
+  assert.equal(await forecastPartRows(false, "k1", NOW, { orders: never, hours: never }), undefined);
+  assert.equal(calls, 0);
+});
 
 // ---- W2 (10-S18): tomorrow's buy list from the item cards and the stock book ----
 const cards = [

@@ -2,16 +2,57 @@
 // a build that is not live reads nothing, and a failed read (null or a throw) leaves the prop out, so the screen draws
 // what it draws today. Nothing here blocks a tap or an order.
 import {
-  AUTOPILOT_PARAMS as P, addDays, buyList, istDayOf, purchaseCheck, stockOnHand, vendorPick, type IsoTime, type IstDay, type WasteDay, type WasteLine,
+  AUTOPILOT_PARAMS as P, FORECAST_PARAMS, addDays, buyList, forecastDemandOf, forecastMedian, forecastOpenSlots, forecastOrderCounts, slotKeyOf, slotOf, slotsOfDay,
+  type ForecastOrderIn, istDayOf, purchaseCheck, stockOnHand, vendorPick, type IsoTime, type IstDay, type WasteDay, type WasteLine,
 } from "@goserve/brain";
-import { apiClient, liveBrain } from "@goserve/api-client";
+import { apiClient, liveBrain, liveStaff } from "@goserve/api-client";
 import { buyListRows, type BuyListPartRow } from "./BuyListPart";
 import { cookPlanRowsOf, type CookPlanRow } from "./cookPlanRows";
+import { forecastRowsOf, type ForecastRow } from "./ForecastStrip";
 
 /** Not live: undefined, and the read is never called. A null answer or a throw: undefined. */
 export async function liveProp<T>(live: boolean, read: () => Promise<T | null | undefined>): Promise<T | undefined> {
   if (!live) return undefined;
   try { return (await read()) ?? undefined; } catch { return undefined; }
+}
+
+// ---- W1 (1-S20): tomorrow's busy hours ----
+type KitchenHoursRow = { opens_at: string | null; closes_at: string | null };
+export type ForecastReads = {
+  orders: (kitchenId: string, since: string) => Promise<ForecastOrderIn[] | null>;
+  hours: (kitchenId: string) => Promise<KitchenHoursRow | null>;
+};
+const FORECAST_READS: ForecastReads = {
+  orders: (k, since) => liveBrain.readForecastOrders(k, since),
+  hours: async (k) => { const r = await liveStaff.kitchenRow(k); return r.open === null ? null : r; },   // open null: the row could not be read
+};
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d/;
+
+/** The open span of each past day from the kitchen's hours; a close at or before the open runs past midnight. null: no usable hours. */
+function openSpans(h: KitchenHoursRow, days: readonly string[]): { from: string; to: string }[] | null {
+  const o = h.opens_at?.slice(0, 5) ?? "", c = h.closes_at?.slice(0, 5) ?? "";
+  if (!HHMM.test(o) || !HHMM.test(c)) return null;
+  return days.map((d) => ({ from: `${d}T${o}:00+05:30`, to: `${c > o ? d : addDays(d, 1)}T${c}:00+05:30` }));
+}
+
+/** Tomorrow's per-hour guess (forecastMedian, 1-S07) from the last four same weekdays' orders. No hour with a guess (a new
+ *  kitchen) or no answer leaves the strip out: an always-empty "No forecast yet." tells the cook nothing (QA, rule 14). */
+// ponytail: no kitchen hours (opens_at or closes_at null) counts every hour that had an order as open, so a quiet open hour
+// is missing, not 0. No special days for the pilot (skipDays empty); add forecastSpecialDays (1-S08) when the pilot asks.
+export function forecastPartRows(live: boolean, kitchenId: string, now: IsoTime, reads: ForecastReads = FORECAST_READS): Promise<ForecastRow[] | undefined> {
+  return liveProp(live, async () => {
+    const tomorrow = addDays(istDayOf(now), 1), W = FORECAST_PARAMS.weeksBack * 7;
+    const days = Array.from({ length: W }, (_, i) => addDays(tomorrow, i - W));   // the 28 days before tomorrow, oldest first
+    const [orders, hours] = await Promise.all([reads.orders(kitchenId, slotOf(`${days[0]}T00`).from), reads.hours(kitchenId)]);
+    if (!orders || !hours) return null;
+    const spans = openSpans(hours, days);
+    const open = spans ? days.flatMap((d) => forecastOpenSlots(spans, d)) : [...new Set(orders.map((o) => slotKeyOf(o.placedAt)))];
+    const past = forecastOrderCounts(orders, kitchenId, open).counts.map((c) => forecastDemandOf(c, null));
+    const rows = forecastRowsOf(slotsOfDay(tomorrow).map(({ key }) => ({
+      slot: key, chose: forecastMedian({ now, kitchenId, slot: key, of: "orders", past }, FORECAST_PARAMS).chose,
+    })));
+    return rows.length ? rows : null;
+  });
 }
 
 // ---- W2 (10-S18): tomorrow's buy list ----
