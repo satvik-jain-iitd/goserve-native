@@ -37,6 +37,7 @@ import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
+import { rateOf } from "./brain/liveWiring";
 
 const getInitialOnboardingStep = (): "welcome" | "alerts" | "location" | "pin_map" | "done" => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
@@ -536,6 +537,7 @@ const CustomerAppContent: React.FC = () => {
             online={online}
             onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
             onFeedback={() => setShowFeedbackModal(true)}
+            rate={rateOf(apiClient.live, shownOrder)}
             /* Live builds give the kitchen's and the support phone; the screen reads the drop code and the step times itself */
           />
         )}

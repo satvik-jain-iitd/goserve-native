@@ -1,0 +1,28 @@
+// Lane W: the AI parts on the customer's screens, fed by the live reads (wiring-brief W7 to W11).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { dishesOf, rateOf } from "./liveWiring";
+
+const app = readFileSync(join(__dirname, "..", "App.tsx"), "utf8");
+const line = (menuItemId: string, name: string) => ({ id: `l-${name}`, menuItemId, name, price: 100, quantity: 1, isVeg: true, totalItemPrice: 100 });
+
+// W7 (A5-S27, 11-S17): the rating card. RateCardLive reads the saved stars and tags itself (readMyRatingTags); App passes
+// the dishes of the order for the thumbs rows. A failed read is the card's own "Not loaded" (RateCardLive.test.tsx).
+test("W7: one dish per menu item of the order, in order, the server's dish id", () => {
+  const items = [line("m1", "Veg Thali"), line("m2", "Roti"), line("m1", "Veg Thali")];
+  assert.deepEqual(dishesOf(items), [{ id: "m1", name: "Veg Thali" }, { id: "m2", name: "Roti" }]);
+  assert.deepEqual(dishesOf(undefined), []);
+});
+
+test("W7: live gives the card its dishes; not live or no order gives no card (no read)", () => {
+  const order = { items: [line("m1", "Veg Thali")] };
+  assert.deepEqual(rateOf(true, order), { dishes: [{ id: "m1", name: "Veg Thali" }] });
+  assert.equal(rateOf(false, order), undefined);
+  assert.equal(rateOf(true, undefined), undefined);
+});
+
+test("W7: the order page gets rate from rateOf, live only", () => {
+  assert.match(app, /rate=\{rateOf\(apiClient\.live, shownOrder\)\}/);
+});
