@@ -541,6 +541,7 @@ const CustomerAppContent: React.FC = () => {
             onFeedback={() => setShowFeedbackModal(true)}
             rate={rateOf(apiClient.live, shownOrder)}
             packPhotos={packPhotos}
+            askWhy={apiClient.live ? {} : undefined}
             /* Live builds give the kitchen's and the support phone; the screen reads the drop code and the step times itself */
           />
         )}

@@ -49,3 +49,11 @@ test("W8: the order page gets the open order's photos, read again on each status
   assert.match(app, /useLiveRead\(shownOrder\?\.id \?\? null, apiClient\.live, liveBrain\.readOrderPackPhotos, shownOrder\?\.status\)/);
   assert.match(app, /packPhotos=\{packPhotos\}/);
 });
+
+// W10 (A2-S18): "Why did you cancel?" on the customer's own cancelled order. No read: the part saves through
+// saveStopReason (its default) and says so in its own words. Not live: no ask, so nothing is sent.
+test("W10: the order page gets the ask only when live; the save is the part's own saveStopReason", () => {
+  assert.match(app, /askWhy=\{apiClient\.live \? \{\} : undefined\}/);
+  const rows = readFileSync(join(__dirname, "CancelReasonRows.tsx"), "utf8");
+  assert.match(rows, /save: Save = liveBrain\.saveStopReason/);
+});
