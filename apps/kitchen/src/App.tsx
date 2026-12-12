@@ -7,11 +7,33 @@ import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
-import { KitchenScreen } from "./screens/KitchenScreen";
+import { KitchenScreen, type KitchenScreenProps } from "./screens/KitchenScreen";
+import type { KitchenGateState } from "./screens/KitchenGate";
+import { buyListPartRows } from "./brain/liveReads";
 
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
 // Live builds read the switch from the server (below).
 const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
+
+/** A live read for one part: undefined until it answers, and undefined for good when it fails (the part is not drawn). */
+function useLive<T>(read: () => Promise<T | undefined>, key: string): T | undefined {
+  const [value, setValue] = React.useState<T>();
+  React.useEffect(() => {
+    let on = true;
+    setValue(undefined);
+    void read().then((v) => { if (on) setValue(v); });
+    return () => { on = false; };
+  }, [key]);   // the key names the read; a new kitchen reads again
+  return value;
+}
+
+/** The kitchen screen with the AI parts fed by their live reads (pilot step 2). A build that is not live reads nothing. */
+const LiveKitchen: React.FC<KitchenScreenProps & { gate: KitchenGateState }> = (props) => {
+  const k = props.gate.kitchenId;
+  const now = () => new Date().toISOString();
+  const buyList = useLive(() => buyListPartRows(apiClient.live, k, now()), `buy:${k}`);   // W2 (10-S18)
+  return <KitchenScreen {...props} buyList={buyList} />;
+};
 
 export const App: React.FC = () => {
   // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
@@ -45,7 +67,7 @@ export const App: React.FC = () => {
         <InkStatusBar />
         <InkParityScreens screens={KITCHEN_PARITY}>
           <KitchenGate>
-            {(gate) => <KitchenScreen gate={gate} alerts={alerts} onTurnOnAlerts={() => void turnOn()} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
+            {(gate) => <LiveKitchen gate={gate} alerts={alerts} onTurnOnAlerts={() => void turnOn()} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
           </KitchenGate>
         </InkParityScreens>
       </View>
