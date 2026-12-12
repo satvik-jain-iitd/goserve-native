@@ -136,6 +136,8 @@ export interface KitchenScreenProps {
   countLast?: WasteLine[] | null;
   /** 5-S27: today's cook plan rows, the last part of Today. Left out (no read): nothing. */
   cookPlan?: CookPlanRow[];
+  /** A2-S20: the five reason rows on the decline step; the pick is saved after the decline. Left out: the step is as today. */
+  reasonRows?: boolean;
   /** 6-S24: opens the count sheet (6-S23). */
   onCount?: () => void;
   /** Web's `pickup_code_on` switch: "Enter code" shows on a Ready ticket with a rider only while it is on. Off by default, as on web. */
@@ -164,7 +166,7 @@ const getInitialKitchenTab = (): KitchenTab => {
   return "new";
 };
 
-export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, countLast, onCount, cookPlan, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
+export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initialOrders, initialTab, initialDishes, onFeedback, forecast, buyList, countLast, onCount, cookPlan, reasonRows = false, pickupCodeOn = false, onCheckCode = noCodeCheck, initialCodingId, initialOpenId, alerts = null, onTurnOnAlerts, testID = "kitchen-screen" }) => {
   const styles = useKitchenStyles();
   const { tokens } = useInk();
   const sheetLook = sheetLayout(tokens);
@@ -485,6 +487,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         onAccept={(o) => void step(o)}
         onDecline={decline}
         onClose={() => setOpenId(null)}
+        reasonRows={reasonRows}
       />
 
       {coding && coded && (

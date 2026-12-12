@@ -44,7 +44,7 @@ const LiveKitchen: React.FC<KitchenScreenProps & { gate: KitchenGateState }> = (
   };
   return (
     <>
-      <KitchenScreen {...props} buyList={buyList} cookPlan={cookPlan} countLast={countLast} onCount={() => void countSheetFacts(k, now()).then(setCounting)} />
+      <KitchenScreen {...props} reasonRows={apiClient.live} buyList={buyList} cookPlan={cookPlan} countLast={countLast} onCount={() => void countSheetFacts(k, now()).then(setCounting)} />
       {counting ? (
         <CountSheet kitchenId={k} day={counting.day} dishes={counting.dishes} sold={counting.sold} carried={counting.carried} last={countLast ?? null}
           onSave={saveCount} onClose={() => setCounting(null)} />

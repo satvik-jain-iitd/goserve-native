@@ -55,3 +55,21 @@ test("the decline step: rows only with reasonRows; the red button sleeps until t
   assert.match(picked.html, /Sorry, a dish in your order is finished today\./);
   assert.equal(sheet({ reasonRows: true, start: { deciding: true, picked: "dish_finished", reason: "Sorry" } }).off("decline-confirm"), true, "cut short: asleep");
 });
+
+// W6: the kitchen screen hands reasonRows to its order sheet (App passes apiClient.live). The sheet is swapped for a spy in the
+// module cache before KitchenScreen is first loaded (as KitchenScreen.test.tsx does for Modal).
+test("W6: the kitchen screen passes reasonRows to the order sheet; left out, the step is as today", () => {
+  const sheetPath = require.resolve("../screens/OrderSheet");
+  const real = require(sheetPath);
+  const seen: unknown[] = [];
+  require.cache[sheetPath]!.exports = { ...real, OrderSheet: (p: { reasonRows?: boolean }) => (seen.push(p.reasonRows), null) };
+  try {
+    const { KitchenScreen } = require("../screens/KitchenScreen") as typeof import("../screens/KitchenScreen");
+    const gate = { kitchenId: "k1", name: "K", open: true, opensAt: null, closesAt: null, lat: null, lng: null, email: null, flipOpen: async () => {}, retry: () => {}, signOut: () => {} };
+    stage(<KitchenScreen gate={gate} initialOrders={[]} reasonRows />);
+    stage(<KitchenScreen gate={gate} initialOrders={[]} />);
+    assert.deepEqual(seen, [true, false]);
+  } finally {
+    require.cache[sheetPath]!.exports = real;
+  }
+});
