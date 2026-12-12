@@ -6,6 +6,7 @@ import {
 } from "@goserve/brain";
 import { liveBrain } from "@goserve/api-client";
 import { buyListRows, type BuyListPartRow } from "./BuyListPart";
+import { cookPlanRowsOf, type CookPlanRow } from "./cookPlanRows";
 
 /** Not live: undefined, and the read is never called. A null answer or a throw: undefined. */
 export async function liveProp<T>(live: boolean, read: () => Promise<T | null | undefined>): Promise<T | undefined> {
@@ -37,5 +38,14 @@ export function buyListPartRows(live: boolean, kitchenId: string, now: IsoTime, 
     }));
     const chose = buyList({ now, kitchenId, day: addDays(today, 1), items: seen }, P).chose;
     return buyListRows(chose, Object.fromEntries(items.map((it) => [it.item, vendorPick(book.buys, it.item, now, P)])));
+  });
+}
+
+// ---- W3 (5-S27): today's cook plan ----
+/** The plan kept for today (todayCookPlan, 5-S17) as rows; no plan is the one empty row; no answer leaves the part out. */
+export function cookPlanPartRows(live: boolean, kitchenId: string, now: IsoTime, read: typeof liveBrain.todayCookPlan = liveBrain.todayCookPlan): Promise<CookPlanRow[] | undefined> {
+  return liveProp(live, async () => {
+    const r = await read(kitchenId, now);
+    return r.reason === "no_answer" ? null : cookPlanRowsOf(r.plan);
   });
 }

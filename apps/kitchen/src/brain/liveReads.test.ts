@@ -3,8 +3,8 @@
 import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { Purchase, StockCount } from "@goserve/brain";
-import { buyListPartRows } from "./liveReads";
+import type { CookPlanChose, Purchase, StockCount } from "@goserve/brain";
+import { buyListPartRows, cookPlanPartRows } from "./liveReads";
 
 const NOW = "2026-12-12T21:00:00+05:30";
 let calls = 0;
@@ -45,5 +45,31 @@ test("W2: a failed read leaves the buy list undefined", async () => {
 test("W2: not live, no read is called", async () => {
   calls = 0;
   assert.equal(await buyListPartRows(false, "k1", NOW, { items: never, book: never }), undefined);
+  assert.equal(calls, 0);
+});
+
+// ---- W3 (5-S27): today's cook plan ----
+const plan: CookPlanChose = {
+  basis: "forecast", limitKnown: true, toOrder: [], noCard: [], clashes: [],
+  lines: [{ dishId: "d1", dishName: "Dal Tadka", portions: 60, batches: [20, 20, 20], small: false, startBy: "2026-12-12T11:10:00+05:30", readyBy: "2026-12-12T11:40:00+05:30", forecast: 60 }],
+};
+
+test("W3: the kept plan maps to the cook plan rows; no plan is the one empty row", async () => {
+  const asked: string[] = [];
+  const rows = await cookPlanPartRows(true, "k1", NOW, async (k, now) => (asked.push(`${k} ${now}`), { plan, wrote: 0, reason: "saved" }));
+  assert.deepEqual(rows, [{ kind: "dish", title: "Dal Tadka", line: "Cook 60 · 3 batches · start by 11:10" }]);
+  assert.deepEqual(asked, [`k1 ${NOW}`]);
+  assert.deepEqual(await cookPlanPartRows(true, "k1", NOW, async () => ({ plan: null, wrote: 0, reason: "no_forecast" })),
+    [{ kind: "empty", title: "No plan today. Cook as you do." }]);
+});
+
+test("W3: a failed read leaves the cook plan undefined", async () => {
+  assert.equal(await cookPlanPartRows(true, "k1", NOW, async () => ({ plan: null, wrote: 0, reason: "no_answer" })), undefined);
+  assert.equal(await cookPlanPartRows(true, "k1", NOW, async () => { throw new Error("network"); }), undefined);
+});
+
+test("W3: not live, no read is called", async () => {
+  calls = 0;
+  assert.equal(await cookPlanPartRows(false, "k1", NOW, never as never), undefined);
   assert.equal(calls, 0);
 });

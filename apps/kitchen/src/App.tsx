@@ -9,7 +9,7 @@ import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
 import { KitchenScreen, type KitchenScreenProps } from "./screens/KitchenScreen";
 import type { KitchenGateState } from "./screens/KitchenGate";
-import { buyListPartRows } from "./brain/liveReads";
+import { buyListPartRows, cookPlanPartRows } from "./brain/liveReads";
 
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
 // Live builds read the switch from the server (below).
@@ -32,7 +32,8 @@ const LiveKitchen: React.FC<KitchenScreenProps & { gate: KitchenGateState }> = (
   const k = props.gate.kitchenId;
   const now = () => new Date().toISOString();
   const buyList = useLive(() => buyListPartRows(apiClient.live, k, now()), `buy:${k}`);   // W2 (10-S18)
-  return <KitchenScreen {...props} buyList={buyList} />;
+  const cookPlan = useLive(() => cookPlanPartRows(apiClient.live, k, now()), `plan:${k}`);   // W3 (5-S27)
+  return <KitchenScreen {...props} buyList={buyList} cookPlan={cookPlan} />;
 };
 
 export const App: React.FC = () => {
