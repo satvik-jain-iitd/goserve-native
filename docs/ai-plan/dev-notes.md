@@ -83,3 +83,5 @@ The developer found these while building. The lead fixes the cards after the rev
 | 2026-12-12 | A4-S17 | "no rider name" test | Dropped: the view holds no rider ids. Part only (RosterByHour at the end): hook into AdminNumbers later. | efec067 |
 | 2026-12-12 | F5-S13 / 12-S23 | (none) | Parts only: BriefPage at the top (prop brief) and PackShareRows after Per kitchen; hook into AdminNumbers later. | 945ddfc, 951dcaa |
 | 2026-12-12 | 11-S23 / 5-S20 | (none) | Parts only: MenuCheckList after "+ Add a dish"; one row "Cook card ›" at the end of the dish sheet. Hook into AdminMenu later. checkCookCard words use code names; the part maps them. Errors read "Must be 1 or more" under the box. | 518a5a9, ac34d50, 189213a |
+| 2026-12-12 | 5-S27 | (QA review) | Owner's call: rule 30 is for the customer; the kitchen cook plan keeps its clock times ("start by 11:10"). No change. | - |
+| 2026-12-12 | F6-S15 / 12-S13 | (QA review) | Rule 29 fixes: Go online stacked, filled, last; Take photo filled on the right. | 54a5bbf |
