@@ -2,9 +2,13 @@
 // It prints counts and yes/no only: never an email, a name, a phone, an address, a place, an order id or a token.
 // It refuses any server but the test one, and any key but the public (anon) one.
 //   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... E2E_*=... npx tsx packages/api-client/scripts/dry-run.ts
-import { getClient, keepSessionIn, useServer, type KeyValue } from "../src/live";
+import { randomUUID } from "node:crypto";
+import { chooseKitchen, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
+import { fetchQuote, placeOrder, PriceChanged } from "../src/liveOrder";
 
 const TEST_REF = /^tmxyiz/;   // the test project; production must never be used here (owner's rule, check-settings.sh)
+const KITCHEN_ID = "eb06af37-2083-4baf-b039-98839074ed83";   // "HSR Sector 7 Test Kitchen" on the test server (not a secret)
+const ORDERS = 6;
 
 /** Null when the address is the test server and the key is its public key; else the one plain line why not. */
 export function refuse(url: string, key: string): string | null {
@@ -73,6 +77,34 @@ async function main(): Promise<void> {
       console.log(`${role} signed in: ${ok ? "yes" : "no"}`);
       if (!ok) throw new Stop(`the ${role} account could not sign in`);
     }
+  });
+
+  // D2: the customer places six orders, as the customer app does (area, menu, quote, then place). No payment is asked:
+  // an order placed this way is paid at the door, so no money moves.
+  actAs("customer");
+  const kitchens = await step("the customer reads the kitchens", () => fetchKitchens());
+  const k = kitchens.find((x) => x.id === KITCHEN_ID);
+  if (!k || k.lat === null || k.lng === null) throw new Stop("the test kitchen or its place is not on the server");
+  const drop = { lat: k.lat + 0.001, lng: k.lng };   // about 110 m from the kitchen's own place, read now: inside its area
+  const pin = k.pin_codes[0] ?? "";
+  const area = chooseKitchen(kitchens, pin, drop);
+  if (area.kind !== "ok" || area.kitchen.id !== KITCHEN_ID) throw new Stop(area.kind === "closed" ? "the test kitchen is closed now" : "the test kitchen does not serve the drop point");
+  const dish = (await step("the customer reads the menu", () => fetchMenuRows(KITCHEN_ID))).find((d) => d.available !== false);
+  if (!dish) throw new Stop("the test kitchen has no dish on");
+  const fee = await step("the customer reads the fee", () => readFee());
+  const placed: string[] = [];
+  await step("the customer places the orders", async () => {
+    const base = { kitchenId: KITCHEN_ID, pin, items: [{ menu_item_id: dish.id, qty: 1 }], code: null, none: true, feeAsOf: fee?.as_of ?? null };
+    try {
+      while (placed.length < ORDERS) {
+        const q = await fetchQuote(base);
+        if (!q.ok) throw new Stop(`no price (${q.error})`);
+        const { order } = await placeOrder({ ...base, address: "Dry run test", key: randomUUID(), expectedPaise: q.quote.to_pay_paise, drop }).catch((e) => {
+          throw e instanceof PriceChanged ? new Stop("the price changed between the quote and the order") : e;
+        });
+        placed.push(order.id);
+      }
+    } finally { console.log(tally("orders placed", placed, ORDERS)); }
   });
 }
 
