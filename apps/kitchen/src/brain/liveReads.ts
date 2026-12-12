@@ -2,9 +2,9 @@
 // a build that is not live reads nothing, and a failed read (null or a throw) leaves the prop out, so the screen draws
 // what it draws today. Nothing here blocks a tap or an order.
 import {
-  AUTOPILOT_PARAMS as P, addDays, buyList, istDayOf, purchaseCheck, stockOnHand, vendorPick, type IsoTime,
+  AUTOPILOT_PARAMS as P, addDays, buyList, istDayOf, purchaseCheck, stockOnHand, vendorPick, type IsoTime, type IstDay, type WasteDay, type WasteLine,
 } from "@goserve/brain";
-import { liveBrain } from "@goserve/api-client";
+import { apiClient, liveBrain } from "@goserve/api-client";
 import { buyListRows, type BuyListPartRow } from "./BuyListPart";
 import { cookPlanRowsOf, type CookPlanRow } from "./cookPlanRows";
 
@@ -48,4 +48,38 @@ export function cookPlanPartRows(live: boolean, kitchenId: string, now: IsoTime,
     const r = await read(kitchenId, now);
     return r.reason === "no_answer" ? null : cookPlanRowsOf(r.plan);
   });
+}
+
+// ---- W4 (6-S23, 6-S24): the count of the day ----
+/** Today's count lines (6-S16) for the count row; no table or no answer leaves the row out. */
+export function countLastLines(live: boolean, kitchenId: string, now: IsoTime, read: typeof liveBrain.readWasteCounts = liveBrain.readWasteCounts): Promise<WasteLine[] | undefined> {
+  const day = istDayOf(now);
+  return liveProp(live, () => read(kitchenId, day, day));
+}
+
+export type CountSheetFacts = { day: IstDay; dishes: { id: string; name: string }[]; sold: Record<string, number>; carried: Record<string, number> };
+type CountReads = { menu: () => Promise<{ id: string; name: string }[]>; day: (kitchenId: string, day: IstDay) => Promise<WasteDay | null> };
+const COUNT_READS: CountReads = { menu: () => apiClient.getMenu(), day: (k, d) => liveBrain.readWasteDay(k, d) };
+
+/** What the count sheet opens with: the kitchen's dishes, today's sold plates and what was kept from before (6-S29's day read).
+ *  A failed read gives an empty part, so the sheet still opens: a tap is never lost. */
+// ponytail: with no day read, carried is 0, so a dish with kept plates may show a problem until the read comes back.
+export async function countSheetFacts(kitchenId: string, now: IsoTime, reads: CountReads = COUNT_READS): Promise<CountSheetFacts> {
+  const day = istDayOf(now);
+  const [menu, ledger] = await Promise.all([reads.menu().catch(() => []), reads.day(kitchenId, day).catch(() => null)]);
+  const rows = ledger?.rows ?? [];
+  return {
+    day, dishes: menu.map((d) => ({ id: d.id, name: d.name })),
+    sold: Object.fromEntries(rows.map((r) => [r.dishId, r.sold])), carried: Object.fromEntries(rows.map((r) => [r.dishId, r.carriedIn])),
+  };
+}
+
+/** Saves each line (6-S17, insert only). The count saved, or null when any line failed: the sheet says "Could not save. Try again." */
+export async function saveCountLines(lines: WasteLine[], carried: Record<string, number>, save: typeof liveBrain.saveWasteCount = liveBrain.saveWasteCount): Promise<number | null> {
+  try {
+    for (const l of lines) if ((await save(l, carried[l.dishId] ?? 0)) !== true) return null;
+    return lines.length;
+  } catch {
+    return null;
+  }
 }

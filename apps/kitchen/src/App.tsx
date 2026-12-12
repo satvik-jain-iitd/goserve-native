@@ -9,21 +9,21 @@ import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
 import { KitchenScreen, type KitchenScreenProps } from "./screens/KitchenScreen";
 import type { KitchenGateState } from "./screens/KitchenGate";
-import { buyListPartRows, cookPlanPartRows } from "./brain/liveReads";
+import { buyListPartRows, cookPlanPartRows, countLastLines, countSheetFacts, saveCountLines, type CountSheetFacts } from "./brain/liveReads";
+import { CountSheet } from "./brain/CountSheet";
 
 // The code switch is OFF by default, as on web. A phone can switch it on for itself with ?codes=1 (web build only).
 // Live builds read the switch from the server (below).
 const codesOn = typeof window !== "undefined" && !!window.location?.search && new URLSearchParams(window.location.search).get("codes") === "1";
 
-/** A live read for one part: undefined until it answers, and undefined for good when it fails (the part is not drawn). */
+/** A live read for one part: undefined until it answers, and undefined when it fails (the part is not drawn). A new key reads again. */
 function useLive<T>(read: () => Promise<T | undefined>, key: string): T | undefined {
   const [value, setValue] = React.useState<T>();
   React.useEffect(() => {
     let on = true;
-    setValue(undefined);
     void read().then((v) => { if (on) setValue(v); });
     return () => { on = false; };
-  }, [key]);   // the key names the read; a new kitchen reads again
+  }, [key]);
   return value;
 }
 
@@ -33,7 +33,24 @@ const LiveKitchen: React.FC<KitchenScreenProps & { gate: KitchenGateState }> = (
   const now = () => new Date().toISOString();
   const buyList = useLive(() => buyListPartRows(apiClient.live, k, now()), `buy:${k}`);   // W2 (10-S18)
   const cookPlan = useLive(() => cookPlanPartRows(apiClient.live, k, now()), `plan:${k}`);   // W3 (5-S27)
-  return <KitchenScreen {...props} buyList={buyList} cookPlan={cookPlan} />;
+  // W4 (6-S23, 6-S24): the count row, its sheet, and a fresh read of the row after a save
+  const [counted, setCounted] = React.useState(0);
+  const countLast = useLive(() => countLastLines(apiClient.live, k, now()), `count:${k}:${counted}`);
+  const [counting, setCounting] = React.useState<CountSheetFacts | null>(null);
+  const saveCount = async (lines: Parameters<typeof saveCountLines>[0]) => {
+    const n = await saveCountLines(lines, counting?.carried ?? {});
+    if (n !== null) setCounted((c) => c + 1);
+    return n;
+  };
+  return (
+    <>
+      <KitchenScreen {...props} buyList={buyList} cookPlan={cookPlan} countLast={countLast} onCount={() => void countSheetFacts(k, now()).then(setCounting)} />
+      {counting ? (
+        <CountSheet kitchenId={k} day={counting.day} dishes={counting.dishes} sold={counting.sold} carried={counting.carried} last={countLast ?? null}
+          onSave={saveCount} onClose={() => setCounting(null)} />
+      ) : null}
+    </>
+  );
 };
 
 export const App: React.FC = () => {

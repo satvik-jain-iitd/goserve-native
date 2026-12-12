@@ -3,8 +3,8 @@
 import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { CookPlanChose, Purchase, StockCount } from "@goserve/brain";
-import { buyListPartRows, cookPlanPartRows } from "./liveReads";
+import type { CookPlanChose, Purchase, StockCount, WasteDay, WasteLine } from "@goserve/brain";
+import { buyListPartRows, cookPlanPartRows, countLastLines, countSheetFacts, saveCountLines } from "./liveReads";
 
 const NOW = "2026-12-12T21:00:00+05:30";
 let calls = 0;
@@ -72,4 +72,45 @@ test("W3: not live, no read is called", async () => {
   calls = 0;
   assert.equal(await cookPlanPartRows(false, "k1", NOW, never as never), undefined);
   assert.equal(calls, 0);
+});
+
+// ---- W4 (6-S23, 6-S24): the count of the day ----
+const count = (dishId: string, left = 0): WasteLine =>
+  ({ kitchenId: "k1", day: "2026-12-12", slot: "day", dishId, dishName: dishId, cooked: 40, left, went: left ? "thrown" : null, savedAt: "2026-12-12T16:40:00Z" });
+
+test("W4: today's count lines map to countLast; the read asks for today only", async () => {
+  const asked: string[] = [];
+  const lines = [count("dal", 6)];
+  assert.deepEqual(await countLastLines(true, "k1", NOW, async (k, from, to) => (asked.push(`${k} ${from} ${to}`), lines)), lines);
+  assert.deepEqual(asked, ["k1 2026-12-12 2026-12-12"]);
+  assert.deepEqual(await countLastLines(true, "k1", NOW, async () => []), []);   // the table is there, nothing counted yet
+});
+
+test("W4: a failed read leaves countLast undefined (no row)", async () => {
+  assert.equal(await countLastLines(true, "k1", NOW, async () => null), undefined);
+  assert.equal(await countLastLines(true, "k1", NOW, async () => { throw new Error("network"); }), undefined);
+});
+
+test("W4: not live, no read is called", async () => {
+  calls = 0;
+  assert.equal(await countLastLines(false, "k1", NOW, never as never), undefined);
+  assert.equal(calls, 0);
+});
+
+test("W4: the sheet gets the menu's dishes, today's sold and the carried counts; a failed day read gives empty ones", async () => {
+  const day = { rows: [{ dishId: "dal", sold: 30, carriedIn: 4 }, { dishId: "rice", sold: 0, carriedIn: 0 }] } as unknown as WasteDay;
+  const menu = async () => [{ id: "dal", name: "Dal Tadka" }, { id: "rice", name: "Jeera Rice" }];
+  assert.deepEqual(await countSheetFacts("k1", NOW, { menu, day: async () => day }), {
+    day: "2026-12-12", dishes: [{ id: "dal", name: "Dal Tadka" }, { id: "rice", name: "Jeera Rice" }], sold: { dal: 30, rice: 0 }, carried: { dal: 4, rice: 0 },
+  });
+  assert.deepEqual(await countSheetFacts("k1", NOW, { menu: async () => { throw new Error("network"); }, day: async () => null }), { day: "2026-12-12", dishes: [], sold: {}, carried: {} });
+});
+
+test("W4: a save sends every line with its carried count; any failed line says the sheet's own 'Could not save'", async () => {
+  const sent: string[] = [];
+  assert.equal(await saveCountLines([count("dal", 6), count("rice")], { dal: 4 }, async (l, c) => (sent.push(`${l.dishId} ${c}`), true)), 2);
+  assert.deepEqual(sent, ["dal 4", "rice 0"]);
+  assert.equal(await saveCountLines([count("dal", 6)], {}, async () => null), null);
+  assert.equal(await saveCountLines([count("dal", 6)], {}, async () => ({ error: "Left cannot be more than cooked." })), null);
+  assert.equal(await saveCountLines([count("dal", 6)], {}, async () => { throw new Error("network"); }), null);
 });
