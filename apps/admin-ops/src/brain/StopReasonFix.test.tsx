@@ -76,3 +76,9 @@ test("the order page: left out, nothing changes; given, the fix sits at the end 
   assert.equal(page("o2", { line: line({ orderId: "o2" }), onSave: noSave }), page("o2"), "a live order has no fix");
   assert.equal(page("o4", { line: line({ orderId: "other" }), onSave: noSave }), before, "a line of another order is not drawn");
 });
+
+test("W13: no save given (the live save is off): the words show, no pick rows", () => {
+  const html = renderToStaticMarkup(<StopReasonFix line={line()} />);
+  assert.ok(html.includes("bhaiya aaj nahi bana payenge"));
+  assert.equal((html.match(/role="radio"/g) ?? []).length, 0);
+});

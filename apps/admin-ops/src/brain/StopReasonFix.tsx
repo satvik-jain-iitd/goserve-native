@@ -11,15 +11,16 @@ import { adminLayout } from "../screens/adminLayout";
 type Save = (code: StopCode) => Promise<void>;
 
 /** The rows to pick from; on marks the reason the line holds now. A failed save is quiet: the order has already stopped. */
-export function stopFixRows(line: StopLine, onSave: Save) {
-  return (line.by ? stopReasonsFor(line.by) : []).map((r) => ({
+export function stopFixRows(line: StopLine, onSave?: Save) {
+  return (line.by && onSave ? stopReasonsFor(line.by) : []).map((r) => ({
     ...r,
     on: line.code === r.code,
-    onPick: () => onSave(r.code).catch(() => {}),
+    onPick: () => onSave!(r.code).catch(() => {}),
   }));
 }
 
-export function StopReasonFix({ line, onSave }: { line: StopLine; onSave: Save }) {
+/** No onSave (W13: the live save is off): only the stop's words, no rows to tap. */
+export function StopReasonFix({ line, onSave }: { line: StopLine; onSave?: Save }) {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const rows = stopFixRows(line, onSave);
