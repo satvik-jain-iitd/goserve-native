@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dishesOf, rateOf } from "./liveWiring";
+import { dishesOf, rateOf, readLive } from "./liveWiring";
 
 const app = readFileSync(join(__dirname, "..", "App.tsx"), "utf8");
 const line = (menuItemId: string, name: string) => ({ id: `l-${name}`, menuItemId, name, price: 100, quantity: 1, isVeg: true, totalItemPrice: 100 });
@@ -25,4 +25,27 @@ test("W7: live gives the card its dishes; not live or no order gives no card (no
 
 test("W7: the order page gets rate from rateOf, live only", () => {
   assert.match(app, /rate=\{rateOf\(apiClient\.live, shownOrder\)\}/);
+});
+
+// W8 (12-S14): the packed-bag photo. readOrderPackPhotos (12-S12) for the open order; null or a throw: no photo drawn.
+const photo = { path: "k/o-1.jpg", takenAt: "2026-12-11T07:00:00Z", bagCount: 1, url: "https://x/signed" };
+
+test("W8: the read's photos are the prop", async () => {
+  assert.deepEqual(await readLive(true, async () => [photo]), [photo]);
+});
+
+test("W8: a null or a throw leaves the prop undefined", async () => {
+  assert.equal(await readLive(true, async () => null), undefined);
+  assert.equal(await readLive(true, async () => { throw new Error("down"); }), undefined);
+});
+
+test("W8: not live, no read is called", async () => {
+  let calls = 0;
+  assert.equal(await readLive(false, async () => { calls++; return [photo]; }), undefined);
+  assert.equal(calls, 0);
+});
+
+test("W8: the order page gets the open order's photos, read again on each status", () => {
+  assert.match(app, /useLiveRead\(shownOrder\?\.id \?\? null, apiClient\.live, liveBrain\.readOrderPackPhotos, shownOrder\?\.status\)/);
+  assert.match(app, /packPhotos=\{packPhotos\}/);
 });

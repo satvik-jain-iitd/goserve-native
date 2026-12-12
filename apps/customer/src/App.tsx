@@ -37,7 +37,7 @@ import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
 import { BottomNav } from "./components/BottomNav";
 import { CustomerScreen } from "./types";
-import { rateOf } from "./brain/liveWiring";
+import { rateOf, useLiveRead } from "./brain/liveWiring";
 
 const getInitialOnboardingStep = (): "welcome" | "alerts" | "location" | "pin_map" | "done" => {
   if (Platform.OS === "web" && typeof window !== "undefined" && window.location?.search) {
@@ -271,6 +271,8 @@ const CustomerAppContent: React.FC = () => {
   const eta = useEta(shownOrder, apiClient.live);
   // FND-0178: the rider's name and phone come from the server once a rider has the order (web App.tsx 879-887).
   const riderCard = useRiderCard(shownOrder, apiClient.live);
+  // W8 (12-S14): the packed-bag photo of the open order, read again when its status moves. A failed read: no photo.
+  const packPhotos = useLiveRead(shownOrder?.id ?? null, apiClient.live, liveBrain.readOrderPackPhotos, shownOrder?.status);
   // The live order card on the shade (web's Play app, item 39), drawn while the app hears the order move (live builds).
   // ponytail: with the app closed web's card is drawn by its push service; here that waits for the Firebase file (push).
   // S16b-4: the rider's phone comes from the same card "Your order" reads (riderCard), so the effect runs again when it lands.
@@ -538,6 +540,7 @@ const CustomerAppContent: React.FC = () => {
             onBackToHome={() => { setOpenOrderId(undefined); setCurrentScreen("home"); }}
             onFeedback={() => setShowFeedbackModal(true)}
             rate={rateOf(apiClient.live, shownOrder)}
+            packPhotos={packPhotos}
             /* Live builds give the kitchen's and the support phone; the screen reads the drop code and the step times itself */
           />
         )}
