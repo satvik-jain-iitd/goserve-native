@@ -3,12 +3,17 @@
 // It refuses any server but the test one, and any key but the public (anon) one.
 //   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... E2E_*=... npx tsx packages/api-client/scripts/dry-run.ts
 import { randomUUID } from "node:crypto";
-import { chooseKitchen, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
+import { saveStopReason } from "../src/brain/stopReasonSave";
+import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
+import { codeSwitch, dropCode, kitchenHandover, pickupCode, riderDeliver } from "../src/liveCodes";
 import { fetchQuote, placeOrder, PriceChanged } from "../src/liveOrder";
+import { cancelMyOrder, fetchOrders } from "../src/liveOrders";
+import { changeStatus, declineOrder, sayArriving, sendLocation, setRiderOnline } from "../src/liveStaff";
 
 const TEST_REF = /^tmxyiz/;   // the test project; production must never be used here (owner's rule, check-settings.sh)
 const KITCHEN_ID = "eb06af37-2083-4baf-b039-98839074ed83";   // "HSR Sector 7 Test Kitchen" on the test server (not a secret)
-const ORDERS = 6;
+const ORDERS = 6, ACCEPT = 4, DELIVER = 3;
+const DECLINE_WORDS = "Sorry, we have too many orders right now.";   // the kitchen app's words for too_busy (DeclineReasonRows)
 
 /** Null when the address is the test server and the key is its public key; else the one plain line why not. */
 export function refuse(url: string, key: string): string | null {
@@ -106,9 +111,78 @@ async function main(): Promise<void> {
       }
     } finally { console.log(tally("orders placed", placed, ORDERS)); }
   });
+
+  // D3: the customer cancels the last order, the kitchen accepts four and declines one, the rider takes three to the door.
+  const [cancelled, declined] = [placed[5], placed[4]];
+  const kept = placed.slice(0, ACCEPT);
+  await step("the customer cancels one order", async () => {
+    await cancelMyOrder(cancelled);
+    if ((await saveStopReason(cancelled, "customer", "changed_mind", null)) !== true) throw new Stop("the customer's reason was not saved");
+    console.log(tally("customer cancelled, with a reason", [cancelled], 1));
+  });
+  actAs("kitchen");
+  await step("the kitchen accepts orders", async () => {
+    const ok: string[] = [];
+    for (const id of kept) { await changeStatus(id, "accepted"); ok.push(id); }
+    console.log(tally("kitchen accepted", ok, ACCEPT));
+  });
+  await step("the kitchen declines one order", async () => {
+    await declineOrder(declined, DECLINE_WORDS);
+    if ((await saveStopReason(declined, "kitchen", "too_busy", null)) !== true) throw new Stop("the kitchen's reason was not saved");
+    console.log(tally("kitchen declined, with a reason", [declined], 1));
+  });
+
+  actAs("rider");
+  const riderId = ids.get("rider") ?? "";
+  const [pickupOn, dropOn, method] = await step("the rider goes online", async () => {
+    if (!(await setRiderOnline(riderId, true))) throw new Stop("the rider could not go online");
+    riderOnline = true;
+    await sendLocation(k.lat!, k.lng!);   // at the kitchen, as the rider app sends its place
+    const methods = await fetchDoorMethods();
+    if (!methods.length) throw new Stop("no way to pay at the door is on");
+    return [await codeSwitch("pickup_code_on"), await codeSwitch("drop_code_on"), methods.includes("cash") ? "cash" : methods[0]] as const;
+  });
+  console.log(`pick-up code on: ${pickupOn ? "yes" : "no"}, drop code on: ${dropOn ? "yes" : "no"}`);
+  const ready: string[] = [], pickedUp: string[] = [], delivered: string[] = [];
+  try {
+    for (const id of kept.slice(0, DELIVER)) {
+      actAs("kitchen");
+      await step("the kitchen cooks an order", async () => { await changeStatus(id, "preparing"); await changeStatus(id, "ready"); ready.push(id); });
+      actAs("rider");
+      await step("the rider gets the order", async () => {
+        const mine = await fetchOrders({ column: "rider_id", value: riderId });
+        if (!mine.some((o) => o.id === id && o.status === "ready")) throw new Stop("the test rider was not given the order (another rider was free, or batch mode)");
+      });
+      await step("the rider picks the order up", async () => {
+        if (!pickupOn) { await changeStatus(id, "out_for_delivery"); pickedUp.push(id); return; }
+        const code = await pickupCode(id);   // the rider tells the kitchen the code; the kitchen types it
+        if (!code) throw new Stop("no pick-up code");
+        actAs("kitchen");
+        const a = await kitchenHandover(id, code);
+        actAs("rider");
+        if (a.kind !== "ok") throw new Stop(`the kitchen's hand-over was refused (${a.kind})`);
+        pickedUp.push(id);
+      });
+      await step("the rider says arriving", () => sayArriving(id));
+      await step("the rider delivers", async () => {
+        if (!dropOn) { await changeStatus(id, "delivered", method); delivered.push(id); return; }
+        actAs("customer");
+        const code = await dropCode(id);   // the customer reads the code out at the door
+        actAs("rider");
+        if (!code) throw new Stop("no drop code");
+        const a = await riderDeliver(id, code, method);
+        if (a.kind !== "ok") throw new Stop(`the drop code was refused (${a.kind})`);
+        delivered.push(id);
+      });
+    }
+  } finally {
+    console.log([tally("kitchen ready", ready, DELIVER), tally("rider picked up", pickedUp, DELIVER), tally("rider delivered", delivered, DELIVER)].join("\n"));
+  }
 }
 
+let riderOnline = false;
 async function signOutAll(): Promise<void> {
+  if (riderOnline) { actAs("rider"); await setRiderOnline(ids.get("rider") ?? "", false).catch(() => false); }   // the test rider takes no more orders
   for (const role of stores.keys()) { actAs(role); await getClient().auth.signOut({ scope: "local" }).catch(() => undefined); }
 }
 
