@@ -9,6 +9,7 @@ import { saveStopReason } from "../src/brain/stopReasonSave";
 import { chooseKitchen, fetchDoorMethods, fetchKitchens, fetchMenuRows, getClient, keepSessionIn, readFee, useServer, type KeyValue } from "../src/live";
 import { codeSwitch, dropCode, kitchenHandover, pickupCode, riderDeliver } from "../src/liveCodes";
 import { fetchQuote, placeOrder, PriceChanged } from "../src/liveOrder";
+import { listRiders } from "../src/liveAdmin";
 import { cancelMyOrder, fetchOrders } from "../src/liveOrders";
 import { changeStatus, declineOrder, sayArriving, sendLocation, setRiderOnline } from "../src/liveStaff";
 
@@ -16,6 +17,7 @@ const TEST_REF = /^tmxyiz/;   // the test project; production must never be used
 const KITCHEN_ID = "eb06af37-2083-4baf-b039-98839074ed83";   // "HSR Sector 7 Test Kitchen" on the test server (not a secret)
 const ORDERS = 6, ACCEPT = 4, DELIVER = 3, RATE = 2;
 const DECLINE_WORDS = "Sorry, we have too many orders right now.";   // the kitchen app's words for too_busy (DeclineReasonRows)
+const DROP_LABEL = "Dry run test";
 
 /** Null when the address is the test server and the key is its public key; else the one plain line why not. */
 export function refuse(url: string, key: string): string | null {
@@ -87,6 +89,18 @@ async function main(): Promise<void> {
     }
   });
 
+  // D5: the server gives a ready order to a free rider, so only the test rider may be online. The admin app has no
+  // "set offline" button; the admin login runs the rider app's own setRiderOnline (riders admin_write policy), then reads again.
+  await step("the admin sets the other riders offline", async () => {
+    actAs("admin");
+    const riderId = ids.get("rider") ?? "";
+    const others = (await listRiders()).filter((r) => r.online && r.user_id !== riderId);
+    for (const r of others) await setRiderOnline(r.user_id, false);
+    const still = (await listRiders()).filter((r) => r.online && r.user_id !== riderId);
+    console.log(tally("other riders set offline", others.slice(still.length), others.length));
+    if (still.length) throw new Stop("another rider is still online");
+  });
+
   // D2: the customer places six orders, as the customer app does (area, menu, quote, then place). No payment is asked:
   // an order placed this way is paid at the door, so no money moves.
   actAs("customer");
@@ -107,7 +121,7 @@ async function main(): Promise<void> {
       while (placed.length < ORDERS) {
         const q = await fetchQuote(base);
         if (!q.ok) throw new Stop(`no price (${codeWord(q.error)})`);
-        const { order } = await placeOrder({ ...base, address: "Dry run test", key: randomUUID(), expectedPaise: q.quote.to_pay_paise, drop }).catch((e) => {
+        const { order } = await placeOrder({ ...base, address: DROP_LABEL, key: randomUUID(), expectedPaise: q.quote.to_pay_paise, drop }).catch((e) => {
           throw e instanceof PriceChanged ? new Stop("the price changed between the quote and the order") : e;
         });
         placed.push(order.id);
