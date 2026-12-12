@@ -7,7 +7,7 @@ Today he needs a kitchen in HSR.
 ## Where we stand (12 Dec 2026)
 
 - Code: 531 of 562 stories are built and tested on ai/brain (2739 tests pass).
-- Test server: 45 of 67 SQL files are applied. 9 are left, plus 9/005 (waits for the second kitchen).
+- Test server: 49 of 67 SQL files are applied. 5 are left, plus the read-only proof 3/003 and 9/005 (waits for the second kitchen).
 - Live apps: only the lost-demand line is wired. The other new parts are built but not passed by the apps yet.
 - Production: nothing is there. Real data: none.
 
@@ -17,7 +17,7 @@ Each step needs the owner's yes before it starts. One step at a time.
 
 | # | Step | Who | Needs | Time (range) |
 | --- | --- | --- | --- | --- |
-| 1 | Apply the last 9 SQL files on the test server, group by group | QA | owner yes per group | 1 to 2 days |
+| 1 | Apply the last 5 SQL files on the test server, group by group | QA | owner yes per group | 1 to 2 days |
 | 2 | Wire the new parts into the live screens, one small story per part | dev, QA review | step 1 | 4 to 8 days |
 | 3 | A test build of the 4 apps, pointed at the test server | dev | owner yes (device build) | 1 to 2 days |
 | 4 | Dry run at "HSR Sector 7 Test Kitchen": made-up orders, every part checked | QA, owner | steps 2 and 3 | 2 to 3 days |
@@ -38,7 +38,7 @@ Made-up orders only. No real customer.
 - A cancel asks for a reason, and the reason is saved.
 - The rating card saves stars and tags.
 - The kitchen's Today tab shows the forecast part ("No forecast yet" is right with no history).
-- The night health check runs and lists findings.
+- The night health check runs and lists findings. Every test-server kitchen is marked synthetic, and the checks skip synthetic kitchens. For the dry run, "HSR Sector 7 Test Kitchen" is set to not synthetic (owner's yes), and set back after.
 - The morning brief opens in the admin app.
 - Nothing slows an order or blocks a tap. A broken part draws nothing.
 
