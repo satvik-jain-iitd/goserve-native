@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { DecisionLine } from "@goserve/brain";
 import type { liveBrain } from "@goserve/api-client";
-import { orderRisk, orderStopLine } from "./liveReads";
+import { kitchenSeats, orderRisk, orderStopLine } from "./liveReads";
 
 type StopOrder = liveBrain.StopOrder;
 const order = { id: "o1", kitchenId: "k1", status: "cancelled", createdAt: "2026-12-12T10:00:00.000Z" } as const;
@@ -52,5 +52,26 @@ test("W13 stop line: not live, or not cancelled: no read", async () => {
   const read = async () => { calls++; return [stop]; };
   assert.equal(await orderStopLine(order, false, read), undefined);
   assert.equal(await orderStopLine({ ...order, status: "delivered" }, true, read), undefined);
+  assert.equal(calls, 0);
+});
+
+test("W14 seats: the kitchen's seats become the seat rows", async () => {
+  let asked = "";
+  const rows = await kitchenSeats("k1", true, async (k) => { asked = k; return [{ key: "seat:ready_time:k1", version: 1, value: { mode: "decide" }, created_at: "2026-12-12T10:00:00Z" }]; });
+  assert.equal(asked, "k1");
+  assert.equal(rows?.length, 9);
+  assert.equal(rows?.find((r) => r.kind === "rider_choice")?.words, "The rule decides.");
+});
+
+test("W14 seats: null or a throw leaves the prop undefined", async () => {
+  assert.equal(await kitchenSeats("k1", true, async () => null), undefined);
+  assert.equal(await kitchenSeats("k1", true, async () => { throw new Error("down"); }), undefined);
+});
+
+test("W14 seats: not live, or no kitchen: no read", async () => {
+  let calls = 0;
+  const read = async () => { calls++; return []; };
+  assert.equal(await kitchenSeats("k1", false, read), undefined);
+  assert.equal(await kitchenSeats(undefined, true, read), undefined);
   assert.equal(calls, 0);
 });

@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Order } from "@goserve/domain-models";
 import type { RiskChose, StopLine } from "@goserve/brain";
 import { apiClient } from "@goserve/api-client";
-import { orderRisk, orderStopLine } from "../brain/liveReads";
+import { kitchenSeats, orderRisk, orderStopLine } from "../brain/liveReads";
+import type { SeatWordsRow } from "../brain/seatWords";
 import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { AdminOrders } from "./AdminOrders";
@@ -16,7 +17,7 @@ import { AdminGateState } from "./AdminGate";
 import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings";
 import { SwapSettings, PaymentSettings, EarlyFriendSettings, RiderAppSettings, PhoneCodeSetting, HandoverCodesSetting, SupportSettings } from "./AdminSettingsBlocks";
 import { readSettings, settingsLines } from "../lib/settings";
-import { AdminDecisions } from "./AdminDecisions";
+import { AdminDecisions, type AdminDecisionsProps } from "./AdminDecisions";
 import { OpsScreen } from "./OpsScreen";
 import { HealthScreen } from "./HealthScreen";
 
@@ -29,9 +30,9 @@ const SAMPLE_CHECKS = [
 ];
 
 /** The inner Settings screen, as web SettingsInner; Ops and Health added here so the native app reaches them. */
-export function settingsInner(view: SettingsView, simProps?: React.ComponentProps<typeof AdminSim>): React.ReactNode {
+export function settingsInner(view: SettingsView, simProps?: React.ComponentProps<typeof AdminSim>, decisions?: AdminDecisionsProps): React.ReactNode {
   switch (view) {
-    case "rules": return <AdminDecisions />;
+    case "rules": return <AdminDecisions {...decisions} />;
     case "sim": return <AdminSim {...simProps} />;
     case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
     case "health": return <HealthScreen checks={SAMPLE_CHECKS} />;
@@ -107,6 +108,16 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     void orderStopLine(shown, apiClient.live).then((l) => { if (on) setStopLine(l); });
     return () => { on = false; };
   }, [shown]);
+  // W14: the seats of the first kitchen, read live when Decisions opens. ponytail: first kitchen only, as the Orders tab names it; a kitchen pick when there are more.
+  const seatKitchen = readCity().kitchens[0]?.id;
+  const [seats, setSeats] = useState<SeatWordsRow[] | undefined>();
+  useEffect(() => {
+    setSeats(undefined);
+    if (setView !== "rules") return;
+    let on = true;
+    void kitchenSeats(seatKitchen, apiClient.live).then((r) => { if (on) setSeats(r); });
+    return () => { on = false; };
+  }, [setView, seatKitchen]);
   const kitchens = readCity().kitchens;
 
   const n = cityCount(kitchens);
@@ -120,7 +131,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   if (tab === "city" && cityView.kind !== "list") return <View style={a.screen as ViewStyle} testID={testID}><AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} start={cityStart} /></View>;
   // An inner Settings screen sits over the tabs with a Back button.
   const inner = tab === "settings" && setView
-    ? { title: settingsTitle(setView), body: settingsInner(setView, simProps), back: () => setSetView(null), label: "Back to settings" }
+    ? { title: settingsTitle(setView), body: settingsInner(setView, simProps, { seats }), back: () => setSetView(null), label: "Back to settings" }
     : null;
   if (inner) {
     return (
