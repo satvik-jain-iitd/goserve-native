@@ -186,7 +186,7 @@ export const StaffWelcome: React.FC<StaffWelcomeProps> = ({ app, onSignIn, busy,
 /** test only; remove before production launch (owner, 14 Dec). The CI picture run (android-shots.yml, live) signs the E2E staff
  *  account in here, under the staff welcome; a build without EXPO_PUBLIC_E2E_SIGNIN=1 never draws it, and phone builds refuse
  *  the flag. The gate passes the sign-in call (liveAuth.emailSignIn). testIDs: <app>-e2e-email, -password, -continue. */
-export const StaffE2ESignIn: React.FC<{ app: "kitchen" | "rider"; busy: boolean; onSignIn: (email: string, password: string) => void }> = ({ app, busy, onSignIn }) => {
+export const StaffE2ESignIn: React.FC<{ app: "kitchen" | "rider" | "admin"; busy: boolean; onSignIn: (email: string, password: string) => void }> = ({ app, busy, onSignIn }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const input = { minHeight: 44, borderWidth: 1, borderColor: Palette.borderMuted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink, backgroundColor: Palette.white };

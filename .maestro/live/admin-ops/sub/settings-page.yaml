@@ -1,0 +1,23 @@
+# Opens one settings page (${KEY}), takes its picture and goes back. Nothing on the page is tapped.
+appId: in.goserve.admin
+---
+- scrollUntilVisible:
+    element:
+      id: "settings-row-${KEY}"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "settings-row-${KEY}"
+- extendedWaitUntil:
+    visible:
+      id: "inner-back"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-admin-settings-${KEY}
+- tapOn:
+    id: "inner-back"
+- extendedWaitUntil:
+    notVisible:
+      id: "inner-back"
+    timeout: 15000

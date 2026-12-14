@@ -1,0 +1,139 @@
+# Every admin tab, read-only. Words and testIDs are the app's own (AdminScreen, AdminOrders, StopReasonFix, AdminCity,
+# AdminNumbers, AdminSettings).
+appId: in.goserve.admin
+---
+# Orders (A3): Live, then Done.
+- extendedWaitUntil:
+    visible: "Done.*"
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-admin-02-orders
+# One delivered order opened (A4). A delivered order has no Cancel order button.
+- scrollUntilVisible:
+    element: "Delivered"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible: "Delivered"
+    commands:
+      - tapOn: "Delivered"
+      - extendedWaitUntil:
+          visible:
+            id: "admin-order-back"
+          timeout: 15000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: live-admin-03-order-delivered
+      - tapOn:
+          id: "admin-order-back"
+# One cancelled order opened: "Why it stopped" (StopReasonFix) is a picture only; a tap on a reason row saves, so none is
+# tapped. The line shows only when the order has a stop line; optional.
+- scrollUntilVisible:
+    element: "Cancelled"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible: "Cancelled"
+    commands:
+      - tapOn: "Cancelled"
+      - extendedWaitUntil:
+          visible:
+            id: "admin-order-back"
+          timeout: 15000
+      - extendedWaitUntil:
+          visible: "Why it stopped"
+          timeout: 10000
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: live-admin-04-order-cancelled-stop-reason
+      - tapOn:
+          id: "admin-order-back"
+# City: the kitchens, then the riders; one kitchen's page (its details and menu), then Back.
+- tapOn: "City"
+- extendedWaitUntil:
+    visible:
+      id: "admin-city"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-admin-05-city
+- scrollUntilVisible:
+    element: "Riders"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- takeScreenshot: live-admin-06-city-riders
+- scrollUntilVisible:
+    element:
+      id: "kitchen-.*"
+    direction: UP
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "kitchen-.*"
+    commands:
+      - tapOn:
+          id: "kitchen-.*"
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: "city-back"
+          timeout: 15000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: live-admin-07-kitchen
+      - scroll
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: live-admin-08-kitchen-menu
+      - tapOn:
+          id: "city-back"
+# Numbers: the day's numbers.
+- tapOn: "Numbers"
+- extendedWaitUntil:
+    visible:
+      id: "tile-orders"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-admin-09-numbers
+# Settings: the list and "You" (the account), then each page, opened and closed.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-row-pay"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-admin-10-settings
+- scrollUntilVisible:
+    element: "You"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- takeScreenshot: live-admin-11-settings-you
+- scrollUntilVisible:
+    element:
+      id: "settings-row-pay"
+    direction: UP
+    timeout: 15000
+- runFlow: { file: settings-page.yaml, env: { KEY: pay } }
+- runFlow: { file: settings-page.yaml, env: { KEY: offers } }
+- runFlow: { file: settings-page.yaml, env: { KEY: fees } }
+- runFlow: { file: settings-page.yaml, env: { KEY: rider } }
+- runFlow: { file: settings-page.yaml, env: { KEY: login } }
+- runFlow: { file: settings-page.yaml, env: { KEY: handover } }
+- runFlow: { file: settings-page.yaml, env: { KEY: support } }
+- runFlow: { file: settings-page.yaml, env: { KEY: rules } }   # Decisions (AdminDecisions)
+- runFlow: { file: settings-page.yaml, env: { KEY: sim } }     # opening reads the simulator's status only
+- runFlow: { file: settings-page.yaml, env: { KEY: ops } }
+- runFlow: { file: settings-page.yaml, env: { KEY: health } }

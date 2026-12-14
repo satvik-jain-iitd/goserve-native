@@ -1,0 +1,22 @@
+# The E2E admin signs in with email and password (the test-only form, StaffE2ESignIn; the customer app's own call).
+# No picture is taken while the email or the password is on the screen; the report is scrubbed of both (android-shots.sh).
+appId: in.goserve.admin
+---
+- tapOn:
+    id: "admin-e2e-email"
+- inputText: ${E2E_ADMIN_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "admin-e2e-password"
+- inputText: ${E2E_ADMIN_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "admin-e2e-continue"
+# Signed in as an admin: the form is gone and the admin's tabs show.
+- extendedWaitUntil:
+    notVisible:
+      id: "admin-e2e-email"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 30000

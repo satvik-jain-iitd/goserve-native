@@ -6,8 +6,8 @@ name: Android shots (parity rig)
 # so it runs only when app code, a flow or this file changes; a push of ledger files alone does not start it.
 on:
   push:
-    # ai/brain (E1a, E2): only a head commit that says "[live]" and a "[shots: ...]" list naming rider or kitchen runs (the plan
-    # job's if, then its list keeps only rider and kitchen; none left: no shots job). The paths below still apply there: the
+    # ai/brain (E1a, E2, E3): only a head commit that says "[live]" and a "[shots: ...]" list naming rider, kitchen or admin-ops
+    # runs (the plan job's if, then its list keeps only those three; none left: no shots job). The paths below still apply there: the
     # push must touch one of them (a tagged push of docs alone does not start a run).
     branches: [parity/port, ai/brain]
     paths:
@@ -60,8 +60,8 @@ jobs:
           [ -z "$list" ] && list="customer"
           json=$(printf '%s' "$list" | tr ',' '\n' | sed 's/ //g' | grep -E '^(customer|kitchen|rider|admin-ops)$' | sort -u | jq -R . | jq -sc .)
           [ "$json" = "[]" ] && json='["customer"]'
-          # ai/brain photographs only the staff apps that have a live flow there (rider, kitchen); none named: no run.
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = ai/brain ]; then json=$(printf '%s' "$json" | jq -c '[.[] | select(. == "rider" or . == "kitchen")]'); fi
+          # ai/brain photographs only the staff apps that have a live flow there (rider, kitchen, admin-ops); none named: no run.
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = ai/brain ]; then json=$(printf '%s' "$json" | jq -c '[.[] | select(. == "rider" or . == "kitchen" or . == "admin-ops")]'); fi
           echo "apps=$json" >> "$GITHUB_OUTPUT"
           echo "apps: $json"
           # Live mode: asked by hand, or a commit message with "[live]". It builds against the test server (the address CI
@@ -89,9 +89,9 @@ jobs:
       # (the thali was caught half faded on 1844a09), with the sample data. Live mode: "0", so the app reads the test server.
       EXPO_PUBLIC_PARITY: ${{ needs.plan.outputs.mode == 'live' && '0' || '1' }}
       # E1a: the live picture run, said out loud for check-settings.sh, and the staff test-only email sign-in built into the
-      # rider and kitchen apps of that run only (phone builds refuse it). Empty everywhere else.
+      # rider, kitchen and admin apps of that run only (phone builds refuse it). Empty everywhere else.
       SHOTS_LIVE: ${{ needs.plan.outputs.mode == 'live' && '1' || '' }}
-      EXPO_PUBLIC_E2E_SIGNIN: ${{ (needs.plan.outputs.mode == 'live' && (matrix.app == 'rider' || matrix.app == 'kitchen')) && '1' || '' }}
+      EXPO_PUBLIC_E2E_SIGNIN: ${{ (needs.plan.outputs.mode == 'live' && (matrix.app == 'rider' || matrix.app == 'kitchen' || matrix.app == 'admin-ops')) && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -228,6 +228,8 @@ jobs:
           E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
           E2E_KITCHEN_EMAIL: ${{ secrets.E2E_KITCHEN_EMAIL }}
           E2E_KITCHEN_PASSWORD: ${{ secrets.E2E_KITCHEN_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
 
       # Twice on 10 Dec 2026 the emulator never booted (no device after 15 minutes): the runner's fault, not the app's. The
       # pictures script marks its start; when it never started, the emulator gets one more try. A failure after the boot
@@ -262,6 +264,8 @@ jobs:
           E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
           E2E_KITCHEN_EMAIL: ${{ secrets.E2E_KITCHEN_EMAIL }}
           E2E_KITCHEN_PASSWORD: ${{ secrets.E2E_KITCHEN_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
 
       - name: What the emulator step left behind (goes into the report)
         if: always()

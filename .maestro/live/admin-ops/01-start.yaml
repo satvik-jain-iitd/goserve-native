@@ -1,0 +1,26 @@
+# Live mode (the test server), admin app (E3). The start, signed out; then, when the test admin account is set, its sign-in
+# through the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and every tab, READ-ONLY: the flow taps
+# only tab names, rows that open a page, and Back. It never taps Cancel order, a stop reason, a switch, Save, Edit, Remove,
+# Add, Seed, Reset, Run or Sign out.
+appId: in.goserve.admin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: "Sign in to run the city"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+# The fields are empty here: nothing of the test account is on the screen.
+- takeScreenshot: live-admin-01-start
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/signin.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/screens.yaml

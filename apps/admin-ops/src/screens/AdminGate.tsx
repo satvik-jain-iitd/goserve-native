@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, InkGoogleButton, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
+import { InkButton, InkGoogleButton, StaffE2ESignIn, StaffFoot, StaffLanding, StaffText } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 import { apiClient, googleWebClientId, liveAuth, liveStaff } from "@goserve/api-client";
 import { askGoogle } from "@goserve/native-google";
@@ -95,6 +95,13 @@ export const AdminGate: React.FC<AdminGateProps> = ({
     setBusy(false);
     if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else if (r.message) setError(r.message);
   };
+  // The E2E admin account's email sign-in (the customer app's own call); only the test-only form below calls it.
+  const emailIn = async (email: string, password: string) => {
+    setBusy(true); setError(null);
+    const r = await liveAuth.emailSignIn(email, password);
+    setBusy(false);
+    if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else setError(r.message);
+  };
   const signOut = () => {
     if (!live) { setAuthorized(false); return; }
     void liveStaff.staffSignOut().catch(() => {}).finally(() => { setStatus("loading"); setTries((n) => n + 1); });
@@ -132,6 +139,8 @@ export const AdminGate: React.FC<AdminGateProps> = ({
             <InkGoogleButton testID="admin-signin-button" mark={false} busy={busy} onPress={() => void signIn()} />
           </StaffFoot>
         </StaffLanding>
+        {/* test only; remove before production launch (owner, 14 Dec) */}
+        {process.env.EXPO_PUBLIC_E2E_SIGNIN === "1" ? <StaffE2ESignIn app="admin" busy={busy} onSignIn={(e, p) => void emailIn(e, p)} /> : null}
       </View>
     );
   }
