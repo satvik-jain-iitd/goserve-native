@@ -140,14 +140,21 @@ export function RiderAppSettings() {
   );
 }
 
-/** The phone code login switch. Off until an SMS provider is live. */
+// The phone and email code login switches, web origin/main:app/src/screens/AdminNumbers.tsx:263-267 (LOGIN_ROWS).
+// H3: the old fixed line "Off until one is live" said off while the switch could be on. Each row now says what it needs, true in both states.
+export const LOGIN_ROWS = [
+  { id: "otp-login", key: "otpLogin", title: "Phone code login", sub: "Sign in with a code to the mobile number. Needs an SMS sender or the test code." },
+  { id: "email-login", key: "emailLogin", title: "Email code login", sub: "Sign in with a code sent by email. Needs a mail sender first." },
+] as const;
 export function PhoneCodeSetting() {
   const [st, setSt] = useState(readSettings);
   const [line, setLine] = useState<string | null>(null);
   return (
     <View accessibilityLabel="Login">
       <Text style={s.h2} accessibilityRole="header">Login</Text>
-      <Row title="Phone code login" sub="Needs an SMS provider. Off until one is live."><Sw id="otp-login" label="Phone code login" value={st.otpLogin} onChange={(v) => saveAndSend({ otpLogin: v }, now(), setSt, setLine)} /></Row>
+      {LOGIN_ROWS.map((r) => (
+        <Row key={r.id} title={r.title} sub={r.sub}><Sw id={r.id} label={r.title} value={st[r.key]} onChange={(v) => saveAndSend({ [r.key]: v }, now(), setSt, setLine)} /></Row>
+      ))}
       <Err line={line} />
     </View>
   );
