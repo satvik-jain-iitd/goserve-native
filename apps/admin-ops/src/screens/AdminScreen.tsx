@@ -19,11 +19,11 @@ import { SwapSettings, PaymentSettings, EarlyFriendSettings, RiderAppSettings, P
 import { readSettings, settingsLines } from "../lib/settings";
 import { AdminDecisions, type AdminDecisionsProps } from "./AdminDecisions";
 import { OpsScreen } from "./OpsScreen";
-import { HealthScreen } from "./HealthScreen";
+import { HealthScreen, LiveHealth } from "./HealthScreen";
 
 export type AdminTab = "orders" | "city" | "numbers" | "settings";
 
-// ponytail: sample data until these screens read the server (web reads Supabase).
+// Sample rows for a build with no server (a picture build); a live build reads the server (H1, LiveHealth).
 const SAMPLE_CHECKS = [
   { name: "Supabase", ok: true, ms: 120, note: "Sample (offline)" },
   { name: "Order API", ok: true, ms: 340, note: "Sample (offline)" },
@@ -35,7 +35,7 @@ export function settingsInner(view: SettingsView, simProps?: React.ComponentProp
     case "rules": return <AdminDecisions {...decisions} />;
     case "sim": return <AdminSim {...simProps} />;
     case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
-    case "health": return <HealthScreen checks={SAMPLE_CHECKS} />;
+    case "health": return apiClient.live ? <LiveHealth /> : <HealthScreen checks={SAMPLE_CHECKS} />;
     case "pay": return <PaymentSettings />;
     case "offers": return <EarlyFriendSettings />;
     case "fees": return <SwapSettings />;

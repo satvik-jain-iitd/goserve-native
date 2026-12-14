@@ -1,5 +1,7 @@
 // Port of web HealthScreen (story #54): OK or FAIL for Supabase, n8n and Jev. Data via props.
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { server, serverFetch } from "@goserve/api-client";
+import { checkSupabase } from "../lib/health";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
 import { Palette } from "@goserve/design-system";
 
@@ -65,5 +67,17 @@ const styles = StyleSheet.create({
   btn: { backgroundColor: Palette.forestGreen, borderRadius: 6, padding: 14, alignItems: "center" },
   btnText: { color: "#FFFFFF", fontWeight: "700" },
 });
+
+/** H1: a live build runs web's checks against the test server (lib/health.ts); Run again checks once more. */
+export const LiveHealth: React.FC<{ check?: () => Promise<Check[]> }> = ({ check }) => {
+  const [checks, setChecks] = useState<Check[] | null>(null);
+  const run = useCallback(async () => {
+    setChecks(null);
+    const s = server();
+    setChecks(check ? await check() : [await checkSupabase((u, i) => serverFetch(u, i), s.url, s.key)]);
+  }, [check]);
+  useEffect(() => { void run(); }, [run]);
+  return <HealthScreen checks={checks} onRunAgain={() => void run()} />;
+};
 
 export default HealthScreen;
