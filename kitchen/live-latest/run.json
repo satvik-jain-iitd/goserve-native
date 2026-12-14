@@ -1,16 +1,16 @@
 {
-  "commit": "317a97c613521118c4e07c85611df6ac03fb8c9a",
+  "commit": "1f00b951ddd97bda7f20e2326bbd4aa14ac2fddf",
   "branch": "ai/brain",
   "app": "kitchen",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/49293683196",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/49311755044",
   "job": "success",
   "unit_tests": "failure",
   "prebuild": "success",
   "build": "success",
   "emulator": "success",
   "flows": "passed",
-  "pictures": 31,
+  "pictures": 25,
   "app_on_screen": "yes",
   "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
-  "finished_utc": "2026-12-14T13:25:22Z"
+  "finished_utc": "2026-12-14T14:54:59Z"
 }

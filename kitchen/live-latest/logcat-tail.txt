@@ -1,14 +1,23 @@
 --------- beginning of main
-12-14 13:25:19.586   522   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-14 13:25:19.597   522   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-14 14:54:54.247  1705  2903 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974312
+12-14 14:54:54.278  1705  7049 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974313
+12-14 14:54:54.304  1705  6759 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974314
+12-14 14:54:54.558  1705  2903 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974315
+12-14 14:54:55.239  1705  7049 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974316
+12-14 14:54:55.375  1705  6759 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797259974317
+12-14 14:54:56.884   521   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-14 14:54:56.894   521   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-14 14:54:56.940   521  3004 E IPCThreadState: Binder transaction failure: 754121/29189/-3
 --------- beginning of system
-12-14 13:25:19.822   522  3320 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 13:25:19.924   522   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 13:25:19.929   522   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 13:25:19.964   522   768 E AppOps  : attributionTag VCN not declared in manifest of android
-12-14 13:25:20.037   522  3320 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 13:25:20.048   522   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 13:25:20.050   522   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 13:25:20.194   522   768 E AppOps  : attributionTag VCN not declared in manifest of android
-12-14 13:25:20.333   837  6855 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-14 13:25:20.379   837  6855 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-14 14:54:57.044   521  3105 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-14 14:54:57.149  7091  7091 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
+12-14 14:54:57.163   521   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-14 14:54:57.164   521   561 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-14 14:54:57.259   521   774 E AppOps  : attributionTag VCN not declared in manifest of android
+12-14 14:54:57.267   521  3105 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-14 14:54:57.312   521   584 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-14 14:54:57.314   521   584 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-14 14:54:57.353   839  7129 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-14 14:54:57.390   521   774 E AppOps  : attributionTag VCN not declared in manifest of android
+12-14 14:54:57.415   839  7129 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-14 14:54:57.627   521  1649 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml
