@@ -90,3 +90,14 @@ test("W13b: a save that is not true throws, so the sheet shows the failed line",
   await assert.rejects(saveStopFix(fixLine, "kitchen_problem", async () => ({ refused: "Pick a reason from the list." })));
   await assert.rejects(saveStopFix({ ...fixLine, by: "system" } as StopLine, "kitchen_problem", async () => true), /no person stopped it/);
 });
+
+// ---- L2 4(b): the saved pick shows as picked on the fix sheet ----
+test("L2: the saved stop pick becomes the line's code; a failed pick read keeps the line", async () => {
+  const asked: string[][] = [];
+  const l = await orderStopLine(order, true, async () => [stop], async (ids) => (asked.push([...ids]), { o1: { code: "no_rider", by: "owner", words: null } }));
+  assert.deepEqual([l?.code, l?.source], ["no_rider", "owner"]);
+  assert.deepEqual(asked, [["o1"]]);
+  const kept = await orderStopLine(order, true, async () => [stop], async () => null);
+  assert.ok(kept && kept.source !== "owner" && kept.source !== "picked");
+  assert.ok(await orderStopLine(order, true, async () => [stop], async () => { throw new Error("down"); }));
+});

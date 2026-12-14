@@ -21,13 +21,16 @@ export async function orderRisk(o: Open, live: boolean, check = liveBrain.checkO
   }
 }
 
-/** A2-S21: the stop line of an open cancelled order, from its cancel (A2-S03). Picks and events are not read: with no save, the page shows only the words. */
-export async function orderStopLine(o: Open, live: boolean, read = liveBrain.readStopOrders): Promise<StopLine | undefined> {
+/** A2-S21: the stop line of an open cancelled order, from its cancel (A2-S03) and its saved pick (A2-S17), so the fix sheet
+ *  shows the saved code as picked (L2 4b). Events are not read. A failed pick read leaves the line as its words sort it. */
+export async function orderStopLine(o: Open, live: boolean, read = liveBrain.readStopOrders, readPicks = liveBrain.readStopPicks): Promise<StopLine | undefined> {
   if (!live || webStatus(o.status) !== "cancelled") return undefined;
   try {
     const rows = await read({ from: o.createdAt, to: new Date(Date.now() + 60_000).toISOString(), ...(o.kitchenId ? { kitchenId: o.kitchenId } : {}) });
     const s = rows?.find((r) => r.orderId === o.id);
-    return s ? stopLineOf({ ...s, words: s.cancelReason, events: null }, REASON_WORDS_PARAMS) : undefined;
+    if (!s) return undefined;
+    const pick = (await readPicks([o.id]).catch(() => null))?.[o.id];
+    return stopLineOf({ ...s, words: s.cancelReason, events: null, picked: pick ? { code: pick.code as StopCode, by: pick.by } : null }, REASON_WORDS_PARAMS);
   } catch {
     return undefined;
   }
