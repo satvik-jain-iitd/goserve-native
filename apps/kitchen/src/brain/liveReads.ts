@@ -80,7 +80,8 @@ export function buyListPartRows(live: boolean, kitchenId: string, now: IsoTime, 
       pastDailyBuys: past.map((d) => bought.filter((b) => b.item === it.item && b.baseUnit === it.baseUnit && istDayOf(b.boughtAt) === d).reduce((n, b) => n + b.base, 0)),
     }));
     const chose = buyList({ now, kitchenId, day: addDays(today, 1), items: seen }, P).chose;
-    return buyListRows(chose, Object.fromEntries(items.map((it) => [it.item, vendorPick(book.buys, it.item, now, P)])));
+    // B1: past buys win; an item never bought here falls back to its usual vendor, not "No vendor yet".
+    return buyListRows(chose, Object.fromEntries(items.map((it) => [it.item, { vendor: vendorPick(book.buys, it.item, now, P).vendor ?? it.usualVendor ?? null }])));
   });
 }
 

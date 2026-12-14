@@ -12,10 +12,10 @@ export type BuyListPartRow = { item: string; amount: string; vendor: string | nu
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const big = (n: number, unit: string) => `${Number((n / 1000).toFixed(2))} ${unit}`;
 const amountOf = (l: BuyListLine) => (l.baseUnit === "g" ? big(l.buyBase, "kg") : l.baseUnit === "ml" ? big(l.buyBase, "l") : `${l.buyBase} pc`);
-const vendorOf = (vendors: Record<string, VendorPick>, item: string) => vendors[item]?.vendor ?? null;
+const vendorOf = (vendors: Record<string, Pick<VendorPick, "vendor">>, item: string) => vendors[item]?.vendor ?? null;
 
 /** null (no read): null. Lines first, then the items to count first. */
-export function buyListRows(chose: BuyListChose | null, vendors: Record<string, VendorPick>): BuyListPartRow[] | null {
+export function buyListRows(chose: BuyListChose | null, vendors: Record<string, Pick<VendorPick, "vendor">>): BuyListPartRow[] | null {
   if (!chose) return null;
   return [
     ...chose.lines.map((l) => ({ item: cap(l.item), amount: amountOf(l), vendor: vendorOf(vendors, l.item) })),

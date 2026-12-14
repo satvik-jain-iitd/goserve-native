@@ -78,6 +78,17 @@ test("W2: the item cards and the stock book map to the buy list rows", async () 
   assert.deepEqual(asked, ["items k1", "book k1 2026-11-12"]);
 });
 
+test("B1: an item with no buys shows its usual vendor; past buys still win", async () => {
+  const rows = await buyListPartRows(true, "k1", NOW, {
+    items: async () => [{ ...cards[0], usualVendor: "Vendor U" }, { ...cards[1], usualVendor: "Vendor U" }],
+    book: async () => book,
+  });
+  assert.deepEqual(rows, [
+    { item: "Toor dal", amount: "20 kg", vendor: "Vendor B" },
+    { item: "Ghee", countIt: true, vendor: "Vendor U" },
+  ]);
+});
+
 test("W2: a failed read leaves the buy list undefined", async () => {
   assert.equal(await buyListPartRows(true, "k1", NOW, { items: async () => null, book: async () => book }), undefined);
   assert.equal(await buyListPartRows(true, "k1", NOW, { items: async () => cards, book: async () => null }), undefined);

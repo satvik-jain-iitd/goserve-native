@@ -4,10 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { stockBaseOf, stockItemKey, type StockBaseUnit } from "@goserve/brain";
 import { getClient } from "../live";
 
-export const KITCHEN_ITEM_COLS = "item, unit, pack_amount, lead_days";
-export type KitchenItemCard = { item: string; baseUnit: StockBaseUnit; packBase: number; leadDays: number };
+// B1: kitchen_vendors(name) is the usual vendor, through the usual_vendor_id key (003_kitchen_items.sql:30).
+export const KITCHEN_ITEM_COLS = "item, unit, pack_amount, lead_days, kitchen_vendors(name)";
+export type KitchenItemCard = { item: string; baseUnit: StockBaseUnit; packBase: number; leadDays: number; usualVendor?: string };
 
-type Row = { item: string; unit: string; pack_amount: number; lead_days: number };
+type Row = { item: string; unit: string; pack_amount: number; lead_days: number; kitchen_vendors?: { name?: unknown } | null };
 
 export async function readKitchenItems(kitchenId: string, c: Pick<SupabaseClient, "from"> = getClient()): Promise<KitchenItemCard[] | null> {
   try {
@@ -15,7 +16,8 @@ export async function readKitchenItems(kitchenId: string, c: Pick<SupabaseClient
     if (r.error || !Array.isArray(r.data)) return null;
     return (r.data as unknown as Row[]).flatMap((x) => {
       const b = stockBaseOf(Number(x.pack_amount), x.unit);
-      return b ? [{ item: stockItemKey(x.item), baseUnit: b.baseUnit, packBase: b.base, leadDays: Number(x.lead_days) }] : [];
+      const usual = typeof x.kitchen_vendors?.name === "string" && x.kitchen_vendors.name.trim() ? { usualVendor: x.kitchen_vendors.name.trim() } : {};
+      return b ? [{ item: stockItemKey(x.item), baseUnit: b.baseUnit, packBase: b.base, leadDays: Number(x.lead_days), ...usual }] : [];
     });
   } catch {
     return null;
