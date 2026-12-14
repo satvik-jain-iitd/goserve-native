@@ -7,6 +7,7 @@ import {
 import { fetchMenuRows } from "../live";
 import { readCookSetup, type CookSetup } from "./cookSetup";
 import { readDecisionLines, saveDecisionLine } from "./decisionLines";
+import { readDishForecast } from "./forecastOrders";
 
 export type TodayCookPlanDeps = {
   readLines(day: IstDay): Promise<DecisionLine[] | null>;
@@ -20,8 +21,7 @@ export type TodayCookPlan = { plan: CookPlanChose | null; wrote: number; reason:
 const TODAY_COOK_PLAN_DEPS: TodayCookPlanDeps = {
   readLines: (day) => readDecisionLines(day),
   readSetup: (kitchenId) => readCookSetup(kitchenId),
-  // ponytail: epic 1 has no dish forecast read yet; put its read here when it ships
-  readForecast: async () => null,
+  readForecast: (kitchenId, day) => readDishForecast(kitchenId, day),
   readDishNames: async (kitchenId) => {
     try {
       return Object.fromEntries((await fetchMenuRows(kitchenId)).map((d) => [d.id, d.name]));
