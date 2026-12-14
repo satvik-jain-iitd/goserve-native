@@ -31,6 +31,25 @@ test("RiderGate: signed out shows web's sign-in title and sub", () => {
   assert.doesNotMatch(out, /JOBS/);
 });
 
+test("RiderGate: the test-only email sign-in shows only with EXPO_PUBLIC_E2E_SIGNIN=1 (E1a)", () => {
+  const before = process.env.EXPO_PUBLIC_E2E_SIGNIN;
+  try {
+    delete process.env.EXPO_PUBLIC_E2E_SIGNIN;
+    const off = door({ initialStatus: "signed_out" });
+    assert.doesNotMatch(off, /rider-e2e-/, "no flag: the Google-only door");
+    assert.match(off, /Continue with Google/);
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "0";
+    assert.equal(door({ initialStatus: "signed_out" }), off, "any value but 1 is the same Google-only door");
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "1";
+    const on = door({ initialStatus: "signed_out" });
+    for (const id of ["rider-e2e-email", "rider-e2e-password", "rider-e2e-continue"]) assert.match(on, new RegExp(`data-testid="${id}"`));
+    assert.match(on, /Continue with Google/);
+    assert.doesNotMatch(door({ initialStatus: "not_rider" }), /rider-e2e-/, "the form is on the signed-out door only");
+  } finally {
+    if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
+  }
+});
+
 test("RiderGate: not a rider shows web's words, Sign out above Check again", () => {
   const out = door({ initialStatus: "not_rider" });
   assert.match(out, />Not a rider yet</);

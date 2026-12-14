@@ -1,0 +1,34 @@
+# Live mode (the test server), rider app (E1a). The start, signed out; then, when the test rider is set, its sign-in through
+# the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and every screen a rider reaches with no order.
+# No order is accepted, picked up or delivered. The run ends with the rider OFFLINE: the screens flow ends there and asserts
+# it, and onFlowComplete (which Maestro runs after the flow, also when a step failed) does it again once signed in.
+appId: in.goserve.rider
+onFlowComplete:
+  - runFlow:
+      when:
+        true: ${E2E_ON == '1'}
+        visible: "Me"   # the rider's tabs: signed in
+      file: sub/offline.yaml
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow   # location: going online shares the place; no Android ask over the screen
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: "Sign in to ride"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+# The fields are empty here: nothing of the test account is on the screen.
+- takeScreenshot: live-rider-01-start
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/signin.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/screens.yaml

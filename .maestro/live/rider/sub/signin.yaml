@@ -1,0 +1,22 @@
+# The E2E rider signs in with email and password (the test-only form, RiderGate E2eSignIn; the customer app's own call).
+# No picture is taken while the email or the password is on the screen; the report is scrubbed of both (android-shots.sh).
+appId: in.goserve.rider
+---
+- tapOn:
+    id: "rider-e2e-email"
+- inputText: ${E2E_RIDER_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "rider-e2e-password"
+- inputText: ${E2E_RIDER_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "rider-e2e-continue"
+# Signed in: the form is gone and the rider's Delivery tab shows, offline or online (whatever the last run left).
+- extendedWaitUntil:
+    notVisible:
+      id: "rider-e2e-email"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "(You are offline|Waiting for a delivery)"
+    timeout: 30000

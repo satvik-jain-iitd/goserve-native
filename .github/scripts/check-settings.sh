@@ -4,6 +4,12 @@
 set -uo pipefail
 OUT="$RUNNER_TEMP/shots"
 mkdir -p "$OUT"
+# E1a: EXPO_PUBLIC_E2E_SIGNIN=1 builds the rider app with a test-only email sign-in. Only the CI picture run's live build may
+# have it; android-shots.yml says so with SHOTS_LIVE=1. Any other build with the flag set at all stops here (phone builds too).
+if [ -n "${EXPO_PUBLIC_E2E_SIGNIN:-}" ] && [ "${SHOTS_LIVE:-}" != "1" ]; then
+  echo "REFUSED: EXPO_PUBLIC_E2E_SIGNIN is set, but this is not the live picture run (SHOTS_LIVE=1). Test-only sign-in stays out of this build."
+  exit 1
+fi
 python3 - "$OUT/settings.json" <<'PY'
 import base64, json, os, subprocess, sys
 

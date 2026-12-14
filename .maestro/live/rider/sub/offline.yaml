@@ -1,0 +1,25 @@
+# The rider goes OFFLINE and the flow fails if "You are offline" does not show. Used at the start of the screens (whatever
+# the last run left), at their end, and by onFlowComplete after a failure.
+appId: in.goserve.rider
+---
+# A sheet left open: the place notice's Not now saves nothing; the bubble ask's Not now goes online, undone below.
+- tapOn:
+    text: "Not now"
+    optional: true
+- tapOn:
+    text: "Delivery"
+    optional: true
+- extendedWaitUntil:
+    visible: "(You are offline|Waiting for a delivery)"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "go-offline"
+    commands:
+      - tapOn:
+          id: "go-offline"
+- extendedWaitUntil:
+    visible: "You are offline"
+    timeout: 20000
+- assertVisible: "You are offline"

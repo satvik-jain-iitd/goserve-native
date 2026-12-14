@@ -66,6 +66,8 @@ adb exec-out screencap -p > "$OUT/00-launch.png"
 FLOWS=".maestro/$APP"; [ "${MODE:-parity}" = "live" ] && FLOWS=".maestro/live/$APP"
 FAILED=0   # flows.txt says passed or failed for push-shots.sh; with no flows there is no file, and run.json says none
 ENVS=(); [ -n "${E2E_CUSTOMER_EMAIL:-}" ] && ENVS+=(-e "E2E_CUSTOMER_EMAIL=$E2E_CUSTOMER_EMAIL" -e "E2E_CUSTOMER_PASSWORD=$E2E_CUSTOMER_PASSWORD" -e "E2E_ON=1")
+# The rider's live flows sign in the E2E rider (E1a), in live mode only.
+[ "$APP" = "rider" ] && [ "${MODE:-parity}" = "live" ] && [ -n "${E2E_RIDER_EMAIL:-}" ] && ENVS+=(-e "E2E_RIDER_EMAIL=$E2E_RIDER_EMAIL" -e "E2E_RIDER_PASSWORD=$E2E_RIDER_PASSWORD" -e "E2E_ON=1")
 if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; then
   touch "$OUT/.before-maestro"
   echo failed > "$OUT/flows.txt"   # a run cut short is not a pass
@@ -85,10 +87,10 @@ if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; the
   [ "$FAILED" = 0 ] && echo passed > "$OUT/flows.txt"
   # Maestro's logs keep the text it typed. The test account's email and password never go into the report: every file
   # that holds them has them replaced before the report is pushed (the flows take no picture of those two fields).
-  if [ -n "${E2E_CUSTOMER_EMAIL:-}" ]; then
+  if [ -n "${E2E_CUSTOMER_EMAIL:-}${E2E_RIDER_EMAIL:-}" ]; then
     python3 - "$OUT" <<'PY'
 import os, sys
-secrets = [v for v in (os.environ.get("E2E_CUSTOMER_EMAIL"), os.environ.get("E2E_CUSTOMER_PASSWORD")) if v]
+secrets = [v for v in (os.environ.get(n) for n in ("E2E_CUSTOMER_EMAIL", "E2E_CUSTOMER_PASSWORD", "E2E_RIDER_EMAIL", "E2E_RIDER_PASSWORD")) if v]
 for root, _, files in os.walk(sys.argv[1]):
     for f in files:
         p = os.path.join(root, f)

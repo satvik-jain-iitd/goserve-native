@@ -97,6 +97,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # Phones: 64-bit ARM, and 32-bit ARM for low-cost phones (many Android Go phones are 32-bit).
+      # E1a: the rider's test-only email sign-in (EXPO_PUBLIC_E2E_SIGNIN) never goes into a phone build. This workflow never
+      # sets it; if it is set at all, the build stops.
+      - name: No test-only sign-in in a phone build
+        run: '[ -z "${EXPO_PUBLIC_E2E_SIGNIN:-}" ] || { echo "REFUSED: EXPO_PUBLIC_E2E_SIGNIN is set"; exit 1; }'
+
       - name: Build the app for phones (release, with the JavaScript inside)
         working-directory: apps/${{ env.APP }}/android
         env:

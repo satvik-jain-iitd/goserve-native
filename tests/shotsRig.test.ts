@@ -85,6 +85,17 @@ test("shots rig: run.json says how the flows went: passed, failed or none", () =
   }
 });
 
+// E1a: the rider's test-only email sign-in (EXPO_PUBLIC_E2E_SIGNIN) is refused by the settings check in every run but the live
+// picture run (SHOTS_LIVE=1). phone-builds.yml runs the same check, so a phone build with the flag fails. Offline: no server set.
+test("E1a: the settings check refuses a build with EXPO_PUBLIC_E2E_SIGNIN unless it is the live picture run", () => {
+  const phone = rig("check-settings.sh", { EXPO_PUBLIC_E2E_SIGNIN: "1" });
+  assert.notEqual(phone.status, 0, "a build with the flag and no SHOTS_LIVE must fail");
+  assert.ok(!phone.has("settings.json"), "it stops before anything else");
+  assert.notEqual(rig("check-settings.sh", { EXPO_PUBLIC_E2E_SIGNIN: "0" }).status, 0, "set at all is refused");
+  assert.equal(rig("check-settings.sh", { EXPO_PUBLIC_E2E_SIGNIN: "1", SHOTS_LIVE: "1" }).status, 0, "the live picture run may have it");
+  assert.equal(rig("check-settings.sh", {}).status, 0, "no flag: the check passes as before");
+});
+
 // L1: the live order runs at the HSR test kitchen, the one with the E2E kitchen staff (HSR Sector 7 Test Kitchen, pin 560102).
 test("L1: the live order flow sets the phone at the HSR test kitchen and types its place and pin", () => {
   const flow = fs.readFileSync(path.join(__dirname, "..", ".maestro", "live", "customer", "sub", "order.yaml"), "utf8");

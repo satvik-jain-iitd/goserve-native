@@ -1,0 +1,63 @@
+# Every rider screen with no order: offline, the place notice (W12), online, offline again, Today, Me. Words are the app's
+# own (RiderScreen.tsx, brain/PlaceNotice.tsx). It ends OFFLINE, asserted.
+appId: in.goserve.rider
+---
+- runFlow: offline.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-rider-02-offline
+- tapOn:
+    id: "go-online"
+# W12: the notice shows until this rider has said yes once (a run before this one may have). Not now first: it keeps the
+# rider offline and saves nothing. Going online needs the yes, so the second tap saves the test rider's P3 yes.
+- runFlow:
+    when:
+      visible:
+        id: "place-later"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: live-rider-03-place-notice
+      - tapOn:
+          id: "place-later"
+      - extendedWaitUntil:
+          visible: "You are offline"
+          timeout: 10000
+      - tapOn:
+          id: "go-online"
+      - tapOn:
+          id: "place-yes"
+# The bubble's one ask on Android, the first time: Not now (it goes online, as the app does).
+- tapOn:
+    id: "bubble-not-now"
+    optional: true
+- extendedWaitUntil:
+    visible: "Waiting for a delivery"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-rider-04-online
+- tapOn:
+    id: "go-offline"
+- extendedWaitUntil:
+    visible: "You are offline"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-rider-05-offline-again
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: ".* delivered"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-rider-06-today
+- tapOn: "Me"
+- extendedWaitUntil:
+    visible: "Sign out"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-rider-07-me
+# The end: back on Delivery, offline, asserted.
+- runFlow: offline.yaml

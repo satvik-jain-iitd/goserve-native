@@ -1,7 +1,7 @@
 // The rider app's door and duty switch.
 // Port of GoServe web origin/main (ac13c7ab):app/src/screens/RiderGate.tsx (boards R1, R2). States and words are web's.
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome, appStore, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -163,6 +163,14 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     setBusy(false);
     if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else if (r.message) setError(r.message);
   };
+  // The E2E rider's email sign-in (the customer app's own call); only the test-only form below calls it.
+  const emailIn = async (email: string, password: string) => {
+    setError(null);
+    setBusy(true);
+    const r = await liveAuth.emailSignIn(email, password);
+    setBusy(false);
+    if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else setError(r.message);
+  };
 
   if (status === "loading") {
     return (
@@ -191,10 +199,13 @@ export const RiderGate: React.FC<RiderGateProps> = ({
 
   // R1: no Google sign-in yet
   if (status === "signed_out") {
-    return (
+    const welcome = (
       // State rider-signin (parity pass 1): web's GoogleWelcome with the scooter on the lime disc.
       <StaffWelcome app="rider" onSignIn={() => void signIn()} busy={busy} error={error} testID={testID} />
     );
+    // test only; remove before production launch (owner, 14 Dec)
+    if (process.env.EXPO_PUBLIC_E2E_SIGNIN !== "1") return welcome;
+    return <View style={styles.container}>{welcome}<E2eSignIn busy={busy} onSignIn={(e, p) => void emailIn(e, p)} /></View>;
   }
 
   // web's .ui-note.error over the screen (RiderGate.tsx 82): 8 and the gutter inside, 14 / 600 in the error colour, on the page
@@ -207,7 +218,23 @@ export const RiderGate: React.FC<RiderGateProps> = ({
   );
 };
 
+/** test only; remove before production launch (owner, 14 Dec). The CI picture run (android-shots.yml, live, rider) signs the
+ *  E2E rider in here; a build without EXPO_PUBLIC_E2E_SIGNIN=1 never draws it, and phone builds refuse the flag. */
+const E2eSignIn: React.FC<{ busy: boolean; onSignIn: (email: string, password: string) => void }> = ({ busy, onSignIn }) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  return (
+    <View style={styles.e2e}>
+      <TextInput testID="rider-e2e-email" accessibilityLabel="Test email" style={styles.e2eInput} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Test email" />
+      <TextInput testID="rider-e2e-password" accessibilityLabel="Test password" style={styles.e2eInput} value={password} onChangeText={setPassword} autoCapitalize="none" secureTextEntry placeholder="Test password" />
+      <InkButton testID="rider-e2e-continue" label="Continue" onPress={() => onSignIn(email.trim(), password)} disabled={busy || !email || !password} />
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
+  e2e: { gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.base },
+  e2eInput: { minHeight: 44, borderWidth: 1, borderColor: Palette.borderMuted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink, backgroundColor: Palette.white },
   container: { flex: 1, backgroundColor: Palette.cream },
   head: { paddingHorizontal: Spacing.base, paddingTop: Spacing.base, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Palette.hairline },
   h1: { fontFamily: FontFamilies.display, fontSize: 22, color: Palette.ink },
