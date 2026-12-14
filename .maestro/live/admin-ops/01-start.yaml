@@ -1,5 +1,6 @@
 # Live mode (the test server), admin app (E3). The start, signed out; then, when the test admin account is set, its sign-in
-# through the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and every tab, READ-ONLY: the flow taps
+# through the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and the tabs without people's details
+# (sub/screens.yaml says which are left out, E4), READ-ONLY: the flow taps
 # only tab names, rows that open a page, and Back. It never taps Cancel order, a stop reason, a switch, Save, Edit, Remove,
 # Add, Seed, Reset, Run or Sign out.
 appId: in.goserve.admin

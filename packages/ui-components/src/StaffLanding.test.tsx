@@ -100,3 +100,25 @@ test("StaffWelcome: the kitchen's and rider's sign-in are the customer's welcome
   const admin = renderToStaticMarkup(React.createElement(InkGoogleButton, { onPress: () => {}, mark: false }));
   assert.ok(admin.includes("Continue with Google") && !admin.includes("<svg"), "the admin's button has no G chip");
 });
+
+test("maskEmail: first letter, then the domain; odd input is safe (E4)", async () => {
+  const { maskEmail, shownEmail, shownName } = await import("./InkWelcome");
+  assert.equal(maskEmail("alex.doe@example.com"), "a•••@example.com");
+  assert.equal(maskEmail("a@example.com"), "a•••@example.com");
+  assert.equal(maskEmail("no-at-sign"), "n•••");
+  assert.equal(maskEmail("@example.com"), "@•••");
+  assert.equal(maskEmail(""), "•••");
+  assert.equal(maskEmail(null), "•••");
+  const before = process.env.EXPO_PUBLIC_E2E_SIGNIN;
+  try {
+    delete process.env.EXPO_PUBLIC_E2E_SIGNIN;
+    assert.equal(shownEmail("alex.doe@example.com"), "alex.doe@example.com");
+    assert.equal(shownName("Alex"), "Alex");
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "1";
+    assert.equal(shownEmail("alex.doe@example.com"), "a•••@example.com");
+    assert.equal(shownEmail(null), null);
+    assert.equal(shownName("Alex"), "A•••");
+  } finally {
+    if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
+  }
+});

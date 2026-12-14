@@ -4,7 +4,7 @@
 // under You (FND-0154).
 import React from "react";
 import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { useInk } from "@goserve/ui-components";
+import { shownEmail, shownName, useInk } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 
 export type SettingsView = "pay" | "offers" | "fees" | "rider" | "login" | "handover" | "support" | "rules" | "sim" | "ops" | "health";
@@ -48,8 +48,8 @@ export function AdminSettings({ onOpen, onFeedback, onSignOut, me, lines = {}, t
           <Text style={a.h2 as TextStyle} accessibilityRole="header">You</Text>
           <Pressable testID="settings-signout" accessibilityRole="button" style={[a.row as ViewStyle, a.rowButton as ViewStyle]} onPress={() => onSignOut?.()}>
             <View style={a.label as ViewStyle}>
-              <Text style={a.rowLabel as TextStyle}>Signed in as {me.first}</Text>
-              {me.email ? <Text style={a.rowSubMono as TextStyle}>{me.email}</Text> : null}
+              <Text style={a.rowLabel as TextStyle}>Signed in as {shownName(me.first)}</Text>
+              {me.email ? <Text style={a.rowSubMono as TextStyle}>{shownEmail(me.email)}</Text> : null}
             </View>
             <Text style={a.signout as TextStyle}>Sign out ›</Text>
           </Pressable>

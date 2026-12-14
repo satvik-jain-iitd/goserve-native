@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, Switch, TouchableOpacity, StyleSheet } from "react-native";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { RUPEE, rs } from "@goserve/shared-utils";
+import { shownEmail } from "@goserve/ui-components";
 import {
   MAX_FEE_RUPEES, INC_MIN, INC_MAX, INC_STEP, MIN_DAYS, MAX_DAYS,
   feeProblem, swapPctProblem, amountProblem, supportPhoneProblem, showPhone,
@@ -13,7 +14,7 @@ import {
 
 const now = () => new Date().toISOString();
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
-const by = (st?: Stamp) => (st ? `set by ${st.by ?? "the system"}, ${when(st.at)}` : "set by the system");
+const by = (st?: Stamp) => (st ? `set by ${shownEmail(st.by) ?? "the system"}, ${when(st.at)}` : "set by the system");
 
 const Row: React.FC<{ title: string; sub?: string; mono?: boolean; children?: React.ReactNode }> = ({ title, sub, mono, children }) => (
   <View style={s.row}>
@@ -86,7 +87,7 @@ export function PaymentSettings() {
       <Text style={s.kicker}>Not set up yet</Text>
       <View style={s.plainRow}><Text style={s.plain}>UPI online</Text></View>
       <View style={s.plainRow}><Text style={s.plain}>Card online</Text></View>
-      {st.stamps.methods && <Foot>Last changed by {st.stamps.methods.by ?? "the system"}, {when(st.stamps.methods.at)}</Foot>}
+      {st.stamps.methods && <Foot>Last changed by {shownEmail(st.stamps.methods.by) ?? "the system"}, {when(st.stamps.methods.at)}</Foot>}
     </View>
   );
 }
@@ -133,7 +134,7 @@ export function RiderAppSettings() {
           <Stepper id="incentive-amount" value={rs(st.incentive)} less="Less incentive" more="More incentive" canLess={st.incentive > INC_MIN} canMore={st.incentive < INC_MAX} onLess={() => put({ incentive: st.incentive - INC_STEP })} onMore={() => put({ incentive: st.incentive + INC_STEP })} />
         </Row>
       )}
-      {last && <Foot>Last changed by {last.by ?? "the system"}, {when(last.at)}</Foot>}
+      {last && <Foot>Last changed by {shownEmail(last.by) ?? "the system"}, {when(last.at)}</Foot>}
       <Err line={line} />
     </View>
   );

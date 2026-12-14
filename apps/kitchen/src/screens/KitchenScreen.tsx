@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet, ActivityIndicator, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { NoteBand, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { NoteBand, shownEmail, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { MenuItem, Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, liveOrder, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
@@ -458,7 +458,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
                 <View style={[styles.row, styles.rowTall]} testID="signed-in-row">
                   <View style={styles.label}>
                     <Text style={styles.rowLabel}>Signed in as</Text>
-                    <Text style={styles.rowSub}>{gate.email ?? "This Google account"}</Text>
+                    <Text style={styles.rowSub}>{shownEmail(gate.email) ?? "This Google account"}</Text>
                   </View>
                   <InkSmallButton ghost small label="Sign out" onPress={gate.signOut} />
                 </View>

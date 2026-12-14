@@ -198,3 +198,18 @@ export const StaffE2ESignIn: React.FC<{ app: "kitchen" | "rider" | "admin"; busy
     </View>
   );
 };
+
+/** E4: an email cut to its first letter and domain, for pictures that end up on a shared branch: "a•••@example.com".
+ *  No @ gives the first letter only; empty or not a string gives "•••". */
+export const maskEmail = (email: unknown): string => {
+  const s = typeof email === "string" ? email.trim() : "";
+  if (!s) return "•••";
+  const at = s.lastIndexOf("@");
+  return at > 0 ? `${s[0]}•••${s.slice(at)}` : `${s[0]}•••`;
+};
+// test only; remove before production launch (owner, 14 Dec): the test-only build masks the staff emails and names it draws.
+const e2eBuild = () => process.env.EXPO_PUBLIC_E2E_SIGNIN === "1";
+/** A staff email as a screen shows it: exactly as given, or masked in the test-only build (EXPO_PUBLIC_E2E_SIGNIN=1). */
+export const shownEmail = (email: string | null | undefined): string | null | undefined => (e2eBuild() && email ? maskEmail(email) : email);
+/** A staff name as a screen shows it: exactly as given, or its first letter in the test-only build. */
+export const shownName = (name: string): string => (e2eBuild() && name ? `${name.trim()[0] ?? ""}•••` : name);

@@ -269,3 +269,18 @@ test("kitchen: web's numbers (states kitchen-empty, kitchen-new, kitchen-cooking
   assert.match(blocked, /Alerts are blocked on this phone\. Allow notifications in the phone&#x27;s settings\./);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(KitchenScreen, { gate, initialOrders: [] })), /Alerts are/, "no state known: no band");
 });
+
+test("Today tab: Signed in as shows the full email, masked only in the test-only build (E4)", () => {
+  const before = process.env.EXPO_PUBLIC_E2E_SIGNIN;
+  const out = () => html({ initialTab: "kitchen", gate: { ...gate, email: "cook.one@example.com" } });
+  try {
+    delete process.env.EXPO_PUBLIC_E2E_SIGNIN;
+    assert.match(out(), /cook\.one@example\.com/);
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "1";
+    const masked = out();
+    assert.match(masked, /c•••@example\.com/);
+    assert.doesNotMatch(masked, /cook\.one/);
+  } finally {
+    if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
+  }
+});
