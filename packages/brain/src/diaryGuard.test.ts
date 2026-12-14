@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { diaryGuard } from "./diaryGuard";
 import { DIARY_GUARD_PARAMS } from "./diaryGuard.params";
 import type { DecisionLine } from "./diary";
+import { COOK_PLAN_PARAMS } from "./cookPlan.params";
+import { cookPlan, type CookPlanSeen } from "./cookPlan";
+import { cookPlanLinesOf } from "./cookPlanDiary";
 
 const line = (o: Partial<DecisionLine> = {}): DecisionLine => ({
   id: "rider_choice:o-101:2026-12-11T07:10:00.000Z",
@@ -45,4 +48,15 @@ test("chose, outcome and shadow.chose are walked too", () => {
 test("the list is a setting", () => {
   const v2 = { ...DIARY_GUARD_PARAMS, version: "diary_guard@2", refusedWords: ["name", "phone", "email", "address", "house", "landmark"] };
   assert.deepEqual(diaryGuard(line({ seen: { drop: { lat: 25.61, lng: 85.14 } } }), v2), []);
+});
+
+test("W3c: a real cook plan line passes; only the exact key dishName is let through", () => {
+  const at = (hm: string) => new Date(`2026-12-15T${hm}:00+05:30`).toISOString();
+  const card = { dishId: "d-roti", dishName: "Butter Roti", mode: "batch" as const, portionsPerBatch: 6, smallestBatch: 1, cookMin: 15, holdMin: 60 };
+  const seen: CookPlanSeen = { now: at("06:00"), kitchenId: "K1", day: "2026-12-15", potLimit: 2, dishes: [{ dishId: "d-roti", dishName: "Butter Roti", card, demand: [{ from: at("13:00"), to: at("14:00"), portions: 12 }] }] };
+  const lines = cookPlanLinesOf(seen, cookPlan(seen, COOK_PLAN_PARAMS)).lines;
+  assert.ok(lines.length > 0);
+  for (const l of lines) assert.deepEqual(diaryGuard(l), [], l.id);
+  const got = diaryGuard(line({ seen: { dishName: "Dal", customerName: "x", riderName: "y", name: "z", dish_name: "w" } }));
+  assert.deepEqual(got, ["personal_key:seen.customerName", "personal_key:seen.riderName", "personal_key:seen.name", "personal_key:seen.dish_name"]);
 });

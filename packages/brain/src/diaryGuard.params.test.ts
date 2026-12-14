@@ -6,10 +6,10 @@ import { PARAMS_VERSION } from "./params";
 
 test("the shipped list carries a version in the agreed form", () => {
   assert.match(DIARY_GUARD_PARAMS.version, PARAMS_VERSION);
-  assert.equal(DIARY_GUARD_PARAMS.version, "diary_guard@1");
+  assert.equal(DIARY_GUARD_PARAMS.version, "diary_guard@2");
 });
 
-test("version 1 refuses the eight personal words", () => {
+test("version 2 still refuses the eight personal words", () => {
   assert.deepEqual([...DIARY_GUARD_PARAMS.refusedWords], ["name", "phone", "email", "address", "house", "landmark", "lat", "lng"]);
 });
 
@@ -18,4 +18,9 @@ test("the shipped list is frozen", () => {
   assert.equal(Object.isFrozen(DIARY_GUARD_PARAMS.refusedWords), true);
   assert.throws(() => (DIARY_GUARD_PARAMS.refusedWords as string[]).push("x"));
   assert.equal(DIARY_GUARD_PARAMS.refusedWords.length, 8);
+});
+
+test("version 2 lets only the exact key dishName pass (W3c)", () => {
+  assert.deepEqual([...(DIARY_GUARD_PARAMS.allowedKeys ?? [])], ["dishName"]);
+  assert.equal(Object.isFrozen(DIARY_GUARD_PARAMS.allowedKeys), true);
 });
