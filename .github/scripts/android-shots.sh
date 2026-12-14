@@ -69,6 +69,8 @@ ENVS=(); [ -n "${E2E_CUSTOMER_EMAIL:-}" ] && ENVS+=(-e "E2E_CUSTOMER_EMAIL=$E2E_
 # The rider's, the kitchen's and the admin's live flows sign in their E2E account (E1a, E2, E3), in live mode only.
 [ "$APP" = "rider" ] && [ "${MODE:-parity}" = "live" ] && [ -n "${E2E_RIDER_EMAIL:-}" ] && ENVS+=(-e "E2E_RIDER_EMAIL=$E2E_RIDER_EMAIL" -e "E2E_RIDER_PASSWORD=$E2E_RIDER_PASSWORD" -e "E2E_ON=1")
 [ "$APP" = "kitchen" ] && [ "${MODE:-parity}" = "live" ] && [ -n "${E2E_KITCHEN_EMAIL:-}" ] && ENVS+=(-e "E2E_KITCHEN_EMAIL=$E2E_KITCHEN_EMAIL" -e "E2E_KITCHEN_PASSWORD=$E2E_KITCHEN_PASSWORD" -e "E2E_ON=1")
+# Epic 6 proof: the kitchen flow saves one count only when the run asks for it.
+ENVS+=(-e "COUNT_ON=${COUNT_ON:-0}")
 [ "$APP" = "admin-ops" ] && [ "${MODE:-parity}" = "live" ] && [ -n "${E2E_ADMIN_EMAIL:-}" ] && ENVS+=(-e "E2E_ADMIN_EMAIL=$E2E_ADMIN_EMAIL" -e "E2E_ADMIN_PASSWORD=$E2E_ADMIN_PASSWORD" -e "E2E_ON=1")
 if command -v maestro >/dev/null 2>&1 && ls "$FLOWS"/*.yaml >/dev/null 2>&1; then
   touch "$OUT/.before-maestro"

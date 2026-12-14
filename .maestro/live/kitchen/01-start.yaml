@@ -1,7 +1,8 @@
 # Live mode (the test server), kitchen app (E2). The start, signed out; then, when the test kitchen account is set, its
 # sign-in through the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and every tab, READ-ONLY:
 # the flow only taps the tab names and scrolls. It never accepts, declines, marks sold out, flips the open switch, counts,
-# confirms a hand-over or turns on alerts.
+# confirms a hand-over or turns on alerts. One exception: with COUNT_ON=1 (asked for by the run) sub/count.yaml saves one
+# count line (epic 6 proof).
 appId: in.goserve.kitchen
 ---
 - launchApp:
@@ -26,3 +27,7 @@ appId: in.goserve.kitchen
     when:
       true: ${E2E_ON == '1'}
     file: sub/screens.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1' && COUNT_ON == '1'}
+    file: sub/count.yaml

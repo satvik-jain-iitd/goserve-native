@@ -28,6 +28,9 @@ on:
       mode:
         description: "parity (the sample data, web's pictures) or live (the test server, .maestro/live flows)"
         default: "parity"
+      count:
+        description: "1 = the kitchen live flow saves one count line on the test kitchen (epic 6 proof); else 0"
+        default: "0"
 
 # One run at a time. A newer push waits for the run before it; it does not cancel it, so no half-built run is thrown away.
 concurrency:
@@ -92,6 +95,8 @@ jobs:
       # E1a: the live picture run, said out loud for check-settings.sh, and the staff test-only email sign-in built into the
       # rider, kitchen and admin apps of that run only (phone builds refuse it). Empty everywhere else.
       SHOTS_LIVE: ${{ needs.plan.outputs.mode == 'live' && '1' || '' }}
+      # Epic 6 proof: the kitchen live flow saves one count only when asked (count=1 by hand, or "[count]" in the message).
+      COUNT_ON: ${{ (needs.plan.outputs.mode == 'live' && matrix.app == 'kitchen' && (github.event.inputs.count == '1' || contains(github.event.head_commit.message, '[count]'))) && '1' || '0' }}
       EXPO_PUBLIC_E2E_SIGNIN: ${{ (needs.plan.outputs.mode == 'live' && (matrix.app == 'rider' || matrix.app == 'kitchen' || matrix.app == 'admin-ops')) && '1' || '' }}
     steps:
       - uses: actions/checkout@v4

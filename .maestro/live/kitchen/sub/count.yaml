@@ -1,0 +1,43 @@
+# Epic 6 proof (owner's yes, 14 Dec): the ONE write of the kitchen live flow, only when the run asks for it (COUNT_ON=1,
+# "[count]" in the commit message or count=1 by hand). It saves one count line on the test kitchen: Butter Roti,
+# cooked 5, left 1, the staff ate it. Insert only: a later count is one more line, nothing is changed or deleted.
+appId: in.goserve.kitchen
+---
+- scrollUntilVisible:
+    element:
+      id: "count-today"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "count-today"
+- extendedWaitUntil:
+    visible: "Count of the day"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "cooked-Butter Roti"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "cooked-Butter Roti"
+- inputText: "5"
+- tapOn:
+    id: "left-Butter Roti"
+- inputText: "1"
+- hideKeyboard
+- tapOn:
+    id: "went-staff_meal"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-11-count-filled
+- tapOn:
+    id: "count-save"
+- extendedWaitUntil:
+    visible: "Saved 1 dish"
+    timeout: 20000
+- takeScreenshot: live-kitchen-12-count-saved
+- pressKey: back
+- extendedWaitUntil:
+    visible: "Counted at .* · 1 dish"
+    timeout: 20000
+- takeScreenshot: live-kitchen-13-count-row
