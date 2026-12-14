@@ -18,7 +18,7 @@ import { AdminSettings, settingsTitle, type SettingsView } from "./AdminSettings
 import { SwapSettings, PaymentSettings, EarlyFriendSettings, RiderAppSettings, PhoneCodeSetting, HandoverCodesSetting, SupportSettings } from "./AdminSettingsBlocks";
 import { readSettings, settingsLines } from "../lib/settings";
 import { AdminDecisions, type AdminDecisionsProps } from "./AdminDecisions";
-import { OpsScreen } from "./OpsScreen";
+import { OpsNoNumbers, OpsScreen } from "./OpsScreen";
 import { HealthScreen, LiveHealth } from "./HealthScreen";
 
 export type AdminTab = "orders" | "city" | "numbers" | "settings";
@@ -34,7 +34,9 @@ export function settingsInner(view: SettingsView, simProps?: React.ComponentProp
   switch (view) {
     case "rules": return <AdminDecisions {...decisions} />;
     case "sim": return <AdminSim {...simProps} />;
-    case "ops": return <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
+    // H2: web's Ops numbers (app/src/lib/useOps.ts:24-41) are the n8n decide runs, asked with the order webhook and its token,
+    // which the native apps do not carry; a live build says so plainly instead of the sample.
+    case "ops": return apiClient.live ? <OpsNoNumbers /> : <OpsScreen orders={[]} decisions={[]} lags={[800]} stats={{ runsToday: 6, lastDecideMs: 310 }} error={null} failed={{}} sample />;
     case "health": return apiClient.live ? <LiveHealth /> : <HealthScreen checks={SAMPLE_CHECKS} />;
     case "pay": return <PaymentSettings />;
     case "offers": return <EarlyFriendSettings />;

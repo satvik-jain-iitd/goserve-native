@@ -84,6 +84,16 @@ export function OpsScreen({ orders, decisions, lags, stats, error, failed, sampl
   );
 }
 
+/** H2: a live build. Web's numbers come from the n8n decide runs, which the native apps do not use, so: one plain line. */
+export function OpsNoNumbers() {
+  return (
+    <ScrollView contentContainerStyle={s.wrap} testID="ops-screen">
+      <Text style={s.h2}>Ops</Text>
+      <Text style={s.empty} testID="ops-no-numbers">No numbers yet.</Text>
+    </ScrollView>
+  );
+}
+
 const P = Palette as any;
 const S = Spacing as any;
 const F = FontFamilies as any;

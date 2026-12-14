@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { OpsScreen, suggestionText, median, formatMs, type Decision } from "./OpsScreen";
+import { OpsNoNumbers, OpsScreen, suggestionText, median, formatMs, type Decision } from "./OpsScreen";
 
 const base = { lags: [], stats: { runsToday: 0, lastDecideMs: null }, error: null, failed: {} };
 
@@ -27,4 +27,21 @@ test("OpsScreen: helpers", () => {
   assert.equal(median([3, 1, 2, 10]), 2.5);
   assert.equal(median([]), null);
   assert.equal(formatMs(1500), "1.5 s");
+});
+
+// ---- H2: web's numbers are n8n decide runs (app/src/lib/useOps.ts:24-41); a live build shows one plain line, never Sample ----
+import fs from "node:fs";
+import path from "node:path";
+import { settingsInner } from "./AdminScreen";
+
+test("H2: the live Ops view says No numbers yet and never Sample", () => {
+  const html = renderToStaticMarkup(<OpsNoNumbers />);
+  assert.ok(html.includes("No numbers yet."));
+  assert.ok(!html.includes("Sample") && !html.includes("800 ms") && !html.includes("No ready orders yet"));
+});
+
+test("H2: a build with no server keeps the sample numbers; a live build draws OpsNoNumbers", () => {
+  assert.ok(renderToStaticMarkup(<>{settingsInner("ops")}</>).includes("Sample numbers (offline demo)."), "non-live is unchanged");
+  const src = fs.readFileSync(path.join(__dirname, "AdminScreen.tsx"), "utf8");
+  assert.match(src, /case "ops": return apiClient\.live \? <OpsNoNumbers \/> : <OpsScreen /);
 });
