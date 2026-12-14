@@ -60,8 +60,9 @@ jobs:
           [ -z "$list" ] && list="customer"
           json=$(printf '%s' "$list" | tr ',' '\n' | sed 's/ //g' | grep -E '^(customer|kitchen|rider|admin-ops)$' | sort -u | jq -R . | jq -sc .)
           [ "$json" = "[]" ] && json='["customer"]'
-          # ai/brain photographs only the staff apps that have a live flow there (rider, kitchen, admin-ops); none named: no run.
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = ai/brain ]; then json=$(printf '%s' "$json" | jq -c '[.[] | select(. == "rider" or . == "kitchen" or . == "admin-ops")]'); fi
+          # ai/brain photographs the apps that have a live flow there (customer, rider, kitchen, admin-ops); none named: no run.
+          # E5: customer has its own email sign-in, so the test-only staff flag stays off for it (EXPO_PUBLIC_E2E_SIGNIN below).
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" = ai/brain ]; then json=$(printf '%s' "$json" | jq -c '[.[] | select(. == "customer" or . == "rider" or . == "kitchen" or . == "admin-ops")]'); fi
           echo "apps=$json" >> "$GITHUB_OUTPUT"
           echo "apps: $json"
           # Live mode: asked by hand, or a commit message with "[live]". It builds against the test server (the address CI
