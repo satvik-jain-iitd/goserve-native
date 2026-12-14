@@ -11,6 +11,7 @@ import { apiClient, realtimeBus } from "@goserve/api-client";
 import type { RiskChose, StopCode, StopLine } from "@goserve/brain";
 import { RiskRow } from "../brain/RiskRow";
 import { StopReasonFix } from "../brain/StopReasonFix";
+import { CancelReasonRows, cancelThenSave } from "../brain/CancelReasonRows";
 
 import { webStatus, type WebStatus } from "@goserve/domain-models";
 export { webStatus, type WebStatus };
@@ -60,6 +61,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
   const [line, setLine] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
+  const [picked, setPicked] = useState<StopCode | null>(null);   // L2: the admin's reason, saved after the cancel
   const say = useCallback((m: string | null) => { setLine(m); onError?.(m); }, [onError]);
 
   const load = useCallback(async () => {
@@ -77,9 +79,13 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
   useEffect(() => { onCount?.(live.length, shown.length); }, [live.length, shown.length, onCount]);
 
   const confirm = async (id: string) => {
+    if (!picked) return say("Pick a reason for the cancel.");
     if (!reason.trim()) return say("Give a reason for the cancel.");
-    try { await apiClient.adminCancel(id, reason.trim()); } catch (e) { return say(apiClient.live && e instanceof Error ? e.message : "Could not cancel the order. Try again."); }
-    say(null); setCancelling(false); setReason("");
+    const err = await cancelThenSave(async () => {
+      try { await apiClient.adminCancel(id, reason.trim()); return null; } catch (e) { return apiClient.live && e instanceof Error ? e.message : "Could not cancel the order. Try again."; }
+    }, id, apiClient.live ? picked : null, reason.trim());
+    if (err) return say(err);
+    say(null); setCancelling(false); setReason(""); setPicked(null);
     await load();
   };
 
@@ -131,7 +137,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
     return (
       <View style={a.screen as ViewStyle} testID={testID}>
         <View style={[a.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
-          <Pressable style={a.back as ViewStyle} onPress={() => { setCancelling(false); onOpenOrder?.(null); }} accessibilityRole="button" accessibilityLabel="Back to orders" testID="admin-order-back">
+          <Pressable style={a.back as ViewStyle} onPress={() => { setCancelling(false); setPicked(null); onOpenOrder?.(null); }} accessibilityRole="button" accessibilityLabel="Back to orders" testID="admin-order-back">
             <InkIcon name="backRound" size={24} color={tokens.color.mdPrimary} />
           </Pressable>
           <Text style={a.h1 as TextStyle} accessibilityRole="header">Order</Text>
@@ -171,6 +177,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
           {st === "cancelled" && stopFix?.line.orderId === o.id && <StopReasonFix line={stopFix.line} onSave={stopFix.onSave} />}
           {cancelling && (
             <View style={a.pad as ViewStyle}>
+              <CancelReasonRows value={picked} onPick={(code, words) => { setPicked(code); setReason(words); }} />
               <InkField label="Reason"><InkInput value={reason} onChangeText={setReason} accessibilityLabel="Reason" testID="admin-cancel-reason" /></InkField>
             </View>
           )}
