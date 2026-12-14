@@ -1,15 +1,14 @@
 --------- beginning of main
-12-14 06:13:31.924   519   546 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-14 06:13:31.949   519   546 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-14 06:13:31.978   519  2497 E IPCThreadState: Binder transaction failure: 750230/29189/-3
+12-14 11:43:26.924   519   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-14 11:43:26.940   519   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
 --------- beginning of system
-12-14 06:13:32.205   519  3248 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 06:13:32.308   519   546 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 06:13:32.310   519   768 E AppOps  : attributionTag VCN not declared in manifest of android
-12-14 06:13:32.319   519   546 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 06:13:32.378   519  3248 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 06:13:32.425   519   569 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 06:13:32.433   519   569 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 06:13:32.630   519   768 E AppOps  : attributionTag VCN not declared in manifest of android
-12-14 06:13:32.697   835  7436 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-14 06:13:32.709   835  7436 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-14 11:43:27.129   519  3522 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-14 11:43:27.159   519   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-14 11:43:27.314   519   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-14 11:43:27.315   519  3522 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-14 11:43:27.316   519   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-14 11:43:27.343   519   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-14 11:43:27.344   519   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-14 11:43:27.409   830  7122 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-14 11:43:27.442   830  7122 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-14 11:43:27.468   519   767 E AppOps  : attributionTag VCN not declared in manifest of android

@@ -1,23 +1,25 @@
-> Task :expo-dom-webview:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:200:16 'var allowFileAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/node_modules/@expo/dom-webview/android/src/main/java/expo/modules/webview/DomWebView.kt:254:18 'fun executeOnJavaScriptThread(runnable: Runnable): Unit' is deprecated. Use RuntimeContext.schedule instead.
-
-> Task :expo-log-box:createFullJarRelease
-> Task :expo-log-box:generateReleaseLintModel
-> Task :expo-dom-webview:compileReleaseJavaWithJavac NO-SOURCE
-> Task :goserve-native-google:createFullJarRelease
+> Task :expo-constants:processReleaseJavaRes
 > Task :expo-dom-webview:bundleLibCompileToJarRelease
 > Task :expo-dom-webview:mergeReleaseGeneratedProguardFiles
 > Task :expo-dom-webview:exportReleaseConsumerProguardFiles
+> Task :expo-log-box:processReleaseJavaRes
 > Task :expo-dom-webview:bundleLibRuntimeToJarRelease
+> Task :goserve-native-google:processReleaseJavaRes
 > Task :expo-dom-webview:processReleaseJavaRes
+> Task :expo-constants:createFullJarRelease
 > Task :expo-dom-webview:createFullJarRelease
-> Task :expo-dom-webview:generateReleaseLintModel
+> Task :expo-log-box:createFullJarRelease
+> Task :goserve-native-google:createFullJarRelease
 > Task :expo-log-box:extractReleaseAnnotations
 > Task :expo-log-box:mergeReleaseConsumerProguardFiles
 > Task :expo-log-box:mergeReleaseJavaResource
 > Task :expo-log-box:syncReleaseLibJars
 > Task :expo-log-box:bundleReleaseLocalLintAar
+> Task :expo-modules-core:createFullJarRelease
+> Task :expo-constants:generateReleaseLintModel
+> Task :expo-dom-webview:extractReleaseAnnotations
+> Task :expo-dom-webview:generateReleaseLintModel
+> Task :expo-log-box:generateReleaseLintModel
 > Task :expo-modules-core:extractReleaseAnnotations
 > Task :expo-modules-core:mergeReleaseConsumerProguardFiles
 > Task :expo-modules-core:mergeReleaseJavaResource
@@ -28,45 +30,44 @@ w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/node
 > Task :goserve-native-loud-alert:mergeReleaseGeneratedProguardFiles
 > Task :goserve-native-loud-alert:exportReleaseConsumerProguardFiles
 > Task :goserve-native-loud-alert:bundleLibRuntimeToJarRelease
-> Task :goserve-native-google:generateReleaseLintModel
 > Task :goserve-native-loud-alert:processReleaseJavaRes
 > Task :goserve-native-loud-alert:createFullJarRelease
+> Task :goserve-native-google:generateReleaseLintModel
 > Task :expo-modules-core:bundleReleaseLocalLintAar
 > Task :goserve-native-loud-alert:generateReleaseLintModel
-> Task :expo-dom-webview:extractReleaseAnnotations
 > Task :expo-dom-webview:mergeReleaseConsumerProguardFiles
 > Task :expo-dom-webview:mergeReleaseJavaResource
 > Task :expo-dom-webview:syncReleaseLibJars
-> Task :goserve-native-google:extractReleaseAnnotations
 > Task :expo-dom-webview:bundleReleaseLocalLintAar
-> Task :goserve-native-google:mergeReleaseConsumerProguardFiles
-> Task :goserve-native-google:mergeReleaseJavaResource
-> Task :goserve-native-google:syncReleaseLibJars
-> Task :goserve-native-google:bundleReleaseLocalLintAar
+> Task :goserve-native-google:extractReleaseAnnotations
 > Task :goserve-native-loud-alert:extractReleaseAnnotations
+> Task :goserve-native-google:mergeReleaseConsumerProguardFiles
 > Task :goserve-native-loud-alert:mergeReleaseConsumerProguardFiles
+> Task :goserve-native-google:mergeReleaseJavaResource
 > Task :goserve-native-loud-alert:mergeReleaseJavaResource
+> Task :goserve-native-google:syncReleaseLibJars
 > Task :goserve-native-loud-alert:syncReleaseLibJars
-> Task :expo-constants:extractReleaseAnnotations
+> Task :goserve-native-google:bundleReleaseLocalLintAar
 > Task :goserve-native-loud-alert:bundleReleaseLocalLintAar
-> Task :expo-constants:mergeReleaseConsumerProguardFiles
-> Task :expo-constants:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-dom-webview:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
 > Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-constants:mergeReleaseJavaResource
 > Task :goserve-native-google:lintVitalAnalyzeRelease SKIPPED
 > Task :goserve-native-loud-alert:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-constants:syncReleaseLibJars
 > Task :expo-dom-webview:generateReleaseLintVitalModel
-> Task :expo-constants:bundleReleaseLocalLintAar
+> Task :expo-constants:extractReleaseAnnotations
+> Task :expo-constants:mergeReleaseConsumerProguardFiles
 > Task :expo-log-box:generateReleaseLintVitalModel
+> Task :expo-constants:lintVitalAnalyzeRelease SKIPPED
+> Task :expo-constants:mergeReleaseJavaResource
 > Task :expo-constants:generateReleaseLintVitalModel
-> Task :goserve-native-google:generateReleaseLintVitalModel
+> Task :expo-constants:syncReleaseLibJars
+> Task :expo-constants:bundleReleaseLocalLintAar
 > Task :expo-modules-core:generateReleaseLintVitalModel
+> Task :goserve-native-loud-alert:generateReleaseLintVitalModel
+> Task :goserve-native-google:generateReleaseLintVitalModel
 > Task :expo-constants:bundleReleaseAar
 > Task :expo-constants:assembleRelease
-> Task :goserve-native-loud-alert:generateReleaseLintVitalModel
 > Task :expo-dom-webview:bundleReleaseAar
 > Task :expo-dom-webview:assembleRelease
 > Task :expo-log-box:bundleReleaseAar
@@ -93,13 +94,12 @@ w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/andr
 > Task :expo:compileReleaseJavaWithJavac NO-SOURCE
 > Task :expo:mergeReleaseGeneratedProguardFiles
 > Task :expo:exportReleaseConsumerProguardFiles
-> Task :expo:bundleLibCompileToJarRelease
-> Task :expo:bundleLibRuntimeToJarRelease
 > Task :expo:processReleaseJavaRes
-> Task :expo:createFullJarRelease
+> Task :expo:bundleLibRuntimeToJarRelease
+> Task :expo:bundleLibCompileToJarRelease
 
 > Task :app:createBundleReleaseJsAndAssets
-Android Bundled 18139ms apps/kitchen/index.js (1359 modules)
+Android Bundled 18279ms apps/kitchen/index.js (1359 modules)
 Writing bundle output to: /home/runner/work/goserve-native/goserve-native/apps/kitchen/android/app/build/generated/assets/react/release/index.android.bundle
 Writing sourcemap output to: /home/runner/work/goserve-native/goserve-native/apps/kitchen/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map
 Copying 2 asset files
@@ -107,6 +107,7 @@ Done writing bundle output
 Done writing sourcemap output
 
 > Task :expo:generateReleaseLintModel
+> Task :expo:createFullJarRelease
 > Task :expo:extractReleaseAnnotations
 > Task :expo:mergeReleaseConsumerProguardFiles
 > Task :expo:lintVitalAnalyzeRelease SKIPPED
@@ -117,32 +118,26 @@ Done writing sourcemap output
 > Task :expo:bundleReleaseAar
 > Task :expo:assembleRelease
 > Task :app:generateReleaseResValues
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:generateReleaseResources
 > Task :app:processReleaseGoogleServices
 > Task :app:packageReleaseResources
 > Task :app:processReleaseNavigationResources
-> Task :app:parseReleaseLocalResources
-> Task :app:extractReleaseNativeSymbolTables
 > Task :app:javaPreCompileRelease
-> Task :app:generateReleaseRFile
+> Task :app:parseReleaseLocalResources
 > Task :app:mergeReleaseArtProfile
-> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseRFile
 > Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
 > Task :app:compileReleaseNavigationResources
 > Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-
-> Task :app:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/apps/kitchen/android/app/src/main/java/in/goserve/kitchen/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
-
 > Task :app:mergeReleaseResources
 
 > Task :app:processReleaseMainManifest
 /home/runner/work/goserve-native/goserve-native/apps/kitchen/android/app/src/main/AndroidManifest.xml Warning:
 	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
-
-> Task :app:compileReleaseJavaWithJavac
 
 > Task :app:expoReleaseOverrideMaxSdkConflicts
 [33m---------- Expo Max Sdk Override Plugin ----------[0m
@@ -151,24 +146,29 @@ w: file:///home/runner/work/goserve-native/goserve-native/apps/kitchen/android/a
 
 > Task :app:processReleaseManifest
 > Task :app:extractProguardFiles
-> Task :app:processReleaseJavaRes
-> Task :app:processReleaseManifestForPackage
 > Task :app:mergeReleaseStartupProfile
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
+> Task :app:processReleaseManifestForPackage
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
 > Task :app:processReleaseResources
+> Task :app:sdkReleaseDependencyData
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/goserve-native/goserve-native/apps/kitchen/android/app/src/main/java/in/goserve/kitchen/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:optimizeReleaseResources
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
 > Task :app:mergeReleaseJavaResource
 > Task :app:generateReleaseLintVitalReportModel
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
-> Task :app:optimizeReleaseResources
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:expandReleaseArtProfileWildcards
 > Task :app:lintVitalAnalyzeRelease
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
@@ -186,7 +186,7 @@ To disable this warning, set 'org.gradle.daemon.performance.disable-logging=true
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797227987414.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797247670305.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/kitchen/android/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 8m 33s
+BUILD SUCCESSFUL in 10m 11s
 586 actionable tasks: 586 executed
