@@ -66,6 +66,7 @@ appId: in.goserve.kitchen
     direction: DOWN
     timeout: 10000
     optional: true
+- scroll   # epic 5: the plan's lines sit under its title (log 175)
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: live-kitchen-10-cook-plan
