@@ -1,0 +1,28 @@
+# Live mode (the test server), kitchen app (E2). The start, signed out; then, when the test kitchen account is set, its
+# sign-in through the test-only email form (EXPO_PUBLIC_E2E_SIGNIN=1, this run's build only) and every tab, READ-ONLY:
+# the flow only taps the tab names and scrolls. It never accepts, declines, marks sold out, flips the open switch, counts,
+# confirms a hand-over or turns on alerts.
+appId: in.goserve.kitchen
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow   # notifications allowed by Android itself: the app shows no alerts band and asks nothing
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible: "Sign in to cook"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+# The fields are empty here: nothing of the test account is on the screen.
+- takeScreenshot: live-kitchen-01-start
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/signin.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/screens.yaml

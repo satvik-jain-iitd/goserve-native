@@ -1,0 +1,71 @@
+# Every kitchen tab, read-only. Words are the app's own (KitchenScreen.tsx, KitchenTools.tsx, brain/*). Only tab names are
+# tapped; the Today tab is scrolled, never tapped inside.
+appId: in.goserve.kitchen
+---
+# New: "No new tickets", or the tickets the test kitchen has (none is opened).
+- extendedWaitUntil:
+    visible: "(No new tickets|Accept)"
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-kitchen-02-new
+- tapOn: "Cooking"
+- extendedWaitUntil:
+    visible: ".* on the stove"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-kitchen-03-cooking
+# Today: the open switch with the hours, then the dishes (menu), cash, account, the forecast (W1), buy list, count, cook plan.
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Open for orders"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "(Sold out|Back in stock)"   # the dishes have loaded
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: live-kitchen-04-today-open-and-menu
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-05-menu-2
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-06-menu-3
+- scrollUntilVisible:
+    element: "Signed in as"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-07-account
+# W1: the strip draws once the forecast read answers ("No forecast yet." when there is none); optional.
+- scrollUntilVisible:
+    element: "Tomorrow's busy hours"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-08-forecast
+- scrollUntilVisible:
+    element: "Count today's leftovers"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-09-buy-list-and-count
+# The cook plan draws only when the kitchen has one today; optional.
+- scrollUntilVisible:
+    element: "Cook plan today"
+    direction: DOWN
+    timeout: 10000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-kitchen-10-cook-plan

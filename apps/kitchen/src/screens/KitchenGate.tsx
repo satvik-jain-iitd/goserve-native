@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
-import { InkButton, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
+import { InkButton, StaffE2ESignIn, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
 import { apiClient, googleWebClientId, liveAuth, liveStaff } from "@goserve/api-client";
 import { askGoogle } from "@goserve/native-google";
@@ -118,6 +118,15 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
     }, 400);
   };
 
+  // The E2E kitchen account's email sign-in (the customer app's own call); only the test-only form below calls it.
+  const emailIn = async (email: string, password: string) => {
+    setError(null);
+    setBusy(true);
+    const r = await liveAuth.emailSignIn(email, password);
+    setBusy(false);
+    if (r.ok) { setStatus("loading"); setTries((n) => n + 1); } else setError(r.message);
+  };
+
   const handleSignOut = async () => {
     if (live) { try { await liveStaff.staffSignOut(); } catch { /* offline */ } apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); return; }
     setStatus("signed_out");
@@ -153,10 +162,13 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
 
   // K1: no Google sign-in yet
   if (status === "signed_out") {
-    return (
+    const welcome = (
       // State kitchen-signin (parity pass 1): web's GoogleWelcome with the kadhai on the lime disc.
       <StaffWelcome app="kitchen" onSignIn={() => void handleSignIn()} busy={busy} error={error} testID={testID} />
     );
+    // test only; remove before production launch (owner, 14 Dec)
+    if (process.env.EXPO_PUBLIC_E2E_SIGNIN !== "1") return welcome;
+    return <View style={styles.gateWrapper}>{welcome}<StaffE2ESignIn app="kitchen" busy={busy} onSignIn={(e, p) => void emailIn(e, p)} /></View>;
   }
 
   // Kitchen staff

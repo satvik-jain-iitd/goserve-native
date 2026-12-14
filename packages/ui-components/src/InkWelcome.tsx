@@ -2,11 +2,13 @@
 // sign-in and the kitchen's and rider's: logo, kicker, one tall slip with a title, a line, a picture in the middle, the Terms
 // line and the buttons. Moved here from the customer's WelcomeScreen (parity pass 2) so the staff apps share every pixel.
 import React, { useState } from "react";
-import { Pressable, Text, View, type ViewStyle } from "react-native";
+import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
+import { InkButton } from "./InkLanding";
+import { FontFamilies, Palette, Radius, Spacing } from "@goserve/design-system";
 
 // Google's G, 20 x 20, as web draws it inside the white round chip.
 export const GoogleG: React.FC = () => (
@@ -178,5 +180,21 @@ export const StaffWelcome: React.FC<StaffWelcomeProps> = ({ app, onSignIn, busy,
     )}>
       <InkGoogleButton testID={`${app}-signin-button`} onPress={onSignIn} busy={busy} />
     </InkWelcome>
+  );
+};
+
+/** test only; remove before production launch (owner, 14 Dec). The CI picture run (android-shots.yml, live) signs the E2E staff
+ *  account in here, under the staff welcome; a build without EXPO_PUBLIC_E2E_SIGNIN=1 never draws it, and phone builds refuse
+ *  the flag. The gate passes the sign-in call (liveAuth.emailSignIn). testIDs: <app>-e2e-email, -password, -continue. */
+export const StaffE2ESignIn: React.FC<{ app: "kitchen" | "rider"; busy: boolean; onSignIn: (email: string, password: string) => void }> = ({ app, busy, onSignIn }) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const input = { minHeight: 44, borderWidth: 1, borderColor: Palette.borderMuted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.body, fontSize: 16, color: Palette.ink, backgroundColor: Palette.white };
+  return (
+    <View style={{ gap: Spacing.sm, paddingHorizontal: Spacing.base, paddingBottom: Spacing.base }}>
+      <TextInput testID={`${app}-e2e-email`} accessibilityLabel="Test email" style={input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Test email" />
+      <TextInput testID={`${app}-e2e-password`} accessibilityLabel="Test password" style={input} value={password} onChangeText={setPassword} autoCapitalize="none" secureTextEntry placeholder="Test password" />
+      <InkButton testID={`${app}-e2e-continue`} label="Continue" onPress={() => onSignIn(email.trim(), password)} disabled={busy || !email || !password} />
+    </View>
   );
 };

@@ -1,0 +1,22 @@
+# The E2E kitchen account signs in with email and password (the test-only form, StaffE2ESignIn; the customer app's own call).
+# No picture is taken while the email or the password is on the screen; the report is scrubbed of both (android-shots.sh).
+appId: in.goserve.kitchen
+---
+- tapOn:
+    id: "kitchen-e2e-email"
+- inputText: ${E2E_KITCHEN_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "kitchen-e2e-password"
+- inputText: ${E2E_KITCHEN_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "kitchen-e2e-continue"
+# Signed in as kitchen staff: the form is gone and the kitchen's tabs show.
+- extendedWaitUntil:
+    notVisible:
+      id: "kitchen-e2e-email"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Cooking"
+    timeout: 30000

@@ -65,3 +65,24 @@ test("KitchenGate: not staff shows web's words, Sign out above Check again", () 
 test("KitchenGate: staff see the tickets", () => {
   assert.match(door("staff"), /TICKETS/);
 });
+
+test("KitchenGate: the test-only email sign-in shows only with EXPO_PUBLIC_E2E_SIGNIN=1 (E2)", () => {
+  const door = (initialStatus: "signed_out" | "not_staff") =>
+    renderToStaticMarkup(React.createElement(KitchenGate, { initialStatus, children: () => React.createElement("div", null, "IN") }));
+  const before = process.env.EXPO_PUBLIC_E2E_SIGNIN;
+  try {
+    delete process.env.EXPO_PUBLIC_E2E_SIGNIN;
+    const off = door("signed_out");
+    assert.doesNotMatch(off, /kitchen-e2e-/, "no flag: the Google-only door");
+    assert.match(off, /Continue with Google/);
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "0";
+    assert.equal(door("signed_out"), off, "any value but 1 is the same Google-only door");
+    process.env.EXPO_PUBLIC_E2E_SIGNIN = "1";
+    const on = door("signed_out");
+    for (const id of ["kitchen-e2e-email", "kitchen-e2e-password", "kitchen-e2e-continue"]) assert.match(on, new RegExp(`data-testid="${id}"`));
+    assert.match(on, /Continue with Google/);
+    assert.doesNotMatch(door("not_staff"), /kitchen-e2e-/, "the form is on the signed-out door only");
+  } finally {
+    if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
+  }
+});
