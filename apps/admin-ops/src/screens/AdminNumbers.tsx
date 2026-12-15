@@ -9,6 +9,7 @@ import { formatRupees } from "@goserve/shared-utils";
 
 const money = (r: number) => formatRupees(Math.round(r * 100));   // the native Order holds rupees
 import { apiClient } from "@goserve/api-client";
+import { BriefPage } from "../brain/BriefPage";
 
 export interface DayNumbers {
   kitchen_id: string;
@@ -67,6 +68,8 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
   const open = kitchens ? kitchens.filter((k) => k.open && k.active).length : null;
   return (
     <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
+      {/* W15: yesterday's brief (F5-S13) as one block on top, QA's frame pick 12 Dec. Live only: off live it would show "Reading yesterday..." for ever. */}
+      {apiClient.live && <BriefPage />}
       <View style={a.stats as ViewStyle}>
         <View style={a.stat as ViewStyle} testID="tile-orders"><Text style={a.statK as TextStyle}>Orders</Text><Text style={a.statV as TextStyle}>{t.orders}</Text>{live !== undefined && <Text style={a.statS as TextStyle}>{live} live</Text>}</View>
         <View style={a.stat as ViewStyle} testID="tile-delivered"><Text style={a.statK as TextStyle}>Delivered</Text><Text style={a.statV as TextStyle}>{t.delivered}</Text><Text style={a.statS as TextStyle}>{t.cancelled} cancelled</Text></View>

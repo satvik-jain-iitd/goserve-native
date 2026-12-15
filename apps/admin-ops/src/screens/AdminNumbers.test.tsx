@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
+import { apiClient } from "@goserve/api-client";
 import { AdminNumbers, dayNumbers, sumNumbers } from "./AdminNumbers";
 
 const order = (status: Order["status"], grandTotal: number, paymentMethod: Order["paymentMethod"] = "cod") =>
@@ -31,4 +32,20 @@ test("AdminNumbers: no made-up numbers or tiles that web does not have", () => {
 test("AdminNumbers: error and loading states", () => {
   assert.ok(renderToStaticMarkup(React.createElement(AdminNumbers, { rows: null, error: true })).includes("Could not load the numbers. Try again."));
   assert.ok(renderToStaticMarkup(React.createElement(AdminNumbers, { rows: null })).includes("Loading the numbers"));
+});
+
+test("W15: a live build puts the brief block on top of the Numbers page; a parity build draws no brief", () => {
+  const draw = () => renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers(orders) }));
+  const api = apiClient as { live: boolean };
+  const was = api.live;
+  try {
+    api.live = true;
+    const live = draw();
+    assert.ok(live.includes('data-testid="brief-page"'), "live has the brief");
+    assert.ok(live.indexOf('data-testid="brief-page"') < live.indexOf('data-testid="tile-orders"'), "the brief sits above the tiles");
+    api.live = false;
+    assert.ok(!draw().includes("brief-page"), "parity has no brief");
+  } finally {
+    api.live = was;
+  }
 });
