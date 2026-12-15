@@ -4,6 +4,9 @@
 appId: in.goserve.customer
 ---
 - tapOn: "History"
+# Each kitchen shows its 3 newest orders; the delivered one sits under "View all" of the test kitchen.
+- tapOn:
+    id: "orders-view-all-eb06af37-2083-4baf-b039-98839074ed83"
 - scrollUntilVisible:
     element:
       id: "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500"
