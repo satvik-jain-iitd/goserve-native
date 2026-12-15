@@ -1,33 +1,13 @@
 --------- beginning of main
-12-15 02:25:18.704  5044  5217 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
-12-15 02:25:18.704  5044  5217 E constellation: acwp: Stored private key deleted
-12-15 02:25:18.704  5044  5217 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-15 02:25:18.704  5044  5217 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-15 02:25:18.704  5044  5217 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
-12-15 02:25:18.704  5044  5217 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
-12-15 02:25:18.704  5044  5217 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
-12-15 02:25:18.704  5044  5217 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
-12-15 02:25:18.704  5044  5217 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
-12-15 02:25:18.704  5044  5217 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
-12-15 02:25:18.704  5044  5217 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
-12-15 02:25:18.704  5044  5217 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-15 02:25:18.704  5044  5217 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-15 02:25:18.704  5044  5217 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
-12-15 02:25:18.704  5044  5217 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
-12-15 02:25:19.220   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-15 02:25:19.264   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-15 11:44:45.528   521   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-15 11:44:45.544   521   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
 --------- beginning of system
-12-15 02:25:19.495   520  3346 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-15 02:25:19.544  3048  7397 E IPCThreadState: Binder transaction failure: 800191/29202/0
-12-15 02:25:19.544  3048  7397 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
-12-15 02:25:19.551   520  1560 E IPCThreadState: Binder transaction failure: 800198/29202/0
-12-15 02:25:19.597   520   773 E AppOps  : attributionTag VCN not declared in manifest of android
-12-15 02:25:19.652   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-15 02:25:19.653   520   549 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-15 02:25:19.805  7435  7435 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
-12-15 02:25:19.817   520  3346 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-15 02:25:19.831   520   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-15 02:25:19.834   520   572 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-15 02:25:19.895   520   773 E AppOps  : attributionTag VCN not declared in manifest of android
-12-15 02:25:20.108   842  7436 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-15 02:25:20.147   842  7436 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-15 11:44:45.791   521  3195 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 11:44:45.948  7004  7004 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
+12-15 11:44:46.033   521   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-15 11:44:46.035   521   551 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-15 11:44:46.090   521  3195 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 11:44:46.136   521   776 E AppOps  : attributionTag VCN not declared in manifest of android
+12-15 11:44:46.172   521   575 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-15 11:44:46.202   521   575 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-15 11:44:46.427   521   776 E AppOps  : attributionTag VCN not declared in manifest of android
