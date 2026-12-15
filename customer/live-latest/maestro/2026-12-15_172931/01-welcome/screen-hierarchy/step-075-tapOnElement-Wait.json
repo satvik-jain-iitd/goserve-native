@@ -122,7 +122,7 @@
                   "children" : [ {
                     "attributes" : {
                       "text" : "9:00 ",
-                      "accessibilityText" : "9:00 AM",
+                      "accessibilityText" : "9:00 PM",
                       "ignoreBoundsFiltering" : "false",
                       "resource-id" : "com.android.systemui:id/clock",
                       "clickable" : "false",

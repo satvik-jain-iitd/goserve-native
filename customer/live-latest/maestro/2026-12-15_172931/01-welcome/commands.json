@@ -5,6 +5,7 @@
         "E2E_CUSTOMER_EMAIL" : "[test account]",
         "E2E_CUSTOMER_PASSWORD" : "[test account]",
         "E2E_ON" : "1",
+        "COUNT_ON" : "0",
         "MAESTRO_CLI_NO_ANALYTICS" : "1",
         "MAESTRO_FILENAME" : "01-welcome",
         "MAESTRO_DEVICE_UDID" : "emulator-5554",
@@ -16,8 +17,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229792450,
-    "duration" : 7,
+    "timestamp" : 1797355783324,
+    "duration" : 5,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -26,6 +27,7 @@
           "E2E_CUSTOMER_EMAIL" : "[test account]",
           "E2E_CUSTOMER_PASSWORD" : "[test account]",
           "E2E_ON" : "1",
+          "COUNT_ON" : "0",
           "MAESTRO_CLI_NO_ANALYTICS" : "1",
           "MAESTRO_FILENAME" : "01-welcome",
           "MAESTRO_DEVICE_UDID" : "emulator-5554",
@@ -47,8 +49,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229792459,
-    "duration" : 1,
+    "timestamp" : 1797355783331,
+    "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -70,8 +72,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229792460,
-    "duration" : 4679,
+    "timestamp" : 1797355783332,
+    "duration" : 4395,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -97,8 +99,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1797229797140,
-    "duration" : 7358,
+    "timestamp" : 1797355787727,
+    "duration" : 7247,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -136,8 +138,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229806053,
-    "duration" : 828,
+    "timestamp" : 1797355796330,
+    "duration" : 160,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -168,8 +170,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229806881,
-    "duration" : 408,
+    "timestamp" : 1797355796491,
+    "duration" : 315,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -200,8 +202,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229807291,
-    "duration" : 224,
+    "timestamp" : 1797355796807,
+    "duration" : 161,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -226,8 +228,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229807515,
-    "duration" : 520,
+    "timestamp" : 1797355796968,
+    "duration" : 472,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -390,8 +392,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229808036,
-    "duration" : 48802,
+    "timestamp" : 1797355797441,
+    "duration" : 55442,
     "sequenceNumber" : 8,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -552,7 +554,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229809547,
+    "timestamp" : 1797355798917,
     "duration" : 0,
     "sequenceNumber" : 9,
     "depth" : 1,
@@ -580,8 +582,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229809548,
-    "duration" : 2809,
+    "timestamp" : 1797355798918,
+    "duration" : 3053,
     "sequenceNumber" : 10,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -612,8 +614,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229812358,
-    "duration" : 2571,
+    "timestamp" : 1797355801972,
+    "duration" : 3845,
     "sequenceNumber" : 11,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -638,8 +640,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229814929,
-    "duration" : 14885,
+    "timestamp" : 1797355805818,
+    "duration" : 19955,
     "sequenceNumber" : 12,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -657,8 +659,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229829814,
-    "duration" : 945,
+    "timestamp" : 1797355825774,
+    "duration" : 1352,
     "sequenceNumber" : 13,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -682,8 +684,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229830760,
-    "duration" : 2452,
+    "timestamp" : 1797355827126,
+    "duration" : 2735,
     "sequenceNumber" : 14,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -714,8 +716,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229833212,
-    "duration" : 2249,
+    "timestamp" : 1797355829861,
+    "duration" : 2168,
     "sequenceNumber" : 15,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -746,8 +748,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229835461,
-    "duration" : 3637,
+    "timestamp" : 1797355832029,
+    "duration" : 3725,
     "sequenceNumber" : 16,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -772,8 +774,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229839098,
-    "duration" : 5661,
+    "timestamp" : 1797355835754,
+    "duration" : 6234,
     "sequenceNumber" : 17,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -791,8 +793,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229844759,
-    "duration" : 1008,
+    "timestamp" : 1797355841989,
+    "duration" : 1115,
     "sequenceNumber" : 18,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -816,8 +818,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229845768,
-    "duration" : 2304,
+    "timestamp" : 1797355843104,
+    "duration" : 2204,
     "sequenceNumber" : 19,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -848,8 +850,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229848073,
-    "duration" : 3079,
+    "timestamp" : 1797355845309,
+    "duration" : 2167,
     "sequenceNumber" : 20,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -874,8 +876,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229851153,
-    "duration" : 1485,
+    "timestamp" : 1797355847477,
+    "duration" : 1425,
     "sequenceNumber" : 21,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -894,8 +896,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229852638,
-    "duration" : 343,
+    "timestamp" : 1797355848902,
+    "duration" : 232,
     "sequenceNumber" : 22,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -924,8 +926,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229852981,
-    "duration" : 2306,
+    "timestamp" : 1797355849135,
+    "duration" : 2572,
     "sequenceNumber" : 23,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -950,8 +952,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229855287,
-    "duration" : 1173,
+    "timestamp" : 1797355851707,
+    "duration" : 943,
     "sequenceNumber" : 24,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -970,8 +972,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229856461,
-    "duration" : 376,
+    "timestamp" : 1797355852651,
+    "duration" : 231,
     "sequenceNumber" : 25,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -1484,8 +1486,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229856838,
-    "duration" : 112162,
+    "timestamp" : 1797355852883,
+    "duration" : 109517,
     "sequenceNumber" : 26,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -1996,8 +1998,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229856846,
-    "duration" : 1,
+    "timestamp" : 1797355852889,
+    "duration" : 0,
     "sequenceNumber" : 27,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2019,8 +2021,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229856847,
-    "duration" : 242,
+    "timestamp" : 1797355852889,
+    "duration" : 167,
     "sequenceNumber" : 28,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2046,8 +2048,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229857090,
-    "duration" : 191,
+    "timestamp" : 1797355853057,
+    "duration" : 288,
     "sequenceNumber" : 29,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2078,8 +2080,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229857282,
-    "duration" : 4351,
+    "timestamp" : 1797355853345,
+    "duration" : 4181,
     "sequenceNumber" : 30,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2110,8 +2112,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1797229861633,
-    "duration" : 10608,
+    "timestamp" : 1797355857526,
+    "duration" : 8509,
     "sequenceNumber" : 31,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2149,8 +2151,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1797229872948,
-    "duration" : 252,
+    "timestamp" : 1797355868918,
+    "duration" : 620,
     "sequenceNumber" : 32,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2182,8 +2184,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229873673,
-    "duration" : 1116,
+    "timestamp" : 1797355870319,
+    "duration" : 1657,
     "sequenceNumber" : 33,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2202,8 +2204,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229874789,
-    "duration" : 487,
+    "timestamp" : 1797355871976,
+    "duration" : 432,
     "sequenceNumber" : 34,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2368,8 +2370,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229875277,
-    "duration" : 36599,
+    "timestamp" : 1797355872409,
+    "duration" : 34128,
     "sequenceNumber" : 35,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2536,8 +2538,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229875463,
-    "duration" : 111,
+    "timestamp" : 1797355872558,
+    "duration" : 71,
     "sequenceNumber" : 36,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2562,8 +2564,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229875574,
-    "duration" : 1088,
+    "timestamp" : 1797355872630,
+    "duration" : 1335,
     "sequenceNumber" : 37,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2588,8 +2590,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229876662,
-    "duration" : 2346,
+    "timestamp" : 1797355873965,
+    "duration" : 2149,
     "sequenceNumber" : 38,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2620,8 +2622,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229879008,
-    "duration" : 8438,
+    "timestamp" : 1797355876114,
+    "duration" : 5841,
     "sequenceNumber" : 39,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2646,8 +2648,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229887446,
-    "duration" : 392,
+    "timestamp" : 1797355881955,
+    "duration" : 468,
     "sequenceNumber" : 40,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2676,8 +2678,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229887838,
-    "duration" : 3549,
+    "timestamp" : 1797355882423,
+    "duration" : 4295,
     "sequenceNumber" : 41,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2702,8 +2704,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229891387,
-    "duration" : 8717,
+    "timestamp" : 1797355886718,
+    "duration" : 8681,
     "sequenceNumber" : 42,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2721,8 +2723,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229900104,
-    "duration" : 1214,
+    "timestamp" : 1797355895399,
+    "duration" : 942,
     "sequenceNumber" : 43,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2766,8 +2768,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1797229901318,
-    "duration" : 7102,
+    "timestamp" : 1797355896341,
+    "duration" : 7065,
     "sequenceNumber" : 44,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2838,8 +2840,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1797229908421,
-    "duration" : 266,
+    "timestamp" : 1797355903406,
+    "duration" : 169,
     "sequenceNumber" : 45,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2890,8 +2892,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229908687,
-    "duration" : 3189,
+    "timestamp" : 1797355903575,
+    "duration" : 2962,
     "sequenceNumber" : 46,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -2922,8 +2924,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229911876,
-    "duration" : 240,
+    "timestamp" : 1797355906537,
+    "duration" : 223,
     "sequenceNumber" : 47,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2948,8 +2950,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229912116,
-    "duration" : 793,
+    "timestamp" : 1797355906761,
+    "duration" : 906,
     "sequenceNumber" : 48,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2968,8 +2970,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229912909,
-    "duration" : 208,
+    "timestamp" : 1797355907667,
+    "duration" : 196,
     "sequenceNumber" : 49,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2999,8 +3001,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229913117,
-    "duration" : 5505,
+    "timestamp" : 1797355907863,
+    "duration" : 7415,
     "sequenceNumber" : 50,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3032,8 +3034,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229918622,
-    "duration" : 326,
+    "timestamp" : 1797355915278,
+    "duration" : 216,
     "sequenceNumber" : 51,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3064,8 +3066,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229918949,
-    "duration" : 4183,
+    "timestamp" : 1797355915495,
+    "duration" : 2728,
     "sequenceNumber" : 52,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3096,8 +3098,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229923132,
-    "duration" : 157,
+    "timestamp" : 1797355918223,
+    "duration" : 84,
     "sequenceNumber" : 53,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3122,8 +3124,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229923289,
-    "duration" : 694,
+    "timestamp" : 1797355918308,
+    "duration" : 837,
     "sequenceNumber" : 54,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3142,8 +3144,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229923984,
-    "duration" : 211,
+    "timestamp" : 1797355919146,
+    "duration" : 217,
     "sequenceNumber" : 55,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3192,8 +3194,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229924195,
-    "duration" : 7964,
+    "timestamp" : 1797355919363,
+    "duration" : 7185,
     "sequenceNumber" : 56,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3244,8 +3246,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229924332,
-    "duration" : 3394,
+    "timestamp" : 1797355919410,
+    "duration" : 2907,
     "sequenceNumber" : 57,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -3270,8 +3272,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229927727,
-    "duration" : 3528,
+    "timestamp" : 1797355922317,
+    "duration" : 3457,
     "sequenceNumber" : 58,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -3289,8 +3291,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229931256,
-    "duration" : 903,
+    "timestamp" : 1797355925774,
+    "duration" : 773,
     "sequenceNumber" : 59,
     "depth" : 2,
     "evaluatedCommand" : {
@@ -3314,8 +3316,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229932159,
-    "duration" : 110,
+    "timestamp" : 1797355926548,
+    "duration" : 47,
     "sequenceNumber" : 60,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3340,8 +3342,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229932269,
-    "duration" : 254,
+    "timestamp" : 1797355926595,
+    "duration" : 241,
     "sequenceNumber" : 61,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3370,8 +3372,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229932524,
-    "duration" : 2296,
+    "timestamp" : 1797355926836,
+    "duration" : 2210,
     "sequenceNumber" : 62,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3402,8 +3404,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229934820,
-    "duration" : 4077,
+    "timestamp" : 1797355929046,
+    "duration" : 5646,
     "sequenceNumber" : 63,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3428,8 +3430,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229938897,
-    "duration" : 6770,
+    "timestamp" : 1797355934693,
+    "duration" : 870,
     "sequenceNumber" : 64,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3448,8 +3450,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229945667,
-    "duration" : 202,
+    "timestamp" : 1797355935564,
+    "duration" : 222,
     "sequenceNumber" : 65,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3478,8 +3480,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229945869,
-    "duration" : 3730,
+    "timestamp" : 1797355935786,
+    "duration" : 7171,
     "sequenceNumber" : 66,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3510,8 +3512,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229949599,
-    "duration" : 2721,
+    "timestamp" : 1797355942957,
+    "duration" : 2591,
     "sequenceNumber" : 67,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3542,8 +3544,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229952320,
-    "duration" : 120,
+    "timestamp" : 1797355945548,
+    "duration" : 80,
     "sequenceNumber" : 68,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3568,8 +3570,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229952440,
-    "duration" : 235,
+    "timestamp" : 1797355945628,
+    "duration" : 246,
     "sequenceNumber" : 69,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3598,8 +3600,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229952675,
-    "duration" : 3077,
+    "timestamp" : 1797355945875,
+    "duration" : 2974,
     "sequenceNumber" : 70,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3630,8 +3632,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229955752,
-    "duration" : 230,
+    "timestamp" : 1797355948849,
+    "duration" : 219,
     "sequenceNumber" : 71,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3656,8 +3658,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229955983,
-    "duration" : 71,
+    "timestamp" : 1797355949069,
+    "duration" : 148,
     "sequenceNumber" : 72,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3677,8 +3679,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229956055,
-    "duration" : 2460,
+    "timestamp" : 1797355949220,
+    "duration" : 2308,
     "sequenceNumber" : 73,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3704,8 +3706,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1797229958516,
-    "duration" : 7322,
+    "timestamp" : 1797355951528,
+    "duration" : 7424,
     "sequenceNumber" : 74,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3743,8 +3745,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229966574,
-    "duration" : 214,
+    "timestamp" : 1797355959805,
+    "duration" : 183,
     "sequenceNumber" : 75,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3775,8 +3777,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229966788,
-    "duration" : 199,
+    "timestamp" : 1797355959989,
+    "duration" : 158,
     "sequenceNumber" : 76,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3801,8 +3803,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229966987,
-    "duration" : 1520,
+    "timestamp" : 1797355960147,
+    "duration" : 1621,
     "sequenceNumber" : 77,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3821,8 +3823,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797229968507,
-    "duration" : 493,
+    "timestamp" : 1797355961768,
+    "duration" : 631,
     "sequenceNumber" : 78,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -3834,6 +3836,339 @@
     "artifacts" : [ {
       "type" : "TAKE_SCREENSHOT",
       "path" : "takeScreenshot/live-11-restart-place.png"
+    } ]
+  }
+}, {
+  "command" : {
+    "runFlowCommand" : {
+      "commands" : [ {
+        "applyConfigurationCommand" : {
+          "config" : {
+            "appId" : "in.goserve.customer"
+          },
+          "optional" : false
+        }
+      }, {
+        "tapOnElement" : {
+          "selector" : {
+            "textRegex" : "History",
+            "optional" : false
+          },
+          "retryIfNoChange" : false,
+          "waitUntilVisible" : false,
+          "longPress" : false,
+          "optional" : false
+        }
+      }, {
+        "scrollUntilVisible" : {
+          "selector" : {
+            "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+            "optional" : false
+          },
+          "direction" : "DOWN",
+          "scrollDuration" : "40",
+          "visibilityPercentage" : 100,
+          "timeout" : "30000",
+          "centerElement" : false,
+          "originalSpeedValue" : "40",
+          "optional" : false,
+          "visibilityPercentageNormalized" : 1.0
+        }
+      }, {
+        "tapOnElement" : {
+          "selector" : {
+            "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+            "optional" : false
+          },
+          "retryIfNoChange" : false,
+          "waitUntilVisible" : false,
+          "longPress" : false,
+          "optional" : false
+        }
+      }, {
+        "scrollUntilVisible" : {
+          "selector" : {
+            "idRegex" : "dish-thumbs",
+            "optional" : false
+          },
+          "direction" : "DOWN",
+          "scrollDuration" : "40",
+          "visibilityPercentage" : 100,
+          "timeout" : "30000",
+          "centerElement" : false,
+          "originalSpeedValue" : "40",
+          "optional" : false,
+          "visibilityPercentageNormalized" : 1.0
+        }
+      }, {
+        "takeScreenshotCommand" : {
+          "path" : "live-12-rate",
+          "optional" : false
+        }
+      }, {
+        "tapOnElement" : {
+          "selector" : {
+            "idRegex" : "thumb-.*-up",
+            "optional" : false
+          },
+          "retryIfNoChange" : false,
+          "waitUntilVisible" : false,
+          "longPress" : false,
+          "optional" : false
+        }
+      }, {
+        "assertConditionCommand" : {
+          "condition" : {
+            "visible" : {
+              "idRegex" : "thumb-.*-up",
+              "optional" : false,
+              "selected" : true
+            }
+          },
+          "timeout" : "15000",
+          "optional" : false
+        }
+      }, {
+        "takeScreenshotCommand" : {
+          "path" : "live-13-thumb",
+          "optional" : false
+        }
+      } ],
+      "condition" : {
+        "scriptCondition" : "${E2E_ON == '1'}"
+      },
+      "sourceDescription" : "sub/rate.yaml",
+      "config" : {
+        "appId" : "in.goserve.customer"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "FAILED",
+    "timestamp" : 1797355962400,
+    "duration" : 34777,
+    "error" : {
+      "message" : "No visible element found: id: order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+      "debugMessage" : "Could not find a visible element matching selector: id: order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500\nTip: Try adjusting the following settings to improve detection:\n- `timeout`: current = 30000ms → Increase if you need more time to find the element\n- `speed`: current = 40 (0-100 scale) → Increase for faster scrolling if element is far away\n- `waitToSettleTimeoutMs`: current = Not defined → Set this value (e.g., 500ms) if your UI updates frequently between scrolls\n- `visibilityPercentage`: current = 100% → Lower this value if you want to detect partially visible elements\n- `centerElement`: current = false → Enable if you want the element to be centered after finding it\n"
+    },
+    "sequenceNumber" : 79,
+    "depth" : 0,
+    "evaluatedCommand" : {
+      "runFlowCommand" : {
+        "commands" : [ {
+          "applyConfigurationCommand" : {
+            "config" : {
+              "appId" : "in.goserve.customer"
+            },
+            "optional" : false
+          }
+        }, {
+          "tapOnElement" : {
+            "selector" : {
+              "textRegex" : "History",
+              "optional" : false
+            },
+            "retryIfNoChange" : false,
+            "waitUntilVisible" : false,
+            "longPress" : false,
+            "optional" : false
+          }
+        }, {
+          "scrollUntilVisible" : {
+            "selector" : {
+              "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+              "optional" : false
+            },
+            "direction" : "DOWN",
+            "scrollDuration" : "40",
+            "visibilityPercentage" : 100,
+            "timeout" : "30000",
+            "centerElement" : false,
+            "originalSpeedValue" : "40",
+            "optional" : false,
+            "visibilityPercentageNormalized" : 1.0
+          }
+        }, {
+          "tapOnElement" : {
+            "selector" : {
+              "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+              "optional" : false
+            },
+            "retryIfNoChange" : false,
+            "waitUntilVisible" : false,
+            "longPress" : false,
+            "optional" : false
+          }
+        }, {
+          "scrollUntilVisible" : {
+            "selector" : {
+              "idRegex" : "dish-thumbs",
+              "optional" : false
+            },
+            "direction" : "DOWN",
+            "scrollDuration" : "40",
+            "visibilityPercentage" : 100,
+            "timeout" : "30000",
+            "centerElement" : false,
+            "originalSpeedValue" : "40",
+            "optional" : false,
+            "visibilityPercentageNormalized" : 1.0
+          }
+        }, {
+          "takeScreenshotCommand" : {
+            "path" : "live-12-rate",
+            "optional" : false
+          }
+        }, {
+          "tapOnElement" : {
+            "selector" : {
+              "idRegex" : "thumb-.*-up",
+              "optional" : false
+            },
+            "retryIfNoChange" : false,
+            "waitUntilVisible" : false,
+            "longPress" : false,
+            "optional" : false
+          }
+        }, {
+          "assertConditionCommand" : {
+            "condition" : {
+              "visible" : {
+                "idRegex" : "thumb-.*-up",
+                "optional" : false,
+                "selected" : true
+              }
+            },
+            "timeout" : "15000",
+            "optional" : false
+          }
+        }, {
+          "takeScreenshotCommand" : {
+            "path" : "live-13-thumb",
+            "optional" : false
+          }
+        } ],
+        "condition" : {
+          "scriptCondition" : "true"
+        },
+        "sourceDescription" : "sub/rate.yaml",
+        "config" : {
+          "appId" : "in.goserve.customer"
+        },
+        "optional" : false
+      }
+    },
+    "artifacts" : [ {
+      "type" : "SCREENSHOT",
+      "path" : "screenshots/step-080-runFlow.png"
+    } ]
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "in.goserve.customer"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797355962404,
+    "duration" : 0,
+    "sequenceNumber" : 80,
+    "depth" : 1,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "in.goserve.customer"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "History",
+        "optional" : false
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797355962405,
+    "duration" : 2908,
+    "sequenceNumber" : 81,
+    "depth" : 1,
+    "evaluatedCommand" : {
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "History",
+          "optional" : false
+        },
+        "retryIfNoChange" : false,
+        "waitUntilVisible" : false,
+        "longPress" : false,
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "scrollUntilVisible" : {
+      "selector" : {
+        "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+        "optional" : false
+      },
+      "direction" : "DOWN",
+      "scrollDuration" : "40",
+      "visibilityPercentage" : 100,
+      "timeout" : "30000",
+      "centerElement" : false,
+      "originalSpeedValue" : "40",
+      "optional" : false,
+      "visibilityPercentageNormalized" : 1.0
+    }
+  },
+  "metadata" : {
+    "status" : "FAILED",
+    "timestamp" : 1797355965313,
+    "duration" : 31583,
+    "error" : {
+      "message" : "No visible element found: id: order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+      "debugMessage" : "Could not find a visible element matching selector: id: order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500\nTip: Try adjusting the following settings to improve detection:\n- `timeout`: current = 30000ms → Increase if you need more time to find the element\n- `speed`: current = 40 (0-100 scale) → Increase for faster scrolling if element is far away\n- `waitToSettleTimeoutMs`: current = Not defined → Set this value (e.g., 500ms) if your UI updates frequently between scrolls\n- `visibilityPercentage`: current = 100% → Lower this value if you want to detect partially visible elements\n- `centerElement`: current = false → Enable if you want the element to be centered after finding it\n"
+    },
+    "sequenceNumber" : 82,
+    "depth" : 1,
+    "evaluatedCommand" : {
+      "scrollUntilVisible" : {
+        "selector" : {
+          "idRegex" : "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500",
+          "optional" : false
+        },
+        "direction" : "DOWN",
+        "scrollDuration" : "601",
+        "visibilityPercentage" : 100,
+        "timeout" : "30000",
+        "centerElement" : false,
+        "originalSpeedValue" : "40",
+        "optional" : false,
+        "visibilityPercentageNormalized" : 1.0
+      }
+    },
+    "artifacts" : [ {
+      "type" : "SCREEN_HIERARCHY",
+      "path" : "screen-hierarchy/step-083-scrollUntilVisible-order-open-03a9d6c1-d.json"
+    }, {
+      "type" : "SCREENSHOT",
+      "path" : "screenshots/step-083-scrollUntilVisible-order-open-03a9d6c1-d.png"
     } ]
   }
 } ]

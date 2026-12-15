@@ -1,18 +1,17 @@
 --------- beginning of main
-12-14 06:32:49.773   519   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-14 06:32:49.809   519   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-14 06:32:49.833   519   548 E IPCThreadState: Binder transaction failure: 819569/29189/-22
+12-15 17:33:18.334   523   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-15 17:33:18.345   523   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
 --------- beginning of system
-12-14 06:32:50.041   519  3490 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 06:32:50.112   519   774 E AppOps  : attributionTag VCN not declared in manifest of android
-12-14 06:32:50.259   519   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 06:32:50.261   519   548 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-14 06:32:50.306   519  3490 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-14 06:32:50.338  3327  7653 E IPCThreadState: Binder transaction failure: 821920/29202/0
-12-14 06:32:50.338  3327  7653 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
-12-14 06:32:50.341   519  2034 E IPCThreadState: Binder transaction failure: 821924/29202/0
-12-14 06:32:50.371   519   571 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 06:32:50.373   519   571 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-14 06:32:50.391   850  7650 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-14 06:32:50.392   850  7650 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-14 06:32:50.462   519   774 E AppOps  : attributionTag VCN not declared in manifest of android
+12-15 17:33:18.649   523  3598 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 17:33:18.728   523   782 E AppOps  : attributionTag VCN not declared in manifest of android
+12-15 17:33:18.777  3419  7913 E IPCThreadState: Binder transaction failure: 928951/29202/0
+12-15 17:33:18.777  3419  7913 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 332)
+12-15 17:33:18.837   523  1008 E IPCThreadState: Binder transaction failure: 929089/29202/0
+12-15 17:33:18.883   523   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-15 17:33:18.884   523   554 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-15 17:33:18.923   523  3598 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 17:33:18.968   846  7942 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-15 17:33:18.971   846  7942 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-15 17:33:19.022   523   578 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-15 17:33:19.024   523   578 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-15 17:33:19.106   523   782 E AppOps  : attributionTag VCN not declared in manifest of android

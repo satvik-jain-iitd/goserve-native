@@ -122,7 +122,7 @@
                   "children" : [ {
                     "attributes" : {
                       "text" : "9:00 ",
-                      "accessibilityText" : "9:00 AM",
+                      "accessibilityText" : "9:00 PM",
                       "ignoreBoundsFiltering" : "false",
                       "resource-id" : "com.android.systemui:id/clock",
                       "clickable" : "false",
@@ -637,8 +637,27 @@
                       }, {
                         "attributes" : {
                           "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "orders-screen",
                           "clickable" : "false",
                           "bounds" : "[0,0][1236,2745]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.view.ViewGroup",
+                          "important-for-accessibility" : "true"
+                        },
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "clickable" : "false",
+                          "bounds" : "[0,0][1236,219]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
@@ -654,69 +673,10 @@
                         "selected" : false
                       }, {
                         "attributes" : {
-                          "accessibilityText" : "GoServe",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "welcome-logo",
-                          "clickable" : "false",
-                          "bounds" : "[60,264][1176,423]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.ImageView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "text" : "Hot meals from our kitchen for you in 20 mins",
+                          "text" : "History",
                           "ignoreBoundsFiltering" : "false",
                           "clickable" : "false",
-                          "bounds" : "[60,507][1176,560]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.TextView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "accessibilityText" : "Welcome",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "welcome-slip",
-                          "clickable" : "false",
-                          "bounds" : "[60,656][1176,2673]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.view.ViewGroup",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "text" : "Sign in to start",
-                          "ignoreBoundsFiltering" : "false",
-                          "clickable" : "false",
-                          "bounds" : "[117,698][1119,770]",
+                          "bounds" : "[60,108][1176,180]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
@@ -732,196 +692,22 @@
                         "selected" : false
                       }, {
                         "attributes" : {
-                          "text" : "Then: order alerts and your address.",
                           "ignoreBoundsFiltering" : "false",
                           "clickable" : "false",
-                          "bounds" : "[117,794][1119,855]",
+                          "bounds" : "[0,219][1236,2745]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
-                          "scrollable" : "false",
+                          "scrollable" : "true",
                           "selected" : "false",
-                          "class" : "android.widget.TextView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "welcome-thali",
-                          "clickable" : "false",
-                          "bounds" : "[117,903][1119,1889]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.view.ViewGroup",
+                          "class" : "android.widget.ScrollView",
                           "important-for-accessibility" : "true"
                         },
                         "children" : [ {
                           "attributes" : {
                             "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali",
                             "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.view.ViewGroup",
-                            "important-for-accessibility" : "true"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "accessibilityText" : "A thali from our kitchen",
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-p",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "true"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-rotis",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-rice",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-dal",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-paneer",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-raita",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-salad",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "thali-steam",
-                            "clickable" : "false",
-                            "bounds" : "[303,1047][933,1791]",
+                            "bounds" : "[0,219][1236,2026]",
                             "enabled" : "true",
                             "focused" : "false",
                             "checked" : "false",
@@ -932,42 +718,121 @@
                           },
                           "children" : [ {
                             "attributes" : {
+                              "accessibilityText" : "HSR Sector 7 Test Kitchen",
                               "ignoreBoundsFiltering" : "false",
                               "clickable" : "false",
-                              "bounds" : "[303,1047][933,1791]",
+                              "bounds" : "[60,267][1176,1301]",
                               "enabled" : "true",
                               "focused" : "false",
                               "checked" : "false",
                               "scrollable" : "false",
                               "selected" : "false",
-                              "class" : "com.horcrux.svg.SvgView",
-                              "important-for-accessibility" : "false"
+                              "class" : "android.view.ViewGroup",
+                              "important-for-accessibility" : "true"
                             },
                             "children" : [ {
                               "attributes" : {
+                                "text" : "HSR Sector 7 Test Kitchen",
                                 "ignoreBoundsFiltering" : "false",
                                 "clickable" : "false",
-                                "bounds" : "[502,1089][734,1252]",
+                                "bounds" : "[108,315][1128,395]",
                                 "enabled" : "true",
                                 "focused" : "false",
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "com.horcrux.svg.g",
+                                "class" : "android.widget.TextView",
+                                "important-for-accessibility" : "true"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "text" : "cooks for you now",
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[108,401][1128,449]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.TextView",
+                                "important-for-accessibility" : "true"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[60,473][1176,701]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.view.ViewGroup",
                                 "important-for-accessibility" : "false"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "accessibilityText" : "Butter Roti, today 5:32 pm · Cancelled",
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "order-open-8e88dd32-76c2-43c9-9292-77e53ade4d54",
+                                "clickable" : "true",
+                                "bounds" : "[108,485][1128,686]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.Button",
+                                "important-for-accessibility" : "true"
                               },
                               "children" : [ {
                                 "attributes" : {
+                                  "text" : "Butter Roti",
                                   "ignoreBoundsFiltering" : "false",
                                   "clickable" : "false",
-                                  "bounds" : "[502,1127][541,1251]",
+                                  "bounds" : "[108,521][1020,583]",
                                   "enabled" : "true",
                                   "focused" : "false",
                                   "checked" : "false",
                                   "scrollable" : "false",
                                   "selected" : "false",
-                                  "class" : "zr2",
-                                  "important-for-accessibility" : "false"
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "text" : "today 5:32 pm · Cancelled",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,589][1020,650]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
                                 },
                                 "clickable" : false,
                                 "enabled" : true,
@@ -978,40 +843,595 @@
                                 "attributes" : {
                                   "ignoreBoundsFiltering" : "false",
                                   "clickable" : "false",
-                                  "bounds" : "[598,1089][637,1235]",
+                                  "bounds" : "[1068,556][1128,616]",
                                   "enabled" : "true",
                                   "focused" : "false",
                                   "checked" : "false",
                                   "scrollable" : "false",
                                   "selected" : "false",
-                                  "class" : "zr2",
+                                  "class" : "com.horcrux.svg.SvgView",
                                   "important-for-accessibility" : "false"
                                 },
-                                "clickable" : false,
-                                "enabled" : true,
-                                "focused" : false,
-                                "checked" : false,
-                                "selected" : false
-                              }, {
-                                "attributes" : {
-                                  "ignoreBoundsFiltering" : "false",
-                                  "clickable" : "false",
-                                  "bounds" : "[695,1127][734,1251]",
-                                  "enabled" : "true",
-                                  "focused" : "false",
-                                  "checked" : "false",
-                                  "scrollable" : "false",
-                                  "selected" : "false",
-                                  "class" : "zr2",
-                                  "important-for-accessibility" : "false"
-                                },
+                                "children" : [ {
+                                  "attributes" : {
+                                    "ignoreBoundsFiltering" : "false",
+                                    "clickable" : "false",
+                                    "bounds" : "[1090,568][1108,603]",
+                                    "enabled" : "true",
+                                    "focused" : "false",
+                                    "checked" : "false",
+                                    "scrollable" : "false",
+                                    "selected" : "false",
+                                    "class" : "com.horcrux.svg.g",
+                                    "important-for-accessibility" : "false"
+                                  },
+                                  "children" : [ {
+                                    "attributes" : {
+                                      "ignoreBoundsFiltering" : "false",
+                                      "clickable" : "false",
+                                      "bounds" : "[1090,568][1108,603]",
+                                      "enabled" : "true",
+                                      "focused" : "false",
+                                      "checked" : "false",
+                                      "scrollable" : "false",
+                                      "selected" : "false",
+                                      "class" : "zr2",
+                                      "important-for-accessibility" : "false"
+                                    },
+                                    "clickable" : false,
+                                    "enabled" : true,
+                                    "focused" : false,
+                                    "checked" : false,
+                                    "selected" : false
+                                  } ],
+                                  "clickable" : false,
+                                  "enabled" : true,
+                                  "focused" : false,
+                                  "checked" : false,
+                                  "selected" : false
+                                } ],
                                 "clickable" : false,
                                 "enabled" : true,
                                 "focused" : false,
                                 "checked" : false,
                                 "selected" : false
                               } ],
+                              "clickable" : true,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[60,701][1176,929]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.view.ViewGroup",
+                                "important-for-accessibility" : "false"
+                              },
                               "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "accessibilityText" : "Butter Roti, yesterday 6:32 am · Cancelled",
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "order-open-4cbf5ecc-58c7-499d-a1a0-c2822489a7df",
+                                "clickable" : "true",
+                                "bounds" : "[108,713][1128,914]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.Button",
+                                "important-for-accessibility" : "true"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "text" : "Butter Roti",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,749][1020,811]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "text" : "yesterday 6:32 am · Cancelled",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,817][1020,878]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[1068,784][1128,844]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "com.horcrux.svg.SvgView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "children" : [ {
+                                  "attributes" : {
+                                    "ignoreBoundsFiltering" : "false",
+                                    "clickable" : "false",
+                                    "bounds" : "[1090,796][1108,831]",
+                                    "enabled" : "true",
+                                    "focused" : "false",
+                                    "checked" : "false",
+                                    "scrollable" : "false",
+                                    "selected" : "false",
+                                    "class" : "com.horcrux.svg.g",
+                                    "important-for-accessibility" : "false"
+                                  },
+                                  "children" : [ {
+                                    "attributes" : {
+                                      "ignoreBoundsFiltering" : "false",
+                                      "clickable" : "false",
+                                      "bounds" : "[1090,796][1108,831]",
+                                      "enabled" : "true",
+                                      "focused" : "false",
+                                      "checked" : "false",
+                                      "scrollable" : "false",
+                                      "selected" : "false",
+                                      "class" : "zr2",
+                                      "important-for-accessibility" : "false"
+                                    },
+                                    "clickable" : false,
+                                    "enabled" : true,
+                                    "focused" : false,
+                                    "checked" : false,
+                                    "selected" : false
+                                  } ],
+                                  "clickable" : false,
+                                  "enabled" : true,
+                                  "focused" : false,
+                                  "checked" : false,
+                                  "selected" : false
+                                } ],
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : true,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[60,929][1176,1157]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.view.ViewGroup",
+                                "important-for-accessibility" : "false"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "accessibilityText" : "Butter Roti, yesterday 3:24 am · Cancelled",
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "order-open-64c09316-2300-4604-bcc4-715d722df013",
+                                "clickable" : "true",
+                                "bounds" : "[108,941][1128,1142]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.Button",
+                                "important-for-accessibility" : "true"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "text" : "Butter Roti",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,977][1020,1039]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "text" : "yesterday 3:24 am · Cancelled",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,1045][1020,1106]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[1068,1012][1128,1072]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "com.horcrux.svg.SvgView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "children" : [ {
+                                  "attributes" : {
+                                    "ignoreBoundsFiltering" : "false",
+                                    "clickable" : "false",
+                                    "bounds" : "[1090,1024][1108,1059]",
+                                    "enabled" : "true",
+                                    "focused" : "false",
+                                    "checked" : "false",
+                                    "scrollable" : "false",
+                                    "selected" : "false",
+                                    "class" : "com.horcrux.svg.g",
+                                    "important-for-accessibility" : "false"
+                                  },
+                                  "children" : [ {
+                                    "attributes" : {
+                                      "ignoreBoundsFiltering" : "false",
+                                      "clickable" : "false",
+                                      "bounds" : "[1090,1024][1108,1059]",
+                                      "enabled" : "true",
+                                      "focused" : "false",
+                                      "checked" : "false",
+                                      "scrollable" : "false",
+                                      "selected" : "false",
+                                      "class" : "zr2",
+                                      "important-for-accessibility" : "false"
+                                    },
+                                    "clickable" : false,
+                                    "enabled" : true,
+                                    "focused" : false,
+                                    "checked" : false,
+                                    "selected" : false
+                                  } ],
+                                  "clickable" : false,
+                                  "enabled" : true,
+                                  "focused" : false,
+                                  "checked" : false,
+                                  "selected" : false
+                                } ],
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : true,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "accessibilityText" : "View all orders of HSR Sector 7 Test Kitchen",
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "orders-view-all-eb06af37-2083-4baf-b039-98839074ed83",
+                                "clickable" : "true",
+                                "bounds" : "[108,1157][1128,1301]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.Button",
+                                "important-for-accessibility" : "true"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "text" : "View all",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[502,1194][662,1264]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[680,1202][734,1256]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "com.horcrux.svg.SvgView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "children" : [ {
+                                  "attributes" : {
+                                    "ignoreBoundsFiltering" : "false",
+                                    "clickable" : "false",
+                                    "bounds" : "[693,1222][720,1236]",
+                                    "enabled" : "true",
+                                    "focused" : "false",
+                                    "checked" : "false",
+                                    "scrollable" : "false",
+                                    "selected" : "false",
+                                    "class" : "com.horcrux.svg.g",
+                                    "important-for-accessibility" : "false"
+                                  },
+                                  "children" : [ {
+                                    "attributes" : {
+                                      "ignoreBoundsFiltering" : "false",
+                                      "clickable" : "false",
+                                      "bounds" : "[693,1222][720,1236]",
+                                      "enabled" : "true",
+                                      "focused" : "false",
+                                      "checked" : "false",
+                                      "scrollable" : "false",
+                                      "selected" : "false",
+                                      "class" : "zr2",
+                                      "important-for-accessibility" : "false"
+                                    },
+                                    "clickable" : false,
+                                    "enabled" : true,
+                                    "focused" : false,
+                                    "checked" : false,
+                                    "selected" : false
+                                  } ],
+                                  "clickable" : false,
+                                  "enabled" : true,
+                                  "focused" : false,
+                                  "checked" : false,
+                                  "selected" : false
+                                } ],
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : true,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            } ],
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          }, {
+                            "attributes" : {
+                              "accessibilityText" : "Thali Ghar CP",
+                              "ignoreBoundsFiltering" : "false",
+                              "clickable" : "false",
+                              "bounds" : "[60,1349][1176,1783]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.view.ViewGroup",
+                              "important-for-accessibility" : "true"
+                            },
+                            "children" : [ {
+                              "attributes" : {
+                                "text" : "Thali Ghar CP",
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[108,1397][1128,1477]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.TextView",
+                                "important-for-accessibility" : "true"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "text" : "your older orders",
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[108,1483][1128,1531]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.TextView",
+                                "important-for-accessibility" : "true"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "accessibilityText" : "Butter Roti, 10 Dec · Cancelled",
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "order-open-51057c62-2cf9-4548-9025-1099fb0a6d7c",
+                                "clickable" : "true",
+                                "bounds" : "[108,1569][1128,1770]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.Button",
+                                "important-for-accessibility" : "true"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "text" : "Butter Roti",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,1605][1020,1667]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "text" : "10 Dec · Cancelled",
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[108,1673][1020,1734]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.TextView",
+                                  "important-for-accessibility" : "true"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              }, {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "clickable" : "false",
+                                  "bounds" : "[1068,1640][1128,1700]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "com.horcrux.svg.SvgView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "children" : [ {
+                                  "attributes" : {
+                                    "ignoreBoundsFiltering" : "false",
+                                    "clickable" : "false",
+                                    "bounds" : "[1090,1652][1108,1687]",
+                                    "enabled" : "true",
+                                    "focused" : "false",
+                                    "checked" : "false",
+                                    "scrollable" : "false",
+                                    "selected" : "false",
+                                    "class" : "com.horcrux.svg.g",
+                                    "important-for-accessibility" : "false"
+                                  },
+                                  "children" : [ {
+                                    "attributes" : {
+                                      "ignoreBoundsFiltering" : "false",
+                                      "clickable" : "false",
+                                      "bounds" : "[1090,1652][1108,1687]",
+                                      "enabled" : "true",
+                                      "focused" : "false",
+                                      "checked" : "false",
+                                      "scrollable" : "false",
+                                      "selected" : "false",
+                                      "class" : "zr2",
+                                      "important-for-accessibility" : "false"
+                                    },
+                                    "clickable" : false,
+                                    "enabled" : true,
+                                    "focused" : false,
+                                    "checked" : false,
+                                    "selected" : false
+                                  } ],
+                                  "clickable" : false,
+                                  "enabled" : true,
+                                  "focused" : false,
+                                  "checked" : false,
+                                  "selected" : false
+                                } ],
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : true,
                               "enabled" : true,
                               "focused" : false,
                               "checked" : false,
@@ -1036,16 +1456,17 @@
                         "selected" : false
                       }, {
                         "attributes" : {
-                          "text" : "By continuing you agree to our Terms and Privacy",
+                          "accessibilityText" : "Main",
                           "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "customer-bottom-nav",
                           "clickable" : "false",
-                          "bounds" : "[117,1937][1119,1992]",
+                          "bounds" : "[0,2550][1236,2745]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
                           "scrollable" : "false",
                           "selected" : "false",
-                          "class" : "android.widget.TextView",
+                          "class" : "android.view.View",
                           "important-for-accessibility" : "true"
                         },
                         "clickable" : false,
@@ -1055,43 +1476,24 @@
                         "selected" : false
                       }, {
                         "attributes" : {
+                          "accessibilityText" : "Delivery",
                           "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "welcome-ways",
-                          "clickable" : "false",
-                          "bounds" : "[117,2040][1119,2616]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.view.ViewGroup",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "accessibilityText" : "Continue with email",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "email-signin-button",
+                          "resource-id" : "tab-home",
                           "clickable" : "true",
-                          "bounds" : "[117,2040][1119,2208]",
+                          "bounds" : "[24,2553][618,2721]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
                           "scrollable" : "false",
                           "selected" : "false",
-                          "class" : "android.widget.Button",
+                          "class" : "android.view.View",
                           "important-for-accessibility" : "true"
                         },
                         "children" : [ {
                           "attributes" : {
                             "ignoreBoundsFiltering" : "false",
                             "clickable" : "false",
-                            "bounds" : "[315,2091][381,2157]",
+                            "bounds" : "[285,2570][357,2642]",
                             "enabled" : "true",
                             "focused" : "false",
                             "checked" : "false",
@@ -1104,7 +1506,7 @@
                             "attributes" : {
                               "ignoreBoundsFiltering" : "false",
                               "clickable" : "false",
-                              "bounds" : "[323,2104][373,2143]",
+                              "bounds" : "[297,2582][345,2630]",
                               "enabled" : "true",
                               "focused" : "false",
                               "checked" : "false",
@@ -1117,13 +1519,13 @@
                               "attributes" : {
                                 "ignoreBoundsFiltering" : "false",
                                 "clickable" : "false",
-                                "bounds" : "[323,2104][373,2143]",
+                                "bounds" : "[297,2582][345,2603]",
                                 "enabled" : "true",
                                 "focused" : "false",
                                 "checked" : "false",
                                 "scrollable" : "false",
                                 "selected" : "false",
-                                "class" : "com.horcrux.svg.p",
+                                "class" : "zr2",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
@@ -1135,7 +1537,25 @@
                               "attributes" : {
                                 "ignoreBoundsFiltering" : "false",
                                 "clickable" : "false",
-                                "bounds" : "[324,2110][371,2127]",
+                                "bounds" : "[303,2600][339,2630]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "zr2",
+                                "important-for-accessibility" : "false"
+                              },
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            }, {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "clickable" : "false",
+                                "bounds" : "[315,2612][327,2630]",
                                 "enabled" : "true",
                                 "focused" : "false",
                                 "checked" : "false",
@@ -1163,10 +1583,10 @@
                           "selected" : false
                         }, {
                           "attributes" : {
-                            "text" : "Continue with email",
+                            "text" : "Delivery",
                             "ignoreBoundsFiltering" : "false",
                             "clickable" : "false",
-                            "bounds" : "[432,2084][897,2163]",
+                            "bounds" : "[254,2647][388,2704]",
                             "enabled" : "true",
                             "focused" : "false",
                             "checked" : "false",
@@ -1188,29 +1608,29 @@
                         "selected" : false
                       }, {
                         "attributes" : {
-                          "accessibilityText" : "Continue with Google",
+                          "accessibilityText" : "History",
                           "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "google-signin-button",
+                          "resource-id" : "tab-history",
                           "clickable" : "true",
-                          "bounds" : "[117,2244][1119,2412]",
+                          "bounds" : "[618,2553][1212,2721]",
                           "enabled" : "true",
                           "focused" : "false",
                           "checked" : "false",
                           "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.Button",
+                          "selected" : "true",
+                          "class" : "android.view.View",
                           "important-for-accessibility" : "true"
                         },
                         "children" : [ {
                           "attributes" : {
                             "ignoreBoundsFiltering" : "false",
                             "clickable" : "false",
-                            "bounds" : "[318,2298][378,2358]",
+                            "bounds" : "[879,2570][951,2642]",
                             "enabled" : "true",
                             "focused" : "false",
                             "checked" : "false",
                             "scrollable" : "false",
-                            "selected" : "false",
+                            "selected" : "true",
                             "class" : "com.horcrux.svg.SvgView",
                             "important-for-accessibility" : "false"
                           },
@@ -1218,12 +1638,12 @@
                             "attributes" : {
                               "ignoreBoundsFiltering" : "false",
                               "clickable" : "false",
-                              "bounds" : "[318,2298][377,2358]",
+                              "bounds" : "[888,2579][942,2633]",
                               "enabled" : "true",
                               "focused" : "false",
                               "checked" : "false",
                               "scrollable" : "false",
-                              "selected" : "false",
+                              "selected" : "true",
                               "class" : "com.horcrux.svg.g",
                               "important-for-accessibility" : "false"
                             },
@@ -1231,30 +1651,30 @@
                               "attributes" : {
                                 "ignoreBoundsFiltering" : "false",
                                 "clickable" : "false",
-                                "bounds" : "[318,2314][332,2341]",
+                                "bounds" : "[888,2579][942,2633]",
                                 "enabled" : "true",
                                 "focused" : "false",
                                 "checked" : "false",
                                 "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "zr2",
+                                "selected" : "true",
+                                "class" : "com.horcrux.svg.a",
                                 "important-for-accessibility" : "false"
                               },
                               "clickable" : false,
                               "enabled" : true,
                               "focused" : false,
                               "checked" : false,
-                              "selected" : false
+                              "selected" : true
                             }, {
                               "attributes" : {
                                 "ignoreBoundsFiltering" : "false",
                                 "clickable" : "false",
-                                "bounds" : "[321,2298][368,2323]",
+                                "bounds" : "[915,2591][924,2612]",
                                 "enabled" : "true",
                                 "focused" : "false",
                                 "checked" : "false",
                                 "scrollable" : "false",
-                                "selected" : "false",
+                                "selected" : "true",
                                 "class" : "zr2",
                                 "important-for-accessibility" : "false"
                               },
@@ -1262,66 +1682,30 @@
                               "enabled" : true,
                               "focused" : false,
                               "checked" : false,
-                              "selected" : false
-                            }, {
-                              "attributes" : {
-                                "ignoreBoundsFiltering" : "false",
-                                "clickable" : "false",
-                                "bounds" : "[321,2333][368,2358]",
-                                "enabled" : "true",
-                                "focused" : "false",
-                                "checked" : "false",
-                                "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "zr2",
-                                "important-for-accessibility" : "false"
-                              },
-                              "clickable" : false,
-                              "enabled" : true,
-                              "focused" : false,
-                              "checked" : false,
-                              "selected" : false
-                            }, {
-                              "attributes" : {
-                                "ignoreBoundsFiltering" : "false",
-                                "clickable" : "false",
-                                "bounds" : "[348,2323][377,2351]",
-                                "enabled" : "true",
-                                "focused" : "false",
-                                "checked" : "false",
-                                "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "zr2",
-                                "important-for-accessibility" : "false"
-                              },
-                              "clickable" : false,
-                              "enabled" : true,
-                              "focused" : false,
-                              "checked" : false,
-                              "selected" : false
+                              "selected" : true
                             } ],
                             "clickable" : false,
                             "enabled" : true,
                             "focused" : false,
                             "checked" : false,
-                            "selected" : false
+                            "selected" : true
                           } ],
                           "clickable" : false,
                           "enabled" : true,
                           "focused" : false,
                           "checked" : false,
-                          "selected" : false
+                          "selected" : true
                         }, {
                           "attributes" : {
-                            "text" : "Continue with Google",
+                            "text" : "History",
                             "ignoreBoundsFiltering" : "false",
                             "clickable" : "false",
-                            "bounds" : "[432,2288][930,2367]",
+                            "bounds" : "[853,2647][977,2704]",
                             "enabled" : "true",
                             "focused" : "false",
                             "checked" : "false",
                             "scrollable" : "false",
-                            "selected" : "false",
+                            "selected" : "true",
                             "class" : "android.widget.TextView",
                             "important-for-accessibility" : "true"
                           },
@@ -1329,109 +1713,13 @@
                           "enabled" : true,
                           "focused" : false,
                           "checked" : false,
-                          "selected" : false
+                          "selected" : true
                         } ],
                         "clickable" : true,
                         "enabled" : true,
                         "focused" : false,
                         "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "accessibilityText" : "Continue with mobile",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "phone-signin-button",
-                          "clickable" : "true",
-                          "bounds" : "[117,2448][1119,2616]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.Button",
-                          "important-for-accessibility" : "true"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[315,2499][381,2565]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "com.horcrux.svg.SvgView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "ignoreBoundsFiltering" : "false",
-                              "clickable" : "false",
-                              "bounds" : "[334,2505][362,2558]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "com.horcrux.svg.g",
-                              "important-for-accessibility" : "false"
-                            },
-                            "children" : [ {
-                              "attributes" : {
-                                "ignoreBoundsFiltering" : "false",
-                                "clickable" : "false",
-                                "bounds" : "[334,2505][362,2558]",
-                                "enabled" : "true",
-                                "focused" : "false",
-                                "checked" : "false",
-                                "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "com.horcrux.svg.p",
-                                "important-for-accessibility" : "false"
-                              },
-                              "clickable" : false,
-                              "enabled" : true,
-                              "focused" : false,
-                              "checked" : false,
-                              "selected" : false
-                            } ],
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "text" : "Continue with mobile",
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[432,2492][928,2571]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.TextView",
-                            "important-for-accessibility" : "true"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : true,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
+                        "selected" : true
                       } ],
                       "clickable" : false,
                       "enabled" : true,
