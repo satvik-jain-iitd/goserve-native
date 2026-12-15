@@ -19,8 +19,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298759604,
-    "duration" : 6,
+    "timestamp" : 1797301371970,
+    "duration" : 8,
     "sequenceNumber" : 0,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -53,8 +53,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298759614,
-    "duration" : 1,
+    "timestamp" : 1797301371979,
+    "duration" : 0,
     "sequenceNumber" : 1,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -76,8 +76,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298759615,
-    "duration" : 4774,
+    "timestamp" : 1797301371980,
+    "duration" : 2972,
     "sequenceNumber" : 2,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -103,8 +103,8 @@
   },
   "metadata" : {
     "status" : "WARNED",
-    "timestamp" : 1797298764390,
-    "duration" : 7615,
+    "timestamp" : 1797301374952,
+    "duration" : 8084,
     "sequenceNumber" : 3,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -142,8 +142,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298773307,
-    "duration" : 277,
+    "timestamp" : 1797301384158,
+    "duration" : 94,
     "sequenceNumber" : 4,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -168,8 +168,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298773588,
-    "duration" : 2149,
+    "timestamp" : 1797301384252,
+    "duration" : 1916,
     "sequenceNumber" : 5,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -188,8 +188,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298775738,
-    "duration" : 284,
+    "timestamp" : 1797301386169,
+    "duration" : 260,
     "sequenceNumber" : 6,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -299,8 +299,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298776023,
-    "duration" : 36757,
+    "timestamp" : 1797301386430,
+    "duration" : 48913,
     "sequenceNumber" : 7,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -408,7 +408,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298777013,
+    "timestamp" : 1797301387553,
     "duration" : 1,
     "sequenceNumber" : 8,
     "depth" : 1,
@@ -436,8 +436,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298777014,
-    "duration" : 2352,
+    "timestamp" : 1797301387554,
+    "duration" : 2403,
     "sequenceNumber" : 9,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -462,8 +462,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298779366,
-    "duration" : 13541,
+    "timestamp" : 1797301389957,
+    "duration" : 17302,
     "sequenceNumber" : 10,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -481,8 +481,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298792908,
-    "duration" : 864,
+    "timestamp" : 1797301407260,
+    "duration" : 1323,
     "sequenceNumber" : 11,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -506,8 +506,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298793772,
-    "duration" : 3999,
+    "timestamp" : 1797301408584,
+    "duration" : 3618,
     "sequenceNumber" : 12,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -532,8 +532,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298797771,
-    "duration" : 6082,
+    "timestamp" : 1797301412202,
+    "duration" : 7298,
     "sequenceNumber" : 13,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -551,8 +551,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298803854,
-    "duration" : 890,
+    "timestamp" : 1797301419500,
+    "duration" : 972,
     "sequenceNumber" : 14,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -576,8 +576,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298804744,
-    "duration" : 2092,
+    "timestamp" : 1797301420472,
+    "duration" : 2500,
     "sequenceNumber" : 15,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -608,8 +608,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298806836,
-    "duration" : 2878,
+    "timestamp" : 1797301422972,
+    "duration" : 5210,
     "sequenceNumber" : 16,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -640,8 +640,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298809714,
-    "duration" : 3066,
+    "timestamp" : 1797301428183,
+    "duration" : 7159,
     "sequenceNumber" : 17,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -688,6 +688,17 @@
           },
           "timeout" : "15000",
           "optional" : false
+        }
+      }, {
+        "assertConditionCommand" : {
+          "condition" : {
+            "visible" : {
+              "textRegex" : "Yesterday ·.*",
+              "optional" : false
+            }
+          },
+          "timeout" : "20000",
+          "optional" : true
         }
       }, {
         "waitForAnimationToEndCommand" : {
@@ -1699,8 +1710,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298812781,
-    "duration" : 79337,
+    "timestamp" : 1797301435344,
+    "duration" : 82989,
     "sequenceNumber" : 18,
     "depth" : 0,
     "evaluatedCommand" : {
@@ -1733,6 +1744,17 @@
             },
             "timeout" : "15000",
             "optional" : false
+          }
+        }, {
+          "assertConditionCommand" : {
+            "condition" : {
+              "visible" : {
+                "textRegex" : "Yesterday ·.*",
+                "optional" : false
+              }
+            },
+            "timeout" : "20000",
+            "optional" : true
           }
         }, {
           "waitForAnimationToEndCommand" : {
@@ -2754,7 +2776,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298812786,
+    "timestamp" : 1797301435355,
     "duration" : 1,
     "sequenceNumber" : 19,
     "depth" : 1,
@@ -2782,8 +2804,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298812787,
-    "duration" : 2741,
+    "timestamp" : 1797301435356,
+    "duration" : 3483,
     "sequenceNumber" : 20,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2814,8 +2836,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298815528,
-    "duration" : 192,
+    "timestamp" : 1797301438839,
+    "duration" : 210,
     "sequenceNumber" : 21,
     "depth" : 1,
     "evaluatedCommand" : {
@@ -2833,6 +2855,38 @@
   }
 }, {
   "command" : {
+    "assertConditionCommand" : {
+      "condition" : {
+        "visible" : {
+          "textRegex" : "Yesterday ·.*",
+          "optional" : false
+        }
+      },
+      "timeout" : "20000",
+      "optional" : true
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797301439049,
+    "duration" : 769,
+    "sequenceNumber" : 22,
+    "depth" : 1,
+    "evaluatedCommand" : {
+      "assertConditionCommand" : {
+        "condition" : {
+          "visible" : {
+            "textRegex" : "Yesterday ·.*",
+            "optional" : false
+          }
+        },
+        "timeout" : "20000",
+        "optional" : true
+      }
+    }
+  }
+}, {
+  "command" : {
     "waitForAnimationToEndCommand" : {
       "timeout" : "5000",
       "optional" : false
@@ -2840,9 +2894,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298815720,
-    "duration" : 1687,
-    "sequenceNumber" : 22,
+    "timestamp" : 1797301439820,
+    "duration" : 1834,
+    "sequenceNumber" : 23,
     "depth" : 1,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -2860,9 +2914,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298817409,
-    "duration" : 363,
-    "sequenceNumber" : 23,
+    "timestamp" : 1797301441655,
+    "duration" : 817,
+    "sequenceNumber" : 24,
     "depth" : 1,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -2890,9 +2944,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298817772,
-    "duration" : 2723,
-    "sequenceNumber" : 24,
+    "timestamp" : 1797301442473,
+    "duration" : 2844,
+    "sequenceNumber" : 25,
     "depth" : 1,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -2922,9 +2976,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298820495,
-    "duration" : 196,
-    "sequenceNumber" : 25,
+    "timestamp" : 1797301445317,
+    "duration" : 110,
+    "sequenceNumber" : 26,
     "depth" : 1,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -2948,9 +3002,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298820692,
-    "duration" : 1363,
-    "sequenceNumber" : 26,
+    "timestamp" : 1797301445427,
+    "duration" : 1311,
+    "sequenceNumber" : 27,
     "depth" : 1,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -2968,9 +3022,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298822055,
-    "duration" : 253,
-    "sequenceNumber" : 27,
+    "timestamp" : 1797301446739,
+    "duration" : 284,
+    "sequenceNumber" : 28,
     "depth" : 1,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -3002,9 +3056,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298822308,
-    "duration" : 228,
-    "sequenceNumber" : 28,
+    "timestamp" : 1797301447024,
+    "duration" : 195,
+    "sequenceNumber" : 29,
     "depth" : 1,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -3032,9 +3086,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298822536,
-    "duration" : 434,
-    "sequenceNumber" : 29,
+    "timestamp" : 1797301447219,
+    "duration" : 288,
+    "sequenceNumber" : 30,
     "depth" : 1,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -3066,9 +3120,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298822970,
-    "duration" : 197,
-    "sequenceNumber" : 30,
+    "timestamp" : 1797301447507,
+    "duration" : 104,
+    "sequenceNumber" : 31,
     "depth" : 1,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -3183,9 +3237,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298823167,
-    "duration" : 9220,
-    "sequenceNumber" : 31,
+    "timestamp" : 1797301447611,
+    "duration" : 8276,
+    "sequenceNumber" : 32,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -3292,9 +3346,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298823168,
+    "timestamp" : 1797301447611,
     "duration" : 1,
-    "sequenceNumber" : 32,
+    "sequenceNumber" : 33,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -3316,9 +3370,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298823169,
+    "timestamp" : 1797301447612,
     "duration" : 0,
-    "sequenceNumber" : 33,
+    "sequenceNumber" : 34,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -3348,9 +3402,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298823169,
-    "duration" : 217,
-    "sequenceNumber" : 34,
+    "timestamp" : 1797301447612,
+    "duration" : 123,
+    "sequenceNumber" : 35,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -3384,9 +3438,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298823387,
-    "duration" : 2403,
-    "sequenceNumber" : 35,
+    "timestamp" : 1797301447735,
+    "duration" : 2393,
+    "sequenceNumber" : 36,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -3416,9 +3470,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298825790,
-    "duration" : 54,
-    "sequenceNumber" : 36,
+    "timestamp" : 1797301450129,
+    "duration" : 104,
+    "sequenceNumber" : 37,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -3442,9 +3496,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298825844,
-    "duration" : 977,
-    "sequenceNumber" : 37,
+    "timestamp" : 1797301450235,
+    "duration" : 1283,
+    "sequenceNumber" : 38,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -3462,9 +3516,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298826821,
-    "duration" : 395,
-    "sequenceNumber" : 38,
+    "timestamp" : 1797301451519,
+    "duration" : 377,
+    "sequenceNumber" : 39,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -3492,9 +3546,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298827217,
-    "duration" : 2998,
-    "sequenceNumber" : 39,
+    "timestamp" : 1797301451897,
+    "duration" : 2862,
+    "sequenceNumber" : 40,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -3524,9 +3578,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298830216,
-    "duration" : 2170,
-    "sequenceNumber" : 40,
+    "timestamp" : 1797301454759,
+    "duration" : 1127,
+    "sequenceNumber" : 41,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -3637,9 +3691,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298832387,
-    "duration" : 6249,
-    "sequenceNumber" : 41,
+    "timestamp" : 1797301455887,
+    "duration" : 6747,
+    "sequenceNumber" : 42,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -3746,9 +3800,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298832388,
-    "duration" : 1,
-    "sequenceNumber" : 42,
+    "timestamp" : 1797301455889,
+    "duration" : 0,
+    "sequenceNumber" : 43,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -3770,9 +3824,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298832389,
+    "timestamp" : 1797301455889,
     "duration" : 0,
-    "sequenceNumber" : 43,
+    "sequenceNumber" : 44,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -3802,9 +3856,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298832390,
-    "duration" : 226,
-    "sequenceNumber" : 44,
+    "timestamp" : 1797301455889,
+    "duration" : 154,
+    "sequenceNumber" : 45,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -3838,9 +3892,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298832617,
-    "duration" : 2237,
-    "sequenceNumber" : 45,
+    "timestamp" : 1797301456043,
+    "duration" : 2371,
+    "sequenceNumber" : 46,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -3870,9 +3924,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298834855,
-    "duration" : 35,
-    "sequenceNumber" : 46,
+    "timestamp" : 1797301458414,
+    "duration" : 101,
+    "sequenceNumber" : 47,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -3896,9 +3950,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298834891,
-    "duration" : 728,
-    "sequenceNumber" : 47,
+    "timestamp" : 1797301458516,
+    "duration" : 908,
+    "sequenceNumber" : 48,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -3916,9 +3970,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298835620,
-    "duration" : 193,
-    "sequenceNumber" : 48,
+    "timestamp" : 1797301459424,
+    "duration" : 213,
+    "sequenceNumber" : 49,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -3946,9 +4000,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298835813,
-    "duration" : 2175,
-    "sequenceNumber" : 49,
+    "timestamp" : 1797301459638,
+    "duration" : 2318,
+    "sequenceNumber" : 50,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -3978,9 +4032,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298837989,
-    "duration" : 646,
-    "sequenceNumber" : 50,
+    "timestamp" : 1797301461956,
+    "duration" : 678,
+    "sequenceNumber" : 51,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -4091,9 +4145,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298838636,
-    "duration" : 6332,
-    "sequenceNumber" : 51,
+    "timestamp" : 1797301462634,
+    "duration" : 6848,
+    "sequenceNumber" : 52,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -4200,9 +4254,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298838636,
+    "timestamp" : 1797301462636,
     "duration" : 1,
-    "sequenceNumber" : 52,
+    "sequenceNumber" : 53,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -4224,9 +4278,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298838637,
+    "timestamp" : 1797301462637,
     "duration" : 0,
-    "sequenceNumber" : 53,
+    "sequenceNumber" : 54,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -4256,9 +4310,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298838637,
-    "duration" : 79,
-    "sequenceNumber" : 54,
+    "timestamp" : 1797301462637,
+    "duration" : 544,
+    "sequenceNumber" : 55,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -4292,9 +4346,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298838716,
-    "duration" : 2208,
-    "sequenceNumber" : 55,
+    "timestamp" : 1797301463181,
+    "duration" : 2463,
+    "sequenceNumber" : 56,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -4324,9 +4378,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298840925,
-    "duration" : 78,
-    "sequenceNumber" : 56,
+    "timestamp" : 1797301465644,
+    "duration" : 74,
+    "sequenceNumber" : 57,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -4350,9 +4404,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298841004,
-    "duration" : 722,
-    "sequenceNumber" : 57,
+    "timestamp" : 1797301465719,
+    "duration" : 771,
+    "sequenceNumber" : 58,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -4370,9 +4424,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298841726,
-    "duration" : 214,
-    "sequenceNumber" : 58,
+    "timestamp" : 1797301466490,
+    "duration" : 232,
+    "sequenceNumber" : 59,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -4400,9 +4454,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298841940,
-    "duration" : 2376,
-    "sequenceNumber" : 59,
+    "timestamp" : 1797301466723,
+    "duration" : 2112,
+    "sequenceNumber" : 60,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -4432,9 +4486,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298844316,
-    "duration" : 651,
-    "sequenceNumber" : 60,
+    "timestamp" : 1797301468836,
+    "duration" : 646,
+    "sequenceNumber" : 61,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -4545,9 +4599,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298844968,
-    "duration" : 6467,
-    "sequenceNumber" : 61,
+    "timestamp" : 1797301469482,
+    "duration" : 7045,
+    "sequenceNumber" : 62,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -4654,9 +4708,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298844968,
-    "duration" : 1,
-    "sequenceNumber" : 62,
+    "timestamp" : 1797301469483,
+    "duration" : 0,
+    "sequenceNumber" : 63,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -4678,9 +4732,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298844969,
-    "duration" : 0,
-    "sequenceNumber" : 63,
+    "timestamp" : 1797301469483,
+    "duration" : 1,
+    "sequenceNumber" : 64,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -4710,9 +4764,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298844969,
-    "duration" : 549,
-    "sequenceNumber" : 64,
+    "timestamp" : 1797301469484,
+    "duration" : 122,
+    "sequenceNumber" : 65,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -4746,9 +4800,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298845519,
-    "duration" : 2151,
-    "sequenceNumber" : 65,
+    "timestamp" : 1797301469606,
+    "duration" : 2182,
+    "sequenceNumber" : 66,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -4778,9 +4832,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298847670,
-    "duration" : 37,
-    "sequenceNumber" : 66,
+    "timestamp" : 1797301471788,
+    "duration" : 65,
+    "sequenceNumber" : 67,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -4804,9 +4858,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298847707,
-    "duration" : 743,
-    "sequenceNumber" : 67,
+    "timestamp" : 1797301471853,
+    "duration" : 905,
+    "sequenceNumber" : 68,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -4824,9 +4878,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298848450,
-    "duration" : 187,
-    "sequenceNumber" : 68,
+    "timestamp" : 1797301472758,
+    "duration" : 201,
+    "sequenceNumber" : 69,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -4854,9 +4908,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298848638,
-    "duration" : 2162,
-    "sequenceNumber" : 69,
+    "timestamp" : 1797301472959,
+    "duration" : 2476,
+    "sequenceNumber" : 70,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -4886,9 +4940,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298850800,
-    "duration" : 635,
-    "sequenceNumber" : 70,
+    "timestamp" : 1797301475435,
+    "duration" : 1092,
+    "sequenceNumber" : 71,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -4999,9 +5053,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298851435,
-    "duration" : 5869,
-    "sequenceNumber" : 71,
+    "timestamp" : 1797301476527,
+    "duration" : 6089,
+    "sequenceNumber" : 72,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -5108,9 +5162,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298851436,
+    "timestamp" : 1797301476528,
     "duration" : 0,
-    "sequenceNumber" : 72,
+    "sequenceNumber" : 73,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -5132,9 +5186,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298851436,
+    "timestamp" : 1797301476528,
     "duration" : 0,
-    "sequenceNumber" : 73,
+    "sequenceNumber" : 74,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -5164,9 +5218,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298851436,
-    "duration" : 78,
-    "sequenceNumber" : 74,
+    "timestamp" : 1797301476528,
+    "duration" : 123,
+    "sequenceNumber" : 75,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -5200,9 +5254,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298851514,
-    "duration" : 2161,
-    "sequenceNumber" : 75,
+    "timestamp" : 1797301476651,
+    "duration" : 2141,
+    "sequenceNumber" : 76,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -5232,9 +5286,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298853675,
-    "duration" : 66,
-    "sequenceNumber" : 76,
+    "timestamp" : 1797301478792,
+    "duration" : 42,
+    "sequenceNumber" : 77,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -5258,9 +5312,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298853741,
-    "duration" : 636,
-    "sequenceNumber" : 77,
+    "timestamp" : 1797301478834,
+    "duration" : 763,
+    "sequenceNumber" : 78,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -5278,9 +5332,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298854377,
-    "duration" : 232,
-    "sequenceNumber" : 78,
+    "timestamp" : 1797301479597,
+    "duration" : 190,
+    "sequenceNumber" : 79,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -5308,9 +5362,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298854609,
-    "duration" : 2121,
-    "sequenceNumber" : 79,
+    "timestamp" : 1797301479787,
+    "duration" : 2215,
+    "sequenceNumber" : 80,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -5340,9 +5394,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298856730,
-    "duration" : 574,
-    "sequenceNumber" : 80,
+    "timestamp" : 1797301482003,
+    "duration" : 613,
+    "sequenceNumber" : 81,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -5453,9 +5507,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298857305,
-    "duration" : 5746,
-    "sequenceNumber" : 81,
+    "timestamp" : 1797301482616,
+    "duration" : 6333,
+    "sequenceNumber" : 82,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -5562,9 +5616,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298857305,
+    "timestamp" : 1797301482617,
     "duration" : 0,
-    "sequenceNumber" : 82,
+    "sequenceNumber" : 83,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -5586,9 +5640,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298857306,
+    "timestamp" : 1797301482617,
     "duration" : 0,
-    "sequenceNumber" : 83,
+    "sequenceNumber" : 84,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -5618,9 +5672,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298857306,
-    "duration" : 120,
-    "sequenceNumber" : 84,
+    "timestamp" : 1797301482617,
+    "duration" : 119,
+    "sequenceNumber" : 85,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -5654,9 +5708,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298857426,
-    "duration" : 2100,
-    "sequenceNumber" : 85,
+    "timestamp" : 1797301482736,
+    "duration" : 2143,
+    "sequenceNumber" : 86,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -5686,9 +5740,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298859526,
-    "duration" : 32,
-    "sequenceNumber" : 86,
+    "timestamp" : 1797301484879,
+    "duration" : 71,
+    "sequenceNumber" : 87,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -5712,9 +5766,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298859558,
-    "duration" : 667,
-    "sequenceNumber" : 87,
+    "timestamp" : 1797301484950,
+    "duration" : 771,
+    "sequenceNumber" : 88,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -5732,9 +5786,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298860226,
-    "duration" : 184,
-    "sequenceNumber" : 88,
+    "timestamp" : 1797301485722,
+    "duration" : 190,
+    "sequenceNumber" : 89,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -5762,9 +5816,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298860410,
-    "duration" : 2061,
-    "sequenceNumber" : 89,
+    "timestamp" : 1797301485912,
+    "duration" : 2381,
+    "sequenceNumber" : 90,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -5794,9 +5848,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298862471,
-    "duration" : 580,
-    "sequenceNumber" : 90,
+    "timestamp" : 1797301488294,
+    "duration" : 654,
+    "sequenceNumber" : 91,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -5907,9 +5961,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298863051,
-    "duration" : 5948,
-    "sequenceNumber" : 91,
+    "timestamp" : 1797301488949,
+    "duration" : 6790,
+    "sequenceNumber" : 92,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -6016,9 +6070,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298863051,
+    "timestamp" : 1797301488951,
     "duration" : 1,
-    "sequenceNumber" : 92,
+    "sequenceNumber" : 93,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -6040,9 +6094,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298863052,
+    "timestamp" : 1797301488952,
     "duration" : 0,
-    "sequenceNumber" : 93,
+    "sequenceNumber" : 94,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -6072,9 +6126,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298863052,
-    "duration" : 106,
-    "sequenceNumber" : 94,
+    "timestamp" : 1797301488952,
+    "duration" : 455,
+    "sequenceNumber" : 95,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -6108,9 +6162,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298863158,
-    "duration" : 2210,
-    "sequenceNumber" : 95,
+    "timestamp" : 1797301489407,
+    "duration" : 2172,
+    "sequenceNumber" : 96,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -6140,9 +6194,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298865368,
-    "duration" : 31,
-    "sequenceNumber" : 96,
+    "timestamp" : 1797301491579,
+    "duration" : 65,
+    "sequenceNumber" : 97,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -6166,9 +6220,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298865400,
-    "duration" : 650,
-    "sequenceNumber" : 97,
+    "timestamp" : 1797301491644,
+    "duration" : 717,
+    "sequenceNumber" : 98,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -6186,9 +6240,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298866050,
-    "duration" : 183,
-    "sequenceNumber" : 98,
+    "timestamp" : 1797301492362,
+    "duration" : 375,
+    "sequenceNumber" : 99,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -6216,9 +6270,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298866233,
-    "duration" : 2140,
-    "sequenceNumber" : 99,
+    "timestamp" : 1797301492737,
+    "duration" : 2383,
+    "sequenceNumber" : 100,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -6248,9 +6302,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298868373,
-    "duration" : 626,
-    "sequenceNumber" : 100,
+    "timestamp" : 1797301495120,
+    "duration" : 618,
+    "sequenceNumber" : 101,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -6361,9 +6415,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298868999,
-    "duration" : 6687,
-    "sequenceNumber" : 101,
+    "timestamp" : 1797301495739,
+    "duration" : 6960,
+    "sequenceNumber" : 102,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -6470,9 +6524,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298869000,
+    "timestamp" : 1797301495739,
     "duration" : 0,
-    "sequenceNumber" : 102,
+    "sequenceNumber" : 103,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -6494,9 +6548,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298869000,
+    "timestamp" : 1797301495739,
     "duration" : 0,
-    "sequenceNumber" : 103,
+    "sequenceNumber" : 104,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -6526,9 +6580,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298869000,
-    "duration" : 108,
-    "sequenceNumber" : 104,
+    "timestamp" : 1797301495739,
+    "duration" : 115,
+    "sequenceNumber" : 105,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -6562,9 +6616,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298869109,
-    "duration" : 2246,
-    "sequenceNumber" : 105,
+    "timestamp" : 1797301495854,
+    "duration" : 2529,
+    "sequenceNumber" : 106,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -6594,9 +6648,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298871356,
-    "duration" : 53,
-    "sequenceNumber" : 106,
+    "timestamp" : 1797301498383,
+    "duration" : 43,
+    "sequenceNumber" : 107,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -6620,9 +6674,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298871409,
-    "duration" : 682,
-    "sequenceNumber" : 107,
+    "timestamp" : 1797301498426,
+    "duration" : 814,
+    "sequenceNumber" : 108,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -6640,9 +6694,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298872092,
-    "duration" : 280,
-    "sequenceNumber" : 108,
+    "timestamp" : 1797301499240,
+    "duration" : 586,
+    "sequenceNumber" : 109,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -6670,9 +6724,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298872373,
-    "duration" : 2668,
-    "sequenceNumber" : 109,
+    "timestamp" : 1797301499826,
+    "duration" : 2199,
+    "sequenceNumber" : 110,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -6702,9 +6756,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298875041,
-    "duration" : 645,
-    "sequenceNumber" : 110,
+    "timestamp" : 1797301502025,
+    "duration" : 673,
+    "sequenceNumber" : 111,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -6815,9 +6869,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298875686,
-    "duration" : 6295,
-    "sequenceNumber" : 111,
+    "timestamp" : 1797301502699,
+    "duration" : 6189,
+    "sequenceNumber" : 112,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -6924,9 +6978,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298875686,
-    "duration" : 1,
-    "sequenceNumber" : 112,
+    "timestamp" : 1797301502699,
+    "duration" : 0,
+    "sequenceNumber" : 113,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -6948,9 +7002,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298875687,
+    "timestamp" : 1797301502699,
     "duration" : 0,
-    "sequenceNumber" : 113,
+    "sequenceNumber" : 114,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -6980,9 +7034,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298875687,
-    "duration" : 491,
-    "sequenceNumber" : 114,
+    "timestamp" : 1797301502699,
+    "duration" : 81,
+    "sequenceNumber" : 115,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -7016,9 +7070,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298876179,
-    "duration" : 2146,
-    "sequenceNumber" : 115,
+    "timestamp" : 1797301502780,
+    "duration" : 2168,
+    "sequenceNumber" : 116,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -7048,9 +7102,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298878325,
-    "duration" : 64,
-    "sequenceNumber" : 116,
+    "timestamp" : 1797301504948,
+    "duration" : 66,
+    "sequenceNumber" : 117,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -7074,9 +7128,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298878390,
-    "duration" : 595,
-    "sequenceNumber" : 117,
+    "timestamp" : 1797301505014,
+    "duration" : 714,
+    "sequenceNumber" : 118,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -7094,9 +7148,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298878985,
-    "duration" : 181,
-    "sequenceNumber" : 118,
+    "timestamp" : 1797301505728,
+    "duration" : 249,
+    "sequenceNumber" : 119,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -7124,9 +7178,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298879166,
-    "duration" : 2149,
-    "sequenceNumber" : 119,
+    "timestamp" : 1797301505977,
+    "duration" : 2280,
+    "sequenceNumber" : 120,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -7156,9 +7210,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298881315,
-    "duration" : 666,
-    "sequenceNumber" : 120,
+    "timestamp" : 1797301508257,
+    "duration" : 630,
+    "sequenceNumber" : 121,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -7269,9 +7323,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298881981,
-    "duration" : 10137,
-    "sequenceNumber" : 121,
+    "timestamp" : 1797301508888,
+    "duration" : 9445,
+    "sequenceNumber" : 122,
     "depth" : 1,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -7378,9 +7432,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298881982,
+    "timestamp" : 1797301508889,
     "duration" : 0,
-    "sequenceNumber" : 122,
+    "sequenceNumber" : 123,
     "depth" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -7402,9 +7456,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298881982,
+    "timestamp" : 1797301508889,
     "duration" : 0,
-    "sequenceNumber" : 123,
+    "sequenceNumber" : 124,
     "depth" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -7434,9 +7488,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298881982,
-    "duration" : 2353,
-    "sequenceNumber" : 124,
+    "timestamp" : 1797301508889,
+    "duration" : 2487,
+    "sequenceNumber" : 125,
     "depth" : 2,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
@@ -7470,9 +7524,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298884336,
-    "duration" : 2173,
-    "sequenceNumber" : 125,
+    "timestamp" : 1797301511377,
+    "duration" : 2830,
+    "sequenceNumber" : 126,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -7502,9 +7556,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298886509,
-    "duration" : 68,
-    "sequenceNumber" : 126,
+    "timestamp" : 1797301514208,
+    "duration" : 33,
+    "sequenceNumber" : 127,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
@@ -7528,9 +7582,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298886577,
-    "duration" : 2387,
-    "sequenceNumber" : 127,
+    "timestamp" : 1797301514241,
+    "duration" : 1110,
+    "sequenceNumber" : 128,
     "depth" : 2,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
@@ -7548,9 +7602,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298888965,
-    "duration" : 173,
-    "sequenceNumber" : 128,
+    "timestamp" : 1797301515351,
+    "duration" : 210,
+    "sequenceNumber" : 129,
     "depth" : 2,
     "evaluatedCommand" : {
       "takeScreenshotCommand" : {
@@ -7578,9 +7632,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298889138,
-    "duration" : 2366,
-    "sequenceNumber" : 129,
+    "timestamp" : 1797301515562,
+    "duration" : 2144,
+    "sequenceNumber" : 130,
     "depth" : 2,
     "evaluatedCommand" : {
       "tapOnElement" : {
@@ -7610,9 +7664,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797298891505,
-    "duration" : 613,
-    "sequenceNumber" : 130,
+    "timestamp" : 1797301517706,
+    "duration" : 627,
+    "sequenceNumber" : 131,
     "depth" : 2,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
