@@ -29,6 +29,15 @@ appId: in.goserve.admin
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: live-admin-09b-roster
+# W18: the evening hours, where the forecast is busiest.
+- scrollUntilVisible:
+    element: "20:00"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-admin-09c-roster-evening
 # Settings: the list and "You" (the account), then each page, opened and closed.
 - tapOn: "Settings"
 - extendedWaitUntil:
