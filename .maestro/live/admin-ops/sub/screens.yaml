@@ -19,6 +19,16 @@ appId: in.goserve.admin
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: live-admin-09-numbers
+# W16: the roster by hour at the end of Numbers (A4-S17); optional, it draws once its read answers.
+- scrollUntilVisible:
+    element:
+      id: "roster-by-hour"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-admin-09b-roster
 # Settings: the list and "You" (the account), then each page, opened and closed.
 - tapOn: "Settings"
 - extendedWaitUntil:
