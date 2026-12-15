@@ -29,6 +29,16 @@ appId: in.goserve.admin
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: live-admin-09a-waste
+# A3-S16: "Pins that look wrong" after the waste block (order numbers, metres and counts only).
+- scrollUntilVisible:
+    element:
+      id: "wrong-pins"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-admin-09d-pins
 # W16: the roster by hour at the end of Numbers (A4-S17); optional, it draws once its read answers.
 - scrollUntilVisible:
     element:
