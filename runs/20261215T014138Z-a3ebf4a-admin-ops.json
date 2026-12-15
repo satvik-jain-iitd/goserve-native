@@ -1,0 +1,16 @@
+{
+  "commit": "a3ebf4abbaa5e79f6e3ca924391670fc38e61d83",
+  "branch": "ai/brain",
+  "app": "admin-ops",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/49437765691",
+  "job": "success",
+  "unit_tests": "failure",
+  "prebuild": "success",
+  "build": "success",
+  "emulator": "success",
+  "flows": "passed",
+  "pictures": 31,
+  "app_on_screen": "yes",
+  "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
+  "finished_utc": "2026-12-15T01:41:35Z"
+}
