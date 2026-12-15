@@ -1,24 +1,23 @@
 
 Waiting for flows to complete...
-[Failed] 01-welcome (3m 36s) (No visible element found: id: order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500)
+[Passed] 01-welcome (2m 45s)
 
-1/1 Flow Failed
+1/1 Flow Passed in 2m 45s
 
-MAESTRO FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-032-tapOnElement-While_using_the_app.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-033-tapOnElement-Only_this_time.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-075-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-080-runFlow.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/screenshots/step-083-scrollUntilVisible-order-open-03a9d6c1-d.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-01-welcome.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-02-signed-in.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-03-after-alerts.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-04-place.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-05-details.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-06-menu.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-07-bill.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-08-ready.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-09-placed.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-10-cancelled.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_172931/01-welcome/takeScreenshot/live-11-restart-place.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/screenshots/step-032-tapOnElement-While_using_the_app.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/screenshots/step-033-tapOnElement-Only_this_time.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/screenshots/step-075-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-01-welcome.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-02-signed-in.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-03-after-alerts.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-04-place.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-05-details.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-06-menu.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-07-bill.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-08-ready.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-09-placed.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-10-cancelled.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-11-restart-place.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-12-rate.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_175237/01-welcome/takeScreenshot/live-13-thumb.png
