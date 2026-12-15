@@ -8,7 +8,9 @@ import type { Order } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
 
 const money = (r: number) => formatRupees(Math.round(r * 100));   // the native Order holds rupees
-import { apiClient } from "@goserve/api-client";
+import { apiClient, liveBrain } from "@goserve/api-client";
+import { istDayOf, type WasteDay } from "@goserve/brain";
+import { WasteDayBlock } from "../brain/WasteDayBlock";
 import { BriefPage } from "../brain/BriefPage";
 import { RosterByHour } from "../brain/RosterByHour";
 
@@ -46,10 +48,12 @@ export interface AdminNumbersProps {
   /** Rows to show. When not given, the screen reads today's orders itself. */
   rows?: DayNumbers[] | null;
   error?: boolean;
+  /** 6-S30: the first kitchen's waste day. Not given: a live build reads it; null: "No counts yet". */
+  waste?: WasteDay | null;
   testID?: string;
 }
 
-export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows: given, error: givenError = false, testID = "admin-numbers" }) => {
+export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows: given, error: givenError = false, waste: wasteGiven, testID = "admin-numbers" }) => {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const [read, setRead] = useState<DayNumbers[] | null>(null);
@@ -62,6 +66,13 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
   }, [given]);
 
   const rows = given !== undefined ? given : read;
+  // 6-S30: read once for the first kitchen row and today's India day, only in a live build with no waste prop. Sample: no block.
+  const [wasteRead, setWasteRead] = useState<WasteDay | null | undefined>(undefined);
+  const wasteKitchen = wasteGiven === undefined && apiClient.live ? rows?.[0]?.kitchen_id : undefined;
+  useEffect(() => {
+    if (wasteKitchen) liveBrain.readWasteDay(wasteKitchen, istDayOf(new Date().toISOString())).then(setWasteRead, () => setWasteRead(null));
+  }, [wasteKitchen]);
+  const waste = wasteGiven !== undefined ? wasteGiven : wasteRead;
   if (givenError || failed) return <Text style={a.errorNote as TextStyle} accessibilityRole="alert">Could not load the numbers. Try again.</Text>;
   if (!rows) return <View style={a.pad as ViewStyle} testID={testID}><Text style={a.metaText as TextStyle}>Loading the numbers</Text></View>;
 
@@ -89,6 +100,7 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
           </View>
         ))}
       </View>
+      {waste !== undefined && <WasteDayBlock day={waste} />}
       {/* W16: the roster by hour (A4-S17) as a group at the end, QA's pick 12 Dec. Live only, as W15. */}
       {apiClient.live && <RosterByHour />}
     </ScrollView>

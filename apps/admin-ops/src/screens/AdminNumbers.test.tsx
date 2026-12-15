@@ -65,3 +65,38 @@ test("W16: a live build puts the roster group after Per kitchen; a parity build 
     api.live = was;
   }
 });
+
+// ---- 6-S30: the waste block under Per kitchen ----
+const wasteRow = {
+  dishId: "d-dal", dishName: "Dal Tadka", carriedIn: 0, cooked: 40, sold: 31, lost: 0, left: 6, went: "thrown", there: 40, countedLeft: 6,
+  notExplained: 3, share: 0.15, note: null, check: { state: "ok", words: null }, money: { leftPaise: 22800, lostPaise: 0, totalPaise: 22800, note: null },
+};
+const wasteDay = { kitchenId: "kitchen-1", day: "2026-12-03", ruleVersion: "waste_ledger@1", rows: [wasteRow], there: 40, countedLeft: 6, share: 0.15,
+  goalMet: false, lostPaise: 22800, notCounted: 0, part: false, note: null } as unknown as import("@goserve/brain").WasteDay;
+const TILE_WORDS = ["Orders", "1 live", "Delivered", "1 cancelled", "Cash today", "Rs 500", "Kitchens open", "1 of 2", "Per kitchen", "GoServe Central Patna", "5 orders · 3 delivered · 1 cancelled"];
+const numbers = (waste?: import("@goserve/brain").WasteDay | null) => renderToStaticMarkup(React.createElement(AdminNumbers,
+  { rows: dayNumbers(orders), live: 1, kitchens: [{ open: true, active: true }, { open: false, active: true }], ...(waste !== undefined ? { waste } : {}) }));
+
+test("6-S30: the waste block sits under Per kitchen", () => {
+  const h = numbers(wasteDay);
+  assert.ok(h.indexOf("Per kitchen") > 0 && h.indexOf("Per kitchen") < h.indexOf("Waste today"));
+  assert.ok(h.includes("Dal Tadka"));
+});
+
+test("6-S30: no counts yet changes nothing else", () => {
+  const h = numbers(null);
+  assert.ok(h.includes("No counts yet"));
+  for (const w of TILE_WORDS) assert.ok(h.includes(w), w);
+});
+
+test("6-S30: the sample build asks nothing and shows no block", () => {
+  const api = apiClient as { live: boolean };
+  const was = api.live;
+  try {
+    api.live = false;
+    const h = numbers();
+    assert.ok(!h.includes("Waste today") && !h.includes("No counts yet"));
+  } finally {
+    api.live = was;
+  }
+});
