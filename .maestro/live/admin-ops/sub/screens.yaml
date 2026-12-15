@@ -79,3 +79,24 @@ appId: in.goserve.admin
 - runFlow: { file: settings-page.yaml, env: { KEY: sim } }     # opening reads the simulator's status only
 - runFlow: { file: settings-page.yaml, env: { KEY: ops } }
 - runFlow: { file: settings-page.yaml, env: { KEY: health } }
+# W17B (F4): a tap on the ready-time seat opens its on/off sheet with the real gate. Decisions shows no person.
+- scrollUntilVisible:
+    element:
+      id: "settings-row-rules"
+    direction: UP
+    timeout: 15000
+- tapOn:
+    id: "settings-row-rules"
+- scrollUntilVisible:
+    element:
+      id: "seat-ready_time"
+    timeout: 15000
+- tapOn:
+    id: "seat-ready_time"
+- extendedWaitUntil:
+    visible:
+      id: "seat-sheet"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: live-admin-12-seat-sheet
