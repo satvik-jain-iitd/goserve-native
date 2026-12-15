@@ -6,6 +6,10 @@ name: Dry run (test server)
 # refuses any server but the test one and any key but the public one.
 on:
   workflow_dispatch:
+    inputs:
+      pace:
+        description: "Minutes to cook and to ride, each delivered order (0: no pace, the run as before; up to 60)"
+        default: "0"
   push:
     branches: [ai/brain]
 
@@ -16,7 +20,8 @@ jobs:
   dry-run:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dry-run]')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # DR-PACE: a paced run waits 2 x pace minutes for each of the 3 delivered orders, so it gets 45 minutes; else 15.
+    timeout-minutes: ${{ (inputs.pace || '0') != '0' && 45 || 15 }}
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
@@ -54,4 +59,5 @@ jobs:
           E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          PACE_MIN: ${{ inputs.pace || '0' }}
         run: npx tsx packages/api-client/scripts/dry-run.ts

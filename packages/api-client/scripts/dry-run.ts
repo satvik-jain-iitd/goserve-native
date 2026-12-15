@@ -44,6 +44,21 @@ export function failLine(step: string, e: unknown): string {
 }
 /** A server's error code, only when it is a plain code word; anything else is "?". */
 export const codeWord = (x: unknown): string => (typeof x === "string" && /^[a-z_]{1,40}$/.test(x) ? x : "?");
+/** DR-PACE: PACE_MIN as whole minutes, 0 to 60. Unset or empty is 0 (no pace, the run as before); anything else is null (refused). */
+export function paceMinOf(text: string | undefined): number | null {
+  const s = (text ?? "").trim();
+  if (s === "") return 0;
+  return /^\d{1,2}$/.test(s) && Number(s) <= 60 ? Number(s) : null;
+}
+type Point = { lat: number; lng: number };
+/** DR-PACE: the rider's two stops on the way: halfway from the kitchen to the drop, then about 70 m from the drop pin (true-door, A3). */
+export const ridePoints = (kitchen: Point, drop: Point): { half: Point; near: Point } => ({
+  half: { lat: (kitchen.lat + drop.lat) / 2, lng: (kitchen.lng + drop.lng) / 2 },
+  near: { lat: drop.lat + 0.0006, lng: drop.lng },
+});
+const wait = (min: number) => new Promise((ok) => setTimeout(ok, min * 60_000));
+const minSince = (t: number) => Math.round((Date.now() - t) / 60_000);
+
 /** A failed step with our own plain words. */
 export class Stop extends Error { constructor(public why: string) { super(why); } }
 
@@ -80,6 +95,9 @@ async function main(): Promise<void> {
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "", key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
   const no = refuse(url, key);
   if (no) { console.log(`dry run: ${no}`); process.exit(1); }
+  const pace = paceMinOf(process.env.PACE_MIN) ?? -1;
+  if (pace < 0) { console.log("dry run: refused: PACE_MIN must be a whole number of minutes, 0 to 60"); process.exit(1); }
+  if (pace > 0) console.log(`paced: ${pace} min to cook and ${pace} min to ride, each delivered order`);
   useServer(url, key);
 
   await step("sign in", async () => {
@@ -166,7 +184,9 @@ async function main(): Promise<void> {
   try {
     for (const id of kept.slice(0, DELIVER)) {
       actAs("kitchen");
-      await step("the kitchen cooks an order", async () => { await changeStatus(id, "preparing"); await changeStatus(id, "ready"); ready.push(id); });
+      const cookFrom = Date.now();
+      await step("the kitchen cooks an order", async () => { await changeStatus(id, "preparing"); await wait(pace); await changeStatus(id, "ready"); ready.push(id); });
+      const cooked = minSince(cookFrom);
       actAs("rider");
       await step("the rider gets the order", async () => {
         const mine = await fetchOrders({ column: "rider_id", value: riderId });
@@ -182,6 +202,15 @@ async function main(): Promise<void> {
         if (a.kind !== "ok") throw new Stop(`the kitchen's hand-over was refused (${a.kind})`);
         pickedUp.push(id);
       });
+      const rideFrom = Date.now();
+      if (pace > 0) {
+        await step("the rider rides to the door", async () => {
+          const { half, near } = ridePoints({ lat: k.lat!, lng: k.lng! }, drop);
+          if (!(await sendLocation(half.lat, half.lng))) throw new Stop("the rider's place on the way was not saved");
+          await wait(pace);
+          if (!(await sendLocation(near.lat, near.lng))) throw new Stop("the rider's place at the door was not saved");
+        });
+      }
       await step("the rider says arriving", () => sayArriving(id));
       await step("the rider delivers", async () => {
         if (!dropOn) { await changeStatus(id, "delivered", method); delivered.push(id); return; }
@@ -193,6 +222,7 @@ async function main(): Promise<void> {
         if (a.kind !== "ok") throw new Stop(`the drop code was refused (${a.kind})`);
         delivered.push(id);
       });
+      if (pace > 0) console.log(`paced: cooked ${cooked} min, rode ${minSince(rideFrom)} min`);   // counts only
     }
   } finally {
     console.log([tally("kitchen ready", ready, DELIVER), tally("rider picked up", pickedUp, DELIVER), tally("rider delivered", delivered, DELIVER)].join("\n"));
