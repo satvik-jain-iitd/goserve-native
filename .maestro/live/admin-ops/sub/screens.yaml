@@ -11,6 +11,11 @@ appId: in.goserve.admin
     visible:
       id: "tile-orders"
     timeout: 15000
+# W15: yesterday's brief on top; its read may take a few seconds (optional: no brief day draws nothing new).
+- extendedWaitUntil:
+    visible: "Yesterday ·.*"
+    timeout: 20000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: live-admin-09-numbers
