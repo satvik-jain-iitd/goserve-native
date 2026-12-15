@@ -21,7 +21,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dry-run]')
     runs-on: ubuntu-latest
     # DR-PACE: a paced run waits 2 x pace minutes for each of the 3 delivered orders, so it gets 45 minutes; else 15.
-    timeout-minutes: ${{ (inputs.pace || '0') != '0' && 45 || 15 }}
+    # The workflow is not on main, so it cannot be dispatched: a push whose message holds "[dry-run] [pace:5]" runs at pace 5.
+    timeout-minutes: ${{ ((inputs.pace || '0') != '0' || contains(github.event.head_commit.message, '[pace:5]')) && 45 || 15 }}
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
@@ -59,5 +60,5 @@ jobs:
           E2E_RIDER_PASSWORD: ${{ secrets.E2E_RIDER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-          PACE_MIN: ${{ inputs.pace || '0' }}
+          PACE_MIN: ${{ inputs.pace || (contains(github.event.head_commit.message, '[pace:5]') && '5') || '0' }}
         run: npx tsx packages/api-client/scripts/dry-run.ts
