@@ -100,3 +100,41 @@ test("6-S30: the sample build asks nothing and shows no block", () => {
     api.live = was;
   }
 });
+
+// ---- A3-S16: Pins that look wrong, after Waste today and before the roster ----
+const { doorRowsFrom } = require("./AdminNumbers") as typeof import("./AdminNumbers");
+/** pin (25.617, 85.117); the rider's last fixes about 80 m north of it (as WrongPins.test). */
+const doorRow = (i: number): import("@goserve/brain").DoorRow => {
+  const at = (hms: string) => `2026-12-0${i}T${hms}+05:30`;
+  return { orderId: `c1-o${i}`, customerKey: "c1", pin: { lat: 25.617, lng: 85.117 }, deliveredAt: at("13:05:00"), arrivingAt: null,
+    fixes: ["13:04:40", "13:04:50", "13:05:00"].map((hms) => ({ at: at(hms), lat: 25.61772, lng: 85.117 })) };
+};
+const withDoor = (doorRows?: import("@goserve/brain").DoorRow[] | null) => renderToStaticMarkup(React.createElement(AdminNumbers,
+  { rows: dayNumbers(orders), ...(doorRows !== undefined ? { doorRows } : {}) }));
+
+test("A3-S16: no door rows leaves the screen as it was", () => {
+  assert.equal(withDoor(null), withDoor());
+});
+
+test("A3-S16: door rows show the group after Per kitchen", () => {
+  const h = withDoor([1, 2, 3].map(doorRow));
+  assert.ok(h.indexOf("Pins that look wrong") > h.indexOf("Per kitchen") && h.indexOf("Per kitchen") > 0);
+});
+
+test("A3-S16: the read starts 30 days back", () => {
+  assert.equal(doorRowsFrom(new Date("2026-12-11T00:00:00.000Z")), "2026-11-11T00:00:00.000Z");
+});
+
+test("A3-S16: in a live build the order is Per kitchen, Waste today, Pins that look wrong, then the roster", () => {
+  const api = apiClient as { live: boolean };
+  const was = api.live;
+  try {
+    api.live = true;
+    const h = renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers(orders), waste: null, doorRows: [1, 2, 3].map(doorRow) }));
+    const at = ["Per kitchen", "Waste today", "Pins that look wrong", 'data-testid="roster-by-hour"'].map((w) => h.indexOf(w));
+    assert.ok(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1])), at.join(","));
+    assert.match(h, /\d+ m from the pin · 3 orders/);
+  } finally {
+    api.live = was;
+  }
+});

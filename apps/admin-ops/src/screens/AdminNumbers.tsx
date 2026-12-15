@@ -9,8 +9,12 @@ import { formatRupees } from "@goserve/shared-utils";
 
 const money = (r: number) => formatRupees(Math.round(r * 100));   // the native Order holds rupees
 import { apiClient, liveBrain } from "@goserve/api-client";
-import { istDayOf, type WasteDay } from "@goserve/brain";
+import { istDayOf, type DoorRow, type WasteDay } from "@goserve/brain";
 import { WasteDayBlock } from "../brain/WasteDayBlock";
+import { WrongPins } from "../brain/WrongPins";
+
+/** A3-S16: the door rows a live build reads start 30 days back, as door_rows_keep_days (A3-S03). The app reads the clock; brain never. */
+export const doorRowsFrom = (now: Date): string => new Date(now.getTime() - 30 * 86_400_000).toISOString();
 import { BriefPage } from "../brain/BriefPage";
 import { RosterByHour } from "../brain/RosterByHour";
 
@@ -50,10 +54,12 @@ export interface AdminNumbersProps {
   error?: boolean;
   /** 6-S30: the first kitchen's waste day. Not given: a live build reads it; null: "No counts yet". */
   waste?: WasteDay | null;
+  /** A3-S16: the door rows of the last 30 days. Given: shown as is (null draws nothing); not given: a live build reads them once. */
+  doorRows?: DoorRow[] | null;
   testID?: string;
 }
 
-export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows: given, error: givenError = false, waste: wasteGiven, testID = "admin-numbers" }) => {
+export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows: given, error: givenError = false, waste: wasteGiven, doorRows: doorGiven, testID = "admin-numbers" }) => {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const [read, setRead] = useState<DayNumbers[] | null>(null);
@@ -73,6 +79,11 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
     if (wasteKitchen) liveBrain.readWasteDay(wasteKitchen, istDayOf(new Date().toISOString())).then(setWasteRead, () => setWasteRead(null));
   }, [wasteKitchen]);
   const waste = wasteGiven !== undefined ? wasteGiven : wasteRead;
+  const [doorRead, setDoorRead] = useState<DoorRow[] | null>(null);
+  const doorLive = doorGiven === undefined && apiClient.live;
+  useEffect(() => {
+    if (doorLive) liveBrain.listDoorRows(doorRowsFrom(new Date())).then(setDoorRead, () => setDoorRead(null));
+  }, [doorLive]);
   if (givenError || failed) return <Text style={a.errorNote as TextStyle} accessibilityRole="alert">Could not load the numbers. Try again.</Text>;
   if (!rows) return <View style={a.pad as ViewStyle} testID={testID}><Text style={a.metaText as TextStyle}>Loading the numbers</Text></View>;
 
@@ -101,6 +112,7 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
         ))}
       </View>
       {waste !== undefined && <WasteDayBlock day={waste} />}
+      <WrongPins rows={doorGiven !== undefined ? doorGiven : doorRead} />
       {/* W16: the roster by hour (A4-S17) as a group at the end, QA's pick 12 Dec. Live only, as W15. */}
       {apiClient.live && <RosterByHour />}
     </ScrollView>
