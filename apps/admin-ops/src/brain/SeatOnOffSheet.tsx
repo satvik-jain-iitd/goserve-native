@@ -23,6 +23,10 @@ export async function seatPress(which: "on" | "off", seat: Seat, gate: SeatGate,
   return seatSavedMessage(result);
 }
 
+/** W17B: the sheet's props from a seat gate read (liveBrain.readSeatGate). No read: no sheet. */
+export const seatSheetPropsOf = (read: { seat: Seat; gate: SeatGate } | null, onSave: OnSave, onClose: () => void): SeatSheetProps | undefined =>
+  read ? { seat: read.seat, gate: read.gate, onSave, onClose } : undefined;
+
 export interface SeatSheetProps {
   seat: Seat;
   gate: SeatGate;

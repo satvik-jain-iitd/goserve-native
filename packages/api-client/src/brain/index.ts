@@ -44,6 +44,7 @@ export * from "./readPackPhotos";
 export * from "./readyTimeHistory";
 export * from "./readyTimeScore";
 export * from "./readSeats";
+export * from "./seatGateRead";
 export * from "./riderOnlineLines";
 export * from "./riskCheck";
 export * from "./riskEnds";

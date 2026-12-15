@@ -75,3 +75,25 @@ test("the Decisions screen: left out, nothing changes; given, the sheet is added
   assert.ok(after.includes(part), "the sheet is drawn whole");
   assert.equal(after.replace(part, ""), before, "every other part is the same");
 });
+
+// ---- W17B: the live sheet from a seat gate read ----
+import { seatSheetPropsOf } from "./SeatOnOffSheet";
+import { seatSheetOf } from "./seatSheet";
+test("W17B: no read, no sheet; few lines: the reason and no Turn on; a seat that is not off shows Turn off", () => {
+  const onSave = async () => ({ ok: true });
+  assert.equal(seatSheetPropsOf(null, onSave, () => {}), undefined);
+  const seat = { kind: "ready_time", kitchenId: "k1", mode: "shadow", adviser: "fake@1", dailyCap: 0, by: "system", at: "" } as const;
+  const props = seatSheetPropsOf({ seat, gate: { pass: false, why: ["Only 3 judged decisions. It needs 200."] } }, onSave, () => {})!;
+  const show = seatSheetOf(props.gate, props.seat);
+  assert.deepEqual(show, { reasons: ["Only 3 judged decisions. It needs 200."], showTurnOn: false, showTurnOff: true });
+  assert.equal(props.onSave, onSave);
+});
+
+test("W17B: a tap on a seat row asks for that seat; with no onSeat the rows are plain, as before", () => {
+  const rows = [{ kind: "ready_time" as const, label: "Ready time", words: "Rules decide. No model is watching yet." }];
+  const picked: string[] = [];
+  const s = stage(<AdminDecisions seats={rows} onSeat={(k) => picked.push(k)} />);
+  s.press("seat-ready_time");
+  assert.deepEqual(picked, ["ready_time"]);
+  assert.ok(!stage(<AdminDecisions seats={rows} />).order().includes("seat-ready_time"), "no onSeat: not a button");
+});

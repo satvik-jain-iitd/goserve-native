@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Order } from "@goserve/domain-models";
-import type { RiskChose, StopLine } from "@goserve/brain";
-import { apiClient } from "@goserve/api-client";
+import { istDayOf, type DecisionKind, type RiskChose, type StopLine } from "@goserve/brain";
+import { apiClient, liveBrain } from "@goserve/api-client";
+import { seatSheetPropsOf, type SeatSheetProps } from "../brain/SeatOnOffSheet";
 import { kitchenSeats, orderRisk, orderStopLine, saveStopFix } from "../brain/liveReads";
 import type { SeatWordsRow } from "../brain/seatWords";
 import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@goserve/ui-components";
@@ -113,13 +114,21 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   // W14: the seats of the first kitchen, read live when Decisions opens. ponytail: first kitchen only, as the Orders tab names it; a kitchen pick when there are more.
   const seatKitchen = readCity().kitchens[0]?.id;
   const [seats, setSeats] = useState<SeatWordsRow[] | undefined>();
+  const [seatTick, setSeatTick] = useState(0);
   useEffect(() => {
     setSeats(undefined);
     if (setView !== "rules") return;
     let on = true;
     void kitchenSeats(seatKitchen, apiClient.live).then((r) => { if (on) setSeats(r); });
     return () => { on = false; };
-  }, [setView, seatKitchen]);
+  }, [setView, seatKitchen, seatTick]);
+  // W17B: live only. A tap on a seat row reads its scorecard and gate; no answer opens no sheet. After a save the seats are read again.
+  const [seatSheet, setSeatSheet] = useState<SeatSheetProps | undefined>();
+  const onSeat = apiClient.live && seatKitchen ? (kind: DecisionKind) => {
+    void liveBrain.readSeatGate(seatKitchen, kind, istDayOf(new Date().toISOString())).then((r) => setSeatSheet(seatSheetPropsOf(r,
+      async (s) => { const res = await liveBrain.saveSeat(s); setSeatTick((t) => t + 1); return res; },
+      () => setSeatSheet(undefined))));
+  } : undefined;
   const kitchens = readCity().kitchens;
 
   const n = cityCount(kitchens);
@@ -133,7 +142,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   if (tab === "city" && cityView.kind !== "list") return <View style={a.screen as ViewStyle} testID={testID}><AdminCity view={cityView} onView={setCityView} by={gate?.email ?? null} start={cityStart} /></View>;
   // An inner Settings screen sits over the tabs with a Back button.
   const inner = tab === "settings" && setView
-    ? { title: settingsTitle(setView), body: settingsInner(setView, simProps, { seats }), back: () => setSetView(null), label: "Back to settings" }
+    ? { title: settingsTitle(setView), body: settingsInner(setView, simProps, { seats, seatSheet, onSeat }), back: () => setSetView(null), label: "Back to settings" }
     : null;
   if (inner) {
     return (

@@ -15,9 +15,11 @@ export interface AdminDecisionsProps {
   seats?: SeatWordsRow[] | null;
   /** F4-S22: the turn-on and turn-off sheet for one seat, open while given. Left out: no sheet. */
   seatSheet?: SeatSheetProps;
+  /** W17B: a tap on a seat row (live builds). Left out: the rows are plain, as before. */
+  onSeat?: (kind: import("@goserve/brain").DecisionKind) => void;
 }
 
-export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions", seats, seatSheet }) => {
+export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-decisions", seats, seatSheet, onSeat }) => {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const c = tokens.color;
@@ -36,7 +38,7 @@ export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-
           </View>
         </View>
       </View>
-      {seats ? <SeatRows rows={seats} /> : null}
+      {seats ? <SeatRows rows={seats} onPick={onSeat} /> : null}
       {seatSheet ? <SeatSheet {...seatSheet} /> : null}
     </ScrollView>
   );
