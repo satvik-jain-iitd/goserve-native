@@ -10,6 +10,7 @@ import { formatRupees } from "@goserve/shared-utils";
 const money = (r: number) => formatRupees(Math.round(r * 100));   // the native Order holds rupees
 import { apiClient } from "@goserve/api-client";
 import { BriefPage } from "../brain/BriefPage";
+import { RosterByHour } from "../brain/RosterByHour";
 
 export interface DayNumbers {
   kitchen_id: string;
@@ -88,6 +89,8 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
           </View>
         ))}
       </View>
+      {/* W16: the roster by hour (A4-S17) as a group at the end, QA's pick 12 Dec. Live only, as W15. */}
+      {apiClient.live && <RosterByHour />}
     </ScrollView>
   );
 };

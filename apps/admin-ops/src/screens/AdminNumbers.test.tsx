@@ -49,3 +49,19 @@ test("W15: a live build puts the brief block on top of the Numbers page; a parit
     api.live = was;
   }
 });
+
+test("W16: a live build puts the roster group after Per kitchen; a parity build draws no roster", () => {
+  const draw = () => renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers(orders) }));
+  const api = apiClient as { live: boolean };
+  const was = api.live;
+  try {
+    api.live = true;
+    const live = draw();
+    assert.ok(live.includes('data-testid="roster-by-hour"'), "live has the roster");
+    assert.ok(live.indexOf('data-testid="roster-by-hour"') > live.indexOf('aria-label="Per kitchen"'), "the roster comes after Per kitchen");
+    api.live = false;
+    assert.ok(!draw().includes("roster-by-hour"), "parity has no roster");
+  } finally {
+    api.live = was;
+  }
+});
