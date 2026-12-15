@@ -8,6 +8,7 @@ import {
 } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { rs } from "@goserve/shared-utils";
+import { costPaiseOf, costTextOf } from "../brain/dishCostText";
 
 export interface DishRow { id: string; name: string; price_paise: number; category?: string | null; veg?: boolean; available?: boolean; image_url?: string | null }
 export interface DishChange { name?: string; price_paise?: number; category?: string | null; veg?: boolean; available?: boolean }
@@ -17,6 +18,9 @@ export interface AdminMenuProps {
   onAdd?: () => void;
   onSave?: (id: string, change: DishChange) => string | null | void;
   onDelete?: (id: string) => string | null | void;
+  /** 6-S27: each dish's cost in paise (null: not set yet). Left out (the cost read gave null): no cost field. */
+  costs?: Record<string, number | null>;
+  onSaveCost?: (id: string, paise: number) => string | null | void;
   /** A preview or a test: the dish whose sheet is open at the start. */
   startEditing?: string;
   testID?: string;
@@ -58,7 +62,7 @@ export const menuLayout = ({ color, size, shadow }: InkTokens) =>
     half: { flex: 1, paddingHorizontal: 12 },
   }) as const;
 
-export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, startEditing, testID = "admin-menu" }) => {
+export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd, onSave, onDelete, costs, onSaveCost, startEditing, testID = "admin-menu" }) => {
   const { tokens } = useInk();
   const a = adminLayout(tokens);
   const m = menuLayout(tokens);
@@ -89,18 +93,46 @@ export const AdminMenu: React.FC<AdminMenuProps> = ({ dishes, kitchenName, onAdd
       <View style={{ paddingVertical: 12, alignItems: "flex-start" }}>
         <Pressable style={[m.fileBtn as ViewStyle, { minHeight: 44 }]} onPress={onAdd} accessibilityRole="button" testID="add-dish-open"><Text style={m.fileText as TextStyle}>+ Add a dish</Text></Pressable>
       </View>
-      {editing && <DishSheet dish={editing} kitchenName={kitchenName} onClose={() => setEditing(null)} onSave={onSave} onDelete={onDelete} />}
+      {editing && <DishSheet dish={editing} kitchenName={kitchenName} onClose={() => setEditing(null)} onSave={onSave} onDelete={onDelete} cost={costs ? { paise: costs[editing.id] ?? null } : undefined} onSaveCost={onSaveCost} />}
     </View>
   );
 };
 
-export function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { dish: DishRow; kitchenName?: string; onClose: () => void; onSave?: AdminMenuProps["onSave"]; onDelete?: AdminMenuProps["onDelete"] }) {
+export type DishFields = { name: string; price: string; category: string; veg: boolean; inStock: boolean; cost: string };
+
+/** The Save tap without the screen: the dish change, and the cost to save (null: none), or the line to show. Nothing is saved on an error. */
+export function dishSaveOf(dish: DishRow, f: DishFields, cost?: { paise: number | null }): { error: string } | { change: DishChange; costPaise: number | null } {
+  const paise = toPaise(f.price);
+  const rule = dishProblem({ name: f.name, price: f.price, category: f.category });
+  if (rule || paise === null) return { error: rule ?? "Type the price in rupees, for example 220 or 220.50." };
+  let costPaise: number | null = null;
+  // 6-S27: the cost text is read only when the field is shown, is not empty and was changed.
+  if (cost && f.cost.trim() !== "" && f.cost.trim() !== (cost.paise != null ? costTextOf(cost.paise) : "")) {
+    const c = costPaiseOf(f.cost);
+    if ("error" in c) return { error: c.error };
+    costPaise = c.paise;
+  }
+  const change: DishChange = {};
+  if (f.name.trim() !== dish.name) change.name = f.name.trim();
+  if (paise !== dish.price_paise) change.price_paise = paise;
+  if (f.category.trim() !== (dish.category ?? "")) change.category = f.category.trim() || null;
+  if (f.veg !== (dish.veg !== false)) change.veg = f.veg;
+  if (f.inStock !== (dish.available !== false)) change.available = f.inStock;
+  return { change, costPaise };
+}
+
+export function DishSheet({ dish, kitchenName, onClose, onSave, onDelete, cost: costIn, onSaveCost }: {
+  dish: DishRow; kitchenName?: string; onClose: () => void; onSave?: AdminMenuProps["onSave"]; onDelete?: AdminMenuProps["onDelete"];
+  /** 6-S27: left out, no cost field and the sheet is as before. */
+  cost?: { paise: number | null }; onSaveCost?: AdminMenuProps["onSaveCost"];
+}) {
   const { tokens } = useInk();
   const m = menuLayout(tokens);
   const dl = dangerLayout(tokens);
   const [name, setName] = useState(dish.name);
   const [price, setPrice] = useState(String(dish.price_paise / 100));
   const [category, setCategory] = useState(dish.category ?? "");
+  const [cost, setCost] = useState(costIn?.paise != null ? costTextOf(costIn.paise) : "");
   const [veg, setVeg] = useState(dish.veg !== false);
   const [inStock, setInStock] = useState(dish.available !== false);
   const [error, setError] = useState<string | null>(null);
@@ -108,17 +140,12 @@ export function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { di
   const [word, setWord] = useState("");
 
   const save = () => {
-    const paise = toPaise(price);
-    const rule = dishProblem({ name, price, category });
-    if (rule || paise === null) return setError(rule ?? "Type the price in rupees, for example 220 or 220.50.");
-    const c: DishChange = {};
-    if (name.trim() !== dish.name) c.name = name.trim();
-    if (paise !== dish.price_paise) c.price_paise = paise;
-    if (category.trim() !== (dish.category ?? "")) c.category = category.trim() || null;
-    if (veg !== (dish.veg !== false)) c.veg = veg;
-    if (inStock !== (dish.available !== false)) c.available = inStock;
-    const failed = Object.keys(c).length ? onSave?.(dish.id, c) : null;
+    const r = dishSaveOf(dish, { name, price, category, veg, inStock, cost }, costIn);
+    if ("error" in r) return setError(r.error);
+    const failed = Object.keys(r.change).length ? onSave?.(dish.id, r.change) : null;
     if (failed) return setError(failed);
+    const costFailed = r.costPaise !== null ? onSaveCost?.(dish.id, r.costPaise) : null;
+    if (costFailed) return setError(costFailed);
     onClose();
   };
 
@@ -138,10 +165,20 @@ export function DishSheet({ dish, kitchenName, onClose, onSave, onDelete }: { di
         <Pressable style={m.fileBtn as ViewStyle} onPress={() => setError("Photos are added from the web admin for now.")} accessibilityRole="button"><Text style={m.fileText as TextStyle}>Change photo</Text></Pressable>
       </View>
       <InkSheetField label="Dish name" value={name} onChangeText={setName} />
-      <View style={dl.two as ViewStyle}>
-        <View style={dl.twoPart as ViewStyle}><InkSheetField label="Price (Rs)" mono keyboardType="decimal-pad" value={price} onChangeText={setPrice} /></View>
-        <View style={dl.twoPart as ViewStyle}><InkSheetField label="Category" value={category} onChangeText={setCategory} /></View>
-      </View>
+      {costIn ? (   // 6-S27 frame B (owner, 15 Dec): Price and Cost to make share the row; Category goes full width under it
+        <>
+          <View style={dl.two as ViewStyle}>
+            <View style={dl.twoPart as ViewStyle}><InkSheetField label="Price (Rs)" mono keyboardType="decimal-pad" value={price} onChangeText={setPrice} /></View>
+            <View style={dl.twoPart as ViewStyle}><InkSheetField label="Cost to make (Rs)" mono keyboardType="decimal-pad" value={cost} onChangeText={(t) => { setCost(t); setError(null); }} /></View>
+          </View>
+          <InkSheetField label="Category" value={category} onChangeText={setCategory} />
+        </>
+      ) : (
+        <View style={dl.two as ViewStyle}>
+          <View style={dl.twoPart as ViewStyle}><InkSheetField label="Price (Rs)" mono keyboardType="decimal-pad" value={price} onChangeText={setPrice} /></View>
+          <View style={dl.twoPart as ViewStyle}><InkSheetField label="Category" value={category} onChangeText={setCategory} /></View>
+        </View>
+      )}
       <View style={m.switchRow as ViewStyle}><Text style={m.switchWord as TextStyle}>Veg</Text><InkSwitch label="Veg" value={veg} onValueChange={setVeg} /></View>
       <View style={m.switchRow as ViewStyle}><Text style={m.switchWord as TextStyle}>In stock</Text><InkSwitch label="In stock" value={inStock} onValueChange={setInStock} /></View>
       {error && <Text accessibilityRole="alert" style={dl.error as TextStyle}>{error}</Text>}
