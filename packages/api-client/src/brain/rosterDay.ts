@@ -50,7 +50,8 @@ export async function readRosterDay(day: IstDay, now: IsoTime, c: Pick<SupabaseC
     const verdicts: Record<SlotKey, string> = {};
     for (const r of roster) {
       const row = ledger.rows.find((l) => l.slot === r.seen.slot);
-      if (row) verdicts[r.seen.slot] = scoreRosterSlot(row, ROSTER_PARAMS).verdict;
+      // W19: the verdict is hindsight (the orders that really came), so it shows only once the hour has ended.
+      if (row && Date.parse(slotOf(r.seen.slot).to) <= Date.parse(now)) verdicts[r.seen.slot] = scoreRosterSlot(row, ROSTER_PARAMS).verdict;
     }
     const n = riderLedgerDayNumber(ledger);
     return { day, roster, ledger, verdicts, dayNumber: n.value, notes: n.notes };

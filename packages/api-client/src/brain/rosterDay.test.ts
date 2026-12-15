@@ -62,3 +62,14 @@ test("W18: a busy hour gets more than the floor; a quiet hour keeps the floor; a
   const full = await readRosterDay(DAY, NOW, fakeDb({ kitchens: KITCHENS, state_changes: { data: LINES }, orders: { data: cap }, order_events: { data: EVENTS } }).client);
   assert.ok(full?.roster.every((r) => r.decision.chose.basis === "no forecast" && r.decision.chose.riders === 1), "a full page is no answer: the floor");
 });
+
+test("W19: a verdict shows only for an hour that has ended", async () => {
+  const v = await readRosterDay(DAY, `${DAY}T13:30:00+05:30`, full().client);
+  assert.equal(v?.verdicts?.[`${DAY}T11`], "right", "a past hour keeps its verdict");
+  assert.ok(`${DAY}T12` in (v?.verdicts ?? {}), "the hour that just ended keeps its verdict");
+  assert.equal(v?.verdicts?.[`${DAY}T13`], undefined, "the current hour has no verdict");
+  assert.equal(v?.verdicts?.[`${DAY}T14`], undefined, "a later hour has no verdict");
+  const at2 = await readRosterDay(DAY, `${DAY}T14:00:00+05:30`, full().client);
+  assert.equal(at2?.verdicts?.[`${DAY}T13`], "short by 1.5", "an hour ended at exactly now keeps its short-by verdict");
+  assert.equal(at2?.verdicts?.[`${DAY}T14`], undefined);
+});
