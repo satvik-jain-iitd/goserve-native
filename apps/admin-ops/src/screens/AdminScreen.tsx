@@ -11,7 +11,7 @@ import { InkIcon, InkStatusBar, InkTabs, pageTop, useInk, type InkTab } from "@g
 import { adminLayout } from "./adminLayout";
 import { AdminOrders } from "./AdminOrders";
 import { AdminCity, type CityView } from "./AdminCity";
-import { readCity, cityCount } from "../lib/city";
+import { readCity, cityCount, loadCityLive } from "../lib/city";
 import { AdminNumbers, dayNumbers } from "./AdminNumbers";
 import { AdminSim } from "./AdminSim";
 import { AdminGateState } from "./AdminGate";
@@ -31,6 +31,10 @@ const SAMPLE_CHECKS = [
 ];
 
 /** The inner Settings screen, as web SettingsInner; Ops and Health added here so the native app reaches them. */
+/** The kitchen whose seats Decisions reads. A live build has none until the city came from the server. */
+export const seatKitchenOf = (live: boolean, cityLoaded: boolean, kitchens: readonly { id: string }[]): string | undefined =>
+  live && !cityLoaded ? undefined : kitchens[0]?.id;
+
 export function settingsInner(view: SettingsView, simProps?: React.ComponentProps<typeof AdminSim>, decisions?: AdminDecisionsProps): React.ReactNode {
   switch (view) {
     case "rules": return <AdminDecisions {...decisions} />;
@@ -111,8 +115,13 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     void orderStopLine(shown, apiClient.live).then((l) => { if (on) setStopLine(l); });
     return () => { on = false; };
   }, [shown]);
+  // A live build loads the city from the server once. Until then readCity() is the sample city ("kitchen-1"), which the
+  // server refuses as a kitchen id: the seats were read for it and never shown (W17B follow-up). The load also redraws
+  // the tabs that read the city (Numbers' Kitchens open), which showed the sample until City was opened.
+  const [cityLoaded, setCityLoaded] = useState(false);
+  useEffect(() => { if (apiClient.live) void loadCityLive().then((line) => setCityLoaded(line === null)); }, []);
   // W14: the seats of the first kitchen, read live when Decisions opens. ponytail: first kitchen only, as the Orders tab names it; a kitchen pick when there are more.
-  const seatKitchen = readCity().kitchens[0]?.id;
+  const seatKitchen = seatKitchenOf(apiClient.live, cityLoaded, readCity().kitchens);
   const [seats, setSeats] = useState<SeatWordsRow[] | undefined>();
   const [seatTick, setSeatTick] = useState(0);
   useEffect(() => {

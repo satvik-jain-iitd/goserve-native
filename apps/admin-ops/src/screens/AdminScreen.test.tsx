@@ -77,3 +77,16 @@ test("W14: settingsInner hands the read seats to Decisions; none given keeps the
   assert.ok(draw([{ kind: "risk", label: "Risk", words: "The rule decides." }]).includes("seat-risk"));
   assert.ok(!draw().includes("seat-rows") && draw().includes("engine-rules"));
 });
+
+// W17B follow-up: a live build read the seats of the sample city's "kitchen-1" (readCity() before any load), which the server refuses.
+test("seat kitchen: a live build waits for the city from the server; the sample kitchen is never asked for", async () => {
+  const { seatKitchenOf } = await import("./AdminScreen");
+  const { readCity } = await import("../lib/city");
+  const sample = readCity().kitchens;
+  assert.equal(sample[0]?.id, "kitchen-1", "the sample city is what readCity gives before a load");
+  assert.equal(seatKitchenOf(true, false, sample), undefined, "live, city not loaded yet: no seat read");
+  assert.equal(seatKitchenOf(true, true, [{ id: "eb06af37-2083-4baf-b039-98839074ed83" }]), "eb06af37-2083-4baf-b039-98839074ed83");
+  assert.equal(seatKitchenOf(false, false, sample), "kitchen-1", "picture builds keep the sample city");
+  const src = require("fs").readFileSync(require("path").join(__dirname, "AdminScreen.tsx"), "utf8") as string;
+  assert.match(src, /loadCityLive\(\)/, "AdminScreen loads the city itself");
+});
