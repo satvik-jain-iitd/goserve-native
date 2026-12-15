@@ -92,3 +92,32 @@ test("Inner views: the title and where Back goes", () => {
   assert.deepEqual(cityBack({ kind: "add" }), { kind: "list" });
   assert.ok(html({ kind: "adddish", id: "kitchen-1" }).includes("Add dish"));
 });
+
+// ---- 6-S28: the dish editor reads and saves the cost ----
+const { menuCostsOf, saveCostThen } = require("./AdminCity") as typeof import("./AdminCity");
+const COSTS = [
+  { dishId: "d-dal", costPaise: 3800, fromDay: "2026-12-01", savedAt: "2026-12-01T06:00:00Z" },
+  { dishId: "d-dal", costPaise: 4200, fromDay: "2026-12-05", savedAt: "2026-12-05T06:00:00Z" },
+];
+
+test("6-S28: the menu gets today's cost of each dish", () => {
+  assert.deepEqual(menuCostsOf(COSTS, ["d-dal", "d-rice"], "2026-12-03"), { "d-dal": 3800, "d-rice": null });
+});
+
+test("6-S28: a saved cost starts today and is read again", async () => {
+  const saved: unknown[] = [];
+  let reads = 0, rows: unknown = null, line: string | null = "old";
+  await saveCostThen("d-dal", 4200, "2026-12-05", async (c) => (saved.push(c), true), async () => (reads++, COSTS), (r) => (rows = r), (l) => (line = l));
+  assert.deepEqual(saved, [{ dishId: "d-dal", costPaise: 4200, fromDay: "2026-12-05" }]);
+  assert.equal(reads, 1, "the costs are read again");
+  assert.deepEqual([rows, line], [COSTS, null]);
+  for (const answer of [null, { error: "The cost must be more than 0." }]) {
+    let shown: string | null = null;
+    await saveCostThen("d-dal", 4200, "2026-12-05", async () => answer, async () => COSTS, () => {}, (l) => (shown = l));
+    assert.equal(shown, answer ? "The cost must be more than 0." : "Could not save the cost. Try again.");
+  }
+});
+
+test("6-S28: no table, no field", () => {
+  assert.equal(menuCostsOf(null, ["d-dal"], "2026-12-03"), undefined);
+});

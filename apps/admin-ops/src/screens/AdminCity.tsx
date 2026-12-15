@@ -12,6 +12,8 @@ import {
 import { adminLayout } from "./adminLayout";
 import { KitchenLocation } from "./KitchenLocation";
 import { AdminMenu, AddDish } from "./AdminMenu";
+import { apiClient, liveBrain } from "@goserve/api-client";
+import { dishCostOn, istDayOf, type DishCost, type IstDay } from "@goserve/brain";
 import {
   readCity, addKitchen, setKitchenDetails, setKitchenLocation, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
   dishesOf, saveDish, listenCity, loadCityLive, loadDishesLive, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
@@ -32,7 +34,26 @@ export interface AdminCityProps {
   /** A tap on a kitchen's Location row (web opens the pin map there). */
   /** A preview or a test: the Edit details or Remove sheet open, or the Add a kitchen form filled. */
   start?: { editing?: boolean; removing?: boolean; dishOpen?: string; form?: KitchenForm; loc?: Loc | null; locWords?: string | null };
+  /** 6-S28: the dish costs (default liveBrain.readDishCosts; read only in a live build or when given), their save, and the India day. */
+  readCosts?: () => Promise<DishCost[] | null>;
+  saveCost?: (c: { dishId: string; costPaise: number; fromDay: IstDay }) => Promise<unknown>;
+  today?: IstDay;
   testID?: string;
+}
+
+/** 6-S28: each dish's cost on `today` (dishCostOn, 6-S04). No rows (the read gave null): undefined, so the editor has no cost field. */
+export const menuCostsOf = (rows: DishCost[] | null, dishIds: readonly string[], today: IstDay): Record<string, number | null> | undefined =>
+  rows ? Object.fromEntries(dishIds.map((id) => [id, dishCostOn(rows, id, today)])) : undefined;
+
+/** 6-S28: save the cost from today, then read the costs again. A null or { error } answer shows the error line. */
+export async function saveCostThen(
+  dishId: string, costPaise: number, today: IstDay, save: NonNullable<AdminCityProps["saveCost"]>, read: NonNullable<AdminCityProps["readCosts"]>,
+  setRows: (r: DishCost[] | null) => void, setLine: (l: string | null) => void,
+): Promise<void> {
+  const r = await save({ dishId, costPaise, fromDay: today }).catch(() => null);   // saveDishCost: true, { error } or null
+  if (r !== true) return setLine((r as { error?: string } | null)?.error ?? "Could not save the cost. Try again.");
+  setLine(null);
+  setRows(await read().catch(() => null));
 }
 
 const EMPTY: KitchenForm = { name: "", address: "", city: "", phone: "", pins: "", opensAt: "", closesAt: "" };
@@ -86,7 +107,7 @@ export const cityLayout = ({ color, size }: InkTokens) =>
     inviteLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   }) as const;
 
-export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, start, testID = "admin-city" }) => {
+export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, start, readCosts, saveCost = liveBrain.saveDishCost, today = istDayOf(new Date().toISOString()), testID = "admin-city" }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const a = adminLayout(tokens);
@@ -104,6 +125,10 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuOf = view.kind === "kitchen" ? view.id : null;
   useEffect(() => { if (menuOf) void loadDishesLive(menuOf); }, [menuOf]);
+  // 6-S28: the costs are read once when a kitchen opens, only in a live build (as W15) or when a read is given. Parity builds: no field.
+  const costRead = readCosts ?? (apiClient.live ? liveBrain.readDishCosts : null);
+  const [costRows, setCostRows] = useState<DishCost[] | null>(null);
+  useEffect(() => { if (menuOf && costRead) void costRead().then(setCostRows, () => setCostRows(null)); }, [menuOf]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [form, setForm] = useState<KitchenForm>(start?.form ?? EMPTY);
   const [formLoc, setFormLoc] = useState<Loc | null>(start?.loc ?? null);
   const [who, setWho] = useState<{ email: string; kind: PersonKind; kitchen: string }>({ email: "", kind: "kitchen", kitchen: "" });
@@ -309,7 +334,9 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
             {invitesOf(k.id).map(inviteRow)}
           </View>
           <AdminMenu dishes={dishesOf(k.id)} kitchenName={k.name} startEditing={start?.dishOpen} onAdd={() => go({ kind: "adddish", id: k.id })}
-            onSave={(id, change) => { saveDish(k.id, id, change); again(); }} onDelete={(id) => { deleteDish(k.id, id); again(); }} />
+            onSave={(id, change) => { saveDish(k.id, id, change); again(); }} onDelete={(id) => { deleteDish(k.id, id); again(); }}
+            costs={costRead ? menuCostsOf(costRows, dishesOf(k.id).map((d) => d.id), today) : undefined}
+            onSaveCost={costRead ? (id, paise) => { void saveCostThen(id, paise, today, saveCost, costRead, setCostRows, setError); } : undefined} />
           {k.active && (
             <View style={a.group as ViewStyle} accessibilityLabel="Leaving GoServe">
               {groupHead("Leaving GoServe", "Asks twice")}
