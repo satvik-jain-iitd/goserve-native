@@ -44,3 +44,21 @@ test("kitchen data and an error together is no answer", async () => {
   const q = { select: () => q, then: (ok: (r: unknown) => unknown) => Promise.resolve({ data: KITCHENS.data, error: { message: "x" } }).then(ok) };
   assert.equal(await readRosterDay(DAY, NOW, { from: () => q } as never), null);
 });
+
+// W18: 12 Dec is a Saturday; the four Saturdays before are 14, 21, 28 Nov and 5 Dec.
+test("W18: a busy hour gets more than the floor; a quiet hour keeps the floor; a failed read gives the floor", async () => {
+  const past = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"].flatMap((d) => [
+    ...Array.from({ length: 10 }, (_, i) => ({ id: `${d}-b${i}`, kitchen_id: "k1", created_at: new Date(`${d}T13:10:00+05:30`).toISOString() })),
+    { id: `${d}-q`, kitchen_id: "k1", created_at: new Date(`${d}T12:10:00+05:30`).toISOString() },
+  ]);
+  const db = fakeDb({ kitchens: KITCHENS, state_changes: { data: LINES }, orders: { data: [...ORDERS.map((o) => ({ ...o, kitchen_id: "k1" })), ...past] }, order_events: { data: EVENTS } });
+  const riders = (v: Awaited<ReturnType<typeof readRosterDay>>, h: string) => v?.roster.find((r) => r.seen.slot === `${DAY}T${h}`)?.decision.chose;
+  const v = await readRosterDay(DAY, NOW, db.client);
+  assert.equal(riders(v, "13")?.basis, "forecast");
+  assert.ok((riders(v, "13")?.riders ?? 0) > 1, "busy hour is above the floor");
+  assert.deepEqual([riders(v, "12")?.basis, riders(v, "12")?.riders], ["forecast", 1], "quiet hour keeps the floor");
+  assert.equal(riders(v, "11")?.basis, "no forecast", "an hour with no past orders has no forecast");
+  const cap = Array.from({ length: 1000 }, (_, i) => ({ id: `c${i}`, kitchen_id: "k1", created_at: new Date(`2026-12-05T13:10:00+05:30`).toISOString() }));
+  const full = await readRosterDay(DAY, NOW, fakeDb({ kitchens: KITCHENS, state_changes: { data: LINES }, orders: { data: cap }, order_events: { data: EVENTS } }).client);
+  assert.ok(full?.roster.every((r) => r.decision.chose.basis === "no forecast" && r.decision.chose.riders === 1), "a full page is no answer: the floor");
+});
