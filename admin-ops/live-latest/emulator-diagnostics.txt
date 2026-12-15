@@ -1,14 +1,14 @@
 --- disk
 /dev/root       145G   54G   91G  38% /
 --- memory
-Mem:           15983        1059        5399          52        9920       14923
+Mem:           15983        1068        5345          52        9966       14914
 --- kvm
-crw-rw-rw- 1 root kvm 10, 232 Dec 15 20:08 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 15 20:33 /dev/kvm
 runner adm users docker systemd-journal
 --- apk
--rw-r--r-- 1 runner runner 29333052 Dec 15 20:00 app-release.apk
-drwxr-xr-x 4 runner runner     4096 Dec 15 20:00 baselineProfiles
--rw-r--r-- 1 runner runner      706 Dec 15 20:00 output-metadata.json
+-rw-r--r-- 1 runner runner 29333564 Dec 15 20:27 app-release.apk
+drwxr-xr-x 4 runner runner     4096 Dec 15 20:27 baselineProfiles
+-rw-r--r-- 1 runner runner      706 Dec 15 20:27 output-metadata.json
 --- sdk folders
 build-tools cmake cmdline-tools emulator extras licenses ndk packages-list.txt platform-tools platforms system-images 
 --- emulator
@@ -33,6 +33,7 @@ hw.lcd.transparent=false
 hw.lcd.vsync=60
 --- adb
 List of devices attached
+emulator-5554	offline
 
 --- maestro
 /home/runner/.maestro/bin/maestro

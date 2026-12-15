@@ -1,28 +1,26 @@
 
 Waiting for flows to complete...
-[Failed] 01-start (2m 38s) (No visible element found: id: seat-ready_time)
+[Passed] 01-start (2m 39s)
 
-1/1 Flow Failed
+1/1 Flow Passed in 2m 39s
 
-MAESTRO FAILED
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/screenshots/step-019-runFlow.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/screenshots/step-147-scrollUntilVisible-seat-ready_time.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-01-start.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-09-numbers.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-09a-waste.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-09b-roster.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-09c-roster-evening.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-09d-pins.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-10-settings.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-11-settings-you.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-fees.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-handover.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-health.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-login.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-offers.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-ops.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-pay.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-rider.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-rules.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_200513/01-start/takeScreenshot/live-admin-settings-sim.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-01-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-09-numbers.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-09a-waste.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-09b-roster.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-09c-roster-evening.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-09d-pins.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-10-settings.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-11-settings-you.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-12-seat-sheet.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-fees.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-handover.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-health.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-login.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-offers.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-ops.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-pay.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-rider.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-rules.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-15_203014/01-start/takeScreenshot/live-admin-settings-sim.png
