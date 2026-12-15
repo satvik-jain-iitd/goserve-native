@@ -29,3 +29,7 @@ appId: in.goserve.customer
     when:
       true: ${E2E_ON == '1'}
     file: sub/order.yaml
+- runFlow:
+    when:
+      true: ${E2E_ON == '1'}
+    file: sub/rate.yaml

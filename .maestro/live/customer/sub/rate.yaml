@@ -1,0 +1,25 @@
+# Epic 11 proof (11-S17): a delivered order of the test customer opens from History and shows "How was each dish?".
+# One thumb tap saves a dish_thumbs row on the test server (an upsert: a second run keeps one row). Order 03a9d6c1 is a
+# delivered order of the test customer (12 Dec); QA reads the row after the run.
+appId: in.goserve.customer
+---
+- tapOn: "History"
+- scrollUntilVisible:
+    element:
+      id: "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500"
+    timeout: 30000
+- tapOn:
+    id: "order-open-03a9d6c1-d621-44d6-a28d-a0e58c1fc500"
+- scrollUntilVisible:
+    element:
+      id: "dish-thumbs"
+    timeout: 30000
+- takeScreenshot: live-12-rate
+- tapOn:
+    id: "thumb-.*-up"
+- extendedWaitUntil:
+    visible:
+      id: "thumb-.*-up"
+      selected: true
+    timeout: 15000
+- takeScreenshot: live-13-thumb
