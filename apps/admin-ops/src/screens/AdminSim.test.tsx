@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AdminSim, memorySim, countsLine, groupLine, tickLine } from "./AdminSim";
+import { AdminSim, memorySim, countsLine, groupLine, tickLine, SIM_NOT_CONNECTED } from "./AdminSim";
 
 test("AdminSim: web words, two groups and Start over", () => {
   const html = renderToStaticMarkup(React.createElement(AdminSim, { initial: { ok: true, enabled: false, kitchens: 10, kitchens_real: 2, riders: 40, riders_real: 3, riders_online: 28, dishes: 120 } }));
@@ -53,4 +53,22 @@ test("AdminSim: web's dev layout (state admin-simulator at 62d2cf4); Clear every
   assert.match(on.html, /Clear everything\?/);
   assert.match(on.html, /Run log, decision log, and every account\./);
   assert.ok(on.off("danger-confirm"), "Clear sleeps until CLEAR is typed");
+});
+
+// SIM-0: a live build has no simulator call (web's goes through the n8n gs-sim webhook). It used the memory stand-in, which
+// starts at zero, so the screen showed "0 synthetic · 0 real" as if true. It must say it could not load (rule 28).
+test("SIM-0: a live build with no simulator call says it could not load and shows no counts", () => {
+  const { apiClient } = require("@goserve/api-client");
+  const was = apiClient.live;
+  try {
+    apiClient.live = true;
+    const h = renderToStaticMarkup(React.createElement(AdminSim, {}));
+    assert.ok(h.includes(SIM_NOT_CONNECTED), "the error line shows");
+    assert.ok(!h.includes("Loading the simulator"), "no endless loading line");
+    assert.ok(!/\d+ synthetic · \d+ real/.test(h) && !h.includes("0 kitchens"), "no counts shown as if true");
+    apiClient.live = false;
+    assert.ok(!renderToStaticMarkup(React.createElement(AdminSim, {})).includes(SIM_NOT_CONNECTED), "picture builds keep the stand-in");
+  } finally {
+    apiClient.live = was;
+  }
 });

@@ -5,6 +5,10 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, type TextStyle, type ViewStyle } from "react-native";
 import { DangerSheet, InkButton, InkField, InkInput, InkSwitch, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
+import { apiClient } from "@goserve/api-client";
+
+/** SIM-0: a live build with no simulator call. Web calls the n8n gs-sim webhook (app/src/lib/sim.ts); native has no such call yet. */
+export const SIM_NOT_CONNECTED = "Could not load the simulator. It is not connected in this app yet.";
 
 export type Knobs = { reject_pct: number; sold_out_pct: number; delay_pct: number; rider_drop_pct: number; demo?: boolean };
 export type SimAction = "status" | "seed_kitchens" | "seed_riders" | "reset" | "tick" | "enable" | "disable" | "knobs";
@@ -55,13 +59,14 @@ export interface AdminSimProps {
 }
 
 export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllowed = false, startClearing = false, testID = "admin-sim" }) => {
-  const [call] = useState<CallSim>(() => callSim ?? memorySim());
+  // SIM-0: the memory stand-in is for picture builds only. In a live build it showed its own zeros as if they were the city.
+  const [call] = useState<CallSim | null>(() => callSim ?? (apiClient.live ? null : memorySim()));
   const [state, setState] = useState<SimAnswer | null>(initial ?? null);
   const [form, setForm] = useState(SEED_DEFAULTS);
   const [knobs, setKnobs] = useState<Knobs>(initial?.knobs ?? KNOB_DEFAULTS);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(call ? null : SIM_NOT_CONNECTED);
   const [open, setOpen] = useState<"kitchen" | "rider" | null>(null);
   const [resetting, setResetting] = useState(false);
   const [resetWord, setResetWord] = useState("");
@@ -70,24 +75,25 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllow
   const [clearWord, setClearWord] = useState("");
 
   const run = async (go: () => Promise<SimAnswer>, say: (a: SimAnswer) => string, apply: (a: SimAnswer) => void) => {
+    if (!call) return setError(SIM_NOT_CONNECTED);
     setBusy(true); setError(null); setNote(null);
     try { const a = await go(); apply(a); setNote(say(a)); }
     catch { setError("Something went wrong. Please try again."); }
     finally { setBusy(false); }
   };
   useEffect(() => {
-    if (initial) return;
+    if (initial || !call) return;
     call("status", {}).then((a) => { setState(a); if (a.knobs) setKnobs(a.knobs); }, () => setError("Could not reach the simulator."));
   }, [call, initial]);
 
   const counts = (a: SimAnswer) => setState((s) => ({ ...(s ?? { ok: true }), ...a }));
-  const seedKitchens = () => run(() => call("seed_kitchens", {}), (a) => `Seeded: ${a.kitchens} kitchens, ${a.dishes} dishes.`, counts);
-  const seedRiders = () => run(() => call("seed_riders", form), (a) => `Seeded: ${a.riders} riders.`, counts);
-  const saveKnobs = () => run(() => call("knobs", knobs), () => "Scenario saved.", (a) => { if (a.knobs) setKnobs(a.knobs); });
-  const reset = () => { closeReset(); void run(() => call("reset", {}), (a) => `Removed: ${a.kitchens} kitchens, ${a.riders} riders, ${a.dishes} dishes.`, () => counts({ ok: true, kitchens: 0, kitchens_open: 0, riders: 0, riders_online: 0, dishes: 0 })); };
-  const demo = (on: boolean) => run(() => call("knobs", { demo: on }), (a) => (a.knobs?.demo ? "Demo mode is on. The city stays steady and quick." : "Demo mode is off. Your old numbers are back."), (a) => { if (a.knobs) setKnobs(a.knobs); });
-  const toggle = (on: boolean) => run(() => call(on ? "enable" : "disable", {}), (a) => (a.enabled ? "The city moves every minute." : "The city stands still."), (a) => counts({ ok: true, enabled: a.enabled }));
-  const tick = () => run(() => call("tick", {}), tickLine, () => undefined);
+  const seedKitchens = () => run(() => call!("seed_kitchens", {}), (a) => `Seeded: ${a.kitchens} kitchens, ${a.dishes} dishes.`, counts);
+  const seedRiders = () => run(() => call!("seed_riders", form), (a) => `Seeded: ${a.riders} riders.`, counts);
+  const saveKnobs = () => run(() => call!("knobs", knobs), () => "Scenario saved.", (a) => { if (a.knobs) setKnobs(a.knobs); });
+  const reset = () => { closeReset(); void run(() => call!("reset", {}), (a) => `Removed: ${a.kitchens} kitchens, ${a.riders} riders, ${a.dishes} dishes.`, () => counts({ ok: true, kitchens: 0, kitchens_open: 0, riders: 0, riders_online: 0, dishes: 0 })); };
+  const demo = (on: boolean) => run(() => call!("knobs", { demo: on }), (a) => (a.knobs?.demo ? "Demo mode is on. The city stays steady and quick." : "Demo mode is off. Your old numbers are back."), (a) => { if (a.knobs) setKnobs(a.knobs); });
+  const toggle = (on: boolean) => run(() => call!(on ? "enable" : "disable", {}), (a) => (a.enabled ? "The city moves every minute." : "The city stands still."), (a) => counts({ ok: true, enabled: a.enabled }));
+  const tick = () => run(() => call!("tick", {}), tickLine, () => undefined);
 
   const { tokens } = useInk();
   const a = adminLayout(tokens);
@@ -125,7 +131,7 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllow
       <Text style={a.metaText as TextStyle}>Synthetic only. Real kitchens, riders and orders never change.</Text>
       {error && <Text style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]} accessibilityRole="alert">{error}</Text>}
       {note && <Text style={m.note as TextStyle} accessibilityRole="summary">{note}</Text>}
-      {state ? <Text style={m.counts as TextStyle} testID="sim-counts">{countsLine(state)}</Text> : <Text style={a.metaText as TextStyle}>Loading the simulator</Text>}
+      {state ? <Text style={m.counts as TextStyle} testID="sim-counts">{countsLine(state)}</Text> : error ? null : <Text style={a.metaText as TextStyle}>Loading the simulator</Text>}
       {sw("City moves every minute", "Riders walk, a few kitchens and dishes flip", state?.enabled === true, (v) => void toggle(v), "sim-on")}
       {sw("Demo mode", "No flips, no turned-away orders, quick kitchens and riders", knobs.demo === true, (v) => void demo(v), "sim-demo")}
       <View style={m.padY as ViewStyle}>{small("Tick now", () => void tick(), { testID: "sim-tick" })}</View>
