@@ -1,16 +1,16 @@
 --------- beginning of main
-12-16 17:49:11.249   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
-12-16 17:49:11.261   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-16 20:39:18.567   529   557 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
+12-16 20:39:18.585   529   557 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877489/cgroup.freeze
 --------- beginning of system
-12-16 17:49:11.480   522  3068 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-16 17:49:11.590   522   769 E AppOps  : attributionTag VCN not declared in manifest of android
-12-16 17:49:11.706   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-16 17:49:11.707   522   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
-12-16 17:49:11.738   522  3068 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-16 17:49:11.758   522   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-16 17:49:11.760   522   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
-12-16 17:49:11.800   522   769 E AppOps  : attributionTag VCN not declared in manifest of android
-12-16 17:49:11.830  7582  7582 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
-12-16 17:49:11.847   833  7584 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
-12-16 17:49:11.849   833  7584 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
-12-16 17:49:11.965  5981  6064 E WorkSourceUtil: Could not find package: dev.mobile.maestro
+12-16 20:39:18.940   529  2800 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-16 20:39:19.038   529   780 E AppOps  : attributionTag VCN not declared in manifest of android
+12-16 20:39:19.154   529   557 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-16 20:39:19.155   529   557 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877490/cgroup.freeze
+12-16 20:39:19.365   529  2800 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-16 20:39:19.438   529   580 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-16 20:39:19.460   529   580 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10194/cgroup.freeze
+12-16 20:39:19.485   847  7612 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-16 20:39:19.528   529  1818 E AtomicFile: Failed to rename /data/system/cachequota.xml.new to /data/system/cachequota.xml
+12-16 20:39:19.535   847  7612 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-16 20:39:19.549   529   780 E AppOps  : attributionTag VCN not declared in manifest of android
+12-16 20:39:19.681  6020  6066 E WorkSourceUtil: Could not find package: dev.mobile.maestro
