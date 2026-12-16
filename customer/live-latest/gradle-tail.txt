@@ -1,200 +1,38 @@
-> Task :goserve-native-sms-code:mergeReleaseGeneratedProguardFiles
-> Task :goserve-native-sms-code:exportReleaseConsumerProguardFiles
-> Task :goserve-native-sms-code:bundleLibRuntimeToJarRelease
-> Task :goserve-native-sms-code:processReleaseJavaRes
-> Task :goserve-native-sms-code:createFullJarRelease
-> Task :goserve-native-sms-code:generateReleaseLintModel
-> Task :expo-log-box:extractReleaseAnnotations
-> Task :expo-log-box:mergeReleaseConsumerProguardFiles
-> Task :expo-log-box:mergeReleaseJavaResource
-> Task :expo-log-box:syncReleaseLibJars
-> Task :expo-log-box:bundleReleaseLocalLintAar
-> Task :goserve-native-google:generateReleaseLintModel
-> Task :expo-modules-core:extractReleaseAnnotations
-> Task :expo-modules-core:mergeReleaseConsumerProguardFiles
-> Task :expo-modules-core:mergeReleaseJavaResource
-> Task :goserve-native-order-card:compileReleaseKotlin
-> Task :goserve-native-order-card:compileReleaseJavaWithJavac NO-SOURCE
-> Task :goserve-native-order-card:bundleLibCompileToJarRelease
-> Task :expo-dom-webview:extractReleaseAnnotations
-> Task :goserve-native-order-card:mergeReleaseGeneratedProguardFiles
-> Task :goserve-native-order-card:exportReleaseConsumerProguardFiles
-> Task :goserve-native-order-card:bundleLibRuntimeToJarRelease
-> Task :goserve-native-order-card:processReleaseJavaRes
-> Task :goserve-native-order-card:createFullJarRelease
-> Task :expo-modules-core:syncReleaseLibJars
-> Task :expo-modules-core:bundleReleaseLocalLintAar
-> Task :expo-dom-webview:mergeReleaseConsumerProguardFiles
-> Task :expo-dom-webview:mergeReleaseJavaResource
-> Task :expo-dom-webview:syncReleaseLibJars
-> Task :expo-dom-webview:bundleReleaseLocalLintAar
-> Task :goserve-native-order-card:generateReleaseLintModel
-> Task :goserve-native-google:extractReleaseAnnotations
-> Task :goserve-native-google:mergeReleaseConsumerProguardFiles
-> Task :goserve-native-google:mergeReleaseJavaResource
-> Task :goserve-native-google:syncReleaseLibJars
-> Task :goserve-native-google:bundleReleaseLocalLintAar
-> Task :goserve-native-order-card:extractReleaseAnnotations
-> Task :goserve-native-order-card:mergeReleaseConsumerProguardFiles
-> Task :goserve-native-order-card:mergeReleaseJavaResource
-> Task :goserve-native-order-card:syncReleaseLibJars
-> Task :goserve-native-sms-code:extractReleaseAnnotations
-> Task :goserve-native-order-card:bundleReleaseLocalLintAar
-> Task :goserve-native-sms-code:mergeReleaseConsumerProguardFiles
-> Task :goserve-native-sms-code:mergeReleaseJavaResource
-> Task :expo-constants:extractReleaseAnnotations
-> Task :goserve-native-sms-code:syncReleaseLibJars
-> Task :expo-constants:mergeReleaseConsumerProguardFiles
-> Task :goserve-native-sms-code:bundleReleaseLocalLintAar
-> Task :expo-constants:mergeReleaseJavaResource
-> Task :expo-constants:syncReleaseLibJars
-> Task :expo-dom-webview:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-log-box:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-constants:bundleReleaseLocalLintAar
-> Task :expo-constants:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-modules-core:lintVitalAnalyzeRelease SKIPPED
-> Task :goserve-native-order-card:lintVitalAnalyzeRelease SKIPPED
-> Task :goserve-native-google:lintVitalAnalyzeRelease SKIPPED
-> Task :goserve-native-sms-code:lintVitalAnalyzeRelease SKIPPED
-> Task :expo-constants:generateReleaseLintVitalModel
-> Task :expo-dom-webview:generateReleaseLintVitalModel
-> Task :expo-log-box:generateReleaseLintVitalModel
-> Task :expo-modules-core:generateReleaseLintVitalModel
-> Task :goserve-native-google:generateReleaseLintVitalModel
-> Task :goserve-native-order-card:generateReleaseLintVitalModel
-> Task :goserve-native-sms-code:generateReleaseLintVitalModel
-> Task :expo-constants:bundleReleaseAar
-> Task :expo-constants:assembleRelease
-> Task :expo-log-box:bundleReleaseAar
-> Task :expo-log-box:assembleRelease
-> Task :expo-dom-webview:bundleReleaseAar
-> Task :expo-dom-webview:assembleRelease
-> Task :goserve-native-google:bundleReleaseAar
-> Task :goserve-native-google:assembleRelease
-> Task :goserve-native-order-card:bundleReleaseAar
-> Task :goserve-native-order-card:assembleRelease
-> Task :goserve-native-sms-code:bundleReleaseAar
-> Task :goserve-native-sms-code:assembleRelease
-> Task :expo-modules-core:bundleReleaseAar
-> Task :expo-modules-core:assembleRelease
+Downloading https://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
 
-> Task :expo:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/ExpoModulesPackage.kt:34:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:22:8 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:103:43 'class ReactInstanceManager : Any' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/ReactActivityDelegateWrapper.kt:104:21 'val reactInstanceManager: ReactInstanceManager' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:15:8 'class NativeArrayBuffer : Destructible' is deprecated. Use ArrayBuffer instead.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:33:39 'constructor(reactContext: ReactContext): ForwardingCookieHandler' is deprecated. Use the default constructor.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/ExpoFetchModule.kt:111:27 'constructor(byteBuffer: ByteBuffer): NativeArrayBuffer' is deprecated. Use ArrayBuffer instead.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:44:16 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/runner/work/goserve-native/goserve-native/node_modules/expo/android/src/main/java/expo/modules/fetch/NativeResponse.kt:46:11 'fun deallocate(): Unit' is deprecated. Use sharedObjectDidRelease() instead.
+Welcome to Gradle 9.4.1!
 
-> Task :expo:compileReleaseJavaWithJavac NO-SOURCE
-> Task :expo:mergeReleaseGeneratedProguardFiles
-> Task :expo:exportReleaseConsumerProguardFiles
-> Task :expo:processReleaseJavaRes
-> Task :expo:bundleLibRuntimeToJarRelease
-> Task :expo:bundleLibCompileToJarRelease
-> Task :expo:createFullJarRelease
-> Task :expo:generateReleaseLintModel
-> Task :expo:extractReleaseAnnotations
-> Task :expo:mergeReleaseConsumerProguardFiles
-> Task :expo:lintVitalAnalyzeRelease SKIPPED
-> Task :expo:mergeReleaseJavaResource
-> Task :expo:generateReleaseLintVitalModel
-> Task :expo:syncReleaseLibJars
-> Task :expo:bundleReleaseLocalLintAar
-> Task :expo:bundleReleaseAar
-> Task :expo:assembleRelease
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
 
-> Task :app:createBundleReleaseJsAndAssets
-Android Bundled 19682ms apps/customer/index.js (1395 modules)
-Writing bundle output to: /home/runner/work/goserve-native/goserve-native/apps/customer/android/app/build/generated/assets/react/release/index.android.bundle
-Writing sourcemap output to: /home/runner/work/goserve-native/goserve-native/apps/customer/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map
-Copying 9 asset files
-Done writing bundle output
-Done writing sourcemap output
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
 
-> Task :app:generateReleaseResValues
-> Task :app:generateReleaseResources
-> Task :app:processReleaseGoogleServices
-> Task :app:packageReleaseResources
-> Task :app:extractReleaseNativeSymbolTables
-> Task :app:processReleaseNavigationResources
-> Task :app:javaPreCompileRelease
-> Task :app:parseReleaseLocalResources
-> Task :app:mergeReleaseArtProfile
-> Task :app:generateReleaseRFile
-> Task :app:checkReleaseAarMetadata
-> Task :app:mapReleaseSourceSetPaths
-> Task :app:compileReleaseNavigationResources
-> Task :app:mergeReleaseNativeDebugMetadata
-> Task :app:createReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksRelease
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
 
-> Task :app:compileReleaseKotlin
-w: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/java/in/goserve/customer/MainActivity.kt:36:20 'constructor(activity: ReactActivity, mainComponentName: String, fabricEnabled: Boolean): DefaultReactActivityDelegate' is deprecated. Creating DefaultReactActivityDelegate with flags is deprecated.
+FAILURE: Build failed with an exception.
 
-> Task :app:mergeReleaseResources
+* Where:
+Settings file '/home/runner/work/goserve-native/goserve-native/node_modules/@react-native/gradle-plugin/settings.gradle.kts' line: 16
 
-> Task :app:processReleaseMainManifest
-/home/runner/work/goserve-native/goserve-native/apps/customer/android/app/src/main/AndroidManifest.xml Warning:
-	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+* What went wrong:
+Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0'] was not found in any of the following sources:
 
-> Task :app:compileReleaseJavaWithJavac
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Included Builds (No included builds contain this plugin)
+- Plugin Repositories (could not resolve plugin artifact 'org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0')
+  Searched in the following repositories:
+    MavenRepo
+    Google
+    Gradle Central Plugin Repository
 
-> Task :app:expoReleaseOverrideMaxSdkConflicts
-[33m---------- Expo Max Sdk Override Plugin ----------[0m
-[32m>>> No 'android:maxSdkVersion' conflicts found[0m
-[33m--------------------------------------------------[0m
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
-> Task :app:processReleaseManifest
-> Task :app:extractProguardFiles
-> Task :app:processReleaseJavaRes
-> Task :app:processReleaseManifestForPackage
-> Task :app:mergeReleaseStartupProfile
-> Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:mergeReleaseAssets
-> Task :app:extractReleaseVersionControlInfo
-> Task :app:processReleaseResources
-> Task :app:compressReleaseAssets
-> Task :app:mergeReleaseJavaResource
-> Task :app:generateReleaseLintVitalReportModel
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
-> Task :app:validateSigningRelease
-> Task :app:optimizeReleaseResources
-> Task :app:writeReleaseAppMetadata
-> Task :app:writeReleaseSigningConfigVersions
-> Task :app:expandReleaseArtProfileWildcards
-> Task :app:lintVitalAnalyzeRelease
-> Task :app:lintVitalReportRelease
-> Task :app:lintVitalRelease
-> Task :app:minifyReleaseWithR8
-
-The Daemon will expire after the build after running out of JVM Metaspace.
-The project memory settings are likely not configured or are configured to an insufficient value.
-The daemon will restart for the next build, which may increase subsequent build times.
-These settings can be adjusted by setting 'org.gradle.jvmargs' in 'gradle.properties'.
-The currently configured max heap space is '2 GiB' and the configured max metaspace is '512 MiB'.
-For more information on how to set these values, please refer to https://docs.gradle.org/9.4.1/userguide/build_environment.html#sec:configuring_jvm_memory in the Gradle documentation.
-To disable this warning, set 'org.gradle.daemon.performance.disable-logging=true'.
-
-> Task :app:compileReleaseArtProfile
-> Task :app:packageRelease
-> Task :app:createReleaseApkListingFileRedirect
-> Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797356370271.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/goserve-native/goserve-native/apps/customer/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 9m 4s
-624 actionable tasks: 624 executed
+BUILD FAILED in 27s

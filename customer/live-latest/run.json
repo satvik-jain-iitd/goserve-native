@@ -1,16 +1,16 @@
 {
-  "commit": "bf63ca414d56c4501671f803d0b9d47312bcfe27",
+  "commit": "1ef23c25e8a3e63a6176679fde6328798fe6320c",
   "branch": "ai/brain",
   "app": "customer",
-  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/49604492158",
-  "job": "success",
+  "run": "https://github.com/satvik-jain-iitd/goserve-native/actions/runs/49831125314",
+  "job": "failure",
   "unit_tests": "success",
   "prebuild": "success",
-  "build": "success",
-  "emulator": "success",
-  "flows": "passed",
-  "pictures": 35,
-  "app_on_screen": "yes",
-  "screen": "Physical size: 1236x2745  Physical density: 160 Override density: 480 ",
-  "finished_utc": "2026-12-15T17:55:32Z"
+  "build": "failure",
+  "emulator": "skipped",
+  "flows": "none",
+  "pictures": 0,
+  "app_on_screen": "",
+  "screen": "",
+  "finished_utc": "2026-12-16T15:22:41Z"
 }
