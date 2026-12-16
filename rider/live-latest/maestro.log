@@ -1,18 +1,17 @@
 
 Waiting for flows to complete...
-[Passed] 01-start (2m 6s)
+[Passed] 01-start (1m 57s)
 
-1/1 Flow Passed in 2m 6s
+1/1 Flow Passed in 1m 57s
 
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/screenshots/step-004-tapOnElement-Wait.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/screenshots/step-023-tapOnElement-Not_now.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/screenshots/step-039-tapOnElement-bubble-not-now.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/screenshots/step-057-tapOnElement-Not_now.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/screenshots/step-065-tapOnElement-Not_now.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-01-start.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-02-offline.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-03-place-notice.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-04-online.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-05-offline-again.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-06-today.png
-picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-14_044500/01-start/takeScreenshot/live-rider-07-me.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/screenshots/step-004-tapOnElement-Wait.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/screenshots/step-023-tapOnElement-Not_now.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/screenshots/step-033-tapOnElement-bubble-not-now.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/screenshots/step-051-tapOnElement-Not_now.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/screenshots/step-059-tapOnElement-Not_now.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-01-start.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-02-offline.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-04-online.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-05-offline-again.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-06-today.png
+picture from maestro: /home/runner/work/_temp/shots/maestro/2026-12-16_070125/01-start/takeScreenshot/live-rider-07-me.png
