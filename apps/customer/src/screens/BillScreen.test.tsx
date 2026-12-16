@@ -184,3 +184,43 @@ test("S26a codeLine (web lib/useOffers.ts 30, d7bd130): a refused code shows the
   assert.equal(codeLine(""), CODE_INVALID);
   assert.equal(codeLine(undefined), CODE_INVALID);
 });
+
+// W9: the nudge is judged once in watch mode when a live bill opens; it draws nothing and never holds Place order.
+test("W9: a live bill with a cart judges the nudge once, in watch mode, with the kitchen's id and hours", async () => {
+  const { watchNudgeOnBill } = require("./BillScreen") as typeof import("./BillScreen");
+  const runs: unknown[] = [];
+  const kitchen = { id: "k-1", hours: { open: true, active: true, opensAt: "10:00", closesAt: "22:00" } };
+  assert.equal(watchNudgeOnBill(true, kitchen, 2, "2026-12-16T07:00:00Z", async (i) => { runs.push(i); return null; }), true);
+  assert.deepEqual(runs, [{ kitchenId: "k-1", now: "2026-12-16T07:00:00Z", hours: kitchen.hours, cartForNow: true, mode: "watch" }]);
+});
+
+test("W9: no call in a picture build, with no kitchen, or with an empty cart", () => {
+  const { watchNudgeOnBill } = require("./BillScreen") as typeof import("./BillScreen");
+  const kitchen = { id: "k-1", hours: { open: true, active: true, opensAt: null, closesAt: null } };
+  let runs = 0;
+  const run = async () => { runs++; return null; };
+  assert.equal(watchNudgeOnBill(false, kitchen, 2, "2026-12-16T07:00:00Z", run), false);
+  assert.equal(watchNudgeOnBill(true, null, 2, "2026-12-16T07:00:00Z", run), false);
+  assert.equal(watchNudgeOnBill(true, kitchen, 0, "2026-12-16T07:00:00Z", run), false);
+  assert.equal(runs, 0);
+  const { apiClient } = require("@goserve/api-client");
+  assert.equal(apiClient.live, false);
+  assert.equal(apiClient.kitchenHours(), null, "a picture build has no kitchen to judge");
+});
+
+test("W9: a failed run is silent and does not hold the caller", async () => {
+  const { watchNudgeOnBill } = require("./BillScreen") as typeof import("./BillScreen");
+  const kitchen = { id: "k-1", hours: { open: true, active: true, opensAt: null, closesAt: null } };
+  let done = false;
+  const fired = watchNudgeOnBill(true, kitchen, 1, "2026-12-16T07:00:00Z", () => new Promise((_, no) => setTimeout(() => { done = true; no(new Error("down")); }, 5)));
+  assert.equal(fired, true);
+  assert.equal(done, false, "the caller goes on before the run ends");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(done, true);
+});
+
+test("W9: watch mode draws nothing: the bill has no later card", () => {
+  const src = require("fs").readFileSync(require.resolve("./BillScreen"), "utf8") as string;
+  const screen = src.slice(src.indexOf("export const BillScreen"));
+  assert.ok(!/later=/.test(screen), "BillScreen passes no later prop");
+});

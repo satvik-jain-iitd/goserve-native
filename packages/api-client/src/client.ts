@@ -308,6 +308,11 @@ export class GoServeApiClient {
 
   /** S17f-2: the kitchen whose menu is open, to watch live (web areaKitchenId). None when not live or no kitchen yet. */
   watchedKitchen(): string | null { return this.live ? menuKitchenId(this.area) : null; }
+  /** W9: the open kitchen's id and hours, for the nudge watch. None when not live or no kitchen serves the place. */
+  kitchenHours(): { id: string; hours: { open: boolean; active: boolean; opensAt: string | null; closesAt: string | null } } | null {
+    const a = this.live ? this.area : null;
+    return a?.kind === "ok" ? { id: a.kitchen.id, hours: { open: a.kitchen.open, active: a.kitchen.active, opensAt: a.kitchen.opens_at ?? null, closesAt: a.kitchen.closes_at ?? null } } : null;
+  }
   /** S17f-2 (web App.tsx 484-488): the kitchen changed: read the area and its menu again. A failed area read throws and keeps the
    *  last area, so the screen keeps its menu. */
   async rereadMenu(): Promise<MenuItem[]> { await this.getArea(); return this.getMenu(); }

@@ -11,8 +11,9 @@ import { formatRupees } from "@goserve/shared-utils";
 import { calculateCartPricing } from "@goserve/validation";
 import { apiClient, liveAuth, liveBrain, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
 import { generateUUID } from "@goserve/shared-utils";
-import { InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { appStore, InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { LaterSlotCard } from "../brain/LaterSlotCard";
+import { nudgeWatch, type NudgeWatchInput } from "../brain/nudgeWatch";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
 
@@ -286,6 +287,18 @@ export const BillView: React.FC<BillViewProps> = ({
   );
 };
 
+type NudgeRun = (input: NudgeWatchInput) => Promise<unknown>;
+const liveNudge: NudgeRun = (input) => nudgeWatch(input, {
+  readZone: liveBrain.readZoneState, readBooked: liveBrain.readLaterSlotCounts, forecastByHour: null, save: liveBrain.saveNudgeLine, store: appStore(),
+});
+/** W9 (owner's pick: watch): a live bill with a cart judges the nudge once and keeps its line; nothing is drawn. Fire and forget:
+ *  Place order never waits, and a failure is silent. Every cart is for now until the bill offers a later slot (7-S24). */
+export function watchNudgeOnBill(live: boolean, kitchen: { id: string; hours: NudgeWatchInput["hours"] } | null, itemCount: number, now: string, run: NudgeRun = liveNudge): boolean {
+  if (!live || !kitchen || itemCount === 0) return false;
+  void run({ kitchenId: kitchen.id, now, hours: kitchen.hours, cartForNow: true, mode: "watch" }).catch(() => undefined);
+  return true;
+}
+
 export interface BillScreenProps {
   onBack: () => void;
   onOrderPlaced: () => void;
@@ -332,6 +345,7 @@ export const BillScreen: React.FC<BillScreenProps> = ({ onBack, onOrderPlaced, o
     });
   };
   useEffect(() => { if (live) void apiClient.loadFee().then(setFee); }, [live]);
+  useEffect(() => { watchNudgeOnBill(live, apiClient.kitchenHours(), items.length, new Date().toISOString()); }, [live]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (live && items.length > 0) ask(); }, [live, bag, couponCode]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Web App.tsx (story 619, the offers off): the first dish on the Bill that is sold out leaves the bag, and the menu opens with it
   // stamped Sold out. The menu is read when the Bill opens and again after a "sold_out" refusal.
