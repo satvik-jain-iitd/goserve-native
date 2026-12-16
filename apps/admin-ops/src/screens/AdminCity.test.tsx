@@ -121,3 +121,50 @@ test("6-S28: a saved cost starts today and is read again", async () => {
 test("6-S28: no table, no field", () => {
   assert.equal(menuCostsOf(null, ["d-dal"], "2026-12-03"), undefined);
 });
+
+// 11-S23b: the menu check at the end of a kitchen's menu, live builds only.
+const { menuCheckRowsOf, menuCheckReadOf, MenuCheckPart, MENU_CHECK_FAILED } = require("./AdminCity") as typeof import("./AdminCity");
+const { apiClient } = require("@goserve/api-client") as typeof import("@goserve/api-client");
+const KITCHEN = { id: "k-9", name: "Danapur Hub", city: "Patna", address: null, phone: null, pin_codes: [], opens_at: "10:00", closes_at: "22:00", open: true, active: true, loc: null };
+const DISHES = [{ id: "d-dal", name: "Dal Tadka", price_paise: 9000 }, { id: "d-rice", name: "Jeera Rice", price_paise: 6000 }];
+const LOADED = { rows: [
+  { dishId: "d-dal", name: "Dal Tadka", plates: 40, kind: "star" as const, keptPerPlate: 6000, score: 4.5, ratings: 9, say: "keep" as const, verdict: "fell" as const },
+  { dishId: "d-rice", name: "Jeera Rice", plates: 3, kind: "too_few" as const, keptPerPlate: null, score: null, ratings: 0, say: "wait" as const, verdict: null },
+] };
+
+test("11-S23b: one call per kitchen, with its id, hours and dishes; rows carry the price words", async () => {
+  const asks: unknown[] = [];
+  const rows = await menuCheckRowsOf(KITCHEN, DISHES, "2026-12-16T06:00:00Z", async (q) => (asks.push(q), LOADED));
+  assert.deepEqual(asks, [{ now: "2026-12-16T06:00:00Z", kitchenId: "k-9", opensAt: "10:00", closesAt: "22:00",
+    menu: [{ dishId: "d-dal", name: "Dal Tadka", pricePaise: 9000 }, { dishId: "d-rice", name: "Jeera Rice", pricePaise: 6000 }] }]);
+  assert.equal(rows?.[0].price, "Before and after: fell");
+  assert.equal(rows?.[1].price, undefined);
+  assert.deepEqual(rows?.map((r) => [r.dishId, r.name, r.kind, r.plates, r.say]), [["d-dal", "Dal Tadka", "star", 40, "keep"], ["d-rice", "Jeera Rice", "too_few", 3, "wait"]]);
+});
+
+test("11-S23b: a null answer or a throw is null, never an empty list", async () => {
+  assert.equal(await menuCheckRowsOf(KITCHEN, DISHES, "2026-12-16T06:00:00Z", async () => null), null);
+  assert.equal(await menuCheckRowsOf(KITCHEN, DISHES, "2026-12-16T06:00:00Z", async () => { throw new Error("down"); }), null);
+});
+
+test("11-S23b: the rows reach MenuCheckList; null shows the error line; loading shows nothing", async () => {
+  const rows = await menuCheckRowsOf(KITCHEN, DISHES, "2026-12-16T06:00:00Z", async () => LOADED);
+  const shown = renderToStaticMarkup(React.createElement(MenuCheckPart, { rows }));
+  assert.ok(shown.includes(">Dal Tadka<") && shown.includes(">Fine as it is <") && shown.includes(">Before and after: fell<"), shown);
+  const failed = renderToStaticMarkup(React.createElement(MenuCheckPart, { rows: null }));
+  assert.equal(MENU_CHECK_FAILED, "Could not load the menu check.");
+  assert.ok(failed.includes(`>${MENU_CHECK_FAILED}<`) && failed.includes('role="alert"'), failed);
+  assert.ok(!failed.includes("No menu check yet"));
+  assert.equal(renderToStaticMarkup(React.createElement(MenuCheckPart, { rows: undefined })), "");
+});
+
+test("11-S23b: only a live build (or a test that gives one) reads the menu check", () => {
+  const given = async () => null;
+  assert.equal(menuCheckReadOf(false, undefined), null);
+  assert.equal(menuCheckReadOf(false, given), given);
+  assert.equal(typeof menuCheckReadOf(true, undefined), "function");
+  assert.equal(apiClient.live, false, "tests run as a picture build");
+  const k = city.readCity().kitchens[0];
+  const page = html({ kind: "kitchen", id: k.id });
+  assert.ok(!page.includes("menu-check") && !page.includes(MENU_CHECK_FAILED), "no menu check part in a picture build");
+});

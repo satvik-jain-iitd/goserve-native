@@ -13,7 +13,9 @@ import { adminLayout } from "./adminLayout";
 import { KitchenLocation } from "./KitchenLocation";
 import { AdminMenu, AddDish } from "./AdminMenu";
 import { apiClient, liveBrain } from "@goserve/api-client";
-import { dishCostOn, istDayOf, type DishCost, type IstDay } from "@goserve/brain";
+import { dishCostOn, istDayOf, MENU_PARAMS, type DishCost, type IsoTime, type IstDay } from "@goserve/brain";
+import { loadMenuCheck, type MenuCheckAsk, type MenuCheckLoadRow } from "../brain/menuCheckLoad";
+import { MenuCheckList, menuVerdictWords, type MenuCheckListRow } from "../brain/MenuCheckList";
 import {
   readCity, addKitchen, setKitchenDetails, setKitchenLocation, removeKitchen, turnKitchenOn, addPerson, cancelInvite, removePerson, setRiderDetails,
   dishesOf, saveDish, listenCity, loadCityLive, loadDishesLive, deleteDish, addDish, kitchenLine, stateOf, isOwner, inviteLink, parsePins,
@@ -38,8 +40,32 @@ export interface AdminCityProps {
   readCosts?: () => Promise<DishCost[] | null>;
   saveCost?: (c: { dishId: string; costPaise: number; fromDay: IstDay }) => Promise<unknown>;
   today?: IstDay;
+  /** 11-S23b: the menu check of one kitchen (default loadMenuCheck on the live reads; read only in a live build or when given). */
+  menuCheck?: MenuCheckRead;
   testID?: string;
 }
+
+type MenuCheckRead = (q: MenuCheckAsk) => Promise<{ rows: MenuCheckLoadRow[] } | null>;
+const liveMenuCheck: MenuCheckRead = (q) =>
+  loadMenuCheck(q, { sales: liveBrain.readMenuSales, ratings: liveBrain.readMenuRatings, costs: liveBrain.readDishCosts, changes: liveBrain.readStateChanges });
+/** 11-S23b: a live build reads the menu check, as W15; a test may give its own read; a picture or parity build reads nothing. */
+export const menuCheckReadOf = (live: boolean, given?: MenuCheckRead): MenuCheckRead | null => given ?? (live ? liveMenuCheck : null);
+export const MENU_CHECK_FAILED = "Could not load the menu check.";
+/** 11-S23b: one kitchen's menu check as MenuCheckList rows. A null answer or a throw is null (the error line), never an empty list. */
+export async function menuCheckRowsOf(
+  k: Pick<KitchenRow, "id" | "opens_at" | "closes_at">, dishes: readonly { id: string; name: string; price_paise: number }[], now: IsoTime, read: MenuCheckRead,
+): Promise<MenuCheckListRow[] | null> {
+  const r = await read({ now, kitchenId: k.id, opensAt: k.opens_at, closesAt: k.closes_at, menu: dishes.map((d) => ({ dishId: d.id, name: d.name, pricePaise: d.price_paise })) }).catch(() => null);
+  return r ? r.rows.map(({ verdict, ratings: _r, ...row }) => ({ ...row, price: menuVerdictWords(verdict) })) : null;
+}
+/** 11-S23b: under the menu. Still loading (undefined): nothing. A failed read (null): the error line. */
+export const MenuCheckPart: React.FC<{ rows: MenuCheckListRow[] | null | undefined }> = ({ rows }) => {
+  const { tokens } = useInk();
+  const a = adminLayout(tokens);
+  if (rows === undefined) return null;
+  if (rows === null) return <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{MENU_CHECK_FAILED}</Text>;
+  return <MenuCheckList rows={rows} windowDays={MENU_PARAMS.windowDays} />;
+};
 
 /** 6-S28: each dish's cost on `today` (dishCostOn, 6-S04). No rows (the read gave null): undefined, so the editor has no cost field. */
 export const menuCostsOf = (rows: DishCost[] | null, dishIds: readonly string[], today: IstDay): Record<string, number | null> | undefined =>
@@ -107,7 +133,7 @@ export const cityLayout = ({ color, size }: InkTokens) =>
     inviteLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   }) as const;
 
-export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, start, readCosts, saveCost = liveBrain.saveDishCost, today = istDayOf(new Date().toISOString()), testID = "admin-city" }) => {
+export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, onView = () => undefined, by = null, start, readCosts, saveCost = liveBrain.saveDishCost, today = istDayOf(new Date().toISOString()), menuCheck, testID = "admin-city" }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();
   const a = adminLayout(tokens);
@@ -124,7 +150,21 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
     return stop;
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuOf = view.kind === "kitchen" ? view.id : null;
-  useEffect(() => { if (menuOf) void loadDishesLive(menuOf); }, [menuOf]);
+  // 11-S23b: the menu check is read once when a kitchen opens, after its dishes, only in a live build or when a read is given.
+  const checkRead = menuCheckReadOf(apiClient.live, menuCheck);
+  const [checkRows, setCheckRows] = useState<MenuCheckListRow[] | null | undefined>(undefined);
+  useEffect(() => {
+    setCheckRows(undefined);
+    if (!menuOf) return;
+    let stale = false;
+    void loadDishesLive(menuOf).then(async () => {
+      const k = readCity().kitchens.find((x) => x.id === menuOf);
+      if (!checkRead || !k) return;
+      const rows = await menuCheckRowsOf(k, dishesOf(menuOf), new Date().toISOString(), checkRead);
+      if (!stale) setCheckRows(rows);
+    });
+    return () => { stale = true; };
+  }, [menuOf]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 6-S28: the costs are read once when a kitchen opens, only in a live build (as W15) or when a read is given. Parity builds: no field.
   const costRead = readCosts ?? (apiClient.live ? liveBrain.readDishCosts : null);
   const [costRows, setCostRows] = useState<DishCost[] | null>(null);
@@ -337,6 +377,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
             onSave={(id, change) => { saveDish(k.id, id, change); again(); }} onDelete={(id) => { deleteDish(k.id, id); again(); }}
             costs={costRead ? menuCostsOf(costRows, dishesOf(k.id).map((d) => d.id), today) : undefined}
             onSaveCost={costRead ? (id, paise) => { void saveCostThen(id, paise, today, saveCost, costRead, setCostRows, setError); } : undefined} />
+          {checkRead && <MenuCheckPart rows={checkRows} />}
           {k.active && (
             <View style={a.group as ViewStyle} accessibilityLabel="Leaving GoServe">
               {groupHead("Leaving GoServe", "Asks twice")}
