@@ -610,7 +610,7 @@
                   "children" : [ {
                     "attributes" : {
                       "text" : "9:00 ",
-                      "accessibilityText" : "9:00 PM",
+                      "accessibilityText" : "9:00 AM",
                       "ignoreBoundsFiltering" : "false",
                       "resource-id" : "com.android.systemui:id/clock",
                       "clickable" : "false",
