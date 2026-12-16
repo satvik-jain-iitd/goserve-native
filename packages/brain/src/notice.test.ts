@@ -41,3 +41,11 @@ test("the notice version follows the list", () => {
   assert.equal(noticeItems(KEEP_LIST_V1, "customer").version, "notice@1.0.0");
   assert.equal(noticeItems({ ...KEEP_LIST_V1, version: "keep_list@1.1.0" }, "rider").version, "notice@1.1.0");
 });
+
+// RN-1: K17 (the rider's name, phone and latest place) was tagged P3, so its line repeated item 1's "live place" purpose.
+test("RN-1: the rider notice's second item does not repeat the first item's purpose", () => {
+  const items = noticeItems(KEEP_LIST_V1, "rider").items;
+  assert.equal(items.length, 2);
+  assert.notEqual(items[1].why, items[0].why);
+  assert.equal(items[1].what, "Your name and phone, and your latest place.", "the notice words stay");
+});

@@ -62,7 +62,8 @@ export const KEEP_LIST_V1: KeepList = Object.freeze({
       notice: "Stars you give an order.",
     }),
     today("K16", "area_requests", "customer", "P5", UNTIL_DELETE, "delete", "outside_purge", "Asks to serve a new area. delete_my_leftovers deletes them."),
-    today("K17", "riders", "rider", "P3", UNTIL_DELETE, "keep", "outside_purge", "The rider's name, phone and latest place. No rider delete path today (Q5).", {
+    // RN-1: P2, not P3. The rider's name, phone and latest place are how an order gets delivered; P3 is the live place history (K-place).
+    today("K17", "riders", "rider", "P2", UNTIL_DELETE, "keep", "outside_purge", "The rider's name, phone and latest place. No rider delete path today (Q5).", {
       columns: Object.freeze(["name", "phone", "lat", "lng"]),
       notice: "Your name and phone, and your latest place.",
     }),

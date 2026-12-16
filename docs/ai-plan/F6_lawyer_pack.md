@@ -30,7 +30,7 @@ Rules still open: K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, K11, K12, K1
 | K14 | coupons: Coupons given to a person. | customer | P1 Run your order | Until you delete your account | delete | today, open |
 | K15 | order_ratings: Stars given to an order. They go with the order (on delete cascade). | customer | P6 Feedback and stars | Until you delete your account | delete | today, open |
 | K16 | area_requests: Asks to serve a new area. delete_my_leftovers deletes them. | customer | P5 Alerts on your phone | Until you delete your account | delete | today, open |
-| K17 | riders: The rider's name, phone and latest place. No rider delete path today (Q5). | rider | P3 The rider's live place while online | Until you delete your account | keep | today, open |
+| K17 | riders: The rider's name, phone and latest place. No rider delete path today (Q5). | rider | P2 Deliver your order | Until you delete your account | keep | today, open |
 | K18 | auth.users: The login itself. | customer | P1 Run your order | Until you delete your account | delete | today, open |
 | K19 | session_links: Links between a phone's session and a login. | customer | P1 Run your order | Until you delete your account | delete | today, open |
 | K20 | open_alerts: Alerts not yet seen. | customer | P5 Alerts on your phone | Until you delete your account | delete | today, open |
