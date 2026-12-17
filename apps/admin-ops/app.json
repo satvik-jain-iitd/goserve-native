@@ -12,7 +12,8 @@
     "android": {
       "package": "in.goserve.admin",
       "adaptiveIcon": {
-        "backgroundColor": "#263528"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#E4E6D9"
       }
     },
     "ios": {

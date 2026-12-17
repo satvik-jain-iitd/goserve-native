@@ -12,7 +12,8 @@
     "android": {
       "package": "in.goserve.kitchen",
       "adaptiveIcon": {
-        "backgroundColor": "#45654E"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#E4E6D9"
       }
     },
     "ios": {
