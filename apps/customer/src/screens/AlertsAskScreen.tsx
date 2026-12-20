@@ -27,6 +27,7 @@ const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size,
  * Where web puts the bell and the sample alert, by the height of the phone (ui.css 899, 1040 to 1047, 1177 to 1184):
  *   - the bell is 96 wide with a 48 icon, 220 from the slip's top; on a phone 760 high or less it is 70 with a 36
  *     icon at 203; at 600 or less it sits at 149
+ *   - N-36 (web CR-0030, daf7a671): under 700 the bell (only the bell) sits midway between the two lines, at 138; 149 at 600 or less
  *   - the sample alert sits at 338, at 328 on a phone 820 high or less, and is left out at 760 or less
  * Web measures from the slip's box, which starts 7 below the paper's edge; native's slip starts at the edge with a
  * 1 px line, so 6 is added to web's numbers.
@@ -34,7 +35,8 @@ const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size,
 export const alertsAskHero = (screenHeight: number) => {
   const h = screenHeight > 0 ? screenHeight : 915;   // a height not known yet is taken as a tall phone
   const badge = landingBadge(h);
-  return { bellTop: badge.top, bellSize: badge.size, bellIcon: badge.icon, sampleTop: (h <= 820 ? 328 : 338) + WEB_TOP, sampleShown: h > 760 };
+  const bellTop = h <= 600 ? badge.top : h <= 700 ? 138 + WEB_TOP : badge.top;
+  return { bellTop, bellSize: badge.size, bellIcon: badge.icon, sampleTop: (h <= 820 ? 328 : 338) + WEB_TOP, sampleShown: h > 760 };
 };
 
 /** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
@@ -115,7 +117,7 @@ export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, 
             <View style={s.tile}><Bell size={16} stroke={2.2} color={tokens.color.mdOnPrimary} /></View>
             <View>
               <Text style={s.from}>GOSERVE · now</Text>
-              <Text style={s.said}>Your thali is at the door</Text>
+              <Text style={s.said}>Your rider is at your door.</Text>
             </View>
           </Animated.View>
         </View>
@@ -123,7 +125,7 @@ export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, 
 
       <View style={s.foot}>
         {error ? <Text testID="alerts-error" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.error}>{error}</Text>
-          : <Text style={s.later}>You can turn this on later in You.</Text>}
+          : <Text style={s.later}>You can turn this on later in settings.</Text>}
         <Animated.View style={{ opacity: arrive }}>
           <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" resting={busy} waiting={!landed} onPress={onNotNow} />
           <View style={s.gap} />
