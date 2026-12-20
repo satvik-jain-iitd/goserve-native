@@ -12,11 +12,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, type TextInputProps, type ViewStyle, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, useInk, type GoMapProps } from "@goserve/ui-components";
+import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, sheetBodyAt, useInk, usePageSize, type GoMapProps } from "@goserve/ui-components";
 import { placeIsServed } from "@goserve/shared-utils";
 import { reverseAddress } from "../lib/geo";
 import { apiClient, liveMap } from "@goserve/api-client";
-import { HUB, addressText, boxOf, cardWords, confirmStep, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinStrips, serveAfterLookup, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
+import { HUB, addressText, boxOf, cardWords, confirmStep, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinDigits, pinStrips, serveAfterLookup, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
 
 type Serve = liveMap.Serve;
 
@@ -121,7 +121,10 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const editLine = was ? [was.house, was.landmark ? `near ${was.landmark}` : ""].filter(Boolean).join(", ") : "";
   const addr = editLine ? `${editLine} · ${name.rest}`.replace(/ · $/, "") : name.rest;
   const far = !edit && onUnserved && served?.serviceable === false && words?.pin && isPin(words.pin) ? words : null;
-  const strips: Strip[] = [...pinStrips({ served: served ? served.serviceable : null, here, pin: point }),
+  // N-40 (web CR-0036, daf7a671): the strip is there from the first frame. While the place is checked it says so; then the
+  // answer takes its place, so nothing above the button appears, vanishes or jumps.
+  const checking = busy && !noAnswer && !finding;
+  const strips: Strip[] = checking ? [{ kind: "check", text: "Checking this place…" }] : [...pinStrips({ served: served ? served.serviceable : null, here, pin: point }),
     ...(noAnswer ? [{ kind: "warn" as const, text: "We could not check this place. Check your internet." }] : [])];   // web 303: yellow, not the red no
   return (
     <InkPinMap ola={(words as { from?: string } | null)?.from === "ola"} goTo={goTo} here={here} map={MapBox} onStart={() => { setMoving(true); setMoved(true); }} onMove={rest}
@@ -171,6 +174,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
 }) {
   const { tokens } = useInk();
   const s = pinLayout(tokens);
+  const { height } = usePageSize();
   const found = (pick.words?.address ?? "").trim();
   const was = edit ? boxOf(edit, found) : { house: "", landmark: "" };
   const known = edit ? edit.label === "Home" || edit.label === "Office" : true;
@@ -178,6 +182,8 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
   const set = (part: Partial<Draft>) => { const next = { ...d, ...part }; setD(next); onDraft?.(next); };
   const needArea = found === "";
   const needPin = !isPin(pick.words?.pin ?? "");
+  // N-41 (web CR-0039, CR-0040): the cursor waits in the house field, or in the area field when the address was not read;
+  // the address under the place name takes up to 2 lines.
   const name = cardWords(found || null);
   const label = d.chip === "Other" ? d.custom.trim() : d.chip;
   const pin = needPin ? d.pinText.trim() : pick.words?.pin ?? "";
@@ -186,19 +192,19 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
   const title = edit ? "Edit address" : "Address details";
   return (
     <View style={s.sheet as ViewStyle} accessibilityViewIsModal accessibilityLabel={title} testID="address-details-sheet">
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[s.sheetBody as ViewStyle, { paddingBottom: bottom + 16 }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[s.sheetBody as ViewStyle, sheetBodyAt(height), { paddingBottom: bottom + 16 }]}>
         <Text style={s.sheetH} accessibilityRole="header">{title}</Text>
         <View style={s.where as ViewStyle}>
           <InkIcon name="pin" size={22} color={tokens.color.mdPrimary} />
           <View style={s.whereWords as ViewStyle}>
             <Text style={s.whereName}>{name.name}</Text>
-            {!!name.rest && <Text style={s.whereRest} numberOfLines={1}>{name.rest}</Text>}
+            {!!name.rest && <Text style={s.whereRest} numberOfLines={2}>{name.rest}</Text>}
           </View>
           <Pressable style={s.change as ViewStyle} onPress={onChange} accessibilityRole="button" testID="details-change-btn"><Text style={s.changeText}>Change</Text></Pressable>
         </View>
-        {needArea && <Field label="Area or street" maxLength={200} value={d.area} onChangeText={(area) => set({ area })} testID="pd-area" />}
-        {needPin && <Field label="Pin code" mono keyboardType="number-pad" maxLength={6} placeholder="e.g. 123456" value={d.pinText} onChangeText={(t) => set({ pinText: t.trim() })} testID="pd-pin" />}
-        <Field label="House, street, colony, ward" placeholder="e.g. Flat 4, Green Park" maxLength={120} value={d.house} onChangeText={(house) => set({ house })} testID="pd-house" />
+        {needArea && <Field label="Area or street" autoFocus maxLength={200} value={d.area} onChangeText={(area) => set({ area })} testID="pd-area" />}
+        {needPin && <Field label="Pin code" mono keyboardType="number-pad" maxLength={6} placeholder="e.g. 123456" value={d.pinText} onChangeText={(t) => set({ pinText: pinDigits(t) })} testID="pd-pin" />}
+        <Field label="House, street, colony, ward" autoFocus={!needArea} placeholder="e.g. Flat 4, Green Park" maxLength={120} value={d.house} onChangeText={(house) => set({ house })} testID="pd-house" />
         <Field label="Landmark (optional)" placeholder="e.g. near the park gate" maxLength={120} value={d.landmark} onChangeText={(landmark) => set({ landmark })} testID="pd-landmark" />
         {!recent && (
           <View style={s.field as ViewStyle}>
@@ -207,7 +213,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
           </View>
         )}
         {!recent && d.chip === "Other" && <Field label="Name this place" maxLength={30} value={d.custom} onChangeText={(custom) => set({ custom })} testID="pd-name" />}
-        {!!reason && <Text style={s.reason} accessibilityLiveRegion="polite">{reason}</Text>}
+        {/* N-42 (web CR-0043): no "what is missing" line; Save sleeps until it can work */}
         <InkButton label={edit ? "Save changes" : recent ? "Deliver here" : "Save address"} disabled={!!reason} onPress={save} testID="details-save-btn" />
       </ScrollView>
     </View>

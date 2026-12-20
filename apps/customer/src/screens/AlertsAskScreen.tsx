@@ -9,6 +9,8 @@ import { InkBadge, InkButton, InkLanding, WEB_TOP, inkType, landingBadge, useInk
 
 export interface AlertsAskScreenProps {
   busy?: boolean;
+  /** N-35 (web CR-0028): a set-up that failed after Allow; shown in walnut in the place of the later line. */
+  error?: string | null;
   onTurnOn: () => void;
   onNotNow: () => void;
 }
@@ -25,6 +27,7 @@ const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size,
  * Where web puts the bell and the sample alert, by the height of the phone (ui.css 899, 1040 to 1047, 1177 to 1184):
  *   - the bell is 96 wide with a 48 icon, 220 from the slip's top; on a phone 760 high or less it is 70 with a 36
  *     icon at 203; at 600 or less it sits at 149
+ *   - N-36 (web CR-0030, daf7a671): under 700 the bell (only the bell) sits midway between the two lines, at 138; 149 at 600 or less
  *   - the sample alert sits at 338, at 328 on a phone 820 high or less, and is left out at 760 or less
  * Web measures from the slip's box, which starts 7 below the paper's edge; native's slip starts at the edge with a
  * 1 px line, so 6 is added to web's numbers.
@@ -32,7 +35,8 @@ const Bell: React.FC<{ size: number; stroke: number; color: string }> = ({ size,
 export const alertsAskHero = (screenHeight: number) => {
   const h = screenHeight > 0 ? screenHeight : 915;   // a height not known yet is taken as a tall phone
   const badge = landingBadge(h);
-  return { bellTop: badge.top, bellSize: badge.size, bellIcon: badge.icon, sampleTop: (h <= 820 ? 328 : 338) + WEB_TOP, sampleShown: h > 760 };
+  const bellTop = h <= 600 ? badge.top : h <= 700 ? 138 + WEB_TOP : badge.top;
+  return { bellTop, bellSize: badge.size, bellIcon: badge.icon, sampleTop: (h <= 820 ? 328 : 338) + WEB_TOP, sampleShown: h > 760 };
 };
 
 /** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
@@ -52,6 +56,8 @@ export const alertsAskLayout = ({ color, shadow }: InkTokens) =>
     foot: { marginTop: "auto" },
     // .ui-slip-later: 39, 722, 334 x 18; Anek Latin 400 at 13 / 18.2; the first button starts 8 below it
     later: { marginBottom: 8, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },
+    // web .ui-slip-later.ui-slip-error (CR-0028, daf7a671): the later line's place, 14, in the colour that warns
+    error: { marginBottom: 8, ...inkType("body", 400, 14, 18.2), textAlign: "center", color: color.mdError },
     gap: { height: 12 },
   }) as const;
 
@@ -60,7 +66,7 @@ const DROP = { delay: 600, duration: 450, easing: Easing.bezier(0.2, 0.7, 0.2, 1
 // Web: ui-fade-in on .ui-arrive, 250 ms, ease-out.
 const ARRIVE = { duration: 250, easing: Easing.bezier(0, 0, 0.58, 1) };
 
-export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, onTurnOn, onNotNow }) => {
+export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, error = null, onTurnOn, onNotNow }) => {
   const { tokens } = useInk();
   const { height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const s = alertsAskLayout(tokens);
@@ -111,18 +117,19 @@ export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, 
             <View style={s.tile}><Bell size={16} stroke={2.2} color={tokens.color.mdOnPrimary} /></View>
             <View>
               <Text style={s.from}>GOSERVE · now</Text>
-              <Text style={s.said}>Your thali is at the door</Text>
+              <Text style={s.said}>Your rider is at your door.</Text>
             </View>
           </Animated.View>
         </View>
       )}
 
       <View style={s.foot}>
-        <Text style={s.later}>You can turn this on later in You.</Text>
+        {error ? <Text testID="alerts-error" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.error}>{error}</Text>
+          : <Text style={s.later}>You can turn this on later in settings.</Text>}
         <Animated.View style={{ opacity: arrive }}>
-          <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" disabled={busy} waiting={!landed} onPress={onNotNow} />
+          <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" resting={busy} waiting={!landed} onPress={onNotNow} />
           <View style={s.gap} />
-          <InkButton testID="alerts-turn-on-button" label="Turn on alerts" disabled={busy} waiting={!landed} onPress={onTurnOn} />
+          <InkButton testID="alerts-turn-on-button" label="Turn on alerts" busy={busy} busyLabel="Turning on alerts" waiting={!landed} onPress={onTurnOn} />
         </Animated.View>
       </View>
     </InkLanding>

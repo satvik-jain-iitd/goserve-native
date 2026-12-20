@@ -27,11 +27,12 @@ import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, askWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
-import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
+import { addressOf, backFromSearch, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
-import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
+import { areaErrorWhile, readArea } from "./lib/areaRead";
+import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -190,6 +191,8 @@ const CustomerAppContent: React.FC = () => {
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // FND-0170 (S10a): kept in the app's saved values under web's key, so it is never asked again after a restart.
   const [alertsAsked, setAlertsAsked] = useState(() => loadAsked());
+  const [askingAlerts, setAskingAlerts] = useState(false);
+  const [firstAlertsFailed, setFirstAlertsFailed] = useState(false);
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
   // S22c: Account's Continue with Google. Live: Android's Google sheet, as at the wall; the who-read runs again on success.
@@ -210,7 +213,7 @@ const CustomerAppContent: React.FC = () => {
   // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
   const [saved, setSaved] = useState<SavedAddress[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(kept?.id ?? null);
-  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
+  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress; fromAsk?: boolean } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
   const [finding, setFinding] = useState(false);
   const [here, setHere] = useState<Spot | null>(null);   // story 1608: the phone's last found place; the saved row it is at carries "here"
@@ -307,6 +310,26 @@ const CustomerAppContent: React.FC = () => {
     if (restoring.current) { restoring.current = false; return; }
     if (apiClient.live && pin) savePlace(storedOf(pin, address, selectedId));
   }, [pin, address, selectedId]);
+
+  // N-38 (web CR-0033b, CR-0034, daf7a671): the first Save address reads the place's kitchen; the rider rides out when it
+  // answers. A failed read shows the location step with its line and Try again, which keeps the line while it reads again.
+  // Declared after the place effect above, so the read is for the new place.
+  const [areaReadError, setAreaReadError] = useState<string | null>(null);
+  const [areaReading, setAreaReading] = useState(false);
+  const [areaFound, setAreaFound] = useState(false);
+  const areaTry = useRef(0);
+  const readKitchen = async (retry: boolean): Promise<boolean | null> => {
+    const n = ++areaTry.current;
+    setAreaReading(true);
+    setAreaReadError((was) => areaErrorWhile(retry, was));
+    const err = await readArea(() => apiClient.getArea());
+    if (n !== areaTry.current) return null;   // a newer read (Try again) answers instead
+    setAreaReading(false);
+    setAreaReadError(err);
+    return !err;
+  };
+  const findKitchen = (retry: boolean) => void readKitchen(retry).then((ok) => { if (ok) setAreaFound(true); else if (ok === false) setSettingUp(false); });
+  useEffect(() => { if (settingUp) { setAreaFound(false); findKitchen(false); } }, [settingUp]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Parity builds only (the Android picture rig): a link opens a screen past sign-in, with a place and, for the Bill,
   // one dish, so a flow can photograph it. A shipped build ignores the link (useParityLinks is off there).
@@ -419,12 +442,21 @@ const CustomerAppContent: React.FC = () => {
 
   // 2. Step 2 of 4: Order Alerts Permission (Board N0)
   const answerAlerts = () => { markAsked(); setAlertsAsked(true); setOnboardingStep("location"); };
+  // N-35 (web CR-0028, CR-0029): Turn on alerts waits for the set-up; a set-up that fails after Allow keeps the step with its line.
+  const turnOnFirst = async () => {
+    setAskingAlerts(true); setFirstAlertsFailed(false);
+    const stays = await firstTurnOn(turnOnAlerts);
+    setAskingAlerts(false);
+    if (stays) setFirstAlertsFailed(true); else answerAlerts();
+  };
   if (onboardingStep === "alerts" && !alertsAsked) {
     return (
       <View style={styles.container}>
         <InkStatusBar />
         <AlertsAskScreen
-          onTurnOn={() => { void turnOnAlerts(); answerAlerts(); }}
+          busy={askingAlerts}
+          error={firstAlertsFailed ? ALERTS_FAILED : null}
+          onTurnOn={() => void turnOnFirst()}
           onNotNow={answerAlerts}
         />
       </View>
@@ -482,7 +514,7 @@ const CustomerAppContent: React.FC = () => {
           near={NEAR_M /* ponytail: web reads the setting address_near_m from the server; native keeps its start value until the backend is wired */}
           why={why}
           finding={finding}
-          onBack={pinMap || pin ? () => setShowDeliverTo(false) : undefined}
+          onBack={pinMap || pin ? () => { setShowDeliverTo(false); setPinMap(backFromSearch(pinMap)); } : undefined}   // N-39 (CR-0037): opened by the location step's search, Back returns there
           onSelect={(id) => pickRow({ id })}
           onUseLocation={() => { void find().then((at) => { if (at) { setShowDeliverTo(false); setPinMap({ center: at }); } }); }}
           onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
@@ -502,8 +534,11 @@ const CustomerAppContent: React.FC = () => {
         <InkStatusBar />
         <AreaScreen
           onMap={(at) => setPinMap({ center: at })}
-          onSearch={() => { setPinMap({ center: HUB }); setShowDeliverTo(true); }}
-          finding={settingUp ? { onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); } } : undefined}
+          onSearch={() => { setPinMap({ center: HUB, fromAsk: true }); setShowDeliverTo(true); }}
+          error={settingUp ? null : areaReadError}
+          busy={areaReading}
+          onRetry={() => void readKitchen(true).then((ok) => { if (ok) { setOnboardingStep("done"); setCurrentScreen("home"); } })}
+          finding={settingUp ? { leaving: areaFound, onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); }, onRetry: () => findKitchen(true) } : undefined}
         />
       </View>
     );

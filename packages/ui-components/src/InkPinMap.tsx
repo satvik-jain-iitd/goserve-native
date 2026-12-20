@@ -13,7 +13,7 @@ import { InkIcon } from "./InkIcons";
 import { mixColor } from "./InkForm";
 import { GoMap, type GoMapProps } from "./GoMap";
 
-export type InkPinStrip = { kind: "ready" | "warn" | "error"; text: string };
+export type InkPinStrip = { kind: "ready" | "warn" | "error" | "check"; text: string };   // check: N-40 (CR-0036), the place is being checked
 type Point = { lat: number; lng: number };
 
 const alpha = (hex: string, a: number): string => {
@@ -54,6 +54,7 @@ export const pinLayout = ({ theme, color, size, shadow }: InkTokens) => {
     strip: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 6, overflow: "hidden", ...inkType("body", 400, 14, 18.9) },
     ready: { backgroundColor: color.limeSoft, color: color.mdOnTertiary },
     warn: { backgroundColor: color.warmYellow, color: color.mdOnTertiary },
+    check: { backgroundColor: color.cream, color: color.textMuted },   // N-40 (web CR-0036, daf7a671 .ui-pinmap-strip.check): quiet grey on cream
     error: { backgroundColor: color.mdErrorFill, color: color.mdOnError, borderWidth: theme === "night" ? 1.5 : 0, borderColor: color.error },   // CR-0026
     credit: { ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
     // .ui-pinmap-credit.on-map (web story 2029, d7bd130): on the details step the credit sits on the map just above the sheet,
@@ -75,17 +76,19 @@ export const pinLayout = ({ theme, color, size, shadow }: InkTokens) => {
     label: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
     input: { height: 45.2, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.raised, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     inputMono: { ...inkType("mono", 400, 16, 23.2) },
-    // .ui-bar: 44 high, one outline line (CR-0010), the parts split by the same line; the one picked lime-soft
-    bar: { flexDirection: "row", height: 44, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, overflow: "hidden" },
+    // .ui-bar: 46 high with its 1 dp edges inside, so each part is 44 (N-42, CR-0041); one outline line (CR-0010), the parts
+    // split by the same line; the one picked lime-soft
+    bar: { flexDirection: "row", height: 46, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, overflow: "hidden" },
     barItem: { flex: 1, alignItems: "center", justifyContent: "center" },
     barRule: { borderLeftWidth: 1, borderLeftColor: color.mdOutline },
     barOn: { backgroundColor: color.limeSoft },
     barText: { ...inkType("body", 600, 14, 20.3), color: color.mdOnSurface },
     barTextOn: { color: color.mdOnTertiary },
-    // .ui-reason: centred, 14, muted, 12 under it
-    reason: { marginBottom: 12, textAlign: "center", ...inkType("body", 400, 14, 20.3), color: color.textMuted },
   } as const;
 };
+
+/** N-42 (web CR-0044, daf7a671): under 600 tall the details sheet's gaps tighten, so Save stays on screen. */
+export const sheetBodyAt = (height: number) => (height > 0 && height <= 600 ? { gap: 12, paddingTop: 16 } : null);
 
 /** Where the pin's point sits (web story 1392). The pin step: the middle, raised on a short screen so Current Location never
  *  covers it (its box ends 30 below the point, then 8). The details step: the middle of the map left above the sheet

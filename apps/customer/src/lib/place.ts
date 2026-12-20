@@ -57,3 +57,7 @@ export const addressOf = (p: StoredPlace, base: DeliveryAddress): DeliveryAddres
  *  with none, the step is as given and there is no pin. */
 export const startOf = <S extends string>(kept: StoredPlace | null, step: S): { step: S | "done"; pin: string | null } =>
   kept ? { step: "done", pin: kept.pin } : { step, pin: null };
+
+/** N-39 (web CR-0037, daf7a671 App.tsx onBack): Back from the search closes a map that the location step's search opened, so
+ *  the customer is back on that step; any other map shows again. */
+export const backFromSearch = <T extends { fromAsk?: boolean }>(map: T | null): T | null => (map?.fromAsk ? null : map);
