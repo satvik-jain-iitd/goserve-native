@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { server, serverFetch } from "@goserve/api-client";
 import { checkSupabase } from "../lib/health";
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
+import { ScrollCue } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 
 export interface Check {
@@ -21,7 +22,8 @@ export interface HealthScreenProps {
 const formatMs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 export const HealthScreen: React.FC<HealthScreenProps> = ({ checks, onRunAgain, testID = "health-screen" }) => (
-  <ScrollView testID={testID} contentContainerStyle={styles.shell}>
+  <ScrollCue testID="health-cue">{(cue) => (
+  <ScrollView {...cue} testID={testID} contentContainerStyle={styles.shell}>
     <Text style={styles.h1}>GoServe</Text>
     <Text style={styles.h2}>Health</Text>
     {!checks && <Text accessibilityRole="text">Checking…</Text>}
@@ -53,6 +55,7 @@ export const HealthScreen: React.FC<HealthScreenProps> = ({ checks, onRunAgain, 
       <Text style={styles.btnText}>Run again</Text>
     </TouchableOpacity>
   </ScrollView>
+  )}</ScrollCue>
 );
 
 const styles = StyleSheet.create({

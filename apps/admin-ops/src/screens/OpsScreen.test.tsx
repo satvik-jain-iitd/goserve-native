@@ -45,3 +45,10 @@ test("H2: a build with no server keeps the sample numbers; a live build draws Op
   const src = fs.readFileSync(path.join(__dirname, "AdminScreen.tsx"), "utf8");
   assert.match(src, /case "ops": return apiClient\.live \? <OpsNoNumbers \/> : <OpsScreen /);
 });
+
+test("N-11 (CR-0024): Ops, with numbers or without, sits in the shared scroll cue", () => {
+  for (const h of [renderToStaticMarkup(React.createElement(OpsScreen, { ...base, orders: [], decisions: [] })), renderToStaticMarkup(React.createElement(OpsNoNumbers))]) {
+    assert.match(h, /data-testid="ops-cue"/);
+    assert.doesNotMatch(h, /See below/);
+  }
+});

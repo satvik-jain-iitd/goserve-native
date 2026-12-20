@@ -4,7 +4,7 @@
 // under You (FND-0154).
 import React from "react";
 import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { shownEmail, shownName, useInk } from "@goserve/ui-components";
+import { ScrollCue, shownEmail, shownName, useInk } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 
 export type SettingsView = "pay" | "offers" | "fees" | "rider" | "login" | "handover" | "support" | "rules" | "sim" | "ops" | "health";
@@ -41,7 +41,8 @@ export function AdminSettings({ onOpen, onFeedback, onSignOut, me, lines = {}, t
     </Pressable>
   );
   return (
-    <ScrollView testID={testID} style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle}>
+    <ScrollCue testID="settings-cue" meets={tokens.color.mdSurface}>{(cue) => (
+    <ScrollView {...cue} testID={testID} style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle}>
       {ROWS.map((r) => row(r.key, r.title, r.key === "feedback" ? undefined : lines[r.key]))}
       {me && (
         <View accessibilityLabel="You" style={a.group as ViewStyle}>
@@ -60,6 +61,7 @@ export function AdminSettings({ onOpen, onFeedback, onSignOut, me, lines = {}, t
         {PAGES.map((r) => row(r.key, r.title))}
       </View>
     </ScrollView>
+    )}</ScrollCue>
   );
 }
 

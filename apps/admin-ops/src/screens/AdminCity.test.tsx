@@ -168,3 +168,9 @@ test("11-S23b: only a live build (or a test that gives one) reads the menu check
   const page = html({ kind: "kitchen", id: k.id });
   assert.ok(!page.includes("menu-check") && !page.includes(MENU_CHECK_FAILED), "no menu check part in a picture build");
 });
+
+test("N-11 (CR-0024): the city list, a kitchen, the add forms and the edit sheet each sit in a scroll cue", () => {
+  const pages: [string, string][] = [[html(), "city-cue"], [html({ kind: "kitchen", id: "kitchen-1" }), "kitchen-cue"], [html({ kind: "add" }), "add-kitchen-cue"], [html({ kind: "addperson" }), "add-person-cue"],
+    [renderToStaticMarkup(React.createElement(AdminCity, { view: { kind: "kitchen", id: "kitchen-1" }, start: { editing: true } })), "edit-cue"]];
+  for (const [h, id] of pages) { assert.match(h, new RegExp(`data-testid="${id}"`), id); assert.doesNotMatch(h, /See below/); }
+});

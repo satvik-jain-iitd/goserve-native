@@ -17,3 +17,9 @@ test("AdminDecisions: takes a custom testID", () => {
   const html = renderToStaticMarkup(React.createElement(AdminDecisions, { testID: "x-dec" }));
   assert.ok(html.includes("x-dec"));
 });
+
+test("N-11 (CR-0024): the rules page sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(AdminDecisions));
+  assert.match(h, /data-testid="rules-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

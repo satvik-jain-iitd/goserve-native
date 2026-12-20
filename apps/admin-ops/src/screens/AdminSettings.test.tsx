@@ -25,3 +25,9 @@ test("AdminSettings: settingsTitle names each view", () => {
   assert.equal(settingsTitle("ops"), "Ops");
   assert.equal(settingsTitle("health"), "Health");
 });
+
+test("N-11 (CR-0024): Settings sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(AdminSettings, { onOpen: () => {}, me: null }));
+  assert.match(h, /data-testid="settings-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

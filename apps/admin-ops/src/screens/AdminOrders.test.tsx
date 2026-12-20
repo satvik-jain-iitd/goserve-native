@@ -61,3 +61,7 @@ test("AdminOrders: open and count callbacks are wired", () => {
   el.props.onOpenOrder?.("ord-123");
   assert.equal(opened, "ord-123");
 });
+
+test("N-11 (CR-0024): the orders list and one order each sit in the shared scroll cue; nothing shows before it is measured", () => {
+  for (const [h, id] of [[html(), "orders-cue"], [html({ openOrderId: "2" }), "order-cue"]] as const) { assert.match(h, new RegExp(`data-testid="${id}"`)); assert.doesNotMatch(h, /See below/); }
+});

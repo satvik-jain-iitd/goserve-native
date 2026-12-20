@@ -3,7 +3,7 @@
 // Orders are placed by people, never by the simulator.
 import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, type TextStyle, type ViewStyle } from "react-native";
-import { DangerSheet, InkButton, InkField, InkInput, InkSwitch, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { DangerSheet, InkButton, InkField, InkInput, InkSwitch, inkType, ScrollCue, useInk, type InkTokens } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { apiClient } from "@goserve/api-client";
 
@@ -127,7 +127,8 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllow
   const groupHead = (word: string) => <Text style={a.h2 as TextStyle} accessibilityRole="header">{word}</Text>;
 
   return (
-    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
+    <ScrollCue testID="sim-cue">{(cue) => (
+    <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
       <Text style={a.metaText as TextStyle}>Synthetic only. Real kitchens, riders and orders never change.</Text>
       {error && <Text style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]} accessibilityRole="alert">{error}</Text>}
       {note && <Text style={m.note as TextStyle} accessibilityRole="summary">{note}</Text>}
@@ -188,6 +189,7 @@ export const AdminSim: React.FC<AdminSimProps> = ({ callSim, initial, clearAllow
           busy={busy} onConfirm={() => { setClearing(false); setClearWord(""); reset(); }} onClose={() => { setClearing(false); setClearWord(""); }} />
       )}
     </ScrollView>
+    )}</ScrollCue>
   );
 };
 

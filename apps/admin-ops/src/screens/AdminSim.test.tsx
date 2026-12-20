@@ -72,3 +72,9 @@ test("SIM-0: a live build with no simulator call says it could not load and show
     apiClient.live = was;
   }
 });
+
+test("N-11 (CR-0024): the sim page sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(AdminSim, { initial: { ok: true } }));
+  assert.match(h, /data-testid="sim-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

@@ -3,7 +3,7 @@
 // (app.css 108), then the line and one row with Chrome's 13 px radio, checked and asleep.
 import React from "react";
 import { ScrollView, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { useInk } from "@goserve/ui-components";
+import { ScrollCue, useInk } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { SeatRows } from "../brain/SeatRows";
 import type { SeatWordsRow } from "../brain/seatWords";
@@ -24,7 +24,8 @@ export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-
   const a = adminLayout(tokens);
   const c = tokens.color;
   return (
-    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle}>
+    <ScrollCue testID="rules-cue">{(cue) => (
+    <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle}>
       <View style={a.group as ViewStyle} testID={testID} accessibilityLabel="Decisions">
         <Text style={a.metaText as TextStyle}>Who picks the rider for each ready order.</Text>
         <View style={a.row as ViewStyle} accessibilityRole="radio" accessibilityState={{ checked: true, disabled: true }} accessibilityLabel="Rules" testID="engine-rules">
@@ -41,6 +42,7 @@ export const AdminDecisions: React.FC<AdminDecisionsProps> = ({ testID = "admin-
       {seats ? <SeatRows rows={seats} onPick={onSeat} /> : null}
       {seatSheet ? <SeatSheet {...seatSheet} /> : null}
     </ScrollView>
+    )}</ScrollCue>
   );
 };
 

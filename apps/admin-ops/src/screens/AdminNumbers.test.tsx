@@ -138,3 +138,9 @@ test("A3-S16: in a live build the order is Per kitchen, Waste today, Pins that l
     api.live = was;
   }
 });
+
+test("N-11 (CR-0024): Numbers sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(AdminNumbers, { rows: dayNumbers([]) }));
+  assert.match(h, /data-testid="numbers-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

@@ -57,3 +57,9 @@ test("H1: a build with no server keeps the sample rows; a live build draws LiveH
   const src = fs.readFileSync(path.join(__dirname, "AdminScreen.tsx"), "utf8");
   assert.match(src, /case "health": return apiClient\.live \? <LiveHealth \/> : <HealthScreen checks=\{SAMPLE_CHECKS\} \/>;/);
 });
+
+test("N-11 (CR-0024): Health sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(HealthScreen, { checks: null }));
+  assert.match(h, /data-testid="health-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

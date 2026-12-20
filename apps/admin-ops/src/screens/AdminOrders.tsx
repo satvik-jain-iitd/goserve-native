@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, Linking, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkField, InkIcon, InkInput, InkSlip, InkSlipLine, InkSlipRule, inkType, pageTop, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkField, InkIcon, InkInput, InkSlip, InkSlipLine, InkSlipRule, inkType, pageTop, ScrollCue, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import type { Order } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
@@ -143,7 +143,8 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
           <Text style={a.h1 as TextStyle} accessibilityRole="header">Order</Text>
           <Text style={a.meta as TextStyle}>No. {o.displayId}</Text>
         </View>
-        <ScrollView style={a.grow as ViewStyle} contentContainerStyle={{ paddingBottom: 16 }}>
+        <ScrollCue testID="order-cue">{(cue) => (
+        <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={{ paddingBottom: 16 }}>
           <InkSlip flat label={`Order ${o.displayId}`} head={kitchenName} headRight="Cash">
             <View style={t.stampRow as ViewStyle}><View style={[t.stamp as ViewStyle, { borderColor: stampInk(tokens, st), backgroundColor: stampFill(tokens, st) }]}><Text style={[t.stampText as TextStyle, { color: stampInk(tokens, st) }]}>{staffLabel(st)}</Text></View></View>
             <View style={{ gap: 8 }}>{o.items.map((i, n) => <InkSlipLine key={n} words={`${i.quantity} × ${i.name}`} figure={money(i.totalItemPrice)} />)}</View>
@@ -183,6 +184,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
           )}
           {line && <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{line}</Text>}
         </ScrollView>
+        )}</ScrollCue>
         {canCancel && (
           <View style={[t.bottom as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>
             {cancelling
@@ -195,7 +197,8 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
   }
 
   return ( // A3
-    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.orders as ViewStyle} testID={testID}>
+    <ScrollCue testID="orders-cue" meets={tokens.color.mdSurface}>{(cue) => (
+    <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={a.orders as ViewStyle} testID={testID}>
       {/* ponytail: "Needs you" (web admin_alarms_v1) is not ported; the mock has no alarms. */}
       {line && <Text style={a.errorNote as TextStyle} accessibilityRole="alert">{line}</Text>}
       <View style={a.group as ViewStyle} accessibilityLabel="Live">
@@ -209,6 +212,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ onCount, openOrderId =
         {done.map(row)}
       </View>
     </ScrollView>
+    )}</ScrollCue>
   );
 };
 

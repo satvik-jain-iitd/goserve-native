@@ -81,3 +81,9 @@ test("6-S27: 'abc' or -5 saves nothing and says COST_TEXT_ERROR", () => {
   assert.deepEqual(dishSaveOf(dal, fields({ cost: "abc", price: "250" }), { paise: 3800 }), { error: COST_TEXT_ERROR });
   assert.deepEqual(dishSaveOf(dal, fields({ cost: "-5" }), { paise: 3800 }), { error: COST_TEXT_ERROR });
 });
+
+test("N-11 (CR-0024): Add a dish sits in the shared scroll cue", () => {
+  const h = renderToStaticMarkup(React.createElement(require("./AdminCity").AdminCity, { view: { kind: "adddish", id: "kitchen-1" } }));
+  assert.match(h, /data-testid="add-dish-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

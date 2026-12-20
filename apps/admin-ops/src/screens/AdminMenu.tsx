@@ -4,7 +4,7 @@ import { View, Text, Pressable, Image, ScrollView, Platform, type ImageStyle, ty
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   DangerSheet, InkButton, InkDangerSheet, InkDishPlate, InkField, InkIcon, InkInput, InkSheetField, InkStatusBar, InkSwitch, InkVegMark,
-  dangerLayout, inkType, pageTop, useInk, type InkTokens,
+  dangerLayout, inkType, pageTop, ScrollCue, useInk, type InkTokens,
 } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import { rs } from "@goserve/shared-utils";
@@ -230,7 +230,8 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
         </Pressable>
         <Text style={a.h1 as TextStyle} accessibilityRole="header">Add a dish</Text>
       </View>
-      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={m.form as ViewStyle} keyboardShouldPersistTaps="handled">
+      <ScrollCue testID="add-dish-cue">{(cue) => (
+      <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={m.form as ViewStyle} keyboardShouldPersistTaps="handled">
         {field("Dish name", f.name, (name) => setF({ ...f, name }))}
         {field("Price (Rs)", f.price, (price) => setF({ ...f, price }), { mono: true, pad: "decimal-pad" })}
         {field("Category", f.category, (category) => setF({ ...f, category }), { hint: "Thali, Mains, Breads" })}
@@ -239,6 +240,7 @@ export function AddDish({ onAdd, onBack }: { onAdd: (d: Omit<DishRow, "id">) => 
         {/* ponytail: no Photo field here; native has no image picker yet (web uploads a file). */}
         {error && <Text accessibilityRole="alert" style={[a.errorNote as TextStyle, { paddingHorizontal: 0 }]}>{error}</Text>}
       </ScrollView>
+      )}</ScrollCue>
       <View style={[m.bottom as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>
         <View style={m.pair as ViewStyle}>
           <InkButton variant="ghost" label="Not now" onPress={onBack} style={m.half} />

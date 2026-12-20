@@ -2,7 +2,7 @@
 // Tiles, then one row per kitchen. The numbers are counted from the orders, never typed in.
 import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, type TextStyle, type ViewStyle } from "react-native";
-import { useInk } from "@goserve/ui-components";
+import { ScrollCue, useInk } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
 import type { Order } from "@goserve/domain-models";
 import { formatRupees } from "@goserve/shared-utils";
@@ -90,7 +90,8 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
   const t = sumNumbers(rows);
   const open = kitchens ? kitchens.filter((k) => k.open && k.active).length : null;
   return (
-    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
+    <ScrollCue testID="numbers-cue" meets={tokens.color.mdSurface}>{(cue) => (
+    <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={a.pad as ViewStyle} testID={testID}>
       {/* W15: yesterday's brief (F5-S13) as one block on top, QA's frame pick 12 Dec. Live only: off live it would show "Reading yesterday..." for ever. */}
       {apiClient.live && <BriefPage />}
       <View style={a.stats as ViewStyle}>
@@ -116,5 +117,6 @@ export const AdminNumbers: React.FC<AdminNumbersProps> = ({ live, kitchens, rows
       {/* W16: the roster by hour (A4-S17) as a group at the end, QA's pick 12 Dec. Live only, as W15. */}
       {apiClient.live && <RosterByHour />}
     </ScrollView>
+    )}</ScrollCue>
   );
 };

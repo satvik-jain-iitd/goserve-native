@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { ScrollCue } from "@goserve/ui-components";
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 
 // Ported from GoServe web origin/main app/src/screens/OpsScreen.tsx (+ helpers from lib/ops.ts, lib/kitchen.ts).
@@ -62,7 +63,8 @@ export function OpsScreen({ orders, decisions, lags, stats, error, failed, sampl
         ? `No suggestion: ${failed[id]}`
         : "Asking for a suggestion…";
   return (
-    <ScrollView contentContainerStyle={s.wrap} testID="ops-screen">
+    <ScrollCue testID="ops-cue">{(cue) => (
+    <ScrollView {...cue} contentContainerStyle={s.wrap} testID="ops-screen">
       <Text style={s.h2}>Ops</Text>
       {error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
       {rows.length === 0 && !error && <Text style={s.empty}>No ready orders yet.</Text>}
@@ -81,16 +83,19 @@ export function OpsScreen({ orders, decisions, lags, stats, error, failed, sampl
       <Text style={s.dt}>Runs today (this demo)</Text>
       <Text style={s.dd} testID="metric-runs">{stats.runsToday}</Text>
     </ScrollView>
+    )}</ScrollCue>
   );
 }
 
 /** H2: a live build. Web's numbers come from the n8n decide runs, which the native apps do not use, so: one plain line. */
 export function OpsNoNumbers() {
   return (
-    <ScrollView contentContainerStyle={s.wrap} testID="ops-screen">
+    <ScrollCue testID="ops-cue">{(cue) => (
+    <ScrollView {...cue} contentContainerStyle={s.wrap} testID="ops-screen">
       <Text style={s.h2}>Ops</Text>
       <Text style={s.empty} testID="ops-no-numbers">No numbers yet.</Text>
     </ScrollView>
+    )}</ScrollCue>
   );
 }
 

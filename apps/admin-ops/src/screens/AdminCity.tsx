@@ -6,7 +6,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView, Linking, Share, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  DangerSheet, InkButton, InkDangerSheet, InkField, InkIcon, InkInput, InkSheet, InkSheetField, InkSheetHead, InkSmallButton, InkStatusBar,
+  DangerSheet, InkButton, InkDangerSheet, InkField, InkIcon, InkInput, InkSheet, InkSheetField, InkSheetHead, InkSmallButton, InkStatusBar, ScrollCue,
   dangerLayout, inkType, pageTop, useInk, type InkTokens,
 } from "@goserve/ui-components";
 import { adminLayout } from "./adminLayout";
@@ -264,7 +264,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
     <View style={a.screen as ViewStyle} testID={testID}>
       <InkStatusBar />
       {pageHead("Add a kitchen", () => onView({ kind: "list" }), "Back to city", <Text style={a.meta as TextStyle}>Delhi</Text>)}
-      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
+      <ScrollCue testID="add-kitchen-cue">{(cue) => (
+      <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
         {fieldIn("Kitchen name", form.name, (name) => setForm({ ...form, name }), { id: "k-name" })}
         {fieldIn("City", form.city, (city) => setForm({ ...form, city }))}
         {fieldIn("Address", form.address, (address) => setForm({ ...form, address }))}
@@ -278,6 +279,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
         </View>
         {note}
       </ScrollView>
+      )}</ScrollCue>
       <View style={[c.bottom as ViewStyle, footPad]}><InkButton label="Save kitchen" onPress={submitKitchen} testID="save-kitchen" /></View>
     </View>
   );
@@ -286,7 +288,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
     <View style={a.screen as ViewStyle} testID={testID}>
       <InkStatusBar />
       {pageHead("Add a person", leavePerson, "Back")}
-      <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
+      <ScrollCue testID="add-person-cue">{(cue) => (
+      <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={c.form as ViewStyle} keyboardShouldPersistTaps="handled">
         {fieldIn("Email", who.email, (email) => setWho({ ...who, email }), { pad: "email", id: "p-email" })}
         {/* ponytail: web uses a select for the role and the kitchen; native shows the same choices as one bar and a list. */}
         <InkField label="Role">
@@ -325,6 +328,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
           </View>
         )}
       </ScrollView>
+      )}</ScrollCue>
       <View style={[c.bottom as ViewStyle, footPad]}>
         <View style={c.pair as ViewStyle}>
           <InkButton variant="ghost" label="Not now" onPress={leavePerson} style={c.half} />
@@ -347,7 +351,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
       <View style={a.screen as ViewStyle} testID={testID}>
         <InkStatusBar />
         {pageHead(k.name, () => onView({ kind: "list" }), "Back to city", tag(stateOf(k)))}
-        <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle}>
+        <ScrollCue testID="kitchen-cue" off={removing || !!editing}>{(cue) => (
+        <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle}>
           {!k.active && (
             <Text style={c.offNotice as TextStyle} accessibilityRole="summary">
               <Text style={c.bold as TextStyle}>This kitchen is off.</Text> Customers cannot see it or order from it.{gone ? ` Turned off by ${(gone.by ?? "an admin").split("@")[0]}, ${when(gone.at)}.` : ""}
@@ -388,6 +393,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
             </View>
           )}
         </ScrollView>
+        )}</ScrollCue>
         {(k.phone || !k.active) && (
           <View style={[c.bottom as ViewStyle, footPad]}>
             {k.phone ? <InkButton variant={k.active ? "primary" : "ghost"} label={`Call ${k.name}`} onPress={() => void Linking.openURL(`tel:${k.phone}`).catch(() => undefined)} /> : null}
@@ -403,7 +409,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
         )}
         {editing && (   // story #990, board K-EditKitchen: the fields of Add a kitchen, in the danger sheet's frame
           <InkDangerSheet title={k.name} kicker="Edit details" label={`Edit ${k.name}`} onClose={() => setEditing(null)} testID="edit-sheet">
-            <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
+            <ScrollCue testID="edit-cue" meets={tokens.color.card} style={{ flex: 0, flexShrink: 1 }}>{(cue) => (
+            <ScrollView {...cue} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
               <InkSheetField label="Kitchen name" value={editing.name} onChangeText={(name) => setEditing({ ...editing, name })} />
               <InkSheetField label="Pin codes" mono value={editing.pins} onChangeText={(pins) => setEditing({ ...editing, pins })} placeholder="123456, 123457" keyboardType="number-pad" />
               <View style={dl.two as ViewStyle}>
@@ -418,6 +425,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
                 <InkButton label="Save" onPress={() => { const failed = setKitchenDetails(k.id, editing); if (failed) return setEditError(failed); setEditing(null); }} testID="save-details" />
               </View>
             </ScrollView>
+            )}</ScrollCue>
           </InkDangerSheet>
         )}
         {leavingSheet}
@@ -436,7 +444,8 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
     ...riderPeople.filter((p) => !riders.some((r) => r.user_id === p.user_id)).map((p) => ({ key: p.user_id, name: p.email ?? "Rider", sub: "Not set up as a rider yet · add them again", online: false, person: p as Person | null, missing: false, rawName: "", rawPhone: "" })),
   ];
   return (   // A5
-    <ScrollView style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle} testID={testID}>
+    <ScrollCue testID="city-cue" meets={tokens.color.mdSurface}>{(cue) => (
+    <ScrollView {...cue} style={a.grow as ViewStyle} contentContainerStyle={c.today as ViewStyle} testID={testID}>
       {note}
       <View style={a.group as ViewStyle} accessibilityLabel="Kitchens">
         {groupHead("Kitchens", `${open} open · ${kitchens.length - open} closed`)}
@@ -490,6 +499,7 @@ export const AdminCity: React.FC<AdminCityProps> = ({ view = { kind: "list" }, o
         )}
       </InkSheet>
     </ScrollView>
+    )}</ScrollCue>
   );
 };
 
