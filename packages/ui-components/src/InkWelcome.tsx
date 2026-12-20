@@ -71,7 +71,8 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
 export interface InkWelcomeProps {
   kicker?: string;
   title: string;
-  sub: string;
+  /** The line under the title; none on the customer's welcome (owner note 4, 20 Dec). */
+  sub?: string;
   /** The picture in the room between the line and the Terms line. `room` is the room's height once laid out, `top` the
    *  gap web leaves at its top (48; 0 on a page 760 high or less). */
   art: (room: { height: number | null; top: number }) => React.ReactNode;
@@ -112,7 +113,7 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
       <Text style={[s.kicker, welcomeKicker(width)]}>{kicker}</Text>
       <View testID="welcome-slip" accessibilityLabel="Welcome" style={[s.slip as ViewStyle, { marginTop: frame.slipTop }]}>
         <Text accessibilityRole="header" style={s.title}>{title}</Text>
-        <Text style={s.sub}>{sub}</Text>
+        {sub ? <Text style={s.sub}>{sub}</Text> : null}
         <View testID="welcome-thali" onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={[s.thali as ViewStyle, { paddingTop: top }]}>
           {art({ height: room, top })}
         </View>

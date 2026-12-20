@@ -110,7 +110,6 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <StatusBar style={theme === "night" ? "light" : "dark"} />
       <InkWelcome
         title="Sign in to start"
-        sub="Then: order alerts and your address."
         error={googleError ?? error}
         art={(room) => {
           // .ui-welcome-thali: the thali is as high as the room left after its gap, never over 248; on the screen with

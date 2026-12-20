@@ -60,7 +60,7 @@ test("WelcomeScreen: web's words, web's order, web's fonts, and nothing from the
   const at = (needle: string) => { const i = h.indexOf(needle); assert.ok(i >= 0, `missing: ${needle}`); return i; };
   // On web the thali sits inside the slip, between the two lines of words and the terms.
   const order = [at('data-testid="welcome-logo"'), at("Hot meals from a kitchen near you"), at('data-testid="welcome-slip"'), at("Sign in to start"),
-    at("Then: order alerts and your address."), at('data-testid="welcome-thali"'), at("By continuing you agree to our"), at("Continue with Google")];
+    at('data-testid="welcome-thali"'), at("By continuing you agree to our"), at("Continue with Google")];
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "the parts are not in web's order");
 });
 
@@ -104,4 +104,13 @@ test("N-13: no screen of the customer app promises \"in 20 mins\"", () => {
   const walk = (d: string) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && /in 20 mins?/.test(fs.readFileSync(p, "utf8"))) hits.push(p); } };
   roots.forEach(walk);
   assert.deepEqual(hits, []);
+});
+
+// N-14 (owner note 4, 20 Dec): the line under "Sign in to start" made no sense; it is gone, with no empty line left.
+test("N-14: the welcome has no \"Then: order alerts and your address.\" line", () => {
+  const h = html({ ways: { email: true, mobile: true } });
+  assert.ok(h.includes("Sign in to start"));
+  assert.ok(!h.includes("Then: order alerts"));
+  const fs = require("fs");
+  assert.ok(!fs.readFileSync(require.resolve("./WelcomeScreen"), "utf8").includes("Then: order alerts"));
 });
