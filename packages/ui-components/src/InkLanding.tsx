@@ -1,8 +1,8 @@
 // The shared parts of web's landing pages (ui.css: .ui-landing, .ui-welcome, .ui-slip, .ui-btn), for every app on
 // Android and iPhone. Every number is web's own, measured at 62d2cf4 (docs/parity/evidence/web/62d2cf4), and the
 // colours, sizes and shadows come from the generated tokens. Part of foundation F3 (docs/parity).
-import React from "react";
-import { Image, Pressable, ScrollView, Text, View, useWindowDimensions, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { AccessibilityInfo, Animated, Easing, Image, Pressable, ScrollView, Text, View, useWindowDimensions, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
 import { useInk, type InkTokens } from "./InkTheme";
@@ -219,27 +219,55 @@ export interface InkButtonProps {
   icon?: (color: string) => React.ReactNode;
   /** What a screen reader says, when it is more than the words (web's aria-label, for example "Start GS-A1"). */
   accessibilityLabel?: string;
+  /** Web's .is-busy (CR-0007): the words and fill stay, the busy bar fills along the bottom, a press does nothing. */
+  busy?: boolean;
+  /** What a screen reader says while busy, for example "Sending code". */
+  busyLabel?: string;
 }
 
+/** The busy bar's fill (web 4cc3a72b ui-busy-fill): toward 90% in 3 s; reduce motion: it stands at 90%. */
+export const busyFill = (calm: boolean) => ({ from: calm ? 0.9 : 0, to: 0.9, duration: calm ? 0 : 3000 });
+
+/** Web's .ui-busy-bar: 3 dp along the bottom edge inside the button, in its words' colour, fast then slower. */
+export const InkBusyBar: React.FC<{ color: string }> = ({ color }) => {
+  const fill = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let gone = false;
+    const run = (calm: boolean) => {
+      if (gone) return;
+      const f = busyFill(calm);
+      fill.setValue(f.from);
+      if (f.duration) Animated.timing(fill, { toValue: f.to, duration: f.duration, easing: Easing.bezier(0.1, 0.7, 0.3, 1), useNativeDriver: true }).start();
+    };
+    AccessibilityInfo.isReduceMotionEnabled().then(run).catch(() => run(true));
+    return () => { gone = true; fill.stopAnimation(); };
+  }, [fill]);
+  // ponytail: scaleX from the left edge, so the native driver can run it; web's 3 dp rounded right end is left out.
+  return <Animated.View testID="busy-bar" pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, backgroundColor: color, transformOrigin: "left", transform: [{ scaleX: fill }] }} />;
+};
+
 /** Web's big button (.ui-btn.big), 56 high. */
-export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon, accessibilityLabel, offOpacity = 0.5 }) => {
+export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon, accessibilityLabel, offOpacity = 0.5, busy = false, busyLabel }) => {
   const { tokens } = useInk();
   const s = landingLayout(tokens);
-  const off = disabled && !waiting;
+  const off = disabled && !waiting && !busy;
+  const words = (off && variant !== "danger" ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : variant === "ghostDanger" ? s.ghostDangerLabel : s.primaryLabel).color;
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: disabled || waiting }}
+      accessibilityLabel={(busy && busyLabel) || (accessibilityLabel ?? label)}
+      accessibilityState={{ disabled: disabled || waiting || busy }}
+      aria-busy={busy}
       accessibilityElementsHidden={waiting}
       importantForAccessibility={waiting ? "no-hide-descendants" : "auto"}
-      disabled={disabled || waiting}
+      disabled={disabled || waiting || busy}
       onPress={onPress}
-      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : variant === "ghostDanger" ? s.ghostDanger : s.primary, off && (variant === "danger" ? { opacity: offOpacity } : s.disabled), waiting && s.waiting, pressed && s.pressed, style]}
+      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : variant === "ghostDanger" ? s.ghostDanger : s.primary, off && (variant === "danger" ? { opacity: offOpacity } : s.disabled), waiting && s.waiting, busy && { overflow: "hidden" as const }, pressed && s.pressed, style]}
     >
-      {icon ? <View style={{ marginRight: 8 }}>{icon((off && variant !== "danger" ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : variant === "ghostDanger" ? s.ghostDangerLabel : s.primaryLabel).color)}</View> : null}
-      <Text style={[s.label, off && variant !== "danger" ? s.disabledLabel : variant === "ghost" ? s.ghostLabel : variant === "danger" ? s.dangerLabel : variant === "ghostDanger" ? s.ghostDangerLabel : s.primaryLabel]}>{label}</Text>
+      {icon ? <View style={{ marginRight: 8 }}>{icon(words)}</View> : null}
+      <Text style={[s.label, { color: words }]}>{label}</Text>
+      {busy ? <InkBusyBar color={words} /> : null}
     </Pressable>
   );
 };

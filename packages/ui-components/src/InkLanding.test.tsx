@@ -81,3 +81,20 @@ test("badge: the mark on the soft-lime disc can be seen in Day and at Night", ()
   assert.ok(h.includes('data-mark="#263528"') && h.includes("width:70px") && h.includes("border-top-left-radius:35px") && h.includes("rgba(207,217,152,1.00)"), h);
 });
 
+
+// N-01 (web CR-0007, 4cc3a72b .ui-busy-bar): a busy button keeps its words and fill, shows a 3 dp bar along its bottom
+// edge in its words' colour, and does nothing on a press. Reduce motion: the bar stands at 90%.
+test("busy: the button keeps its words and fill, shows the bar, and a screen reader hears the busy words", () => {
+  const { busyFill } = require("./InkLanding");
+  const { InkGoogleButton } = require("./InkWelcome");
+  const h = renderToStaticMarkup(React.createElement(InkButton, { label: "Send code", busy: true, busyLabel: "Sending code" }));
+  assert.ok(h.includes(">Send code<"), "the words stay");
+  assert.ok(h.includes('data-testid="busy-bar"'), "the bar shows");
+  assert.ok(h.includes('aria-label="Sending code"') && h.includes('aria-busy="true"') && h.includes('aria-disabled="true"'));
+  assert.ok(h.includes("rgba(69,101,78,1.00)") && !h.includes("rgba(220,223,214,1.00)"), "the fill stays, not the disabled grey");
+  assert.ok(!renderToStaticMarkup(React.createElement(InkButton, { label: "Send code" })).includes("busy-bar"), "no bar when not busy");
+  const g = renderToStaticMarkup(React.createElement(InkGoogleButton, { onPress: () => {}, busy: true }));
+  assert.ok(g.includes('data-testid="busy-bar"') && g.includes("Continue with Google") && g.includes('aria-label="Opening Google"'));
+  assert.deepEqual(busyFill(false), { from: 0, to: 0.9, duration: 3000 });
+  assert.deepEqual(busyFill(true), { from: 0.9, to: 0.9, duration: 0 });   // reduce motion: the bar stands at 90%
+});
