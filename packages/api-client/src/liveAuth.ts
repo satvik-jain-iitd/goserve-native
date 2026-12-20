@@ -198,8 +198,14 @@ export function watchSignOut(onEnded: () => void, c: SupabaseClient = getClient(
 // the guest's orders stay; "signin" (kitchen, rider, admin) becomes the Google user. One sign-in at a time.
 export type GoogleResult = { ok: true } | { ok: false; message: string | null };   // message null: the sheet was closed
 let googleInFlight: Promise<GoogleResult> | null = null;
-export function googleSignIn(mode: "link" | "signin", ask: () => Promise<string | null>, orMobile = false): Promise<GoogleResult> {
-  return (googleInFlight ??= googleOnce(mode, ask, orMobile ? " Continue with your mobile number instead." : "").finally(() => { googleInFlight = null; }));
+/** The way out the line names: every other way the welcome shows (owner note 1, 20 Dec). `true` is the older "mobile only". */
+export type GoogleWaysOut = boolean | { mobile: boolean; email: boolean };
+const wayOut = (o: GoogleWaysOut): string => {
+  const { mobile, email } = typeof o === "boolean" ? { mobile: o, email: false } : o;
+  return mobile && email ? " Continue with your mobile number or email instead." : mobile ? " Continue with your mobile number instead." : email ? " Continue with your email instead." : "";
+};
+export function googleSignIn(mode: "link" | "signin", ask: () => Promise<string | null>, orWays: GoogleWaysOut = false): Promise<GoogleResult> {
+  return (googleInFlight ??= googleOnce(mode, ask, wayOut(orWays)).finally(() => { googleInFlight = null; }));
 }
 async function googleOnce(mode: "link" | "signin", ask: () => Promise<string | null>, way: string): Promise<GoogleResult> {
   const fail: GoogleResult = { ok: false, message: "Could not sign in with Google. Try again." };

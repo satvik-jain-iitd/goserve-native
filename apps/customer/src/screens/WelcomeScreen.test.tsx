@@ -140,3 +140,9 @@ test("N-15: the name fades in once, opacity only, under 1 s; reduce motion or st
   const src = require("fs").readFileSync(require.resolve("@goserve/ui-components/src/InkWelcome"), "utf8") as string;
   assert.ok(!/Animated\.loop/.test(src), "no loop on the welcome");
 });
+
+// N-16 (owner note 1, 20 Dec): no Google account: the line names both other ways the welcome shows.
+test("N-16: the welcome hands the Google sign-in every other way it shows", () => {
+  const src = require("fs").readFileSync(require.resolve("./WelcomeScreen"), "utf8") as string;
+  assert.ok(/googleSignIn\("link", [^\n]*\{ mobile: listed\.includes\("mobile"\), email: listed\.includes\("email"\) \}\)/.test(src));
+});

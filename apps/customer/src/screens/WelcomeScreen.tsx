@@ -75,7 +75,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     if (apiClient.live) {
       // Web lib/auth googleInApp (W6, ADR-029): Android's own account sheet, linked to the guest so their orders stay.
       setGoogleError(null);
-      const r = await liveAuth.googleSignIn("link", () => askGoogle(googleWebClientId()), listed.includes("mobile"));
+      const r = await liveAuth.googleSignIn("link", () => askGoogle(googleWebClientId()), { mobile: listed.includes("mobile"), email: listed.includes("email") });
       setBusy(false);
       if (r.ok) { const w = await apiClient.signedIn(); onVerified(w?.phone ? showPhone(w.phone) : "", w?.name ?? undefined); }
       else if (r.message) setGoogleError(r.message);
