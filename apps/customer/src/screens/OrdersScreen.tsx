@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkIcon, InkSmallButton, inkType, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkIcon, InkSmallButton, inkType, offEdge, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 
@@ -88,9 +88,8 @@ export const ordersLayout = ({ theme, color, size }: InkTokens) =>
     // the small outline button: 112 x 44, 8 inside, Anek 600 14
     again: { width: 112, minHeight: 44, paddingHorizontal: 8, borderWidth: 1, borderColor: color.mdPrimary, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
     againText: { ...inkType("body", 600, 14, 20.3), color: color.mdPrimary },
-    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
-    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
-    againOff: { borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted, backgroundColor: color.disabledBg },
+    // the waiting edge (offEdge: web CR-0012, CR-0025); the size does not change
+    againOff: { ...offEdge({ theme, color }), backgroundColor: color.disabledBg },
     againOffText: { color: color.disabledText },
     // .ui-view-all: 48 high, 16 in from the sides; the action colour, 16 / 600; the arrow 18
     all: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 48, marginHorizontal: 16 },

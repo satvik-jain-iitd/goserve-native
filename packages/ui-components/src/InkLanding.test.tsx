@@ -38,8 +38,8 @@ test("landing: the big button's numbers are web's, filled and ghost, Day and Nig
   assert.deepEqual([d.primary.backgroundColor, d.primaryLabel.color, d.ghost.borderWidth, d.ghost.borderColor, d.ghostLabel.color], ["#45654e", "#ffffff", 1, "#45654e", "#45654e"]);
   assert.deepEqual([n.primary.backgroundColor, n.primaryLabel.color, n.ghost.borderColor, n.ghostLabel.color], ["#c8d888", "#263528", "#c8d888", "#c8d888"]);
   assert.deepEqual([d.disabled.backgroundColor, d.disabledLabel.color], ["#dcdfd6", "#4f5a50"]);   // web story 1170: a solid fill, readable words
-  // web story 2031 (d7bd130): at Night a 1 px inner ring in the muted words' colour shows the box; Day has none
-  assert.deepEqual([d.disabled.borderWidth, n.disabled.borderWidth, n.disabled.borderColor], [0, 1, "#a9b3c9"]);
+  // N-04 (web CR-0012, CR-0025): a waiting button has a 1 px inner edge: Night --gs-gray, Day the disabled words at 55%
+  assert.deepEqual([d.disabled.borderWidth, d.disabled.borderColor, n.disabled.borderWidth, n.disabled.borderColor], [1, "#4f5a508c", 1, "#9da6b8"]);
   assert.deepEqual(d.pressed.transform, [{ scale: 0.97 }]);
 });
 
@@ -110,4 +110,15 @@ test("rest: a rested button keeps its look at 50% and ignores a press; InkRest r
   assert.ok(g.includes("opacity:0.5") && g.includes('aria-disabled="true"'));
   const r = renderToStaticMarkup(React.createElement(InkRest, { on: true }, React.createElement("i", null, "Terms")));
   assert.ok(r.includes("opacity:0.5") && r.includes("Terms") && r.includes("r-pointerEvents-633pao") /* react-native-web: pointerEvents none */ && !renderToStaticMarkup(React.createElement(InkRest, { on: false }, "x")).includes("opacity"));
+});
+
+// N-04: one edge for every waiting main button (InkButton, InkSmallButton; Order again in OrdersScreen.test), Day and Night.
+test("off edge: the waiting button's inner edge is the same in every place, Day and Night", () => {
+  const { offEdge } = require("./InkLanding");
+  const { controlsLayout } = require("./InkControls");
+  for (const t of [ink("day"), ink("night")]) {
+    const want = { borderWidth: 1, borderColor: t.theme === "night" ? t.color.gray : `${t.color.disabledText}8c` };
+    assert.deepEqual(offEdge(t), want);
+    for (const st of [landingLayout(t).disabled, controlsLayout(t).btnOff]) assert.deepEqual([st.borderWidth, st.borderColor], [want.borderWidth, want.borderColor], t.theme);
+  }
 });

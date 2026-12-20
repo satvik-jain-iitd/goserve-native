@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Order } from "@goserve/domain-models";
-import { OrdersScreen, againOffOf, groups, groupHead, ordersNow, when, dishes, word } from "./OrdersScreen";
+import { OrdersScreen, ordersLayout, againOffOf, groups, groupHead, ordersNow, when, dishes, word } from "./OrdersScreen";
 
 const order = (id: string, status: Order["status"], createdAt: string, grandTotal = 320): Order =>
   ({ id, displayId: `GS-${id}`, status, createdAt, items: [{ id: "i1", menuItemId: "m1", name: "Thali", quantity: 2, price: 100, isVeg: true, totalItemPrice: 200 }, { id: "i2", menuItemId: "m2", name: "Roti", quantity: 1, price: 20, isVeg: true, totalItemPrice: 20 }], pricing: { grandTotal } } as unknown as Order);
@@ -124,4 +124,13 @@ test("S29d OrdersScreen: one card per kitchen, each with its own View all", () =
   assert.ok(out.includes("your older orders"));
   assert.equal(out.split("View all orders of").length - 1, 1, "only the kitchen with four orders has View all");
   assert.ok(out.includes("View all orders of HSR Sector 7 Test Kitchen"));
+});
+
+// N-04 (web CR-0012, CR-0025): Order again, while off, has the shared waiting edge in Day and at Night.
+test("ordersLayout: Order again off has the waiting button's inner edge, Day and Night", () => {
+  const { ink } = require("@goserve/design-system");
+  for (const t of [ink("day"), ink("night")]) {
+    const a = ordersLayout(t).againOff;
+    assert.deepEqual([a.borderWidth, a.borderColor], [1, t.theme === "night" ? t.color.gray : `${t.color.disabledText}8c`], t.theme);
+  }
 });

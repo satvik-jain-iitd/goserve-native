@@ -93,6 +93,13 @@ export const landingBadge = (height: number) => {
   return { top: (h <= 600 ? 149 : short ? 203 : 220) + WEB_TOP, size: short ? 70 : 96, icon: short ? 36 : 48 };
 };
 
+/**
+ * A waiting (disabled) main button's 1 px inner edge; the size does not change. Night: --gs-gray (web CR-0012, 6b068867;
+ * was the muted words' colour). Day: the disabled words at 55% (web CR-0025, 8028c403).
+ */
+export const offEdge = ({ theme, color }: Pick<InkTokens, "theme" | "color">) =>
+  ({ borderWidth: 1, borderColor: theme === "night" ? color.gray : `${color.disabledText}8c` }) as const;
+
 /** The landing page's styles as plain numbers, so a test can hold them against web's measured values. */
 export const landingLayout = ({ theme, color, size, shadow }: InkTokens) =>
   ({
@@ -117,9 +124,7 @@ export const landingLayout = ({ theme, color, size, shadow }: InkTokens) =>
     ghost: { borderWidth: 1, borderColor: color.mdOutline },   // web: 1 px of --md-outline, words in --md-primary
     danger: { backgroundColor: color.mdError },
     ghostDanger: { borderWidth: 1, borderColor: color.mdError },
-    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
-    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
-    disabled: { backgroundColor: color.disabledBg, borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted },
+    disabled: { backgroundColor: color.disabledBg, ...offEdge({ theme, color }) },
     label: { ...inkType("body", 600, 18, 26.1), textAlign: "center" },
     primaryLabel: { color: color.mdOnPrimary },
     ghostLabel: { color: color.mdPrimary },

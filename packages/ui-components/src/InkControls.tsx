@@ -3,7 +3,7 @@
 import React from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { inkType } from "./InkLanding";
+import { inkType, offEdge } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
 import { InkIcon, type InkIconName } from "./InkIcons";
 
@@ -40,10 +40,8 @@ export const controlsLayout = ({ theme, color, size }: InkTokens) =>
     // .ui-btn.small: 44 high, 14 inside, 14 / 600
     btnSmall: { paddingHorizontal: 14 },
     btnSmallText: { ...inkType("body", 600, 14, 20.3) },
-    // .ui-btn:disabled: the disabled fill and words, no line (ui.css 948)
-    // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
-    // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.
-    btnOff: { backgroundColor: color.disabledBg, borderWidth: theme === "night" ? 1 : 0, borderColor: color.textMuted },
+    // .ui-btn:disabled: the disabled fill and words, and the waiting edge (offEdge: web CR-0012, CR-0025)
+    btnOff: { backgroundColor: color.disabledBg, ...offEdge({ theme, color }) },
     btnOffText: { color: color.disabledText },
   }) as const;
 
