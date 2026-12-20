@@ -63,3 +63,13 @@ test("SignInSteps: web's numbers (as a phone draws them), Day and Night", () => 
     assert.deepEqual([s.boxes.gap, s.boxes.marginTop, s.digit.height, s.digit.fontSize, s.codeRow.minHeight, s.sub.marginTop, s.foot.gap, s.line.minHeight], [8, 12, 56, 17, 44, -8, 12, 19.6]);
   }
 });
+
+// Web 6b068867 (CR-0011): while the code is sent, Send code keeps its words and fill with the busy bar; the field and Other ways rest.
+test("SignInSteps: sending the code: Send code keeps its words, the bar, Sending code; field and Other ways rest", () => {
+  const s = draw({ start: { phone: "9876543210", busy: "send" } });
+  assert.ok(!s.html.includes("Sending…"));
+  assert.ok(s.html.includes(">Send code<") && s.html.includes('aria-label="Sending code"') && s.html.includes('data-testid="busy-bar"'));
+  assert.equal((s.html.match(/opacity:0\.5/g) ?? []).length, 2, "the field and Other ways at 50%");
+  assert.ok(s.html.includes("r-pointerEvents-"));
+  assert.ok(!draw({ start: { phone: "9876543210" } }).html.includes("opacity:0.5"));
+});

@@ -5,7 +5,7 @@
 // Owner rule over web: a tapped field's own border turns the brand colour (2 px), as web's (rule 15).
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, type TextStyle, type ViewStyle } from "react-native";
-import { InkButton, InkWelcomeFrame, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkRest, InkWelcomeFrame, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { apiClient, liveAuth } from "@goserve/api-client";
 import { readSmsCode, stopSmsCode } from "@goserve/native-sms-code";
 
@@ -72,6 +72,8 @@ export const stepsLayout = ({ color, size }: InkTokens) =>
   }) as const;
 
 export type SignInStep = "mobile" | "code" | "email" | "password";
+/** What the steps wait for (web CR-0011, CR-0016, CR-0019, CR-0022): a code sent (Send code or Resend), a code checked, an email checked, a password checked. */
+export type SignInBusy = null | "send" | "verify" | "email" | "password";
 export interface SignInStepsProps {
   /** The way the customer picked on the welcome: mobile or email. */
   way: "mobile" | "email";
@@ -81,7 +83,7 @@ export interface SignInStepsProps {
   onVerified: (phone: string | null) => void;
   api?: SignInApi;
   /** Where the steps open. The app never sets it; tests and previews do. */
-  start?: { step?: SignInStep; phone?: string; email?: string; has?: EmailState; digits?: string; wait?: number; error?: OtpFail | null };
+  start?: { step?: SignInStep; phone?: string; email?: string; has?: EmailState; digits?: string; wait?: number; error?: OtpFail | null; busy?: SignInBusy };
 }
 
 /** The live steps (web lib/otp.ts on the test server), when the build has the server and is not a picture build. */
@@ -100,7 +102,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const [shown, setShown] = useState(false);
   const [digits, setDigits] = useState<string[]>(Array.from({ length: 6 }, (_, i) => start?.digits?.[i] ?? ""));
   const [error, setError] = useState<OtpFail | null>(start?.error ?? null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<SignInBusy>(start?.busy ?? null);
   const [wait, setWait] = useState(start?.wait ?? (start?.step === "code" ? RESEND_S : 0));
   const [focus, setFocus] = useState<string | null>(null);
   const boxes = useRef<(React.ElementRef<typeof TextInput> | null)[]>([]);
@@ -117,16 +119,16 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
 
   const back = () => {
     setError(null);
-    if (step === "code" || step === "password") { inFlight.current++; setBusy(false); setPassword(""); setShown(false); setStep(step === "code" ? "mobile" : "email"); }
+    if (step === "code" || step === "password") { inFlight.current++; setBusy(null); setPassword(""); setShown(false); setStep(step === "code" ? "mobile" : "email"); }
     else onWays();
   };
   const send = async () => {
     if (busy) return;   // a double tap sends one code
     const me = ++inFlight.current;
-    setBusy(true); setError(null);
+    setBusy("send"); setError(null);
     const r = await api.sendCode(phone);
     if (me !== inFlight.current) return;
-    setBusy(false);
+    setBusy(null);
     if (!r.ok) return setError(r);
     setDigits(Array(6).fill("")); setStep("code"); setWait(RESEND_S); setSent((n) => n + 1);
     setTimeout(() => boxes.current[0]?.focus(), 100);
@@ -134,10 +136,10 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const verify = async () => {
     if (busy || code.length !== 6) return;
     const me = ++inFlight.current;
-    setBusy(true); setError(null);
+    setBusy("verify"); setError(null);
     const r = await api.verifyCode(phone, code);
     if (me !== inFlight.current) return;   // Back before the answer
-    setBusy(false);
+    setBusy(null);
     if (r.ok) return onVerified(phone);
     setError(r);
     if (r.error === "wrong_code") { setDigits(Array(6).fill("")); boxes.current[0]?.focus(); }
@@ -146,10 +148,10 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const checkEmail = async () => {
     if (busy) return;
     const me = ++inFlight.current;
-    setBusy(true); setError(null);
+    setBusy("email"); setError(null);
     const r = await api.emailState(email1);
     if (me !== inFlight.current) return;
-    setBusy(false);
+    setBusy(null);
     if (!r.ok) return setError(r);
     if (r.state === "google") return setError(GOOGLE_EMAIL);
     setHas(r.state); setPassword(""); setShown(false); setStep("password");
@@ -157,10 +159,10 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const enter = async () => {
     if (busy || password.length < (has === "new" ? MIN_PW : 1)) return;
     const me = ++inFlight.current;
-    setBusy(true); setError(null);
+    setBusy("password"); setError(null);
     const r = has === "new" ? await api.emailSignUp(email1, password) : await api.emailSignIn(email1, password);
     if (me !== inFlight.current) return;
-    setBusy(false);
+    setBusy(null);
     if (r.ok) return onVerified(null);
     setError(r);
   };
@@ -185,7 +187,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     else boxes.current[i]?.blur();   // after the sixth digit the keyboard closes by itself
   };
 
-  const others = <InkButton variant="ghost" label="Other ways to sign in" onPress={back} testID="signin-other-ways" />;
+  const others = <InkButton variant="ghost" label="Other ways to sign in" onPress={back} testID="signin-other-ways" resting={!!busy} />;
   const line = (words: string) => <Text accessibilityRole={error ? "alert" : undefined} accessibilityLiveRegion="polite" style={[s.line as TextStyle, error && s.lineError]}>{error ? error.message : words}</Text>;
   const box = (key: string, input: React.ReactNode, extra?: React.ReactNode) => <View style={[s.box as ViewStyle, focus === key && s.boxOn]}>{input}{extra}</View>;
 
@@ -198,18 +200,18 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           <Text accessibilityRole="header" style={s.title as TextStyle}>{step === "mobile" ? "Where do we reach you?" : "What is your email?"}</Text>
           <View style={s.field as ViewStyle}>
             <Text style={s.label}>{step === "mobile" ? "Mobile" : "Email"}</Text>
-            {step === "mobile"
+            <InkRest on={busy === "send"}>{step === "mobile"
               ? box("phone", <TextInput testID="signin-phone" accessibilityLabel="Mobile" style={s.input as TextStyle} keyboardType="number-pad" autoComplete="tel" placeholder="10 digit number" placeholderTextColor={tokens.color.textMuted}
                   value={phone} onChangeText={(t) => { setPhone(cleanPhone(t)); setError(null); }} onFocus={() => setFocus("phone")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="go" />)
               : box("email", <TextInput testID="signin-email" accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
-                  value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="next" />)}
+                  value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="next" />)}</InkRest>
           </View>
           {line(ok ? "" : step === "mobile" ? "Enter your 10 digit number." : "Enter your email.")}
           <View style={s.foot as ViewStyle}>
             {others}
             {step === "mobile"
-              ? <InkButton label={busy ? "Sending…" : "Send code"} onPress={go} disabled={!ok || busy || error?.error === "too_many_sends"} testID="signin-send" />
-              : <InkButton label={busy ? "Checking…" : "Continue"} onPress={go} disabled={!ok || busy} testID="signin-email-continue" />}
+              ? <InkButton label="Send code" busy={busy === "send"} busyLabel="Sending code" onPress={go} disabled={!ok || !!busy || error?.error === "too_many_sends"} testID="signin-send" />   /* CR-0011 */
+              : <InkButton label={busy ? "Checking…" : "Continue"} onPress={go} disabled={!ok || !!busy} testID="signin-email-continue" />}
           </View>
         </View>
       </InkWelcomeFrame>
@@ -236,7 +238,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           </View>
           {line("")}
           <View style={s.foot as ViewStyle}>
-            <InkButton label={busy ? "Checking…" : "Continue"} onPress={() => void enter()} disabled={!ok || busy} testID="signin-password-continue" />
+            <InkButton label={busy ? "Checking…" : "Continue"} onPress={() => void enter()} disabled={!ok || !!busy} testID="signin-password-continue" />
           </View>
         </View>
       </InkWelcomeFrame>
@@ -261,11 +263,11 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           <Pressable style={s.link as ViewStyle} onPress={back} accessibilityRole="button" testID="signin-change-number"><Text style={s.linkText}>Change number</Text></Pressable>
           {wait > 0
             ? <Text accessibilityRole="timer" style={s.wait}>Resend code in {wait} sec</Text>
-            : <Pressable style={s.link as ViewStyle} onPress={() => void send()} disabled={busy || error?.error === "too_many_sends"} accessibilityRole="button" testID="signin-resend"><Text style={[s.linkText, (busy || error?.error === "too_many_sends") && { color: tokens.color.textMuted }]}>Resend code</Text></Pressable>}
+            : <Pressable style={s.link as ViewStyle} onPress={() => void send()} disabled={!!busy || error?.error === "too_many_sends"} accessibilityRole="button" testID="signin-resend"><Text style={[s.linkText, (busy || error?.error === "too_many_sends") && { color: tokens.color.textMuted }]}>Resend code</Text></Pressable>}
         </View>
         {line("")}
         <View style={s.foot as ViewStyle}>
-          <InkButton label={busy ? "Checking…" : "Verify"} onPress={() => void verify()} disabled={code.length !== 6 || busy} testID="signin-verify" />
+          <InkButton label={busy ? "Checking…" : "Verify"} onPress={() => void verify()} disabled={code.length !== 6 || !!busy} testID="signin-verify" />
         </View>
       </View>
     </InkWelcomeFrame>
