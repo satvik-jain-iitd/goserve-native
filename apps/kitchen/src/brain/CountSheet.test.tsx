@@ -51,3 +51,9 @@ test("the button has no number", () => {
   assert.match(out, />Save count</);
   assert.doesNotMatch(out, /Save count \d|\d Save count/);
 });
+
+test("N-09 (CR-0024): the count rows sit in the sheet's own scroll cue, above Save count", () => {
+  const out = stage(<CountSheet {...props} />).html;
+  const cue = out.indexOf('data-testid="count-cue"');
+  assert.ok(cue > 0 && cue < out.indexOf(">Dal Tadka<") && out.indexOf(">Dal Tadka<") < out.indexOf("Save count"));
+});

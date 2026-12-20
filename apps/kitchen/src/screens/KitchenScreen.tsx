@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet, ActivityIndicator, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { NoteBand, shownEmail, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { NoteBand, shownEmail, InkButton, InkHead, InkIcon, InkSheet, InkSheetHead, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, pageTop, ScrollCue, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { MenuItem, Order, OrderStatus } from "@goserve/domain-models";
 import { apiClient, liveOrder, realtimeBus } from "@goserve/api-client";
 import { formatRupees, hhmm } from "@goserve/shared-utils";
@@ -217,8 +217,22 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   const done = deliveredToday(orders, new Date(), gate ? { opens: gate.opensAt, closes: gate.closesAt } : null);
   const cash = cashByRider(done, orders, handed);
   const gone = justCancelled(orders, goneAt.current, Date.now());
+  // CR-0024: "See below" goes to the first order under the edge (web data-cue="orders"), so each ticket tells its place.
+  const [spans, setSpans] = useState<Record<string, { top: number; bottom: number }>>({});
+  const lay = (k: string) => (e: { nativeEvent: { layout: { y: number; height: number } } }) => {
+    const { y, height } = e.nativeEvent.layout;
+    setSpans((p) => (p[k]?.top === y && p[k]?.bottom === y + height ? p : { ...p, [k]: { top: y, bottom: y + height } }));
+  };
+  const spansOf = (keys: string[]) => keys.map((k) => spans[k]).filter((x): x is { top: number; bottom: number } => !!x);
+  // The strip comes back when an order arrives (oldest first, so the new one is last, below the edge when the list is long).
+  // ponytail: web also checks the new order's top is below the edge; here the cue's 48 dp rule stands in. Upgrade: pass the newest span.
+  const arrived = useRef({ fresh: fresh.length, cooking: cooking.length + ready.length, n: 0, c: 0 });
+  if (fresh.length > arrived.current.fresh) arrived.current.n++;
+  if (cooking.length + ready.length > arrived.current.cooking) arrived.current.c++;
+  arrived.current.fresh = fresh.length; arrived.current.cooking = cooking.length + ready.length;
   const opened = openId ? orders.find((o) => o.id === openId) ?? null : null;
   const coded = coding ? orders.find((o) => o.id === coding.id) ?? null : null;
+  const sheetOn = !!opened || !!(coding && coded) || !!asking;   // CR-0024: nothing under an open sheet
 
   const step = async (o: Order) => {
     const next = nextStep(o.status);
@@ -297,7 +311,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
     const next = nextStep(o.status);
     const placed = webStatus(o.status) === "placed";
     return (
-      <View key={o.id} style={styles.ticket}>
+      <View key={o.id} style={styles.ticket} onLayout={lay(o.id)}>
         <TouchableOpacity style={styles.ticketOpen} onPress={() => setOpenId(o.id)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Open ticket ${ticketNo(o)}`}>
           <View style={styles.ticketHead}>
             <Text style={styles.headText} numberOfLines={1}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text>
@@ -317,7 +331,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
   };
   // ponytail: web's "Order declined" box for an admin's cancel is not shown; the native Order does not say who cancelled.
   const cancelledRow = (o: Order) => (
-    <View key={o.id} style={[styles.ticket, styles.ticketCancelled]}>
+    <View key={o.id} style={[styles.ticket, styles.ticketCancelled]} onLayout={lay(o.id)}>
       <View style={styles.ticketOpen}>
         <View style={styles.ticketHead}><Text style={styles.headText} numberOfLines={1}>No. {ticketNo(o)} · {ticketTime(o.createdAt)}</Text></View>
         {lines(o)}
@@ -338,7 +352,9 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
         <InkStatusBar />
         <InkHead title="Ticket" meta={`No. ${ticketNo(opened)}`} onBack={() => setOpenId(null)} backLabel={`Back to ${tab === "cooking" ? "cooking" : "new"} tickets`} testID="ticket-head" />
         {errorNote}
-        <ScrollView contentContainerStyle={styles.scroll}>
+        {/* CR-0024: the ticket meets the foot (the page colour) */}
+        <ScrollCue testID="ticket-cue">{(cue) => (
+        <ScrollView {...cue} contentContainerStyle={styles.scroll}>
           <View style={styles.slip} accessibilityLabel={`Order ${ticketNo(opened)}`}>
             <Text style={styles.mono}>Placed {ticketTime(opened.createdAt)}</Text>
             <View style={styles.slipStamp}>{tag(opened)}</View>
@@ -346,6 +362,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
             {note(opened)}
           </View>
         </ScrollView>
+        )}</ScrollCue>
         <View style={[styles.bottom, { paddingBottom: Math.max(24, insets.bottom) }]}>{next && stepButton(opened, next, true)}</View>
       </View>
     );
@@ -400,11 +417,14 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
           {todayLine}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.scroll}>{fresh.map(row)}</ScrollView>
+        <ScrollCue testID="new-cue" meets={tokens.color.mdSurface} off={sheetOn} items={spansOf(fresh.map((o) => o.id))} again={arrived.current.n}>{(cue) => (
+          <ScrollView {...cue} contentContainerStyle={styles.scroll}>{fresh.map(row)}</ScrollView>
+        )}</ScrollCue>
       ))}
 
       {tab === "cooking" && (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollCue testID="cooking-cue" meets={tokens.color.mdSurface} off={sheetOn} items={spansOf([...gone.map((o) => o.id), ...cooking.map((o) => o.id), "ready"])} again={arrived.current.c}>{(cue) => (
+        <ScrollView {...cue} contentContainerStyle={styles.scroll}>
           {gone.map(cancelledRow)}
           {cooking.length === 0 && ready.length === 0 && gone.length === 0 && (
             <View style={styles.empty}>
@@ -414,16 +434,18 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
           )}
           {cooking.map(row)}
           {ready.length > 0 && (
-            <View style={styles.group}>
+            <View style={styles.group} onLayout={lay("ready")}>
               <Text style={styles.h2}>Ready · give to the rider</Text>
               {ready.map(row)}
             </View>
           )}
         </ScrollView>
+        )}</ScrollCue>
       )}
 
       {tab === "kitchen" && (
-        <ScrollView contentContainerStyle={styles.today}>
+        <ScrollCue testID="today-cue" meets={tokens.color.mdSurface} off={sheetOn}>{(cue) => (
+        <ScrollView {...cue} contentContainerStyle={styles.today}>
           {todayLine}
           {gate ? (
             <>
@@ -475,6 +497,7 @@ export const KitchenScreen: React.FC<KitchenScreenProps> = ({ gate = null, initi
             </>
           ) : <Text style={styles.noGate}>The open switch and the dishes are on the kitchen app, after a Google sign-in.</Text>}
         </ScrollView>
+        )}</ScrollCue>
       )}
 
       <InkTabs current={tab} onPick={setTab} tabs={tabs} />

@@ -284,3 +284,10 @@ test("Today tab: Signed in as shows the full email, masked only in the test-only
     if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
   }
 });
+
+test("N-09 (CR-0024): New, Cooking, Today and the ticket each sit in the shared scroll cue; nothing shows before it is measured", () => {
+  const cue = (h: string, id: string) => assert.match(h, new RegExp(`data-testid="${id}"`), id);
+  const n = html({ initialTab: "new" }), c = html({ initialTab: "cooking" }), t = html({ initialTab: "kitchen" }), k = html({ initialOpenId: "P1" });
+  cue(n, "new-cue"); cue(c, "cooking-cue"); cue(t, "today-cue"); cue(k, "ticket-cue");
+  for (const h of [n, c, t, k]) assert.doesNotMatch(h, /See below/);
+});

@@ -3,7 +3,7 @@
 // The save is a prop (6-S17 saveWasteCount behind it), so the sheet needs no server.
 import React, { useState } from "react";
 import { ScrollView, Text } from "react-native";
-import { InkSheet, InkSheetButton, InkSheetHead, sheetLayout, useInk } from "@goserve/ui-components";
+import { InkSheet, InkSheetButton, InkSheetHead, ScrollCue, sheetLayout, useInk } from "@goserve/ui-components";
 import { wasteLatestLines, wasteLineProblem, type IstDay, type WasteFate, type WasteLine } from "@goserve/brain";
 import { CountRow } from "./CountRow";
 
@@ -69,12 +69,15 @@ export const CountSheet: React.FC<CountSheetProps> = ({ kitchenId, day, dishes, 
   return (
     <InkSheet label="Count of the day" onClose={onClose} testID="count-sheet">
       <InkSheetHead title="Count of the day" onClose={onClose} />
-      <ScrollView>
+      {/* CR-0024: a sheet's cue lives in the sheet; the rows meet the sheet's own card colour */}
+      <ScrollCue testID="count-cue" meets={tokens.color.card} style={{ flex: 0, flexShrink: 1 }}>{(cue) => (
+      <ScrollView {...cue}>
         {order.map((d) => (
           <CountRow key={d.id} dishName={d.name} carriedIn={carried[d.id] ?? 0} {...values[d.id]} problem={problems[d.id] ?? null}
             onChange={(v) => { setValues((all) => ({ ...all, [d.id]: v })); setSaid(null); }} />
         ))}
       </ScrollView>
+      )}</ScrollCue>
       <InkSheetButton label="Save count" onPress={() => void save()} testID="count-save" />
       <Text style={sheetLayout(tokens).note}>{said ?? ""}</Text>
     </InkSheet>
