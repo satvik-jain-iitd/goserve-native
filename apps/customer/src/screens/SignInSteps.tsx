@@ -39,6 +39,16 @@ export const showPhone = (d: string) => `+91 ${d}`;   // ten digits together, ne
 export const cleanEmail = (s: string) => s.trim().toLowerCase();
 export const isEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(s);
 export const cleanCode = (s: string) => digitsOf(s).slice(0, 6);
+/** Web f02209a8 (CR-0014): the boxes after a key, a paste or the SMS's code in box i. check: all six are filled, so the code is
+ *  checked at once, as a tap on Verify would. focus: the next box for the cursor, null when the keyboard closes or stays. */
+export const typeCode = (latest: string[], i: number, value: string): { next: string[]; check: boolean; focus: number | null } => {
+  const only = cleanCode(value);
+  const next = [...latest];
+  if (!only) { next[i] = ""; return { next, check: false, focus: null }; }
+  only.slice(0, 6 - i).split("").forEach((c, k) => { next[i + k] = c; });   // a paste or the phone's autofill fills the boxes after this one too
+  const at = i + only.length;
+  return { next, check: next.every(Boolean), focus: at < 6 ? at : null };
+};
 
 /** Web's numbers (ui.css 225 to 229, 473 to 476, 950, 1025, 1273 to 1289), as a phone draws them. */
 export const stepsLayout = ({ color, size }: InkTokens) =>
@@ -100,9 +110,13 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const [has, setHas] = useState<EmailState>(start?.has ?? "new");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
-  const [digits, setDigits] = useState<string[]>(Array.from({ length: 6 }, (_, i) => start?.digits?.[i] ?? ""));
+  const [digits, setDigitsState] = useState<string[]>(Array.from({ length: 6 }, (_, i) => start?.digits?.[i] ?? ""));
+  const latest = useRef(digits);   // the latest boxes, also between renders: quick typing sends several keys before a render
+  const setDigits = (d: string[]) => { latest.current = d; setDigitsState(d); };
   const [error, setError] = useState<OtpFail | null>(start?.error ?? null);
-  const [busy, setBusy] = useState<SignInBusy>(start?.busy ?? null);
+  const [busy, setBusyState] = useState<SignInBusy>(start?.busy ?? null);
+  const busyNow = useRef<SignInBusy>(busy);   // read between renders: the sixth digit's check and a tap on Verify run one check (CR-0014)
+  const setBusy = (b: SignInBusy) => { busyNow.current = b; setBusyState(b); };
   const [wait, setWait] = useState(start?.wait ?? (start?.step === "code" ? RESEND_S : 0));
   const [focus, setFocus] = useState<string | null>(null);
   const boxes = useRef<(React.ElementRef<typeof TextInput> | null)[]>([]);
@@ -123,7 +137,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     else onWays();
   };
   const send = async () => {
-    if (busy) return;   // a double tap sends one code
+    if (busyNow.current) return;   // a double tap sends one code
     const me = ++inFlight.current;
     setBusy("send"); setError(null);
     const r = await api.sendCode(phone);
@@ -133,11 +147,11 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     setDigits(Array(6).fill("")); setStep("code"); setWait(RESEND_S); setSent((n) => n + 1);
     setTimeout(() => boxes.current[0]?.focus(), 100);
   };
-  const verify = async () => {
-    if (busy || code.length !== 6) return;
+  const verify = async (c = code) => {
+    if (busyNow.current || c.length !== 6) return;   // one check at a time
     const me = ++inFlight.current;
     setBusy("verify"); setError(null);
-    const r = await api.verifyCode(phone, code);
+    const r = await api.verifyCode(phone, c);
     if (me !== inFlight.current) return;   // Back before the answer
     setBusy(null);
     if (r.ok) return onVerified(phone);
@@ -146,7 +160,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     if (r.error === "code_expired") setWait(0);   // a true line, and Resend is awake at once
   };
   const checkEmail = async () => {
-    if (busy) return;
+    if (busyNow.current) return;
     const me = ++inFlight.current;
     setBusy("email"); setError(null);
     const r = await api.emailState(email1);
@@ -157,7 +171,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     setHas(r.state); setPassword(""); setShown(false); setStep("password");
   };
   const enter = async () => {
-    if (busy || password.length < (has === "new" ? MIN_PW : 1)) return;
+    if (busyNow.current || password.length < (has === "new" ? MIN_PW : 1)) return;
     const me = ++inFlight.current;
     setBusy("password"); setError(null);
     const r = has === "new" ? await api.emailSignUp(email1, password) : await api.emailSignIn(email1, password);
@@ -175,16 +189,13 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     return () => { open = false; stopSmsCode(); };
   }, [step, sent]);   // eslint-disable-line react-hooks/exhaustive-deps
   const typeAt = (i: number, value: string) => {
-    const only = cleanCode(value);
-    if (!only) return setDigits((d) => d.map((x, j) => (j === i ? "" : x)));
+    const t = typeCode(latest.current, i, value);
+    setDigits(t.next);
+    if (!cleanCode(value)) return;
     setError(null);
-    setDigits((d) => {
-      const next = [...d];
-      only.slice(0, 6 - i).split("").forEach((c, k) => { next[i + k] = c; });   // a paste or the phone's autofill fills the boxes after this one too
-      return next;
-    });
-    if (i + only.length < 6) boxes.current[Math.min(i + only.length, 5)]?.focus();
+    if (t.focus !== null) boxes.current[t.focus]?.focus();
     else boxes.current[i]?.blur();   // after the sixth digit the keyboard closes by itself
+    if (t.check) void verify(t.next.join(""));   // CR-0014: a failed check is never sent again by itself; Verify stays for a retry
   };
 
   const others = <InkButton variant="ghost" label="Other ways to sign in" onPress={back} testID="signin-other-ways" resting={!!busy} />;

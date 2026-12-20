@@ -73,3 +73,14 @@ test("SignInSteps: sending the code: Send code keeps its words, the bar, Sending
   assert.ok(s.html.includes("r-pointerEvents-"));
   assert.ok(!draw({ start: { phone: "9876543210" } }).html.includes("opacity:0.5"));
 });
+
+// Web f02209a8 (CR-0014): the sixth digit, typed, pasted or from the SMS, checks the code at once.
+test("SignInSteps typeCode: the sixth digit checks the code; fewer do not; a paste fills on; a cleared box does not", () => {
+  const { typeCode } = require("./SignInSteps");
+  const e = Array(6).fill("");
+  assert.deepEqual(typeCode(e, 0, "4"), { next: ["4", "", "", "", "", ""], check: false, focus: 1 });
+  assert.deepEqual(typeCode(["1", "2", "3", "4", "5", ""], 5, "6"), { next: ["1", "2", "3", "4", "5", "6"], check: true, focus: null }, "typed");
+  assert.deepEqual(typeCode(e, 0, "123456"), { next: ["1", "2", "3", "4", "5", "6"], check: true, focus: null }, "pasted or SMS");
+  assert.deepEqual(typeCode(e, 2, "9876"), { next: ["", "", "9", "8", "7", "6"], check: false, focus: null }, "fills on, but box 1 and 2 are empty");
+  assert.deepEqual(typeCode(["1", "2", "3", "4", "5", "6"], 3, ""), { next: ["1", "2", "3", "", "5", "6"], check: false, focus: null }, "a cleared box checks nothing");
+});
