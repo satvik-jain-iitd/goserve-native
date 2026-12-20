@@ -217,9 +217,9 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           <View style={s.field as ViewStyle}>
             <Text style={s.label}>{step === "mobile" ? "Mobile" : "Email"}</Text>
             <InkRest on={busy === "send"}>{step === "mobile"
-              ? box("phone", <TextInput testID="signin-phone" accessibilityLabel="Mobile" style={s.input as TextStyle} keyboardType="number-pad" autoComplete="tel" placeholder="10 digit number" placeholderTextColor={tokens.color.textMuted}
+              ? box("phone", <TextInput testID="signin-phone" autoFocus accessibilityLabel="Mobile" style={s.input as TextStyle} keyboardType="number-pad" autoComplete="tel" placeholder="10 digit number" placeholderTextColor={tokens.color.textMuted}
                   value={phone} onChangeText={(t) => { setPhone(cleanPhone(t)); setError(null); }} onFocus={() => setFocus("phone")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="go" />)
-              : box("email", <TextInput testID="signin-email" accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
+              : box("email", <TextInput testID="signin-email" autoFocus accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
                   value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="next" />)}</InkRest>
           </View>
           {line(ok ? "" : step === "mobile" ? "Enter your 10 digit number." : "Enter your email.")}
@@ -244,7 +244,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           <View style={s.field as ViewStyle}>
             <Text style={s.label}>Password</Text>
             {box("password",
-              <TextInput testID="signin-password-input" accessibilityLabel="Password" style={[s.input as TextStyle, { paddingRight: 64 }]} secureTextEntry={!shown} autoCapitalize="none" autoComplete={has === "new" ? "new-password" : "current-password"}
+              <TextInput testID="signin-password-input" autoFocus accessibilityLabel="Password" style={[s.input as TextStyle, { paddingRight: 64 }]} secureTextEntry={!shown} autoCapitalize="none" autoComplete={has === "new" ? "new-password" : "current-password"}
                 value={password} onChangeText={(t) => { setPassword(t); setError(null); }} onFocus={() => setFocus("password")} onBlur={() => setFocus(null)} onSubmitEditing={() => { if (ok) void enter(); }} returnKeyType="go" />,
               <Pressable style={s.show as ViewStyle} hitSlop={showHit} onPress={() => setShown((v) => !v)} accessibilityRole="button" testID="signin-show"><Text style={s.linkText}>{shown ? "Hide" : "Show"}</Text></Pressable>)}
           </View>

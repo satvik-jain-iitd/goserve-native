@@ -109,3 +109,10 @@ test("SignInSteps: Change number, Resend code, Show and Change email reach 48 dp
   assert.ok(tall("signin-show", pw, l.box.height - 2) >= 48, "Show fills the box inside its 1 dp line");
   assert.equal(l.link.minHeight, 44, "the row keeps its height");
 });
+
+// Web 8028c403 (CR-0017, CR-0020): the number, email and password steps open with the cursor in their field.
+test("SignInSteps: the number, email and password fields take the cursor when their step opens", () => {
+  assert.equal(draw().input("signin-phone").autoFocus, true);
+  assert.equal(draw({ way: "email" }).input("signin-email").autoFocus, true);
+  assert.equal(draw({ way: "email", start: { step: "password", email: "a@b.co" } }).input("signin-password-input").autoFocus, true);
+});
