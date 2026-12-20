@@ -223,7 +223,16 @@ export interface InkButtonProps {
   busy?: boolean;
   /** What a screen reader says while busy, for example "Sending code". */
   busyLabel?: string;
+  /** Another button is busy (web [data-busy], CR-0007): this one keeps its look at 50% and does not react. */
+  resting?: boolean;
 }
+
+/** The rest look while another button is busy (web CR-0007): half seen, no touch. */
+export const restStyle = { opacity: 0.5 } as const;
+
+/** Rests anything inside it (a link line, a field) while a button is busy: 50% and no touch. */
+export const InkRest: React.FC<{ on: boolean; children?: React.ReactNode }> = ({ on, children }) =>
+  on ? <View pointerEvents="none" style={restStyle}>{children}</View> : <>{children}</>;
 
 /** The busy bar's fill (web 4cc3a72b ui-busy-fill): toward 90% in 3 s; reduce motion: it stands at 90%. */
 export const busyFill = (calm: boolean) => ({ from: calm ? 0.9 : 0, to: 0.9, duration: calm ? 0 : 3000 });
@@ -247,7 +256,7 @@ export const InkBusyBar: React.FC<{ color: string }> = ({ color }) => {
 };
 
 /** Web's big button (.ui-btn.big), 56 high. */
-export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon, accessibilityLabel, offOpacity = 0.5, busy = false, busyLabel }) => {
+export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = "primary", disabled = false, waiting = false, testID, style, icon, accessibilityLabel, offOpacity = 0.5, busy = false, busyLabel, resting = false }) => {
   const { tokens } = useInk();
   const s = landingLayout(tokens);
   const off = disabled && !waiting && !busy;
@@ -257,13 +266,13 @@ export const InkButton: React.FC<InkButtonProps> = ({ label, onPress, variant = 
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={(busy && busyLabel) || (accessibilityLabel ?? label)}
-      accessibilityState={{ disabled: disabled || waiting || busy }}
+      accessibilityState={{ disabled: disabled || waiting || busy || resting }}
       aria-busy={busy}
       accessibilityElementsHidden={waiting}
       importantForAccessibility={waiting ? "no-hide-descendants" : "auto"}
-      disabled={disabled || waiting || busy}
+      disabled={disabled || waiting || busy || resting}
       onPress={onPress}
-      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : variant === "ghostDanger" ? s.ghostDanger : s.primary, off && (variant === "danger" ? { opacity: offOpacity } : s.disabled), waiting && s.waiting, busy && { overflow: "hidden" as const }, pressed && s.pressed, style]}
+      style={({ pressed }) => [s.button, variant === "ghost" ? s.ghost : variant === "danger" ? s.danger : variant === "ghostDanger" ? s.ghostDanger : s.primary, off && (variant === "danger" ? { opacity: offOpacity } : s.disabled), waiting && s.waiting, busy && { overflow: "hidden" as const }, resting && restStyle, pressed && s.pressed, style]}
     >
       {icon ? <View style={{ marginRight: 8 }}>{icon(words)}</View> : null}
       <Text style={[s.label, { color: words }]}>{label}</Text>

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
-import { InkBusyBar, InkButton } from "./InkLanding";
+import { InkBusyBar, InkButton, restStyle } from "./InkLanding";
 import { FontFamilies, Palette, Radius, Spacing } from "@goserve/design-system";
 
 // Google's G, 20 x 20, as web draws it inside the white round chip.
@@ -133,11 +133,11 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
  * pages; the admin's page has none (SignIn without mark). Busy (web CR-0007): the words and fill stay, the busy bar fills along
  * the bottom, a second tap does nothing, a screen reader hears "Opening Google".
  */
-export const InkGoogleButton: React.FC<{ onPress: () => void; busy?: boolean; busyLabel?: string; mark?: boolean; testID?: string }> = ({ onPress, busy = false, busyLabel = "Opening Google", mark = true, testID = "google-signin-button" }) => {
+export const InkGoogleButton: React.FC<{ onPress: () => void; busy?: boolean; busyLabel?: string; resting?: boolean; mark?: boolean; testID?: string }> = ({ onPress, busy = false, busyLabel = "Opening Google", resting = false, mark = true, testID = "google-signin-button" }) => {
   const { tokens } = useInk();
   const s = welcomeLayout(tokens);
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={busy ? busyLabel : "Continue with Google"} accessibilityState={{ disabled: busy }} aria-busy={busy} onPress={onPress} disabled={busy} style={({ pressed }) => [s.google as ViewStyle, busy && { overflow: "hidden" as const }, pressed && s.pressed]}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={busy ? busyLabel : "Continue with Google"} accessibilityState={{ disabled: busy || resting }} aria-busy={busy} onPress={onPress} disabled={busy || resting} style={({ pressed }) => [s.google as ViewStyle, busy && { overflow: "hidden" as const }, resting && restStyle, pressed && s.pressed]}>
       <View style={s.way as ViewStyle}>
         {mark ? <View style={s.chip as ViewStyle}><GoogleG /></View> : null}
         <Text style={s.googleLabel}>Continue with Google</Text>

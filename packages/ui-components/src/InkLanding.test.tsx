@@ -98,3 +98,16 @@ test("busy: the button keeps its words and fill, shows the bar, and a screen rea
   assert.deepEqual(busyFill(false), { from: 0, to: 0.9, duration: 3000 });
   assert.deepEqual(busyFill(true), { from: 0.9, to: 0.9, duration: 0 });   // reduce motion: the bar stands at 90%
 });
+
+// N-02 (web CR-0007 [data-busy]): while one button is busy the others rest at 50% and do not react.
+test("rest: a rested button keeps its look at 50% and ignores a press; InkRest rests anything inside it", () => {
+  const { InkRest } = require("./InkLanding");
+  const { InkGoogleButton } = require("./InkWelcome");
+  const h = renderToStaticMarkup(React.createElement(InkButton, { label: "Other ways to sign in", variant: "ghost", resting: true }));
+  assert.ok(h.includes("opacity:0.5") && h.includes('aria-disabled="true"') && h.includes("rgba(69,101,78,1.00)"), "half seen, no press, its own colours");
+  assert.ok(!renderToStaticMarkup(React.createElement(InkButton, { label: "Go" })).includes("opacity:0.5"));
+  const g = renderToStaticMarkup(React.createElement(InkGoogleButton, { onPress: () => {}, resting: true }));
+  assert.ok(g.includes("opacity:0.5") && g.includes('aria-disabled="true"'));
+  const r = renderToStaticMarkup(React.createElement(InkRest, { on: true }, React.createElement("i", null, "Terms")));
+  assert.ok(r.includes("opacity:0.5") && r.includes("Terms") && r.includes("r-pointerEvents-633pao") /* react-native-web: pointerEvents none */ && !renderToStaticMarkup(React.createElement(InkRest, { on: false }, "x")).includes("opacity"));
+});
