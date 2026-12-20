@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useClosedWords } from "./lib/closedTick";
-import { AppState, View, StyleSheet, Platform } from "react-native";
+import { AppState, Linking, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
+import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, WEB_PAGES, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
-import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { WelcomeScreen, lostNote } from "./screens/WelcomeScreen";
+import { StartScreen } from "./screens/StartScreen";
+import { useStart } from "./lib/start";
 import { useLoginWays } from "./lib/loginWays";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
 import { AreaScreen } from "./screens/AreaScreen";
@@ -80,7 +82,8 @@ const otpLoginOn = (): boolean =>
 
 const isOnline = () => !(Platform.OS === "web" && typeof navigator !== "undefined" && navigator.onLine === false);
 
-const CustomerAppContent: React.FC = () => {
+/** onBoot: the start checks still run (CR-0005); startTry: goes up with each Try again on the start (CR-0001, CR-0002). */
+const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?: number; onRetryStart?: () => void }> = ({ onBoot, startTry = 0, onRetryStart }) => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
   // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
@@ -164,6 +167,7 @@ const CustomerAppContent: React.FC = () => {
   }, []);
   // Live: is a real person signed in? null while it is read (web signedIn).
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [startFail, setStartFail] = useState(false);   // CR-0002: a saved sign-in and no server: the no-internet screen, the sign-in kept
   // FND-0188: each sign-in at the wall reads who is signed in again (web reads it at each page load, and the saved rows when
   // signedIn turns true). Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
   const [signIns, setSignIns] = useState(0);
@@ -174,6 +178,7 @@ const CustomerAppContent: React.FC = () => {
   useEffect(() => setTurned({}), [consentKey]);
   useEffect(() => {
     if (!apiClient.live) return;
+    setStartFail(false);
     return readWho(
       { signedIn: () => apiClient.signedIn(), supportPhone: () => apiClient.supportPhone(), listAddresses: () => liveAddresses.listAddresses() },
       {
@@ -182,11 +187,17 @@ const CustomerAppContent: React.FC = () => {
         who: (w) => { if (w.phone) setCustomerPhone(w.phone); const n = w.name; if (n) { setCustomerName((cur) => cur || n); setSignInName(n); } setSignedEmail(w.email); },
         supportPhone: setSupportPhone,
         saved: setSaved,
+        offline: () => setStartFail(true),
       },
       signIns > 0,
     );
-  }, [signIns]);
-  useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
+  }, [signIns, startTry]);   // CR-0001: Try again on the start asks afresh
+  // CR-0009 (web 4cc3a72b): a sign-in lost with dishes in the bill: the wall says why, and that the bill is kept.
+  const [note, setNote] = useState<string | null>(null);
+  const bill = useRef(0); bill.current = useCart().itemCount;   // read by the sign-out listener, which keeps the first render's closure
+  useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => { setNote(lostNote(bill.current)); setSignedIn(false); }) : undefined), []);
+  const booting = apiClient.live && signedIn === null && !startFail;
+  useEffect(() => onBoot?.(booting), [booting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // FND-0170 (S10a): kept in the app's saved values under web's key, so it is never asked again after a restart.
@@ -418,6 +429,7 @@ const CustomerAppContent: React.FC = () => {
 
   // Live (web App.tsx 1262): a signed-out customer meets the welcome before the menu, whatever step this phone reached;
   // while the sign-in is read nothing shows (web Waiting). With the sample data the onboarding step decides.
+  if (startFail) return <View style={styles.container}><InkStatusBar /><OfflineEmpty onRetry={() => onRetryStart?.()} /></View>;
   if (apiClient.live && signedIn === null) return <View style={styles.container}><InkStatusBar /></View>;
 
   // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)
@@ -428,7 +440,9 @@ const CustomerAppContent: React.FC = () => {
         <WelcomeScreen
           otpLoginOn={otpLoginOn()}
           ways={loginWays ?? undefined}
+          note={note}
           onVerified={(verifiedPhone, verifiedName) => {
+            setNote(null);
             if (verifiedName) setSignInName(verifiedName);   // web App.tsx 1100: a lost sign-in that comes back brings its name too
             if (apiClient.live) { setSignedIn(true); setSignIns((n) => n + 1); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was; who is read again (FND-0188)
             setCustomerPhone(verifiedPhone);
@@ -638,8 +652,8 @@ const CustomerAppContent: React.FC = () => {
             onContinueWithGoogle={() => void continueWithGoogle()}
             onSignOut={() => void forgetMe() /* S22b: web SignIn Sign out (forgetNative, signOutHere); mock builds never show it */}
             onFeedback={() => setShowFeedbackModal(true)}
-            onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
-            onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}
+            onPrivacy={() => void Linking.openURL(WEB_PAGES.privacy).catch(() => {}) /* owner D7: web's pages */}
+            onTerms={() => void Linking.openURL(WEB_PAGES.terms).catch(() => {})}
             privacy={consentLines && {
               items: NOTICE.items, optional: OPTIONAL, on: { ...consentOn(consentLines), ...turned },
               // a turn shows at once and saves; a failed save turns the switch back (the part has no error line)
@@ -706,6 +720,10 @@ const CustomerAppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  // CR-0005 (web 4142eb3b): every open shows the GoServe name over the first screen while the sign-in is read, then it fades out.
+  const [boot, setBoot] = useState(true);
+  const [startTry, setStartTry] = useState(0);
+  const start = useStart(boot, startTry, PARITY_STILL);
   return (
     <SafeAreaProvider>
       <InkBlurRoot>
@@ -716,7 +734,8 @@ export const App: React.FC = () => {
           <CartProvider>
             <View style={styles.webBackdrop}>
               <View style={styles.mobileShell}>
-                <CustomerAppContent />
+                <CustomerAppContent onBoot={setBoot} startTry={startTry} onRetryStart={() => setStartTry((n) => n + 1)} />
+                {start.show ? <StartScreen opacity={start.opacity} stalled={start.stalled} onRetry={() => setStartTry((n) => n + 1)} /> : null}
               </View>
             </View>
           </CartProvider>

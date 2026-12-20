@@ -2,13 +2,13 @@
 // sign-in and the kitchen's and rider's: logo, kicker, one tall slip with a title, a line, a picture in the middle, the Terms
 // line and the buttons. Moved here from the customer's WelcomeScreen (parity pass 2) so the staff apps share every pixel.
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Linking, Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
 import { useInkMotion } from "./InkMotion";
-import { InkBusyBar, InkButton, restStyle } from "./InkLanding";
+import { InkBusyBar, InkButton, InkRest, restStyle } from "./InkLanding";
 import { FontFamilies, Palette, Radius, Spacing } from "@goserve/design-system";
 
 // Google's G, 20 x 20, as web draws it inside the white round chip.
@@ -31,6 +31,30 @@ export const welcomeKicker = (width: number) => {
   return { fontSize, lineHeight: fontSize * 1.45, letterSpacing: w <= 389 ? 0 : fontSize * 0.04 };
 };
 
+/** Web's Terms and Privacy pages (origin/main app/public/terms, privacy) on web's live host (twa-manifest host). Owner D7, 20 Dec. */
+export const WEB_PAGES = { terms: "https://goserve-app.pages.dev/terms/", privacy: "https://goserve-app.pages.dev/privacy/" } as const;
+/** Web 4cc3a72b (CR-0006): each link gets a 48 x 48 area centred on its word: 18.2 + 2 x 15 high; the words are 32 or more
+ *  wide, so 8 a side. The area ends 1 above the first button (the line sits 16 over it). */
+export const termsHit = { top: 15, bottom: 15, left: 8, right: 8 } as const;
+
+/** The Terms line: the words flow as one centred line; Terms and Privacy open web's pages (owner D7). */
+const TermsLine: React.FC<{ s: ReturnType<typeof welcomeLayout> }> = ({ s }) => {
+  const words = { ...s.terms, marginBottom: 0 } as TextStyle;
+  const link = (key: keyof typeof WEB_PAGES, label: string) => (
+    <Pressable testID={`welcome-${key}`} accessibilityRole="link" accessibilityLabel={label} hitSlop={termsHit} onPress={() => void Linking.openURL(WEB_PAGES[key]).catch(() => {})}>
+      <Text style={[words, s.link]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginBottom: s.terms.marginBottom }}>
+      <Text style={words}>By continuing you agree to our </Text>
+      {link("terms", "Terms")}
+      <Text style={words}> and </Text>
+      {link("privacy", "Privacy")}
+    </View>
+  );
+};
+
 /** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
 export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
   ({
@@ -51,7 +75,9 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     // With no picture (the customer's welcome, owner frame A of 20 Dec): the slip is as tall as what it holds, at the bottom.
     slipAtFoot: { marginTop: "auto" },
     foot: { marginTop: 16 },
-    error: { marginBottom: 12, ...inkType("body", 400, 14, 20.3), textAlign: "center", color: color.error },
+    error: { marginBottom: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.error },   // web ui-field-error, 600 (CR-0008)
+    // web .ui-welcome-note (CR-0009): news, not an error, in the error line's place, in the colour of body text
+    note: { marginBottom: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.mdOnSurface },
     terms: { marginBottom: 16, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
     link: { color: color.mdOnSurface, textDecorationLine: "underline" },
     google: { height: size.tapBig, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },   // 334 x 56 at y 816
@@ -82,6 +108,10 @@ export interface InkWelcomeProps {
   /** The GoServe name fades in once on open (owner frame A, 20 Dec). */
   fadeName?: boolean;
   error?: string | null;
+  /** News in the error line's place (CR-0009); an error wins. */
+  note?: string | null;
+  /** A sign-in is under way (web [data-busy], CR-0007): the Terms line rests. */
+  busy?: boolean;
   /** The buttons under the Terms line. */
   children: React.ReactNode;
   testID?: string;
@@ -106,7 +136,7 @@ export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactN
 /** The name's one fade on the welcome (owner frame A, 20 Dec): opacity only, done well under 1 s; reduce motion: none. */
 export const welcomeNameFade = (reduce: boolean) => (reduce ? { from: 1, duration: 0 } : { from: 0, duration: 600 });
 
-export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, children, testID }) => {
+export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, note, busy = false, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
@@ -142,10 +172,8 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
           </View>
         ) : null}
         <View style={s.foot}>
-          {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-          <Text style={s.terms}>
-            By continuing you agree to our <Text style={s.link}>Terms</Text> and <Text style={s.link}>Privacy</Text>
-          </Text>
+          {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : note ? <Text accessibilityLiveRegion="polite" style={s.note}>{note}</Text> : null}
+          <InkRest on={busy}><TermsLine s={s} /></InkRest>
           {children}
         </View>
       </View>
@@ -198,7 +226,7 @@ export const StaffWelcome: React.FC<StaffWelcomeProps> = ({ app, onSignIn, busy,
     ? { kicker: "Kitchen app · tickets in, food out", title: "Sign in to cook", sub: "Then: new orders ring on this phone." }
     : { kicker: "Rider app · one delivery at a time", title: "Sign in to ride", sub: "Then: your next delivery shows here." };
   return (
-    <InkWelcome {...words} error={error} testID={testID} art={() => (
+    <InkWelcome {...words} error={error} busy={busy} testID={testID} art={() => (
       <View style={{ marginTop: disc.marginTop }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <InkBadge testID={`${app}-signin-picture`} size={disc.size}>
           {(mark) => <Svg width={disc.icon} height={disc.icon} viewBox="0 0 24 24" fill="none" stroke={mark.color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{app === "kitchen" ? KADHAI : SCOOTER}</Svg>}

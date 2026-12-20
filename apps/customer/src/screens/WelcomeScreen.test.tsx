@@ -146,3 +146,31 @@ test("N-16: the welcome hands the Google sign-in every other way it shows", () =
   const src = require("fs").readFileSync(require.resolve("./WelcomeScreen"), "utf8") as string;
   assert.ok(/googleSignIn\("link", [^\n]*\{ mobile: listed\.includes\("mobile"\), email: listed\.includes\("email"\) \}\)/.test(src));
 });
+
+// Web 4cc3a72b (CR-0007): Google busy on the screen with the ways: the bar on Google, the other ways and Terms rest.
+test("WelcomeScreen: while Google opens, its button has the bar and says Opening Google; the other ways and Terms rest", () => {
+  const { stage } = require("../../../../tests/stage");
+  const s = stage(React.createElement(WelcomeScreen, { onVerified: () => {}, ways: { email: true, mobile: true }, start: { busy: true } }));
+  assert.ok(s.html.includes('data-testid="busy-bar"') && s.html.includes('aria-label="Opening Google"'));
+  assert.equal(s.off("google-signin-button"), true, "a second tap starts nothing");
+  assert.equal(s.off("email-signin-button"), true);
+  assert.equal(s.off("phone-signin-button"), true);
+  assert.ok((s.html.match(/opacity: ?0\.5/g) ?? []).length >= 3, "email, mobile and the Terms line at 50%");
+  const one = stage(React.createElement(WelcomeScreen, { onVerified: () => {}, start: { busy: true } }));
+  assert.ok(one.html.includes('data-testid="busy-bar"') && one.html.includes("r-pointerEvents-"), "one-tap welcome: bar, Terms rests");
+});
+
+// Web 4cc3a72b (CR-0009): a sign-in lost with dishes in the bill: the wall says why, and that the bill is kept.
+test("WelcomeScreen: the lost sign-in note, in body colour 600, where the error line goes; an error wins", () => {
+  const { LOST_NOTE, lostNote } = require("./WelcomeScreen");
+  assert.equal(LOST_NOTE, "You were signed out. Sign in to place your order. Your bill is kept.");
+  assert.deepEqual([lostNote(2), lostNote(0)], [LOST_NOTE, null], "only when the bill holds dishes");
+  for (const ways of [undefined, { email: true, mobile: true }]) {
+    const h = html({ note: LOST_NOTE, ways });
+    assert.ok(h.includes(LOST_NOTE) && !h.includes('role="alert"'));
+    assert.ok(h.indexOf(LOST_NOTE) < h.indexOf("By continuing you agree to our"));
+  }
+  const n = welcomeLayout(ink("day"));
+  assert.deepEqual([n.note.fontFamily, n.note.fontSize, n.note.color], ["AnekLatin_600SemiBold", 14, ink("day").color.mdOnSurface]);
+  assert.ok(!html({ note: LOST_NOTE, error: "No internet. Connect and tap again." }).includes(LOST_NOTE));
+});

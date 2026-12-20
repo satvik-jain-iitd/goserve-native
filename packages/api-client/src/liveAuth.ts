@@ -2,7 +2,7 @@
 // way, moving a guest's orders) and lib/deviceOwner.ts with lib/supabase.ts ensureCustomerSession (story 1586: a real
 // user's lost sign-in shows the wall, never a guest). Web keeps its marks in localStorage; the app keeps them in its
 // saved values. The words of a refusal are the server's; only a lost network or an answer that is not JSON gets ours.
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type SupabaseClient } from "@supabase/supabase-js";
 import { ensureSession, getClient, savedValues, server, serverFetch, type KeyValue } from "./live";
 export { useFetch } from "./live";
 
@@ -177,11 +177,20 @@ export const emailWayOn = (setting: boolean | null, s: KeyValue | null = marks()
 };
 
 // ---- who is signed in (web App.tsx 1088-1104) ----
-export type Who = { signedIn: boolean; phone: string | null; name: string | null; email: string | null };
+/** offline (CR-0002): the server could not be reached and the phone holds a real user's sign-in; it is kept. */
+export type Who = { signedIn: boolean; phone: string | null; name: string | null; email: string | null; offline?: boolean };
+/** Web 4142eb3b supabase.ts unreachable (CR-0002): no network or a dropped request; not an answer about the login. */
+export const unreachable = (e: unknown): boolean =>
+  isAuthRetryableFetchError(e) || (typeof e === "object" && e !== null && (e as { unreachable?: unknown }).unreachable === true);
+/** The answer when who is signed in could not be read: offline when the server was not reached and the phone held a real
+ *  user (web holdsSignIn; native reads the owner mark, wasSignedIn), else signed out as before. */
+export const offlineWho = (e: unknown, s: KeyValue | null = marks()): Who =>
+  ({ signedIn: false, phone: null, name: null, email: null, ...(unreachable(e) && wasSignedIn(s) ? { offline: true } : {}) });
 /** The phone's login (a guest's is made when there is none). signedIn: a real user, not a guest. */
 export async function whoIsSignedIn(c: SupabaseClient = getClient()): Promise<Who> {
   await ensureSession(c);
-  const { data } = await c.auth.getUser();
+  const { data, error } = await c.auth.getUser();
+  if (!data.user && error) throw error;   // read by the caller: offlineWho
   const u = data.user && !data.user.is_anonymous ? data.user : null;
   const meta = (u?.user_metadata ?? {}) as { full_name?: string; name?: string };
   return { signedIn: !!u, phone: u?.phone ? u.phone.replace(/^91/, "") : null, name: meta.full_name ?? meta.name ?? null, email: u?.email ?? null };

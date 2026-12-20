@@ -231,3 +231,13 @@ test("N-07 part (CR-0024): the bill's list sits in the shared scroll cue, which 
   assert.ok(cue >= 0 && cue < slip && slip < foot, "the list is inside the cue, the foot after it");
   assert.doesNotMatch(h, /See below/);
 });
+
+// Web 8028c403 (CR-0025): on the bill, "Take it out" (the one way on) is the filled button.
+test("BillScreen: Take it out is the filled button, Day and Night", () => {
+  const { billLayout } = require("./BillScreen");
+  const { ink } = require("@goserve/design-system");
+  for (const theme of ["day", "night"]) {
+    const t = ink(theme), s = billLayout(t);
+    assert.deepEqual([s.swapButton.backgroundColor, s.swapButtonText.color], [t.color.mdPrimary, t.color.mdOnPrimary], theme);
+  }
+});

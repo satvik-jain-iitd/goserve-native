@@ -112,8 +112,9 @@ export const billLayout = ({ color, size, shadow }: InkTokens) =>
     // .ui-swap: 12 above, 20 at the sides; 12 and 16 inside; a 1 px line in the error colour, corners 6; the reason 600 in that colour
     swap: { marginTop: 12, marginHorizontal: size.gutter, paddingVertical: 12, paddingHorizontal: 16, gap: 12, borderWidth: 1, borderColor: color.mdError, borderRadius: size.radiusS },
     swapReason: { ...inkType("body", 600, 16, 23.2), color: color.mdError },
-    swapButton: { minHeight: 44, borderWidth: 1, borderColor: color.mdPrimary, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
-    swapButtonText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
+    // CR-0025 (web 8028c403): "Take it out", the one action that fixes the bill, is the filled button
+    swapButton: { minHeight: 44, borderWidth: 1, borderColor: color.mdPrimary, backgroundColor: color.mdPrimary, borderRadius: size.radiusS, alignItems: "center", justifyContent: "center" },
+    swapButtonText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnPrimary },
     // Offers (web's inline styles): 16 above, 20 at the sides, 8 apart
     offers: { marginTop: 16, marginHorizontal: size.gutter, gap: 8 },
     offersHead: { marginBottom: 4, ...inkType("mono", 400, 12, 17.4), color: color.textMuted },

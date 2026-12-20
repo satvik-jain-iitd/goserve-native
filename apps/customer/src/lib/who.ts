@@ -11,6 +11,8 @@ type Apply = {
   who(w: liveAuth.Who): void;
   supportPhone(p: string | null): void;
   saved(list: SavedAddress[]): void;
+  /** CR-0002: the server was not reached and the phone holds a saved sign-in: the no-internet screen, the sign-in kept. */
+  offline?(): void;
 };
 
 /** Who is signed in (web App.tsx 1088-1104), then for a real customer the help number and the saved rows (web 651-671).
@@ -20,7 +22,9 @@ type Apply = {
 export function readWho(api: Api, apply: Apply, again: boolean): () => void {
   let alive = true;
   void api.signedIn().then((w) => {
-    if (!alive || !w || (again && !w.signedIn)) return;
+    if (!alive || !w) return;
+    if (w.offline && !again) return apply.offline?.();
+    if (again && !w.signedIn) return;
     apply.signedIn(w.signedIn);
     apply.who(w);
     if (!w.signedIn) return;
