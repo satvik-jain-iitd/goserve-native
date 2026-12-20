@@ -27,16 +27,19 @@ export interface AreaScreenProps {
   testID?: string;
 }
 
-export type AreaBtn = { label: string; act: "search" | "locate" | "retry"; disabled: boolean };
+export type AreaBtn = { label: string; act: "search" | "locate" | "retry"; busy: boolean; resting: boolean };
 /**
  * The line and the two buttons of the ask, for each state (web, story 1998, rule 23). `top` is the outline button and is
  * always the search; `main` is the filled one, last. Only its words change. While the phone reads again the old line goes.
+ * N-37 (web CR-0032, CR-0033a, daf7a671): while the phone finds its place, or the kitchens are read again, the main button
+ * keeps its words and fill with the busy bar, and Search rests at 50%.
  */
 export const areaAsk = (o: { error?: string | null; why: LocWhy | null; locating: boolean; busy?: boolean }): { line: string | null; alert: boolean; top: AreaBtn; main: AreaBtn } => {
-  const top: AreaBtn = { label: "Search for my address", act: "search", disabled: false };
-  if (o.error) return { line: o.error, alert: true, top, main: { label: "Try again", act: "retry", disabled: !!o.busy } };
+  const waits = o.error ? !!o.busy : o.locating;
+  const top: AreaBtn = { label: "Search for my address", act: "search", busy: false, resting: waits };
+  if (o.error) return { line: o.error, alert: true, top, main: { label: "Try again", act: "retry", busy: waits, resting: false } };
   const line = o.why && !o.locating ? locLine(o.why, "search for your address") : null;
-  return { line, alert: false, top, main: { label: o.locating ? "Finding you…" : o.why ? "Try again" : "Use my current location", act: "locate", disabled: o.locating } };
+  return { line, alert: false, top, main: { label: o.why ? "Try again" : "Use my current location", act: "locate", busy: waits, resting: false } };
 };
 
 /**
@@ -129,9 +132,9 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = fal
             </View>
           )}
           <Animated.View style={{ opacity }}>
-            <InkButton testID="area-top-button" variant="ghost" label={ask.top.label} disabled={ask.top.disabled} waiting={!landed} onPress={act[ask.top.act]} />
+            <InkButton testID="area-top-button" variant="ghost" label={ask.top.label} resting={ask.top.resting} waiting={!landed} onPress={act[ask.top.act]} />
             <View style={s.gap} />
-            <InkButton testID="area-main-button" label={ask.main.label} disabled={ask.main.disabled} waiting={!landed} onPress={act[ask.main.act]} />
+            <InkButton testID="area-main-button" label={ask.main.label} busy={ask.main.busy} busyLabel={ask.main.act === "retry" ? "Reading the kitchen again" : "Finding you"} waiting={!landed} onPress={act[ask.main.act]} />
           </Animated.View>
         </View>
       )}

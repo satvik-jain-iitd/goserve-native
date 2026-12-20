@@ -30,14 +30,23 @@ test("finding: the saved line, and no buttons", () => {
 });
 
 test("areaAsk: every state's line and buttons (web, story 1998: the two buttons never swap)", () => {
-  const search = { label: "Search for my address", act: "search", disabled: false };
-  assert.deepEqual(areaAsk({ why: null, locating: false }), { line: null, alert: false, top: search, main: { label: "Use my current location", act: "locate", disabled: false } });
-  assert.deepEqual(areaAsk({ why: null, locating: true }).main, { label: "Finding you…", act: "locate", disabled: true });
-  assert.deepEqual(areaAsk({ why: "denied", locating: false }), { line: "Location is blocked for GoServe. Allow location for GoServe in settings, or search for your address.", alert: false, top: search, main: { label: "Try again", act: "locate", disabled: false } });
-  assert.deepEqual(areaAsk({ why: "slow", locating: true }), { line: null, alert: false, top: search, main: { label: "Finding you…", act: "locate", disabled: true } });   // while it reads again the old line goes
+  const search = { label: "Search for my address", act: "search", busy: false, resting: false };
+  const searchRests = { ...search, resting: true };
+  assert.deepEqual(areaAsk({ why: null, locating: false }), { line: null, alert: false, top: search, main: { label: "Use my current location", act: "locate", busy: false, resting: false } });
+  // N-37 (web CR-0032, CR-0033a, daf7a671): a waiting main button keeps its words with the busy bar; Search rests
+  assert.deepEqual(areaAsk({ why: null, locating: true }), { line: null, alert: false, top: searchRests, main: { label: "Use my current location", act: "locate", busy: true, resting: false } });
+  assert.deepEqual(areaAsk({ why: "denied", locating: false }), { line: "Location is blocked for GoServe. Allow location for GoServe in settings, or search for your address.", alert: false, top: search, main: { label: "Try again", act: "locate", busy: false, resting: false } });
+  assert.deepEqual(areaAsk({ why: "slow", locating: true }), { line: null, alert: false, top: searchRests, main: { label: "Try again", act: "locate", busy: true, resting: false } });   // while it reads again the old line goes
   assert.equal(areaAsk({ why: "none", locating: false }).line, "We could not find where you are. Try again, or search for your address.");
   assert.equal(areaAsk({ why: "refused", locating: false }).line, "You did not allow location. Allow it when your phone asks, or search for your address.");
-  assert.deepEqual(areaAsk({ error: "No internet.", why: "off", locating: false, busy: true }), { line: "No internet.", alert: true, top: search, main: { label: "Try again", act: "retry", disabled: true } });
+  assert.deepEqual(areaAsk({ error: "No internet.", why: "off", locating: false, busy: true }), { line: "No internet.", alert: true, top: searchRests, main: { label: "Try again", act: "retry", busy: true, resting: false } });
+  assert.deepEqual(areaAsk({ error: "No internet.", why: null, locating: false, busy: false }).main, { label: "Try again", act: "retry", busy: false, resting: false });
+});
+
+test("AreaScreen: Try again while the kitchens are read again keeps its words with the bar; Search rests", () => {
+  const h = html({ error: "No internet.", busy: true });
+  assert.ok(h.includes("Try again") && h.includes('data-testid="busy-bar"') && h.includes("opacity:0.5"));
+  assert.ok(!html({ error: "No internet." }).includes("busy-bar"));
 });
 
 // Parity pass 1 (docs/parity, state "first-open-ask" at web 62d2cf4, measured at 412 x 915 as a phone draws it).
