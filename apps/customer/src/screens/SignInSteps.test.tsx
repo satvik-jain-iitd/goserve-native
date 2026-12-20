@@ -116,3 +116,14 @@ test("SignInSteps: the number, email and password fields take the cursor when th
   assert.equal(draw({ way: "email" }).input("signin-email").autoFocus, true);
   assert.equal(draw({ way: "email", start: { step: "password", email: "a@b.co" } }).input("signin-password-input").autoFocus, true);
 });
+
+// Web 8028c403 (CR-0018): a part email, on leave or the keypad's Next, says what is missing; grey, in the same line.
+test("SignInSteps: a part email: Enter your full email, like name@example.com.", () => {
+  const { emailLine } = require("./SignInSteps");
+  assert.equal(emailLine("", false), "Enter your email.");
+  assert.equal(emailLine("asha@", false), "Enter your email.", "still typing: the field was not left");
+  assert.equal(emailLine("asha@", true), "Enter your full email, like name@example.com.");
+  assert.equal(emailLine("", true), "Enter your email.");
+  assert.equal(emailLine("asha@example.com", true), "");
+  assert.ok(draw({ way: "email", start: { email: "asha@" } }).html.includes("Enter your email."), "on open the field was not left yet");
+});

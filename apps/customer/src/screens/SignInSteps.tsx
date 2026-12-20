@@ -86,6 +86,10 @@ export const stepsLayout = ({ color, size }: InkTokens) =>
 export const linkHit = { top: 2, bottom: 2, left: 0, right: 0 } as const;
 export const showHit = { top: 1, bottom: 1, left: 0, right: 0 } as const;
 
+/** The email step's grey line (web 8028c403, CR-0018): left (or Next pressed) with a part email, it says what is missing. */
+export const emailLine = (email1: string, left: boolean): string =>
+  isEmail(email1) ? "" : email1 && left ? "Enter your full email, like name@example.com." : "Enter your email.";
+
 export type SignInStep = "mobile" | "code" | "email" | "password";
 /** What the steps wait for (web CR-0011, CR-0016, CR-0019, CR-0022): a code sent (Send code or Resend), a code checked, an email checked, a password checked. */
 export type SignInBusy = null | "send" | "verify" | "email" | "password";
@@ -124,6 +128,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
   const setBusy = (b: SignInBusy) => { busyNow.current = b; setBusyState(b); };
   const [wait, setWait] = useState(start?.wait ?? (start?.step === "code" ? RESEND_S : 0));
   const [focus, setFocus] = useState<string | null>(null);
+  const [left, setLeft] = useState(false);   // CR-0018: the email field was left, or Next pressed, with a part email
   const boxes = useRef<(React.ElementRef<typeof TextInput> | null)[]>([]);
   const inFlight = useRef(0);
   const [sent, setSent] = useState(0);
@@ -209,7 +214,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
 
   if (step === "mobile" || step === "email") {
     const ok = step === "mobile" ? isMobile(phone) : isEmail(email1);
-    const go = () => { if (ok) void (step === "mobile" ? send() : checkEmail()); };
+    const go = () => { if (ok) void (step === "mobile" ? send() : checkEmail()); else if (step === "email" && email1) setLeft(true); };
     return (
       <InkWelcomeFrame testID={`signin-${step}`}>
         <View style={s.body as ViewStyle}>
@@ -220,9 +225,9 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
               ? box("phone", <TextInput testID="signin-phone" autoFocus accessibilityLabel="Mobile" style={s.input as TextStyle} keyboardType="number-pad" autoComplete="tel" placeholder="10 digit number" placeholderTextColor={tokens.color.textMuted}
                   value={phone} onChangeText={(t) => { setPhone(cleanPhone(t)); setError(null); }} onFocus={() => setFocus("phone")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="go" />)
               : box("email", <TextInput testID="signin-email" autoFocus accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
-                  value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="next" />)}</InkRest>
+                  value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => { setFocus(null); if (email1) setLeft(true); }} onSubmitEditing={go} returnKeyType="next" />)}</InkRest>
           </View>
-          {line(ok ? "" : step === "mobile" ? "Enter your 10 digit number." : "Enter your email.")}
+          {line(ok ? "" : step === "mobile" ? "Enter your 10 digit number." : emailLine(email1, left))}
           <View style={s.foot as ViewStyle}>
             {others}
             {step === "mobile"
