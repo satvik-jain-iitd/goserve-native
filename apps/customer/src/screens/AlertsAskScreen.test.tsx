@@ -82,3 +82,21 @@ test("AlertsAskScreen: the buttons wait for the sample alert; with motion off th
   assert.strictEqual(waiting(renderToStaticMarkup(React.createElement(InkMotionProvider, { still: true }, el))), 0, "motion off: both buttons are ready");
 });
 
+
+// N-35 (web CR-0028, CR-0029, daf7a671 AlertsAsk.tsx): while waiting Turn on alerts keeps its words with the busy bar and the
+// other button rests; a failed set-up shows its line in walnut, as an alert, in the place of the later line.
+test("AlertsAskScreen: busy keeps the words with the bar and rests the other; the error takes the later line's place", () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { InkMotionProvider } = require("@goserve/ui-components");
+  const { ink } = require("@goserve/design-system");
+  const { ALERTS_FAILED } = require("../lib/alertsAsked");
+  const { alertsAskLayout } = require("./AlertsAskScreen");
+  const at = (p: object) => renderToStaticMarkup(React.createElement(InkMotionProvider, { still: true }, React.createElement(AlertsAskScreen, { onTurnOn: () => {}, onNotNow: () => {}, ...p })));
+  const b = at({ busy: true });
+  assert.ok(b.includes("Turn on alerts") && b.includes('data-testid="busy-bar"') && b.includes("opacity:0.5"), "busy: words, bar, the other rests");
+  assert.ok(!at({}).includes("busy-bar"));
+  const e = at({ error: ALERTS_FAILED });
+  assert.ok(e.includes(ALERTS_FAILED) && e.includes('role="alert"') && !e.includes("You can turn this on later"));
+  const d = alertsAskLayout(ink("day")), n = alertsAskLayout(ink("night"));
+  assert.deepStrictEqual([d.error.color, n.error.color, d.error.fontSize], ["#7a3b20", "#e8a98a", 14]);
+});

@@ -9,6 +9,8 @@ import { InkBadge, InkButton, InkLanding, WEB_TOP, inkType, landingBadge, useInk
 
 export interface AlertsAskScreenProps {
   busy?: boolean;
+  /** N-35 (web CR-0028): a set-up that failed after Allow; shown in walnut in the place of the later line. */
+  error?: string | null;
   onTurnOn: () => void;
   onNotNow: () => void;
 }
@@ -52,6 +54,8 @@ export const alertsAskLayout = ({ color, shadow }: InkTokens) =>
     foot: { marginTop: "auto" },
     // .ui-slip-later: 39, 722, 334 x 18; Anek Latin 400 at 13 / 18.2; the first button starts 8 below it
     later: { marginBottom: 8, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },
+    // web .ui-slip-later.ui-slip-error (CR-0028, daf7a671): the later line's place, 14, in the colour that warns
+    error: { marginBottom: 8, ...inkType("body", 400, 14, 18.2), textAlign: "center", color: color.mdError },
     gap: { height: 12 },
   }) as const;
 
@@ -60,7 +64,7 @@ const DROP = { delay: 600, duration: 450, easing: Easing.bezier(0.2, 0.7, 0.2, 1
 // Web: ui-fade-in on .ui-arrive, 250 ms, ease-out.
 const ARRIVE = { duration: 250, easing: Easing.bezier(0, 0, 0.58, 1) };
 
-export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, onTurnOn, onNotNow }) => {
+export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, error = null, onTurnOn, onNotNow }) => {
   const { tokens } = useInk();
   const { height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const s = alertsAskLayout(tokens);
@@ -118,11 +122,12 @@ export const AlertsAskScreen: React.FC<AlertsAskScreenProps> = ({ busy = false, 
       )}
 
       <View style={s.foot}>
-        <Text style={s.later}>You can turn this on later in You.</Text>
+        {error ? <Text testID="alerts-error" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.error}>{error}</Text>
+          : <Text style={s.later}>You can turn this on later in You.</Text>}
         <Animated.View style={{ opacity: arrive }}>
-          <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" disabled={busy} waiting={!landed} onPress={onNotNow} />
+          <InkButton testID="alerts-not-now-button" variant="ghost" label="I'll check the app myself" resting={busy} waiting={!landed} onPress={onNotNow} />
           <View style={s.gap} />
-          <InkButton testID="alerts-turn-on-button" label="Turn on alerts" disabled={busy} waiting={!landed} onPress={onTurnOn} />
+          <InkButton testID="alerts-turn-on-button" label="Turn on alerts" busy={busy} busyLabel="Turning on alerts" waiting={!landed} onPress={onTurnOn} />
         </Animated.View>
       </View>
     </InkLanding>

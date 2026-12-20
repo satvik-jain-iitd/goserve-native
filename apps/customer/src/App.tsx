@@ -31,7 +31,7 @@ import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
-import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
+import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -190,6 +190,8 @@ const CustomerAppContent: React.FC = () => {
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // FND-0170 (S10a): kept in the app's saved values under web's key, so it is never asked again after a restart.
   const [alertsAsked, setAlertsAsked] = useState(() => loadAsked());
+  const [askingAlerts, setAskingAlerts] = useState(false);
+  const [firstAlertsFailed, setFirstAlertsFailed] = useState(false);
   const [showDeliverTo, setShowDeliverTo] = useState(false);
   const [showOtpSheet, setShowOtpSheet] = useState(false);
   // S22c: Account's Continue with Google. Live: Android's Google sheet, as at the wall; the who-read runs again on success.
@@ -409,12 +411,21 @@ const CustomerAppContent: React.FC = () => {
 
   // 2. Step 2 of 4: Order Alerts Permission (Board N0)
   const answerAlerts = () => { markAsked(); setAlertsAsked(true); setOnboardingStep("location"); };
+  // N-35 (web CR-0028, CR-0029): Turn on alerts waits for the set-up; a set-up that fails after Allow keeps the step with its line.
+  const turnOnFirst = async () => {
+    setAskingAlerts(true); setFirstAlertsFailed(false);
+    const stays = await firstTurnOn(turnOnAlerts);
+    setAskingAlerts(false);
+    if (stays) setFirstAlertsFailed(true); else answerAlerts();
+  };
   if (onboardingStep === "alerts" && !alertsAsked) {
     return (
       <View style={styles.container}>
         <InkStatusBar />
         <AlertsAskScreen
-          onTurnOn={() => { void turnOnAlerts(); answerAlerts(); }}
+          busy={askingAlerts}
+          error={firstAlertsFailed ? ALERTS_FAILED : null}
+          onTurnOn={() => void turnOnFirst()}
           onNotNow={answerAlerts}
         />
       </View>

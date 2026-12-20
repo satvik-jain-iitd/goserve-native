@@ -31,3 +31,12 @@ export const ALERTS_FAILED = "Could not turn alerts on. Try again in a minute.";
 const BLOCKED = "Alerts are blocked on this phone. Allow notifications in the phone's settings.";
 export const turnOnLine = (failed: boolean, st: string, wasBlocked: boolean): string | null =>
   !failed ? null : st === "on" ? ALERTS_FAILED : wasBlocked ? BLOCKED : null;
+
+/** N-35, web CR-0028 (daf7a671 turnOnFirst): the first ask waits for the turn-on. True keeps the step: the phone said on but the
+ *  set-up did not work. A no, a yes, a throw or a set-up that does not settle in 8 s (web story 1116) moves on. */
+export const firstTurnOn = async (turnOn: () => Promise<{ failed: boolean; st: string }>, waitMs = 8000): Promise<boolean> => {
+  try {
+    const r = await Promise.race([turnOn(), new Promise<null>((go) => setTimeout(() => go(null), waitMs))]);
+    return !!r && r.failed && r.st === "on";
+  } catch { return false; }
+};

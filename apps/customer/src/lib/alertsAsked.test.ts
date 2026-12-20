@@ -56,3 +56,13 @@ test("turnOnLine: web's failure words when the phone said on; the blocked words 
   assert.equal(turnOnLine(true, "ask", false), null);
   assert.equal(turnOnLine(false, "on", false), null);
 });
+
+// N-35 (web CR-0028, daf7a671 turnOnFirst): the first ask waits for the set-up; only "on but not set up" keeps the step.
+test("firstTurnOn: a set-up that fails after Allow keeps the step; a no, a yes or a set-up that never settles moves on", async () => {
+  const { firstTurnOn } = require("./alertsAsked");
+  assert.equal(await firstTurnOn(async () => ({ failed: true, st: "on" })), true);
+  assert.equal(await firstTurnOn(async () => ({ failed: true, st: "blocked" })), false);
+  assert.equal(await firstTurnOn(async () => ({ failed: false, st: "on" })), false);
+  assert.equal(await firstTurnOn(() => new Promise(() => {}), 5), false);
+  assert.equal(await firstTurnOn(async () => { throw new Error("x"); }), false);
+});
