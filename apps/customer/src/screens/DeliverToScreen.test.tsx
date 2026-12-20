@@ -154,3 +154,9 @@ test("View all opened (state deliver-all) and a row removed with Undo open (stat
   assert.ok(!r.includes("Serve at Home"), "the removed row leaves the list at once");
   assert.ok(r.includes("2 saved"));
 });
+
+test("N-08 (CR-0024): Serving at's list sits in the shared scroll cue; nothing shows before it is measured", () => {
+  const h = html({ list: [row()] });
+  assert.ok(h.indexOf('data-testid="deliver-to-cue"') >= 0 && h.indexOf('data-testid="deliver-to-cue"') < h.indexOf('data-testid="deliver-to-search-input"'), "the search and rows are inside the cue");
+  assert.doesNotMatch(h, /See below/);
+});

@@ -127,3 +127,9 @@ test("AccountScreen: Night on the Look chips pins Night for the whole app and ke
   draw().press("look-day");
   assert.equal(store.getItem(THEME_KEY), null);
 });
+
+test("N-08 (CR-0024): You's list sits in the shared scroll cue; nothing shows before it is measured", () => {
+  const h = html();
+  assert.ok(h.indexOf('data-testid="account-cue"') >= 0 && h.indexOf('data-testid="account-cue"') < h.indexOf('data-testid="back"'), "the page is inside the cue");
+  assert.doesNotMatch(h, /See below/);
+});

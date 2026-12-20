@@ -14,6 +14,9 @@ export interface BottomNavProps {
   hasActiveOrder?: boolean;
 }
 
+/** The bar's height over the page (1 line, 56 row, the foot); CR-0024: a list's scroll cue sits on it. */
+export const tabsHeight = (bottomInset: number) => 1 + 56 + Math.max(8, bottomInset);
+
 export const BottomNav: React.FC<BottomNavProps> = ({ currentScreen, onNavigate, hasActiveOrder = false }) => {
   const insets = useSafeAreaInsets();
   const { tokens } = useInk();

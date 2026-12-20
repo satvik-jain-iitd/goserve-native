@@ -5,7 +5,8 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Image, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkField, InkIcon, InkInput, InkSheet, InkSheetTitle, InkSwitch, inkType, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkField, InkIcon, InkInput, InkSheet, InkSheetTitle, InkSwitch, inkType, ScrollCue, sheetLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { tabsHeight } from "../components/BottomNav";
 import SignIn from "./SignIn";
 import { ConsentNotice } from "../brain/ConsentNotice";
 
@@ -118,7 +119,9 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
 
   return (
     <View style={[s.page as ViewStyle, { paddingTop: insets.top + 12 }]} testID="account-screen" accessibilityLabel="You">
-      <ScrollView contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: 24 + insets.bottom }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {/* CR-0024: the list meets the tab bar, or the edit bar while editing (the page colour) */}
+      <ScrollCue testID="account-cue" lift={editing ? 0 : tabsHeight(insets.bottom)} meets={editing ? tokens.color.youPage : tokens.color.mdSurface} off={signingOut || deleting !== null}>{(cue) => (
+      <ScrollView {...cue} contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: 24 + insets.bottom }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={s.top as ViewStyle}>
           <Pressable testID="back" accessibilityRole="button" accessibilityLabel="Back" onPress={onMenu} style={s.back as ViewStyle}>
             <InkIcon name="back" size={22} color={tokens.color.mdOnSurface} />
@@ -232,6 +235,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({
           <Text style={[s.legalText as TextStyle, { marginTop: 16, marginBottom: 8 }]}>{buildLabel(build)}</Text>
         </View>
       </ScrollView>
+      )}</ScrollCue>
 
       {editing && (   /* the answers sit in a bar at the bottom of the page, Cancel left and Save last, right */
         <View style={[s.editBar as ViewStyle, { paddingBottom: Math.max(24, insets.bottom) }]}>

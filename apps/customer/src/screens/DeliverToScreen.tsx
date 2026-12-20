@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, Modal, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkHead, InkIcon, InkScrim, InkSearchBox, InkStatusBar, InkTag, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkHead, InkIcon, InkScrim, InkSearchBox, InkStatusBar, InkTag, inkType, ScrollCue, useInk, type InkTokens } from "@goserve/ui-components";
 import { NEAR_M, goingBox, hereRow, lastUsed, matchRows, type LocWhy, type Recent, type SavedAddress, type Spot } from "../lib/addresses";
 import { SavedAddressesList } from "../components/SavedAddressesList";
 import { PlaceHits, RecentSearchesList } from "../components/RecentSearchesList";
@@ -102,7 +102,9 @@ export function DeliverToScreen({ focusSearch, start, here = null, near = NEAR_M
       <InkStatusBar />
       <InkHead title="Serving at" meta={`${rows.length} saved`} onBack={onBack} testID="deliver-to-head" />
 
-      <ScrollView contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: Math.max(insets.bottom, 0) + 24 + (gone ? 80 : 0) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {/* CR-0024: the list meets the page's foot; nothing while the row's sheet is open */}
+      <ScrollCue testID="deliver-to-cue" off={!!menuFor}>{(cue) => (
+      <ScrollView {...cue} contentContainerStyle={[s.scroll as ViewStyle, { paddingBottom: Math.max(insets.bottom, 0) + 24 + (gone ? 80 : 0) }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <InkSearchBox value={query} onChangeText={setQuery} onClear={() => setQuery("")} placeholder="Search an area or address" autoFocus={focusSearch} returnKeyType="search" testID="deliver-to-search-input" />
 
         {!q && (   // while the customer types only the results show
@@ -164,6 +166,7 @@ export function DeliverToScreen({ focusSearch, start, here = null, near = NEAR_M
           onViewAll={!q && !allRecent && recentHits.length > SHORT ? () => setAllRecent(true) : undefined}
         />
       </ScrollView>
+      )}</ScrollCue>
 
       {gone && (
         <View style={[s.undo as ViewStyle, { bottom: 24 + insets.bottom }]} accessibilityLiveRegion="polite" accessibilityRole="alert" testID="deliver-to-undo">

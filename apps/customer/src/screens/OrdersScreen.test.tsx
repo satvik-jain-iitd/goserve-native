@@ -134,3 +134,9 @@ test("ordersLayout: Order again off has the waiting button's inner edge, Day and
     assert.deepEqual([a.borderWidth, a.borderColor], [1, t.theme === "night" ? t.color.gray : `${t.color.disabledText}8c`], t.theme);
   }
 });
+
+test("N-08 (CR-0024): History's list sits in the shared scroll cue; nothing shows before it is measured", () => {
+  const h = html([order("o1", "delivered", "2026-12-01T20:00:00Z")]);
+  assert.match(h, /data-testid="orders-cue"/);
+  assert.doesNotMatch(h, /See below/);
+});

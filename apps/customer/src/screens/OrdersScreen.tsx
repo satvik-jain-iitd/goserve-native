@@ -4,7 +4,8 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkIcon, InkSmallButton, inkType, offEdge, pageTop, useInk, type InkTokens } from "@goserve/ui-components";
+import { InkIcon, InkSmallButton, inkType, offEdge, pageTop, ScrollCue, useInk, type InkTokens } from "@goserve/ui-components";
+import { tabsHeight } from "../components/BottomNav";
 import type { Order } from "@goserve/domain-models";
 import { formatCurrencyINR } from "@goserve/shared-utils";
 
@@ -125,7 +126,9 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = fa
       <View style={[s.head as ViewStyle, { paddingTop: pageTop(Platform.OS, insets.top) }]}>
         <Text style={s.h1 as TextStyle} accessibilityRole="header">History</Text>
       </View>
-      <ScrollView contentContainerStyle={empty ? [s.scroll as ViewStyle, s.center as ViewStyle] : (s.scroll as ViewStyle)} showsVerticalScrollIndicator={false}>
+      {/* CR-0024: the list's end lies under the tab bar; the cue sits on it, in its colour */}
+      <ScrollCue testID="orders-cue" lift={tabsHeight(insets.bottom)} meets={tokens.color.mdSurface}>{(cue) => (
+      <ScrollView {...cue} contentContainerStyle={empty ? [s.scroll as ViewStyle, s.center as ViewStyle] : (s.scroll as ViewStyle)} showsVerticalScrollIndicator={false}>
         {loading && orders.length === 0 && <Text style={s.meta as TextStyle}>Loading your orders</Text>}
         {empty && (
           <View style={s.empty as ViewStyle}>
@@ -181,6 +184,7 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({ orders, loading = fa
           );
         })}
       </ScrollView>
+      )}</ScrollCue>
     </View>
   );
 };

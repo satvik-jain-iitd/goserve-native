@@ -11,7 +11,7 @@ import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, liveBrain, realtimeBus, watchMenu } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, ScrollCue, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -215,7 +215,9 @@ function FilterSheet({ count, total, vegOnly, onVeg, sections, ticked, onTick, o
         <Text style={styles.switchLabel}>Veg only <Text style={styles.count}>· whole menu, thali too</Text></Text>
         <Switch accessibilityLabel="Veg only" value={vegOnly} onValueChange={onVeg} trackColor={{ true: C.mdPrimary, false: C.mdOutlineVariant }} />
       </View>
-      <ScrollView style={styles.cats} accessibilityLabel="Categories">
+      {/* CR-0024: a sheet's cue lives in the sheet; the list meets the sheet's own surface */}
+      <ScrollCue testID="filter-cue" meets={C.mdSurface} style={{ flex: 0, flexShrink: 1 }}>{(cue) => (
+      <ScrollView {...cue} style={styles.cats} accessibilityLabel="Categories">
         {sections.map((s) => {
           const key = categoryKey(s.dishes[0]);
           const on = ticked.includes(key);
@@ -228,6 +230,7 @@ function FilterSheet({ count, total, vegOnly, onVeg, sections, ticked, onTick, o
           );
         })}
       </ScrollView>
+      )}</ScrollCue>
       {/* Always there, so ticking never moves the button. */}
       <Pressable style={[styles.clear, !ticked.length && { opacity: 0 }]} disabled={!ticked.length} accessibilityRole="button" onPress={onClear}><Text style={styles.clearText}>Clear all</Text></Pressable>
       <GoButton title="Show dishes" size="lg" onPress={onClose} style={styles.sheetBtn} />
@@ -383,7 +386,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: tabsHeight + (showBar ? 32.3 + 72 : empty ? 72 : 0) + 12 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      {/* CR-0024: the cue sits on what covers the list's end: the tab bar, or the floating foot (the list shows round it, so the page colour) */}
+      <ScrollCue testID="menu-cue" lift={tabsHeight + (showBar ? 32.3 + 72 : empty ? 72 : 0)} meets={showBar || empty ? C.mdBackground : C.mdSurface} off={filterOpen || !!dish}>{(cue) => (
+      <ScrollView {...cue} contentContainerStyle={{ paddingBottom: tabsHeight + (showBar ? 32.3 + 72 : empty ? 72 : 0) + 12 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         accessibilityLabel={!ready ? "Loading the menu" : undefined}>
         {!!greet && <View style={styles.greet}><Text style={styles.greetLine}>{greet}</Text></View>}
         {!!p.closedNote && <Text style={styles.closedNote}>{p.closedNote}</Text>}
@@ -446,6 +451,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
           </View>
         ))}
       </ScrollView>
+      )}</ScrollCue>
 
       {(empty || showBar) && (
         // Web's .ui-sticky.float: 8 above the tab bar, 20 at the sides, the list showing round it. The owner's rule M146

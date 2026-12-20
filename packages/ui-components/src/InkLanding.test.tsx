@@ -132,3 +132,9 @@ test("InkButton danger: CR-0026 walnut fill with white words; Night adds a 1.5 l
   const pd = pinLayout(ink("day")).error, pn = pinLayout(ink("night")).error;   // the pin map's error strip, the same fill and edge
   assert.deepEqual([pd.backgroundColor, pd.color, pd.borderWidth, pn.backgroundColor, pn.color, pn.borderWidth, pn.borderColor], ["#7a3b20", "#ffffff", 0, "#7a3b20", "#ffffff", 1.5, "#e8a98a"]);
 });
+
+test("N-08 (CR-0024): the landing page scrolls inside the shared scroll cue; nothing shows before it is measured", () => {
+  const h = renderToStaticMarkup(React.createElement(InkLanding, { title: "Get order alerts", label: "Order alerts", testID: "landing" }));
+  assert.ok(h.indexOf('data-testid="landing-cue"') >= 0 && h.indexOf('data-testid="landing-cue"') < h.indexOf('data-testid="landing"'), "the page is inside the cue");
+  assert.doesNotMatch(h, /See below/);
+});

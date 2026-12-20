@@ -5,6 +5,7 @@ import React, { useEffect, useRef } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, Pressable, ScrollView, Text, View, useWindowDimensions, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { inkFont, type InkFontKind, type InkTheme } from "@goserve/design-system";
+import { ScrollCue } from "./ScrollCue";
 import { useInk, type InkTokens } from "./InkTheme";
 
 /** The font file web would draw for this text, with its size and line box (web's computed values). */
@@ -160,8 +161,10 @@ export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kick
   const f = landingFrame(width, height, hero);
   return (
     // Web: padding-top is the logo's start plus the status bar; padding-bottom is 24 plus the gesture bar; the gutter
-    // is 20; the page scrolls when the phone is shorter than the paper's least height.
+    // is 20; the page scrolls when the phone is shorter than the paper's least height. CR-0024: the shared cue; it meets the page's foot.
+    <ScrollCue testID="landing-cue" style={s.page}>{(cue) => (
     <ScrollView
+      {...cue}
       testID={testID}
       style={s.page}
       contentContainerStyle={[s.content, { paddingTop: f.firstTop + insets.top, paddingBottom: 24 + insets.bottom }]}
@@ -186,6 +189,7 @@ export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kick
         {children}
       </View>
     </ScrollView>
+    )}</ScrollCue>
   );
 };
 

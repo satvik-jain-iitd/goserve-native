@@ -3,7 +3,7 @@
 // (flex 1); the cue lies over the list's own visible end, which is where the list meets the foot, a bar or the page.
 // While 48 dp or more is below: a 12 dp shadow on that end; on open also "See below" (36 dp, the colour of what it meets) until the first scroll.
 // A tap scrolls to `target` (in the list's own place, from a child's onLayout), else to the first of `items` under the strip, else one screen down.
-// off: an open sheet or the pin map is over the list. again: change it (the kitchen's new order below the edge) and See below comes back.
+// lift: a bar that lies over the list's end (the customer tab bar); the cue sits on it. off: an open sheet or the pin map is over the list. again: change it (the kitchen's new order below the edge) and See below comes back.
 // Reduce motion: the tap jumps instead of gliding; the cue still shows.
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
@@ -37,11 +37,13 @@ export interface ScrollCueProps {
   items?: Span[];
   off?: boolean;
   again?: unknown;
+  /** dp of the list's own end that a bar lies over (the customer tab bar, a floating foot): the cue sits on top of it. */
+  lift?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-export const ScrollCue: React.FC<ScrollCueProps> = ({ children, meets, target = null, items, off = false, again, style, testID = "scroll-cue" }) => {
+export const ScrollCue: React.FC<ScrollCueProps> = ({ children, meets, target = null, items, off = false, again, lift = 0, style, testID = "scroll-cue" }) => {
   const { tokens } = useInk();
   const s = cueLayout(tokens, meets ?? tokens.color.mdBackground);
   const [m, setM] = useState(cueStart);
@@ -63,7 +65,7 @@ export const ScrollCue: React.FC<ScrollCueProps> = ({ children, meets, target = 
     scrollEventThrottle: 16,
   };
   const tap = () => {
-    const y = cueTap(m, target, items);
+    const y = Math.min(cueTap({ ...m, view: m.view - lift }, target, items), Math.max(0, m.content - m.view));
     setM((p) => ({ ...p, scrolled: true }));
     const r = ref.current;
     if (r?.scrollTo) r.scrollTo({ y, animated: !still });
@@ -74,7 +76,7 @@ export const ScrollCue: React.FC<ScrollCueProps> = ({ children, meets, target = 
     <View style={[{ flex: 1 }, style]} testID={testID}>
       {children(bind)}
       {show.shadow && (
-        <View pointerEvents="none" style={[s.shadow as ViewStyle, { bottom: show.strip ? CUE_H : 0 }]} testID={`${testID}-shadow`}>
+        <View pointerEvents="none" style={[s.shadow as ViewStyle, { bottom: lift + (show.strip ? CUE_H : 0) }]} testID={`${testID}-shadow`}>
           <Svg width="100%" height={SHADOW_H}>
             <Defs>
               <LinearGradient id="cue" x1="0" y1="1" x2="0" y2="0">
@@ -88,7 +90,7 @@ export const ScrollCue: React.FC<ScrollCueProps> = ({ children, meets, target = 
         </View>
       )}
       {show.strip && (
-        <Pressable style={s.strip as ViewStyle} onPress={tap} accessibilityRole="button" accessibilityLabel="See below" testID={`${testID}-strip`}>
+        <Pressable style={[s.strip as ViewStyle, { bottom: lift }]} onPress={tap} accessibilityRole="button" accessibilityLabel="See below" testID={`${testID}-strip`}>
           <Svg width={18} height={18} viewBox="0 0 24 24"><Path d="M6 9l6 6 6-6" fill="none" stroke={tokens.color.mdPrimary} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>
           <Text style={s.words}>See below</Text>
         </Pressable>

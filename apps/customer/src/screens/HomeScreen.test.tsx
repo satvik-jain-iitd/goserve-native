@@ -167,3 +167,12 @@ test("S28b circleInitial (web MenuScreen.tsx 69, App.tsx 1295 name={name}, d7bd1
   assert.equal(circleInitial(""), "");
   assert.equal(circleInitial(undefined), "");
 });
+
+test("N-08 (CR-0024): the menu list sits in the shared scroll cue; the filter sheet's list has its own cue inside the sheet", () => {
+  const h = html(MENU);
+  assert.ok(h.indexOf('data-testid="menu-cue"') >= 0 && h.indexOf('data-testid="menu-cue"') < h.indexOf("Ghar Ki Veg Thali"), "the dishes are inside the cue");
+  hasNot(h, "See below");
+  const src = require("fs").readFileSync(require.resolve("./HomeScreen"), "utf8") as string;
+  const sheet = src.slice(src.indexOf("function FilterSheet"), src.indexOf("function FilterSheet") + 2000);
+  assert.match(sheet, /testID="filter-cue"/);
+});
