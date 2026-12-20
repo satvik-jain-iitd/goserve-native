@@ -1,6 +1,6 @@
 // The address flow's pure helpers: port of web origin/main:app/src/lib/{addresses,pinMap,locate,area}.ts (ac13c7ab).
 // No backend here: the saved rows live in App's memory. Owner rule: no distance words (distanceWord, the "km from" strips) are ported.
-import { KITCHEN_HUB, haversineDistanceKm, locWords, type LocWhy } from "@goserve/shared-utils";
+import { KITCHEN_HUB, haversineDistanceKm, locWords, phoneShell, type LocShell, type LocWhy } from "@goserve/shared-utils";
 
 export type Place = { lat: number; lng: number };
 export type SavedAddress = { id: string; label: string; address: string; pin: string; lat: number | null; lng: number | null; last_used_at: string; house?: string | null; landmark?: string | null };
@@ -42,6 +42,28 @@ export const hereRow = (list: SavedAddress[], at: Spot, near: number): SavedAddr
 // Why the phone did not give its place, the true words, and the read itself now live in shared-utils (phonePlace.ts),
 // so the admin's kitchen pin uses the same; they are passed on here for this app's screens and tests.
 export { locWords, locLine, locWhy, phoneShell, currentPlace, type LocWhy, type LocShell } from "@goserve/shared-utils";
+
+/** Web story 1548 (asked.ts): a fix rougher than this raises no box. */
+export const ROUGH_M = 1000;
+/**
+ * Web story 1548 (App.tsx follow): the box "Where should we deliver?" asks only when the phone is far from every known
+ * place: every saved row with a point, and the place this phone holds. The phone's own doubt counts as near. A rough fix
+ * asks nothing. ponytail: web also counts confirmed recents and remembers answered spots for the day; native has neither,
+ * so it asks at most once per app open. Upgrade: port web lib/asked.ts when native keeps confirmed recents.
+ */
+export const askWhere = (at: Spot, saved: SavedAddress[], held: Place | null, near: number): boolean => {
+  const slack = at.accuracy ?? 0;
+  if (slack > ROUGH_M) return false;
+  const close = (p: Place) => distanceM(at, p) - slack <= near;
+  return !saved.some((a) => hasPoint(a) && close({ lat: a.lat as number, lng: a.lng as number })) && !(held && close(held));
+};
+/** The phone's place on open, with no ask: only when the phone already said yes. Any failure: null (the place stays). */
+export const quietPlace = async (shell: LocShell = phoneShell()): Promise<Spot | null> => {
+  try {
+    if ((await shell.state()) !== "granted") return null;
+    return await shell.read(10_000);
+  } catch { return null; }
+};
 
 export const HUB: Place = { lat: KITCHEN_HUB.latitude, lng: KITCHEN_HUB.longitude };
 // ponytail: no geocoder in native. Only the kitchen's own point (Boring Road, Patna 800001) has known words; any other point
