@@ -28,7 +28,7 @@ export const formLayout = ({ color, size, shadow }: InkTokens) => {
     form: { paddingTop: 16, paddingHorizontal: size.gutter, paddingBottom: 24, gap: 16 },
     field: { gap: 4 },
     label: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
-    box: { minHeight: 44, height: 45.2, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: eg, borderRadius: size.radiusS, backgroundColor: color.mdSurface, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    box: { minHeight: 44, height: 45.2, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdSurface, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     monoBox: { ...inkType("mono", 400, 16, 23.2) },
     // a textarea of two rows: 2 x 23.2 + 20 + 2
     area: { height: 68.4, textAlignVertical: "top" },
@@ -64,13 +64,13 @@ export const InkField: React.FC<{ label: string; children: React.ReactNode }> = 
 
 /** A box to type in; `mono` for a number, `rows={2}` for a note; `inputRef` reaches the box (to focus it). */
 export type InkInputProps = TextInputProps & { mono?: boolean; rows?: number; plain?: boolean; inputRef?: React.Ref<React.ElementRef<typeof TextInput>> };
-/** `plain`: a form field's own line (.ui-form input: outline-variant); without it, the example field's lighter line (.ui-eg). */
-export const InkInput: React.FC<InkInputProps> = ({ mono = false, rows, plain = false, style, inputRef, ...rest }) => {
+/** Every field's line is the outline colour (web CR-0010); `plain` is kept for callers and changes nothing now. */
+export const InkInput: React.FC<InkInputProps> = ({ mono = false, rows, plain: _plain, style, inputRef, ...rest }) => {
   const { tokens } = useInk();
   const s = formLayout(tokens);
   return (
     <TextInput ref={inputRef} placeholderTextColor={s.eg} multiline={!!rows} {...rest}
-      style={[s.box as TextStyle, plain && { borderColor: tokens.color.mdOutlineVariant }, mono && s.monoBox, rows ? (s.area as TextStyle) : null, style]} />
+      style={[s.box as TextStyle, mono && s.monoBox, rows ? (s.area as TextStyle) : null, style]} />
   );
 };
 
@@ -124,7 +124,7 @@ export const InkPayRow: React.FC<{ label: string; sub?: string | null; on: boole
 export const codeBoxLayout = ({ color }: InkTokens) => {
   return {
     row: { flexDirection: "row", justifyContent: "center", gap: 8 },
-    box: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: 56, height: 56, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 6, backgroundColor: color.mdSurface, alignItems: "center", justifyContent: "center" },
+    box: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: 56, height: 56, borderWidth: 1, borderColor: color.mdOutline, borderRadius: 6, backgroundColor: color.mdSurface, alignItems: "center", justifyContent: "center" },
     boxOn: { borderWidth: 2, borderColor: color.mdPrimary },
     boxBad: { borderColor: color.mdError },
     digit: { ...inkType("body", 400, 20, 29), color: color.mdOnSurface },

@@ -23,7 +23,7 @@ const alpha = (hex: string, a: number): string => {
 
 /** Web's numbers for the pin map (ui.css 752-797, 997). Everything is in dp = CSS px. */
 export const pinLayout = ({ color, size, shadow }: InkTokens) => {
-  const eg = mixColor(color.textMuted, color.mdSurface, 0.65);   // .ui-eg and .ui-bar's line
+  const eg = mixColor(color.textMuted, color.mdSurface, 0.65);   // .ui-eg's placeholder words (the lines are the outline colour, CR-0010)
   const float = [{ offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: 0, color: "rgba(38, 53, 40, 0.12)" }];
   return {
     eg,
@@ -70,15 +70,15 @@ export const pinLayout = ({ color, size, shadow }: InkTokens) => {
     whereRest: { ...inkType("body", 400, 14, 20.3), color: color.textMuted },
     change: { padding: 8 },
     changeText: { ...inkType("body", 600, 16, 23.2), color: color.mdPrimary },
-    // .ui-field: the label 6 over its box; the box 10 / 12 inside, a 1 px .ui-eg line, white on the sheet (1395)
+    // .ui-field: the label 6 over its box; the box 10 / 12 inside, a 1 px outline line (CR-0010), white on the sheet (1395)
     field: { gap: 6 },
     label: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
-    input: { height: 45.2, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: eg, borderRadius: size.radiusS, backgroundColor: color.raised, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
+    input: { height: 45.2, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.raised, ...inkType("body", 400, 16, 23.2), color: color.mdOnSurface },
     inputMono: { ...inkType("mono", 400, 16, 23.2) },
-    // .ui-bar: 44 high, one .ui-eg line, the parts split by the same line; the one picked lime-soft
-    bar: { flexDirection: "row", height: 44, borderWidth: 1, borderColor: eg, borderRadius: size.radiusS, overflow: "hidden" },
+    // .ui-bar: 44 high, one outline line (CR-0010), the parts split by the same line; the one picked lime-soft
+    bar: { flexDirection: "row", height: 44, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, overflow: "hidden" },
     barItem: { flex: 1, alignItems: "center", justifyContent: "center" },
-    barRule: { borderLeftWidth: 1, borderLeftColor: eg },
+    barRule: { borderLeftWidth: 1, borderLeftColor: color.mdOutline },
     barOn: { backgroundColor: color.limeSoft },
     barText: { ...inkType("body", 600, 14, 20.3), color: color.mdOnSurface },
     barTextOn: { color: color.mdOnTertiary },

@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
     borderRadius: Radius.sm, // Square 6px
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: Palette.deepGreen,   // CR-0010: the outlined button's edge (GoButton outline)
     paddingHorizontal: Spacing.sm,
     height: 44,
     shadowColor: Palette.black,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: Palette.white,
     borderWidth: 1,
-    borderColor: Palette.border,
+    borderColor: Palette.deepGreen,   // CR-0010: the outlined button's edge (GoButton outline)
     borderRadius: Radius.sm, // Square 6px
     paddingHorizontal: 10,
     height: 44,

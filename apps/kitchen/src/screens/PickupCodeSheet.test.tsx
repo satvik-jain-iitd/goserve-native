@@ -24,7 +24,7 @@ test("PickupCodeSheet: web's numbers (state kitchen-enter-code at 62d2cf4), Day 
   const { codeBoxLayout, sheetLayout } = require("@goserve/ui-components");
   for (const theme of ["day", "night"]) {
     const t = ink(theme), b = codeBoxLayout(t), p = pickupLayout(t), sh = sheetLayout(t);
-    assert.deepEqual([b.row.gap, b.row.justifyContent, b.box.maxWidth, b.box.height, b.box.borderWidth, b.box.borderRadius, b.box.borderColor, b.box.backgroundColor], [8, "center", 56, 56, 1, 6, t.color.mdOutlineVariant, t.color.mdSurface]);
+    assert.deepEqual([b.row.gap, b.row.justifyContent, b.box.maxWidth, b.box.height, b.box.borderWidth, b.box.borderRadius, b.box.borderColor, b.box.backgroundColor], [8, "center", 56, 56, 1, 6, t.color.mdOutline, t.color.mdSurface]);
     assert.deepEqual([b.boxOn.borderWidth, b.boxOn.borderColor, b.boxBad.borderColor], [2, t.color.mdPrimary, t.color.mdError], "rule 15: the box being typed has a 2 px brand line");
     assert.deepEqual([p.line.minHeight, p.line.fontSize, p.line.color, p.tick.width, p.tick.backgroundColor, p.doneRow.gap], [39.2, 14, t.color.mdError, 44, t.color.mdPrimary, 12]);
     assert.deepEqual([sh.head.marginBottom + sh.sheet.gap, sh.close.minWidth, sh.close.minHeight, sh.closeText.textDecorationLine, sh.lead.fontSize], [16, 44, 44, "underline", 15]);

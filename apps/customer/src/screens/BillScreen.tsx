@@ -123,7 +123,7 @@ export const billLayout = ({ color, size, shadow }: InkTokens) =>
     offerSave: { ...inkType("body", 600, 13, 18.85), color: color.mdOnSurface },
     offerAct: { ...inkType("body", 600, 14, 20.3), color: color.mdPrimary },
     codeRow: { flexDirection: "row", gap: 8, marginTop: 4 },
-    codeBox: { flex: 1, height: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface, ...inkType("mono", 400, 14, 20.3), color: color.mdOnSurface },
+    codeBox: { flex: 1, height: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdSurface, ...inkType("mono", 400, 14, 20.3), color: color.mdOnSurface },
     codeApply: { height: 44, paddingHorizontal: 16, borderWidth: 1, borderColor: color.mdPrimary, borderRadius: size.radiusS, justifyContent: "center" },
     codeError: { ...inkType("body", 400, 13, 18.85), color: color.mdError },
     // .ui-sticky.float.bill-foot: the page colour, a 1 px line on top and the shadow upward; 8 at the top, 20 at the sides,

@@ -59,7 +59,7 @@ test("SignInSteps: web's numbers (as a phone draws them), Day and Night", () => 
   const { ink } = require("@goserve/design-system");
   for (const theme of ["day", "night"]) {
     const t = ink(theme), s = stepsLayout(t);
-    assert.deepEqual([s.body.gap, s.field.gap, s.box.height, s.box.borderColor, s.input.fontSize, s.boxOn.borderWidth, s.boxOn.borderColor], [16, 6, 48, t.color.mdOutlineVariant, 18, 2, t.color.mdPrimary]);
+    assert.deepEqual([s.body.gap, s.field.gap, s.box.height, s.box.borderColor, s.input.fontSize, s.boxOn.borderWidth, s.boxOn.borderColor], [16, 6, 48, t.color.mdOutline, 18, 2, t.color.mdPrimary]);
     assert.deepEqual([s.boxes.gap, s.boxes.marginTop, s.digit.height, s.digit.fontSize, s.codeRow.minHeight, s.sub.marginTop, s.foot.gap, s.line.minHeight], [8, 12, 56, 17, 44, -8, 12, 19.6]);
   }
 });

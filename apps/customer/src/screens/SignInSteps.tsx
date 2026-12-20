@@ -51,12 +51,12 @@ export const stepsLayout = ({ color, size }: InkTokens) =>
     field: { gap: 6 },
     label: { ...inkType("mono", 400, 12, 17.4), color: color.textMuted },
     // .otp-phone.otp-box: 48 high, a 1 px line, corners 6, the surface; the words DM Mono 18 with 12 inside
-    box: { height: 48, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface, justifyContent: "center" },
+    box: { height: 48, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdSurface, justifyContent: "center" },
     boxOn: { borderWidth: 2, borderColor: color.mdPrimary },
     input: { height: 44, paddingHorizontal: 12, ...inkType("mono", 400, 18, 26.1), color: color.mdOnSurface },
     // .otp-boxes: six in a row, 8 apart, 56 high, 12 above; DM Mono 17, centred
     boxes: { flexDirection: "row", gap: 8, marginTop: 12 },
-    digit: { flex: 1, minWidth: 0, height: 56, padding: 0, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.mdSurface, textAlign: "center", ...inkType("mono", 400, 17, 24.65), color: color.mdOnSurface },
+    digit: { flex: 1, minWidth: 0, height: 56, padding: 0, borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdSurface, textAlign: "center", ...inkType("mono", 400, 17, 24.65), color: color.mdOnSurface },
     // .ui-code-row: one row, 44 high; the link 14 / 600 in the action colour, the wait 14 muted
     codeRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 44 },
     link: { minHeight: 44, justifyContent: "center" },

@@ -201,7 +201,7 @@ const s = StyleSheet.create({
   sub: { ...Typography.bodySmall, color: Palette.muted, marginTop: 2 },
   mono: { fontFamily: FontFamilies.mono, fontSize: 13, lineHeight: 20, color: Palette.ink },
   inline: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  pct: { width: 64, height: 48, borderWidth: 1, borderColor: Palette.muted, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, textAlign: "center", fontFamily: FontFamilies.mono, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
+  pct: { width: 64, height: 48, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, textAlign: "center", fontFamily: FontFamilies.mono, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
   btn: { minHeight: 48, borderRadius: Radius.sm, alignItems: "center", justifyContent: "center", paddingHorizontal: Spacing.base },
   fill: { backgroundColor: Palette.forestGreen },
   fillText: { ...Typography.bodyMedium, color: Palette.white },
@@ -218,7 +218,7 @@ const s = StyleSheet.create({
   stepSign: { fontSize: 20, lineHeight: 24, color: Palette.ink },
   stepValue: { minWidth: 56, textAlign: "center", fontFamily: FontFamilies.mono, fontSize: 16, lineHeight: 22, color: Palette.ink },
   fieldLabel: { ...Typography.bodySmall, color: Palette.ink, marginBottom: Spacing.xs },
-  input: { height: 48, borderWidth: 1, borderColor: Palette.muted, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.mono, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
+  input: { height: 48, borderWidth: 1, borderColor: Palette.forestGreen, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, fontFamily: FontFamilies.mono, fontSize: 16, color: Palette.ink, backgroundColor: Palette.surface },
   note: { ...Typography.bodySmall, color: Palette.muted, marginTop: Spacing.xs },
   acts: { marginTop: Spacing.md },
 });
