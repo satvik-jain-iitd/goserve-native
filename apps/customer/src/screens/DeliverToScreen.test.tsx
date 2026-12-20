@@ -154,3 +154,15 @@ test("View all opened (state deliver-all) and a row removed with Undo open (stat
   assert.ok(!r.includes("Serve at Home"), "the removed row leaves the list at once");
   assert.ok(r.includes("2 saved"));
 });
+
+// N-18 (owner note 7a, D3 = side by side as web, 20 Dec): web ui.css .ui-two-cards: two equal tiles in one row, 12 apart;
+// each label keeps two lines (story 1530), so "Finding you…" does not change the tile's height.
+test("N-18: Use current location and Add new address are two tiles in one row", () => {
+  const h = html({ list });
+  const row = h.indexOf('data-testid="deliver-to-adds"');
+  assert.ok(row >= 0, "the row of tiles");
+  assert.ok(row < h.indexOf('data-testid="use-current-location-button"') && h.indexOf('data-testid="use-current-location-button"') < h.indexOf('data-testid="add-new-address-button"'));
+  const { ink } = require("@goserve/design-system");
+  const d = require("./DeliverToScreen").deliverLayout(ink("day"));
+  assert.deepStrictEqual([d.adds.flexDirection, d.adds.gap, d.card.flex, d.card.minWidth, d.card.alignItems, d.cardText.minHeight], ["row", 12, 1, 0, "flex-start", 2 * 23.2]);
+});
