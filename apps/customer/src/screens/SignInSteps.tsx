@@ -81,6 +81,11 @@ export const stepsLayout = ({ color, size }: InkTokens) =>
     foot: { marginTop: "auto", gap: 12 },
   }) as const;
 
+/** Web CR-0015, CR-0021: the small links keep their look and reach 48 dp: the row's 44 plus 2 above and below; Show fills
+ *  the box inside its 1 dp line (46) plus 1. The words are wider than 48, so the sides need nothing. */
+export const linkHit = { top: 2, bottom: 2, left: 0, right: 0 } as const;
+export const showHit = { top: 1, bottom: 1, left: 0, right: 0 } as const;
+
 export type SignInStep = "mobile" | "code" | "email" | "password";
 /** What the steps wait for (web CR-0011, CR-0016, CR-0019, CR-0022): a code sent (Send code or Resend), a code checked, an email checked, a password checked. */
 export type SignInBusy = null | "send" | "verify" | "email" | "password";
@@ -241,10 +246,10 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
             {box("password",
               <TextInput testID="signin-password-input" accessibilityLabel="Password" style={[s.input as TextStyle, { paddingRight: 64 }]} secureTextEntry={!shown} autoCapitalize="none" autoComplete={has === "new" ? "new-password" : "current-password"}
                 value={password} onChangeText={(t) => { setPassword(t); setError(null); }} onFocus={() => setFocus("password")} onBlur={() => setFocus(null)} onSubmitEditing={() => { if (ok) void enter(); }} returnKeyType="go" />,
-              <Pressable style={s.show as ViewStyle} onPress={() => setShown((v) => !v)} accessibilityRole="button" testID="signin-show"><Text style={s.linkText}>{shown ? "Hide" : "Show"}</Text></Pressable>)}
+              <Pressable style={s.show as ViewStyle} hitSlop={showHit} onPress={() => setShown((v) => !v)} accessibilityRole="button" testID="signin-show"><Text style={s.linkText}>{shown ? "Hide" : "Show"}</Text></Pressable>)}
           </View>
           <View style={s.codeRow as ViewStyle}>
-            <Pressable style={s.link as ViewStyle} onPress={back} accessibilityRole="button" testID="signin-change-email"><Text style={s.linkText}>Change email</Text></Pressable>
+            <Pressable style={s.link as ViewStyle} hitSlop={linkHit} onPress={back} accessibilityRole="button" testID="signin-change-email"><Text style={s.linkText}>Change email</Text></Pressable>
             {has === "new" ? <Text style={s.wait}>8 characters or more</Text> : null}
           </View>
           {line("")}
@@ -271,10 +276,10 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           ))}
         </View></InkRest>
         <InkRest on={busy === "verify"}><View style={[s.codeRow as ViewStyle, { marginTop: -4 }]}>
-          <Pressable style={s.link as ViewStyle} onPress={back} accessibilityRole="button" testID="signin-change-number"><Text style={s.linkText}>Change number</Text></Pressable>
+          <Pressable style={s.link as ViewStyle} hitSlop={linkHit} onPress={back} accessibilityRole="button" testID="signin-change-number"><Text style={s.linkText}>Change number</Text></Pressable>
           {wait > 0
             ? <Text accessibilityRole="timer" style={s.wait}>Resend code in {wait} sec</Text>
-            : <Pressable style={s.link as ViewStyle} onPress={() => void send()} disabled={!!busy || error?.error === "too_many_sends"} accessibilityRole="button" testID="signin-resend"><Text style={[s.linkText, (busy || error?.error === "too_many_sends") && { color: tokens.color.textMuted }]}>Resend code</Text></Pressable>}
+            : <Pressable style={s.link as ViewStyle} hitSlop={linkHit} onPress={() => void send()} disabled={!!busy || error?.error === "too_many_sends"} accessibilityRole="button" testID="signin-resend"><Text style={[s.linkText, (busy || error?.error === "too_many_sends") && { color: tokens.color.textMuted }]}>Resend code</Text></Pressable>}
         </View></InkRest>
         {line("")}
         <View style={s.foot as ViewStyle}>

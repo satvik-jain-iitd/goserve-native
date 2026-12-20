@@ -20,6 +20,7 @@ export function stage(element: React.ReactElement) {
       modal: () => modal,
       press: (id: string) => { const p = pressables.get(id); if (!p) throw new Error(`no button ${id}`); p.onPress?.(); },
       off: (id: string) => Boolean(pressables.get(id)?.disabled),
+      props: (id: string) => pressables.get(id),
       order: () => [...pressables.keys()],
     };
   } finally {

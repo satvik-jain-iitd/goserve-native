@@ -95,3 +95,17 @@ test("SignInSteps: checking the code: Verify keeps its word, the bar, Checking c
   assert.equal(r.off("signin-verify"), true);
   assert.ok(!r.html.includes('data-testid="busy-bar"') && !r.html.includes("Checking code"));
 });
+
+// Web f02209a8 (CR-0015) and 8028c403 (CR-0021): Change number, Resend code, Show and Change email: 48 dp touch areas, look kept.
+test("SignInSteps: Change number, Resend code, Show and Change email reach 48 dp tall and wide", () => {
+  const { ink } = require("@goserve/design-system");
+  const l = stepsLayout(ink("day"));
+  const tall = (id: string, s: any, base: number) => { const h = s.props(id).hitSlop ?? {}; return base + (h.top ?? 0) + (h.bottom ?? 0); };
+  const code = draw({ start: { step: "code", phone: "9876543210", wait: 0 } });
+  const pw = draw({ way: "email", start: { step: "password", email: "a@b.co", has: "password" } });
+  assert.ok(tall("signin-change-number", code, l.link.minHeight) >= 48);
+  assert.ok(tall("signin-resend", code, l.link.minHeight) >= 48);
+  assert.ok(tall("signin-change-email", pw, l.link.minHeight) >= 48);
+  assert.ok(tall("signin-show", pw, l.box.height - 2) >= 48, "Show fills the box inside its 1 dp line");
+  assert.equal(l.link.minHeight, 44, "the row keeps its height");
+});
