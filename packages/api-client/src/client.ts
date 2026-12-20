@@ -25,7 +25,7 @@ import {
 } from "./mockData";
 import { realtimeBus } from "./realtimeBus";
 import { closedWordsOf, openTextOf, fetchQuote, placeOrder, renewSession, saveProfile, type PlacedOrder, type Quote } from "./liveOrder";
-import { ensureCustomerSession, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
+import { ensureCustomerSession, offlineWho, watchSignOut, whoIsSignedIn, type Who } from "./liveAuth";
 import { cancelMyOrder, fetchOrders, fetchRiderCard, readEta, rereadEvery, rowToOrder, watchOrders, type Eta, type OrderRow, type RiderCard, type Scope } from "./liveOrders";
 import { listTodayOrders, adminCancelOrder, dayNumbers as readDayNumbers } from "./liveAdmin";
 import { changeStatus, declineOrder, riderMoneyNotCollected, riderRefused, sayArriving, setDishAvailable, setRiderOnline } from "./liveStaff";
@@ -100,7 +100,7 @@ export class GoServeApiClient {
   // Story 1586: the customer's sign-in ended. The app shows the wall; the bag and the draft stay.
   private ended = new Set<() => void>();
   /** Live: who holds the phone. With the sample data: the onboarding decides, so null. */
-  async signedIn(): Promise<Who | null> { return this.live ? whoIsSignedIn().catch(() => ({ signedIn: false, phone: null, name: null, email: null })) : null; }
+  async signedIn(): Promise<Who | null> { return this.live ? whoIsSignedIn().catch((e) => offlineWho(e)) : null; }
   /** Hear the sign-in end (a refused order, or a sign out on another device). */
   onSessionEnded(f: () => void): () => void {
     this.ended.add(f);

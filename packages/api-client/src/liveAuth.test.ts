@@ -81,3 +81,15 @@ test("Google in the app (web W6): the sheet's answer becomes the true line, with
   assert.equal(asked, 1);
   assert.deepEqual(a, b);
 });
+
+test("CR-0002 (web 4142eb3b): a server not reached with a real user's sign-in on the phone is offline, never signed out", () => {
+  const { AuthRetryableFetchError } = require("@supabase/supabase-js");
+  const { offlineWho, unreachable } = require("./liveAuth");
+  const net = new AuthRetryableFetchError("Failed to fetch", 0);
+  const held = mem({ [OWNER_KEY]: "u1" }), guest = mem({ [OWNER_KEY]: "g1", [GUEST_KEY]: "1" });
+  assert.ok(unreachable(net) && unreachable({ unreachable: true }) && !unreachable(new Error("bad jwt")));
+  assert.equal(offlineWho(net, held).offline, true);
+  assert.equal(offlineWho(net, guest).offline, undefined, "a phone with no sign-in to lose opens on the welcome");
+  assert.equal(offlineWho(new Error("bad jwt"), held).offline, undefined);
+  assert.equal(offlineWho(net, held).signedIn, false);
+});

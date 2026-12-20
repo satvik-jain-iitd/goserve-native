@@ -89,3 +89,18 @@ test("S22c accountGoogle: a live build signs in with Google like the wall; a moc
   assert.deepEqual(await accountGoogle(true, said({ ok: false, message: "Could not sign in with Google. Try again." })), { kind: "error", line: "Could not sign in with Google. Try again." });
   assert.equal(calls, 3);
 });
+
+// CR-0002 (web 4142eb3b): a saved sign-in and no server is not an answer about the login.
+test("an unreachable server with a saved sign-in: the no-internet screen, the sign-in kept; after a sign-in it changes nothing", async () => {
+  const OFF: liveAuth.Who = { ...GUEST, offline: true };
+  const got: string[] = [];
+  const r = rig(OFF);
+  readWho(r.api, { ...r.apply, offline: () => got.push("offline") }, false);
+  await settle();
+  assert.deepEqual([r.got, got, r.asked], [[], ["offline"], []], "not signed out, nothing more read");
+  const again = rig(OFF);
+  const got2: string[] = [];
+  readWho(again.api, { ...again.apply, offline: () => got2.push("offline") }, true);
+  await settle();
+  assert.deepEqual([again.got, got2], [[], []]);
+});

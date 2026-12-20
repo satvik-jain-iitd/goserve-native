@@ -166,6 +166,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   }, []);
   // Live: is a real person signed in? null while it is read (web signedIn).
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [startFail, setStartFail] = useState(false);   // CR-0002: a saved sign-in and no server: the no-internet screen, the sign-in kept
   // FND-0188: each sign-in at the wall reads who is signed in again (web reads it at each page load, and the saved rows when
   // signedIn turns true). Web: the saved addresses live on the server; the newest used one with a point is the place when none is picked.
   const [signIns, setSignIns] = useState(0);
@@ -176,6 +177,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   useEffect(() => setTurned({}), [consentKey]);
   useEffect(() => {
     if (!apiClient.live) return;
+    setStartFail(false);
     return readWho(
       { signedIn: () => apiClient.signedIn(), supportPhone: () => apiClient.supportPhone(), listAddresses: () => liveAddresses.listAddresses() },
       {
@@ -184,12 +186,13 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
         who: (w) => { if (w.phone) setCustomerPhone(w.phone); const n = w.name; if (n) { setCustomerName((cur) => cur || n); setSignInName(n); } setSignedEmail(w.email); },
         supportPhone: setSupportPhone,
         saved: setSaved,
+        offline: () => setStartFail(true),
       },
       signIns > 0,
     );
   }, [signIns, startTry]);   // CR-0001: Try again on the start asks afresh
   useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
-  const booting = apiClient.live && signedIn === null;
+  const booting = apiClient.live && signedIn === null && !startFail;
   useEffect(() => onBoot?.(booting), [booting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
@@ -400,6 +403,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
 
   // Live (web App.tsx 1262): a signed-out customer meets the welcome before the menu, whatever step this phone reached;
   // while the sign-in is read nothing shows (web Waiting). With the sample data the onboarding step decides.
+  if (startFail) return <View style={styles.container}><InkStatusBar /><OfflineEmpty onRetry={() => onRetryStart?.()} /></View>;
   if (apiClient.live && signedIn === null) return <View style={styles.container}><InkStatusBar /></View>;
 
   // 1. Step 1 of 4: Welcome & Mobile OTP / Google Sign-In (Board O0 & O0g)

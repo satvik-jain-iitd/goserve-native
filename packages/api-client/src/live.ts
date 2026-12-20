@@ -4,7 +4,7 @@
 // Live data is on when the build carries the server's address and its public key, and it is not a picture build (the
 // Android rig and the previews draw the sample data, so every picture stays the same). Only the test server is ever set
 // for these builds: CI checks the address before it builds (.github/scripts/check-settings.sh).
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, isAuthRetryableFetchError, type SupabaseClient } from "@supabase/supabase-js";
 
 export type KeyValue = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
@@ -53,7 +53,7 @@ export function ensureSession(c: SupabaseClient = getClient()): Promise<string> 
     const { data } = await c.auth.getSession();
     if (data.session) return data.session.user.id;
     const res = await c.auth.signInAnonymously();
-    if (res.error || !res.data.user) throw new Error("Could not connect. Check your internet and try again.");
+    if (res.error || !res.data.user) throw Object.assign(new Error("Could not connect. Check your internet and try again."), { unreachable: isAuthRetryableFetchError(res.error) });   // CR-0002
     return res.data.user.id;
   })().finally(() => { starting = null; });
   return starting;
