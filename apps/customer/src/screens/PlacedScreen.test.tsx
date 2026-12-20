@@ -267,3 +267,10 @@ test("S24b cancelKind (web lib/kitchen.ts 29-36, d7bd130): who cancelled, from c
   const k = text(html({ status: "cancelled", cancelledBy: "kitchen", cancellationReason: "We ran out of paneer" }, {}));
   assert.ok(k.includes("|Declined|") && k.includes("could not take this order.") && k.includes("“We ran out of paneer”"));
 });
+
+test("N-07 (CR-0024): Your order's list sits in the shared scroll cue, the foot after it; nothing shows before it is measured", () => {
+  const h = html({ status: "out_for_delivery" }, { dropCode: "4821" });
+  const cue = h.indexOf('data-testid="placed-cue"'), code = h.indexOf('data-testid="delivery-code"');
+  assert.ok(cue >= 0 && cue < code, "the delivery code is inside the cue");
+  assert.doesNotMatch(h, /See below/);
+});

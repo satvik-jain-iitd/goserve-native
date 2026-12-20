@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, Linking, Animated, Easing, Platform, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkHead, InkIcon, InkSlip, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
+import { InkButton, InkHead, InkIcon, InkSlip, ScrollCue, InkSlipLine, InkSlipRule, inkType, sheetFoot, slipLayout, useInk, useInkMotion, type InkTokens } from "@goserve/ui-components";
 import type { Order } from "@goserve/domain-models";
 import { formatAmountINR, formatCurrencyINR } from "@goserve/shared-utils";
 import { apiClient, liveCodes, liveOrders, type liveBrain } from "@goserve/api-client";
@@ -306,6 +306,9 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   }, [order.id, status]);
   const shownCode = dropCode ?? liveCode;
   const code = status === "out_for_delivery" && shownCode && /^\d{4,6}$/.test(shownCode) ? shownCode : null;
+  // CR-0024: "See below" scrolls to the delivery code (web data-cue-target); its place = the after block's y + its own.
+  const [afterY, setAfterY] = useState(0);
+  const [codeAt, setCodeAt] = useState<{ top: number; bottom: number } | null>(null);
 
   const at = FLOW.indexOf(status);
   const start = Math.max(0, Math.min(at - Math.floor(ROWS / 2), FLOW.length - ROWS));
@@ -344,7 +347,9 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
   return (
     <View style={s.screen as ViewStyle} testID="placed-screen">
       <InkHead title={title} chevron onBack={onBackToHome} backLabel={backLabel ?? "Back to menu"} right={<>{liveMark}{help}</>} testID="placed-back-button" />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
+      {/* CR-0024: the shared scroll cue; the list meets the foot, the page colour. ponytail: native has no live-order capsule yet, so nothing rides above the strip. */}
+      <ScrollCue testID="placed-cue" off={early && askCancel} target={code && codeAt ? { top: afterY + codeAt.top, bottom: afterY + codeAt.bottom } : null}>{(cue) => (
+      <ScrollView {...cue} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
         {!online && <Text style={s.offline as TextStyle} accessibilityRole="alert">No connection. This page shows your last update and catches up when you are back online.</Text>}
 
         <InkSlip head={[kitchenName, order.address?.pincode].filter(Boolean).join(" · ")} headRight={`${delivered || gone ? `${placed.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${clock12(placed)} · ` : ""}No. ${order.displayId}`}
@@ -379,7 +384,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           </View>
         </InkSlip>
 
-        <View style={s.after as ViewStyle}>
+        <View style={s.after as ViewStyle} onLayout={(e) => setAfterY(e.nativeEvent.layout.y)}>
           {delivered && rate !== undefined && <RateCardLive orderId={order.id} hadRider={Boolean(order.riderId || order.riderName)} {...rate} />}
           {mapUrl && (
             <Pressable style={s.riderRow as ViewStyle} onPress={() => open(mapUrl)} accessibilityRole="link" accessibilityLabel="See the rider on Google Maps" testID="rider-map-row">
@@ -430,7 +435,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           )}
 
           {code && (
-            <View style={s.dropcode as ViewStyle} testID="delivery-code">
+            <View style={s.dropcode as ViewStyle} testID="delivery-code" onLayout={(e) => { const { y, height } = e.nativeEvent.layout; setCodeAt({ top: y, bottom: y + height }); }}>
               <View style={{ flex: 1 }}>
                 <Text style={s.dropTitle} accessibilityRole="header">Delivery code</Text>
                 <Text style={s.dropLine}>Tell it to the rider when the food is in your hands.</Text>
@@ -444,6 +449,7 @@ export const PlacedScreen: React.FC<PlacedScreenProps> = ({
           {gone && askWhy !== undefined && <CancelReasonAsk orderId={order.id} {...askWhy} />}
         </View>
       </ScrollView>
+      )}</ScrollCue>
 
       {/* web's .ui-bottom: a flat line above the foot; a foot with no button has no line */}
       <View style={[s.bottom as ViewStyle, { paddingBottom: sheetFoot(Platform.OS, insets.bottom) }, buttons.length === 0 && { borderTopWidth: 0 }]}>{buttons}</View>
