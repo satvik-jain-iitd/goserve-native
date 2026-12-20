@@ -29,3 +29,15 @@ test("InkWelcome: each link's touch area is 48 high, ends above the first button
   assert.ok(termsHit.bottom < s.terms.marginBottom, "a tap on the button's top edge still presses the button");
   assert.ok(s.link.textDecorationLine === "underline" && s.link.color === ink("day").color.mdOnSurface);
 });
+
+// Web 4cc3a72b (CR-0007): from the Google tap until its sheet comes: the bar on the button, the Terms line rests.
+test("InkWelcome and StaffWelcome: busy rests the Terms line; the staff Google button shows the bar and says Opening Google", () => {
+  const { StaffWelcome } = require("./InkWelcome");
+  const calm = draw();
+  assert.ok(!calm.html.includes("r-pointerEvents-") && !calm.html.includes("opacity:0.5"));
+  for (const app of ["kitchen", "rider"]) {
+    const s = stage(React.createElement(StaffWelcome, { app, onSignIn: () => {}, busy: true }));
+    assert.ok(s.html.includes("opacity:0.5") && s.html.includes("r-pointerEvents-"), `${app}: the Terms line rests`);
+    assert.ok(s.html.includes('data-testid="busy-bar"') && s.html.includes('aria-label="Opening Google"'), app);
+  }
+});

@@ -8,7 +8,7 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { GoogleG, InkGoogleButton, InkWelcome, useInk, usePageSize, welcomeKicker, welcomeLayout, type InkTokens } from "@goserve/ui-components";
+import { GoogleG, InkBusyBar, InkGoogleButton, InkWelcome, restStyle, useInk, usePageSize, welcomeKicker, welcomeLayout, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path, Rect } from "react-native-svg";
 import { SignInSteps, showPhone } from "./SignInSteps";
 import { apiClient, googleWebClientId, liveAuth } from "@goserve/api-client";
@@ -24,6 +24,8 @@ export interface WelcomeScreenProps {
   otpLoginOn?: boolean;
   /** A sign-in that failed: one line over the buttons. */
   error?: string | null;
+  /** Where the screen opens. The app never sets it; tests and previews do. */
+  start?: { busy?: boolean };
 }
 
 /** Web's Ways: which ways beside Google are switched on. */
@@ -59,18 +61,20 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   ways,
   otpLoginOn = false,   // ponytail: no settings row read in native yet, so the caller's value (default off, as on web) stands. Upgrade: web lib/otpSwitch watchOtpSwitch.
   error = null,
+  start,
 }) => {
   const { listed, last } = welcomeWays(ways ?? { email: false, mobile: otpLoginOn });
   const single = listed.length === 1;
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const { theme, tokens } = useInk();
   const s = useMemo(() => makeStyles(tokens), [tokens]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(start?.busy ?? false);
   const waysFrame = welcomeWaysFrame(width - 78, height, listed.length);   // the slip's inside: the page less 2 x (20 + 1 + 18)
   const [way, setWay] = useState<"mobile" | "email" | null>(null);   // web: the steps replace the ways on the same page
 
   const [googleError, setGoogleError] = useState<string | null>(null);
   const handleGoogleSignIn = async () => {
+    if (busy) return;   // CR-0007: one tap starts one sign-in
     setBusy(true);
     if (apiClient.live) {
       // Web lib/auth googleInApp (W6, ADR-029): Android's own account sheet, linked to the guest so their orders stay.
@@ -108,6 +112,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <InkWelcome
         title="Sign in to start"
         error={googleError ?? error}
+        busy={busy}
         fadeName   // owner frame A (note 2, D1, 20 Dec): no thali; the name fades in once; the card sits at the bottom
       >
           {single ? (
@@ -119,20 +124,25 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 if (waysFrame.mainOnly && !filled) return null;   // a very short page keeps only the main button of a pair
                 const words = k === "email" ? "Continue with email" : k === "google" ? "Continue with Google" : "Continue with mobile";
                 const ink = filled ? tokens.color.mdOnPrimary : tokens.color.mdPrimary;
+                const mine = k === "google" && busy;   // CR-0007: the tapped way keeps its words and fill, the bar fills along its foot
+                const rest = busy && k !== "google";   // the other ways rest at 50% and do not react
                 return (
                   <Pressable
                     key={k}
                     testID={k === "email" ? "email-signin-button" : k === "google" ? "google-signin-button" : "phone-signin-button"}
                     accessibilityRole="button"
-                    accessibilityLabel={words}
+                    accessibilityLabel={mine ? "Opening Google" : words}
+                    accessibilityState={{ disabled: busy }}
+                    aria-busy={mine}
                     onPress={k === "google" ? handleGoogleSignIn : k === "mobile" ? handleTriggerPhoneAuth : onOpenEmail ?? (() => setWay("email"))}
-                    disabled={k === "google" && busy}
-                    style={({ pressed }) => [s.wayButton, filled ? s.wayFilled : s.wayGhost, { paddingLeft: waysFrame.start }, pressed && s.pressed]}
+                    disabled={busy}
+                    style={({ pressed }) => [s.wayButton, filled ? s.wayFilled : s.wayGhost, { paddingLeft: waysFrame.start }, mine && { overflow: "hidden" as const }, rest && restStyle, pressed && s.pressed]}
                   >
                     <View style={[s.wayMark, k === "google" && filled && s.wayChip]}>
                       {k === "google" ? <GoogleG /> : <WayMark color={ink}>{k === "email" ? MailMark : PhoneMark}</WayMark>}
                     </View>
                     <Text numberOfLines={1} style={[s.wayLabel, { color: ink }]}>{words}</Text>
+                    {mine ? <InkBusyBar color={ink} /> : null}
                   </Pressable>
                 );
               })}

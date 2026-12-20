@@ -146,3 +146,16 @@ test("N-16: the welcome hands the Google sign-in every other way it shows", () =
   const src = require("fs").readFileSync(require.resolve("./WelcomeScreen"), "utf8") as string;
   assert.ok(/googleSignIn\("link", [^\n]*\{ mobile: listed\.includes\("mobile"\), email: listed\.includes\("email"\) \}\)/.test(src));
 });
+
+// Web 4cc3a72b (CR-0007): Google busy on the screen with the ways: the bar on Google, the other ways and Terms rest.
+test("WelcomeScreen: while Google opens, its button has the bar and says Opening Google; the other ways and Terms rest", () => {
+  const { stage } = require("../../../../tests/stage");
+  const s = stage(React.createElement(WelcomeScreen, { onVerified: () => {}, ways: { email: true, mobile: true }, start: { busy: true } }));
+  assert.ok(s.html.includes('data-testid="busy-bar"') && s.html.includes('aria-label="Opening Google"'));
+  assert.equal(s.off("google-signin-button"), true, "a second tap starts nothing");
+  assert.equal(s.off("email-signin-button"), true);
+  assert.equal(s.off("phone-signin-button"), true);
+  assert.ok((s.html.match(/opacity: ?0\.5/g) ?? []).length >= 3, "email, mobile and the Terms line at 50%");
+  const one = stage(React.createElement(WelcomeScreen, { onVerified: () => {}, start: { busy: true } }));
+  assert.ok(one.html.includes('data-testid="busy-bar"') && one.html.includes("r-pointerEvents-"), "one-tap welcome: bar, Terms rests");
+});

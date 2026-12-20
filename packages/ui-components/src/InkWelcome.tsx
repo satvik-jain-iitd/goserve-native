@@ -8,7 +8,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
 import { useInkMotion } from "./InkMotion";
-import { InkBusyBar, InkButton, restStyle } from "./InkLanding";
+import { InkBusyBar, InkButton, InkRest, restStyle } from "./InkLanding";
 import { FontFamilies, Palette, Radius, Spacing } from "@goserve/design-system";
 
 // Google's G, 20 x 20, as web draws it inside the white round chip.
@@ -106,6 +106,8 @@ export interface InkWelcomeProps {
   /** The GoServe name fades in once on open (owner frame A, 20 Dec). */
   fadeName?: boolean;
   error?: string | null;
+  /** A sign-in is under way (web [data-busy], CR-0007): the Terms line rests. */
+  busy?: boolean;
   /** The buttons under the Terms line. */
   children: React.ReactNode;
   testID?: string;
@@ -130,7 +132,7 @@ export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactN
 /** The name's one fade on the welcome (owner frame A, 20 Dec): opacity only, done well under 1 s; reduce motion: none. */
 export const welcomeNameFade = (reduce: boolean) => (reduce ? { from: 1, duration: 0 } : { from: 0, duration: 600 });
 
-export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, children, testID }) => {
+export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, busy = false, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
@@ -167,7 +169,7 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
         ) : null}
         <View style={s.foot}>
           {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-          <TermsLine s={s} />
+          <InkRest on={busy}><TermsLine s={s} /></InkRest>
           {children}
         </View>
       </View>
@@ -220,7 +222,7 @@ export const StaffWelcome: React.FC<StaffWelcomeProps> = ({ app, onSignIn, busy,
     ? { kicker: "Kitchen app · tickets in, food out", title: "Sign in to cook", sub: "Then: new orders ring on this phone." }
     : { kicker: "Rider app · one delivery at a time", title: "Sign in to ride", sub: "Then: your next delivery shows here." };
   return (
-    <InkWelcome {...words} error={error} testID={testID} art={() => (
+    <InkWelcome {...words} error={error} busy={busy} testID={testID} art={() => (
       <View style={{ marginTop: disc.marginTop }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <InkBadge testID={`${app}-signin-picture`} size={disc.size}>
           {(mark) => <Svg width={disc.icon} height={disc.icon} viewBox="0 0 24 24" fill="none" stroke={mark.color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{app === "kitchen" ? KADHAI : SCOOTER}</Svg>}
