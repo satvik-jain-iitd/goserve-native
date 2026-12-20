@@ -115,7 +115,8 @@ export const landingLayout = ({ theme, color, size, shadow }: InkTokens) =>
     button: { height: size.tapBig, borderRadius: size.radiusS, flexDirection: "row", alignItems: "center", justifyContent: "center" },
     primary: { backgroundColor: color.mdPrimary },
     ghost: { borderWidth: 1, borderColor: color.mdOutline },   // web: 1 px of --md-outline, words in --md-primary
-    danger: { backgroundColor: color.mdError },
+    // CR-0026 (web b4f22419): the walnut fill in both looks, white words; in Night a 1.5 light walnut edge inside (a border sits inside)
+    danger: { backgroundColor: color.mdErrorFill, borderWidth: theme === "night" ? 1.5 : 0, borderColor: color.error },
     ghostDanger: { borderWidth: 1, borderColor: color.mdError },
     // web story 2031 (d7bd130): at Night the disabled fill is the raised navy, the same as a sheet, so a 1 px inner ring in the
     // muted words' colour shows the box (above 3:1); the size does not change. Day is as before.

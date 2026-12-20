@@ -32,7 +32,7 @@ export const HealthScreen: React.FC<HealthScreenProps> = ({ checks, onRunAgain, 
           <View key={c.name} style={styles.ticket} testID={`check-${c.name}`}>
             <View style={styles.head}>
               <Text style={styles.strong}>{c.name}</Text>
-              <Text style={[styles.badge, { backgroundColor: c.ok ? Palette.forestGreen : "#B42318" }]}>
+              <Text style={[styles.badge, { backgroundColor: c.ok ? Palette.forestGreen : Palette.errorFill }]}>
                 {c.ok ? "OK" : "FAIL"}
               </Text>
             </View>

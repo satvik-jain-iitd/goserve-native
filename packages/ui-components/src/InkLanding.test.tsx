@@ -81,3 +81,13 @@ test("badge: the mark on the soft-lime disc can be seen in Day and at Night", ()
   assert.ok(h.includes('data-mark="#263528"') && h.includes("width:70px") && h.includes("border-top-left-radius:35px") && h.includes("rgba(207,217,152,1.00)"), h);
 });
 
+
+test("InkButton danger: CR-0026 walnut fill with white words; Night adds a 1.5 light walnut edge inside", () => {
+  const d = landingLayout(ink("day")), n = landingLayout(ink("night"));
+  assert.deepEqual([d.danger.backgroundColor, d.danger.borderWidth, d.dangerLabel.color], ["#7a3b20", 0, "#ffffff"]);
+  assert.deepEqual([n.danger.backgroundColor, n.danger.borderWidth, n.danger.borderColor, n.dangerLabel.color], ["#7a3b20", 1.5, "#e8a98a", "#ffffff"]);
+  assert.deepEqual([d.ghostDanger.borderColor, n.ghostDanger.borderColor], ["#7a3b20", "#e8a98a"]);   // the outline danger takes the line colour
+  const { pinLayout } = require("./InkPinMap");
+  const pd = pinLayout(ink("day")).error, pn = pinLayout(ink("night")).error;   // the pin map's error strip, the same fill and edge
+  assert.deepEqual([pd.backgroundColor, pd.color, pd.borderWidth, pn.backgroundColor, pn.color, pn.borderWidth, pn.borderColor], ["#7a3b20", "#ffffff", 0, "#7a3b20", "#ffffff", 1.5, "#e8a98a"]);
+});
