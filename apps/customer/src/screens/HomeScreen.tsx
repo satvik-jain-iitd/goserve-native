@@ -11,7 +11,7 @@ import Svg, { Rect, Circle, Path } from "react-native-svg";
 import { Palette, Radius, Spacing, Typography, FontFamilies } from "@goserve/design-system";
 import { MenuItem } from "@goserve/domain-models";
 import { apiClient, liveBrain, realtimeBus, watchMenu } from "@goserve/api-client";
-import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { GoButton, GoIcon, GoQuantityStepper, InkButton, InkScrim, controlsLayout, pageTop, InkDishPlate, InkIcon, InkSmallButton, InkStatusBar, InkSwitch, InkTabs, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { formatRupees } from "@goserve/shared-utils";
 import { useCart } from "../state/CartContext";
 import OfflineEmpty from "./OfflineEmpty";
@@ -270,7 +270,7 @@ function DishSheet({ dish, closed, onAdd, onClose }: { dish: MenuItem; closed: b
 
 export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
   const styles = useHomeStyles();
-  const { color: C, shadow } = useInk().tokens;
+  const { color: C } = useInk().tokens;
   const insets = useSafeAreaInsets();
   const { items: cartItems, addItem, updateQuantity, itemCount, address } = useCart();
 
@@ -383,7 +383,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: tabsHeight + (showBar ? 32.3 + 72 : empty ? 72 : 0) + 12 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={{ paddingBottom: tabsHeight + footRoom(showBar, empty) + 12 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         accessibilityLabel={!ready ? "Loading the menu" : undefined}>
         {!!greet && <View style={styles.greet}><Text style={styles.greetLine}>{greet}</Text></View>}
         {!!p.closedNote && <Text style={styles.closedNote}>{p.closedNote}</Text>}
@@ -448,14 +448,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = (p) => {
       </ScrollView>
 
       {(empty || showBar) && (
-        // Web's .ui-sticky.float: 8 above the tab bar, 20 at the sides, the list showing round it. The owner's rule M146
-        // (docs/design-rules/taste.md, settled on this bar on 1 Dec 2026): the count and the total sit on a thin line just
-        // above the bar, and the bar says only "View bill". Web puts them inside the button (FND-0142).
-        <View style={[styles.foot, { bottom: tabsHeight }]}>
+        // One solid bottom part the full width, the tab bar's flat line on top (owner note 11 and rule 34, 20 Dec): nothing of
+        // the menu shows between, beside or under its parts. Inside: the count line, then "View bill" (rule 33 and M146: the
+        // count stays out of the button). Web floats the bar with the list showing round it (.ui-sticky.float, FND-0142).
+        <View testID="menu-foot" style={[styles.foot, { bottom: tabsHeight }]}>
           {showBar && <Text testID="bill-note" style={styles.billNote} accessibilityLiveRegion="polite">{itemCount} {itemCount === 1 ? "item" : "items"} · {rupees(cartTotal)}</Text>}
           <View style={styles.footBar}>
             {empty && <InkButton variant="ghost" label="Try another pin code" onPress={p.onOpenAreaModal} testID="menu-other-pin" />}
-            {showBar && <InkButton label="View bill ›" onPress={p.onNavigateToCart} testID="view-bill" style={{ boxShadow: [...shadow.elev2] }} />}
+            {showBar && <InkButton label="View bill ›" onPress={p.onNavigateToCart} testID="view-bill" />}
           </View>
         </View>
       )}
@@ -473,6 +473,7 @@ const makeHomeStyles = (t: InkTokens) => {
   const c = t.color;
   const line = { borderBottomWidth: 1, borderBottomColor: c.mdOutlineVariant } as const;
   const mono = { ...inkType("mono", 400, 12, 17.4), color: c.textMuted } as const;
+  const tabBar = controlsLayout(t).tabs;
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: c.mdBackground },
   grey: { color: c.textMuted },
@@ -544,11 +545,11 @@ const makeHomeStyles = (t: InkTokens) => {
   menuEmptyNote: { ...mono, marginTop: Spacing.md, marginHorizontal: GUTTER },
   nothing: { padding: GUTTER, paddingTop: Spacing.lg, gap: Spacing.xs },
 
-  // The bottom part: one flat line across the full width cuts it off from the page
-  foot: { position: "absolute", left: 0, right: 0 },
+  // The bottom part: solid, the full width, one flat line on top, the same line and fill as the tab bar (rule 34)
+  foot: { position: "absolute", left: 0, right: 0, backgroundColor: tabBar.backgroundColor, borderTopWidth: tabBar.borderTopWidth, borderTopColor: tabBar.borderTopColor },
   footBar: { paddingVertical: 8, paddingHorizontal: t.size.gutter },
-  // web's .ui-bar-note: a strip on the page's colour, 6 above and below, centred; DM Mono 14 as web's bar count
-  billNote: { paddingVertical: 6, paddingHorizontal: t.size.gutter, textAlign: "center", backgroundColor: c.mdBackground, ...inkType("mono", 400, 14, 20.3), color: c.mdOnSurface },
+  // web's .ui-bar-note: 6 above and below, centred; DM Mono 14 as web's bar count; on the part's own fill
+  billNote: { paddingVertical: 6, paddingHorizontal: t.size.gutter, textAlign: "center", ...inkType("mono", 400, 14, 20.3), color: c.mdOnSurface },
 
   // Sheets
   sheetBack: { flex: 1, justifyContent: "flex-end" },   // web's .ui-sheet-back: the glass and the 0.5 dim (InkScrim)
@@ -578,6 +579,9 @@ const makeHomeStyles = (t: InkTokens) => {
 
 /** The menu's numbers, for a test. */
 export const homeLayout = makeHomeStyles;
+/** The menu's room at its foot for the bottom part (owner note 11): its line, the count line (6 + 20.3 + 6) when the bill
+ *  has dishes, and the button row (8 + 56 + 8). No part, no room. */
+export const footRoom = (bill: boolean, empty: boolean) => (bill ? 1 + 32.3 + 72 : empty ? 1 + 72 : 0);
 
 const useHomeStyles = () => {
   const { tokens } = useInk();
