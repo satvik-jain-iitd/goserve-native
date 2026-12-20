@@ -41,3 +41,9 @@ test("InkWelcome and StaffWelcome: busy rests the Terms line; the staff Google b
     assert.ok(s.html.includes('data-testid="busy-bar"') && s.html.includes('aria-label="Opening Google"'), app);
   }
 });
+
+// Web 4cc3a72b (CR-0008): the Google line above Terms is in the error style: 14 / 600.
+test("InkWelcome: the error line is 600, 14, centred, in the error colour", () => {
+  const t = ink("day"), s = welcomeLayout(t);
+  assert.deepEqual([s.error.fontFamily, s.error.fontSize, s.error.textAlign, s.error.color], ["AnekLatin_600SemiBold", 14, "center", t.color.error]);
+});

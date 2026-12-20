@@ -75,7 +75,7 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     // With no picture (the customer's welcome, owner frame A of 20 Dec): the slip is as tall as what it holds, at the bottom.
     slipAtFoot: { marginTop: "auto" },
     foot: { marginTop: 16 },
-    error: { marginBottom: 12, ...inkType("body", 400, 14, 20.3), textAlign: "center", color: color.error },
+    error: { marginBottom: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.error },   // web ui-field-error, 600 (CR-0008)
     terms: { marginBottom: 16, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
     link: { color: color.mdOnSurface, textDecorationLine: "underline" },
     google: { height: size.tapBig, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },   // 334 x 56 at y 816
