@@ -65,6 +65,12 @@ test("Google in the app (web W6): the sheet's answer becomes the true line, with
   assert.deepEqual(await googleSignIn("link", async () => "cancelled"), { ok: false, message: null });
   assert.deepEqual(await googleSignIn("link", async () => "noaccount", true), { ok: false, message: "There is no Google account on this phone. Continue with your mobile number instead." });
   assert.deepEqual(await googleSignIn("signin", async () => "noservices"), { ok: false, message: "Google sign-in does not work on this phone." });
+  // N-16 (owner note 1, 20 Dec): the line names every other way the welcome shows
+  const none = "There is no Google account on this phone.";
+  assert.deepEqual(await googleSignIn("link", async () => "noaccount", { mobile: true, email: true }), { ok: false, message: `${none} Continue with your mobile number or email instead.` });
+  assert.deepEqual(await googleSignIn("link", async () => "noaccount", { mobile: true, email: false }), { ok: false, message: `${none} Continue with your mobile number instead.` });
+  assert.deepEqual(await googleSignIn("link", async () => "noaccount", { mobile: false, email: true }), { ok: false, message: `${none} Continue with your email instead.` });
+  assert.deepEqual(await googleSignIn("link", async () => "noaccount", { mobile: false, email: false }), { ok: false, message: none });
   assert.deepEqual(await googleSignIn("signin", async () => null), { ok: false, message: "Google sign-in does not work on this phone." });
   assert.deepEqual(await googleSignIn("link", async () => "token-only"), { ok: false, message: "Could not sign in with Google. Try again." });
   assert.deepEqual(await googleSignIn("link", async () => "a b c"), { ok: false, message: "Could not sign in with Google. Try again." });

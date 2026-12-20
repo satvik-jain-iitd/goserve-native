@@ -153,7 +153,7 @@ export interface InkLandingProps {
 }
 
 /** Web's landing page: logo, kicker, and one tall paper slip that holds the rest. */
-export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kicker = "Hot meals from our kitchen for you in 20 mins", hero = false, testID, children }) => {
+export const InkLanding: React.FC<InkLandingProps> = ({ title, head, label, kicker = "Hot meals from a kitchen near you", hero = false, testID, children }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();
   const { tokens } = useInk();

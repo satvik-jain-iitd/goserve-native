@@ -11,7 +11,7 @@ const html = (props: Partial<React.ComponentProps<typeof AreaScreen>> = {}) =>
 
 test("the ask: web's words; search is the outline button, the phone's place is the filled one, last", () => {
   const h = html();
-  for (const w of ["Hot meals from our kitchen for you in 20 mins", "Where does the food go?", "We use it only to find your address", "and the kitchen near you.", "Search for my address", "Use my current location"]) assert.ok(h.includes(w), w);
+  for (const w of ["Hot meals from a kitchen near you", "Where does the food go?", "We use it only to find your address", "and the kitchen near you.", "Search for my address", "Use my current location"]) assert.ok(h.includes(w), w);
   assert.ok(h.indexOf("Search for my address") < h.indexOf("Use my current location"));
   assert.ok(!h.includes("Finding your kitchen"));
 });
@@ -44,7 +44,7 @@ test("areaAsk: every state's line and buttons (web, story 1998: the two buttons 
 test("AreaScreen: web's parts in web's order; the buttons are inside the slip, the filled one last", () => {
   const h = html();
   const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
-  const order = [at('data-testid="landing-logo"'), at("Hot meals from our kitchen for you in 20 mins"), at('data-testid="landing-slip"'), at("Where does the food go?"), at("We use it only to find your address"),
+  const order = [at('data-testid="landing-logo"'), at("Hot meals from a kitchen near you"), at('data-testid="landing-slip"'), at("Where does the food go?"), at("We use it only to find your address"),
     at('data-testid="area-pin"'), at('data-testid="rider-lane"'), at('data-testid="area-top-button"'), at('data-testid="area-main-button"')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(h.includes('aria-label="Your address"') && !h.includes("githubusercontent"));

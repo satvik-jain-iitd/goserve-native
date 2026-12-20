@@ -34,7 +34,7 @@ test("WelcomeScreen: web's ways in web's order: email, Google, mobile; the last 
 
 test("WelcomeScreen: the ways' numbers are web's (measured: buttons at y 680, 748, 816; every mark from x 100, words from x 144)", () => {
   const { ink } = require("@goserve/design-system");
-  const { welcomeLayout, welcomeWaysFrame, THALI_LEAST } = require("./WelcomeScreen");
+  const { welcomeLayout, welcomeWaysFrame } = require("./WelcomeScreen");
   const d = welcomeLayout(ink("day")), n = welcomeLayout(ink("night"));
   assert.deepEqual([d.wayButton.height, d.wayButton.borderRadius, d.wayButton.borderWidth, d.wayButton.justifyContent, d.wayMark.width, d.wayMark.height, d.wayMark.marginRight], [56, 6, 1, "flex-start", 32, 32, 12]);
   assert.deepEqual([d.wayLabel.fontFamily, d.wayLabel.fontSize, d.wayLabel.lineHeight], ["AnekLatin_600SemiBold", 18, 26.1]);
@@ -43,7 +43,6 @@ test("WelcomeScreen: the ways' numbers are web's (measured: buttons at y 680, 74
   assert.deepEqual(welcomeWaysFrame(334, 915, 3), { start: 60, gap: 12, mainOnly: false });
   assert.equal(39 + 1 + welcomeWaysFrame(334, 915, 3).start + 32 + 12, 144);
   assert.deepEqual([welcomeWaysFrame(282, 649, 3), welcomeWaysFrame(200, 540, 2), welcomeWaysFrame(282, 540, 3).mainOnly], [{ start: 34, gap: 8, mainOnly: false }, { start: 12, gap: 8, mainOnly: true }, false]);
-  assert.equal(THALI_LEAST, 96);
 });
 
 test("WelcomeScreen: a failed sign-in shows its line", () => {
@@ -55,12 +54,10 @@ test("WelcomeScreen: a failed sign-in shows its line", () => {
 // Parity pass 1 (docs/parity, state "welcome" at web 62d2cf4, measured at 412 x 915).
 test("WelcomeScreen: web's words, web's order, web's fonts, and nothing from the network", () => {
   const h = html();
-  assert.ok(h.includes("Hot meals from our kitchen for you in 20 mins"), "web's own words, to the letter");
+  assert.ok(h.includes("Hot meals from a kitchen near you"), "the owner's kicker (note 3, 20 Dec): no minutes promise");
   assert.ok(!h.includes("githubusercontent"), "the logo is inside the app, not fetched from the internet");
   const at = (needle: string) => { const i = h.indexOf(needle); assert.ok(i >= 0, `missing: ${needle}`); return i; };
-  // On web the thali sits inside the slip, between the two lines of words and the terms.
-  const order = [at('data-testid="welcome-logo"'), at("Hot meals from our kitchen"), at('data-testid="welcome-slip"'), at("Sign in to start"),
-    at("Then: order alerts and your address."), at('data-testid="welcome-thali"'), at("By continuing you agree to our"), at("Continue with Google")];
+  const order = [at('data-testid="welcome-logo"'), at("Hot meals from a kitchen near you"), at('data-testid="welcome-slip"'), at("Sign in to start"), at("By continuing you agree to our"), at("Continue with Google")];
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "the parts are not in web's order");
 });
 
@@ -95,3 +92,57 @@ test("WelcomeScreen: every size, font and colour is web's measured one, in Day a
   assert.equal(day.slip.boxShadow.length, 2, "web's slip shadow has two layers");
 });
 
+
+// N-13 (owner note 3, 20 Dec): the kicker is a promise we may not keep; no "in 20 mins" (or any minutes) is left in it.
+test("N-13: no screen of the customer app promises \"in 20 mins\"", () => {
+  const fs = require("fs"), path = require("path");
+  const roots = [path.join(__dirname, ".."), path.join(__dirname, "..", "..", "..", "..", "packages", "ui-components", "src")];
+  const hits: string[] = [];
+  const walk = (d: string) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && /in 20 mins?/.test(fs.readFileSync(p, "utf8"))) hits.push(p); } };
+  roots.forEach(walk);
+  assert.deepEqual(hits, []);
+});
+
+// N-14 (owner note 4, 20 Dec): the line under "Sign in to start" made no sense; it is gone, with no empty line left.
+test("N-14: the welcome has no \"Then: order alerts and your address.\" line", () => {
+  const h = html({ ways: { email: true, mobile: true } });
+  assert.ok(h.includes("Sign in to start"));
+  assert.ok(!h.includes("Then: order alerts"));
+  const fs = require("fs");
+  assert.ok(!fs.readFileSync(require.resolve("./WelcomeScreen"), "utf8").includes("Then: order alerts"));
+});
+
+// N-15 (owner note 2 + CR-0003, D1 = frame A, 20 Dec): no thali and no room for it; the card sits at the bottom, as tall as
+// what it holds; the GoServe name fades in once, under 1 s, opacity only; reduce motion: no fade; nothing loops.
+test("N-15: the welcome draws no thali and keeps no room for it; the card sits at the bottom", () => {
+  for (const h of [html(), html({ ways: { email: true, mobile: true } })]) {
+    assert.ok(!h.includes('data-testid="thali') && !h.includes('data-testid="welcome-thali"'), "no thali, no thali room");
+    const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
+    const order = [at("Sign in to start"), at("By continuing you agree to our"), at("Continue with Google")];
+    assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  }
+  const three = html({ ways: { email: true, mobile: true } });
+  const i = (x: string) => three.indexOf(x);
+  assert.ok(i("Continue with email") < i("Continue with Google") && i("Continue with Google") < i("Continue with mobile"), "email, Google, mobile");
+  assert.ok(!require("fs").readFileSync(require.resolve("./WelcomeScreen"), "utf8").includes("components/Thali"), "WelcomeScreen no longer uses the Thali");
+  const { welcomeLayout: wl } = require("@goserve/ui-components");
+  const d = wl(ink("day"));
+  assert.equal(d.slipAtFoot.marginTop, "auto", "the card is pushed to the bottom");
+  assert.equal("flex" in d.slipAtFoot, false, "the card is only as tall as what it holds");
+});
+
+test("N-15: the name fades in once, opacity only, under 1 s; reduce motion or still: shown at once", () => {
+  const { welcomeNameFade } = require("@goserve/ui-components");
+  const on = welcomeNameFade(false);
+  assert.equal(on.from, 0);
+  assert.ok(on.duration > 0 && on.duration < 1000, "under 1 s, so nothing moves after 1 s");
+  assert.deepEqual(welcomeNameFade(true), { from: 1, duration: 0 }, "reduce motion: no fade");
+  const src = require("fs").readFileSync(require.resolve("@goserve/ui-components/src/InkWelcome"), "utf8") as string;
+  assert.ok(!/Animated\.loop/.test(src), "no loop on the welcome");
+});
+
+// N-16 (owner note 1, 20 Dec): no Google account: the line names both other ways the welcome shows.
+test("N-16: the welcome hands the Google sign-in every other way it shows", () => {
+  const src = require("fs").readFileSync(require.resolve("./WelcomeScreen"), "utf8") as string;
+  assert.ok(/googleSignIn\("link", [^\n]*\{ mobile: listed\.includes\("mobile"\), email: listed\.includes\("email"\) \}\)/.test(src));
+});

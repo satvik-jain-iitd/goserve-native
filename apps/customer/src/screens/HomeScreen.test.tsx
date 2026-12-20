@@ -176,3 +176,27 @@ test("N-08 (CR-0024): the menu list sits in the shared scroll cue; the filter sh
   const sheet = src.slice(src.indexOf("function FilterSheet"), src.indexOf("function FilterSheet") + 2000);
   assert.match(sheet, /testID="filter-cue"/);
 });
+
+// N-17 (owner note 11, rules 33 and 34, 20 Dec): the bill bar is one solid part the full width of the screen, one flat line
+// on top (the tab bar's line), the count line above View bill inside it; nothing of the menu shows through; the last dish
+// scrolls fully above it; an empty cart has no part and no room for it.
+test("N-17: the bill part is one solid full-width part with the tab bar's line on top; the menu ends above it", () => {
+  const curry = { id: "c1", menuItemId: "m1", name: "Chicken Curry Bowl", price: 111, quantity: 2, isVeg: false, totalItemPrice: 222 };
+  const out = renderToStaticMarkup(React.createElement(CartProvider, { initialItems: [curry] }, React.createElement(HomeScreen, { ...props, initialMenu: MENU })));
+  const part = out.indexOf('data-testid="menu-foot"');
+  assert.ok(part >= 0, "the bottom part");
+  const note = out.indexOf('data-testid="bill-note"'), bill = out.indexOf('data-testid="view-bill"');
+  assert.ok(part < note && note < bill, "count, then the button, inside the part");
+  has(out, "2 items · Rs\u00a0222");
+  hasNot(renderToStaticMarkup(React.createElement(CartProvider, null, React.createElement(HomeScreen, { ...props, initialMenu: MENU }))), 'data-testid="menu-foot"');
+  const { ink } = require("@goserve/design-system");
+  const { controlsLayout } = require("@goserve/ui-components");
+  const { homeLayout, footRoom } = require("./HomeScreen");
+  for (const theme of ["day", "night"] as const) {
+    const s = homeLayout(ink(theme)), tabs = controlsLayout(ink(theme)).tabs;
+    assert.deepStrictEqual([s.foot.left, s.foot.right, s.foot.backgroundColor, s.foot.borderTopWidth, s.foot.borderTopColor], [0, 0, tabs.backgroundColor, tabs.borderTopWidth, tabs.borderTopColor]);
+    assert.equal(s.billNote.backgroundColor, undefined, "the count line is part of the solid part, not its own strip");
+  }
+  // the menu's room at its foot: the line, the count line (6 + 20.3 + 6), the button row (8 + 56 + 8)
+  assert.deepStrictEqual([footRoom(false, false), footRoom(true, false), footRoom(false, true)], [0, 1 + 32.3 + 72, 1 + 72]);
+});

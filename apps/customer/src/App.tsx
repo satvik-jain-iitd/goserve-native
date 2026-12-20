@@ -26,7 +26,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
-import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
+import { HUB, NEAR_M, askWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
@@ -202,7 +202,6 @@ const CustomerAppContent: React.FC = () => {
     else if (r.kind === "done") setSignIns((n) => n + 1);
     else if (r.kind === "error") setSignInError(r.line);
   };
-  const [showWhereModal, setShowWhereModal] = useState(false);
   const [showLocationOffModal, setShowLocationOffModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(getInitialSheet() === "feedback");
   const [online, setOnline] = useState(isOnline());
@@ -356,6 +355,17 @@ const CustomerAppContent: React.FC = () => {
     catch (e) { setWhy(locWhy(e, why)); return null; }
     finally { setFinding(false); }
   };
+  // N-12, web story 1548: the box "Where should we deliver?" asks only when the phone is far from every saved place and from
+  // the place it holds. Once per app open, on the menu, with no ask for permission (quietPlace); the address tap never opens it.
+  const [whereAt, setWhereAt] = useState<Place | null>(null);
+  const whereLooked = useRef(false);
+  useEffect(() => {
+    if (whereLooked.current || !pin || onboardingStep !== "done" || currentScreen !== "home") return;
+    whereLooked.current = true;
+    const loc = address.location;
+    const heldPoint = loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && (loc.latitude !== 0 || loc.longitude !== 0) ? { lat: loc.latitude, lng: loc.longitude } : null;
+    void quietPlace().then((at) => { if (!at) return; setHere(at); if (askWhere(at, saved, heldPoint, NEAR_M)) setWhereAt({ lat: at.lat, lng: at.lng }); });
+  }, [pin, onboardingStep, currentScreen]);   // eslint-disable-line react-hooks/exhaustive-deps
   const mapStart = (): Place => {
     const r = saved.find((x) => x.id === selectedId);
     return r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : HUB;
@@ -522,7 +532,7 @@ const CustomerAppContent: React.FC = () => {
             onNavigateToTracking={() => setCurrentScreen("tracking")}
             onNavigateToHistory={() => setCurrentScreen("history")}
             onNavigateToAccount={() => setCurrentScreen("account")}
-            onOpenAreaModal={() => setShowWhereModal(true)}
+            onOpenAreaModal={() => setShowDeliverTo(true)}
             label={placeLabel(saved, selectedId)}
             name={customerName}
           />
@@ -614,12 +624,14 @@ const CustomerAppContent: React.FC = () => {
         />
       )}
 
-      {/* Where to deliver: Home top bar -> other place (DeliverToScreen) or current location */}
-      {showWhereModal && (
+      {/* Where to deliver (web story 1548): over the menu only, never with an order on its way; it must be answered (D2).
+          ponytail: served is not read for the phone's spot (web reads the pin table and kitchens); a failed read counts as
+          served on web too, and the pin map then says what is true. */}
+      {whereAt && currentScreen === "home" && !activeOrder && !pinMap && (
         <WhereToDeliver
-          served={!!pin}
-          onOther={() => { setShowWhereModal(false); setShowDeliverTo(true); }}
-          onCurrent={() => { setShowWhereModal(false); setShowLocationOffModal(true); }}
+          served
+          onOther={() => { setWhereAt(null); setShowDeliverTo(true); }}
+          onCurrent={() => { const at = whereAt; setWhereAt(null); setPinMap({ center: at }); }}
         />
       )}
 

@@ -1,12 +1,13 @@
 // Web's welcome page (OtpSheet.tsx WelcomeFrame and GoogleWelcome, ui.css .ui-welcome at 62d2cf4), for the customer's
 // sign-in and the kitchen's and rider's: logo, kicker, one tall slip with a title, a line, a picture in the middle, the Terms
 // line and the buttons. Moved here from the customer's WelcomeScreen (parity pass 2) so the staff apps share every pixel.
-import React, { useState } from "react";
-import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
+import { useInkMotion } from "./InkMotion";
 import { InkBusyBar, InkButton, restStyle } from "./InkLanding";
 import { FontFamilies, Palette, Radius, Spacing } from "@goserve/design-system";
 
@@ -47,6 +48,8 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     // web: the room starts 16 under the line above (y 276.83) and ends 16 above the Terms line; the thali's box is
     // 210.23 x 248, its top at y 324.83 (123 under the slip's top, as on the board)
     thali: { flex: 1, minHeight: 0, marginTop: 16, alignItems: "center", overflow: "hidden" },
+    // With no picture (the customer's welcome, owner frame A of 20 Dec): the slip is as tall as what it holds, at the bottom.
+    slipAtFoot: { marginTop: "auto" },
     foot: { marginTop: 16 },
     error: { marginBottom: 12, ...inkType("body", 400, 14, 20.3), textAlign: "center", color: color.error },
     terms: { marginBottom: 16, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
@@ -71,10 +74,13 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
 export interface InkWelcomeProps {
   kicker?: string;
   title: string;
-  sub: string;
+  /** The line under the title; none on the customer's welcome (owner note 4, 20 Dec). */
+  sub?: string;
   /** The picture in the room between the line and the Terms line. `room` is the room's height once laid out, `top` the
-   *  gap web leaves at its top (48; 0 on a page 760 high or less). */
-  art: (room: { height: number | null; top: number }) => React.ReactNode;
+   *  gap web leaves at its top (48; 0 on a page 760 high or less). None: no room, and the slip sits at the bottom. */
+  art?: (room: { height: number | null; top: number }) => React.ReactNode;
+  /** The GoServe name fades in once on open (owner frame A, 20 Dec). */
+  fadeName?: boolean;
   error?: string | null;
   /** The buttons under the Terms line. */
   children: React.ReactNode;
@@ -82,7 +88,7 @@ export interface InkWelcomeProps {
 }
 
 /** Web's WelcomeFrame (OtpSheet.tsx): the logo, the kicker and the one paper slip. The sign-in steps put their own body in it. */
-export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactNode; testID?: string }> = ({ kicker = "Hot meals from our kitchen for you in 20 mins", children, testID }) => {
+export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactNode; testID?: string }> = ({ kicker = "Hot meals from a kitchen near you", children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();
   const frame = landingFrame(width, height);
@@ -97,7 +103,10 @@ export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactN
   );
 };
 
-export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from our kitchen for you in 20 mins", title, sub, art, error, children, testID }) => {
+/** The name's one fade on the welcome (owner frame A, 20 Dec): opacity only, done well under 1 s; reduce motion: none. */
+export const welcomeNameFade = (reduce: boolean) => (reduce ? { from: 1, duration: 0 } : { from: 0, duration: 600 });
+
+export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
@@ -105,17 +114,33 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
   const s = welcomeLayout(tokens);
   const [room, setRoom] = useState<number | null>(null);
   const top = height > 0 && height <= 760 ? 0 : 48;
+  const { still } = useInkMotion();
+  const name = useRef(new Animated.Value(fadeName && !still ? 0 : 1)).current;
+  useEffect(() => {
+    if (!fadeName || still) return;
+    let gone = false;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (gone) return;
+      const f = welcomeNameFade(reduce);
+      if (!f.duration) name.setValue(1);
+      else Animated.timing(name, { toValue: 1, duration: f.duration, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    }).catch(() => name.setValue(1));
+    return () => { gone = true; };
+  }, [fadeName, still, name]);
+  const { flex: _grow, ...slipBody } = s.slip;   // with no picture the slip does not grow
   return (
     // Web: padding-top is the logo's start (64; less on a short phone) plus the status bar; padding-bottom is 24 plus the gesture bar; the gutter is 20.
     <View testID={testID} style={[s.screen as ViewStyle, { paddingTop: frame.firstTop + insets.top, paddingBottom: 24 + insets.bottom }]}>
-      <InkLogo testID="welcome-logo" />
+      <Animated.View style={{ opacity: name }}><InkLogo testID="welcome-logo" /></Animated.View>
       <Text style={[s.kicker, welcomeKicker(width)]}>{kicker}</Text>
-      <View testID="welcome-slip" accessibilityLabel="Welcome" style={[s.slip as ViewStyle, { marginTop: frame.slipTop }]}>
+      <View testID="welcome-slip" accessibilityLabel="Welcome" style={art ? [s.slip as ViewStyle, { marginTop: frame.slipTop }] : [slipBody as ViewStyle, s.slipAtFoot as ViewStyle]}>
         <Text accessibilityRole="header" style={s.title}>{title}</Text>
-        <Text style={s.sub}>{sub}</Text>
-        <View testID="welcome-thali" onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={[s.thali as ViewStyle, { paddingTop: top }]}>
-          {art({ height: room, top })}
-        </View>
+        {sub ? <Text style={s.sub}>{sub}</Text> : null}
+        {art ? (
+          <View testID="welcome-thali" onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={[s.thali as ViewStyle, { paddingTop: top }]}>
+            {art({ height: room, top })}
+          </View>
+        ) : null}
         <View style={s.foot}>
           {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
           <Text style={s.terms}>

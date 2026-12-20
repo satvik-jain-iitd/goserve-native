@@ -72,7 +72,7 @@ test("NoKitchen: invokes onChange and onTell callback props", () => {
 test("NoKitchen: web's parts in web's order; the filled button last", () => {
   const h = renderToStaticMarkup(React.createElement(NoKitchen, { address: "Sector 62, Noida, Uttar Pradesh 201301", onChange: () => {}, onTell: () => {}, onSaved: () => {}, error: "No internet." }));
   const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
-  const order = [at('data-testid="landing-logo"'), at("Hot meals from our kitchen for you in 20 mins"), at("We don&#x27;t reach here yet"), at(">Sector 62<"), at(">Noida, Uttar Pradesh 201301<"),
+  const order = [at('data-testid="landing-logo"'), at("Hot meals from a kitchen near you"), at("We don&#x27;t reach here yet"), at(">Sector 62<"), at(">Noida, Uttar Pradesh 201301<"),
     at('data-testid="tell-me-btn"'), at('data-testid="deliver-saved-btn"'), at('data-testid="change-location-btn"'), at("No internet.")];
   assert.deepStrictEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(h.includes('aria-label="No kitchen here"') && h.includes('role="alert"'));
@@ -100,7 +100,7 @@ test("NoKitchen: the letter in web's order, with web's numbers", () => {
     at("We don&#x27;t reach Sector 62 yet."), at("We are a small, new kitchen"), at("Rs 100 off"), at("At GoServe we have one rule."), at("Pahle banda, phir dhanda."), at("People first, business after."),
     at(">Satvik<"), at(">LinkedIn<"), at(">letsdwelo.in<"), at("Share this note"), at("Change location")];
   assert.deepStrictEqual(order, [...order].sort((a, b) => a - b));
-  assert.ok(!h.includes("Hot meals from our kitchen"), "web's letter has no kicker");
+  assert.ok(!h.includes("Hot meals from"), "web's letter has no kicker");
   const { ink } = require("@goserve/design-system");
   const { founderLayout } = require("./NoKitchen");
   const d = founderLayout(ink("day")), n = founderLayout(ink("night"));

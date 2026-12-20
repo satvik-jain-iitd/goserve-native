@@ -1,8 +1,8 @@
 // "Serving at": port of web origin/main:app/src/screens/DeliverToScreen.tsx (ac13c7ab).
 // The saved addresses, a search that filters them, two ways to add one, the recents, and a small sheet to edit or remove (with Undo).
 // Parity pass 1 (10 Dec 2026): web's header, search, cards, rows and colours, Day and Night (state deliver-to at 62d2cf4).
-// Owner rules over web: no distance on any row; the two add buttons are different options, so they stack full width (web: two cards side by side);
-// Remove is a risky action, so its words are red.
+// Owner rules over web: no distance on any row; Remove is a risky action, so its words are red.
+// The two add buttons sit side by side as two tiles, as web (owner decision D3, note 7a, 20 Dec).
 // Typing filters the saved rows and the recents, and asks the map service for real places (lib/geo searchPlaces; web asks Ola first).
 // A word with no saved match also offers "Add new address" with it.
 import React, { useEffect, useRef, useState } from "react";
@@ -108,8 +108,8 @@ export function DeliverToScreen({ focusSearch, start, here = null, near = NEAR_M
         <InkSearchBox value={query} onChangeText={setQuery} onClear={() => setQuery("")} placeholder="Search an area or address" autoFocus={focusSearch} returnKeyType="search" testID="deliver-to-search-input" />
 
         {!q && (   // while the customer types only the results show
-          // Owner rule over web (taste.md M131 to M135): two different options stack full width; web has two cards side by side.
-          <View style={s.adds as ViewStyle}>
+          // Web .ui-two-cards: two equal tiles in one row (owner D3, 20 Dec).
+          <View style={s.adds as ViewStyle} testID="deliver-to-adds">
             <Pressable style={({ pressed }) => [s.card as ViewStyle, pressed && !finding && s.cardPressed]} disabled={finding} onPress={onUseLocation} accessibilityRole="button" accessibilityState={{ disabled: finding }} testID="use-current-location-button">
               <InkIcon name="locate" size={22} color={finding ? tokens.color.textMuted : tokens.color.mdPrimary} />
               <Text style={[s.cardText, finding && { color: tokens.color.textMuted }]}>{finding ? "Finding you…" : "Use current location"}</Text>
@@ -204,12 +204,13 @@ export const deliverLayout = ({ color, size, shadow, theme }: InkTokens) =>
     screen: { flex: 1, backgroundColor: color.mdBackground },
     // .ui-deliver-to: 16 at the top and the sides, 24 at the foot, 16 between parts
     scroll: { paddingTop: 16, paddingHorizontal: 16, gap: 16 },
-    adds: { gap: 12 },
+    adds: { flexDirection: "row", gap: 12 },   // .ui-two-cards: two equal columns, 12 apart
     // .ui-card-btn: 14 inside, the icon 22 then 8 then the words (16 / 23.2, 600); a 1 px line, corners 6, the card colour
     // and its shadow; pressed: 6% of the ink over the card
-    card: { padding: 14, gap: 8, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
+    card: { flex: 1, minWidth: 0, alignItems: "flex-start", padding: 14, gap: 8, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: size.radiusS, backgroundColor: color.card, boxShadow: [...shadow.elev1] },
     cardPressed: { backgroundColor: theme === "night" ? "#28324b" : "#f1f2f1" },
-    cardText: { ...inkType("body", 600, 16, 23.2), color: color.mdOnSurface },
+    // story 1530: the label keeps two lines, so "Finding you…" and a two-line "Use current location" make the same tile
+    cardText: { ...inkType("body", 600, 16, 23.2), minHeight: 2 * 23.2, color: color.mdOnSurface },
     // .ui-going: 14 inside, a 1 px line (the action colour when it is the place), corners 12, the surface; the icon in 24, 12
     going: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 12, backgroundColor: color.mdSurface },
     goingWords: { flex: 1, minWidth: 0, gap: 4 },

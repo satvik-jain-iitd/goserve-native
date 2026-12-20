@@ -46,7 +46,7 @@ test("landing: the big button's numbers are web's, filled and ghost, Day and Nig
 test("landing: logo, kicker, slip, title and the children, in web's order", () => {
   const h = renderToStaticMarkup(React.createElement(InkLanding, { title: "Get order alerts", label: "Order alerts" }, React.createElement(InkButton, { label: "Turn on alerts", testID: "go" })));
   const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
-  const order = [at('data-testid="landing-logo"'), at("Hot meals from our kitchen for you in 20 mins"), at('data-testid="landing-slip"'), at("Get order alerts"), at('data-testid="go"')];
+  const order = [at('data-testid="landing-logo"'), at("Hot meals from a kitchen near you"), at('data-testid="landing-slip"'), at("Get order alerts"), at('data-testid="go"')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(h.includes('aria-label="Order alerts"') && h.includes('role="button"'));
   assert.ok(!h.includes("githubusercontent"), "the logo is inside the app");
