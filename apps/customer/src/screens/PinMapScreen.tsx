@@ -121,7 +121,10 @@ function PinFlow({ center = HUB, kicker, confirmLabel = "Confirm & proceed", edi
   const editLine = was ? [was.house, was.landmark ? `near ${was.landmark}` : ""].filter(Boolean).join(", ") : "";
   const addr = editLine ? `${editLine} · ${name.rest}`.replace(/ · $/, "") : name.rest;
   const far = !edit && onUnserved && served?.serviceable === false && words?.pin && isPin(words.pin) ? words : null;
-  const strips: Strip[] = [...pinStrips({ served: served ? served.serviceable : null, here, pin: point }),
+  // N-40 (web CR-0036, daf7a671): the strip is there from the first frame. While the place is checked it says so; then the
+  // answer takes its place, so nothing above the button appears, vanishes or jumps.
+  const checking = busy && !noAnswer && !finding;
+  const strips: Strip[] = checking ? [{ kind: "check", text: "Checking this place…" }] : [...pinStrips({ served: served ? served.serviceable : null, here, pin: point }),
     ...(noAnswer ? [{ kind: "warn" as const, text: "We could not check this place. Check your internet." }] : [])];   // web 303: yellow, not the red no
   return (
     <InkPinMap ola={(words as { from?: string } | null)?.from === "ola"} goTo={goTo} here={here} map={MapBox} onStart={() => { setMoving(true); setMoved(true); }} onMove={rest}

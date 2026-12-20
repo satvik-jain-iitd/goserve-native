@@ -13,7 +13,7 @@ import { InkIcon } from "./InkIcons";
 import { mixColor } from "./InkForm";
 import { GoMap, type GoMapProps } from "./GoMap";
 
-export type InkPinStrip = { kind: "ready" | "warn" | "error"; text: string };
+export type InkPinStrip = { kind: "ready" | "warn" | "error" | "check"; text: string };   // check: N-40 (CR-0036), the place is being checked
 type Point = { lat: number; lng: number };
 
 const alpha = (hex: string, a: number): string => {
@@ -54,6 +54,7 @@ export const pinLayout = ({ theme, color, size, shadow }: InkTokens) => {
     strip: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 6, overflow: "hidden", ...inkType("body", 400, 14, 18.9) },
     ready: { backgroundColor: color.limeSoft, color: color.mdOnTertiary },
     warn: { backgroundColor: color.warmYellow, color: color.mdOnTertiary },
+    check: { backgroundColor: color.cream, color: color.textMuted },   // N-40 (web CR-0036, daf7a671 .ui-pinmap-strip.check): quiet grey on cream
     error: { backgroundColor: color.mdErrorFill, color: color.mdOnError, borderWidth: theme === "night" ? 1.5 : 0, borderColor: color.error },   // CR-0026
     credit: { ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
     // .ui-pinmap-credit.on-map (web story 2029, d7bd130): on the details step the credit sits on the map just above the sheet,

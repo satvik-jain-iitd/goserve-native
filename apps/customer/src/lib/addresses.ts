@@ -56,7 +56,7 @@ export const cardWords = (address: string | null): { name: string; rest: string 
 };
 /** Web lib/pinMap.ts stripsFor: the coloured lines on the pin card. The far line first (past 2 km from where the phone is,
  *  never a distance: rule 30), then whether a kitchen serves the pin. At most two. `served` null: not known yet, no line. */
-export type Strip = { kind: "ready" | "warn" | "error"; text: string };
+export type Strip = { kind: "ready" | "warn" | "error" | "check"; text: string };   // check: N-40 (CR-0036), the place is being checked
 export const FAR_FROM_PHONE_M = 2_000;
 export function pinStrips(o: { served: boolean | null; here: Place | null; pin: Place }): Strip[] {
   const out: Strip[] = [];

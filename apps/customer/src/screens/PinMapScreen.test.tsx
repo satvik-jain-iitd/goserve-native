@@ -198,3 +198,14 @@ test("Confirm's next step (web PinMapScreen confirm, board C6d): no answer asks 
   assert.equal(confirmStep(no, { ...all, canInvite: false }), "details");
   assert.equal(confirmStep(no, { ...all, pinRead: false }), "details");
 });
+
+// N-40 (web CR-0036, daf7a671): the strip is there from the first frame; while the place is checked it says so in quiet grey.
+test("the strip from the first frame: Checking this place… while it asks; not while it asks again after no answer", () => {
+  const asking = map();
+  assert.match(asking, /data-testid="strip-check"[^>]*>Checking this place…/);
+  assert.ok(!map({ start: { served: YES } }).includes("Checking this place"));
+  assert.ok(!map({ start: { served: null, asking: true } }).includes("Checking this place"), "no answer: the yellow line stays");
+  const d = pinLayout(ink("day")), n = pinLayout(ink("night"));
+  assert.deepEqual([d.check.backgroundColor, d.check.color, n.check.backgroundColor, n.check.color],
+    [ink("day").color.cream, ink("day").color.textMuted, ink("night").color.cream, ink("night").color.textMuted]);
+});
