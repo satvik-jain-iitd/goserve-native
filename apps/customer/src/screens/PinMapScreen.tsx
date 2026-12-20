@@ -181,6 +181,8 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
   const set = (part: Partial<Draft>) => { const next = { ...d, ...part }; setD(next); onDraft?.(next); };
   const needArea = found === "";
   const needPin = !isPin(pick.words?.pin ?? "");
+  // N-41 (web CR-0039, CR-0040): the cursor waits in the house field, or in the area field when the address was not read;
+  // the address under the place name takes up to 2 lines.
   const name = cardWords(found || null);
   const label = d.chip === "Other" ? d.custom.trim() : d.chip;
   const pin = needPin ? d.pinText.trim() : pick.words?.pin ?? "";
@@ -195,13 +197,13 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
           <InkIcon name="pin" size={22} color={tokens.color.mdPrimary} />
           <View style={s.whereWords as ViewStyle}>
             <Text style={s.whereName}>{name.name}</Text>
-            {!!name.rest && <Text style={s.whereRest} numberOfLines={1}>{name.rest}</Text>}
+            {!!name.rest && <Text style={s.whereRest} numberOfLines={2}>{name.rest}</Text>}
           </View>
           <Pressable style={s.change as ViewStyle} onPress={onChange} accessibilityRole="button" testID="details-change-btn"><Text style={s.changeText}>Change</Text></Pressable>
         </View>
-        {needArea && <Field label="Area or street" maxLength={200} value={d.area} onChangeText={(area) => set({ area })} testID="pd-area" />}
+        {needArea && <Field label="Area or street" autoFocus maxLength={200} value={d.area} onChangeText={(area) => set({ area })} testID="pd-area" />}
         {needPin && <Field label="Pin code" mono keyboardType="number-pad" maxLength={6} placeholder="e.g. 123456" value={d.pinText} onChangeText={(t) => set({ pinText: t.trim() })} testID="pd-pin" />}
-        <Field label="House, street, colony, ward" placeholder="e.g. Flat 4, Green Park" maxLength={120} value={d.house} onChangeText={(house) => set({ house })} testID="pd-house" />
+        <Field label="House, street, colony, ward" autoFocus={!needArea} placeholder="e.g. Flat 4, Green Park" maxLength={120} value={d.house} onChangeText={(house) => set({ house })} testID="pd-house" />
         <Field label="Landmark (optional)" placeholder="e.g. near the park gate" maxLength={120} value={d.landmark} onChangeText={(landmark) => set({ landmark })} testID="pd-landmark" />
         {!recent && (
           <View style={s.field as ViewStyle}>

@@ -209,3 +209,14 @@ test("the strip from the first frame: Checking this place… while it asks; not 
   assert.deepEqual([d.check.backgroundColor, d.check.color, n.check.backgroundColor, n.check.color],
     [ink("day").color.cream, ink("day").color.textMuted, ink("night").color.cream, ink("night").color.textMuted]);
 });
+
+// N-41 (web CR-0039, CR-0040, daf7a671): the cursor waits in the house field (the area field when the address was not read);
+// the address under the place name takes up to 2 lines.
+test("details: the cursor waits in the first field to fill; the address takes up to 2 lines", () => {
+  const focused = (h: string) => /<input autofocus=""[^>]*data-testid="([^"]+)"/.exec(h)?.[1];
+  assert.equal(focused(sheet()), "pd-house");
+  assert.equal(focused(sheet({ pick: { at: FAR, words: null } })), "pd-area");
+  assert.equal((sheet().match(/autofocus/g) ?? []).length, 1);
+  const long = sheet({ pick: { at: HUB, words: { address: "Boring Road, near the big park gate, Sri Krishna Puri, Patna, Bihar", pin: "800001" } } });
+  assert.ok(long.includes("-webkit-line-clamp:2"));
+});
