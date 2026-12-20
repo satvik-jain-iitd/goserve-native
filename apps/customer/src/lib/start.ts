@@ -6,11 +6,12 @@ import { AccessibilityInfo, Animated, Easing } from "react-native";
 
 export const START_MIN_MS = 500;   // the name never flashes
 export const START_OUT_MS = 250;   // it fades out while the next screen is already drawn under it
+export const STALL_MS = 4000;      // CR-0001: no answer for this long: two lines and Try again under the name
 
 /** How long the name still has to stay, in ms. */
 export const startStaysFor = (nowMs: number, shownAtMs: number): number => Math.max(0, shownAtMs + START_MIN_MS - nowMs);
 
-export type Start = { show: boolean; opacity: Animated.Value };
+export type Start = { show: boolean; opacity: Animated.Value; stalled: boolean };
 /** The start screen of one open. busy: the first checks still run. tries: goes up with each Try again. still: picture builds. */
 export function useStart(busy: boolean, tries: number, still: boolean): Start {
   const t0 = useRef(Date.now());
@@ -38,5 +39,12 @@ export function useStart(busy: boolean, tries: number, still: boolean): Start {
     });
     return () => { gone = true; };
   }, [phase, opacity]);
-  return { show: phase !== "gone", opacity };
+  const [stalled, setStalled] = useState(false);
+  useEffect(() => {
+    setStalled(false);
+    if (!busy || phase !== "show") return;
+    const id = setTimeout(() => setStalled(true), STALL_MS);
+    return () => clearTimeout(id);
+  }, [busy, phase, tries]);
+  return { show: phase !== "gone", opacity, stalled: stalled && busy && phase === "show" };
 }

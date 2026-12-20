@@ -21,3 +21,15 @@ test("StartScreen: the name is 62% of the width, 300 at most (web ui.css .ui-sta
   assert.equal(startLayout(600).name.width, 300);
   assert.equal(startLayout(600).name.height, 300 / 7);
 });
+
+// Web 4142eb3b (CR-0001): no answer for 4 s: two lines and Try again under the name.
+test("StartScreen: stuck, it says so under the name and offers Try again", () => {
+  assert.ok(!html().includes("Try again"), "not before 4 s");
+  let tries = 0;
+  const { stage } = require("../../../../tests/stage");
+  const s = stage(React.createElement(StartScreen, { stalled: true, onRetry: () => { tries++; } }));
+  for (const w of ["This is taking longer than usual.", "Check your network, then try again.", "Try again", 'role="alert"']) assert.ok(s.html.includes(w), w);
+  s.press("start-retry");
+  assert.equal(tries, 1);
+  assert.equal(require("../lib/start").STALL_MS, 4000);
+});

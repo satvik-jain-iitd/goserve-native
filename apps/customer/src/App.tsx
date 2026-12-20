@@ -187,7 +187,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
       },
       signIns > 0,
     );
-  }, [signIns]);
+  }, [signIns, startTry]);   // CR-0001: Try again on the start asks afresh
   useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
   const booting = apiClient.live && signedIn === null;
   useEffect(() => onBoot?.(booting), [booting]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -691,7 +691,7 @@ export const App: React.FC = () => {
             <View style={styles.webBackdrop}>
               <View style={styles.mobileShell}>
                 <CustomerAppContent onBoot={setBoot} startTry={startTry} onRetryStart={() => setStartTry((n) => n + 1)} />
-                {start.show ? <StartScreen opacity={start.opacity} /> : null}
+                {start.show ? <StartScreen opacity={start.opacity} stalled={start.stalled} onRetry={() => setStartTry((n) => n + 1)} /> : null}
               </View>
             </View>
           </CartProvider>
