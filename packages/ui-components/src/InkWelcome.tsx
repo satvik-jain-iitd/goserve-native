@@ -76,6 +76,8 @@ export const welcomeLayout = ({ color, size, shadow }: InkTokens) =>
     slipAtFoot: { marginTop: "auto" },
     foot: { marginTop: 16 },
     error: { marginBottom: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.error },   // web ui-field-error, 600 (CR-0008)
+    // web .ui-welcome-note (CR-0009): news, not an error, in the error line's place, in the colour of body text
+    note: { marginBottom: 12, ...inkType("body", 600, 14, 20.3), textAlign: "center", color: color.mdOnSurface },
     terms: { marginBottom: 16, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },             // y 782
     link: { color: color.mdOnSurface, textDecorationLine: "underline" },
     google: { height: size.tapBig, borderRadius: size.radiusS, backgroundColor: color.mdPrimary, alignItems: "center", justifyContent: "center" },   // 334 x 56 at y 816
@@ -106,6 +108,8 @@ export interface InkWelcomeProps {
   /** The GoServe name fades in once on open (owner frame A, 20 Dec). */
   fadeName?: boolean;
   error?: string | null;
+  /** News in the error line's place (CR-0009); an error wins. */
+  note?: string | null;
   /** A sign-in is under way (web [data-busy], CR-0007): the Terms line rests. */
   busy?: boolean;
   /** The buttons under the Terms line. */
@@ -132,7 +136,7 @@ export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactN
 /** The name's one fade on the welcome (owner frame A, 20 Dec): opacity only, done well under 1 s; reduce motion: none. */
 export const welcomeNameFade = (reduce: boolean) => (reduce ? { from: 1, duration: 0 } : { from: 0, duration: 600 });
 
-export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, busy = false, children, testID }) => {
+export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, fadeName = false, error, note, busy = false, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);
@@ -168,7 +172,7 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
           </View>
         ) : null}
         <View style={s.foot}>
-          {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : note ? <Text accessibilityLiveRegion="polite" style={s.note}>{note}</Text> : null}
           <InkRest on={busy}><TermsLine s={s} /></InkRest>
           {children}
         </View>

@@ -24,9 +24,15 @@ export interface WelcomeScreenProps {
   otpLoginOn?: boolean;
   /** A sign-in that failed: one line over the buttons. */
   error?: string | null;
+  /** CR-0009: the lost sign-in note (lostNote). */
+  note?: string | null;
   /** Where the screen opens. The app never sets it; tests and previews do. */
   start?: { busy?: boolean };
 }
+
+/** Web 4cc3a72b (CR-0009): the wall after a lost sign-in says why, and that the bill is kept; only when it holds dishes. */
+export const LOST_NOTE = "You were signed out. Sign in to place your order. Your bill is kept.";
+export const lostNote = (billCount: number): string | null => (billCount > 0 ? LOST_NOTE : null);
 
 /** Web's Ways: which ways beside Google are switched on. */
 export type WelcomeWays = { email: boolean; mobile: boolean };
@@ -61,6 +67,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   ways,
   otpLoginOn = false,   // ponytail: no settings row read in native yet, so the caller's value (default off, as on web) stands. Upgrade: web lib/otpSwitch watchOtpSwitch.
   error = null,
+  note = null,
   start,
 }) => {
   const { listed, last } = welcomeWays(ways ?? { email: false, mobile: otpLoginOn });
@@ -113,6 +120,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         title="Sign in to start"
         error={googleError ?? error}
         busy={busy}
+        note={note}
         fadeName   // owner frame A (note 2, D1, 20 Dec): no thali; the name fades in once; the card sits at the bottom
       >
           {single ? (

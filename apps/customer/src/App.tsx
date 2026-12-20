@@ -6,7 +6,7 @@ import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARI
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
-import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { WelcomeScreen, lostNote } from "./screens/WelcomeScreen";
 import { StartScreen } from "./screens/StartScreen";
 import { useStart } from "./lib/start";
 import { useLoginWays } from "./lib/loginWays";
@@ -191,7 +191,10 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
       signIns > 0,
     );
   }, [signIns, startTry]);   // CR-0001: Try again on the start asks afresh
-  useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
+  // CR-0009 (web 4cc3a72b): a sign-in lost with dishes in the bill: the wall says why, and that the bill is kept.
+  const [note, setNote] = useState<string | null>(null);
+  const bill = useRef(0); bill.current = useCart().itemCount;   // read by the sign-out listener, which keeps the first render's closure
+  useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => { setNote(lostNote(bill.current)); setSignedIn(false); }) : undefined), []);
   const booting = apiClient.live && signedIn === null && !startFail;
   useEffect(() => onBoot?.(booting), [booting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
@@ -414,7 +417,9 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
         <WelcomeScreen
           otpLoginOn={otpLoginOn()}
           ways={loginWays ?? undefined}
+          note={note}
           onVerified={(verifiedPhone, verifiedName) => {
+            setNote(null);
             if (verifiedName) setSignInName(verifiedName);   // web App.tsx 1100: a lost sign-in that comes back brings its name too
             if (apiClient.live) { setSignedIn(true); setSignIns((n) => n + 1); if (onboardingStep !== "welcome") return; }   // a lost sign-in comes back to where it was; who is read again (FND-0188)
             setCustomerPhone(verifiedPhone);
