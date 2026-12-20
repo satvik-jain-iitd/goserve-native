@@ -261,7 +261,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
       <View style={s.body as ViewStyle}>
         <Text accessibilityRole="header" style={s.title as TextStyle}>Enter the 6 digit code</Text>
         <Text style={s.sub as TextStyle}>Sent to {showPhone(phone)}</Text>
-        <View style={s.boxes as ViewStyle}>
+        <InkRest on={busy === "verify"}><View style={s.boxes as ViewStyle}>
           {digits.map((d, i) => (
             <TextInput key={i} ref={(el) => { boxes.current[i] = el; }} accessibilityLabel={`Digit ${i + 1}`} testID={`signin-digit-${i + 1}`} value={d} editable={!busy}
               style={[s.digit as TextStyle, focus === `d${i}` && { borderWidth: 2, borderColor: tokens.color.mdPrimary }]} keyboardType="number-pad" autoComplete={i === 0 ? "sms-otp" : "off"} textContentType={i === 0 ? "oneTimeCode" : "none"}
@@ -269,16 +269,17 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
               onChangeText={(v) => typeAt(i, d && v.length === 2 ? (v.startsWith(d) ? v.slice(1) : v.slice(0, 1)) : v)}   /* a digit typed in a full box replaces it */
               onKeyPress={(e) => { if (e.nativeEvent.key === "Backspace" && !d && i > 0) boxes.current[i - 1]?.focus(); }} />
           ))}
-        </View>
-        <View style={[s.codeRow as ViewStyle, { marginTop: -4 }]}>
+        </View></InkRest>
+        <InkRest on={busy === "verify"}><View style={[s.codeRow as ViewStyle, { marginTop: -4 }]}>
           <Pressable style={s.link as ViewStyle} onPress={back} accessibilityRole="button" testID="signin-change-number"><Text style={s.linkText}>Change number</Text></Pressable>
           {wait > 0
             ? <Text accessibilityRole="timer" style={s.wait}>Resend code in {wait} sec</Text>
             : <Pressable style={s.link as ViewStyle} onPress={() => void send()} disabled={!!busy || error?.error === "too_many_sends"} accessibilityRole="button" testID="signin-resend"><Text style={[s.linkText, (busy || error?.error === "too_many_sends") && { color: tokens.color.textMuted }]}>Resend code</Text></Pressable>}
-        </View>
+        </View></InkRest>
         {line("")}
         <View style={s.foot as ViewStyle}>
-          <InkButton label={busy ? "Checking…" : "Verify"} onPress={() => void verify()} disabled={code.length !== 6 || !!busy} testID="signin-verify" />
+          {/* CR-0016: Verify keeps its word with the bar while the code is checked; a new code being sent (Resend) is not a check: off, no bar */}
+          <InkButton label="Verify" busy={busy === "verify"} busyLabel="Checking code" onPress={() => void verify()} disabled={code.length !== 6 || !!busy} testID="signin-verify" />
         </View>
       </View>
     </InkWelcomeFrame>

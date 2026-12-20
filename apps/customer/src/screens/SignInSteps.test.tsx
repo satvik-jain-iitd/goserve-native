@@ -84,3 +84,14 @@ test("SignInSteps typeCode: the sixth digit checks the code; fewer do not; a pas
   assert.deepEqual(typeCode(e, 2, "9876"), { next: ["", "", "9", "8", "7", "6"], check: false, focus: null }, "fills on, but box 1 and 2 are empty");
   assert.deepEqual(typeCode(["1", "2", "3", "4", "5", "6"], 3, ""), { next: ["1", "2", "3", "", "5", "6"], check: false, focus: null }, "a cleared box checks nothing");
 });
+
+// Web f02209a8 (CR-0016): while the code is checked, Verify keeps its word with the bar; the boxes and the row rest. Resend is not a check.
+test("SignInSteps: checking the code: Verify keeps its word, the bar, Checking code; boxes and row rest; Resend: Verify off, no bar", () => {
+  const s = draw({ start: { step: "code", phone: "9876543210", digits: "123456", wait: 0, busy: "verify" } });
+  assert.ok(!s.html.includes("Checking…"));
+  assert.ok(s.html.includes(">Verify<") && s.html.includes('aria-label="Checking code"') && s.html.includes('data-testid="busy-bar"'));
+  assert.equal((s.html.match(/opacity:0\.5/g) ?? []).length, 2, "the boxes and the row at 50%");
+  const r = draw({ start: { step: "code", phone: "9876543210", digits: "123456", wait: 0, busy: "send" } });
+  assert.equal(r.off("signin-verify"), true);
+  assert.ok(!r.html.includes('data-testid="busy-bar"') && !r.html.includes("Checking code"));
+});
