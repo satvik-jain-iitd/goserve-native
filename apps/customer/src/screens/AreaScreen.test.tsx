@@ -90,3 +90,14 @@ test("AreaScreen: sizes, fonts and colours are web's; the lane and the pin follo
   assert.deepEqual([laneMotion.rideIn, laneMotion.rideOut, laneMotion.road, laneMotion.wheel.duration, laneMotion.gust.delays],
     [{ from: -220, duration: 1200, easing: [0.2, 0.7, 0.3, 1] }, { to: 240, duration: 800, easing: [0.6, 0, 0.9, 0.5] }, { by: -18, duration: 450 }, 500, [0, 300, 600]]);
 });
+
+// N-38 (web CR-0034, daf7a671): finding the kitchen that does not answer in 4 s says so and offers Try again; under 700 tall
+// the rider is left out while it says so.
+test("areaFinding: the words before and after 4 s; the rider goes under 700 only while stalled", () => {
+  const { areaFinding } = require("./AreaScreen");
+  assert.deepEqual(areaFinding(false, 915), { why: "Your address is saved.\nThe menu opens in a moment.", note: null, laneShown: true });
+  assert.deepEqual(areaFinding(true, 915), { why: "Your address is saved.\nThis is taking longer than usual.", note: "Check your network, then try again.", laneShown: true });
+  assert.equal(areaFinding(true, 700).laneShown, false);
+  assert.equal(areaFinding(true, 701).laneShown, true);
+  assert.equal(areaFinding(false, 600).laneShown, true);
+});

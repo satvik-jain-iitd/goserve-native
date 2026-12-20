@@ -31,6 +31,7 @@ import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
+import { areaErrorWhile, readArea } from "./lib/areaRead";
 import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
@@ -311,6 +312,26 @@ const CustomerAppContent: React.FC = () => {
     if (apiClient.live && pin) savePlace(storedOf(pin, address, selectedId));
   }, [pin, address, selectedId]);
 
+  // N-38 (web CR-0033b, CR-0034, daf7a671): the first Save address reads the place's kitchen; the rider rides out when it
+  // answers. A failed read shows the location step with its line and Try again, which keeps the line while it reads again.
+  // Declared after the place effect above, so the read is for the new place.
+  const [areaReadError, setAreaReadError] = useState<string | null>(null);
+  const [areaReading, setAreaReading] = useState(false);
+  const [areaFound, setAreaFound] = useState(false);
+  const areaTry = useRef(0);
+  const readKitchen = async (retry: boolean): Promise<boolean | null> => {
+    const n = ++areaTry.current;
+    setAreaReading(true);
+    setAreaReadError((was) => areaErrorWhile(retry, was));
+    const err = await readArea(() => apiClient.getArea());
+    if (n !== areaTry.current) return null;   // a newer read (Try again) answers instead
+    setAreaReading(false);
+    setAreaReadError(err);
+    return !err;
+  };
+  const findKitchen = (retry: boolean) => void readKitchen(retry).then((ok) => { if (ok) setAreaFound(true); else if (ok === false) setSettingUp(false); });
+  useEffect(() => { if (settingUp) { setAreaFound(false); findKitchen(false); } }, [settingUp]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // Parity builds only (the Android picture rig): a link opens a screen past sign-in, with a place and, for the Bill,
   // one dish, so a flow can photograph it. A shipped build ignores the link (useParityLinks is off there).
   useParityLinks((o) => {
@@ -504,7 +525,10 @@ const CustomerAppContent: React.FC = () => {
         <AreaScreen
           onMap={(at) => setPinMap({ center: at })}
           onSearch={() => { setPinMap({ center: HUB }); setShowDeliverTo(true); }}
-          finding={settingUp ? { onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); } } : undefined}
+          error={settingUp ? null : areaReadError}
+          busy={areaReading}
+          onRetry={() => void readKitchen(true).then((ok) => { if (ok) { setOnboardingStep("done"); setCurrentScreen("home"); } })}
+          finding={settingUp ? { leaving: areaFound, onLeft: () => { setSettingUp(false); setOnboardingStep("done"); setCurrentScreen("home"); }, onRetry: () => findKitchen(true) } : undefined}
         />
       </View>
     );

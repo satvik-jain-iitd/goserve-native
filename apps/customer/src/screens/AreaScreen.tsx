@@ -21,7 +21,7 @@ export interface AreaScreenProps {
   onMap: (at: Place) => void; // the pin map at the phone
   onSearch: () => void;
   /** The first Save address: the kitchen is being found. leaving (the default): it was found, the rider rides out, then onLeft. */
-  finding?: { leaving?: boolean; onLeft: () => void };
+  finding?: { leaving?: boolean; onLeft: () => void; onRetry?: () => void };   // onRetry (N-38, CR-0034): reads the kitchens again after a stall
   locate?: () => Promise<Place>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -55,6 +55,17 @@ export const areaLane = (height: number, slipHeight: number, onAsk: boolean) => 
   return { shown: true, top: Math.min(h <= 820 ? 328 : 338, webInside - 202) + WEB_TOP };
 };
 
+/**
+ * N-38 (web CR-0034, daf7a671): finding the kitchen that does not answer in 4 s says so, with a line and Try again; the read
+ * keeps running. Under 700 tall the rider is left out while it says so, so the line and the road never meet.
+ */
+export const STALL_MS = 4000;
+export const areaFinding = (stalled: boolean, height: number) => ({
+  why: `Your address is saved.\n${stalled ? "This is taking longer than usual." : "The menu opens in a moment."}`,
+  note: stalled ? "Check your network, then try again." : null,
+  laneShown: !(stalled && (height > 0 ? height : 915) <= 700),
+});
+
 /** The screen's styles as plain numbers, so a test can hold them against web's values. */
 export const areaLayout = ({ color }: InkTokens) =>
   ({
@@ -67,6 +78,8 @@ export const areaLayout = ({ color }: InkTokens) =>
     note: { flexDirection: "row", gap: 10, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: color.mdOutlineVariant, borderRadius: 8, backgroundColor: color.mdSurface },
     noteText: { flex: 1, minHeight: 58.8, ...inkType("body", 400, 14, 19.6), textAlign: "left", color: color.mdOnSurface },
     gap: { height: 12 },
+    // web .ui-slip-later (CR-0034's line): Anek Latin 400 at 13 / 18.2; the button starts 8 below it
+    later: { marginBottom: 8, ...inkType("body", 400, 13, 18.2), textAlign: "center", color: color.textMuted },
   }) as const;
 
 // Web's three line icons, stroke 1.8, round ends.
@@ -91,6 +104,17 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = fal
   const { landed, opacity, land } = useInkArrive();
   useEffect(() => { if (!rides && !finding) land(); }, [rides, finding, land]);   // no rider to wait for
 
+  // N-38 (CR-0034): the 4 s clock runs while the kitchen is being found; Try again starts it again.
+  const [stalled, setStalled] = useState(false);
+  const [tries, setTries] = useState(0);
+  const waitsForKitchen = !!finding && finding.leaving === false;
+  useEffect(() => {
+    if (!waitsForKitchen) { setStalled(false); return; }
+    const t = setTimeout(() => setStalled(true), STALL_MS);
+    return () => clearTimeout(t);
+  }, [waitsForKitchen, tries]);
+  const found = areaFinding(stalled, height);
+
   useEffect(() => {
     apiClient.getMenu().catch(() => {});   // the menu is read early so it is there when the rider has left
   }, []);
@@ -110,19 +134,25 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = fal
 
   return (
     <InkLanding title={finding ? "Finding your kitchen" : "Where does the food go?"} label="Your address" hero testID={testID}>
-      <Text style={s.why}>{finding ? "Your address is saved.\nThe menu opens in a moment." : "We use it only to find your address\nand the kitchen near you."}</Text>
+      <Text style={s.why}>{finding ? found.why : "We use it only to find your address\nand the kitchen near you."}</Text>
 
       {heroShown && (
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.hero as ViewStyle, { top: badge.top }]}>
           <InkBadge testID="area-pin" size={badge.size}>{(mark) => <Icon size={badge.icon} color={mark.color}>{PinMark}</Icon>}</InkBadge>
         </View>
       )}
-      {finding ? (
+      {finding ? (found.laneShown &&
         <InkRiderLane how={finding.leaving === false ? "wait" : "out"} onLeft={finding.onLeft} style={{ ...(s.lane as ViewStyle), top: lane.top }} />
       ) : rides ? (
         <InkRiderLane how="in" onStopped={land} style={{ ...(s.lane as ViewStyle), top: lane.top }} />
       ) : null}
 
+      {finding && found.note && (
+        <View style={s.foot}>
+          <Text testID="area-stalled" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.later}>{found.note}</Text>
+          <InkButton testID="area-stalled-retry" label="Try again" onPress={() => { setStalled(false); setTries((n) => n + 1); finding.onRetry?.(); }} />
+        </View>
+      )}
       {!finding && (
         <View style={s.foot}>
           {ask.line && (
