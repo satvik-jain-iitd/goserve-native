@@ -86,6 +86,9 @@ export function boxOf(saved: { address: string; house?: string | null; landmark?
   return { house: w && text.endsWith(`, ${w}`) ? text.slice(0, -(w.length + 2)) : text, landmark: "" };
 }
 
+/** N-42 (web CR-0042, daf7a671): the pin code takes digits only, typed or pasted. */
+export const pinDigits = (t: string): string => t.replace(/\D/g, "");
+
 /** The details sheet's check (web DetailsSheet `ready` and its reason line). null: Save can work. */
 export const detailsReason = (d: { house: string; label: string; area: string; pin: string; needArea: boolean; recent?: boolean }): string | null =>
   d.house.trim().length < 1 ? "Add your house or flat number."

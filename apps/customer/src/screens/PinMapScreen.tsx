@@ -12,11 +12,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, type TextInputProps, type ViewStyle, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, useInk, type GoMapProps } from "@goserve/ui-components";
+import { InkButton, InkIcon, InkPinMap, pinLayout, pinPoint, sheetBodyAt, useInk, usePageSize, type GoMapProps } from "@goserve/ui-components";
 import { placeIsServed } from "@goserve/shared-utils";
 import { reverseAddress } from "../lib/geo";
 import { apiClient, liveMap } from "@goserve/api-client";
-import { HUB, addressText, boxOf, cardWords, confirmStep, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinStrips, serveAfterLookup, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
+import { HUB, addressText, boxOf, cardWords, confirmStep, currentPlace, detailsReason, distanceM, isPin, locLine, locWhy, lookAt, pinDigits, pinStrips, serveAfterLookup, type Looked, type Place, type Saved, type SavedAddress, type Strip } from "../lib/addresses";
 
 type Serve = liveMap.Serve;
 
@@ -174,6 +174,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
 }) {
   const { tokens } = useInk();
   const s = pinLayout(tokens);
+  const { height } = usePageSize();
   const found = (pick.words?.address ?? "").trim();
   const was = edit ? boxOf(edit, found) : { house: "", landmark: "" };
   const known = edit ? edit.label === "Home" || edit.label === "Office" : true;
@@ -191,7 +192,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
   const title = edit ? "Edit address" : "Address details";
   return (
     <View style={s.sheet as ViewStyle} accessibilityViewIsModal accessibilityLabel={title} testID="address-details-sheet">
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[s.sheetBody as ViewStyle, { paddingBottom: bottom + 16 }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[s.sheetBody as ViewStyle, sheetBodyAt(height), { paddingBottom: bottom + 16 }]}>
         <Text style={s.sheetH} accessibilityRole="header">{title}</Text>
         <View style={s.where as ViewStyle}>
           <InkIcon name="pin" size={22} color={tokens.color.mdPrimary} />
@@ -202,7 +203,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
           <Pressable style={s.change as ViewStyle} onPress={onChange} accessibilityRole="button" testID="details-change-btn"><Text style={s.changeText}>Change</Text></Pressable>
         </View>
         {needArea && <Field label="Area or street" autoFocus maxLength={200} value={d.area} onChangeText={(area) => set({ area })} testID="pd-area" />}
-        {needPin && <Field label="Pin code" mono keyboardType="number-pad" maxLength={6} placeholder="e.g. 123456" value={d.pinText} onChangeText={(t) => set({ pinText: t.trim() })} testID="pd-pin" />}
+        {needPin && <Field label="Pin code" mono keyboardType="number-pad" maxLength={6} placeholder="e.g. 123456" value={d.pinText} onChangeText={(t) => set({ pinText: pinDigits(t) })} testID="pd-pin" />}
         <Field label="House, street, colony, ward" autoFocus={!needArea} placeholder="e.g. Flat 4, Green Park" maxLength={120} value={d.house} onChangeText={(house) => set({ house })} testID="pd-house" />
         <Field label="Landmark (optional)" placeholder="e.g. near the park gate" maxLength={120} value={d.landmark} onChangeText={(landmark) => set({ landmark })} testID="pd-landmark" />
         {!recent && (
@@ -212,7 +213,7 @@ export function DetailsSheet({ pick, edit, recent, draft, onDraft, onChange, onS
           </View>
         )}
         {!recent && d.chip === "Other" && <Field label="Name this place" maxLength={30} value={d.custom} onChangeText={(custom) => set({ custom })} testID="pd-name" />}
-        {!!reason && <Text style={s.reason} accessibilityLiveRegion="polite">{reason}</Text>}
+        {/* N-42 (web CR-0043): no "what is missing" line; Save sleeps until it can work */}
         <InkButton label={edit ? "Save changes" : recent ? "Deliver here" : "Save address"} disabled={!!reason} onPress={save} testID="details-save-btn" />
       </ScrollView>
     </View>

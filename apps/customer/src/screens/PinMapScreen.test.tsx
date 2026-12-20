@@ -94,7 +94,8 @@ test("web's numbers: the card, the strips, the sheet and the bar", () => {
   assert.equal(s.warn.backgroundColor, ink("day").color.warmYellow);
   assert.equal(s.error.backgroundColor, ink("day").color.mdError);
   assert.deepEqual([s.sheetBody.gap, s.sheetBody.paddingTop, s.sheetBody.paddingHorizontal, s.sheet.borderTopLeftRadius], [16, 20, 16, 20]);
-  assert.deepEqual([s.field.gap, s.input.height, s.bar.height, s.reason.marginBottom], [6, 45.2, 44, 12]);
+  // N-42 (web CR-0041, daf7a671): the bar is 46 with its 1 dp edges inside, so Home, Office and Other are 44 each
+  assert.deepEqual([s.field.gap, s.input.height, s.bar.height, s.bar.borderWidth], [6, 45.2, 46, 1]);
   assert.equal(s.sheet.backgroundColor, ink("day").color.raised);
   assert.equal(s.barOn.backgroundColor, ink("day").color.limeSoft);
 });
@@ -108,13 +109,14 @@ test("Edit opens the filled details, with the kicker's row words", () => {
   assert.ok(h.includes("map-credit-on-map") && h.includes("© OpenStreetMap contributors"), "the credit on the map");
 });
 
-test("details, a new address: web's parts in web's order; the reason line only while Save sleeps", () => {
+test("details, a new address: web's parts in web's order; no \"what is missing\" line (N-42, CR-0043)", () => {
   const h = sheet();
-  const at = ["Address details", "Boring Road", "Change", "House, street, colony, ward", "Landmark (optional)", "Save as", "Home", "Office", "Other", "Add your house or flat number.", "Save address"].map((w) => h.indexOf(w));
+  const at = ["Address details", "Boring Road", "Change", "House, street, colony, ward", "Landmark (optional)", "Save as", "Home", "Office", "Other", "Save address"].map((w) => h.indexOf(w));
   assert.ok(at.every((n) => n >= 0), String(at));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
   for (const w of ["e.g. Flat 4, Green Park", "e.g. near the park gate"]) assert.ok(h.includes(w), w);
   for (const w of ["Area or street", "Pin code", "Name this place"]) assert.ok(!h.includes(w), `${w} is not asked when the pin gave it`);
+  assert.ok(!h.includes("Add your house or flat number.") && h.includes("disabled"), "no line; Save still sleeps");
 });
 
 test("details, the pin gave no words: the area and the pin code are asked first", () => {
@@ -219,4 +221,12 @@ test("details: the cursor waits in the first field to fill; the address takes up
   assert.equal((sheet().match(/autofocus/g) ?? []).length, 1);
   const long = sheet({ pick: { at: HUB, words: { address: "Boring Road, near the big park gate, Sri Krishna Puri, Patna, Bihar", pin: "800001" } } });
   assert.ok(long.includes("-webkit-line-clamp:2"));
+});
+
+// N-42 (web CR-0042, CR-0044, daf7a671): the pin code takes digits only, typed or pasted; under 600 tall the sheet tightens.
+test("details: pin code digits only; a short phone's sheet uses gap 12 and top 16", () => {
+  const { pinDigits } = require("../lib/addresses");
+  assert.deepEqual([pinDigits("80 00-01"), pinDigits("abc800001x"), pinDigits("")], ["800001", "800001", ""]);
+  const { sheetBodyAt } = require("@goserve/ui-components");
+  assert.deepEqual([sheetBodyAt(600), sheetBodyAt(568), sheetBodyAt(601), sheetBodyAt(0)], [{ gap: 12, paddingTop: 16 }, { gap: 12, paddingTop: 16 }, null, null]);
 });
