@@ -127,3 +127,24 @@ test("SignInSteps: a part email: Enter your full email, like name@example.com.",
   assert.equal(emailLine("asha@example.com", true), "");
   assert.ok(draw({ way: "email", start: { email: "asha@" } }).html.includes("Enter your email."), "on open the field was not left yet");
 });
+
+// Web 8028c403 (CR-0019, CR-0022): while the email or password is checked, Continue keeps its word with the bar; the field is read-only; the links rest.
+test("SignInSteps: checking the email or the password: Continue keeps its word, the bar, read-only field, links rest", () => {
+  const e = draw({ way: "email", start: { email: "asha@example.com", busy: "email" } });
+  assert.ok(!e.html.includes("Checking…") && e.html.includes(">Continue<") && e.html.includes('aria-label="Checking email"') && e.html.includes('data-testid="busy-bar"'));
+  assert.equal(e.input("signin-email").editable, false);
+  assert.equal(e.off("signin-other-ways"), true, "Other ways rests");
+  const p = draw({ way: "email", start: { step: "password", email: "asha@example.com", has: "password", busy: "password" } });
+  assert.ok(!p.html.includes("Checking…") && p.html.includes(">Continue<") && p.html.includes('aria-label="Signing in"') && p.html.includes('data-testid="busy-bar"'));
+  assert.equal(p.input("signin-password-input").editable, false);
+  assert.ok(p.off("signin-show") && p.off("signin-change-email"), "Show and Change email do not react");
+  assert.ok((p.html.match(/opacity:0\.5/g) ?? []).length >= 2, "Show and Change email at 50%");
+  const calm = draw({ way: "email", start: { step: "password", email: "asha@example.com", has: "password" } });
+  assert.ok(!calm.off("signin-show") && calm.input("signin-password-input").editable !== false);
+});
+
+// CR-0019: the phone's Back on any sign-in step goes back one step (the answer it waits for is dropped).
+test("SignInSteps backStep: Back goes back one step", () => {
+  const { backStep } = require("./SignInSteps");
+  assert.deepEqual(["mobile", "email", "code", "password"].map(backStep), ["ways", "ways", "mobile", "email"]);
+});

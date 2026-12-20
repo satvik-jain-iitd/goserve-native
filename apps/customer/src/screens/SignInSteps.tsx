@@ -4,8 +4,8 @@
 // keeps its room (rule 23), and the buttons at the slip's foot: Other ways to sign in, then the main one, last.
 // Owner rule over web: a tapped field's own border turns the brand colour (2 px), as web's (rule 15).
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, TextInput, Pressable, type TextStyle, type ViewStyle } from "react-native";
-import { InkButton, InkRest, InkWelcomeFrame, inkType, useInk, type InkTokens } from "@goserve/ui-components";
+import { BackHandler, View, Text, TextInput, Pressable, type TextStyle, type ViewStyle } from "react-native";
+import { InkButton, InkRest, InkWelcomeFrame, inkType, restStyle, useInk, type InkTokens } from "@goserve/ui-components";
 import { apiClient, liveAuth } from "@goserve/api-client";
 import { readSmsCode, stopSmsCode } from "@goserve/native-sms-code";
 
@@ -91,6 +91,8 @@ export const emailLine = (email1: string, left: boolean): string =>
   isEmail(email1) ? "" : email1 && left ? "Enter your full email, like name@example.com." : "Enter your email.";
 
 export type SignInStep = "mobile" | "code" | "email" | "password";
+/** Where Back goes from a step (web useBackCloses, CR-0019): the code to the number, the password to the email, the first step to the ways. */
+export const backStep = (step: SignInStep): SignInStep | "ways" => (step === "code" ? "mobile" : step === "password" ? "email" : "ways");
 /** What the steps wait for (web CR-0011, CR-0016, CR-0019, CR-0022): a code sent (Send code or Resend), a code checked, an email checked, a password checked. */
 export type SignInBusy = null | "send" | "verify" | "email" | "password";
 export interface SignInStepsProps {
@@ -141,11 +143,19 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     return () => clearInterval(t);
   }, [wait > 0]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // CR-0019 (web 8028c403): leaving a step drops the answer it waits for, so a late answer never opens the next step
   const back = () => {
     setError(null);
-    if (step === "code" || step === "password") { inFlight.current++; setBusy(null); setPassword(""); setShown(false); setStep(step === "code" ? "mobile" : "email"); }
-    else onWays();
+    inFlight.current++; setBusy(null);
+    const to = backStep(step);
+    if (to === "ways") return onWays();
+    setPassword(""); setShown(false); setStep(to);
   };
+  const backNow = useRef(back); backNow.current = back;
+  useEffect(() => {   // the phone's Back on any sign-in step goes back one step
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { backNow.current(); return true; });
+    return () => sub.remove();
+  }, []);
   const send = async () => {
     if (busyNow.current) return;   // a double tap sends one code
     const me = ++inFlight.current;
@@ -224,7 +234,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
             <InkRest on={busy === "send"}>{step === "mobile"
               ? box("phone", <TextInput testID="signin-phone" autoFocus accessibilityLabel="Mobile" style={s.input as TextStyle} keyboardType="number-pad" autoComplete="tel" placeholder="10 digit number" placeholderTextColor={tokens.color.textMuted}
                   value={phone} onChangeText={(t) => { setPhone(cleanPhone(t)); setError(null); }} onFocus={() => setFocus("phone")} onBlur={() => setFocus(null)} onSubmitEditing={go} returnKeyType="go" />)
-              : box("email", <TextInput testID="signin-email" autoFocus accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
+              : box("email", <TextInput testID="signin-email" autoFocus editable={busy !== "email"} accessibilityLabel="Email" style={s.input as TextStyle} keyboardType="email-address" autoComplete="username" autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={tokens.color.textMuted}
                   value={email} onChangeText={(t) => { setEmail(t); setError(null); }} onFocus={() => setFocus("email")} onBlur={() => { setFocus(null); if (email1) setLeft(true); }} onSubmitEditing={go} returnKeyType="next" />)}</InkRest>
           </View>
           {line(ok ? "" : step === "mobile" ? "Enter your 10 digit number." : emailLine(email1, left))}
@@ -232,7 +242,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
             {others}
             {step === "mobile"
               ? <InkButton label="Send code" busy={busy === "send"} busyLabel="Sending code" onPress={go} disabled={!ok || !!busy || error?.error === "too_many_sends"} testID="signin-send" />   /* CR-0011 */
-              : <InkButton label={busy ? "Checking…" : "Continue"} onPress={go} disabled={!ok || !!busy} testID="signin-email-continue" />}
+              : <InkButton label="Continue" busy={busy === "email"} busyLabel="Checking email" onPress={go} disabled={!ok || !!busy} testID="signin-email-continue" />   /* CR-0019 */}
           </View>
         </View>
       </InkWelcomeFrame>
@@ -241,6 +251,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
 
   if (step === "password") {
     const ok = password.length >= (has === "new" ? MIN_PW : 1);
+    const held = busy === "password";   // CR-0022: the password is checked: the field is read-only, Show and Change email rest
     return (
       <InkWelcomeFrame testID="signin-password">
         <View style={s.body as ViewStyle}>
@@ -249,17 +260,17 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           <View style={s.field as ViewStyle}>
             <Text style={s.label}>Password</Text>
             {box("password",
-              <TextInput testID="signin-password-input" autoFocus accessibilityLabel="Password" style={[s.input as TextStyle, { paddingRight: 64 }]} secureTextEntry={!shown} autoCapitalize="none" autoComplete={has === "new" ? "new-password" : "current-password"}
+              <TextInput testID="signin-password-input" autoFocus editable={busy !== "password"} accessibilityLabel="Password" style={[s.input as TextStyle, { paddingRight: 64 }]} secureTextEntry={!shown} autoCapitalize="none" autoComplete={has === "new" ? "new-password" : "current-password"}
                 value={password} onChangeText={(t) => { setPassword(t); setError(null); }} onFocus={() => setFocus("password")} onBlur={() => setFocus(null)} onSubmitEditing={() => { if (ok) void enter(); }} returnKeyType="go" />,
-              <Pressable style={s.show as ViewStyle} hitSlop={showHit} onPress={() => setShown((v) => !v)} accessibilityRole="button" testID="signin-show"><Text style={s.linkText}>{shown ? "Hide" : "Show"}</Text></Pressable>)}
+              <Pressable style={[s.show as ViewStyle, held && restStyle]} disabled={held} hitSlop={showHit} onPress={() => setShown((v) => !v)} accessibilityRole="button" testID="signin-show"><Text style={s.linkText}>{shown ? "Hide" : "Show"}</Text></Pressable>)}
           </View>
           <View style={s.codeRow as ViewStyle}>
-            <Pressable style={s.link as ViewStyle} hitSlop={linkHit} onPress={back} accessibilityRole="button" testID="signin-change-email"><Text style={s.linkText}>Change email</Text></Pressable>
+            <Pressable style={[s.link as ViewStyle, held && restStyle]} disabled={held} hitSlop={linkHit} onPress={back} accessibilityRole="button" testID="signin-change-email"><Text style={s.linkText}>Change email</Text></Pressable>
             {has === "new" ? <Text style={s.wait}>8 characters or more</Text> : null}
           </View>
           {line("")}
           <View style={s.foot as ViewStyle}>
-            <InkButton label={busy ? "Checking…" : "Continue"} onPress={() => void enter()} disabled={!ok || !!busy} testID="signin-password-continue" />
+            <InkButton label="Continue" busy={held} busyLabel="Signing in" onPress={() => void enter()} disabled={!ok || !!busy} testID="signin-password-continue" />   {/* CR-0022 */}
           </View>
         </View>
       </InkWelcomeFrame>
