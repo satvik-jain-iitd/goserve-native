@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from "react-native";
-import { FontFamilies, Radius } from "@goserve/design-system";
+import { FontFamilies, Palette, Radius } from "@goserve/design-system";
 
 export interface NoteBandProps {
   text: string;
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: Radius.xs, // 4px
-    backgroundColor: "#BA1A1A",
+    backgroundColor: Palette.errorFill, // CR-0026: the walnut fill, white words
     marginVertical: 6,
     width: "100%",
   },

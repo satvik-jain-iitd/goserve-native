@@ -75,7 +75,7 @@ test("StaffLanding: the slip head, the title, the words and the foot are web's",
   assert.deepEqual([l.headText.fontFamily, l.headText.fontSize, l.headText.lineHeight, l.headText.color, l.head.justifyContent, l.headGap.height], ["DMMono_400Regular", 12, 17.4, "#46524a", "space-between", 12]);
   assert.ok(Math.abs(208.47 + 17.39 + l.headGap.height - 237.86) < 0.01);
   assert.deepEqual([d.text.marginTop, d.text.fontFamily, d.text.fontSize, d.text.lineHeight, d.text.color, n.text.color], [28, "AnekLatin_400Regular", 16, 23.2, "#263528", "#e8ecf5"]);
-  assert.deepEqual([d.foot.marginTop, d.foot.gap, d.error.fontSize, d.error.color], ["auto", 12, 14, "#b3261e"]);
+  assert.deepEqual([d.foot.marginTop, d.foot.gap, d.error.fontSize, d.error.color], ["auto", 12, 14, "#7a3b20"]);
   const h = renderToStaticMarkup(React.createElement(StaffLanding, { kicker: "Kitchen app · tickets in, food out", app: "Kitchen", right: "Signed in", title: "Not kitchen staff yet", error: "Try again." },
     React.createElement(StaffText, null, "This account is not kitchen staff."), React.createElement(StaffFoot, null, React.createElement("i", null, "buttons"))));
   const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };

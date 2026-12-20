@@ -2,7 +2,6 @@ import assert from "node:assert";
 import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
-import { INK_WEB_COMMIT } from "./ink";
 import { inkFont, inkFontFiles, inkDisplaySizes, type InkFontKind } from "./inkFonts";
 import { FontFamilies } from "./typography";
 
@@ -13,7 +12,9 @@ const fontsDir = path.join(__dirname, "..", "assets", "fonts");
 const KIND: Record<string, InkFontKind> = { "Anek Latin": "body", "Bricolage Grotesque": "display", "DM Mono": "mono", "Caveat": "hand" };
 
 const checked = (): Record<string, string>[] => {
-  const file = path.join(root, "docs", "parity", "evidence", "fonts", INK_WEB_COMMIT.slice(0, 7), "font-check.csv");
+  // The fonts have their own web commit (inkFonts.ts names it); the colours may move on without them (N-03 took ink.ts to b4f22419).
+  const commit = /Source: web ([0-9a-f]{40})/.exec(fs.readFileSync(path.join(__dirname, "inkFonts.ts"), "utf8"))![1];
+  const file = path.join(root, "docs", "parity", "evidence", "fonts", commit.slice(0, 7), "font-check.csv");
   const lines = fs.readFileSync(file, "utf8").split("\n").filter((l) => l && !l.startsWith("#"));
   const head = lines[0].split(",");
   return lines.slice(1).map((l) => Object.fromEntries(l.split(",").map((v, i) => [head[i], v])));

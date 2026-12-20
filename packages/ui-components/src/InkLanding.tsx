@@ -122,7 +122,8 @@ export const landingLayout = ({ theme, color, size, shadow }: InkTokens) =>
     button: { height: size.tapBig, borderRadius: size.radiusS, flexDirection: "row", alignItems: "center", justifyContent: "center" },
     primary: { backgroundColor: color.mdPrimary },
     ghost: { borderWidth: 1, borderColor: color.mdOutline },   // web: 1 px of --md-outline, words in --md-primary
-    danger: { backgroundColor: color.mdError },
+    // CR-0026 (web b4f22419): the walnut fill in both looks, white words; in Night a 1.5 light walnut edge inside (a border sits inside)
+    danger: { backgroundColor: color.mdErrorFill, borderWidth: theme === "night" ? 1.5 : 0, borderColor: color.error },
     ghostDanger: { borderWidth: 1, borderColor: color.mdError },
     disabled: { backgroundColor: color.disabledBg, ...offEdge({ theme, color }) },
     label: { ...inkType("body", 600, 18, 26.1), textAlign: "center" },

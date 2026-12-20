@@ -22,7 +22,7 @@ const alpha = (hex: string, a: number): string => {
 };
 
 /** Web's numbers for the pin map (ui.css 752-797, 997). Everything is in dp = CSS px. */
-export const pinLayout = ({ color, size, shadow }: InkTokens) => {
+export const pinLayout = ({ theme, color, size, shadow }: InkTokens) => {
   const eg = mixColor(color.textMuted, color.mdSurface, 0.65);   // .ui-eg's placeholder words (the lines are the outline colour, CR-0010)
   const float = [{ offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: 0, color: "rgba(38, 53, 40, 0.12)" }];
   return {
@@ -54,7 +54,7 @@ export const pinLayout = ({ color, size, shadow }: InkTokens) => {
     strip: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: 6, overflow: "hidden", ...inkType("body", 400, 14, 18.9) },
     ready: { backgroundColor: color.limeSoft, color: color.mdOnTertiary },
     warn: { backgroundColor: color.warmYellow, color: color.mdOnTertiary },
-    error: { backgroundColor: color.mdError, color: color.mdOnError },
+    error: { backgroundColor: color.mdErrorFill, color: color.mdOnError, borderWidth: theme === "night" ? 1.5 : 0, borderColor: color.error },   // CR-0026
     credit: { ...inkType("mono", 400, 11, 15.95), color: color.textMuted },
     // .ui-pinmap-credit.on-map (web story 2029, d7bd130): on the details step the credit sits on the map just above the sheet,
     // 16 from the left, on its own paper (2 / 6 inside, corners s). On Android it stands above Google's logo, which must stay seen.

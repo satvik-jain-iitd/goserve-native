@@ -224,3 +224,10 @@ test("W9: watch mode draws nothing: the bill has no later card", () => {
   const screen = src.slice(src.indexOf("export const BillScreen"));
   assert.ok(!/later=/.test(screen), "BillScreen passes no later prop");
 });
+
+test("N-07 part (CR-0024): the bill's list sits in the shared scroll cue, which ends on the foot; nothing shows before it is measured", () => {
+  const h = view();
+  const cue = h.indexOf('data-testid="bill-cue"'), slip = h.indexOf('data-testid="bill-slip"'), foot = h.indexOf('data-testid="bill-place"');
+  assert.ok(cue >= 0 && cue < slip && slip < foot, "the list is inside the cue, the foot after it");
+  assert.doesNotMatch(h, /See below/);
+});

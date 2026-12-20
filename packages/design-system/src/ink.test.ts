@@ -73,3 +73,38 @@ test("ink: one call gives the tokens of a theme", () => {
   assert.strictEqual(t.shadow, inkShadow.night);
   assert.strictEqual(t.size.gutter, 20);
 });
+
+// CR-0026 (web b4f22419): walnut brown in place of the error red. The numbers are the ones web's commit names.
+const lum = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (x: string, y: string): number => { const [a, b] = [lum(x), lum(y)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
+
+test("ink: CR-0026 walnut, error in Day and Night, a fill with white words, and the Night edge", () => {
+  const d = inkColor.day, n = inkColor.night;
+  assert.deepStrictEqual([d.error, n.error, d.mdErrorFill, n.mdErrorFill, d.mdOnError, n.mdOnError], ["#7a3b20", "#e8a98a", "#7a3b20", "#7a3b20", "#ffffff", "#ffffff"]);
+  assert.strictEqual(contrast(d.mdError, d.mdBackground).toFixed(2), "6.72");     // the error line on the Day page
+  assert.strictEqual(contrast(n.mdError, n.mdBackground).toFixed(2), "9.34");     // light walnut on the Night page
+  assert.strictEqual(contrast(d.mdOnError, d.mdErrorFill).toFixed(2), "8.49");    // white words on the fill, both looks
+  assert.strictEqual(contrast(n.mdOnError, n.mdErrorFill).toFixed(2), "8.49");
+  assert.strictEqual(contrast(n.error, n.raised).toFixed(2), "7.41");             // the Night edge against the sheet
+  assert.deepStrictEqual(inkShadow.night.errorFillEdge, [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1.5, color: "#e8a98a", inset: true }]);
+  assert.notStrictEqual(d.nonveg, d.error, "the non-veg mark keeps its own colour");
+});
+
+test("ink: CR-0026, no old error red is typed anywhere in apps or packages", () => {
+  const bad = /#(BA1A1A|B42318|B3261E|FF8A80)\b/i;
+  const hits: string[] = [];
+  const walk = (dir: string): void => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(ts|tsx|js|json)$/.test(e.name) && bad.test(fs.readFileSync(p, "utf8"))) hits.push(path.relative(root, p));
+    }
+  };
+  walk(path.join(root, "apps"));
+  walk(path.join(root, "packages"));
+  assert.deepStrictEqual(hits.filter((h) => !h.endsWith("ink.test.ts")), []);
+});

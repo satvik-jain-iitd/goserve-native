@@ -24,6 +24,8 @@ export interface ColorTokens {
   readonly veg: string;
   readonly nonveg: string;
   readonly error: string;
+  /** CR-0026: a fill that warns (danger button, note band, fail badge); white words on it in both looks. */
+  readonly errorFill: string;
   readonly paper: string;
   readonly zigzag: string;
   // Status Colors (WCAG compliant)
@@ -66,7 +68,8 @@ const themeDay: ColorTokens = {
   earthLight: "#C17D46",
   veg: "#2E7D32",            // Authentic Indian vegetarian green
   nonveg: "#8E1B1B",         // Indian non-veg crimson brown
-  error: "#B3261E",
+  error: "#7A3B20",          // CR-0026 walnut (web b4f22419)
+  errorFill: "#7A3B20",      // a fill that warns, white words
   paper: "#FFFFFF",
   zigzag: "#BFCFB4",
   statusPlaced: "#4B5563",
@@ -108,7 +111,8 @@ const themeNight: ColorTokens = {
   earthLight: "#D9A06A",
   veg: "#58B35C",
   nonveg: "#FF6B66",
-  error: "#FF8A80",
+  error: "#E8A98A",          // CR-0026 light walnut
+  errorFill: "#7A3B20",
   paper: "#141C2E",
   zigzag: "#4B5F8A",
   statusPlaced: "#9CA3AF",

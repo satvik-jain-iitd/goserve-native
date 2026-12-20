@@ -57,7 +57,7 @@ export const GoButton: React.FC<GoButtonProps> = ({
         : variant === "ghost"
         ? { backgroundColor: "transparent" }
         : variant === "danger"
-        ? { backgroundColor: Palette.error }
+        ? { backgroundColor: Palette.errorFill }
         : { backgroundColor: Palette.deepGreen };
 
     return {

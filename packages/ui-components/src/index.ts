@@ -30,3 +30,5 @@ export * from "./InkSlip";
 export * from "./InkForm";
 export * from "./GoMap";
 export * from "./InkPinMap";
+export * from "./ScrollCue";
+export * from "./scrollEdges";
