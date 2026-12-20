@@ -27,7 +27,7 @@ import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
 import { HUB, NEAR_M, currentPlace, hasPoint, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
-import { addressOf, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
+import { addressOf, backFromSearch, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
@@ -214,7 +214,7 @@ const CustomerAppContent: React.FC = () => {
   // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
   const [saved, setSaved] = useState<SavedAddress[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(kept?.id ?? null);
-  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
+  const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress; fromAsk?: boolean } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
   const [finding, setFinding] = useState(false);
   const [here, setHere] = useState<Spot | null>(null);   // story 1608: the phone's last found place; the saved row it is at carries "here"
@@ -504,7 +504,7 @@ const CustomerAppContent: React.FC = () => {
           near={NEAR_M /* ponytail: web reads the setting address_near_m from the server; native keeps its start value until the backend is wired */}
           why={why}
           finding={finding}
-          onBack={pinMap || pin ? () => setShowDeliverTo(false) : undefined}
+          onBack={pinMap || pin ? () => { setShowDeliverTo(false); setPinMap(backFromSearch(pinMap)); } : undefined}   // N-39 (CR-0037): opened by the location step's search, Back returns there
           onSelect={(id) => pickRow({ id })}
           onUseLocation={() => { void find().then((at) => { if (at) { setShowDeliverTo(false); setPinMap({ center: at }); } }); }}
           onAddNew={() => { setShowDeliverTo(false); setPinMap({ center: pinMap?.center ?? mapStart() }); }}
@@ -524,7 +524,7 @@ const CustomerAppContent: React.FC = () => {
         <InkStatusBar />
         <AreaScreen
           onMap={(at) => setPinMap({ center: at })}
-          onSearch={() => { setPinMap({ center: HUB }); setShowDeliverTo(true); }}
+          onSearch={() => { setPinMap({ center: HUB, fromAsk: true }); setShowDeliverTo(true); }}
           error={settingUp ? null : areaReadError}
           busy={areaReading}
           onRetry={() => void readKitchen(true).then((ok) => { if (ok) { setOnboardingStep("done"); setCurrentScreen("home"); } })}

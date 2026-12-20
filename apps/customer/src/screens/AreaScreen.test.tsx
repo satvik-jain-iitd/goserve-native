@@ -101,3 +101,10 @@ test("areaFinding: the words before and after 4 s; the rider goes under 700 only
   assert.equal(areaFinding(true, 701).laneShown, true);
   assert.equal(areaFinding(false, 600).laneShown, true);
 });
+
+// N-39 (web CR-0035, daf7a671 ui.css): the pin is left out next to the reason box under 800 tall (was 730).
+test("areaPinShown: the pin goes with a line at 800 or less; it stays with no line, while finding, or above 800", () => {
+  const { areaPinShown } = require("./AreaScreen");
+  assert.deepEqual([areaPinShown(true, false, 800), areaPinShown(true, false, 780), areaPinShown(true, false, 801)], [false, false, true]);
+  assert.deepEqual([areaPinShown(false, false, 600), areaPinShown(true, true, 600)], [true, true]);
+});

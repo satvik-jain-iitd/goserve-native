@@ -86,3 +86,12 @@ test("startOf: a kept place skips the setup and gives its pin; with none the ste
   assert.deepEqual(startOf(null, "welcome"), { step: "welcome", pin: null });
   assert.deepEqual(startOf(null, "pin_map"), { step: "pin_map", pin: null });
 });
+
+// N-39 (web CR-0037, daf7a671 App.tsx onBack): Back from the search opened on the location step returns to that step.
+test("backFromSearch: a map opened by the location step's search closes; any other map stays", () => {
+  const { backFromSearch } = require("./place");
+  const at = { lat: 25.6, lng: 85.1 };
+  assert.equal(backFromSearch({ center: at, fromAsk: true }), null);
+  assert.deepEqual(backFromSearch({ center: at }), { center: at });
+  assert.equal(backFromSearch(null), null);
+});

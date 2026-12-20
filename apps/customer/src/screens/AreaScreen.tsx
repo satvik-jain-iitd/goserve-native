@@ -59,6 +59,9 @@ export const areaLane = (height: number, slipHeight: number, onAsk: boolean) => 
  * N-38 (web CR-0034, daf7a671): finding the kitchen that does not answer in 4 s says so, with a line and Try again; the read
  * keeps running. Under 700 tall the rider is left out while it says so, so the line and the road never meet.
  */
+/** Web: under the note on a short phone the pin goes. N-39 (CR-0035, daf7a671): 800 tall or less (was 730). */
+export const areaPinShown = (line: boolean, finding: boolean, height: number) => !(line && !finding && (height > 0 ? height : 915) <= 800);
+
 export const STALL_MS = 4000;
 export const areaFinding = (stalled: boolean, height: number) => ({
   why: `Your address is saved.\n${stalled ? "This is taking longer than usual." : "The menu opens in a moment."}`,
@@ -130,7 +133,7 @@ export const AreaScreen: React.FC<AreaScreenProps> = ({ error = null, busy = fal
     }
   }
   const act = { search: onSearch, locate: () => void useLocation(), retry: () => onRetry?.() };
-  const heroShown = !(ask.line && !finding && height <= 730);   // web: under the note on a short phone the pin goes
+  const heroShown = areaPinShown(!!ask.line, !!finding, height);
 
   return (
     <InkLanding title={finding ? "Finding your kitchen" : "Where does the food go?"} label="Your address" hero testID={testID}>
