@@ -11,7 +11,7 @@ import { formatRupees } from "@goserve/shared-utils";
 import { calculateCartPricing } from "@goserve/validation";
 import { apiClient, liveAuth, liveBrain, liveOrder, quoteToPricing, type LiveQuote } from "@goserve/api-client";
 import { generateUUID } from "@goserve/shared-utils";
-import { appStore, InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
+import { appStore, InkButton, InkChangeRow, InkField, InkHead, InkIcon, InkInput, InkPayRow, InkPending, InkSlip, InkSlipLine, InkSlipRule, InkSmallButton, ScrollCue, formLayout, inkType, sheetFoot, slipLayout, useInk, type InkTokens } from "@goserve/ui-components";
 import { LaterSlotCard } from "../brain/LaterSlotCard";
 import { nudgeWatch, type NudgeWatchInput } from "../brain/nudgeWatch";
 import { useCart } from "../state/CartContext";
@@ -175,7 +175,9 @@ export const BillView: React.FC<BillViewProps> = ({
   return (
     <View style={s.screen as ViewStyle} testID={testID}>
       <InkHead title="Your bill" onBack={onBack} backLabel="Back to menu" chevron under={under} testID="bill-head" />
-      <ScrollView contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {/* CR-0024: the shared scroll cue; the list ends on the foot (or the no-price line), both the page colour */}
+      <ScrollCue testID="bill-cue">{(cue) => (
+      <ScrollView {...cue} contentContainerStyle={{ paddingBottom: 8 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <InkSlip head={head} label={empty ? "Empty bill" : "Items"} testID="bill-slip">
           {empty ? (
             <View style={s.empty as ViewStyle}>
@@ -263,6 +265,7 @@ export const BillView: React.FC<BillViewProps> = ({
         )}
         {later && <LaterSlotCard {...later} />}
       </ScrollView>
+      )}</ScrollCue>
       {!empty && (
         <>
         {noPrice && (
