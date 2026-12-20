@@ -219,3 +219,15 @@ test("bubble ask: the two buttons stack full width, Not now above Open the setti
   assert.equal(buttons.length, 2);
   buttons.forEach((b) => assert.ok(!/flex:1|min-width:0/.test(b), "each button fills the width, not a half"));
 });
+
+test("N-10 (CR-0024): every rider list sits in the shared scroll cue; nothing shows before it is measured", () => {
+  const job = order("A1", "out_for_delivery");
+  const pages = {
+    "job-cue": [html([order("R1", "ready_for_pickup")]), html([job]), html([job], { initialView: { collectId: "A1" } }), html([order("D1", "delivered", { actualDeliveryTime: ago(1) })], { initialView: { doneId: "D1" } })],
+    "today-cue": [html([], { initialTab: "today" })],
+    "me-cue": [html([], { initialTab: "me" })],
+  };
+  for (const [id, hs] of Object.entries(pages)) for (const h of hs) { assert.match(h, new RegExp(`data-testid="${id}"`), id); assert.doesNotMatch(h, /See below/); }
+  const src = require("fs").readFileSync(require.resolve("./RiderScreen"), "utf8") as string;
+  assert.match(src, /testID="past-cue"/, "Pichhle din too");
+});

@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking, Image, BackHandler, Platform, AppState, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  InkButton, InkIcon, InkSheet, InkSheetHead, InkSlip, InkSlipRule, InkStatusBar, InkSwitch, InkTabs, appStore, inkType, pageTop, sheetLayout, slipLayout, useInk,
+  InkButton, InkIcon, InkSheet, InkSheetHead, InkSlip, InkSlipRule, InkStatusBar, InkSwitch, InkTabs, ScrollCue, appStore, inkType, pageTop, sheetLayout, slipLayout, useInk,
   type InkTab, type InkTokens,
 } from "@goserve/ui-components";
 import { Order, OrderStatus } from "@goserve/domain-models";
@@ -396,6 +396,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
   const total$ = (label: string, amount: string, id?: string) => (
     <View style={slipL.total as ViewStyle}><Text style={[slipL.totalWord, { flexShrink: 1 }]}>{label}</Text><Text style={slipL.totalFigure} testID={id}>{amount}</Text></View>
   );
+  // CR-0024: the scroll cue on every list; nothing under an open sheet. A job list meets its foot (the page colour), Today and Me the tabs.
+  const sheetOn = !!doorAsk || bubbleAsk || !!refuse || moneyOpen || moneyCode || !!door || (!!placeNotice && placeAsk);
   const bottom = (children: React.ReactNode) => <View style={[L.bottom, footPad]}>{children}</View>;
   const next = (words: string) => <Text accessibilityRole="summary" style={L.next}>{words}</Text>;
   const linkBtn = (words: string, onPress: () => void, o: { style?: object; text?: object; off?: boolean; testID?: string } = {}) => (
@@ -427,7 +429,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       // ponytail: web's "Checking how this customer can pay…" and "We could not check how to collect. Try again." are not shown; nothing is read from a server here.
       return (
         <>
-          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+          <ScrollCue testID="job-cue" off={sheetOn}>{(cue) => (
+          <ScrollView {...cue} style={L.grow} contentContainerStyle={L.scroll}>
             <InkSlip flat label={`Collect payment ${orderNo(collecting)}`} head="Collect payment" headRight={collecting.customerName || "The customer"}>
               {total$("To collect", amount, "collect-total")}
               {upi && <View style={L.qr}><Image source={{ uri: qrShown! }} style={L.qrImage} accessibilityLabel="UPI QR to scan" onError={() => setBrokenQr(qrUrl)} /></View>}
@@ -436,6 +439,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
               {!changing && linkBtn("Money not collected?", () => setMoneyOpen(true), { testID: "money-not-collected" })}
             </InkSlip>
           </ScrollView>
+          )}</ScrollCue>
           {bottom(
             <View style={L.pair}>
               {methods.includes("cash") && <InkButton label="Took cash" onPress={() => pick("cash")} disabled={busy} style={L.half} testID="took-cash" />}
@@ -447,7 +451,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
     }
     if (done) return (   // R7; boards DV1 and DV2: the customer's name only, Change, the cash he holds, and a true next step
       <>
-        <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+        <ScrollCue testID="job-cue" off={sheetOn}>{(cue) => (
+        <ScrollView {...cue} style={L.grow} contentContainerStyle={L.scroll}>
           <InkSlip flat label={`Order ${orderNo(done)}`} head={done.customerName || "Customer"}>
             <View style={L.stampRow}><View style={L.stamp}><Text style={L.stampText}>Delivered</Text></View></View>
             <Text style={L.clock}>At the door <Text style={L.clockB}>{hhmm(deliveredAt(done))}</Text></Text>
@@ -458,6 +463,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
           </InkSlip>
           {foot(`Cash aapke paas ${money(cash)}`)}
         </ScrollView>
+        )}</ScrollCue>
         {bottom(
           <>
             {!job && next("Koi order nahin · kitchen par lautein")}
@@ -474,7 +480,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
         const left = trip.filter((o) => !ticked.has(o.id)).length;
         return (
           <>
-            <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+            <ScrollCue testID="job-cue" off={sheetOn}>{(cue) => (
+            <ScrollView {...cue} style={L.grow} contentContainerStyle={L.scroll}>
               <InkSlip flat label="Pick up, this trip">
                 <Text style={L.kicker}>This trip · {trip.length} packets</Text>
                 {trip.map(tickRow)}
@@ -483,6 +490,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
               </InkSlip>
               {waiting(jobs.length - trip.length)}
             </ScrollView>
+            )}</ScrollCue>
             {bottom(
               <>
                 {left > 0 && next(`${left} packet baaki · thaile me rakh kar tick karein`)}
@@ -494,7 +502,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       }
       return (   // board RP3: one order alone
         <>
-          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+          <ScrollCue testID="job-cue" off={sheetOn}>{(cue) => (
+          <ScrollView {...cue} style={L.grow} contentContainerStyle={L.scroll}>
             <InkSlip flat label={`Pick up order ${orderNo(job)}`}>
               <View style={L.pick}>
                 <Text style={L.kicker}>Order number</Text>
@@ -514,6 +523,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
             )}
             {waiting(jobs.length - 1)}
           </ScrollView>
+          )}</ScrollCue>
           {bottom(pickupCode
             ? next("Tell this code to the kitchen.\nThe order goes On the way by itself.")
             : <InkButton label="Picked up" accessibilityLabel={`Picked up ${orderNo(job)}`} onPress={() => void pickUp(job)} disabled={busyId === job.id} testID="picked-up" />)}
@@ -527,7 +537,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       const online = paidOnline(job);
       return (
         <>
-          <ScrollView style={L.grow} contentContainerStyle={L.scroll}>
+          <ScrollCue testID="job-cue" off={sheetOn}>{(cue) => (
+          <ScrollView {...cue} style={L.grow} contentContainerStyle={L.scroll}>
             <InkSlip flat label={`Order ${orderNo(job)}`}>
               <View style={L.who}>
                 <View style={L.deliver}>
@@ -564,6 +575,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
             )}
             {waiting(jobs.length - 1)}
           </ScrollView>
+          )}</ScrollCue>
           {bottom(
             <>
               {d.step === 1 && (
@@ -640,7 +652,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
         <Text style={L.h1} numberOfLines={1} accessibilityRole="header">{openDay ? dayName(openDay.date) : "Pichhle din"}</Text>
         {openDay ? <Text style={L.meta12}>{openDay.orders.length} delivered</Text> : null}
       </View>
-      <ScrollView style={L.grow} contentContainerStyle={L.today}>
+      <ScrollCue testID="past-cue" meets={tokens.color.mdSurface} off={sheetOn}>{(cue) => (
+      <ScrollView {...cue} style={L.grow} contentContainerStyle={L.today}>
         {!openDay && pastDays === "fail" && (
           <Text accessibilityRole="alert" style={[L.errorNote, L.errorInPage]}>Could not load the past days. <Text style={L.retry} onPress={onRetryPastDays} accessibilityRole="link">Try again</Text></Text>
         )}
@@ -676,6 +689,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
           </>
         )}
       </ScrollView>
+      )}</ScrollCue>
       <InkTabs current={tab} onPick={(t) => { setPast(null); setTab(t); }} tabs={tabs} />
     </View>
   );
@@ -702,7 +716,8 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
       {tab === "job" && jobView()}
 
       {tab === "today" && (
-        <ScrollView style={L.grow} contentContainerStyle={L.today}>
+        <ScrollCue testID="today-cue" meets={tokens.color.mdSurface} off={sheetOn}>{(cue) => (
+        <ScrollView {...cue} style={L.grow} contentContainerStyle={L.today}>
           {/* ponytail: web's "Purana cash baaki", "Aaj ka incentive", "Handed over" and "Pichhle din" rows are not shown; the mock client has no hand-over stamp, no incentive rate and no past days (web hides them too when their numbers are 0 or off). */}
           {older.rupees > 0 && older.from && (   // board PD1: on top, only while cash is due
             <View style={[L.row, L.rowTall]} testID="older-cash">
@@ -741,10 +756,12 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
           ))}
           {pastDays !== 0 && row("Pichhle din", () => setPast("list"), "past-days")}
         </ScrollView>
+        )}</ScrollCue>
       )}
 
       {tab === "me" && (   // board MC1: rows only; going online or offline lives on the Delivery tab
-        <ScrollView style={L.grow} contentContainerStyle={L.today}>
+        <ScrollCue testID="me-cue" meets={tokens.color.mdSurface} off={sheetOn}>{(cue) => (
+        <ScrollView {...cue} style={L.grow} contentContainerStyle={L.today}>
           <View style={L.row}><Text style={L.rowText}>Phone</Text><Text style={L.rowSub}>{gate?.phone || "Not saved yet"}</Text></View>
           {Platform.OS === "android" && (   // board "Me, the bubble setting": on, off in Android's list, or a phone that cannot have it
             <View style={L.row} testID="bubble-row">
@@ -770,6 +787,7 @@ export const RiderScreen: React.FC<RiderScreenProps> = ({
           {row("Send feedback", onFeedback)}
           {gate && row("Sign out", gate.signOut, "sign-out")}
         </ScrollView>
+        )}</ScrollCue>
       )}
 
       <InkTabs current={tab} onPick={setTab} tabs={tabs} />
