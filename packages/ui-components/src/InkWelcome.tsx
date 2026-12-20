@@ -82,7 +82,7 @@ export interface InkWelcomeProps {
 }
 
 /** Web's WelcomeFrame (OtpSheet.tsx): the logo, the kicker and the one paper slip. The sign-in steps put their own body in it. */
-export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactNode; testID?: string }> = ({ kicker = "Hot meals from our kitchen for you in 20 mins", children, testID }) => {
+export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactNode; testID?: string }> = ({ kicker = "Hot meals from a kitchen near you", children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();
   const frame = landingFrame(width, height);
@@ -97,7 +97,7 @@ export const InkWelcomeFrame: React.FC<{ kicker?: string; children: React.ReactN
   );
 };
 
-export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from our kitchen for you in 20 mins", title, sub, art, error, children, testID }) => {
+export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from a kitchen near you", title, sub, art, error, children, testID }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = usePageSize();   // the page between the phone's bars, as web's rules mean it
   const frame = landingFrame(width, height);

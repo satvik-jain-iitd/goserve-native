@@ -46,7 +46,7 @@ test("AlertsAskScreen: web's words in web's order", () => {
   const React = require("react");
   const h: string = renderToStaticMarkup(React.createElement(AlertsAskScreen, { onTurnOn: () => {}, onNotNow: () => {} }));
   const at = (x: string) => { const i = h.indexOf(x); assert.ok(i >= 0, `missing: ${x}`); return i; };
-  const order = [at("Hot meals from our kitchen for you in 20 mins"), at("Get order alerts"), at("We tell you when your food leaves the kitchen and when it is at your door."),
+  const order = [at("Hot meals from a kitchen near you"), at("Get order alerts"), at("We tell you when your food leaves the kitchen and when it is at your door."),
     at('data-testid="alerts-bell"'), at("GOSERVE · now"), at("Your thali is at the door"), at("You can turn this on later in You."),
     at("I&#x27;ll check the app myself"), at("Turn on alerts")];
   assert.deepStrictEqual(order, [...order].sort((a, b) => a - b), "the parts are not in web's order");

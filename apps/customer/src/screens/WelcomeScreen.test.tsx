@@ -55,11 +55,11 @@ test("WelcomeScreen: a failed sign-in shows its line", () => {
 // Parity pass 1 (docs/parity, state "welcome" at web 62d2cf4, measured at 412 x 915).
 test("WelcomeScreen: web's words, web's order, web's fonts, and nothing from the network", () => {
   const h = html();
-  assert.ok(h.includes("Hot meals from our kitchen for you in 20 mins"), "web's own words, to the letter");
+  assert.ok(h.includes("Hot meals from a kitchen near you"), "the owner's kicker (note 3, 20 Dec): no minutes promise");
   assert.ok(!h.includes("githubusercontent"), "the logo is inside the app, not fetched from the internet");
   const at = (needle: string) => { const i = h.indexOf(needle); assert.ok(i >= 0, `missing: ${needle}`); return i; };
   // On web the thali sits inside the slip, between the two lines of words and the terms.
-  const order = [at('data-testid="welcome-logo"'), at("Hot meals from our kitchen"), at('data-testid="welcome-slip"'), at("Sign in to start"),
+  const order = [at('data-testid="welcome-logo"'), at("Hot meals from a kitchen near you"), at('data-testid="welcome-slip"'), at("Sign in to start"),
     at("Then: order alerts and your address."), at('data-testid="welcome-thali"'), at("By continuing you agree to our"), at("Continue with Google")];
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "the parts are not in web's order");
 });
@@ -95,3 +95,13 @@ test("WelcomeScreen: every size, font and colour is web's measured one, in Day a
   assert.equal(day.slip.boxShadow.length, 2, "web's slip shadow has two layers");
 });
 
+
+// N-13 (owner note 3, 20 Dec): the kicker is a promise we may not keep; no "in 20 mins" (or any minutes) is left in it.
+test("N-13: no screen of the customer app promises \"in 20 mins\"", () => {
+  const fs = require("fs"), path = require("path");
+  const roots = [path.join(__dirname, ".."), path.join(__dirname, "..", "..", "..", "..", "packages", "ui-components", "src")];
+  const hits: string[] = [];
+  const walk = (d: string) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && /in 20 mins?/.test(fs.readFileSync(p, "utf8"))) hits.push(p); } };
+  roots.forEach(walk);
+  assert.deepEqual(hits, []);
+});
