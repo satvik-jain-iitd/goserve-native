@@ -2,7 +2,7 @@
 // sign-in and the kitchen's and rider's: logo, kicker, one tall slip with a title, a line, a picture in the middle, the Terms
 // line and the buttons. Moved here from the customer's WelcomeScreen (parity pass 2) so the staff apps share every pixel.
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Linking, Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { InkBadge, InkLogo, inkType, landingFrame, usePageSize } from "./InkLanding";
@@ -29,6 +29,30 @@ export const welcomeKicker = (width: number) => {
   const w = width > 0 ? width : 412;   // a width not known yet is taken as a normal phone
   const fontSize = w <= 354 ? 10 : w <= 389 ? 7 / 0.6 : Math.min(12, Math.max(10, (w - 40) * 0.0344));
   return { fontSize, lineHeight: fontSize * 1.45, letterSpacing: w <= 389 ? 0 : fontSize * 0.04 };
+};
+
+/** Web's Terms and Privacy pages (origin/main app/public/terms, privacy) on web's live host (twa-manifest host). Owner D7, 20 Dec. */
+export const WEB_PAGES = { terms: "https://goserve-app.pages.dev/terms/", privacy: "https://goserve-app.pages.dev/privacy/" } as const;
+/** Web 4cc3a72b (CR-0006): each link gets a 48 x 48 area centred on its word: 18.2 + 2 x 15 high; the words are 32 or more
+ *  wide, so 8 a side. The area ends 1 above the first button (the line sits 16 over it). */
+export const termsHit = { top: 15, bottom: 15, left: 8, right: 8 } as const;
+
+/** The Terms line: the words flow as one centred line; Terms and Privacy open web's pages (owner D7). */
+const TermsLine: React.FC<{ s: ReturnType<typeof welcomeLayout> }> = ({ s }) => {
+  const words = { ...s.terms, marginBottom: 0 } as TextStyle;
+  const link = (key: keyof typeof WEB_PAGES, label: string) => (
+    <Pressable testID={`welcome-${key}`} accessibilityRole="link" accessibilityLabel={label} hitSlop={termsHit} onPress={() => void Linking.openURL(WEB_PAGES[key]).catch(() => {})}>
+      <Text style={[words, s.link]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginBottom: s.terms.marginBottom }}>
+      <Text style={words}>By continuing you agree to our </Text>
+      {link("terms", "Terms")}
+      <Text style={words}> and </Text>
+      {link("privacy", "Privacy")}
+    </View>
+  );
 };
 
 /** The screen's styles as plain numbers, so a test can hold them against web's measured values. */
@@ -143,9 +167,7 @@ export const InkWelcome: React.FC<InkWelcomeProps> = ({ kicker = "Hot meals from
         ) : null}
         <View style={s.foot}>
           {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-          <Text style={s.terms}>
-            By continuing you agree to our <Text style={s.link}>Terms</Text> and <Text style={s.link}>Privacy</Text>
-          </Text>
+          <TermsLine s={s} />
           {children}
         </View>
       </View>

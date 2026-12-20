@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useClosedWords } from "./lib/closedTick";
-import { AppState, View, StyleSheet, Platform } from "react-native";
+import { AppState, Linking, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
+import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, WEB_PAGES, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
@@ -612,8 +612,8 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
             onContinueWithGoogle={() => void continueWithGoogle()}
             onSignOut={() => void forgetMe() /* S22b: web SignIn Sign out (forgetNative, signOutHere); mock builds never show it */}
             onFeedback={() => setShowFeedbackModal(true)}
-            onPrivacy={() => {} /* ponytail: the /privacy/ page is not linked in native */}
-            onTerms={() => {} /* ponytail: the /terms/ page is not linked in native */}
+            onPrivacy={() => void Linking.openURL(WEB_PAGES.privacy).catch(() => {}) /* owner D7: web's pages */}
+            onTerms={() => void Linking.openURL(WEB_PAGES.terms).catch(() => {})}
             privacy={consentLines && {
               items: NOTICE.items, optional: OPTIONAL, on: { ...consentOn(consentLines), ...turned },
               // a turn shows at once and saves; a failed save turns the switch back (the part has no error line)
