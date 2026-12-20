@@ -148,3 +148,14 @@ test("SignInSteps backStep: Back goes back one step", () => {
   const { backStep } = require("./SignInSteps");
   assert.deepEqual(["mobile", "email", "code", "password"].map(backStep), ["ways", "ways", "mobile", "email"]);
 });
+
+// Web 8028c403 (CR-0023): the password step has "Other ways to sign in" above Continue; it goes to the welcome and keeps the email.
+test("SignInSteps: the password step's Other ways, above Continue, goes to the ways with the email kept", () => {
+  let kept: string | undefined;
+  const p = draw({ way: "email", onWays: (e?: string) => { kept = e; }, start: { step: "password", email: "Asha@Example.com", has: "password" } });
+  const order = p.order();
+  assert.ok(order.includes("signin-other-ways") && order.indexOf("signin-other-ways") < order.indexOf("signin-password-continue"));
+  p.press("signin-other-ways");
+  assert.equal(kept, "Asha@Example.com");
+  assert.ok(draw({ way: "email", keptEmail: "asha@example.com" }).html.includes('value="asha@example.com"'), "Continue with email opens with it");
+});

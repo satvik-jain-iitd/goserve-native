@@ -99,7 +99,9 @@ export interface SignInStepsProps {
   /** The way the customer picked on the welcome: mobile or email. */
   way: "mobile" | "email";
   /** Back to the ways (web: "Other ways to sign in"). */
-  onWays: () => void;
+  onWays: (email?: string) => void;
+  /** The email typed before Other ways (CR-0023): Continue with email opens with it. */
+  keptEmail?: string;
   /** Signed in: the phone for a code, null for an email. */
   onVerified: (phone: string | null) => void;
   api?: SignInApi;
@@ -112,12 +114,12 @@ export const liveSignIn: SignInApi = {
   sendCode: liveAuth.sendCode, verifyCode: liveAuth.verifyCode, emailState: liveAuth.emailState, emailSignUp: liveAuth.emailSignUp, emailSignIn: liveAuth.emailSignIn,
 };
 
-export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerified, api = apiClient.live ? liveSignIn : mockSignIn, start }) => {
+export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerified, api = apiClient.live ? liveSignIn : mockSignIn, start, keptEmail }) => {
   const { tokens } = useInk();
   const s = stepsLayout(tokens);
   const [step, setStep] = useState<SignInStep>(start?.step ?? way);
   const [phone, setPhone] = useState(start?.phone ?? "");
-  const [email, setEmail] = useState(start?.email ?? "");
+  const [email, setEmail] = useState(start?.email ?? keptEmail ?? "");
   const [has, setHas] = useState<EmailState>(start?.has ?? "new");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
@@ -148,7 +150,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     setError(null);
     inFlight.current++; setBusy(null);
     const to = backStep(step);
-    if (to === "ways") return onWays();
+    if (to === "ways") return onWays(email);
     setPassword(""); setShown(false); setStep(to);
   };
   const backNow = useRef(back); backNow.current = back;
@@ -218,7 +220,9 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
     if (t.check) void verify(t.next.join(""));   // CR-0014: a failed check is never sent again by itself; Verify stays for a retry
   };
 
-  const others = <InkButton variant="ghost" label="Other ways to sign in" onPress={back} testID="signin-other-ways" resting={!!busy} />;
+  // CR-0023: Other ways, from any step, goes to the welcome; the email is kept for Continue with email, the password goes
+  const toWays = () => { setError(null); inFlight.current++; setBusy(null); onWays(email); };
+  const others = <InkButton variant="ghost" label="Other ways to sign in" onPress={toWays} testID="signin-other-ways" resting={!!busy} />;
   const line = (words: string) => <Text accessibilityRole={error ? "alert" : undefined} accessibilityLiveRegion="polite" style={[s.line as TextStyle, error && s.lineError]}>{error ? error.message : words}</Text>;
   const box = (key: string, input: React.ReactNode, extra?: React.ReactNode) => <View style={[s.box as ViewStyle, focus === key && s.boxOn]}>{input}{extra}</View>;
 
@@ -270,6 +274,7 @@ export const SignInSteps: React.FC<SignInStepsProps> = ({ way, onWays, onVerifie
           </View>
           {line("")}
           <View style={s.foot as ViewStyle}>
+            {others}
             <InkButton label="Continue" busy={held} busyLabel="Signing in" onPress={() => void enter()} disabled={!ok || !!busy} testID="signin-password-continue" />   {/* CR-0022 */}
           </View>
         </View>

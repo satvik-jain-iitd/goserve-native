@@ -78,6 +78,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [busy, setBusy] = useState(start?.busy ?? false);
   const waysFrame = welcomeWaysFrame(width - 78, height, listed.length);   // the slip's inside: the page less 2 x (20 + 1 + 18)
   const [way, setWay] = useState<"mobile" | "email" | null>(null);   // web: the steps replace the ways on the same page
+  const [keptEmail, setKeptEmail] = useState("");   // CR-0023: the email typed before Other ways
 
   const [googleError, setGoogleError] = useState<string | null>(null);
   const handleGoogleSignIn = async () => {
@@ -108,7 +109,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     return (
       <>
         <StatusBar style={theme === "night" ? "light" : "dark"} />
-        <SignInSteps way={way} onWays={() => setWay(null)} onVerified={(p) => onVerified(p ? showPhone(p) : "")} />
+        <SignInSteps way={way} keptEmail={keptEmail} onWays={(e) => { if (e !== undefined) setKeptEmail(e); setWay(null); }} onVerified={(p) => onVerified(p ? showPhone(p) : "")} />
       </>
     );
   }
