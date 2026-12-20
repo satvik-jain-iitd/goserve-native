@@ -10,7 +10,6 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { GoogleG, InkGoogleButton, InkWelcome, useInk, usePageSize, welcomeKicker, welcomeLayout, type InkTokens } from "@goserve/ui-components";
 import Svg, { Path, Rect } from "react-native-svg";
-import { THALI_MAX_HEIGHT, Thali } from "../components/Thali";
 import { SignInSteps, showPhone } from "./SignInSteps";
 import { apiClient, googleWebClientId, liveAuth } from "@goserve/api-client";
 import { askGoogle } from "@goserve/native-google";
@@ -44,8 +43,6 @@ export const welcomeWaysFrame = (inner: number, pageHeight: number, count: numbe
   const h = pageHeight > 0 ? pageHeight : 915;
   return { start: Math.max(12, (inner > 0 ? inner : 334) / 2 - 107), gap: h <= 700 ? 8 : 12, mainOnly: h <= 560 && count === 2 };
 };
-/** On the screen with the ways, a thali that would be under 96 high is not drawn (ui.css 1290 to 1291). */
-export const THALI_LEAST = 96;
 
 // Web's two line marks, 22 in a 32 box, stroke 1.8, round ends.
 const WayMark: React.FC<{ color: string; children: React.ReactNode }> = ({ color, children }) => (
@@ -111,12 +108,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <InkWelcome
         title="Sign in to start"
         error={googleError ?? error}
-        art={(room) => {
-          // .ui-welcome-thali: the thali is as high as the room left after its gap, never over 248; on the screen with
-          // the ways a thali under 96 high is not drawn
-          const h = Math.max(0, Math.min(THALI_MAX_HEIGHT, (room.height ?? THALI_MAX_HEIGHT + room.top) - room.top));
-          return single || h >= THALI_LEAST ? <Thali height={h} /> : null;
-        }}
+        fadeName   // owner frame A (note 2, D1, 20 Dec): no thali; the name fades in once; the card sits at the bottom
       >
           {single ? (
             <InkGoogleButton onPress={handleGoogleSignIn} busy={busy} />
