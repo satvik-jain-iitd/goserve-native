@@ -7,6 +7,8 @@ import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { StartScreen } from "./screens/StartScreen";
+import { useStart } from "./lib/start";
 import { useLoginWays } from "./lib/loginWays";
 import { AlertsAskScreen } from "./screens/AlertsAskScreen";
 import { AreaScreen } from "./screens/AreaScreen";
@@ -79,7 +81,8 @@ const otpLoginOn = (): boolean =>
 
 const isOnline = () => !(Platform.OS === "web" && typeof navigator !== "undefined" && navigator.onLine === false);
 
-const CustomerAppContent: React.FC = () => {
+/** onBoot: the start checks still run (CR-0005); startTry: goes up with each Try again on the start (CR-0001, CR-0002). */
+const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?: number; onRetryStart?: () => void }> = ({ onBoot, startTry = 0, onRetryStart }) => {
   // First-time onboarding sequence matching GoServe Web & Ink Boards O0, N0, A1/C6:
   // Step 1: "welcome" -> WelcomeScreen (Thali Motion Graphic + Mobile OTP / Google)
   // Step 2: "alerts"  -> AlertsAskScreen (Order alerts permission)
@@ -186,6 +189,8 @@ const CustomerAppContent: React.FC = () => {
     );
   }, [signIns]);
   useEffect(() => (apiClient.live ? apiClient.onSessionEnded(() => setSignedIn(false)) : undefined), []);
+  const booting = apiClient.live && signedIn === null;
+  useEffect(() => onBoot?.(booting), [booting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [currentScreen, setCurrentScreen] = useState<CustomerScreen>(getInitialCurrentScreen());
   // Web App `alertsAsked` (gs_alerts_asked): the alerts ask shows once, never twice.
   // FND-0170 (S10a): kept in the app's saved values under web's key, so it is never asked again after a restart.
@@ -671,6 +676,10 @@ const CustomerAppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  // CR-0005 (web 4142eb3b): every open shows the GoServe name over the first screen while the sign-in is read, then it fades out.
+  const [boot, setBoot] = useState(true);
+  const [startTry, setStartTry] = useState(0);
+  const start = useStart(boot, startTry, PARITY_STILL);
   return (
     <SafeAreaProvider>
       <InkBlurRoot>
@@ -681,7 +690,8 @@ export const App: React.FC = () => {
           <CartProvider>
             <View style={styles.webBackdrop}>
               <View style={styles.mobileShell}>
-                <CustomerAppContent />
+                <CustomerAppContent onBoot={setBoot} startTry={startTry} onRetryStart={() => setStartTry((n) => n + 1)} />
+                {start.show ? <StartScreen opacity={start.opacity} /> : null}
               </View>
             </View>
           </CartProvider>
