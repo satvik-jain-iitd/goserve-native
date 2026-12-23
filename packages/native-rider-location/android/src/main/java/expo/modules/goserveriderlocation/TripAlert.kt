@@ -17,6 +17,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableString
+import android.text.style.RelativeSizeSpan
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
@@ -95,13 +97,24 @@ object TripAlert {
     return PendingIntent.getActivity(context, NOTE_ID, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
+  // L5 (section 17): the big fact's first run of digits at twice the size, as OrderCard.bigNumber does for "20 min", but
+  // anywhere in the text ("3 items", "10 min", "Rs 45"). With no digit the text stays as it is.
+  private fun bigDigits(text: String): CharSequence {
+    val start = text.indexOfFirst { it.isDigit() }
+    if (start < 0) return text
+    val end = start + text.drop(start).takeWhile { it.isDigit() }.length
+    val t = SpannableString(text)
+    t.setSpan(RelativeSizeSpan(2.0f), start, end, 0)
+    return t
+  }
+
   // L3 (section 17): the card in the customer card's pattern (res/layout/goserve_staff_card.xml). The big fact is hidden
   // when it is empty. For now the words are the fixed ones of today, so the big fact is empty.
   private fun card(context: Context, head: String, line: String, big: String): RemoteViews {
     val v = RemoteViews(context.packageName, R.layout.goserve_staff_card)
     v.setTextViewText(R.id.tv_staff_head, head)
     v.setTextViewText(R.id.tv_staff_line, line)
-    if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)
+    if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, bigDigits(big))
     return v
   }
 

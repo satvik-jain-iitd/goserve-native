@@ -172,7 +172,7 @@ test("L3: the staff card fills the three ids and hides the big fact when it is e
   const k = KT("TripAlert.kt");
   const body = k.slice(k.indexOf("private fun card("), k.indexOf("private fun show("));
   for (const s of ["RemoteViews(context.packageName, R.layout.goserve_staff_card)", "v.setTextViewText(R.id.tv_staff_head, head)", "v.setTextViewText(R.id.tv_staff_line, line)",
-    "if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)"]) assert.ok(body.includes(s), s);
+    "if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, bigDigits(big))"]) assert.ok(body.includes(s), s);
 });
 test("L3: the ring's builder is the same but for the sign, the green and the two views with their style", () => {
   const k = KT("TripAlert.kt");
@@ -211,4 +211,28 @@ test("L3b: each text keeps to one line; the bold word and the line end in an ell
 test("L3b: TripAlert.kt imports View and RemoteViews", () => {
   const lines = KT("TripAlert.kt").split("\n");
   for (const i of ["import android.view.View", "import android.widget.RemoteViews"]) assert.ok(lines.includes(i), i);
+});
+
+// L5 (section 17): the big fact's first run of digits is drawn at twice the size, as OrderCard.bigNumber does for "20 min",
+// but anywhere in the text ("3 items", "10 min", "Rs 45"). With no digit the text stays as it is. One pure helper; the test
+// reads its source line by line, since no Kotlin runs before the phone build.
+const BIG_DIGITS = [
+  "private fun bigDigits(text: String): CharSequence {",
+  "val start = text.indexOfFirst { it.isDigit() }",
+  "if (start < 0) return text",
+  "val end = start + text.drop(start).takeWhile { it.isDigit() }.length",
+  "val t = SpannableString(text)",
+  "t.setSpan(RelativeSizeSpan(2.0f), start, end, 0)",
+  "return t",
+  "}",
+];
+test("L5: the trip card's bigDigits takes the first run of digits anywhere, draws it at 2.0, and gives a text with no digit back as it is", () => {
+  const k = KT("TripAlert.kt");
+  assert.equal(k.split("fun bigDigits(").length - 1, 1, "one helper");
+  const at = k.indexOf("private fun bigDigits(");
+  const fn = k.slice(at, k.indexOf("\n  }\n", at) + 4).split("\n").map((l) => l.trim()).filter(Boolean);
+  assert.deepEqual(fn, BIG_DIGITS);
+  const lines = k.split("\n");
+  for (const i of ["import android.text.SpannableString", "import android.text.style.RelativeSizeSpan"]) assert.ok(lines.includes(i), i);
+  assert.equal(k.split("bigDigits(big)").length - 1, 1, "the card's big fact goes through the helper");
 });
