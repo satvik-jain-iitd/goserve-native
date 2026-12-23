@@ -18,6 +18,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
@@ -93,6 +95,16 @@ object TripAlert {
     return PendingIntent.getActivity(context, NOTE_ID, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
+  // L3 (section 17): the card in the customer card's pattern (res/layout/goserve_staff_card.xml). The big fact is hidden
+  // when it is empty. For now the words are the fixed ones of today, so the big fact is empty.
+  private fun card(context: Context, head: String, line: String, big: String): RemoteViews {
+    val v = RemoteViews(context.packageName, R.layout.goserve_staff_card)
+    v.setTextViewText(R.id.tv_staff_head, head)
+    v.setTextViewText(R.id.tv_staff_line, line)
+    if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)
+    return v
+  }
+
   private fun show(context: Context) {
     channel(context)
     val n = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -100,6 +112,9 @@ object TripAlert {
       .setColor(GREEN)
       .setContentTitle(TITLE)
       .setContentText(TEXT)
+      .setCustomContentView(card(context, TITLE, TEXT, ""))      // L3: Android draws its header (sign, name, time) above it
+      .setCustomBigContentView(card(context, TITLE, TEXT, ""))   // one copy each, as OrderCard does
+      .setStyle(NotificationCompat.DecoratedCustomViewStyle())
       .setContentIntent(openApp(context))
       .setPriority(NotificationCompat.PRIORITY_MAX)
       .setCategory(NotificationCompat.CATEGORY_ALARM)

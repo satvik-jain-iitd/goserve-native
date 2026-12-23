@@ -144,3 +144,58 @@ test("L1: the trip card and the duty notice both name the sign and the one green
   assert.ok(t.includes(".setColor(GREEN)") && s.includes(".setColor(TripAlert.GREEN)"));
   assert.equal((t + s).split("0xFF45654E").length - 1, 1, "one constant");
 });
+
+// L3 (section 17): the trip card is drawn in the customer card's pattern, the first row of native-order-card's goserve_order_card.xml
+// (a bold word, one fact line, one big fact on the right), its inks by colour name with a night value each. The ring is not touched.
+const XML = (...p: string[]) => readFileSync(RES(...p), "utf8");
+test("L3: the staff card is the customer card's first row: three ids, 18 sp and 14 sp, and no fixed colour", () => {
+  const x = XML("layout", "goserve_staff_card.xml");
+  for (const id of ["tv_staff_head", "tv_staff_line", "tv_staff_big"]) assert.equal(x.split(`android:id="@+id/${id}"`).length - 1, 1, id);
+  assert.ok(x.includes(`android:textSize="18sp"`) && x.includes(`android:textSize="14sp"`));
+  const inks = [...x.matchAll(/android:textColor="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(inks, ["@color/goserve_staff_head", "@color/goserve_staff_line", "@color/goserve_staff_big"]);
+  assert.ok(!/#[0-9A-Fa-f]{6}/.test(x), "no fixed colour in the layout");
+  const views = new Set([...x.matchAll(/<([A-Za-z][\w.]*)/g)].map((m) => m[1]));
+  assert.deepEqual([...views].sort(), ["LinearLayout", "TextView"], "a notification layout is a RemoteViews: only views Android allows there");
+});
+test("L3: the day inks are the customer card's first row; the night inks are the app's night ink, textMuted and primary", () => {
+  const ink = (dir: string) => Object.fromEntries([...XML(dir, "colors.xml").matchAll(/<color name="(goserve_staff_\w+)">(#[0-9A-Fa-f]{6})<\/color>/g)].map((m) => [m[1], m[2]]));
+  const card = readFileSync(join(__dirname, "..", "..", "native-order-card", "android", "src", "main", "res", "layout", "goserve_order_card.xml"), "utf8");
+  const cardInk = (id: string) => card.match(new RegExp(`android:id="@\\+id/${id}"[^>]*?android:textColor="(#[0-9A-Fa-f]{6})"`))![1];
+  const tok = readFileSync(join(__dirname, "..", "..", "design-system", "src", "tokens.ts"), "utf8");
+  const night = tok.slice(tok.indexOf("const themeNight"));
+  const nightInk = (k: string) => night.match(new RegExp(`\\b${k}: "(#[0-9A-Fa-f]{6})"`))![1];
+  assert.deepEqual(ink("values"), { goserve_staff_head: cardInk("tv_eta_headline"), goserve_staff_line: cardInk("tv_order_status"), goserve_staff_big: cardInk("tv_eta_right") });
+  assert.deepEqual(ink("values-night"), { goserve_staff_head: nightInk("ink"), goserve_staff_line: nightInk("textMuted"), goserve_staff_big: nightInk("primary") });
+});
+test("L3: the staff card fills the three ids and hides the big fact when it is empty", () => {
+  const k = KT("TripAlert.kt");
+  const body = k.slice(k.indexOf("private fun card("), k.indexOf("private fun show("));
+  for (const s of ["RemoteViews(context.packageName, R.layout.goserve_staff_card)", "v.setTextViewText(R.id.tv_staff_head, head)", "v.setTextViewText(R.id.tv_staff_line, line)",
+    "if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)"]) assert.ok(body.includes(s), s);
+});
+test("L3: the ring's builder is the same but for the sign, the green and the two views with their style", () => {
+  const k = KT("TripAlert.kt");
+  const at = k.indexOf("val n = NotificationCompat.Builder(context, CHANNEL_ID)");
+  const chain = k.slice(at, k.indexOf(".build()", at) + ".build()".length).split("\n").map((l) => l.replace(/\s+\/\/.*$/, "").trim());
+  assert.deepEqual(chain, [
+    "val n = NotificationCompat.Builder(context, CHANNEL_ID)",
+    ".setSmallIcon(R.drawable.goserve_rider_sign)",
+    ".setColor(GREEN)",
+    ".setContentTitle(TITLE)",
+    ".setContentText(TEXT)",
+    `.setCustomContentView(card(context, TITLE, TEXT, ""))`,
+    `.setCustomBigContentView(card(context, TITLE, TEXT, ""))`,
+    ".setStyle(NotificationCompat.DecoratedCustomViewStyle())",
+    ".setContentIntent(openApp(context))",
+    ".setPriority(NotificationCompat.PRIORITY_MAX)",
+    ".setCategory(NotificationCompat.CATEGORY_ALARM)",
+    ".setVisibility(NotificationCompat.VISIBILITY_PUBLIC)",
+    ".setAutoCancel(true)",
+    ".setTimeoutAfter(RING_MAX_MS)",
+    ".setSound(ring(context), AudioManager.STREAM_ALARM)",
+    ".setVibrate(LOOP_BUZZ)",
+    ".build()",
+  ]);
+  assert.ok(k.includes("    n.flags = n.flags or Notification.FLAG_INSISTENT\n"));
+});

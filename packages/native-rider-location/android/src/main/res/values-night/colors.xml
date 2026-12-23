@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L3 (section 17): the trip card's inks by night, from the app's own night tokens
+     (packages/design-system src/tokens.ts themeNight: ink, textMuted, primary). -->
+<resources>
+    <color name="goserve_staff_head">#E8ECF5</color>
+    <color name="goserve_staff_line">#A9B3C9</color>
+    <color name="goserve_staff_big">#9FC2A6</color>
+</resources>
