@@ -97,3 +97,53 @@ test("P1-21: the card's words come only from the push's title and body", () => {
 test("P1-21: opening the app clears the kitchen's cards", () => {
   assert.ok(/OnActivityEntersForeground \{ appContext\.reactContext\?\.let \{ KitchenAlert\.clear\(it\) \} \}/.test(kt("GoServeLoudAlertModule.kt")));
 });
+
+// P1-22 (audit N4): the kitchen app's own push service. Firebase gives a push to one service only, the highest priority:
+// Expo's has -1, this one 0. Copied from packages/native-order-card/src/push.test.ts.
+const ROOT = joinRing(__dirname, "..", "..", "..");
+const fromRoot = (p: string) => readRing(joinRing(ROOT, p), "utf8");
+const LOUD = "packages/native-loud-alert/android", EXPO = "node_modules/expo-notifications/android";
+const pushServices = (xml: string) =>
+  [...xml.matchAll(/<service\b([^>]*)>([\s\S]*?)<\/service>/g)]
+    .filter(([, , body]) => body.includes("com.google.firebase.MESSAGING_EVENT"))
+    .map(([, attrs, body]) => ({
+      name: /android:name="([^"]+)"/.exec(attrs)?.[1],
+      exported: /android:exported="([^"]+)"/.exec(attrs)?.[1],
+      priority: Number(/android:priority="(-?\d+)"/.exec(body)?.[1] ?? 0),
+    }));
+
+test("P1-22: the kitchen's service gets Firebase's push before Expo's, and no other app can call it; VIBRATE stays", () => {
+  const xml = fromRoot(`${LOUD}/src/main/AndroidManifest.xml`);
+  const [mine] = pushServices(xml);
+  const [expo] = pushServices(fromRoot(`${EXPO}/src/main/AndroidManifest.xml`));
+  assert.ok(mine, "no push service in the loud alert's manifest");
+  assert.equal(mine.name, "expo.modules.goserveloudalert.KitchenPushService");
+  assert.equal(mine.exported, "false");
+  assert.ok(expo && mine.priority > expo.priority, `ours (${mine.priority}) must be above Expo's (${expo?.priority})`);
+  assert.ok(xml.includes(`<uses-permission android:name="android.permission.VIBRATE" />`));
+});
+
+test("P1-22: the service is Expo's open service and hands Expo every push the kitchen card does not take", () => {
+  const k = kt("KitchenPushService.kt");
+  assert.match(k, /import expo\.modules\.notifications\.service\.ExpoFirebaseMessagingService/);
+  assert.match(k, /class KitchenPushService\s*:\s*ExpoFirebaseMessagingService\(\)/);
+  assert.match(k, /if \(!KitchenAlert\.show\(this, remoteMessage\.data\)\) super\.onMessageReceived\(remoteMessage\)/);
+});
+
+test("P1-22: one Firebase messaging version, the one expo-notifications uses; expo-notifications found the way Expo 58 links it", () => {
+  const version = (g: string) => /com\.google\.firebase:firebase-messaging:([\d.]+)/.exec(g)?.[1];
+  const gradle = fromRoot(`${LOUD}/build.gradle`);
+  assert.ok(version(gradle), "no firebase-messaging in the loud alert's build.gradle");
+  assert.equal(version(gradle), version(fromRoot(`${EXPO}/build.gradle`)));
+  assert.match(gradle, /"host\.exp\.exponent:expo\.modules\.notifications:\$\{\w+\}"/);
+  assert.match(gradle, /require\('expo-notifications\/package\.json'\)\.version/);
+  assert.match(gradle, /findProject\(':expo-notifications'\)/);
+  assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/);
+});
+
+test("P1-22: no app has both push services (two at the same priority would make Firebase's pick unknown)", () => {
+  for (const app of ["customer", "kitchen", "rider", "admin-ops"]) {
+    const deps = Object.keys(JSON.parse(fromRoot(`apps/${app}/package.json`)).dependencies ?? {});
+    assert.ok(!(deps.includes("@goserve/native-order-card") && deps.includes("@goserve/native-loud-alert")), app);
+  }
+});
