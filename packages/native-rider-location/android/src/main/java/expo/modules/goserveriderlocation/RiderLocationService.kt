@@ -166,7 +166,8 @@ class RiderLocationService : Service() {
         if (code == 401) main.post { askToken(System.currentTimeMillis()) }
         listener?.onSend(code in 200..299, code)
         // P1-26: in the same worker run, right after the place: which of my trips are open? Not on a dead network.
-        if (code != -1) TripAlert.heard(applicationContext, RiderPing.trips(u, k, t))
+        // P1-26b: read first, then check the service still runs, so a read that ends after onDestroy draws no card.
+        if (code != -1) { val open = RiderPing.trips(u, k, t); if (running) TripAlert.heard(applicationContext, open) }
       }
     } catch (e: Exception) { /* stopping */ }
   }

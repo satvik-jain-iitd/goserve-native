@@ -101,7 +101,7 @@ test("P1-25: the card's words are only the two fixed lines", () => {
 test("P1-26: send() keeps the place's path, then asks for trips on the same worker, never on a dead network", () => {
   const k = KT("RiderLocationService.kt");
   for (const s of ["val p = last ?: return", "if (!RiderPing.shouldSend(lastSentMs, now)) return", "RiderPing.post(u, k, t, p[0], p[1])",
-    "listener?.onSend(code in 200..299, code)", "if (code != -1) TripAlert.heard(applicationContext, RiderPing.trips(u, k, t))"]) assert.ok(k.includes(s), s);
+    "listener?.onSend(code in 200..299, code)", "if (code != -1) { val open = RiderPing.trips(u, k, t); if (running) TripAlert.heard(applicationContext, open) }"]) assert.ok(k.includes(s), s);
   assert.ok(k.indexOf("RiderPing.post(") < k.indexOf("TripAlert.heard("));
   assert.equal(k.split("TripAlert.heard(").length - 1, 1, "asked only in the turn that sent the place");
 });
@@ -112,4 +112,12 @@ test("P1-26: the service's end leaves no card; the app's screen stops the ring",
   const m = KT("GoServeRiderLocationModule.kt");
   assert.ok(m.includes("OnActivityEntersForeground { Bubble.foreground(true); TripAlert.front(appContext.reactContext, true) }"));
   assert.ok(m.includes("OnActivityEntersBackground { Bubble.foreground(false); TripAlert.front(appContext.reactContext, false) }"));
+});
+
+// P1-26b (QA, 23 Dec): a trips read still on the worker when the service ends must not draw a card after stop().
+test("P1-26b: the trips answer reaches TripAlert only while the service still runs", () => {
+  const k = KT("RiderLocationService.kt");
+  const read = k.indexOf("val open = RiderPing.trips(u, k, t)"), gate = k.indexOf("if (running) TripAlert.heard(applicationContext, open)");
+  assert.ok(read > 0 && gate > read, `${read} ${gate}`);
+  assert.ok(/@Volatile var running/.test(k), "running is read from the worker thread");
 });
