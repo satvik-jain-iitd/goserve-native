@@ -86,3 +86,20 @@ test("KitchenGate: the test-only email sign-in shows only with EXPO_PUBLIC_E2E_S
     if (before === undefined) delete process.env.EXPO_PUBLIC_E2E_SIGNIN; else process.env.EXPO_PUBLIC_E2E_SIGNIN = before;
   }
 });
+
+// P1-23 (audit N1, last line): the kitchen's phone row follows the sign in. The gate's tests draw still pictures, so effects
+// do not run; these guards read the file, like the customer's P1-16 guard.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+const gate = readFileSync(join(__dirname, "KitchenGate.tsx"), "utf8");
+test("P1-23: a signed-in cook's phone is saved again, with no ask and no wait on the door", () => {
+  const staff = gate.slice(gate.indexOf(`if (d.status === "staff")`), gate.indexOf(`else { setRow(null)`));
+  assert.match(staff, /void alertsState\(\)\.then\(\(st\) => \(st === "on" \? deviceToken\(\) : null\)\)\.then\(\(t\) => \(t \? livePush\.registerDevice\(t\) : false\)\)\.catch\(\(\) => \{\}\)/);
+  assert.ok(!staff.includes("await"), "the door never waits for the phone row");
+  assert.ok(!/askAlerts/.test(gate), "the gate never asks for alerts");
+});
+test("P1-23: sign out forgets this phone's row before the sign in goes", () => {
+  const out = gate.slice(gate.indexOf("const handleSignOut"));
+  const f = out.indexOf("await livePush.forgetDevice((await deviceToken())?.token ?? null)"), s = out.indexOf("liveStaff.staffSignOut()");
+  assert.ok(f > 0 && s > f, `${f} ${s}`);
+});
