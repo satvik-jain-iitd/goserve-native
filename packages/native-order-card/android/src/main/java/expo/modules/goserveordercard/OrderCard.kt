@@ -61,14 +61,15 @@ object OrderCard {
   }
 
   /** False when it was not drawn (a status this app does not know keeps the last card; no permission). */
-  fun show(context: Context, c: Card): Boolean {
-    if (!OrderStage.known(c.status)) return false
+  fun show(context: Context, given: Card): Boolean {
+    if (!OrderStage.known(given.status)) return false
     channel(context)
-    val delivered = c.status == "delivered"
-    val done = delivered || c.status == "cancelled"
-    val id = idFor(c.orderId)
+    val id = idFor(given.orderId)
     val before = context.getSystemService(NotificationManager::class.java)?.activeNotifications
       ?.firstOrNull { it.id == id }?.notification?.extras?.getString(EXTRA_STATUS)   // P1-17: null when there is no card
+    val c = given.copy(status = OrderStage.keepDoor(before, given.status))   // P1-18: never back from At your door
+    val delivered = c.status == "delivered"
+    val done = delivered || c.status == "cancelled"
     val views = RemoteViews(context.packageName, R.layout.goserve_order_card)
     views.setTextViewText(R.id.tv_eta_headline, OrderStage.word(c.status))
     if (!c.line.isNullOrEmpty() && !done) { views.setTextViewText(R.id.tv_order_status, c.line); views.setViewVisibility(R.id.tv_order_status, View.VISIBLE) }
