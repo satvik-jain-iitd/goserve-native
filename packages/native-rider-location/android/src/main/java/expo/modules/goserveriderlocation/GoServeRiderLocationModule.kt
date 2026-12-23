@@ -32,8 +32,8 @@ class GoServeRiderLocationModule : Module() {
     }
 
     // The bubble shows only while GoServe is not on the screen.
-    OnActivityEntersForeground { Bubble.foreground(true) }
-    OnActivityEntersBackground { Bubble.foreground(false) }
+    OnActivityEntersForeground { Bubble.foreground(true); TripAlert.front(appContext.reactContext, true) }
+    OnActivityEntersBackground { Bubble.foreground(false); TripAlert.front(appContext.reactContext, false) }
 
     OnDestroy {
       RiderLocationService.listener = null

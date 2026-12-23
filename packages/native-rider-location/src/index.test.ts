@@ -96,3 +96,20 @@ test("P1-25: the card's words are only the two fixed lines", () => {
   assert.equal(k.split("setContentText(").length - 1, 1);
   assert.ok(k.includes(`Log.i("GoServeTrip", "ring")`) && k.split("Log.").length - 1 === 1, "one log line, no id");
 });
+
+// P1-26 (audit N6): the service asks for trips in its own 10 s turn, right after the place; the place's own path is unchanged.
+test("P1-26: send() keeps the place's path, then asks for trips on the same worker, never on a dead network", () => {
+  const k = KT("RiderLocationService.kt");
+  for (const s of ["val p = last ?: return", "if (!RiderPing.shouldSend(lastSentMs, now)) return", "RiderPing.post(u, k, t, p[0], p[1])",
+    "listener?.onSend(code in 200..299, code)", "if (code != -1) TripAlert.heard(applicationContext, RiderPing.trips(u, k, t))"]) assert.ok(k.includes(s), s);
+  assert.ok(k.indexOf("RiderPing.post(") < k.indexOf("TripAlert.heard("));
+  assert.equal(k.split("TripAlert.heard(").length - 1, 1, "asked only in the turn that sent the place");
+});
+test("P1-26: the service's end leaves no card; the app's screen stops the ring", () => {
+  const k = KT("RiderLocationService.kt");
+  const end = k.slice(k.indexOf("override fun onDestroy()"));
+  assert.ok(end.indexOf("TripAlert.stop(this)") > 0 && end.indexOf("TripAlert.stop(this)") < end.indexOf("super.onDestroy()"));
+  const m = KT("GoServeRiderLocationModule.kt");
+  assert.ok(m.includes("OnActivityEntersForeground { Bubble.foreground(true); TripAlert.front(appContext.reactContext, true) }"));
+  assert.ok(m.includes("OnActivityEntersBackground { Bubble.foreground(false); TripAlert.front(appContext.reactContext, false) }"));
+});

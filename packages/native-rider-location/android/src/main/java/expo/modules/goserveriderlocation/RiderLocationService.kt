@@ -145,6 +145,7 @@ class RiderLocationService : Service() {
     net?.shutdown()
     net = null
     last = null
+    TripAlert.stop(this)   // P1-26: offline or signed out leaves no card behind
     super.onDestroy()
   }
 
@@ -164,6 +165,8 @@ class RiderLocationService : Service() {
         val code = RiderPing.post(u, k, t, p[0], p[1])
         if (code == 401) main.post { askToken(System.currentTimeMillis()) }
         listener?.onSend(code in 200..299, code)
+        // P1-26: in the same worker run, right after the place: which of my trips are open? Not on a dead network.
+        if (code != -1) TripAlert.heard(applicationContext, RiderPing.trips(u, k, t))
       }
     } catch (e: Exception) { /* stopping */ }
   }
