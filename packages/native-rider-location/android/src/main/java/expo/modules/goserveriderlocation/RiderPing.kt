@@ -4,6 +4,7 @@
 package expo.modules.goserveriderlocation
 
 import android.util.Base64
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -50,6 +51,42 @@ object RiderPing {
       code
     } catch (e: Exception) {
       -1
+    } finally {
+      c?.disconnect()
+    }
+  }
+
+  private val UUID = Regex("^[0-9a-fA-F-]{36}$")
+
+  /** P1-24: the rider's id (the token's "sub"), or null when it is not 36 letters of hex and dashes. */
+  fun riderId(token: String): String? = try {
+    val part = token.split('.').getOrNull(1)
+    if (part == null) null else JSONObject(String(Base64.decode(part, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP), Charsets.UTF_8)).optString("sub").takeIf { UUID.matches(it) }
+  } catch (e: Exception) { null }
+
+  /** P1-24: his own orders that are Ready or On the way, ids only (web live.ts fetchOrders, made small). */
+  fun tripsPath(riderId: String): String = "/rest/v1/orders?select=id&rider_id=eq.$riderId&status=in.%28ready%2Cout_for_delivery%29"
+
+  /** P1-24: GET the rider's open trips. The ids (maybe none), or null for no answer, which never means "no trip". */
+  fun trips(url: String, key: String, token: String): List<String>? {
+    val id = riderId(token) ?: return null
+    var c: HttpURLConnection? = null
+    return try {
+      c = URL(url.trimEnd('/') + tripsPath(id)).openConnection() as HttpURLConnection
+      c.requestMethod = "GET"
+      c.connectTimeout = TIMEOUT_MS
+      c.readTimeout = TIMEOUT_MS
+      c.setRequestProperty("apikey", key)
+      c.setRequestProperty("Authorization", "Bearer $token")
+      if (c.responseCode != 200) {
+        c.errorStream?.use { it.readBytes() }
+        null
+      } else {
+        val rows = JSONArray(c.inputStream.use { String(it.readBytes(), Charsets.UTF_8) })
+        (0 until rows.length()).mapNotNull { rows.optJSONObject(it)?.optString("id")?.takeIf { s -> s.isNotEmpty() } }
+      }
+    } catch (e: Exception) {
+      null
     } finally {
       c?.disconnect()
     }

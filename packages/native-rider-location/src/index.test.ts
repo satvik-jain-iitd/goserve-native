@@ -46,3 +46,25 @@ test("rider bubble: a refusal from the phone is told in the log by its message o
   assert.ok(warned[0].join(" ").includes("Value is null, expected an Object"));
   assert.ok(!warned[0].some((x) => typeof x === "object"), "the message only: no error object, no state (it holds a phone number)");
 });
+
+// P1-24 (audit N6): the duty service can ask for the rider's open trips (web live.ts fetchOrders, made small). The Kotlin is
+// compiled only by the phone build; these guards hold its shape.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+const KT = (f: string) => readFileSync(join(__dirname, "..", "android", "src", "main", "java", "expo", "modules", "goserveriderlocation", f), "utf8");
+test("P1-24: RiderPing reads the rider's open trips: his own id, Ready or On the way, ids only; never a log", () => {
+  const k = KT("RiderPing.kt");
+  assert.ok(k.includes(`fun tripsPath(riderId: String): String = "/rest/v1/orders?select=id&rider_id=eq.$riderId&status=in.%28ready%2Cout_for_delivery%29"`));
+  assert.ok(k.includes(`optString("sub")`));
+  assert.match(k, /fun trips\(url: String, key: String, token: String\): List<String>\?/);
+  assert.equal(k.split(`c.setRequestProperty("apikey", key)`).length - 1, 2, "apikey on post and on trips");
+  assert.equal(k.split(`c.setRequestProperty("Authorization", "Bearer $token")`).length - 1, 2, "the token on post and on trips");
+  assert.ok(!k.includes("Log."), "the token is never written to a log");
+  for (const s of ["EVERY_MS = 10_000L", "ASK_EARLY_S = 300L", `"/rest/v1/rpc/rider_ping"`]) assert.ok(k.includes(s), s);
+  assert.ok(/Regex\("\^\[0-9a-fA-F-\]\{36\}\$"\)/.test(k), "only 36 letters of hex and dashes go into the address");
+});
+test("P1-24: the app's job list is still Ready and On the way, the same two the service asks for", () => {
+  const s = readFileSync(join(__dirname, "..", "..", "..", "apps", "rider", "src", "screens", "RiderScreen.tsx"), "utf8");
+  const jobs = s.slice(s.indexOf("export const riderJobs"), s.indexOf("export const deliveredAt"));
+  assert.ok(jobs.includes(`=== "ready"`) && jobs.includes(`=== "out_for_delivery"`));
+});
