@@ -27,7 +27,7 @@ object KitchenAlert {
   // P1-21b: Android repeats an insistent card's buzz from its start, so one loop is one ring (Tone.EVERY_MS).
   private val LOOP_BUZZ = Tone.BUZZ + (Tone.EVERY_MS - Tone.BUZZ.sum())
 
-  /** Only this key decides; status (new or again) changes nothing here. */
+  /** kind decides whose push it is; status = clear removes the card (P1-21c); new and again ring. */
   fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"
 
   /** One card per order, the same rule as OrderCard.idFor. */
@@ -63,6 +63,7 @@ object KitchenAlert {
   /** False when the push is not the kitchen's; true when it is handled (drawn, or the app in front rings by itself). */
   fun show(context: Context, data: Map<String, String>): Boolean {
     if (!mine(data)) return false
+    if (data["status"] == "clear") { NotificationManagerCompat.from(context).cancel(TAG, idFor(data["order_id"] ?: "")); return true }   // P1-21c: the order stopped waiting
     if (inFront()) return true
     channel(context)
     val id = idFor(data["order_id"] ?: "")

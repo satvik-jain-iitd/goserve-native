@@ -91,7 +91,7 @@ test("P1-21: show() checks mine, then the app in front, then the channel, in tha
 test("P1-21: the card's words come only from the push's title and body", () => {
   const k = kt("KitchenAlert.kt");
   const keys = [...k.matchAll(/data\["(\w+)"\]/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(keys)].sort(), ["body", "kind", "order_id", "title"].sort());
+  assert.deepEqual([...new Set(keys)].sort(), ["body", "kind", "order_id", "status", "title"].sort());
   assert.ok(/setContentTitle\(data\["title"\]/.test(k) && /setContentText\(data\["body"\]/.test(k));
 });
 test("P1-21: opening the app clears the kitchen's cards", () => {
@@ -160,4 +160,16 @@ test("P1-21b: one buzz loop lasts one ring (4 s), on the channel and on the card
   assert.ok(k.includes("ch.vibrationPattern = LOOP_BUZZ") && k.includes(".setVibrate(LOOP_BUZZ)"));
   assert.ok(!/vibrationPattern = Tone\.BUZZ|setVibrate\(Tone\.BUZZ\)/.test(k));
   assert.equal([0, 300, 150, 300].reduce((a, b) => a + b, 0) + (4000 - 750), 4000);
+});
+
+// P1-21c (QA, 23 Dec 14:24): another phone accepted (or the order stopped waiting): a push with status = clear removes this
+// order's ringing card. It must be known before the server ever sends it, or it would draw a new ringing card.
+test("P1-21c: show() checks mine, then clear, then the app in front, then the channel; clear cancels the order's card", () => {
+  const k = kt("KitchenAlert.kt");
+  const body = k.slice(k.indexOf("fun show("));
+  const clear = `if (data["status"] == "clear") { NotificationManagerCompat.from(context).cancel(TAG, idFor(data["order_id"] ?: "")); return true }`;
+  const a = body.indexOf("if (!mine(data)) return false"), b = body.indexOf(clear), c = body.indexOf("if (inFront()) return true"), d = body.indexOf("channel(context)");
+  assert.ok(a > 0 && b > a && c > b && d > c, `${a} ${b} ${c} ${d}`);
+  assert.equal(k.split('data["status"]').length - 1, 1, "no other use of status");
+  assert.ok(k.includes("status = clear removes the card"), "the comment above mine tells the truth");
 });
