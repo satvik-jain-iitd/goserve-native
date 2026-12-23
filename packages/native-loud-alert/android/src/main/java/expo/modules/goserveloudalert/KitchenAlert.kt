@@ -24,6 +24,8 @@ object KitchenAlert {
   const val TAG = "goserve_kitchen_alert"
   private const val BASE_ID = 7310
   const val RING_MAX_MS = 30L * 60 * 1000   // the longest one ring may run; one number to tune
+  // P1-21b: Android repeats an insistent card's buzz from its start, so one loop is one ring (Tone.EVERY_MS).
+  private val LOOP_BUZZ = Tone.BUZZ + (Tone.EVERY_MS - Tone.BUZZ.sum())
 
   /** Only this key decides; status (new or again) changes nothing here. */
   fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"
@@ -38,7 +40,7 @@ object KitchenAlert {
     return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
   }
 
-  private fun ring(context: Context): Uri = Uri.parse("android.resource://${context.packageName}/${R.raw.goserve_kitchen_ring}")
+  private fun ring(context: Context): Uri = Uri.parse("android.resource://${context.packageName}/raw/${context.resources.getResourceEntryName(R.raw.goserve_kitchen_ring)}")
 
   fun channel(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -47,7 +49,7 @@ object KitchenAlert {
     ch.description = "Rings until a new order is seen"
     ch.setSound(ring(context), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
     ch.enableVibration(true)
-    ch.vibrationPattern = Tone.BUZZ
+    ch.vibrationPattern = LOOP_BUZZ
     ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     m.createNotificationChannel(ch)
   }
@@ -75,7 +77,7 @@ object KitchenAlert {
       .setAutoCancel(true)
       .setTimeoutAfter(RING_MAX_MS)
       .setSound(ring(context), AudioManager.STREAM_ALARM)   // Android 7: no channel
-      .setVibrate(Tone.BUZZ)
+      .setVibrate(LOOP_BUZZ)
       .build()
     n.flags = n.flags or Notification.FLAG_INSISTENT
     try {

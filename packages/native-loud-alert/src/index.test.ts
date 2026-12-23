@@ -79,7 +79,7 @@ const kt = (f: string) => readRing(joinRing(__dirname, "..", "android", "src", "
 test("P1-21: only the kitchen_alert key decides; the card rings, insists, on the alarm, with the ring file, and ends by itself", () => {
   const k = kt("KitchenAlert.kt");
   assert.ok(k.includes(`fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"`));
-  for (const s of ["n.flags = n.flags or Notification.FLAG_INSISTENT", "setUsage(AudioAttributes.USAGE_ALARM)", "R.raw.goserve_kitchen_ring", "setTimeoutAfter(RING_MAX_MS)", "RING_MAX_MS = 30L * 60 * 1000", `CHANNEL_ID = "goserve_kitchen_new_order"`, "catch (e: SecurityException)"]) assert.ok(k.includes(s), s);
+  for (const s of ["n.flags = n.flags or Notification.FLAG_INSISTENT", "setUsage(AudioAttributes.USAGE_ALARM)", "R.raw.goserve_kitchen_ring)", "setTimeoutAfter(RING_MAX_MS)", "RING_MAX_MS = 30L * 60 * 1000", `CHANNEL_ID = "goserve_kitchen_new_order"`, "catch (e: SecurityException)"]) assert.ok(k.includes(s), s);
   assert.ok(!k.includes("setOnlyAlertOnce"), "the 10-minute reminder must ring again");
 });
 test("P1-21: show() checks mine, then the app in front, then the channel, in that order", () => {
@@ -146,4 +146,18 @@ test("P1-22: no app has both push services (two at the same priority would make 
     const deps = Object.keys(JSON.parse(fromRoot(`apps/${app}/package.json`)).dependencies ?? {});
     assert.ok(!(deps.includes("@goserve/native-order-card") && deps.includes("@goserve/native-loud-alert")), app);
   }
+});
+
+// P1-21b (QA, 23 Dec): a channel keeps its sound and buzz for ever, so both must be right before any phone gets it.
+test("P1-21b: the ring is addressed by its name, not by its number (a number can change with a build)", () => {
+  const k = kt("KitchenAlert.kt");
+  assert.ok(k.includes('Uri.parse("android.resource://${context.packageName}/raw/${context.resources.getResourceEntryName(R.raw.goserve_kitchen_ring)}")'));
+  assert.ok(!k.includes("/${R.raw.goserve_kitchen_ring}"), "no address by number");
+});
+test("P1-21b: one buzz loop lasts one ring (4 s), on the channel and on the card", () => {
+  const k = kt("KitchenAlert.kt");
+  assert.ok(k.includes("private val LOOP_BUZZ = Tone.BUZZ + (Tone.EVERY_MS - Tone.BUZZ.sum())"));
+  assert.ok(k.includes("ch.vibrationPattern = LOOP_BUZZ") && k.includes(".setVibrate(LOOP_BUZZ)"));
+  assert.ok(!/vibrationPattern = Tone\.BUZZ|setVibrate\(Tone\.BUZZ\)/.test(k));
+  assert.equal([0, 300, 150, 300].reduce((a, b) => a + b, 0) + (4000 - 750), 4000);
 });
