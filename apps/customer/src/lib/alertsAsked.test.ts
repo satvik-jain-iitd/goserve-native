@@ -115,3 +115,12 @@ test("P1-15: a throw in state, token or save gives null and is not thrown", asyn
   assert.equal(await resaveAlerts(spyDeps({ token: boom }).deps), null);
   assert.equal(await resaveAlerts(spyDeps({ state: boom }).deps), null);
 });
+
+test("P1-16: App.tsx saves the phone again on each sign-in key (consentKey), with resaveAlerts, and never passes askAlerts", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "App.tsx"), "utf8") as string;
+  const call = src.match(/useLiveRead\(consentKey,\s*apiClient\.live,\s*\(\)\s*=>\s*resaveAlerts\(\{([^}]*)\}\)\)/);
+  assert.ok(call, "resaveAlerts is called through useLiveRead on consentKey");
+  assert.ok(!/askAlerts/.test(call![1]), "it never asks");
+  for (const part of ["readOff()", "alertsState", "deviceToken", "livePush.registerDevice"]) assert.ok(call![1].includes(part), part);
+  assert.ok(/setPushToken\(\w+\.token\)/.test(src.slice(call!.index!)), "the token it sent is kept for alerts off and sign out");
+});

@@ -34,7 +34,7 @@ import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
 import { areaErrorWhile, readArea } from "./lib/areaRead";
-import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
+import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, resaveAlerts, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -176,6 +176,10 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const consentLines = useLiveRead(consentKey, apiClient.live, () => liveBrain.readMyConsent());
   const [turned, setTurned] = useState<Partial<Record<PurposeId, boolean>>>({});
   useEffect(() => setTurned({}), [consentKey]);
+  // P1-16 (audit N1, web story 613): at the start and after every sign-in the phone is saved again for alerts, never asked;
+  // the token sent is kept, so alerts off and sign out forget this phone's row.
+  const resaved = useLiveRead(consentKey, apiClient.live, () => resaveAlerts({ off: readOff(), state: alertsState, token: deviceToken, save: livePush.registerDevice }));
+  useEffect(() => { if (resaved) setPushToken(resaved.token); }, [resaved]);
   useEffect(() => {
     if (!apiClient.live) return;
     setStartFail(false);
