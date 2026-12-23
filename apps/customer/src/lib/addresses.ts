@@ -27,6 +27,9 @@ export const distanceM = (a: Place, b: Place): number => {
 };
 /** The start value of web's setting address_near_m: how near the phone must be to a saved address for it to be "here". */
 export const NEAR_M = 100;
+/** P1-19: may the box check run now? Once per app open, on the menu, after setup; a live build waits for the saved rows. */
+export const mayLookWhere = (s: { looked: boolean; pin: string | null; step: string; screen: string; live: boolean; loaded: boolean }): boolean =>
+  !s.looked && !!s.pin && s.step === "done" && s.screen === "home" && (!s.live || s.loaded);
 /** The phone's place, with how sure the phone is of it (metres), when it says. */
 export type Spot = Place & { accuracy?: number | null };
 const TIE_M = 5;

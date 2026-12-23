@@ -28,7 +28,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
-import { HUB, NEAR_M, askWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
+import { HUB, NEAR_M, askWhere, mayLookWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, backFromSearch, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
@@ -190,7 +190,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
         // web App.tsx 1099: a name the customer typed stays; the sign-in name only fills an empty one
         who: (w) => { if (w.phone) setCustomerPhone(w.phone); const n = w.name; if (n) { setCustomerName((cur) => cur || n); setSignInName(n); } setSignedEmail(w.email); },
         supportPhone: setSupportPhone,
-        saved: setSaved,
+        saved: (list) => { setSaved(list); setSavedLoaded(true); },   // P1-19: the box check waits for this
         offline: () => setStartFail(true),
       },
       signIns > 0,
@@ -227,6 +227,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   // The address flow (web App: saved, selectedId, pinMap, why, finding, settingUp). The saved rows live in memory only.
   // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
   const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(kept?.id ?? null);
   const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress; fromAsk?: boolean } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
@@ -398,12 +399,13 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const [whereAt, setWhereAt] = useState<Place | null>(null);
   const whereLooked = useRef(false);
   useEffect(() => {
-    if (whereLooked.current || !pin || onboardingStep !== "done" || currentScreen !== "home") return;
+    if (!mayLookWhere({ looked: whereLooked.current, pin, step: onboardingStep, screen: currentScreen, live: apiClient.live, loaded: savedLoaded })) return;
     whereLooked.current = true;
     const loc = address.location;
-    const heldPoint = loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && (loc.latitude !== 0 || loc.longitude !== 0) ? { lat: loc.latitude, lng: loc.longitude } : null;
+    const heldPoint = loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && (loc.latitude !== 0 || loc.longitude !== 0) ? { lat: loc.latitude, lng: loc.longitude }
+      : kept && kept.lat !== null && kept.lng !== null ? { lat: kept.lat, lng: kept.lng } : null;
     void quietPlace().then((at) => { if (!at) return; setHere(at); if (askWhere(at, saved, heldPoint, NEAR_M)) setWhereAt({ lat: at.lat, lng: at.lng }); });
-  }, [pin, onboardingStep, currentScreen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pin, onboardingStep, currentScreen, savedLoaded]);   // eslint-disable-line react-hooks/exhaustive-deps
   const mapStart = (): Place => {
     const r = saved.find((x) => x.id === selectedId);
     return r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : HUB;
