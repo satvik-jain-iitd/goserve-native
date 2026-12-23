@@ -65,7 +65,7 @@ export const App: React.FC = () => {
   const turnOn = async () => {
     const st = await askAlerts();
     setAlerts(st);
-    if (st === "on" && apiClient.live) { const d = await deviceToken(); if (d) await livePush.registerDevice(d); }
+    if (st === "on" && apiClient.live) { const d = await deviceToken(); if (d) await livePush.registerDevice(d, "kitchen"); }
   };
   React.useEffect(() => {
     if (!apiClient.live) return;

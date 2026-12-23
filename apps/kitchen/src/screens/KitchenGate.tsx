@@ -91,7 +91,7 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
       if (d.status === "staff") {
         setRow({ ...d.row, id: d.kitchenId, email: d.email }); setIsOpen(d.row.open); apiClient.useStaffScope({ column: "kitchen_id", value: d.kitchenId });
         // P1-23: alerts already on: save this phone's row again, so the ring follows the sign in. Never asks, never holds the door.
-        void alertsState().then((st) => (st === "on" ? deviceToken() : null)).then((t) => (t ? livePush.registerDevice(t) : false)).catch(() => {});
+        void alertsState().then((st) => (st === "on" ? deviceToken() : null)).then((t) => (t ? livePush.registerDevice(t, "kitchen") : false)).catch(() => {});
       }
       else { setRow(null); apiClient.useStaffScope(null); }
       setHasPassword(d.status === "not_staff" && d.hasPassword);
