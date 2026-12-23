@@ -68,3 +68,31 @@ test("P1-24: the app's job list is still Ready and On the way, the same two the 
   const jobs = s.slice(s.indexOf("export const riderJobs"), s.indexOf("export const deliveredAt"));
   assert.ok(jobs.includes(`=== "ready"`) && jobs.includes(`=== "out_for_delivery"`));
 });
+
+// P1-25 (audit N6): the new-trip card that rings by itself, a small copy of the kitchen's KitchenAlert after P1-21b.
+const RAW = (pkg: string, f: string) => readFileSync(join(__dirname, "..", "..", pkg, "android", "src", "main", "res", "raw", f));
+test("P1-25: the rider's ring is the kitchen's ring, byte for byte", () => {
+  assert.ok(RAW("native-rider-location", "goserve_rider_ring.wav").equals(RAW("native-loud-alert", "goserve_kitchen_ring.wav")));
+});
+test("P1-25: the card insists, on the alarm, by the sound's name, with a 4 s buzz loop, and ends by itself", () => {
+  const k = KT("TripAlert.kt");
+  for (const s of ["n.flags = n.flags or Notification.FLAG_INSISTENT", "setUsage(AudioAttributes.USAGE_ALARM)", "getResourceEntryName(R.raw.goserve_rider_ring)",
+    "ch.vibrationPattern = LOOP_BUZZ", ".setVibrate(LOOP_BUZZ)", "setTimeoutAfter(RING_MAX_MS)", "RING_MAX_MS = 30L * 60 * 1000",
+    `CHANNEL_ID = "goserve_rider_new_trip"`, "LOOP_BUZZ = longArrayOf(0L, 300L, 150L, 300L, 3_250L)", "NOTE_ID = 7302", "catch (e: SecurityException)"]) assert.ok(k.includes(s), s);
+  assert.ok(!k.includes("/${R.raw."), "no address by number");
+  assert.ok(!k.includes("setOnlyAlertOnce"), "a second new trip rings again");
+});
+test("P1-25: heard() changes nothing on no answer, and never draws while GoServe is on the screen", () => {
+  const k = KT("TripAlert.kt");
+  const body = k.slice(k.indexOf("fun heard("), k.indexOf("fun front("));
+  assert.match(body, /^fun heard\(context: Context, open: List<String>\?\) \{\n\s*if \(open == null\) return\n/);
+  const f = body.indexOf("if (front) return@post"), s = body.indexOf("show(");
+  assert.ok(f > 0 && s > f, `${f} ${s}`);
+});
+test("P1-25: the card's words are only the two fixed lines", () => {
+  const k = KT("TripAlert.kt");
+  assert.ok(k.includes("setContentTitle(TITLE)") && k.includes("setContentText(TEXT)"));
+  assert.equal(k.split("setContentTitle(").length - 1, 1);
+  assert.equal(k.split("setContentText(").length - 1, 1);
+  assert.ok(k.includes(`Log.i("GoServeTrip", "ring")`) && k.split("Log.").length - 1 === 1, "one log line, no id");
+});
