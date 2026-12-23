@@ -199,3 +199,16 @@ test("L3: the ring's builder is the same but for the sign, the green and the two
   ]);
   assert.ok(k.includes("    n.flags = n.flags or Notification.FLAG_INSISTENT\n"));
 });
+
+// L3b (QA, 23 Dec): one line each. A second line makes the row taller than the closed card and Android cuts it.
+test("L3b: each text keeps to one line; the bold word and the line end in an ellipsis", () => {
+  const x = XML("layout", "goserve_staff_card.xml");
+  const tag = (id: string) => x.match(new RegExp(`<TextView[^>]*android:id="@\\+id/${id}"[^>]*>`))![0];
+  for (const id of ["tv_staff_head", "tv_staff_line"]) assert.ok(tag(id).includes(`android:maxLines="1"`) && tag(id).includes(`android:ellipsize="end"`), id);
+  assert.ok(tag("tv_staff_big").includes(`android:maxLines="1"`), "tv_staff_big");
+});
+// No compiler runs before the phone build, so the test holds the two imports card() needs.
+test("L3b: TripAlert.kt imports View and RemoteViews", () => {
+  const lines = KT("TripAlert.kt").split("\n");
+  for (const i of ["import android.view.View", "import android.widget.RemoteViews"]) assert.ok(lines.includes(i), i);
+});

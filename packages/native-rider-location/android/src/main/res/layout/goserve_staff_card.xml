@@ -3,7 +3,7 @@
      res/layout/goserve_order_card.xml and nothing more: a bold word, one line under it, one big fact on the right.
      A notification layout is a RemoteViews, so only LinearLayout and TextView. Every ink is a colour name with a
      day value (res/values) and a night value (res/values-night). Android draws the card under it, as for the
-     customer card. -->
+     customer card. L3b: each text keeps to one line, so the row never grows taller than the closed card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -23,6 +23,8 @@
             android:includeFontPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/goserve_staff_head"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -33,6 +35,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/goserve_staff_line"
             android:textSize="14sp" />
     </LinearLayout>
@@ -42,6 +46,7 @@
         android:includeFontPadding="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxLines="1"
         android:textColor="@color/goserve_staff_big"
         android:textSize="15sp"
         android:textStyle="bold" />
