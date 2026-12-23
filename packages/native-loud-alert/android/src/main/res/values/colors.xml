@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L4 (section 17): the kitchen card's inks by day, as the rider's (L3): the same three as the customer card's first row
+     (native-order-card res/layout/goserve_order_card.xml). The night values are in res/values-night. -->
+<resources>
+    <color name="goserve_staff_head">#1B241D</color>
+    <color name="goserve_staff_line">#3F4A42</color>
+    <color name="goserve_staff_big">#45654E</color>
+</resources>

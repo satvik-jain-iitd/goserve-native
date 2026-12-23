@@ -15,6 +15,8 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
@@ -61,6 +63,16 @@ object KitchenAlert {
     return PendingIntent.getActivity(context, code, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
+  // L4 (section 17): the card in the customer card's pattern (res/layout/goserve_staff_card.xml), as the rider's trip card.
+  // The big fact is hidden when it is empty.
+  private fun card(context: Context, head: String, line: String, big: String): RemoteViews {
+    val v = RemoteViews(context.packageName, R.layout.goserve_staff_card)
+    v.setTextViewText(R.id.tv_staff_head, head)
+    v.setTextViewText(R.id.tv_staff_line, line)
+    if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)
+    return v
+  }
+
   /** False when the push is not the kitchen's; true when it is handled (drawn, or the app in front rings by itself). */
   fun show(context: Context, data: Map<String, String>): Boolean {
     if (!mine(data)) return false
@@ -68,11 +80,18 @@ object KitchenAlert {
     if (inFront()) return true
     channel(context)
     val id = idFor(data["order_id"] ?: "")
+    // L4: the words come only from the push. The big fact is the push's own; the phone makes up no number.
+    val head = data["title"]?.takeIf { it.isNotEmpty() } ?: "New order"
+    val line = data["body"] ?: ""
+    val big = data["big"] ?: ""
     val n = NotificationCompat.Builder(context, CHANNEL_ID)
       .setSmallIcon(R.drawable.goserve_kitchen_sign)   // L2: the kitchen app's own sign (section 17)
       .setColor(GREEN)
-      .setContentTitle(data["title"]?.takeIf { it.isNotEmpty() } ?: "GoServe Kitchen")
-      .setContentText(data["body"] ?: "")
+      .setContentTitle(head)
+      .setContentText(line)
+      .setCustomContentView(card(context, head, line, big))      // L4: Android draws its header (sign, name, time) above it
+      .setCustomBigContentView(card(context, head, line, big))   // one copy each, as OrderCard does
+      .setStyle(NotificationCompat.DecoratedCustomViewStyle())
       .setContentIntent(openApp(context, id))
       .setPriority(NotificationCompat.PRIORITY_MAX)
       .setCategory(NotificationCompat.CATEGORY_ALARM)

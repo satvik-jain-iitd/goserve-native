@@ -88,11 +88,12 @@ test("P1-21: show() checks mine, then the app in front, then the channel, in tha
   const a = body.indexOf("if (!mine(data)) return false"), b = body.indexOf("if (inFront()) return true"), c = body.indexOf("channel(context)");
   assert.ok(a > 0 && b > a && c > b, `${a} ${b} ${c}`);
 });
-test("P1-21: the card's words come only from the push's title and body", () => {
+test("P1-21 + L4: the card's words come only from the push's title, body and big", () => {
   const k = kt("KitchenAlert.kt");
   const keys = [...k.matchAll(/data\["(\w+)"\]/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(keys)].sort(), ["body", "kind", "order_id", "status", "title"].sort());
-  assert.ok(/setContentTitle\(data\["title"\]/.test(k) && /setContentText\(data\["body"\]/.test(k));
+  assert.deepEqual([...new Set(keys)].sort(), ["big", "body", "kind", "order_id", "status", "title"].sort());
+  for (const s of [`val head = data["title"]?.takeIf { it.isNotEmpty() } ?: "New order"`, `val line = data["body"] ?: ""`, `val big = data["big"] ?: ""`]) assert.equal(k.split(s).length - 1, 1, s);
+  assert.ok(!k.includes("GoServe Kitchen"), "with no title the bold word is New order");
 });
 test("P1-21: opening the app clears the kitchen's cards", () => {
   assert.ok(/OnActivityEntersForeground \{ appContext\.reactContext\?\.let \{ KitchenAlert\.clear\(it\) \} \}/.test(kt("GoServeLoudAlertModule.kt")));
@@ -192,4 +193,56 @@ test("L2: the kitchen card names the sign and the brand green; the system bell i
   assert.ok(k.includes("val GREEN = 0xFF45654E.toInt()") && k.includes(".setColor(GREEN)"));
   assert.equal(k.split("0xFF45654E").length - 1, 1, "one constant");
   assert.ok(!k.includes("ic_popup_reminder") && !k.includes("a system bell"));
+});
+
+// L4 (section 17): the kitchen card in the customer card's pattern, with the rider's L3b layout and colours as they are. The bold
+// word is the push's title ("New order" with none), the line is its body, the big fact is its big, hidden when empty.
+const riderRes = (...p: string[]) => joinRing(__dirname, "..", "..", "native-rider-location", "android", "src", "main", "res", ...p);
+const noNotes = (x: string) => x.replace(/<!--[\s\S]*?-->\s*/g, "");
+test("L4: the layout and both colour files are the rider's L3b files as they are; only the notes differ", () => {
+  for (const f of [["layout", "goserve_staff_card.xml"], ["values", "colors.xml"], ["values-night", "colors.xml"]] as const)
+    assert.equal(noNotes(readRing(resL2(...f), "utf8")), noNotes(readRing(riderRes(...f), "utf8")), f.join("/"));
+});
+test("L4: the card fills the three ids and hides the big fact when the push has none", () => {
+  const k = kt("KitchenAlert.kt");
+  const body = k.slice(k.indexOf("private fun card("), k.indexOf("fun show("));
+  for (const s of ["RemoteViews(context.packageName, R.layout.goserve_staff_card)", "v.setTextViewText(R.id.tv_staff_head, head)", "v.setTextViewText(R.id.tv_staff_line, line)",
+    "if (big.isEmpty()) v.setViewVisibility(R.id.tv_staff_big, View.GONE) else v.setTextViewText(R.id.tv_staff_big, big)"]) assert.ok(body.includes(s), s);
+});
+test("L4: a clear, or the app in front, returns before any word is read or any card is built", () => {
+  const k = kt("KitchenAlert.kt");
+  const body = k.slice(k.indexOf("fun show("));
+  const at = (s: string) => body.indexOf(s);
+  const order = [`if (data["status"] == "clear")`, "if (inFront()) return true", "channel(context)", "val head = ", "card(context"].map(at);   // the first card of any words
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), order.join(" "));
+});
+test("L4: the ring's builder is the same but for the sign, the green, the words and the two views with their style", () => {
+  const k = kt("KitchenAlert.kt");
+  const at = k.indexOf("val n = NotificationCompat.Builder(context, CHANNEL_ID)");
+  const chain = k.slice(at, k.indexOf(".build()", at) + ".build()".length).split("\n").map((l) => l.replace(/\s+\/\/.*$/, "").trim());
+  assert.deepEqual(chain, [
+    "val n = NotificationCompat.Builder(context, CHANNEL_ID)",
+    ".setSmallIcon(R.drawable.goserve_kitchen_sign)",
+    ".setColor(GREEN)",
+    ".setContentTitle(head)",
+    ".setContentText(line)",
+    ".setCustomContentView(card(context, head, line, big))",
+    ".setCustomBigContentView(card(context, head, line, big))",
+    ".setStyle(NotificationCompat.DecoratedCustomViewStyle())",
+    ".setContentIntent(openApp(context, id))",
+    ".setPriority(NotificationCompat.PRIORITY_MAX)",
+    ".setCategory(NotificationCompat.CATEGORY_ALARM)",
+    ".setVisibility(NotificationCompat.VISIBILITY_PUBLIC)",
+    ".setAutoCancel(true)",
+    ".setTimeoutAfter(RING_MAX_MS)",
+    ".setSound(ring(context), AudioManager.STREAM_ALARM)",
+    ".setVibrate(LOOP_BUZZ)",
+    ".build()",
+  ]);
+  assert.ok(k.includes("    n.flags = n.flags or Notification.FLAG_INSISTENT\n"));
+});
+// No compiler runs before the phone build, so the test holds the two imports card() needs (as L3b).
+test("L4: KitchenAlert.kt imports View and RemoteViews", () => {
+  const lines = kt("KitchenAlert.kt").split("\n");
+  for (const i of ["import android.view.View", "import android.widget.RemoteViews"]) assert.ok(lines.includes(i), i);
 });
