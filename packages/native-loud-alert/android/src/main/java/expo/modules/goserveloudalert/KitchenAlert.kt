@@ -26,6 +26,7 @@ object KitchenAlert {
   const val RING_MAX_MS = 30L * 60 * 1000   // the longest one ring may run; one number to tune
   // P1-21b: Android repeats an insistent card's buzz from its start, so one loop is one ring (Tone.EVERY_MS).
   private val LOOP_BUZZ = Tone.BUZZ + (Tone.EVERY_MS - Tone.BUZZ.sum())
+  val GREEN = 0xFF45654E.toInt()   // L2: the brand green behind the sign, as on the rider's cards
 
   /** kind decides whose push it is; status = clear removes the card (P1-21c); new and again ring. */
   fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"
@@ -68,7 +69,8 @@ object KitchenAlert {
     channel(context)
     val id = idFor(data["order_id"] ?: "")
     val n = NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(android.R.drawable.ic_popup_reminder)   // ponytail: a system bell; upgrade to GoServe icon files like native-order-card's
+      .setSmallIcon(R.drawable.goserve_kitchen_sign)   // L2: the kitchen app's own sign (section 17)
+      .setColor(GREEN)
       .setContentTitle(data["title"]?.takeIf { it.isNotEmpty() } ?: "GoServe Kitchen")
       .setContentText(data["body"] ?: "")
       .setContentIntent(openApp(context, id))

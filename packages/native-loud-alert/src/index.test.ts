@@ -173,3 +173,23 @@ test("P1-21c: show() checks mine, then clear, then the app in front, then the ch
   assert.equal(k.split('data["status"]').length - 1, 1, "no other use of status");
   assert.ok(k.includes("status = clear removes the card"), "the comment above mine tells the truth");
 });
+
+// L2 (section 17, the owner's Frame A): the kitchen card wears the kitchen app's own sign (white on clear, cut from the app's icon by
+// make_signs.py, copied as it is) on the brand green. The system bell and its ponytail line go.
+import { existsSync as existsL2 } from "node:fs";
+const resL2 = (...p: string[]) => joinRing(__dirname, "..", "android", "src", "main", "res", ...p);
+test("L2: the kitchen's sign is there in Android's five sizes (24 to 96 px)", () => {
+  for (const [d, px] of [["mdpi", 24], ["hdpi", 36], ["xhdpi", 48], ["xxhdpi", 72], ["xxxhdpi", 96]] as const) {
+    const f = resL2(`drawable-${d}`, "goserve_kitchen_sign.png");
+    assert.ok(existsL2(f), d);
+    const png = readRing(f);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [px, px], d);   // the PNG header's width and height
+  }
+});
+test("L2: the kitchen card names the sign and the brand green; the system bell is gone", () => {
+  const k = kt("KitchenAlert.kt");
+  assert.equal(k.split(".setSmallIcon(R.drawable.goserve_kitchen_sign)").length - 1, 1);
+  assert.ok(k.includes("val GREEN = 0xFF45654E.toInt()") && k.includes(".setColor(GREEN)"));
+  assert.equal(k.split("0xFF45654E").length - 1, 1, "one constant");
+  assert.ok(!k.includes("ic_popup_reminder") && !k.includes("a system bell"));
+});
