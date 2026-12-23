@@ -69,3 +69,16 @@ test("order push: cardOf gives the push's pin to the card (FND-0173)", () => {
   const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
   assert.match(card, /data class Card\(val orderId: String, val status: String, val minutes: String\?, val kitchen: String\?, val line: String\?, val pin: String\?/);
 });
+
+// P1-17 (audit N2): a new step makes the card alert again; the same step stays silent; the summary row alerts once.
+test("P1-17: a new step alerts again: alertsAgain decides, the card carries its status, the summary keeps alerting once", () => {
+  const stage = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderStage.kt`);
+  const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
+  assert.ok(stage.includes("fun alertsAgain(before: String?, now: String?): Boolean = before != now"), "alertsAgain");
+  assert.ok(card.includes("setOnlyAlertOnce(!OrderStage.alertsAgain(before, c.status))"), "the card alerts on a new step");
+  assert.ok(/private const val EXTRA_STATUS = "gs_status"/.test(card), "the extra's name");
+  assert.ok(/\.addExtras\(Bundle\(\)\.apply \{ putString\(EXTRA_STATUS, c\.status\) \}\)/.test(card), "the card carries its status");
+  assert.ok(card.includes("import android.os.Bundle"));
+  assert.ok(/activeNotifications[\s\S]{0,120}EXTRA_STATUS/.test(card), "before is read from this card's extra");
+  assert.equal(card.split(".setOnlyAlertOnce(true)").length - 1, 1, "only the summary row keeps setOnlyAlertOnce(true)");
+});

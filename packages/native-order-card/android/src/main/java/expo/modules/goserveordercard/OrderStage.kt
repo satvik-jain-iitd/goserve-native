@@ -28,4 +28,7 @@ object OrderStage {
 
   /** From Ready on the one button calls the rider; before that, the kitchen. */
   fun callsRider(status: String?): Boolean = status == "ready" || status == "out_for_delivery" || status == "arriving"
+
+  /** P1-17: a new step alerts again (the owner, 23 Dec: a sound on every new step). `before`: the status the card shows now, null when none. */
+  fun alertsAgain(before: String?, now: String?): Boolean = before != now
 }

@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
 import android.view.View
@@ -25,6 +26,7 @@ object OrderCard {
   private const val BASE_ID = 4821
   private const val SUMMARY_ID = 4820
   private const val GROUP = "goserve_orders"
+  private const val EXTRA_STATUS = "gs_status"   // P1-17: the status this card shows, read back to know a new step
   private const val CARD_TIMEOUT_MS = 8L * 60 * 60 * 1000
   private const val GREEN = 0xFF45654E.toInt()
   private const val SEG_OFF = 0xFFC9D3C5.toInt()
@@ -65,6 +67,8 @@ object OrderCard {
     val delivered = c.status == "delivered"
     val done = delivered || c.status == "cancelled"
     val id = idFor(c.orderId)
+    val before = context.getSystemService(NotificationManager::class.java)?.activeNotifications
+      ?.firstOrNull { it.id == id }?.notification?.extras?.getString(EXTRA_STATUS)   // P1-17: null when there is no card
     val views = RemoteViews(context.packageName, R.layout.goserve_order_card)
     views.setTextViewText(R.id.tv_eta_headline, OrderStage.word(c.status))
     if (!c.line.isNullOrEmpty() && !done) { views.setTextViewText(R.id.tv_order_status, c.line); views.setViewVisibility(R.id.tv_order_status, View.VISIBLE) }
@@ -119,7 +123,8 @@ object OrderCard {
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setCategory(NotificationCompat.CATEGORY_STATUS)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-      .setOnlyAlertOnce(true)
+      .setOnlyAlertOnce(!OrderStage.alertsAgain(before, c.status))   // P1-17: a new step alerts; the same step again stays silent
+      .addExtras(Bundle().apply { putString(EXTRA_STATUS, c.status) })
       .setOngoing(!done)
       .setAutoCancel(done)
       .setGroup(GROUP)
