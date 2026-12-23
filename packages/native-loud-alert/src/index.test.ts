@@ -72,3 +72,28 @@ test("P1-20: Bell.kt still rings the same ring as the file", () => {
   const bell = readRing(joinRing(__dirname, "..", "android", "src", "main", "java", "expo", "modules", "goserveloudalert", "Bell.kt"), "utf8");
   for (const s of ["988.0", "1319.0", "0.28", "RATE = 44_100", "EVERY_MS = 4_000L", "NOTE_S = 0.3", "0.0001 * Math.pow(0.5 / 0.0001, t / 0.02)", "0.5 * Math.pow(0.0001 / 0.5, (t - 0.02) / 0.23)", "* Short.MAX_VALUE).toInt()"]) assert.ok(bell.includes(s), s);
 });
+
+// P1-21 (audit N4): a kitchen push with the app closed draws a card that rings by itself (FLAG_INSISTENT) on the alarm
+// volume, with the ring file. The Kotlin is compiled only by the phone build; these guards hold its shape.
+const kt = (f: string) => readRing(joinRing(__dirname, "..", "android", "src", "main", "java", "expo", "modules", "goserveloudalert", f), "utf8");
+test("P1-21: only the kitchen_alert key decides; the card rings, insists, on the alarm, with the ring file, and ends by itself", () => {
+  const k = kt("KitchenAlert.kt");
+  assert.ok(k.includes(`fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"`));
+  for (const s of ["n.flags = n.flags or Notification.FLAG_INSISTENT", "setUsage(AudioAttributes.USAGE_ALARM)", "R.raw.goserve_kitchen_ring", "setTimeoutAfter(RING_MAX_MS)", "RING_MAX_MS = 30L * 60 * 1000", `CHANNEL_ID = "goserve_kitchen_new_order"`, "catch (e: SecurityException)"]) assert.ok(k.includes(s), s);
+  assert.ok(!k.includes("setOnlyAlertOnce"), "the 10-minute reminder must ring again");
+});
+test("P1-21: show() checks mine, then the app in front, then the channel, in that order", () => {
+  const k = kt("KitchenAlert.kt");
+  const body = k.slice(k.indexOf("fun show("));
+  const a = body.indexOf("if (!mine(data)) return false"), b = body.indexOf("if (inFront()) return true"), c = body.indexOf("channel(context)");
+  assert.ok(a > 0 && b > a && c > b, `${a} ${b} ${c}`);
+});
+test("P1-21: the card's words come only from the push's title and body", () => {
+  const k = kt("KitchenAlert.kt");
+  const keys = [...k.matchAll(/data\["(\w+)"\]/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(keys)].sort(), ["body", "kind", "order_id", "title"].sort());
+  assert.ok(/setContentTitle\(data\["title"\]/.test(k) && /setContentText\(data\["body"\]/.test(k));
+});
+test("P1-21: opening the app clears the kitchen's cards", () => {
+  assert.ok(/OnActivityEntersForeground \{ appContext\.reactContext\?\.let \{ KitchenAlert\.clear\(it\) \} \}/.test(kt("GoServeLoudAlertModule.kt")));
+});

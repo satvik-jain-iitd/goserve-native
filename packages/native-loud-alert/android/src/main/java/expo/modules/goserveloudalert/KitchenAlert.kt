@@ -1,0 +1,95 @@
+// P1-21 (audit N4): with the kitchen app closed or behind another app, the server's kitchen push (kind = kitchen_alert)
+// becomes a card that rings by itself: Android repeats the channel's sound (the kitchen's ring, res/raw) for a card with
+// FLAG_INSISTENT, on the alarm volume, until the cook taps it, pulls the shade, opens the app, or RING_MAX_MS is over.
+// With the app on the screen no card is drawn: the screen's own ring (Bell) runs. A small copy of OrderCard.kt.
+package expo.modules.goserveloudalert
+
+import android.app.ActivityManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+
+object KitchenAlert {
+  const val CHANNEL_ID = "goserve_kitchen_new_order"
+  private const val CHANNEL_NAME = "New orders"
+  const val TAG = "goserve_kitchen_alert"
+  private const val BASE_ID = 7310
+  const val RING_MAX_MS = 30L * 60 * 1000   // the longest one ring may run; one number to tune
+
+  /** Only this key decides; status (new or again) changes nothing here. */
+  fun mine(data: Map<String, String>): Boolean = data["kind"] == "kitchen_alert"
+
+  /** One card per order, the same rule as OrderCard.idFor. */
+  fun idFor(orderId: String): Int = if (orderId.isEmpty()) BASE_ID else BASE_ID + 1 + (orderId.hashCode() and 0xFFFF)
+
+  /** The app is on the screen: its own ring runs. */
+  fun inFront(): Boolean {
+    val info = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(info)
+    return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+  }
+
+  private fun ring(context: Context): Uri = Uri.parse("android.resource://${context.packageName}/${R.raw.goserve_kitchen_ring}")
+
+  fun channel(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    val m = context.getSystemService(NotificationManager::class.java) ?: return
+    val ch = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH)
+    ch.description = "Rings until a new order is seen"
+    ch.setSound(ring(context), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+    ch.enableVibration(true)
+    ch.vibrationPattern = Tone.BUZZ
+    ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+    m.createNotificationChannel(ch)
+  }
+
+  private fun openApp(context: Context, code: Int): PendingIntent? {
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+    launch.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    return PendingIntent.getActivity(context, code, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  }
+
+  /** False when the push is not the kitchen's; true when it is handled (drawn, or the app in front rings by itself). */
+  fun show(context: Context, data: Map<String, String>): Boolean {
+    if (!mine(data)) return false
+    if (inFront()) return true
+    channel(context)
+    val id = idFor(data["order_id"] ?: "")
+    val n = NotificationCompat.Builder(context, CHANNEL_ID)
+      .setSmallIcon(android.R.drawable.ic_popup_reminder)   // ponytail: a system bell; upgrade to GoServe icon files like native-order-card's
+      .setContentTitle(data["title"]?.takeIf { it.isNotEmpty() } ?: "GoServe Kitchen")
+      .setContentText(data["body"] ?: "")
+      .setContentIntent(openApp(context, id))
+      .setPriority(NotificationCompat.PRIORITY_MAX)
+      .setCategory(NotificationCompat.CATEGORY_ALARM)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setAutoCancel(true)
+      .setTimeoutAfter(RING_MAX_MS)
+      .setSound(ring(context), AudioManager.STREAM_ALARM)   // Android 7: no channel
+      .setVibrate(Tone.BUZZ)
+      .build()
+    n.flags = n.flags or Notification.FLAG_INSISTENT
+    try {
+      NotificationManagerCompat.from(context).notify(TAG, id, n)
+    } catch (e: SecurityException) {
+      /* alerts not allowed: nothing rings */
+    }
+    return true
+  }
+
+  /** Every kitchen card of this app goes (the app was opened). */
+  fun clear(context: Context) {
+    val m = context.getSystemService(NotificationManager::class.java) ?: return
+    val nm = NotificationManagerCompat.from(context)
+    m.activeNotifications.filter { it.tag == TAG }.forEach { nm.cancel(TAG, it.id) }
+  }
+}
