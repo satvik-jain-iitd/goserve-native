@@ -49,7 +49,7 @@ test("rider bubble: a refusal from the phone is told in the log by its message o
 
 // P1-24 (audit N6): the duty service can ask for the rider's open trips (web live.ts fetchOrders, made small). The Kotlin is
 // compiled only by the phone build; these guards hold its shape.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 const KT = (f: string) => readFileSync(join(__dirname, "..", "android", "src", "main", "java", "expo", "modules", "goserveriderlocation", f), "utf8");
 test("P1-24: RiderPing reads the rider's open trips: his own id, Ready or On the way, ids only; never a log", () => {
@@ -120,4 +120,27 @@ test("P1-26b: the trips answer reaches TripAlert only while the service still ru
   const read = k.indexOf("val open = RiderPing.trips(u, k, t)"), gate = k.indexOf("if (running) TripAlert.heard(applicationContext, open)");
   assert.ok(read > 0 && gate > read, `${read} ${gate}`);
   assert.ok(/@Volatile var running/.test(k), "running is read from the worker thread");
+});
+
+// L1 (section 17, the owner's Frame A): both of the rider's notices wear the rider app's own sign (white on clear, cut from the app's
+// icon by make_signs.py, copied as it is) on the brand green. The old map pin goes, as nothing else names it.
+const RES = (...p: string[]) => join(__dirname, "..", "android", "src", "main", "res", ...p);
+test("L1: the rider's sign is there in Android's five sizes (24 to 96 px), and the old map pin is gone", () => {
+  for (const [d, px] of [["mdpi", 24], ["hdpi", 36], ["xhdpi", 48], ["xxhdpi", 72], ["xxxhdpi", 96]] as const) {
+    const f = RES(`drawable-${d}`, "goserve_rider_sign.png");
+    assert.ok(existsSync(f), d);
+    const png = readFileSync(f);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [px, px], d);   // the PNG header's width and height
+  }
+  assert.ok(!existsSync(RES("drawable", "goserve_duty_icon.xml")));
+});
+test("L1: the trip card and the duty notice both name the sign and the one green; no builder names the old pin", () => {
+  const t = KT("TripAlert.kt"), s = KT("RiderLocationService.kt");
+  for (const k of [t, s]) {
+    assert.equal(k.split(".setSmallIcon(R.drawable.goserve_rider_sign)").length - 1, 1);
+    assert.ok(!k.includes("goserve_duty_icon"));
+  }
+  assert.ok(t.includes("val GREEN = 0xFF45654E.toInt()"));
+  assert.ok(t.includes(".setColor(GREEN)") && s.includes(".setColor(TripAlert.GREEN)"));
+  assert.equal((t + s).split("0xFF45654E").length - 1, 1, "one constant");
 });

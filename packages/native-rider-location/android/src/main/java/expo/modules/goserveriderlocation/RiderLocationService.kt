@@ -190,7 +190,8 @@ class RiderLocationService : Service() {
       PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
     return NotificationCompat.Builder(this, CHANNEL)
-      .setSmallIcon(R.drawable.goserve_duty_icon)
+      .setSmallIcon(R.drawable.goserve_rider_sign)   // L1: the rider app's own sign, as on the trip card
+      .setColor(TripAlert.GREEN)
       .setContentTitle(title)
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))

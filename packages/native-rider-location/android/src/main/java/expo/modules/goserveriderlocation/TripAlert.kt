@@ -30,6 +30,7 @@ object TripAlert {
   val LOOP_BUZZ = longArrayOf(0L, 300L, 150L, 300L, 3_250L)
   private const val TITLE = "New delivery"
   private const val TEXT = "Open GoServe to see the pick up."
+  val GREEN = 0xFF45654E.toInt()   // L1: the brand green behind the sign; one place for both of the rider's notices
 
   // Touched only on the main thread, as Bubble does.
   private val main = Handler(Looper.getMainLooper())
@@ -95,7 +96,8 @@ object TripAlert {
   private fun show(context: Context) {
     channel(context)
     val n = NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(R.drawable.goserve_duty_icon)
+      .setSmallIcon(R.drawable.goserve_rider_sign)   // L1: the rider app's own sign (section 17)
+      .setColor(GREEN)
       .setContentTitle(TITLE)
       .setContentText(TEXT)
       .setContentIntent(openApp(context))
