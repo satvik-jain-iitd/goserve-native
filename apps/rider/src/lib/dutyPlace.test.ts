@@ -6,17 +6,18 @@ import { startDutyService, setDutyToken, type DutyHeard, type DutyNative } from 
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-type Log = { started: Array<Record<string, string>>; tokens: string[]; sends: Array<[number, number]>; stops: string[]; heard: DutyHeard | null; watchOn: ((p: { lat: number; lng: number }) => void) | null; watchErr: ((denied: boolean) => void) | null; every: (() => void) | null };
+type Log = { order: string[]; started: Array<Record<string, string>>; tokens: string[]; sends: Array<[number, number]>; stops: string[]; heard: DutyHeard | null; watchOn: ((p: { lat: number; lng: number }) => void) | null; watchErr: ((denied: boolean) => void) | null; every: (() => void) | null };
 const deps = (o: { serviceOk?: boolean; hasService?: boolean; allowed?: boolean; firstToken?: string | null } = {}, over: Partial<DutyDeps> = {}): { d: DutyDeps; log: Log; clock: { now: number } } => {
-  const log: Log = { started: [], tokens: [], sends: [], stops: [], heard: null, watchOn: null, watchErr: null, every: null };
+  const log: Log = { order: [], started: [], tokens: [], sends: [], stops: [], heard: null, watchOn: null, watchErr: null, every: null };
   const clock = { now: 1_000_000 };
   const d: DutyDeps = {
     here: () => o.hasService ?? true,
-    askPlace: async () => o.allowed ?? true,
-    token: async (fresh) => (fresh ? "token-2" : o.firstToken === undefined ? "token-1" : o.firstToken),
+    askPlace: async () => { log.order.push("place"); return o.allowed ?? true; },
+    askAlerts: async () => { log.order.push("alerts"); return "on"; },
+    token: async (fresh) => (log.order.push(fresh ? "fresh-token" : "token"), fresh ? "token-2" : o.firstToken === undefined ? "token-1" : o.firstToken),
     watchToken: () => () => log.stops.push("token-watch"),
     server: () => ({ url: "https://test.example", key: "anon" }),
-    start: (s, h) => { log.started.push({ ...s }); log.heard = h; return o.serviceOk === false ? null : () => log.stops.push("service"); },
+    start: (s, h) => { log.order.push("start"); log.started.push({ ...s }); log.heard = h; return o.serviceOk === false ? null : () => log.stops.push("service"); },
     setToken: (t) => log.tokens.push(t),
     watch: (on, err) => { log.watchOn = on; log.watchErr = err; return () => log.stops.push("watch"); },
     send: (lat, lng) => log.sends.push([lat, lng]),
@@ -126,4 +127,31 @@ test("rider location module: events reach the screen, a refused start answers nu
   assert.equal(startDutyService({ url: "u", key: "k", token: "t", title: "a", text: "b" }, { spot() {}, off() {}, needToken() {} }, n), null);
   assert.deepEqual(Object.keys(listeners), [], "a refused start leaves no listener behind");
   assert.equal(startDutyService({ url: "u", key: "k", token: "t", title: "a", text: "b" }, { spot() {}, off() {}, needToken() {} }, null), null);
+});
+
+// P1-27 (audit N6, section 4 "Not allowed, never asked"): Android 13+ draws no card without the alert permission, so the
+// new-trip ring (P1-25) and the notice "Aap online hain" need it. Asked at "Go online", after the place, before the service.
+test("P1-27: the alert permission is asked after the place and before the service starts", async () => {
+  const { d, log } = deps();
+  shareDutyPlace({ spot() {}, off() {} }, d);
+  await tick();
+  assert.deepEqual(log.order, ["place", "alerts", "token", "start"]);
+});
+test("P1-27: a no, or an ask that throws, still starts the service", async () => {
+  for (const askAlerts of [async () => "blocked", async () => { throw new Error("no answer"); }]) {
+    const { d, log } = deps({}, { askAlerts });
+    shareDutyPlace({ spot() {}, off() {} }, d);
+    await tick();
+    assert.equal(log.started.length, 1);
+  }
+});
+test("P1-27: a refused location asks for nothing more; with no service here (iPhone) nothing is asked", async () => {
+  const refused = deps({ allowed: false });
+  shareDutyPlace({ spot() {}, off() {} }, refused.d);
+  await tick();
+  assert.deepEqual(refused.log.order, ["place"]);
+  const iphone = deps({ hasService: false });
+  shareDutyPlace({ spot() {}, off() {} }, iphone.d);
+  await tick();
+  assert.deepEqual(iphone.log.order, []);
 });
