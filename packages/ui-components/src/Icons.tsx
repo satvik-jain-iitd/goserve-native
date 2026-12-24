@@ -1,4 +1,4 @@
-// Web's one icon family (app/src/ui/icons.tsx at b91fcdf): 30 icons on a 24 grid, no fill, round ends and joins, one stroke.
+// Web's one icon family (app/src/ui/icons.tsx at b91fcdf, and part B's 8 at 2a02ee9): 38 icons on a 24 grid, no fill, round ends and joins, one stroke.
 // The paths are web's, letter for letter. An icon takes the colour of the words beside it: the part hands the colour in.
 // The staff apps keep InkIcons; this set is for the locked customer screens.
 import React from "react";
@@ -35,6 +35,15 @@ export const ICONS = {
   more: <Path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />,
   phone: <><Rect x="7" y="2.500" width="10" height="19" rx="2.200" /><Path d="M11 18.300h2" /></>,
   mail: <><Rect x="3" y="5" width="18" height="14" rx="2" /><Path d="M3.500 7l8.500 6 8.500-6" /></>,
+  // Part B's money icons (web icons.tsx 35 to 42 at 2a02ee9).
+  cash: <><Rect x="3" y="6.5" width="18" height="11" rx="1.5" /><Circle cx="12" cy="12" r="2.6" /><Path d="M6 9.5v5M18 9.5v5" /></>,
+  qr: <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6" />,
+  card: <><Rect x="3" y="5.5" width="18" height="13" rx="2" /><Path d="M3 10h18M7 15h4" /></>,
+  wallet: <Path d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 17.5zM4 7.5 15.5 4.5v3M16 13.2h4" />,
+  bank: <Path d="M4 9.5 12 5l8 4.5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19.5h16" />,
+  upi: <><Rect x="7" y="3" width="10" height="18" rx="2" /><Path d="M10.5 17.8h3M10 11l2 2 2-2M12 7v6" /></>,
+  up: <Path d="M6 15l6-6 6 6" />,
+  go: <Path d="M9 6l6 6-6 6" />,
 } satisfies Record<string, React.ReactElement>;
 export type IconName = keyof typeof ICONS;
 
