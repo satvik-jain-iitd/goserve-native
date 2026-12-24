@@ -28,6 +28,11 @@ export const turnOnFailed = (st: string, live: boolean, saved: boolean | null): 
 /** S10d: the words under the Account switch after a turn-on. Web App.tsx 329 (d7bd1305) ALERTS_FAILED when the phone said on but
  *  the turn-on failed; native's own blocked words when the phone was blocked before the tap; else none. */
 export const ALERTS_FAILED = "Could not turn alerts on. Try again in a minute.";
+/** S05-01: the first ask's own line when the set-up failed (drawing mm-007f-d). The switch in You keeps ALERTS_FAILED. */
+export const FIRST_ASK_FAILED = "Alerts are not on yet. Try again.";
+/** S05-01: the ask shows only on a first open (web App.tsx 1369 at b91fcdf, story 1529). */
+export const askShows = (d: { needPlace: boolean; known: boolean; asked: boolean; phone: "ask" | "on" | "off" | "none" }): boolean =>
+  d.needPlace && !d.known && !d.asked && d.phone === "ask";
 const BLOCKED = "Alerts are blocked on this phone. Allow notifications in the phone's settings.";
 export const turnOnLine = (failed: boolean, st: string, wasBlocked: boolean): string | null =>
   !failed ? null : st === "on" ? ALERTS_FAILED : wasBlocked ? BLOCKED : null;

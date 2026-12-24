@@ -124,3 +124,20 @@ test("P1-16: App.tsx saves the phone again on each sign-in key (consentKey), wit
   for (const part of ["readOff()", "alertsState", "deviceToken", "livePush.registerDevice"]) assert.ok(call![1].includes(part), part);
   assert.ok(/setPushToken\(\w+\.token\)/.test(src.slice(call!.index!)), "the token it sent is kept for alerts off and sign out");
 });
+
+// S05-01 (drawing mm-007f-d): the first ask has its own failed words; the switch in You keeps ALERTS_FAILED.
+test("FIRST_ASK_FAILED is the drawing's line; ALERTS_FAILED is unchanged", () => {
+  const { ALERTS_FAILED, FIRST_ASK_FAILED } = require("./alertsAsked");
+  assert.equal(FIRST_ASK_FAILED, "Alerts are not on yet. Try again.");
+  assert.equal(ALERTS_FAILED, "Could not turn alerts on. Try again in a minute.");
+});
+
+// S05-01, web App.tsx 1369 at b91fcdf (story 1529): the ask is part of the first open only.
+test("askShows: only when a place is still needed, the customer is new, this phone was not asked, and the phone says ask", () => {
+  const { askShows } = require("./alertsAsked");
+  const first = { needPlace: true, known: false, asked: false, phone: "ask" };
+  assert.equal(askShows(first), true);
+  for (const change of [{ needPlace: false }, { known: true }, { asked: true }, { phone: "on" }, { phone: "off" }, { phone: "none" }]) {
+    assert.equal(askShows({ ...first, ...change }), false, JSON.stringify(change));
+  }
+});
