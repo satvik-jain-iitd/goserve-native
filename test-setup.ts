@@ -57,7 +57,18 @@ Module.prototype.require = function (path: string) {
       Rect: createWebSvg("rect"),
       Line: createWebSvg("line"),
       G: createWebSvg("g"),
+      Defs: createWebSvg("defs"),
+      LinearGradient: createWebSvg("linearGradient"),
+      RadialGradient: createWebSvg("radialGradient"),
+      Stop: createWebSvg("stop"),
+      ClipPath: createWebSvg("clipPath"),
     };
+  }
+  // The string parser (pay logos) draws a box that keeps the xml, so a test can read it.
+  if (path === "react-native-svg/css") {
+    const React = require("react");
+    const SvgXml = ({ xml, width, height }: any) => React.createElement("div", { "data-svg": "1", width, height, dangerouslySetInnerHTML: { __html: xml } });
+    return { __esModule: true, SvgCss: SvgXml, SvgXml };
   }
   return (originalRequire as any).apply(this, arguments);
 };
