@@ -65,12 +65,13 @@ test("the frame: 24 grid, no fill, round ends, 22 and 2 when not given; the colo
 
 test("an icon and the mark are hidden from the screen reader and have no role", () => {
   for (const html of [draw(<Icon name="bell" color="#000000" />), draw(<GoogleMark />)]) {
-    assert.ok(html.includes('aria-hidden="true"'));
-    assert.ok(!html.includes("role="));
+    assert.ok(html.includes('aria-hidden="true"') && html.includes('importantForAccessibility="no-hide-descendants"'), html);
+    assert.ok(!html.includes("role=") && !/\saccessible=|accessibilityRole/i.test(html), html);
   }
 });
 
 test("Google's mark: 48 grid, four paths, the same as InkWelcome's GoogleG", () => {
+  assert.ok(draw(<GoogleMark />).includes('width="20" height="20"'));
   const html = draw(<GoogleMark size={28} />);
   for (const bit of ['width="28"', 'height="28"', 'viewBox="0 0 48 48"']) assert.ok(html.includes(bit), bit);
   const { GoogleG } = require("./InkWelcome");
