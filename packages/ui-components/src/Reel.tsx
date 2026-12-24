@@ -1,7 +1,7 @@
 // The kitchen photos (card P 2.9, CR-0051): web ui/Reel.tsx and look.css 42, 107 to 123, 294 to 298 at b91fcdf.
 // It stands still here: one photo, bars empty. The motion is P-18. The app gives the pictures; none lives here.
 import React, { useState } from "react";
-import { Image, Text, View, type ImageSourcePropType, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
+import { Image, Text, View, type ImageSourcePropType, type ImageStyle, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
 import { LETTER_CAP } from "./Ask";
 import { foodPhotoLayout, type Food } from "./FoodPhoto";
 import { inkType } from "./InkLanding";
@@ -39,7 +39,7 @@ export function reelLayout(tokens: InkTokens, { banner, tight }: { banner?: bool
   const fill: ViewStyle = { height: 3, width: 0, backgroundColor: tokens.color.warmYellow };
   const mark: ViewStyle = { position: "absolute", left: 12, top: 12, backgroundColor: tokens.color.warmYellow, paddingVertical: 3, paddingHorizontal: 8 };
   const markWords: TextStyle = { ...inkType("display", 800, 12, 15.6), letterSpacing: 0.72, color: "#263528" };
-  return { box, cut: photoBox.cut, photo: photoBox.fill, cap, line, under, bars, bar, fill, mark, markWords };
+  return { box, cut: photoBox.cut, photo: photoBox.fill as ImageStyle, cap, line, under, bars, bar, fill, mark, markWords };
 }
 
 export const Reel: React.FC<{

@@ -13,7 +13,7 @@ export const sheetLook = ({ color, size, theme }: InkTokens): ViewStyle => ({
   borderTopLeftRadius: size.radiusL, borderTopRightRadius: size.radiusL,
 });
 
-export function sheetLayout(tokens: InkTokens, { bottom, flush }: { bottom: number; flush?: boolean }) {
+export function sheetFrameLayout(tokens: InkTokens, { bottom, flush }: { bottom: number; flush?: boolean }) {
   const { color, size, theme } = tokens;
   const dim: ViewStyle = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: theme === "night" ? "rgba(8, 14, 28, 0.62)" : "rgba(38, 53, 40, 0.5)" };   // look.css 200
   const sheet: ViewStyle = { ...sheetLook(tokens), position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "90%", overflow: flush ? "hidden" : "visible" };
@@ -25,7 +25,7 @@ export function sheetLayout(tokens: InkTokens, { bottom, flush }: { bottom: numb
   return { dim, sheet, inner, title, head, note, noteWords, bar: { marginTop: 20 } as ViewStyle };
 }
 
-const useSheet = (flush?: boolean) => sheetLayout(useInk().tokens, { bottom: useSafeAreaInsets().bottom, flush });
+const useSheet = (flush?: boolean) => sheetFrameLayout(useInk().tokens, { bottom: useSafeAreaInsets().bottom, flush });
 
 export const SheetFrame: React.FC<{ label: string; flush?: boolean; children?: React.ReactNode; testID?: string }> = ({ label, flush, children, testID }) => {
   const s = useSheet(flush);

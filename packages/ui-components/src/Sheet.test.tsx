@@ -7,9 +7,9 @@ import { join } from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ink } from "@goserve/design-system";
-import { SheetBar, SheetFrame, SheetHead, SheetTitle, YellowNote, sheetLayout, sheetLook } from "./Sheet";
+import { SheetBar, SheetFrame, SheetHead, SheetTitle, YellowNote, sheetFrameLayout, sheetLook } from "./Sheet";
 
-const at = (theme: "day" | "night", bottom = 0, flush = false) => sheetLayout(ink(theme), { bottom, flush });
+const at = (theme: "day" | "night", bottom = 0, flush = false) => sheetFrameLayout(ink(theme), { bottom, flush });
 const draw = (el: React.ReactElement) => {
   const error = console.error;
   console.error = () => {};
