@@ -2,13 +2,14 @@
 // takes orders from a link, so a Maestro flow can photograph a state that a tap cannot reach in the same way every time.
 //   <scheme>://parity?theme=night     pin Night (theme=day pins Day, theme=auto removes the pin)
 //   <scheme>://parity?screen=home     open a screen past sign-in (each app says which screens it knows)
+//   <scheme>://parity?moment=v3-002-d draw one drawing's moment in place of the app (customer: src/locked/moments.tsx)
 // A shipped build ignores every such link.
 import React, { useEffect } from "react";
-import { Linking } from "react-native";
+import { Linking, LogBox } from "react-native";
 import { useInk } from "./InkTheme";
 import { PARITY_STILL } from "./InkMotion";
 
-export type ParityOrder = { theme?: "day" | "night" | null; screen?: string };
+export type ParityOrder = { theme?: "day" | "night" | null; screen?: string; moment?: string };
 /** What a parity link asks for; null when it is not one. */
 export const parityOrder = (url: string | null | undefined): ParityOrder | null => {
   if (!url) return null;
@@ -19,6 +20,8 @@ export const parityOrder = (url: string | null | undefined): ParityOrder | null 
   const o: ParityOrder = t === "day" || t === "night" ? { theme: t } : t === "auto" ? { theme: null } : {};
   const screen = q.get("screen");
   if (screen && /^[a-z-]+$/.test(screen)) o.screen = screen;
+  const moment = q.get("moment");   // any name: one that nobody knows must draw the app, not keep the last moment
+  if (moment) o.moment = moment;
   return o;
 };
 
@@ -42,10 +45,17 @@ export const InkParityLinks: React.FC<{ enabled?: boolean }> = ({ enabled = PARI
   return null;
 };
 
-/** A staff app's states for the picture rig: in a parity build, a link with screen=<name> draws `screens[name]` in place of
- *  the app (its sign-in gate and all); each new link starts that state afresh. Off in a shipped build. */
+/** States for the picture rig: in a parity build, a link with screen=<name> (staff apps) or moment=<drawing name>
+ *  (customer app) draws `screens[name]` in place of the app (its sign-in gate and all); each new link starts that state
+ *  afresh. A moment nobody knows draws the app. In a parity build the yellow warning box is off too, so it never lies on a
+ *  picture. Off in a shipped build. */
 export const InkParityScreens: React.FC<{ screens: Record<string, () => React.ReactElement>; children: React.ReactNode; enabled?: boolean }> = ({ screens, children, enabled = PARITY_STILL }) => {
   const [name, setName] = React.useState<string | null>(null);
-  useParityLinks((o) => { if (o.screen && screens[o.screen]) setName(o.screen); }, enabled);
-  return name ? <React.Fragment key={name}>{screens[name]()}</React.Fragment> : <>{children}</>;
+  useEffect(() => { if (enabled) LogBox.ignoreAllLogs(true); }, [enabled]);
+  useParityLinks((o) => {
+    if (o.moment) setName(Object.prototype.hasOwnProperty.call(screens, o.moment) ? o.moment : null);
+    else if (o.screen && screens[o.screen]) setName(o.screen);
+  }, enabled);
+  // Drawn as a component, so a moment may use hooks (QA's gate draws it the same way).
+  return name ? React.createElement(screens[name], { key: name }) : <>{children}</>;
 };

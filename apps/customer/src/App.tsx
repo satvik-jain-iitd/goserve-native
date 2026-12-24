@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { useClosedWords } from "./lib/closedTick";
 import { AppState, Linking, View, StyleSheet, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { InkMotionProvider, InkParityLinks, InkStatusBar, InkThemeProvider, PARITY_STILL, WEB_PAGES, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
+import { InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, WEB_PAGES, appStore, useParityLinks, InkBlurRoot } from "@goserve/ui-components";
+import { MOMENTS } from "./locked/moments";
 import { Palette } from "@goserve/design-system";
 import { DeliveryAddress, Order, webStatus } from "@goserve/domain-models";
 import { CartProvider, useCart } from "./state/CartContext";
@@ -742,7 +743,10 @@ export const App: React.FC = () => {
           <CartProvider>
             <View style={styles.webBackdrop}>
               <View style={styles.mobileShell}>
-                <CustomerAppContent onBoot={setBoot} startTry={startTry} onRetryStart={() => setStartTry((n) => n + 1)} />
+                {/* Parity builds only: a moment link draws one drawing in place of the app (src/locked/moments.tsx). */}
+                <InkParityScreens screens={MOMENTS}>
+                  <CustomerAppContent onBoot={setBoot} startTry={startTry} onRetryStart={() => setStartTry((n) => n + 1)} />
+                </InkParityScreens>
                 {start.show ? <StartScreen opacity={start.opacity} stalled={start.stalled} onRetry={() => setStartTry((n) => n + 1)} /> : null}
               </View>
             </View>
