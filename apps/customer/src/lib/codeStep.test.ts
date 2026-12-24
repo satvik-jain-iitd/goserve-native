@@ -2,13 +2,11 @@
 import "../../../../test-setup";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { memoryStore } from "@goserve/ui-components";
 import { RESEND_S, afterRefusal, boxesWrong, codeWords, isWrong, keepCodeStep, loadCodeStep, sentStep, underBoxes, waitLeft, waysOff } from "./codeStep";
 
 const T = 1_000_000, PHONE = "9876543210";
-const memory = () => {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
-};
+const memory = () => memoryStore();
 
 test("the wait: 30 s from the send, by the clock, never under 0", () => {
   const s = sentStep(PHONE, false, T);
@@ -88,7 +86,7 @@ test("a damaged or blocked store gives the welcome, never a crash", () => {
     assert.equal(loadCodeStep(T, store), null, bad);
   }
   const no = () => { throw new Error("blocked"); };
-  const blocked = { getItem: no, setItem: no, removeItem: no };
+  const blocked = { kind: "memory" as const, getItem: no, setItem: no, removeItem: no };
   assert.equal(loadCodeStep(T, blocked), null);
   assert.doesNotThrow(() => { keepCodeStep(sentStep(PHONE), blocked); keepCodeStep(null, blocked); });
 });
