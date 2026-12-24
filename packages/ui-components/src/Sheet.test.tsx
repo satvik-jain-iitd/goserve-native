@@ -21,8 +21,9 @@ test("the dim and the sheet, Day and Night", () => {
   assert.equal(at("night").dim.backgroundColor, "rgba(8, 14, 28, 0.62)");
   assert.deepEqual(sheetLook(ink("day")), { backgroundColor: "#ffffff", borderTopLeftRadius: 20, borderTopRightRadius: 20 });
   assert.equal(sheetLook(ink("night")).backgroundColor, "#1c2740");
-  const sheet = at("day").sheet;
-  assert.deepEqual([sheet.left, sheet.right, sheet.bottom, sheet.maxHeight, sheet.borderWidth, sheet.boxShadow], [0, 0, 0, "90%", undefined, undefined]);
+  assert.deepEqual(at("day").dim, { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(38, 53, 40, 0.5)" });
+  assert.deepEqual(at("day").sheet, { backgroundColor: "#ffffff", borderTopLeftRadius: 20, borderTopRightRadius: 20, position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "90%", overflow: "visible" });
+  assert.deepEqual(at("day").head, { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 });
   assert.deepEqual(at("day").inner, { paddingTop: 26, paddingHorizontal: 20, paddingBottom: 20 });
   assert.equal(at("day", 34).inner.paddingBottom, 34);
   assert.deepEqual([at("day", 0, true).inner, at("day", 0, true).sheet.overflow], [{}, "hidden"]);
@@ -55,4 +56,13 @@ test("a static draw shows the dim, the named sheet and its parts; no window", ()
   const src = readFileSync(join(__dirname, "Sheet.tsx"), "utf8");
   assert.ok(!src.includes("Modal,") && !/<Modal\b/.test(src));
   assert.ok(src.includes("accessibilityViewIsModal") && src.includes('keyboardShouldPersistTaps="handled"') && src.includes("bounces={false}"));
+});
+
+test("the dim is drawn before the sheet; the head and the note take their room", () => {
+  const html = draw(<SheetFrame label="x"><SheetHead title="Filter" under={6} /><YellowNote above={0}>a</YellowNote></SheetFrame>);
+  const dim = html.indexOf("background-color:rgba(38,53,40,0.50)");
+  assert.ok(dim >= 0 && dim < html.indexOf('aria-label="x"'), html);
+  assert.match(html, /margin-bottom:6px[^"]*"><h/);
+  assert.ok(html.includes("margin-top:0px") && !html.includes("margin-top:16px"), html);
+  assert.ok(draw(<SheetFrame label="x"><SheetHead title="F" /><YellowNote>a</YellowNote></SheetFrame>).includes("margin-top:16px"));
 });

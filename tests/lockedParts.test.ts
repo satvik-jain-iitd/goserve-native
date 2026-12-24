@@ -45,6 +45,30 @@ export const staffImports = (raw: string): string[] =>
 const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? (["node_modules", "android", "ios"].includes(e.name) ? [] : files(path.join(dir, e.name))) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
 
+/** The names a file gives out. */
+export const exported = (raw: string): string[] => {
+  const src = code(raw);
+  return [
+    ...[...src.matchAll(/export\s+(?:declare\s+)?(?:async\s+)?(?:const|function|class|type|interface|enum)\s+([A-Za-z0-9_]+)/g)].map((m) => m[1]),
+    ...[...src.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap((m) => m[1].split(",").map((n) => n.trim().split(/\s+as\s+/).pop()!).filter(Boolean)),
+  ];
+};
+
+/** A name a new part gives out that another file of the package gives out too. */
+export const clashes = (files: Record<string, string>): string[] => {
+  const from = new Map<string, string[]>();
+  for (const [file, src] of Object.entries(files)) for (const n of new Set(exported(src))) from.set(n, [...(from.get(n) ?? []), file]);
+  return [...from].filter(([, f]) => f.length > 1 && f.some((x) => PARTS.includes(x))).map(([n, f]) => `${n}: ${f.join(", ")}`);
+};
+
+test("no new part gives out a name the package already gives out", () => {
+  assert.deepEqual(clashes({ InkSheet: "export const sheetLayout = 1;", Sheet: "export function sheetLayout() {}" }), ["sheetLayout: InkSheet, Sheet"]);
+  const src = path.join(ROOT, "packages/ui-components/src");
+  const all = [...fs.readFileSync(path.join(src, "index.ts"), "utf8").matchAll(/export \* from "\.\/([A-Za-z]+)"/g)].map((m) => m[1]);
+  const read = (name: string) => fs.readFileSync(path.join(src, fs.existsSync(path.join(src, `${name}.tsx`)) ? `${name}.tsx` : `${name}.ts`), "utf8");
+  assert.deepEqual(clashes(Object.fromEntries(all.map((n) => [n, read(n)]))), []);
+});
+
 test("the guard catches each fault", () => {
   for (const word of BANNED) assert.deepEqual(partFaults(`const a = { ${word}: 1 };`), [word]);
   assert.deepEqual(partFaults('import x from "../../../apps/customer/src/x";'), ["import from apps/"]);
