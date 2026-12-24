@@ -1,8 +1,9 @@
 // The joined bar for one to three answers (card P 2.5; CR-0083, CR-0094, CR-0066): web ui/Pair.tsx 6 to 31 and look.css
-// 5 to 9, 14, 17, 18, 20, 21 at b91fcdf. Back or stop is on the left, forward on the right and filled.
+// 5 to 25 at b91fcdf. Back or stop is on the left, forward on the right and filled.
 import React from "react";
 import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { LETTER_CAP } from "./Ask";
+import { BusyBar } from "./BusyBar";
 import { Icon, type IconName } from "./Icons";
 import { inkType } from "./InkLanding";
 import { useInk, type InkTokens } from "./InkTheme";
@@ -33,17 +34,22 @@ export function pairLayout(tokens: InkTokens, { quiet }: { quiet?: boolean } = {
   return { bar, part, after, words, faded, pressed: { opacity: 0.86 } as ViewStyle };
 }
 
-/** A part's ground and its words' colour. */
-export function partLook(tokens: InkTokens, { kind, off }: Pick<Part, "kind" | "off">): { ground: string | undefined; words: string } {
-  const { color } = tokens;
-  if (kind === "main" && !off) return { ground: color.mdPrimary, words: color.mdOnPrimary };
-  return { ground: undefined, words: color.quiet };
+/** A part's ground and its words' colour. `rests`: another part of the bar is working. */
+export function partLook(tokens: InkTokens, { kind, off, busy, rests }: Pick<Part, "kind" | "off" | "busy"> & { rests?: boolean }): { ground: string | undefined; words: string } {
+  const { color, theme } = tokens;
+  const night = theme === "night";
+  let ground: string | undefined, words = color.quiet;
+  if (kind === "main" && !off) { ground = color.mdPrimary; words = color.mdOnPrimary; }
+  if (kind === "warn" || kind === "takes") words = color.mdError;
+  if (kind === "danger" || (kind === "takes" && night)) { ground = color.mdErrorFill; words = "#ffffff"; }
+  if (busy && night && kind !== "danger") { ground = color.busy; words = "#ffffff"; }   // look.css 25
+  return { ground, words: rests ? color.rest : words };
 }
 
-export const PairPart: React.FC<Part & { first?: boolean; quiet?: boolean }> = ({ icon, mark, word, say, kind, off, onPress, expanded, testID, first, quiet }) => {
+export const PairPart: React.FC<Part & { first?: boolean; quiet?: boolean; rests?: boolean }> = ({ icon, mark, word, say, kind, off, busy, rests, onPress, expanded, testID, first, quiet }) => {
   const { tokens } = useInk();
   const s = pairLayout(tokens, { quiet });
-  const look = partLook(tokens, { kind, off });
+  const look = partLook(tokens, { kind, off, busy, rests });
   const inside = (
     <>
       {mark ?? (icon ? <Icon name={icon} size={word === null ? 28 : 22} color={look.words} /> : null)}
@@ -55,22 +61,25 @@ export const PairPart: React.FC<Part & { first?: boolean; quiet?: boolean }> = (
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={say ?? word ?? undefined}
-      accessibilityState={{ disabled: !!off, expanded }}
+      accessibilityState={{ disabled: !!(off || rests), busy: !!busy, expanded }}
+      aria-busy={busy || undefined}
       aria-expanded={expanded}
-      disabled={off}
-      onPress={() => { if (!off) onPress?.(); }}
-      style={({ pressed }) => [s.part, first ? null : s.after, look.ground ? { backgroundColor: look.ground } : null, pressed && !off ? s.pressed : null]}
+      disabled={off || rests}
+      onPress={() => { if (!off && !busy && !rests) onPress?.(); }}
+      style={({ pressed }) => [s.part, first ? null : s.after, look.ground ? { backgroundColor: look.ground } : null, pressed && !off && !rests ? s.pressed : null]}
     >
       {off ? <View style={s.faded}>{inside}</View> : inside}
+      {busy ? <BusyBar /> : null}
     </Pressable>
   );
 };
 
 export const Pair: React.FC<{ parts: Part[]; label?: string; quiet?: boolean; style?: ViewStyle; testID?: string }> = ({ parts, label, quiet, style, testID }) => {
   const s = pairLayout(useInk().tokens, { quiet });
+  const working = parts.some((p) => p.busy);
   return (
     <View testID={testID} style={[s.bar, style]} role="group" aria-label={label}>
-      {parts.map((p, i) => <PairPart key={p.testID ?? p.say ?? p.word ?? i} {...p} first={i === 0} quiet={quiet} />)}
+      {parts.map((p, i) => <PairPart key={p.testID ?? p.say ?? p.word ?? i} {...p} first={i === 0} quiet={quiet} rests={working && !p.busy} />)}
     </View>
   );
 };
