@@ -64,7 +64,7 @@ test("brand: the two logo files are web's own bytes (app/public/brand at 62d2cf4
 });
 
 // The owner's rule of 10 Dec 2026 (DEC-25): a mark on the soft-lime disc must be seen at Night. Web at 62d2cf4 draws it
-// lime on lime there (1.03 to 1). Day stays web's own colour.
+// lime on lime there (1.03 to 1). Day stays web's own colour. At web b91fcdf the pair is 1.13 to 1.
 test("badge: the mark on the soft-lime disc can be seen in Day and at Night", () => {
   const lum = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -74,7 +74,7 @@ test("badge: the mark on the soft-lime disc can be seen in Day and at Night", ()
   const d = ink("day"), n = ink("night");
   assert.equal(badgeMarkColor(d), "#45654e");                       // Day: web's own (--md-primary)
   assert.equal(badgeMarkColor(n), "#263528");                       // Night: the ink web uses on its other soft-lime surfaces (--md-on-tertiary)
-  assert.ok(ratio(n.color.mdPrimary, n.color.limeSoft) < 1.1, "web's Night pair is the one that cannot be seen");
+  assert.ok(ratio(n.color.mdPrimary, n.color.limeSoft) < 3, "web's Night pair is under the 3 to 1 the mark needs");
   for (const t of [d, n]) assert.ok(ratio(badgeMarkColor(t), t.color.limeSoft) >= 3, `${t.theme}: the mark is at least 3 to 1 on the disc`);
   const night = { getItem: () => "night", setItem: () => {}, removeItem: () => {} };
   const h = renderToStaticMarkup(React.createElement(InkThemeProvider, { store: night }, React.createElement(InkBadge, { testID: "b", size: 70, children: (mark: { color: string }) => React.createElement("i", { "data-mark": mark.color }) })));
