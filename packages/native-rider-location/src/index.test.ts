@@ -288,3 +288,47 @@ test("R6: the card's words come from the push (title, body, big); the two fixed 
   assert.ok(HEARD().includes("show(app)"), "the duty service's card keeps the fixed lines");
   assert.equal(k.split("show(app").length - 1, 2, "two callers: heard and fromPush");
 });
+
+// R5 (group R): the rider app's own push service, a copy of native-loud-alert's (P1-22), with the same checks. Firebase gives a
+// push to one service only, the highest priority: Expo's has -1, this one 0.
+const ROOT = join(__dirname, "..", "..", "..");
+const fromRoot = (p: string) => readFileSync(join(ROOT, p), "utf8");
+const RIDER = "packages/native-rider-location/android", EXPO = "node_modules/expo-notifications/android";
+const pushServices = (xml: string) =>   // a self-closing <service ... /> (the place service) is no block: [^/>] skips it
+  [...xml.matchAll(/<service\b([^>]*[^/>])>([\s\S]*?)<\/service>/g)]
+    .filter(([, , body]) => body.includes("com.google.firebase.MESSAGING_EVENT"))
+    .map(([, attrs, body]) => ({
+      name: /android:name="([^"]+)"/.exec(attrs)?.[1],
+      exported: /android:exported="([^"]+)"/.exec(attrs)?.[1],
+      priority: Number(/android:priority="(-?\d+)"/.exec(body)?.[1] ?? 0),
+    }));
+test("R5: the rider's service gets Firebase's push before Expo's, and no other app can call it; the place service and VIBRATE stay", () => {
+  const xml = fromRoot(`${RIDER}/src/main/AndroidManifest.xml`);
+  const mine = pushServices(xml);
+  const [expo] = pushServices(fromRoot(`${EXPO}/src/main/AndroidManifest.xml`));
+  assert.equal(mine.length, 1, "one push service in the rider package's manifest");
+  assert.equal(mine[0].name, "expo.modules.goserveriderlocation.RiderPushService");
+  assert.equal(mine[0].exported, "false");
+  assert.ok(expo && mine[0].priority > expo.priority, `ours (${mine[0].priority}) must be above Expo's (${expo?.priority})`);
+  assert.ok(xml.includes(`<uses-permission android:name="android.permission.VIBRATE" />`));
+  assert.ok(xml.includes(`android:name="expo.modules.goserveriderlocation.RiderLocationService"`) && xml.includes(`android:stopWithTask="true"`));
+});
+test("R5: the service is Expo's open service and hands Expo every push the trip card does not take", () => {
+  const k = KT("RiderPushService.kt");
+  assert.match(k, /^package expo\.modules\.goserveriderlocation$/m);
+  assert.match(k, /import com\.google\.firebase\.messaging\.RemoteMessage/);
+  assert.match(k, /import expo\.modules\.notifications\.service\.ExpoFirebaseMessagingService/);
+  assert.match(k, /class RiderPushService\s*:\s*ExpoFirebaseMessagingService\(\)/);
+  assert.match(k, /override fun onMessageReceived\(remoteMessage: RemoteMessage\) \{\n\s*if \(!TripAlert\.fromPush\(this, remoteMessage\.data\)\) super\.onMessageReceived\(remoteMessage\)\n\s*\}/);
+});
+test("R5: one Firebase messaging version, the one expo-notifications uses; expo-notifications found the way Expo 58 links it", () => {
+  const version = (g: string) => /com\.google\.firebase:firebase-messaging:([\d.]+)/.exec(g)?.[1];
+  const gradle = fromRoot(`${RIDER}/build.gradle`);
+  assert.ok(version(gradle), "no firebase-messaging in the rider package's build.gradle");
+  assert.equal(version(gradle), version(fromRoot(`${EXPO}/build.gradle`)));
+  assert.match(gradle, /"host\.exp\.exponent:expo\.modules\.notifications:\$\{\w+\}"/);
+  assert.match(gradle, /require\('expo-notifications\/package\.json'\)\.version/);
+  assert.match(gradle, /findProject\(':expo-notifications'\)/);
+  assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/);
+  assert.ok(gradle.includes("implementation 'com.google.android.gms:play-services-location:21.3.0'"), "the place's own library stays");
+});
