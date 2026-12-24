@@ -1,10 +1,12 @@
 // P1-25 (audit N6): a trip given while GoServe is behind another app, or with the screen off, draws one card that rings by
 // itself: Android repeats the channel's sound (the kitchen's ring, res/raw) for a card with FLAG_INSISTENT, on the alarm
 // volume, until the rider opens the app, the trip is gone, he pulls the shade, or RING_MAX_MS is over. A trip rings once.
-// With GoServe on the screen no card is drawn. A small copy of native-loud-alert's KitchenAlert (after P1-21b); no push,
-// and it reads no data from anyone: the card has only its two fixed lines.
+// With GoServe on the screen no card is drawn. A small copy of native-loud-alert's KitchenAlert (after P1-21b). R6: the
+// server's trip push (RiderPushService) draws the same card with the push's words; the duty service's card keeps the two
+// fixed lines.
 package expo.modules.goserveriderlocation
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,6 +26,8 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 object TripAlert {
   const val CHANNEL_ID = "goserve_rider_new_trip"
@@ -41,6 +45,7 @@ object TripAlert {
   private var front = true                          // GoServe is on the screen
   private val known = mutableSetOf<String>()        // the trips this phone has shown or rung for
   private val rung = mutableSetOf<String>()         // the trips the card on the shade is for
+  private val pushed = mutableSetOf<String>()       // R6: trips a push gave that the server's list has not shown yet
 
   /** The service's answer each turn: the rider's open trips, or null for no answer (which changes nothing). */
   fun heard(context: Context, open: List<String>?) {
@@ -48,8 +53,12 @@ object TripAlert {
     val app = context.applicationContext
     main.post {
       val had = rung.isNotEmpty()
-      known.retainAll(open.toSet())
-      rung.retainAll(open.toSet())
+      // R6: a trip a push gave stays until the list shows it, so a list read that started before the push (and lands after
+      // it, without the trip) neither takes its card away nor rings it again. Once listed, the list decides.
+      pushed.removeAll(open.toSet())
+      val keep = open.toSet() + pushed
+      known.retainAll(keep)
+      rung.retainAll(keep)
       val fresh = open.filter { it !in known }
       known.addAll(open)
       if (front) return@post
@@ -62,18 +71,63 @@ object TripAlert {
   fun front(context: Context?, f: Boolean) {
     main.post {
       front = f
-      if (f && rung.isNotEmpty()) {
-        Bubble.listener?.onOpen(null)   // the app's own "open": the Delivery tab shows, as the bubble's "Open GoServe"
-        rung.clear()
-        context?.let { clear(it) }
-      }
+      if (!f) return@post
+      if (rung.isNotEmpty()) Bubble.listener?.onOpen(null)   // the app's own "open": the Delivery tab shows, as the bubble's "Open GoServe"
+      // PR #3 finding 2: a card a push drew outlives its process, and a new process starts with rung empty. So the card goes
+      // every time, as the kitchen's come-to-front does; a cancel of a card that is not there does nothing.
+      rung.clear()
+      context?.let { clear(it) }
     }
   }
 
   /** The service ends (offline, sign out): no card is left behind. */
   fun stop(context: Context) {
     val app = context.applicationContext
-    main.post { known.clear(); rung.clear(); clear(app) }
+    main.post { known.clear(); rung.clear(); pushed.clear(); clear(app) }
+  }
+
+  /** R6: the server's trip push (kind rider_trip; status new or clear; order_id; title, body, big). False when the push is
+   *  not ours, so Expo gets it. A trip rings once, from the push or from the duty service, whichever comes first. */
+  fun fromPush(context: Context, data: Map<String, String>): Boolean {
+    if (data["kind"] != "rider_trip") return false
+    val app = context.applicationContext
+    val id = data["order_id"] ?: ""
+    // The trap (design file, 3.3): a process that a push starts has no screen, but the variable starts true. Ask Android.
+    val shown = inFront()
+    val head = data["title"]?.takeIf { it.isNotEmpty() } ?: TITLE
+    val line = data["body"]?.takeIf { it.isNotEmpty() } ?: TEXT
+    val big = data["big"] ?: ""
+    fun work() {
+      when (data["status"]) {
+        "new" -> {
+          if (id in known) return
+          known.add(id)
+          pushed.add(id)
+          if (shown) return
+          rung.add(id)
+          show(app, head, line, big)
+        }
+        // shortcut: in a new process (Android closed the old one) rung is empty, so a clear takes the card away even when
+        // it rang for two trips. The upgrade: one card per trip, as the kitchen's idFor does.
+        "clear" -> { known.remove(id); pushed.remove(id); rung.remove(id); if (rung.isEmpty()) clear(app) }
+      }
+    }
+    // QA's finding 1: Firebase keeps the phone awake only until the push's handler returns, so the card is drawn before
+    // this returns, as the kitchen's is. The state stays on the main thread; the push's thread waits for it, at most 2 s.
+    if (Looper.myLooper() == Looper.getMainLooper()) work()
+    else {
+      val done = CountDownLatch(1)
+      main.post { try { work() } finally { done.countDown() } }
+      try { done.await(2, TimeUnit.SECONDS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
+    }
+    return true
+  }
+
+  /** R6: GoServe is on the screen, asked from Android, as KitchenAlert.inFront() does. */
+  private fun inFront(): Boolean {
+    val info = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(info)
+    return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
   }
 
   private fun ring(context: Context): Uri =
@@ -99,8 +153,8 @@ object TripAlert {
 
   // L5 (section 17): the big fact's first run of digits at twice the size, as OrderCard.bigNumber does for "20 min", but
   // anywhere in the text ("3 items", "10 min", "Rs 45"). With no digit the text stays as it is.
-  // shortcut: only plain digits join the run, so "1,250" shows a big 1 and "2.5" a big 2. The server sends whole numbers
-  // only today ("3 items", "11 min"). When a money value comes, let a , or . between two digits join the run.
+  // Only plain digits join the run, and that is meant. The rider's money comes as "Rs 450", or as "Rs 450.50" when the
+  // total has paise (R1b): the rupees are big and ".50" stays small, as a price reads. No comma is ever sent.
   private fun bigDigits(text: String): CharSequence {
     val start = text.indexOfFirst { it.isDigit() }
     if (start < 0) return text
@@ -111,7 +165,7 @@ object TripAlert {
   }
 
   // L3 (section 17): the card in the customer card's pattern (res/layout/goserve_staff_card.xml). The big fact is hidden
-  // when it is empty. For now the words are the fixed ones of today, so the big fact is empty.
+  // when it is empty. R6: a push's card has the push's words; the duty service's card has the fixed ones, so no big fact.
   private fun card(context: Context, head: String, line: String, big: String): RemoteViews {
     val v = RemoteViews(context.packageName, R.layout.goserve_staff_card)
     v.setTextViewText(R.id.tv_staff_head, head)
@@ -120,15 +174,15 @@ object TripAlert {
     return v
   }
 
-  private fun show(context: Context) {
+  private fun show(context: Context, head: String = TITLE, line: String = TEXT, big: String = "") {
     channel(context)
     val n = NotificationCompat.Builder(context, CHANNEL_ID)
       .setSmallIcon(R.drawable.goserve_rider_sign)   // L1: the rider app's own sign (section 17)
       .setColor(GREEN)
-      .setContentTitle(TITLE)
-      .setContentText(TEXT)
-      .setCustomContentView(card(context, TITLE, TEXT, ""))      // L3: Android draws its header (sign, name, time) above it
-      .setCustomBigContentView(card(context, TITLE, TEXT, ""))   // one copy each, as OrderCard does
+      .setContentTitle(head)
+      .setContentText(line)
+      .setCustomContentView(card(context, head, line, big))      // L3: Android draws its header (sign, name, time) above it
+      .setCustomBigContentView(card(context, head, line, big))   // one copy each, as OrderCard does
       .setStyle(NotificationCompat.DecoratedCustomViewStyle())
       .setContentIntent(openApp(context))
       .setPriority(NotificationCompat.PRIORITY_MAX)

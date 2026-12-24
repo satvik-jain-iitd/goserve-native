@@ -89,9 +89,9 @@ test("P1-25: heard() changes nothing on no answer, and never draws while GoServe
   const f = body.indexOf("if (front) return@post"), s = body.indexOf("show(");
   assert.ok(f > 0 && s > f, `${f} ${s}`);
 });
-test("P1-25: the card's words are only the two fixed lines", () => {
+test("P1-25 + R6: the card's words are the push's or the two fixed lines, through one builder", () => {
   const k = KT("TripAlert.kt");
-  assert.ok(k.includes("setContentTitle(TITLE)") && k.includes("setContentText(TEXT)"));
+  assert.ok(k.includes("setContentTitle(head)") && k.includes("setContentText(line)"));
   assert.equal(k.split("setContentTitle(").length - 1, 1);
   assert.equal(k.split("setContentText(").length - 1, 1);
   assert.ok(k.includes(`Log.i("GoServeTrip", "ring")`) && k.split("Log.").length - 1 === 1, "one log line, no id");
@@ -112,6 +112,23 @@ test("P1-26: the service's end leaves no card; the app's screen stops the ring",
   const m = KT("GoServeRiderLocationModule.kt");
   assert.ok(m.includes("OnActivityEntersForeground { Bubble.foreground(true); TripAlert.front(appContext.reactContext, true) }"));
   assert.ok(m.includes("OnActivityEntersBackground { Bubble.foreground(false); TripAlert.front(appContext.reactContext, false) }"));
+});
+// PR #3 finding 2 (QA, round 2): a card a push drew outlives its process, and a new process starts with rung empty. So on the
+// screen the card goes every time, as the kitchen's come-to-front does; the app's own "open" stays only when this process rang.
+test("PR #3 finding 2: on the screen the card goes every time, and the app's own open only when this process rang", () => {
+  const k = KT("TripAlert.kt");
+  const b = k.slice(k.indexOf("fun front("), k.indexOf("fun stop(")).replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.deepEqual(b.split("\n").map((l) => l.trim()).filter(Boolean), [
+    "fun front(context: Context?, f: Boolean) {",
+    "main.post {",
+    "front = f",
+    "if (!f) return@post",
+    "if (rung.isNotEmpty()) Bubble.listener?.onOpen(null)",
+    "rung.clear()",
+    "context?.let { clear(it) }",
+    "}",
+    "}",
+  ]);
 });
 
 // P1-26b (QA, 23 Dec): a trips read still on the worker when the service ends must not draw a card after stop().
@@ -182,10 +199,10 @@ test("L3: the ring's builder is the same but for the sign, the green and the two
     "val n = NotificationCompat.Builder(context, CHANNEL_ID)",
     ".setSmallIcon(R.drawable.goserve_rider_sign)",
     ".setColor(GREEN)",
-    ".setContentTitle(TITLE)",
-    ".setContentText(TEXT)",
-    `.setCustomContentView(card(context, TITLE, TEXT, ""))`,
-    `.setCustomBigContentView(card(context, TITLE, TEXT, ""))`,
+    ".setContentTitle(head)",   // R6: the push's words, or the two fixed lines
+    ".setContentText(line)",
+    `.setCustomContentView(card(context, head, line, big))`,
+    `.setCustomBigContentView(card(context, head, line, big))`,
     ".setStyle(NotificationCompat.DecoratedCustomViewStyle())",
     ".setContentIntent(openApp(context))",
     ".setPriority(NotificationCompat.PRIORITY_MAX)",
@@ -235,4 +252,111 @@ test("L5: the trip card's bigDigits takes the first run of digits anywhere, draw
   const lines = k.split("\n");
   for (const i of ["import android.text.SpannableString", "import android.text.style.RelativeSizeSpan"]) assert.ok(lines.includes(i), i);
   assert.equal(k.split("bigDigits(big)").length - 1, 1, "the card's big fact goes through the helper");
+});
+
+// R6 (group R): the server's trip push (kind rider_trip; status new or clear; order_id; title, body, big) draws the same card.
+// The trap of the design file (3.3): a process that a push starts has no screen, but the variable `front` starts true, so
+// fromPush asks Android, as KitchenAlert.inFront() does. The Kotlin runs only on the phone; these guards hold its shape.
+const FROM_PUSH = () => { const k = KT("TripAlert.kt"); return k.slice(k.indexOf("fun fromPush("), k.indexOf("private fun inFront(")); };
+const HEARD = () => { const k = KT("TripAlert.kt"); return k.slice(k.indexOf("fun heard("), k.indexOf("fun front(")); };
+const inOrder = (body: string, parts: string[]) => {
+  const at = parts.map((p) => body.indexOf(p));
+  assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), parts.map((p, i) => `${at[i]} ${p}`).join("\n"));
+};
+test("R6: fromPush takes only kind rider_trip; any other push goes back to Expo", () => {
+  const b = FROM_PUSH();
+  assert.match(b, /^fun fromPush\(context: Context, data: Map<String, String>\): Boolean \{\n\s*if \(data\["kind"\] != "rider_trip"\) return false\n/);
+  assert.ok(b.includes("\n    return true\n  }\n"), "a rider_trip push is ours, whatever its status");
+});
+test("R6: on the screen is asked from Android, never from the variable front (a process a push starts has no screen)", () => {
+  const k = KT("TripAlert.kt");
+  const at = k.indexOf("private fun inFront(): Boolean {");
+  assert.ok(at > 0, "no inFront");
+  assert.deepEqual(k.slice(at, k.indexOf("\n  }\n", at)).split("\n").map((l) => l.trim()), ["private fun inFront(): Boolean {",
+    "val info = ActivityManager.RunningAppProcessInfo()", "ActivityManager.getMyMemoryState(info)",
+    "return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND"]);
+  assert.ok(k.split("\n").includes("import android.app.ActivityManager"));
+  const b = FROM_PUSH();
+  assert.ok(b.includes("val shown = inFront()"));
+  assert.ok(!/\bfront\b/.test(b.replace(/\/\/.*$/gm, "")), "fromPush never reads the variable front");
+  assert.ok(k.includes("private var front = true"), "the variable stays, for the duty service's card");
+});
+test("R6: new remembers the trip and rings only off the screen, on the main thread; a trip rings once, from the push or the duty service", () => {
+  const b = FROM_PUSH();
+  inOrder(b, ["fun work() {", '"new" -> {', "if (id in known) return\n", "known.add(id)", "pushed.add(id)", "if (shown) return\n", "rung.add(id)", "show(app, head, line, big)"]);
+  assert.ok(HEARD().includes("val fresh = open.filter { it !in known }"), "the duty service skips a trip the push rang for");
+});
+test("R6: a trip a push gave stays known until the server lists it, so the duty service neither takes its card away nor rings it again", () => {
+  // A list read that started before the push lands after it, without the trip.
+  const h = HEARD();
+  inOrder(h, ["pushed.removeAll(open.toSet())", "val keep = open.toSet() + pushed", "known.retainAll(keep)", "rung.retainAll(keep)"]);
+  assert.ok(!h.includes("retainAll(open"), "no list without the trip drops it");
+  const k = KT("TripAlert.kt");
+  assert.ok(k.slice(k.indexOf("fun stop("), k.indexOf("fun fromPush(")).includes("known.clear(); rung.clear(); pushed.clear(); clear(app)"));
+});
+test("R6: clear forgets the trip and takes the card away when no other trip rang", () => {
+  assert.ok(FROM_PUSH().includes('"clear" -> { known.remove(id); pushed.remove(id); rung.remove(id); if (rung.isEmpty()) clear(app) }'));
+});
+test("R6: the card's words come from the push (title, body, big); the two fixed lines are the fallback; the duty service keeps them", () => {
+  const b = FROM_PUSH();
+  for (const s of ['val head = data["title"]?.takeIf { it.isNotEmpty() } ?: TITLE', 'val line = data["body"]?.takeIf { it.isNotEmpty() } ?: TEXT', 'val big = data["big"] ?: ""']) assert.ok(b.includes(s), s);
+  const k = KT("TripAlert.kt");
+  assert.ok(k.includes('private fun show(context: Context, head: String = TITLE, line: String = TEXT, big: String = "") {'));
+  assert.ok(HEARD().includes("show(app)"), "the duty service's card keeps the fixed lines");
+  assert.equal(k.split("show(app").length - 1, 2, "two callers: heard and fromPush");
+});
+
+// R5 (group R): the rider app's own push service, a copy of native-loud-alert's (P1-22), with the same checks. Firebase gives a
+// push to one service only, the highest priority: Expo's has -1, this one 0.
+const ROOT = join(__dirname, "..", "..", "..");
+const fromRoot = (p: string) => readFileSync(join(ROOT, p), "utf8");
+const RIDER = "packages/native-rider-location/android", EXPO = "node_modules/expo-notifications/android";
+const pushServices = (xml: string) =>   // a self-closing <service ... /> (the place service) is no block: [^/>] skips it
+  [...xml.matchAll(/<service\b([^>]*[^/>])>([\s\S]*?)<\/service>/g)]
+    .filter(([, , body]) => body.includes("com.google.firebase.MESSAGING_EVENT"))
+    .map(([, attrs, body]) => ({
+      name: /android:name="([^"]+)"/.exec(attrs)?.[1],
+      exported: /android:exported="([^"]+)"/.exec(attrs)?.[1],
+      priority: Number(/android:priority="(-?\d+)"/.exec(body)?.[1] ?? 0),
+    }));
+test("R5: the rider's service gets Firebase's push before Expo's, and no other app can call it; the place service and VIBRATE stay", () => {
+  const xml = fromRoot(`${RIDER}/src/main/AndroidManifest.xml`);
+  const mine = pushServices(xml);
+  const [expo] = pushServices(fromRoot(`${EXPO}/src/main/AndroidManifest.xml`));
+  assert.equal(mine.length, 1, "one push service in the rider package's manifest");
+  assert.equal(mine[0].name, "expo.modules.goserveriderlocation.RiderPushService");
+  assert.equal(mine[0].exported, "false");
+  assert.ok(expo && mine[0].priority > expo.priority, `ours (${mine[0].priority}) must be above Expo's (${expo?.priority})`);
+  assert.ok(xml.includes(`<uses-permission android:name="android.permission.VIBRATE" />`));
+  assert.ok(xml.includes(`android:name="expo.modules.goserveriderlocation.RiderLocationService"`) && xml.includes(`android:stopWithTask="true"`));
+});
+test("R5: the service is Expo's open service and hands Expo every push the trip card does not take", () => {
+  const k = KT("RiderPushService.kt");
+  assert.match(k, /^package expo\.modules\.goserveriderlocation$/m);
+  assert.match(k, /import com\.google\.firebase\.messaging\.RemoteMessage/);
+  assert.match(k, /import expo\.modules\.notifications\.service\.ExpoFirebaseMessagingService/);
+  assert.match(k, /class RiderPushService\s*:\s*ExpoFirebaseMessagingService\(\)/);
+  assert.match(k, /override fun onMessageReceived\(remoteMessage: RemoteMessage\) \{\n\s*if \(!TripAlert\.fromPush\(this, remoteMessage\.data\)\) super\.onMessageReceived\(remoteMessage\)\n\s*\}/);
+});
+test("R5: one Firebase messaging version, the one expo-notifications uses; expo-notifications found the way Expo 58 links it", () => {
+  const version = (g: string) => /com\.google\.firebase:firebase-messaging:([\d.]+)/.exec(g)?.[1];
+  const gradle = fromRoot(`${RIDER}/build.gradle`);
+  assert.ok(version(gradle), "no firebase-messaging in the rider package's build.gradle");
+  assert.equal(version(gradle), version(fromRoot(`${EXPO}/build.gradle`)));
+  assert.match(gradle, /"host\.exp\.exponent:expo\.modules\.notifications:\$\{\w+\}"/);
+  assert.match(gradle, /require\('expo-notifications\/package\.json'\)\.version/);
+  assert.match(gradle, /findProject\(':expo-notifications'\)/);
+  assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/);
+  assert.ok(gradle.includes("implementation 'com.google.android.gms:play-services-location:21.3.0'"), "the place's own library stays");
+});
+
+// R6 fix (QA's finding 1 on R6): Firebase keeps the phone awake only until the push's handler returns, so the card is drawn
+// before fromPush returns, as the kitchen's is. The state stays on the main thread; the push's thread waits, at most 2 s.
+test("R6 fix: fromPush returns only after its main-thread work ran (or 2 s); on the main thread it runs in place", () => {
+  const b = FROM_PUSH();
+  inOrder(b, ["fun work() {", "if (Looper.myLooper() == Looper.getMainLooper()) work()", "val done = CountDownLatch(1)",
+    "main.post { try { work() } finally { done.countDown() } }", "try { done.await(2, TimeUnit.SECONDS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }", "return true"]);
+  assert.equal(b.split("main.post").length - 1, 1, "one hand-over to the main thread");
+  const lines = KT("TripAlert.kt").split("\n");
+  for (const i of ["import java.util.concurrent.CountDownLatch", "import java.util.concurrent.TimeUnit"]) assert.ok(lines.includes(i), i);
 });

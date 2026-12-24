@@ -130,6 +130,8 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const toggleAlerts = async () => {
     setAlertsError(null);
     if (alertsNow !== "on") { const r = await turnOnAlerts(); setAlertsError(turnOnLine(r.failed, r.st, alertsNow === "off")); return; }   // S10d: the tap is answered
+    // R4b: the switch waits for the token (no 2 s limit): forgetDevice(null) is true, so a read that gave up would show "off"
+    // while the row stays. A switch may wait; a sign out may not.
     if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
     writeOff(true);   // FND-0171: "off" is kept on the phone (web writeOff)
     setAlertsNow("ask");
@@ -137,13 +139,13 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const [signedEmail, setSignedEmail] = useState<string | null>(null);
   // "Forget me on this phone" and "Delete my account" (web forgetMe, deleteAccount): the phone's push row goes first, then the login.
   const forgetMe = async () => {
-    if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
+    if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken("forget"))?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
     clearPlace();   // web forgetMe: the kept place goes with the login (FND-0177)
     setCustomerName(""); setSignInName(""); setSignedEmail(null); setCustomerPhone(""); setOnboardingStep("welcome");
   };
   const deleteAccount = async (): Promise<string | null> => {
     if (!apiClient.live) return "We could not delete your account. Try again.";
-    const token = pushToken ?? (await deviceToken())?.token ?? null;
+    const token = pushToken ?? (await deviceToken("forget"))?.token ?? null;
     const line = await liveAuth.deleteMyAccount();
     if (line) return line;
     void livePush.forgetDevice(token);

@@ -134,7 +134,7 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
 
   const handleSignOut = async () => {
     // P1-23: the row goes while the sign in is still there, so this phone stops ringing; forgetDevice gives up after 2 s.
-    if (live) { await livePush.forgetDevice((await deviceToken())?.token ?? null); try { await liveStaff.staffSignOut(); } catch { /* offline */ } apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); return; }
+    if (live) { await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null); try { await liveStaff.staffSignOut(); } catch { /* offline */ } apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); return; }
     setStatus("signed_out");
   };
 

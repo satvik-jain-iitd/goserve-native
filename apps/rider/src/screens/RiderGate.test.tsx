@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RiderGate, RiderGateProps, flipDuty, DUTY_ERROR, LOAD_ERROR } from "./RiderGate";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const door = (p: Partial<RiderGateProps> = {}) =>
   renderToStaticMarkup(React.createElement(RiderGate, { ...p, children: (gate) => React.createElement("div", null, `JOBS online:${gate.online} ${gate.name} ${gate.phone}`) }));
@@ -78,4 +80,15 @@ test("RiderGate: the duty flips only after the call succeeds", async () => {
   assert.deepEqual(calls, [true, false]);
   assert.deepEqual(await flipDuty(false, async () => { throw new Error("net"); }), { online: false, error: DUTY_ERROR });
   assert.equal(DUTY_ERROR, "Could not change your status. Try again.");
+});
+
+// R4 (group R): the phone's row goes before the sign out (as KitchenGate's P1-23), while the sign in is still there, so a
+// signed-out phone stops ringing for trips. A sample build forgets nothing.
+test("R4: sign out forgets this phone's row first, then signs out; a sample build forgets nothing", () => {
+  const src = readFileSync(join(__dirname, "RiderGate.tsx"), "utf8");
+  const body = src.slice(src.indexOf("const signOut = "), src.indexOf("const [busy, setBusy]"));
+  const sample = body.indexOf('if (!live) { setStatus("signed_out"); return; }');
+  const forget = body.indexOf('await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null);');
+  const out = body.indexOf("liveStaff.staffSignOut()");
+  assert.ok(sample > 0 && forget > sample && out > forget, `${sample} ${forget} ${out}`);
 });

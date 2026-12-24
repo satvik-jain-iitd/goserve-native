@@ -142,10 +142,13 @@ test("P1-22: one Firebase messaging version, the one expo-notifications uses; ex
   assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/);
 });
 
-test("P1-22: no app has both push services (two at the same priority would make Firebase's pick unknown)", () => {
+// R7 (group R): the rider's location package gets its own push service (R5), so the guard holds three names.
+test("P1-22 + R7: no app lists two push services (two at the same priority would make Firebase's pick unknown)", () => {
+  const PUSH = ["@goserve/native-order-card", "@goserve/native-loud-alert", "@goserve/native-rider-location"];
   for (const app of ["customer", "kitchen", "rider", "admin-ops"]) {
     const deps = Object.keys(JSON.parse(fromRoot(`apps/${app}/package.json`)).dependencies ?? {});
-    assert.ok(!(deps.includes("@goserve/native-order-card") && deps.includes("@goserve/native-loud-alert")), app);
+    const listed = PUSH.filter((p) => deps.includes(p));
+    assert.ok(listed.length <= 1, `${app}: ${listed.join(", ")}`);
   }
 });
 
