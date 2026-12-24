@@ -1,10 +1,21 @@
 // Which ways beside Google the welcome shows (web App.tsx 148-190 at 62d2cf4): the admin's two switches (settings rows
 // otp_login_on and email_login_on), and for the mobile way a code that can reach a number at all (story 1959).
-// Live only: with the sample data the caller's own value stands (web's default: Google alone).
+// Live only: with the sample data the caller's own value stands. Today that is Google alone; CR-0052 says mobile alone.
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { liveAuth } from "@goserve/api-client";
-import type { WelcomeWays } from "../screens/WelcomeScreen";
+import type { WelcomeWay, WelcomeWays } from "../screens/WelcomeScreen";
+
+/** CR-0052 (web lib/otpGate.ts waysShown, b91fcdf). A way not given takes its default: mobile on, email off, Google off.
+ *  mobile true means switched on and able to send a code (story 1959). Only the ways that are on show, in this order; with
+ *  none ready Google shows, so no one is locked out. otherWays false: one way only, so no "Other ways to sign in".
+ *  The hook below does not read Google's switch yet. */
+export function signInWays({ email = false, mobile = true, google = false }: Partial<Record<WelcomeWay, boolean>> = {}): { listed: WelcomeWay[]; otherWays: boolean } {
+  const on = { email, mobile, google };
+  const listed: WelcomeWay[] = (["email", "mobile", "google"] as const).filter((k) => on[k]);
+  if (!listed.length) listed.push("google");
+  return { listed, otherWays: listed.length > 1 };
+}
 
 const front = () => AppState.currentState === "active";
 const onFront = (f: () => void) => { const sub = AppState.addEventListener("change", (s) => { if (s === "active") f(); }); return () => sub.remove(); };
