@@ -5,7 +5,8 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, 
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, StaffE2ESignIn, StaffFoot, StaffLanding, StaffText, StaffWelcome, appStore, inkType, useInk, type InkTokens } from "@goserve/ui-components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { apiClient, googleWebClientId, liveAuth, liveStaff, realtimeBus } from "@goserve/api-client";
+import { apiClient, googleWebClientId, liveAuth, livePush, liveStaff, realtimeBus } from "@goserve/api-client";
+import { deviceToken } from "@goserve/shared-utils";
 import { askGoogle } from "@goserve/native-google";
 import { shareDutyPlace } from "../lib/dutyPlace";
 import { bubbleFeed, bubbleSwitch } from "../lib/bubble";
@@ -150,8 +151,10 @@ export const RiderGate: React.FC<RiderGateProps> = ({
     realtimeBus.publish("rider:duty_changed", { riderId: initialRiderId, online: r.online });
   };
 
-  const signOut = () => {
+  const signOut = async () => {
     if (!live) { setStatus("signed_out"); return; }
+    // R4: the row goes while the sign in is still there, so this phone stops ringing for trips; forgetDevice gives up after 2 s.
+    await livePush.forgetDevice((await deviceToken())?.token ?? null);
     void liveStaff.staffSignOut().catch(() => {}).finally(() => { apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); });
   };
   const [busy, setBusy] = useState(false);
