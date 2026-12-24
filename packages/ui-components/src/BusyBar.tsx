@@ -11,6 +11,13 @@ export const busyBarLayout = (tokens: InkTokens): ViewStyle => ({
   position: "absolute", left: 0, right: 0, bottom: 0, height: 4, backgroundColor: tokens.color.warmYellow,
 });
 
+/** One run of the line: nothing to 90 % in web's time and curve; calm stands at 90 % at once. */
+export function runBusy(fill: Animated.Value, calm: boolean): void {
+  const f = busyFill(calm);
+  fill.setValue(f.from);
+  if (f.duration) Animated.timing(fill, { toValue: f.to, duration: f.duration, easing: Easing.bezier(0.1, 0.7, 0.3, 1), useNativeDriver: true }).start();
+}
+
 export const BusyBar: React.FC = () => {
   const { tokens } = useInk();
   const { still } = useInkMotion();
@@ -18,12 +25,7 @@ export const BusyBar: React.FC = () => {
   useEffect(() => {
     if (still) return;
     let gone = false;
-    const run = (calm: boolean) => {
-      if (gone) return;
-      const f = busyFill(calm);
-      fill.setValue(f.from);
-      if (f.duration) Animated.timing(fill, { toValue: f.to, duration: f.duration, easing: Easing.bezier(0.1, 0.7, 0.3, 1), useNativeDriver: true }).start();
-    };
+    const run = (calm: boolean) => { if (!gone) runBusy(fill, calm); };
     AccessibilityInfo.isReduceMotionEnabled().then(run).catch(() => run(true));
     return () => { gone = true; fill.stopAnimation(); };
   }, [fill, still]);

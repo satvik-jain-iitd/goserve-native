@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ink } from "@goserve/design-system";
-import { BusyBar, busyBarLayout } from "./BusyBar";
+import { Animated, Easing } from "react-native";
+import { BusyBar, busyBarLayout, runBusy } from "./BusyBar";
 import { busyFill } from "./InkLanding";
 import { InkMotionProvider } from "./InkMotion";
 
@@ -30,3 +31,24 @@ test("it takes no touch, has no role and is hidden from the screen reader", () =
   assert.ok(!html.includes("role="));
   assert.ok(/pointer-events:\s*none|r-pointerEvents/.test(html), html);
 });
+
+test("one run: calm stands at 90 % with no motion; else web's 3 s and curve", () => {
+  const real = Animated.timing;
+  const calls: { toValue: unknown; duration?: number; easing?: (x: number) => number }[] = [];
+  (Animated as { timing: unknown }).timing = (_: unknown, config: (typeof calls)[number]) => { calls.push(config); return { start: () => {} }; };
+  try {
+    const fill = new Animated.Value(0);
+    const read = () => (fill as unknown as { __getValue: () => number }).__getValue();
+    runBusy(fill, true);
+    assert.deepEqual([read(), calls.length], [0.9, 0]);
+    runBusy(fill, false);
+    assert.deepEqual([read(), calls.length, calls[0].toValue, calls[0].duration], [0, 1, 0.9, 3000]);
+    for (const x of [0.2, 0.5, 0.8]) assert.equal(calls[0].easing!(x), Easing.bezier(0.1, 0.7, 0.3, 1)(x));
+  } finally { (Animated as { timing: unknown }).timing = real; }
+});
+
+test("drawn: it grows from the left, with no round end", () => {
+  const html = renderToStaticMarkup(<BusyBar />);
+  assert.ok(html.includes("transform-origin:left") && !html.includes("radius"), html);
+});
+
