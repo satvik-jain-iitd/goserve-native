@@ -1,0 +1,92 @@
+# web commit b91fcdf14baa3f2cabe0b7f6344d4f5d84f94027; drawn by Chromium 156.0.8078.4; sample text: 'Hamburgefonstiv 0123456789 Rs\xa0320 GoServe Quality kitchen, 25 min.'; a pixel differs when its grey value differs by more than 24; solid pixels are those still different by more than 40 after a blur of 2 px; a made file is rounded to whole font units, the browser is not, so letter edges can differ by a part of a pixel
+family,asked_weight,size_px,anchors,example_state,made_file,drawn_weight,optical_size,browser_fakes_bold,web_width_px,made_width_px,different_pixels,solid_pixels,width_if_one_file_for_all_sizes_px,result
+Anek Latin,400,11,2,zp-023f-d,AnekLatin_400Regular.ttf,400,,,318.578,318.578,23,0,,letter edges only
+Anek Latin,400,12,38,admin-city,AnekLatin_400Regular.ttf,400,,,347.531,347.531,37,0,,letter edges only
+Anek Latin,400,13,183,bill-no-price,AnekLatin_400Regular.ttf,400,,,376.500,376.500,51,0,,letter edges only
+Anek Latin,400,14,852,deliver-empty,AnekLatin_400Regular.ttf,400,,,405.453,405.453,17,0,,letter edges only
+Anek Latin,400,15,151,kitchen-enter-code,AnekLatin_400Regular.ttf,400,,,434.422,434.422,27,0,,letter edges only
+Anek Latin,400,16,590,eta-big,AnekLatin_400Regular.ttf,400,,,463.375,463.375,67,0,,letter edges only
+Anek Latin,400,17,23,rider-on-the-way,AnekLatin_400Regular.ttf,400,,,492.344,492.328,205,0,,letter edges only
+Anek Latin,400,18,12,menu-far,AnekLatin_400Regular.ttf,400,,,521.297,521.297,66,0,,letter edges only
+Anek Latin,400,20,134,dish-edit,AnekLatin_400Regular.ttf,400,,,579.219,579.219,84,0,,letter edges only
+Anek Latin,400,22,12,dish-edit,AnekLatin_400Regular.ttf,400,,,637.141,637.141,75,0,,letter edges only
+Anek Latin,500,13,304,kitchen-enter-code,AnekLatin_500Medium.ttf,500,,,381.156,381.156,0,0,,same
+Anek Latin,500,15,2,mm-055c-d,AnekLatin_500Medium.ttf,500,,,439.797,439.797,0,0,,same
+Anek Latin,500,16,66,eta-big,AnekLatin_500Medium.ttf,500,,,469.109,469.109,0,0,,same
+Anek Latin,500,17,4,mm-044g-d,AnekLatin_500Medium.ttf,500,,,498.438,498.438,0,0,,same
+Anek Latin,500,22,2,mm-044g-d,AnekLatin_500Medium.ttf,500,,,645.031,645.031,0,0,,same
+Anek Latin,600,13,159,kitchen-enter-code,AnekLatin_600SemiBold.ttf,600,,,391.312,391.281,28,0,,letter edges only
+Anek Latin,600,14,218,bill-no-price,AnekLatin_600SemiBold.ttf,600,,,421.406,421.391,5,0,,letter edges only
+Anek Latin,600,15,151,deliver-removed,AnekLatin_600SemiBold.ttf,600,,,451.516,451.484,47,0,,letter edges only
+Anek Latin,600,16,581,deliver-empty,AnekLatin_600SemiBold.ttf,600,,,481.609,481.578,93,0,,letter edges only
+Anek Latin,600,17,176,admin-home,AnekLatin_600SemiBold.ttf,600,,,511.703,511.688,24,0,,letter edges only
+Anek Latin,600,18,459,add-dish,AnekLatin_600SemiBold.ttf,600,,,541.812,541.781,140,0,,letter edges only
+Anek Latin,600,20,60,deliver-empty,AnekLatin_600SemiBold.ttf,600,,,602.016,601.984,51,0,,letter edges only
+Anek Latin,600,22,28,pin-map,AnekLatin_600SemiBold.ttf,600,,,662.203,662.172,29,0,,letter edges only
+Anek Latin,700,12,19,bill-no-price,AnekLatin_600SemiBold.ttf,600,,,361.203,361.188,56,0,,letter edges only
+Anek Latin,700,14,38,deliver-to-search,AnekLatin_600SemiBold.ttf,600,,,421.406,421.391,5,0,,letter edges only
+Anek Latin,700,15,28,founder-note,AnekLatin_600SemiBold.ttf,600,,,451.516,451.484,47,0,,letter edges only
+Anek Latin,700,16,477,feedback-sheet,AnekLatin_600SemiBold.ttf,600,,,481.609,481.578,93,0,,letter edges only
+Anek Latin,700,17,47,rider-on-the-way,AnekLatin_600SemiBold.ttf,600,,,511.703,511.688,24,0,,letter edges only
+Anek Latin,700,18.72,4,ops-ready-order,AnekLatin_600SemiBold.ttf,600,,,563.188,563.156,110,0,,letter edges only
+Anek Latin,700,19,4,ph-c-help-d,AnekLatin_600SemiBold.ttf,600,,,571.906,571.875,118,0,,letter edges only
+Anek Latin,700,22,10,zp-018-d,AnekLatin_600SemiBold.ttf,600,,,662.203,662.172,29,0,,letter edges only
+Anek Latin,700,24,29,mm-040c-d,AnekLatin_600SemiBold.ttf,600,,,722.406,722.375,101,0,,letter edges only
+Anek Latin,700,26,4,ops-ready-order,AnekLatin_600SemiBold.ttf,600,,,782.609,782.562,231,0,,letter edges only
+Anek Latin,800,11,4,admin-city,AnekLatin_600SemiBold.ttf,600,,,331.109,331.094,23,0,,letter edges only
+Anek Latin,800,17,2,mm-055c-d,AnekLatin_600SemiBold.ttf,600,,,511.703,511.688,24,0,,letter edges only
+Anek Latin,800,19,3,zp-015-d,AnekLatin_600SemiBold.ttf,600,,,571.906,571.875,118,0,,letter edges only
+Anek Latin,800,26,4,mm-044g-d,AnekLatin_600SemiBold.ttf,600,,,782.609,782.562,231,0,,letter edges only
+Anek Latin,900,17,12,deliver-to-search,AnekLatin_600SemiBold.ttf,600,,,511.703,511.688,24,0,,letter edges only
+Bricolage Grotesque,600,18,30,menu-far-not-served,BricolageGrotesque_600SemiBold_18.ttf,600,18,,605.094,604.938,624,0,544.922,differs
+Bricolage Grotesque,700,20,19,mm-002e-d,BricolageGrotesque_700Bold_20.ttf,700,20,,679.656,679.766,467,0,614.500,differs
+Bricolage Grotesque,700,21,6,v3-sl-360,BricolageGrotesque_700Bold_21.ttf,700,21,,712.734,712.656,80,0,645.234,letter edges only
+Bricolage Grotesque,700,30,7,v3-sl-360,BricolageGrotesque_700Bold_30.ttf,700,30,,1006.609,1006.594,115,0,921.750,letter edges only
+Bricolage Grotesque,800,11,54,deliver-empty,BricolageGrotesque_800ExtraBold_12.ttf,800,12,,382.547,382.547,0,0,342.953,same
+Bricolage Grotesque,800,12,55,kitchen-enter-code,BricolageGrotesque_800ExtraBold_12.ttf,800,12,,417.328,417.328,0,0,374.125,same
+Bricolage Grotesque,800,16,165,eta-big,BricolageGrotesque_800ExtraBold_16.ttf,800,16,,553.703,553.609,334,0,498.844,letter edges only
+Bricolage Grotesque,800,17,2,zp-013f-d,BricolageGrotesque_800ExtraBold_17.ttf,800,17,,587.578,587.594,94,0,530.016,letter edges only
+Bricolage Grotesque,800,18,2,mm-055c-d,BricolageGrotesque_800ExtraBold_18.ttf,800,18,,621.359,621.391,79,0,561.188,letter edges only
+Bricolage Grotesque,800,19,3,zp-022a-s,BricolageGrotesque_800ExtraBold_19.ttf,800,19,,655.062,655.047,210,0,592.375,letter edges only
+Bricolage Grotesque,800,20,12,feedback-sheet,BricolageGrotesque_800ExtraBold_20.ttf,800,20,,688.688,688.641,103,0,623.547,letter edges only
+Bricolage Grotesque,800,22,187,feedback-sheet,BricolageGrotesque_800ExtraBold_22.ttf,800,22,,755.672,755.734,262,0,685.906,letter edges only
+Bricolage Grotesque,800,24,473,deliver-empty,BricolageGrotesque_800ExtraBold_24.ttf,800,24,,822.312,822.125,907,0,748.250,differs
+Bricolage Grotesque,800,26,30,rider-pickup-many,BricolageGrotesque_800ExtraBold_26.ttf,800,26,,888.609,888.344,1487,0,810.609,differs
+Bricolage Grotesque,800,34,79,eta-big,BricolageGrotesque_800ExtraBold_34.ttf,800,34,,1150.375,1150.469,735,0,1060.031,letter edges only
+Bricolage Grotesque,800,44,4,rider-pickup-one,BricolageGrotesque_800ExtraBold_44.ttf,800,44,,1469.844,1469.922,936,0,1371.797,letter edges only
+Bricolage Grotesque,800,48,48,eta-big,BricolageGrotesque_800ExtraBold_48.ttf,800,48,,1595.250,1594.953,2318,0,1496.500,differs
+Caveat,600,34,8,founder-note,Caveat_600SemiBold.ttf,600,,,831.781,831.781,0,0,,same
+DM Mono,400,10,4,alerts-ask,DMMono_400Regular.ttf,400,,,396.000,396.000,0,0,,same
+DM Mono,400,11,119,rider-empty,DMMono_400Regular.ttf,400,,,435.609,435.609,0,0,,same
+DM Mono,400,11.5,17,mm-019d-d,DMMono_400Regular.ttf,400,,,455.406,455.406,0,0,,same
+DM Mono,400,11.948,24,admin-not-admin,DMMono_400Regular.ttf,400,,,472.828,472.828,0,0,,same
+DM Mono,400,12,1321,deliver-empty,DMMono_400Regular.ttf,400,,,475.203,475.203,0,0,,same
+DM Mono,400,13,16,rider-at-door,DMMono_400Regular.ttf,400,,,514.812,514.812,0,0,,same
+DM Mono,400,14,944,eta-big,DMMono_400Regular.ttf,400,,,554.406,554.406,0,0,,same
+DM Mono,400,15,6,mm-044g-d,DMMono_400Regular.ttf,400,,,594.000,594.000,0,0,,same
+DM Mono,400,16,43,rider-today,DMMono_400Regular.ttf,400,,,633.609,633.609,0,0,,same
+DM Mono,400,17,6,mm-055c-d,DMMono_400Regular.ttf,400,,,673.203,673.203,0,0,,same
+DM Mono,400,20,24,kitchen-enter-code,DMMono_400Regular.ttf,400,,,792.000,792.000,0,0,,same
+DM Mono,500,11,34,menu-far-not-served,DMMono_500Medium.ttf,500,,,435.609,435.609,0,0,,same
+DM Mono,500,12,46,deliver-removed,DMMono_500Medium.ttf,500,,,475.203,475.203,0,0,,same
+DM Mono,500,13,12,dish-edit,DMMono_500Medium.ttf,500,,,514.812,514.812,0,0,,same
+DM Mono,500,14,8,bill-no-price,DMMono_500Medium.ttf,500,,,554.406,554.406,0,0,,same
+DM Mono,500,15,27,menu-far-not-served,DMMono_500Medium.ttf,500,,,594.000,594.000,0,0,,same
+DM Mono,500,16,4,menu-far,DMMono_500Medium.ttf,500,,,633.609,633.609,0,0,,same
+DM Mono,500,17,14,zp-022a-d,DMMono_500Medium.ttf,500,,,673.203,673.203,0,0,,same
+DM Mono,500,22,30,rider-today,DMMono_500Medium.ttf,500,,,871.203,871.203,0,0,,same
+DM Mono,500,28,185,eta-big,DMMono_500Medium.ttf,500,,,1108.812,1108.812,0,0,,same
+DM Mono,600,11,16,admin-home,DMMono_500Medium.ttf,500,,yes,435.609,435.609,0,0,,same
+DM Mono,600,12,49,eta-big,DMMono_500Medium.ttf,500,,yes,475.203,475.203,0,0,,same
+DM Mono,600,14,23,clear-everything,DMMono_500Medium.ttf,500,,yes,554.406,554.406,0,0,,same
+DM Mono,600,17,28,mm-013i-d,DMMono_500Medium.ttf,500,,yes,673.203,673.203,0,0,,same
+DM Mono,600,18,2,zp-023f-d,DMMono_500Medium.ttf,500,,yes,712.812,712.812,0,0,,same
+DM Mono,600,22,6,v3-004-w-n,DMMono_500Medium.ttf,500,,yes,871.203,871.203,0,0,,same
+DM Mono,700,12,158,kitchen-enter-code,DMMono_500Medium.ttf,500,,yes,475.203,475.203,0,0,,same
+DM Mono,700,14,22,zp-021g-d,DMMono_500Medium.ttf,500,,yes,554.406,554.406,0,0,,same
+DM Mono,700,16,20,bill-no-price,DMMono_500Medium.ttf,500,,yes,633.609,633.609,0,0,,same
+DM Mono,700,18,34,mm-021f-d,DMMono_500Medium.ttf,500,,yes,712.812,712.812,0,0,,same
+DM Mono,700,22,2,mm-055c-d,DMMono_500Medium.ttf,500,,yes,871.203,871.203,0,0,,same
+DM Mono,700,24,12,mm-040c-d,DMMono_500Medium.ttf,500,,yes,950.406,950.406,0,0,,same
+DM Mono,700,40,4,mm-046b-d,DMMono_500Medium.ttf,500,,yes,1584.000,1584.000,0,0,,same
+DM Mono,800,15,2,v3-m-two-d,DMMono_500Medium.ttf,500,,yes,594.000,594.000,0,0,,same

@@ -59,3 +59,12 @@ test("fonts: a display size with no file takes the nearest and says so", () => {
 test("fonts: every name the older screens use is a real file", () => {
   for (const [role, name] of Object.entries(FontFamilies)) assert.ok((inkFontFiles as readonly string[]).includes(name), `${role}: ${name} has no font file`);
 });
+
+// W1-17: sizes the locked drawings (web b91fcdf) use for the display font that had no file.
+test("fonts: the locked drawings' display sizes have their own files", () => {
+  for (const [weight, size] of [[700, 20], [700, 21], [700, 30], [800, 17]] as const) {
+    const got = inkFont("display", weight, size);
+    assert.strictEqual(got.exact, true, `${weight} at ${size}`);
+    assert.strictEqual(got.fontFamily, `BricolageGrotesque_${weight}${weight === 700 ? "Bold" : "ExtraBold"}_${size}`);
+  }
+});

@@ -21,7 +21,7 @@ import csv, glob, io, json, os, re, subprocess, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ledger import LEDGER, REPO, Ledger, git, web_commit  # noqa: E402
+from ledger import LEDGER, REPO, TOKEN_COMMIT, Ledger, git, web_commit  # noqa: E402
 
 OUT_DIR = "packages/design-system/assets/fonts"
 OUT_TS = "packages/design-system/src/inkFonts.ts"
@@ -59,6 +59,26 @@ def uses(commit):
     return c, ex
 
 
+DRAWINGS = ("v3-", "v3b-", "mm-", "zp-", "ph-c-")   # the locked customer drawings (W1-17)
+
+
+def drawing_uses(web, commit):
+    """(family, asked weight, size in px) of every text in web's locked drawings, with a count and one example."""
+    c, ex = Counter(), {}
+    folder = "app/tests/e2e/locked/refs"
+    for path in git(web, "ls-tree", "--name-only", commit, folder + "/").split():
+        for name, drawing in json.loads(git(web, "show", f"{commit}:{path}")).items():
+            if not name.startswith(DRAWINGS):
+                continue
+            for t in drawing.get("text", []):
+                size, weight, family = t["f"][:3]
+                if family in KIND:
+                    k = (family, int(weight), float(size))
+                    c[k] += 1
+                    ex.setdefault(k, name)
+    return c, ex
+
+
 def plan_one(family, weight, size, fs, axes_of):
     """What web draws for one ask: which file, at which axis values, and whether the browser fakes the bold."""
     mine = [f for f in fs if f["family"] == family]
@@ -90,11 +110,14 @@ def make(web, commit, plans):
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
     os.makedirs(os.path.join(REPO, OUT_DIR), exist_ok=True)
-    for old in glob.glob(os.path.join(REPO, OUT_DIR, "*.ttf")):
-        os.unlink(old)
     done = {}
     for p in plans:
         if p["name"] in done:
+            continue
+        path = os.path.join(REPO, OUT_DIR, p["name"] + ".ttf")
+        if os.path.exists(path):   # keep every file that exists; the check below still draws it against web's font
+            font = TTFont(path)
+            done[p["name"]] = dict(bytes=os.path.getsize(path), glyphs=font["maxp"].numGlyphs)
             continue
         data = subprocess.check_output(["git", "-C", web, "show", f"{commit}:app/public/fonts/{p['face']['file']}"])
         font = TTFont(io.BytesIO(data))
@@ -110,7 +133,6 @@ def make(web, commit, plans):
             nm.setName(text, nid, 1, 0, 0)
         font["OS/2"].usWeightClass = p["weight"]
         font.recalcTimestamp = False   # keep web's own date inside the file, so a second run makes the same bytes
-        path = os.path.join(REPO, OUT_DIR, p["name"] + ".ttf")
         font.save(path)
         done[p["name"]] = dict(bytes=os.path.getsize(path), glyphs=font["maxp"].numGlyphs)
     return done
@@ -144,7 +166,7 @@ def check(web, commit, plans, fs):
     from PIL import Image
     rows = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(executable_path=os.environ.get("GS_CHROMIUM"))   # as tokens.py
         page = browser.new_page(viewport={"width": 1800, "height": 420})
         page.set_content(html)
         for p in plans:
@@ -172,14 +194,18 @@ def check(web, commit, plans, fs):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    web, commit = sys.argv[1], web_commit()
+    # Font files and drawings come from the token commit; the measured screens stay those of the inventory commit.
+    web, commit = sys.argv[1], TOKEN_COMMIT
     from fontTools.ttLib import TTFont
     fs = faces(web, commit)
     axes_of = {}
     for f in fs:
         font = TTFont(io.BytesIO(subprocess.check_output(["git", "-C", web, "show", f"{commit}:app/public/fonts/{f['file']}"])))
         axes_of[f["file"]] = {a.axisTag: (a.minValue, a.maxValue) for a in font["fvar"].axes} if "fvar" in font else {}
-    used, example = uses(commit)
+    used, example = uses(web_commit())
+    drawn, drawn_example = drawing_uses(web, commit)
+    used.update(drawn)
+    example = {**drawn_example, **example}
     if not used:
         sys.exit("no measured anchors: run the web capture first")
     plans = []
@@ -256,7 +282,10 @@ def main():
     L.append("")
     with open(os.path.join(REPO, OUT_TS), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
-    # The ledger: the web font files, and what is still open.
+    # The ledger: the web font files, and what is still open. Only for the inventory's own commit.
+    if commit != web_commit():
+        print(f"{len(made)} font files; {sum(1 for r in rows if r['result'] == 'differs')} uses differ")
+        return
     led = Ledger()
     head = git(REPO, "rev-parse", "--short", "HEAD").strip()
     ev = f"evidence/fonts/{commit[:7]}/font-check.csv"
