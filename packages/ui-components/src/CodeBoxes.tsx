@@ -8,7 +8,7 @@ import { useInk, type InkTokens } from "./InkTheme";
 
 export function codeBoxesLayout(tokens: InkTokens) {
   const { color, size } = tokens;
-  const { lineHeight: _none, ...typed } = inkType("mono", 600, 22, 29);
+  const { lineHeight: _none, ...typed } = inkType("mono", 600, 22, 29);   // no line height: Android sits the digit low
   const row: ViewStyle = { flexDirection: "row", gap: 8 };
   const box: TextStyle = { ...typed, flex: 1, minWidth: 0, height: 56, padding: 0, textAlign: "center", borderWidth: 1, borderColor: color.mdOutline, borderRadius: size.radiusS, backgroundColor: color.mdBackground, color: color.mdOnBackground };
   return { row, box, cursor: { borderWidth: 2, borderColor: color.mdPrimary } as TextStyle, wrong: { borderWidth: 2, borderColor: color.mdError } as TextStyle };
@@ -21,7 +21,7 @@ export type CodeBoxesProps = {
   onType: (i: number, text: string) => void;
   /** Delete on the empty box i. */
   onBack: (i: number) => void;
-  /** The cursor goes to this box; null leaves it alone. */
+  /** The cursor goes to this box, when this changes; null leaves it alone. The screen moves it, after a delete too. */
   focusAt?: number | null;
   /** Paints the cursor's edge with no cursor (a proof moment). */
   cursorAt?: number;
@@ -38,7 +38,8 @@ export function codeBoxProps(i: number, { digits, onType, onBack, wrong, held, t
     onKeyPress: (e) => { if (e.nativeEvent.key === "Backspace" && !digits[i]) onBack(i); },
     editable: !held,
     keyboardType: "number-pad",
-    ...(i === 0 ? ({ autoComplete: "sms-otp", textContentType: "oneTimeCode" } as const) : null),
+    // web OtpSheet 287: only box 1 takes the SMS's code; the others keep autofill away
+    ...(i === 0 ? ({ autoComplete: "sms-otp", textContentType: "oneTimeCode" } as const) : ({ autoComplete: "off", textContentType: "none" } as const)),
     accessibilityLabel: `Digit ${i + 1}`,
     "aria-invalid": wrong || undefined,
     testID: testID ? `${testID}-${i + 1}` : undefined,
@@ -51,27 +52,21 @@ export const CodeBoxes: React.FC<CodeBoxesProps> = (props) => {
   const s = codeBoxesLayout(tokens);
   const boxes = useRef<(React.ElementRef<typeof TextInput> | null)[]>([]);
   const [focus, setFocus] = React.useState<number | null>(null);
-  // Also after a new digit: the same box may be asked for twice in a row (a digit typed again).
-  useEffect(() => { if (focusAt != null) boxes.current[focusAt]?.focus(); }, [focusAt, digits.join("|")]);
+  useEffect(() => { if (focusAt != null) boxes.current[focusAt]?.focus(); }, [focusAt]);
   return (
     <View style={s.row}>
-      {digits.map((_, i) => {
-        const own = codeBoxProps(i, props);
-        return (
-          <TextInput
-            key={i}
-            ref={(el) => { boxes.current[i] = el; }}
-            {...own}
-            // web: delete on an empty box also puts the cursor in the box before it
-            onKeyPress={(e) => { own.onKeyPress!(e); if (e.nativeEvent.key === "Backspace" && !digits[i]) boxes.current[i - 1]?.focus(); }}
-            autoFocus={focusAt === i}
-            onFocus={() => setFocus(i)}
-            onBlur={() => setFocus((at) => (at === i ? null : at))}
-            maxFontSizeMultiplier={LETTER_CAP}
-            style={[s.box, (focus ?? cursorAt) === i ? s.cursor : null, wrong ? s.wrong : null]}
-          />
-        );
-      })}
+      {digits.map((_, i) => (
+        <TextInput
+          key={i}
+          ref={(el) => { boxes.current[i] = el; }}
+          {...codeBoxProps(i, props)}
+          autoFocus={focusAt === i}
+          onFocus={() => setFocus(i)}
+          onBlur={() => setFocus((at) => (at === i ? null : at))}
+          maxFontSizeMultiplier={LETTER_CAP}
+          style={[s.box, (focus ?? cursorAt) === i ? s.cursor : null, wrong ? s.wrong : null]}
+        />
+      ))}
     </View>
   );
 };

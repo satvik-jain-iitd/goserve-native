@@ -20,7 +20,8 @@ test("the row and the box, Day and Night", () => {
   const night = codeBoxesLayout(ink("night"));
   assert.deepEqual(day.row, { flexDirection: "row", gap: 8 });
   assert.deepEqual([day.box.flex, day.box.height, day.box.borderWidth, day.box.borderColor, day.box.borderRadius, day.box.backgroundColor, day.box.textAlign, day.box.color], [1, 56, 1, "#45654e", 6, "#ffffff", "center", "#263528"]);
-  assert.deepEqual([day.box.fontFamily, day.box.fontSize, night.box.borderColor, night.box.backgroundColor], ["DMMono_500Medium", 22, "#7c89a6", "#0b1220"]);
+  assert.deepEqual([day.box.fontFamily, day.box.fontSize, night.box.borderColor, night.box.backgroundColor, night.box.color], ["DMMono_500Medium", 22, "#7c89a6", "#0b1220", "#e8ecf5"]);
+  assert.equal(day.box.fontWeight, "700", "asked at 600: the 500 file made bold; a 500 ask has no bold mark");
   assert.deepEqual([day.cursor.borderColor, night.cursor.borderColor, day.cursor.borderWidth], ["#45654e", "#ffde59", 2]);
   assert.deepEqual([day.wrong.borderColor, night.wrong.borderColor, day.wrong.borderWidth], ["#7a3b20", "#ffc4ac", 2]);
 });
@@ -41,7 +42,7 @@ test("box 1 alone asks for the SMS's code; number keys, ids, held, no maxLength"
   for (let i = 0; i < 6; i++) {
     const b = codeBoxProps(i, p);
     assert.deepEqual([b.keyboardType, b.testID, b.editable, b.maxLength], ["number-pad", `signin-digit-${i + 1}`, false, undefined]);
-    if (i) assert.deepEqual([b.autoComplete, b.textContentType], [undefined, undefined]);
+    if (i) assert.deepEqual([b.autoComplete, b.textContentType], ["off", "none"]);
   }
 });
 
@@ -53,9 +54,29 @@ test("six inputs named Digit 1 to Digit 6; wrong marks them all as not valid", (
   assert.equal((draw(<CodeBoxes {...base} wrong />).match(/aria-invalid="true"/g) ?? []).length, 6);
 });
 
-test("the cursor's edge is painted at cursorAt; wrong wins over it", () => {
-  const edges = (html: string) => [...html.matchAll(/<input[^>]*style="([^"]*)"/g)].map((m) => m[1].match(/border-top-width:(\d)px/)?.[1] + " " + m[1].match(/border-top-color:([^;]+)/)?.[1]);
+const edges = (html: string) => [...html.matchAll(/<input[^>]*style="([^"]*)"/g)].map((m) => m[1].match(/border-top-width:(\d)px/)?.[1] + " " + m[1].match(/border-top-color:([^;]+)/)?.[1]);
+
+test("the cursor's edge is painted at cursorAt; wrong wins over it on all six", () => {
   const at = edges(draw(<CodeBoxes {...base} cursorAt={0} />));
   assert.deepEqual([at[0], at[1]], ["2 rgba(69,101,78,1.00)", "1 rgba(69,101,78,1.00)"]);
-  assert.equal(edges(draw(<CodeBoxes {...base} cursorAt={0} wrong />))[0], "2 rgba(122,59,32,1.00)");
+  assert.deepEqual(edges(draw(<CodeBoxes {...base} cursorAt={0} wrong />)), Array(6).fill("2 rgba(122,59,32,1.00)"));
+});
+
+test("held boxes keep full opacity; the cursor is asked for at focusAt and not for null", () => {
+  assert.ok(!draw(<CodeBoxes {...base} held digits={["1", "2", "3", "4", "5", "6"]} />).includes("opacity"));
+  const focused = (html: string) => [...html.matchAll(/<input[^>]*>/g)].map((m) => /autofocus/i.test(m[0]));
+  assert.deepEqual(focused(draw(<CodeBoxes {...base} focusAt={2} />)), [false, false, true, false, false, false]);
+  assert.deepEqual(focused(draw(<CodeBoxes {...base} focusAt={null} />)), Array(6).fill(false));
+});
+
+test("a key, a paste and delete on the drawn boxes reach the screen", () => {
+  const got: unknown[] = [];
+  let tree: React.ReactElement<{ children: React.ReactElement<{ onChangeText: (t: string) => void; onKeyPress: (e: unknown) => void }>[] }> | null = null;
+  const Grab = () => { tree = CodeBoxes({ ...base, onType: (i, t) => got.push([i, t]), onBack: (i) => got.push(["back", i]) }) as never; return tree; };
+  draw(<Grab />);
+  const boxes = tree!.props.children;
+  boxes[2].props.onChangeText("5");
+  boxes[0].props.onChangeText("123456");
+  boxes[2].props.onKeyPress({ nativeEvent: { key: "Backspace" } });
+  assert.deepEqual(got, [[2, "5"], [0, "123456"], ["back", 2]]);
 });
