@@ -2,7 +2,7 @@
 // The sample places are web's, from its tests at b91fcdf.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RULE, SITE, letterParas, letterPlace, letterText } from "./founderLetter";
+import { RULE, SITE, TITLE, letterParas, letterPlace, letterText } from "./founderLetter";
 
 const WITH_OFFER = "So here is my promise: the day we open in Sector 62, your first order is ₹100 off. We will message you.";
 const WITHOUT_OFFER = "So here is my promise: the day we open in Sector 62, we will message you first.";
@@ -61,4 +61,12 @@ test("founderLetter: the place is a name, never a house number; with no name the
     ],
     ["Kalkaji Extension", "Kalkaji Extension", "Sector 14", "Rampur", "110099", "your area"],
   );
+});
+
+test("founderLetter: each house word, and a number with a slash, is skipped for the place after it", () => {
+  for (const house of ["Flat 9", "House 4", "H No 12", "Plot 7", "Shop 3", "Floor 2", "4/3"]) assert.equal(letterPlace(`${house}, Rampur`, "110099"), "Rampur", house);
+});
+
+test("founderLetter: the title is two lines, as drawing v3-012-d", () => {
+  assert.deepEqual(TITLE, ["You found us early.", "Thank you."]);
 });
