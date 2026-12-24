@@ -113,6 +113,23 @@ test("P1-26: the service's end leaves no card; the app's screen stops the ring",
   assert.ok(m.includes("OnActivityEntersForeground { Bubble.foreground(true); TripAlert.front(appContext.reactContext, true) }"));
   assert.ok(m.includes("OnActivityEntersBackground { Bubble.foreground(false); TripAlert.front(appContext.reactContext, false) }"));
 });
+// PR #3 finding 2 (QA, round 2): a card a push drew outlives its process, and a new process starts with rung empty. So on the
+// screen the card goes every time, as the kitchen's come-to-front does; the app's own "open" stays only when this process rang.
+test("PR #3 finding 2: on the screen the card goes every time, and the app's own open only when this process rang", () => {
+  const k = KT("TripAlert.kt");
+  const b = k.slice(k.indexOf("fun front("), k.indexOf("fun stop(")).replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.deepEqual(b.split("\n").map((l) => l.trim()).filter(Boolean), [
+    "fun front(context: Context?, f: Boolean) {",
+    "main.post {",
+    "front = f",
+    "if (!f) return@post",
+    "if (rung.isNotEmpty()) Bubble.listener?.onOpen(null)",
+    "rung.clear()",
+    "context?.let { clear(it) }",
+    "}",
+    "}",
+  ]);
+});
 
 // P1-26b (QA, 23 Dec): a trips read still on the worker when the service ends must not draw a card after stop().
 test("P1-26b: the trips answer reaches TripAlert only while the service still runs", () => {

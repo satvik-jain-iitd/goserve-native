@@ -71,11 +71,12 @@ object TripAlert {
   fun front(context: Context?, f: Boolean) {
     main.post {
       front = f
-      if (f && rung.isNotEmpty()) {
-        Bubble.listener?.onOpen(null)   // the app's own "open": the Delivery tab shows, as the bubble's "Open GoServe"
-        rung.clear()
-        context?.let { clear(it) }
-      }
+      if (!f) return@post
+      if (rung.isNotEmpty()) Bubble.listener?.onOpen(null)   // the app's own "open": the Delivery tab shows, as the bubble's "Open GoServe"
+      // PR #3 finding 2: a card a push drew outlives its process, and a new process starts with rung empty. So the card goes
+      // every time, as the kitchen's come-to-front does; a cancel of a card that is not there does nothing.
+      rung.clear()
+      context?.let { clear(it) }
     }
   }
 
