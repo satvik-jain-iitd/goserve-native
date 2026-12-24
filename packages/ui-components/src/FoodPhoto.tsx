@@ -11,12 +11,16 @@ export const CROP: Record<Food, readonly [number, number]> = { tadka: [50, 50], 
 
 type Box = { width: number; height: number };
 
+/** The tall page's least picture height (web look.css 43). */
+const TALL = 716;
+
 /**
  * The picture's own box, from the photo box's top left. On a tall page it covers at least 716 (web holds 716 also
- * on a taller phone, so a dark strip shows there; here it fills). On a short page it covers the box itself.
+ * on a taller phone, so a dark strip shows there; here it fills). On a short page it covers the box itself (look.css 99;
+ * deep: at least 440).
  */
 export function photoPlace({ food, width, height, short, deep }: Box & { food: Food; short: boolean; deep?: boolean }) {
-  const covered = short ? (deep ? Math.max(height, 440) : height) : Math.max(716, height);
+  const covered = short ? (deep ? Math.max(height, 440) : height) : Math.max(TALL, height);
   const scale = Math.max(width / 720, covered / 900);
   const w = 720 * scale;
   const h = 900 * scale;
@@ -24,14 +28,15 @@ export function photoPlace({ food, width, height, short, deep }: Box & { food: F
   return { left: (width - w) * across / 100, top: (covered - h) * down / 100, width: w, height: h };
 }
 
-/** The box before its own `onLayout` has answered. */
+/** The box before its own `onLayout` has answered: the page less the rest (card P 2.3: 275 short, 199 tall). */
 export const firstBox = (page: Box, gutter: number): Box => ({
   width: page.width - 2 * gutter,
-  height: shortPage(page.height) ? page.height - 275 : Math.max(716, page.height - 199),
+  height: shortPage(page.height) ? page.height - 275 : Math.max(TALL, page.height - 199),
 });
 
 export function foodPhotoLayout(tokens: InkTokens) {
   const corner = tokens.size.radiusCard;
+  // look.css 42: the free room, 14 above and under, corner 10, the dark ground and the photo shadow.
   const box: ViewStyle = { flex: 1, marginVertical: 14, borderRadius: corner, backgroundColor: "#1b1a17", boxShadow: [...tokens.shadow.shadowPhoto] };
   const cut: ViewStyle = { flex: 1, borderRadius: corner, overflow: "hidden" };
   const fill: ViewStyle = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 };
