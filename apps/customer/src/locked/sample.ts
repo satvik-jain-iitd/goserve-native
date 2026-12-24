@@ -1,9 +1,10 @@
 // The sample data of the drawings: the same values the web gate uses, in the app's own types. All of it is invented sample data.
 // From web b91fcdf, app/tests/e2e: locked/menu12.ts, locked/addresses.spec.ts, locked/place.spec.ts, screensSteps.ts,
-// signin-steps.ts and locked/way-in.spec.ts. A value changes here only when it changes there.
+// helpers.ts, signin-steps.ts and locked/way-in.spec.ts. A value changes here only when it changes there.
 import { dishToMenuItem } from "@goserve/api-client";
 import type { MenuItem } from "@goserve/domain-models";
-import type { Looked, Recent, SavedAddress } from "../lib/addresses";
+import type { Looked, Recent, SavedAddress, Spot } from "../lib/addresses";
+import type { StoredPlace } from "../lib/place";
 
 const NAMES = ["Veg thali", "Rajma chawal", "Chhole chawal", "Kadhi chawal", "Khichdi", "Aloo paratha", "Methi paratha", "Besan cheela", "Uttapam", "Litti chokha", "Poha", "Luchi aloo"];
 const WORDS = ["Dal, sabzi, rice, 3 rotis, salad", "Slow-cooked rajma, steamed rice, onion and lemon", "Spiced chhole, steamed rice, green chutney", "Besan kadhi, rice, aloo bhujiya", "Dal khichdi with papad and ghee", "Two parathas, curd, pickle",
@@ -28,6 +29,10 @@ export const PAGE12 = {
 export const GEO: Looked & { locality: string; town: string } = { address: "Sample Garden Colony, Sample Road, Sampletown, Sample State 900001", pin: "900001", locality: "Sample Garden Colony", town: "Sampletown" };
 /** A place that no kitchen reaches. */
 export const FAR_PLACE: Looked = { pin: "110099", address: "Sector 62, Noida, Uttar Pradesh 201301" };
+/** The offer of the co-founder's letter, in paise: with an offer (v3-012) and without (v3-012b). */
+export const LETTER_OFFER = { on: 10000, off: 0 };
+/** The place on the menu (web PLACE_WORDS and placeAt). */
+export const MENU_PLACE: StoredPlace = { address: "Flat 4, Green Park", pin: "110016", lat: 28.59, lng: 77.26, house: "", landmark: "", confirmed: true, id: null };
 export const LONG_ADDRESS = "Flat 1203, Tower B, Shri Radha Krishna Residency Phase 2, Near Old Hanuman Mandir, Kankarbagh Main Road, Patna, Bihar 800020";
 
 export const SAMPLE_PHONE = "9876543210";
@@ -49,10 +54,14 @@ const RECENTS: Recent[] = [
   { id: "r2", name: "Example Market", address: "Shop 9, Example Market, Sampletown", pin: "110016", lat: 28.5615, lng: 77.2389 },
 ];
 
-/** The saved addresses and recent places of each step of the web gate, by the step's name. */
-export const SAVED_BY_STEP: Record<"deliver-recents" | "deliver-all" | "deliver-empty" | "location-off", { saved: SavedAddress[]; recents: Recent[] }> = {
-  "deliver-recents": { saved: BOARD.slice(0, 2), recents: RECENTS },
-  "deliver-all": { saved: BOARD, recents: [] },
-  "deliver-empty": { saved: [], recents: [] },
-  "location-off": { saved: BOARD, recents: [] },
+// The phone's point on the deliver steps (web setGeolocation).
+const HERE: Spot = { lat: 28.5677, lng: 77.2432 };
+
+/** The saved addresses and recent places of each step of the web gate, by the step's name. `here`: the phone's point
+ *  (none when its location is off). `place`: the stored place, set when the last address was deleted. */
+export const SAVED_BY_STEP: Record<"deliver-recents" | "deliver-all" | "deliver-empty" | "location-off", { saved: SavedAddress[]; recents: Recent[]; here: Spot | null; place: StoredPlace | null }> = {
+  "deliver-recents": { saved: BOARD.slice(0, 2), recents: RECENTS, here: HERE, place: null },
+  "deliver-all": { saved: BOARD, recents: [], here: HERE, place: null },
+  "deliver-empty": { saved: [], recents: [], here: HERE, place: { address: "Where you are now", pin: "110016", lat: 28.5677, lng: 77.2432, house: "", landmark: "", confirmed: false, id: null } },
+  "location-off": { saved: BOARD, recents: [], here: null, place: null },
 };

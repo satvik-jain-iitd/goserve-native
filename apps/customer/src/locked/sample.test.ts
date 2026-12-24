@@ -1,7 +1,7 @@
 // The sample data must be the web gate's own words and counts. The expected values are copied from web b91fcdf, app/tests/e2e.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DISHES, FAR_PLACE, GEO, LONG_ADDRESS, NINE, PAGE12, SAMPLE_EMAIL, SAMPLE_PHONE, SAVED_BY_STEP } from "./sample";
+import { DISHES, FAR_PLACE, GEO, LETTER_OFFER, LONG_ADDRESS, MENU_PLACE, NINE, PAGE12, SAMPLE_EMAIL, SAMPLE_PHONE, SAVED_BY_STEP } from "./sample";
 
 test("12 dishes: name, one line, price in rupees", () => {
   assert.equal(DISHES.length, 12);
@@ -27,11 +27,15 @@ test("12 dishes: section, veg, id, picture, in stock", () => {
   assert.ok(DISHES.every((d) => d.isVeg && d.stockStatus === "in_stock"));
 });
 
+// Whole objects are compared, so a made-up key or field fails.
 test("the kitchen page", () => {
-  assert.equal(PAGE12.today_photo, "0a1b2c3d-0000-4000-8000-0123456789aa/0a1b2c3d-0000-4000-8000-0123456789ab.webp");
-  assert.deepEqual(PAGE12.banner, [{ object: "app:tadka", line: "", under: "" }, { object: "app:roti", line: "", under: "" }]);
+  assert.deepEqual(PAGE12, {
+    today_photo: "0a1b2c3d-0000-4000-8000-0123456789aa/0a1b2c3d-0000-4000-8000-0123456789ab.webp",
+    banner: [{ object: "app:tadka", line: "", under: "" }, { object: "app:roti", line: "", under: "" }],
+    top_dish: "d1",
+    food: { name: "Hauz Khas Kitchen", address: "12 Sample Road, Hauz Khas", fssai: "10000000000000", allergens: ["milk", "wheat", "peanuts", "nuts", "mustard", "sesame", "soy"] },
+  });
   assert.equal(DISHES.find((d) => d.id === PAGE12.top_dish)?.name, "Rajma chawal");
-  assert.deepEqual(PAGE12.food, { name: "Hauz Khas Kitchen", address: "12 Sample Road, Hauz Khas", fssai: "10000000000000", allergens: ["milk", "wheat", "peanuts", "nuts", "mustard", "sesame", "soy"] });
 });
 
 test("the places: the sample address, the far place, the long address", () => {
@@ -43,32 +47,32 @@ test("the places: the sample address, the far place, the long address", () => {
 test("the sample number, email and time", () => {
   assert.equal(SAMPLE_PHONE, "9876543210");
   assert.equal(SAMPLE_EMAIL, "asha@example.com");
-  assert.deepEqual([NINE.getFullYear(), NINE.getMonth(), NINE.getDate(), NINE.getHours(), NINE.getMinutes()], [2026, 9, 27, 9, 0]);
+  assert.equal(NINE.getTime(), new Date(2026, 9, 27, 9, 0, 0, 0).getTime());
 });
 
-test("saved addresses of each step: counts and words", () => {
+test("the menu's place and the letter's offer", () => {
+  assert.deepEqual(MENU_PLACE, { address: "Flat 4, Green Park", pin: "110016", lat: 28.59, lng: 77.26, house: "", landmark: "", confirmed: true, id: null });
+  assert.deepEqual(LETTER_OFFER, { on: 10000, off: 0 });
+});
+
+test("each step of the web gate: rows, recents, the phone's point, the stored place", () => {
+  const row = (id: string, label: string, address: string, lat: number, lng: number, day: string) => ({ id, label, address, pin: "110016", lat, lng, last_used_at: `2026-11-${day}T10:00:00Z` });
   const five = [
-    "Home: Z-900, In front of the Sample Park gate, Sample Garden Colony, Sampletown, Sample State 900001",
-    "Office: 2nd floor, Sample Road, near the bus stand, Sampletown 900001",
-    "Parents: Flat 00, Sample Nagar, Block K, Example Nagar Phase 2, Samplepur 900002",
-    "Work: 000/0, Sample House Block Zero, Gali Number 0, Test Enclave, Testnagar 900003",
-    "Friend: Room no. 000, beside Sample Tower, Example Nagar, Testpura, Examplecity 900004",
+    row("h1", "Home", "Z-900, In front of the Sample Park gate, Sample Garden Colony, Sampletown, Sample State 900001", 28.5677, 77.2432, "08"),
+    row("o1", "Office", "2nd floor, Sample Road, near the bus stand, Sampletown 900001", 28.5947, 77.2432, "07"),
+    row("b1", "Parents", "Flat 00, Sample Nagar, Block K, Example Nagar Phase 2, Samplepur 900002", 26.0677, 77.2432, "06"),
+    row("w1", "Work", "000/0, Sample House Block Zero, Gali Number 0, Test Enclave, Testnagar 900003", 28.5677, 72.2432, "05"),
+    row("s1", "Friend", "Room no. 000, beside Sample Tower, Example Nagar, Testpura, Examplecity 900004", 21.0677, 77.2432, "04"),
   ];
-  const words = (s: keyof typeof SAVED_BY_STEP) => SAVED_BY_STEP[s].saved.map((a) => `${a.label}: ${a.address}`);
-  assert.deepEqual(words("deliver-recents"), five.slice(0, 2));
-  assert.deepEqual(words("deliver-all"), five);
-  assert.deepEqual(words("deliver-empty"), []);
-  assert.deepEqual(words("location-off"), five);
-  assert.deepEqual(SAVED_BY_STEP["location-off"].saved.map((a) => [a.id, a.pin, a.lat, a.lng, a.last_used_at]), [
-    ["h1", "110016", 28.5677, 77.2432, "2026-11-08T10:00:00Z"],
-    ["o1", "110016", 28.5947, 77.2432, "2026-11-07T10:00:00Z"],
-    ["b1", "110016", 26.0677, 77.2432, "2026-11-06T10:00:00Z"],
-    ["w1", "110016", 28.5677, 72.2432, "2026-11-05T10:00:00Z"],
-    ["s1", "110016", 21.0677, 77.2432, "2026-11-04T10:00:00Z"],
-  ]);
-  assert.deepEqual(SAVED_BY_STEP["deliver-recents"].recents, [
+  const recents = [
     { id: "r1", name: "Sample Nagar", address: "Flat 2, near the park gate, Sample Nagar", pin: "110016", lat: 28.5711, lng: 77.246 },
     { id: "r2", name: "Example Market", address: "Shop 9, Example Market, Sampletown", pin: "110016", lat: 28.5615, lng: 77.2389 },
-  ]);
-  for (const s of ["deliver-all", "deliver-empty", "location-off"] as const) assert.deepEqual(SAVED_BY_STEP[s].recents, []);
+  ];
+  const here = { lat: 28.5677, lng: 77.2432 };
+  assert.deepEqual(SAVED_BY_STEP, {
+    "deliver-recents": { saved: five.slice(0, 2), recents, here, place: null },
+    "deliver-all": { saved: five, recents: [], here, place: null },
+    "deliver-empty": { saved: [], recents: [], here, place: { address: "Where you are now", pin: "110016", lat: 28.5677, lng: 77.2432, house: "", landmark: "", confirmed: false, id: null } },
+    "location-off": { saved: five, recents: [], here: null, place: null },
+  });
 });
