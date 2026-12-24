@@ -10,11 +10,11 @@ export function alertSampleLayout(tokens: InkTokens) {
   const night = tokens.theme === "night";
   const card: ViewStyle = {
     position: "absolute", left: 14, right: 14, top: 14, height: 72, paddingHorizontal: 14,
-    flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 10, backgroundColor: tokens.color.card,
+    flexDirection: "row", alignItems: "center", gap: 14, borderRadius: tokens.size.radiusCard, backgroundColor: tokens.color.raised,
     boxShadow: [{ offsetX: 0, offsetY: 6, blurRadius: 18, spreadDistance: 0, color: "rgba(0, 0, 0, 0.32)" }],   // look.css 75
     ...(night ? { borderWidth: 1, borderColor: "#3a4766" } : null),   // look.css 79
   };
-  const tile: ViewStyle = { width: 44, height: 44, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: tokens.color.action };
+  const tile: ViewStyle = { width: 44, height: 44, borderRadius: tokens.size.radiusS, alignItems: "center", justifyContent: "center", backgroundColor: tokens.color.action };
   const bell = { size: 24, color: tokens.color.onAction };
   const line1: TextStyle = { ...inkType("body", 700, 17, 22), color: tokens.color.inkGreen };
   const line2: TextStyle = { ...inkType("body", 400, 13, 16), color: night ? "#aeb8d0" : "#5b6b60" };   // look.css 81, 78
@@ -35,8 +35,9 @@ export const AlertSampleDrop: React.FC = () => {
         </Svg>
       </View>
       <View>
-        <Text style={l.line1}>Your rider is at your door.</Text>
-        <Text style={l.line2}>GoServe · now</Text>
+        {/* A picture of a card with a fixed height: its words do not grow with the phone's letter size. */}
+        <Text style={l.line1} allowFontScaling={false}>Your rider is at your door.</Text>
+        <Text style={l.line2} allowFontScaling={false}>GoServe · now</Text>
       </View>
     </View>
   );
