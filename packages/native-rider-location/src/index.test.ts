@@ -266,11 +266,11 @@ test("R6: on the screen is asked from Android, never from the variable front (a 
 });
 test("R6: new remembers the trip and rings only off the screen, on the main thread; a trip rings once, from the push or the duty service", () => {
   const b = FROM_PUSH();
-  inOrder(b, ["main.post {", '"new" -> {', "if (id in known) return@post", "known.add(id)", "pushed.add(id)", "if (shown) return@post", "rung.add(id)", "show(app, head, line, big)"]);
+  inOrder(b, ["fun work() {", '"new" -> {', "if (id in known) return\n", "known.add(id)", "pushed.add(id)", "if (shown) return\n", "rung.add(id)", "show(app, head, line, big)"]);
   assert.ok(HEARD().includes("val fresh = open.filter { it !in known }"), "the duty service skips a trip the push rang for");
 });
 test("R6: a trip a push gave stays known until the server lists it, so the duty service neither takes its card away nor rings it again", () => {
-  // A rider may be named before Ready (batch mode); the duty service lists only Ready and On the way.
+  // A list read that started before the push lands after it, without the trip.
   const h = HEARD();
   inOrder(h, ["pushed.removeAll(open.toSet())", "val keep = open.toSet() + pushed", "known.retainAll(keep)", "rung.retainAll(keep)"]);
   assert.ok(!h.includes("retainAll(open"), "no list without the trip drops it");
@@ -331,4 +331,15 @@ test("R5: one Firebase messaging version, the one expo-notifications uses; expo-
   assert.match(gradle, /findProject\(':expo-notifications'\)/);
   assert.doesNotMatch(gradle.replace(/findProject\(':expo-notifications'\)/g, ""), /project\(':expo-notifications'\)/);
   assert.ok(gradle.includes("implementation 'com.google.android.gms:play-services-location:21.3.0'"), "the place's own library stays");
+});
+
+// R6 fix (QA's finding 1 on R6): Firebase keeps the phone awake only until the push's handler returns, so the card is drawn
+// before fromPush returns, as the kitchen's is. The state stays on the main thread; the push's thread waits, at most 2 s.
+test("R6 fix: fromPush returns only after its main-thread work ran (or 2 s); on the main thread it runs in place", () => {
+  const b = FROM_PUSH();
+  inOrder(b, ["fun work() {", "if (Looper.myLooper() == Looper.getMainLooper()) work()", "val done = CountDownLatch(1)",
+    "main.post { try { work() } finally { done.countDown() } }", "try { done.await(2, TimeUnit.SECONDS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }", "return true"]);
+  assert.equal(b.split("main.post").length - 1, 1, "one hand-over to the main thread");
+  const lines = KT("TripAlert.kt").split("\n");
+  for (const i of ["import java.util.concurrent.CountDownLatch", "import java.util.concurrent.TimeUnit"]) assert.ok(lines.includes(i), i);
 });

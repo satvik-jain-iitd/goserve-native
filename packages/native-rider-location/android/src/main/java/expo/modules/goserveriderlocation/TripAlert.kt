@@ -26,6 +26,8 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 object TripAlert {
   const val CHANNEL_ID = "goserve_rider_new_trip"
@@ -51,8 +53,8 @@ object TripAlert {
     val app = context.applicationContext
     main.post {
       val had = rung.isNotEmpty()
-      // R6: a trip a push gave stays until the list shows it (a rider named before Ready is not in a list of Ready and On
-      // the way), so the list neither takes its card away nor rings it again. Once listed, the list decides.
+      // R6: a trip a push gave stays until the list shows it, so a list read that started before the push (and lands after
+      // it, without the trip) neither takes its card away nor rings it again. Once listed, the list decides.
       pushed.removeAll(open.toSet())
       val keep = open.toSet() + pushed
       known.retainAll(keep)
@@ -94,13 +96,13 @@ object TripAlert {
     val head = data["title"]?.takeIf { it.isNotEmpty() } ?: TITLE
     val line = data["body"]?.takeIf { it.isNotEmpty() } ?: TEXT
     val big = data["big"] ?: ""
-    main.post {
+    fun work() {
       when (data["status"]) {
         "new" -> {
-          if (id in known) return@post
+          if (id in known) return
           known.add(id)
           pushed.add(id)
-          if (shown) return@post
+          if (shown) return
           rung.add(id)
           show(app, head, line, big)
         }
@@ -108,6 +110,14 @@ object TripAlert {
         // it rang for two trips. The upgrade: one card per trip, as the kitchen's idFor does.
         "clear" -> { known.remove(id); pushed.remove(id); rung.remove(id); if (rung.isEmpty()) clear(app) }
       }
+    }
+    // QA's finding 1: Firebase keeps the phone awake only until the push's handler returns, so the card is drawn before
+    // this returns, as the kitchen's is. The state stays on the main thread; the push's thread waits for it, at most 2 s.
+    if (Looper.myLooper() == Looper.getMainLooper()) work()
+    else {
+      val done = CountDownLatch(1)
+      main.post { try { work() } finally { done.countDown() } }
+      try { done.await(2, TimeUnit.SECONDS) } catch (e: InterruptedException) { Thread.currentThread().interrupt() }
     }
     return true
   }
