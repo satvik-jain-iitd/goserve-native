@@ -29,6 +29,8 @@ test("S5: a sheet closed by its own button leaves no step, so one Back from the 
 test("S8: a slip opened from History goes back to History, then the menu", () => {
   assert.deepEqual(back([], walk("history", "tracking")), { show: "history", trail: ["history"] });
   assert.deepEqual(back([], ["history"]), menu);
+  // Back lands on the screen right under, not the first one.
+  assert.deepEqual(back([], walk("account", "history", "tracking")), { show: "history", trail: ["account", "history"] });
 });
 
 test("S9 S12: Back on the pin map closes the map, then Deliver to goes to the menu, then Back leaves", () => {
@@ -45,6 +47,8 @@ test("S10: Back closes the cancel sheet and keeps the order", () => {
 test("S11: after Place order, Back on the tracker shows the menu, never the bill", () => {
   assert.deepEqual(walk("cart", "tracking"), ["tracking"]);
   assert.deepEqual(back([], walk("cart", "tracking")), menu);
+  // Only the tracker takes the bill's place: Deliver to opened from the bill goes back to the bill.
+  assert.deepEqual(back([], walk("cart", "deliver")), { show: "cart", trail: ["cart"] });
 });
 
 test("order again from History: the tracker takes the bill's place, History stays under it", () => {
