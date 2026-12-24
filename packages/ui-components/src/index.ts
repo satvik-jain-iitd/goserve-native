@@ -41,3 +41,4 @@ export * from "./Field";
 export * from "./CodeBoxes";
 export * from "./Sheet";
 export * from "./Reel";
+export * from "./Go";
