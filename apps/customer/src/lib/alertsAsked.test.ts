@@ -141,3 +141,14 @@ test("askShows: only when a place is still needed, the customer is new, this pho
     assert.equal(askShows({ ...first, ...change }), false, JSON.stringify(change));
   }
 });
+
+test("askShows: all 32 rows follow the four-part rule", () => {
+  const { askShows } = require("./alertsAsked");
+  let rows = 0;
+  for (const needPlace of [true, false]) for (const known of [true, false]) for (const asked of [true, false]) for (const phone of ["ask", "on", "off", "none"]) {
+    const row = { needPlace, known, asked, phone };
+    assert.equal(askShows(row), needPlace === true && known === false && asked === false && phone === "ask", JSON.stringify(row));
+    rows++;
+  }
+  assert.equal(rows, 32);
+});
