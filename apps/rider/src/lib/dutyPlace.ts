@@ -2,9 +2,9 @@
 // On Android the phone's own service reads the place and sends web's rider_ping every 10 s, so it goes on with the screen off
 // or Google Maps in front. Where that service is not there (an iPhone build for now, a browser, a test) the screen's own watch
 // does it exactly as web's page does: the first place at once, then every 10 s, the last place again when no new one comes.
-import { liveStaff, server } from "@goserve/api-client";
+import { livePush, liveStaff, server } from "@goserve/api-client";
 import { dutyServiceHere, startDutyService, setDutyToken, type DutyHeard, type DutyStart } from "@goserve/native-rider-location";
-import { watchPlace, type PhoneSpot } from "@goserve/shared-utils";
+import { askAlerts, deviceToken, watchPlace, type PhoneSpot } from "@goserve/shared-utils";
 
 /** The words of the "online" notification (native only; web has no such notice). */
 export const DUTY_NOTE = { title: "Aap online hain", text: "Aapki location customer ko dikh rahi hai. Offline karte hi band ho jayegi." };
@@ -13,6 +13,8 @@ export type DutyOn = { spot(): void; off(denied: boolean): void };
 export type DutyDeps = {
   here(): boolean;
   askPlace(): Promise<boolean>;
+  askAlerts(): Promise<unknown>;
+  saveRow(): Promise<unknown>;
   token(fresh: boolean): Promise<string | null>;
   watchToken(onToken: (t: string) => void): () => void;
   server(): { url: string; key: string };
@@ -35,6 +37,9 @@ async function askPlace(): Promise<boolean> {
 const PHONE: DutyDeps = {
   here: dutyServiceHere,
   askPlace,
+  askAlerts,
+  // R3: this phone's row for the rider app (T3), so the server can ring a trip with the app closed.
+  saveRow: async () => { const t = await deviceToken(); return t ? livePush.registerDevice(t, "rider") : false; },
   token: (fresh) => liveStaff.riderToken(fresh),
   watchToken: (f) => liveStaff.watchRiderToken(f),
   server,
@@ -72,6 +77,11 @@ export function shareDutyPlace(on: DutyOn, d: DutyDeps = PHONE): () => void {
 /** The phone's own service, or null when it cannot run here (then the screen's watch takes over). */
 async function serviceTry(on: DutyOn, d: DutyDeps): Promise<(() => void) | "refused" | null> {
   if (!(await d.askPlace())) { on.off(true); return "refused"; }   // web story 1497: the phone refused, the rider is told
+  // P1-27: Android 13+ draws no card without it (the new-trip ring, "Aap online hain"). Android asks only while it may.
+  let alerts: unknown = null;
+  try { alerts = await d.askAlerts(); } catch { /* a no, or no answer: the service starts all the same */ }
+  // R3: alerts on: save the phone's row for the rider app. Never waited for, and a failure never stops Go online.
+  if (alerts === "on") void (async () => d.saveRow())().catch(() => {});
   const token = await d.token(false);
   if (!token) return null;
   const { url, key } = d.server();

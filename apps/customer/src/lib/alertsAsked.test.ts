@@ -3,7 +3,7 @@ import "../../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryStore } from "@goserve/ui-components";
-import { loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./alertsAsked";
+import { loadAsked, markAsked, readOff, resaveAlerts, turnOnFailed, turnOnLine, writeOff } from "./alertsAsked";
 
 test("the ask is marked once under web's key and stays marked", () => {
   const store = memoryStore();
@@ -65,4 +65,62 @@ test("firstTurnOn: a set-up that fails after Allow keeps the step; a no, a yes o
   assert.equal(await firstTurnOn(async () => ({ failed: false, st: "on" })), false);
   assert.equal(await firstTurnOn(() => new Promise(() => {}), 5), false);
   assert.equal(await firstTurnOn(async () => { throw new Error("x"); }), false);
+});
+
+// P1-15 (audit N1, web story 613, app/src/App.tsx:454-466 at b841882c): save the phone again, and never ask.
+const DEVICE = { platform: "android" as const, token: "tok-1" };
+const spyDeps = (over: Partial<Parameters<typeof resaveAlerts>[0]> = {}) => {
+  const calls: string[] = [];
+  const saved: unknown[] = [];
+  const deps = {
+    off: false,
+    state: async () => { calls.push("state"); return "on" as const; },
+    token: async () => { calls.push("token"); return DEVICE; },
+    save: async (d: { platform: "android" | "ios"; token: string }) => { calls.push("save"); saved.push(d); return true; },
+    ...over,
+  };
+  return { deps, calls, saved };
+};
+
+test("P1-15: the app's own alerts-off mark: nothing is called, null", async () => {
+  const { deps, calls } = spyDeps({ off: true });
+  assert.equal(await resaveAlerts(deps), null);
+  assert.deepEqual(calls, []);
+});
+
+test("P1-15: permission ask or blocked: no token is read and nothing is saved", async () => {
+  for (const st of ["ask", "blocked"] as const) {
+    const { deps, calls } = spyDeps({ state: async () => st });
+    assert.equal(await resaveAlerts(deps), null);
+    assert.deepEqual(calls, [], st);
+  }
+});
+
+test("P1-15: permission on and a token: saved once with that device", async () => {
+  const { deps, calls, saved } = spyDeps();
+  assert.deepEqual(await resaveAlerts(deps), { token: "tok-1", saved: true });
+  assert.deepEqual(saved, [DEVICE]);
+  assert.deepEqual(calls, ["state", "token", "save"]);
+});
+
+test("P1-15: permission on and no token: nothing is saved, null", async () => {
+  const { deps, calls } = spyDeps({ token: async () => null });
+  assert.equal(await resaveAlerts(deps), null);
+  assert.ok(!calls.includes("save"));
+});
+
+test("P1-15: a throw in state, token or save gives null and is not thrown", async () => {
+  const boom = async () => { throw new Error("x"); };
+  assert.equal(await resaveAlerts(spyDeps({ save: boom }).deps), null);
+  assert.equal(await resaveAlerts(spyDeps({ token: boom }).deps), null);
+  assert.equal(await resaveAlerts(spyDeps({ state: boom }).deps), null);
+});
+
+test("P1-16: App.tsx saves the phone again on each sign-in key (consentKey), with resaveAlerts, and never passes askAlerts", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "App.tsx"), "utf8") as string;
+  const call = src.match(/useLiveRead\(consentKey,\s*apiClient\.live,\s*\(\)\s*=>\s*resaveAlerts\(\{([^}]*)\}\)\)/);
+  assert.ok(call, "resaveAlerts is called through useLiveRead on consentKey");
+  assert.ok(!/askAlerts/.test(call![1]), "it never asks");
+  for (const part of ["readOff()", "alertsState", "deviceToken", "livePush.registerDevice"]) assert.ok(call![1].includes(part), part);
+  assert.ok(/setPushToken\(\w+\.token\)/.test(src.slice(call!.index!)), "the token it sent is kept for alerts off and sign out");
 });

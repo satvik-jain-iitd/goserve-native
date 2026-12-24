@@ -145,6 +145,7 @@ class RiderLocationService : Service() {
     net?.shutdown()
     net = null
     last = null
+    TripAlert.stop(this)   // P1-26: offline or signed out leaves no card behind
     super.onDestroy()
   }
 
@@ -164,6 +165,9 @@ class RiderLocationService : Service() {
         val code = RiderPing.post(u, k, t, p[0], p[1])
         if (code == 401) main.post { askToken(System.currentTimeMillis()) }
         listener?.onSend(code in 200..299, code)
+        // P1-26: in the same worker run, right after the place: which of my trips are open? Not on a dead network.
+        // P1-26b: read first, then check the service still runs, so a read that ends after onDestroy draws no card.
+        if (code != -1) { val open = RiderPing.trips(u, k, t); if (running) TripAlert.heard(applicationContext, open) }
       }
     } catch (e: Exception) { /* stopping */ }
   }
@@ -186,7 +190,8 @@ class RiderLocationService : Service() {
       PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
     return NotificationCompat.Builder(this, CHANNEL)
-      .setSmallIcon(R.drawable.goserve_duty_icon)
+      .setSmallIcon(R.drawable.goserve_rider_sign)   // L1: the rider app's own sign, as on the trip card
+      .setColor(TripAlert.GREEN)
       .setContentTitle(title)
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))

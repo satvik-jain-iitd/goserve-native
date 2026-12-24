@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROUGH_M, askWhere, quietPlace, type LocShell, type SavedAddress } from "./addresses";
+import { ROUGH_M, askWhere, mayLookWhere, quietPlace, type LocShell, type SavedAddress } from "./addresses";
 
 const home: SavedAddress = { id: "a1", label: "Home", address: "Boring Road, Patna", pin: "800001", lat: 25.612, lng: 85.1215, last_used_at: "2026-12-01T10:00:00Z" };
 const held = { lat: 25.62, lng: 85.13 };
@@ -45,4 +45,27 @@ test("the box shows once per open, over the menu only, with no order on its way;
   assert.match(app, /\{whereAt && currentScreen === "home" && !activeOrder && !pinMap && \(/);
   const box = readFileSync(join(__dirname, "..", "screens", "WhereToDeliver.tsx"), "utf8");
   assert.ok(!/onClose|onRequestClose|onBack/.test(box), "no Back, no tap outside (D2)");
+});
+
+// P1-19 (owner, 23 Dec 13:10): the box came up at every cold start, at the saved place. The check ran on the first render,
+// before the start read handed over the saved rows. In a live build it now waits for them; no rows, no check.
+const ready = { looked: false, pin: "800001", step: "done", screen: "home" };
+test("P1-19: live, the saved rows not handed over yet: the check may not run", () => {
+  assert.equal(mayLookWhere({ ...ready, live: true, loaded: false }), false);
+});
+test("P1-19: live, the rows handed over (an empty list counts): the check may run once", () => {
+  assert.equal(mayLookWhere({ ...ready, live: true, loaded: true }), true);
+  assert.equal(mayLookWhere({ ...ready, live: true, loaded: true, looked: true }), false, "once per app open");
+});
+test("P1-19: a sample build behaves as today", () => {
+  assert.equal(mayLookWhere({ ...ready, live: false, loaded: false }), true);
+  assert.equal(mayLookWhere({ ...ready, live: false, loaded: false, pin: "" }), false);
+  assert.equal(mayLookWhere({ ...ready, live: false, loaded: false, step: "location" }), false);
+  assert.equal(mayLookWhere({ ...ready, live: false, loaded: false, screen: "cart" }), false);
+});
+test("P1-19: App.tsx's N-12 effect waits for the loaded mark, and the saved callback sets it", () => {
+  assert.match(app, /saved: \(list\) => \{ setSaved\(list\); setSavedLoaded\(true\); \}/);
+  assert.match(app, /if \(!mayLookWhere\(\{ looked: whereLooked\.current, pin, step: onboardingStep, screen: currentScreen, live: apiClient\.live, loaded: savedLoaded \}\)\) return;\n\s*whereLooked\.current = true;/);
+  assert.match(app, /\}, \[pin, onboardingStep, currentScreen, savedLoaded\]\);/);
+  assert.match(app, /: kept && kept\.lat !== null && kept\.lng !== null \? \{ lat: kept\.lat, lng: kept\.lng \} : null;/, "the kept place's point counts while it is not applied yet");
 });

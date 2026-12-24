@@ -28,13 +28,13 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { OtpSheet } from "./screens/OtpSheet";
 import FeedbackSheet from "./screens/FeedbackSheet";
 import LocationOffSheet from "./screens/LocationOffSheet";
-import { HUB, NEAR_M, askWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
+import { HUB, NEAR_M, askWhere, mayLookWhere, currentPlace, hasPoint, quietPlace, lastUsed, locWhy, placeLabel, type LocWhy, type Place, type Saved, type SavedAddress, type Spot } from "./lib/addresses";
 import { addressOf, backFromSearch, clearPlace, loadPlace, savePlace, startOf, storedOf } from "./lib/place";
 import { accountGoogle, accountName, readWho } from "./lib/who";
 import { askGoogle } from "@goserve/native-google";
 import { useEta } from "./lib/eta";
 import { areaErrorWhile, readArea } from "./lib/areaRead";
-import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
+import { ALERTS_FAILED, firstTurnOn, loadAsked, markAsked, readOff, resaveAlerts, turnOnFailed, turnOnLine, writeOff } from "./lib/alertsAsked";
 import { cardRiderPhone, useRiderCard, withRider } from "./lib/riderCard";
 import OfflineEmpty from "./screens/OfflineEmpty";
 import WhereToDeliver from "./screens/WhereToDeliver";
@@ -130,6 +130,8 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const toggleAlerts = async () => {
     setAlertsError(null);
     if (alertsNow !== "on") { const r = await turnOnAlerts(); setAlertsError(turnOnLine(r.failed, r.st, alertsNow === "off")); return; }   // S10d: the tap is answered
+    // R4b: the switch waits for the token (no 2 s limit): forgetDevice(null) is true, so a read that gave up would show "off"
+    // while the row stays. A switch may wait; a sign out may not.
     if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
     writeOff(true);   // FND-0171: "off" is kept on the phone (web writeOff)
     setAlertsNow("ask");
@@ -137,13 +139,13 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const [signedEmail, setSignedEmail] = useState<string | null>(null);
   // "Forget me on this phone" and "Delete my account" (web forgetMe, deleteAccount): the phone's push row goes first, then the login.
   const forgetMe = async () => {
-    if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
+    if (apiClient.live) { await livePush.forgetDevice(pushToken ?? (await deviceToken("forget"))?.token ?? null); await liveAuth.signOutCustomer(); setSignedIn(false); }
     clearPlace();   // web forgetMe: the kept place goes with the login (FND-0177)
     setCustomerName(""); setSignInName(""); setSignedEmail(null); setCustomerPhone(""); setOnboardingStep("welcome");
   };
   const deleteAccount = async (): Promise<string | null> => {
     if (!apiClient.live) return "We could not delete your account. Try again.";
-    const token = pushToken ?? (await deviceToken())?.token ?? null;
+    const token = pushToken ?? (await deviceToken("forget"))?.token ?? null;
     const line = await liveAuth.deleteMyAccount();
     if (line) return line;
     void livePush.forgetDevice(token);
@@ -176,6 +178,10 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const consentLines = useLiveRead(consentKey, apiClient.live, () => liveBrain.readMyConsent());
   const [turned, setTurned] = useState<Partial<Record<PurposeId, boolean>>>({});
   useEffect(() => setTurned({}), [consentKey]);
+  // P1-16 (audit N1, web story 613): at the start and after every sign-in the phone is saved again for alerts, never asked;
+  // the token sent is kept, so alerts off and sign out forget this phone's row.
+  const resaved = useLiveRead(consentKey, apiClient.live, () => resaveAlerts({ off: readOff(), state: alertsState, token: deviceToken, save: livePush.registerDevice }));
+  useEffect(() => { if (resaved) setPushToken(resaved.token); }, [resaved]);
   useEffect(() => {
     if (!apiClient.live) return;
     setStartFail(false);
@@ -186,7 +192,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
         // web App.tsx 1099: a name the customer typed stays; the sign-in name only fills an empty one
         who: (w) => { if (w.phone) setCustomerPhone(w.phone); const n = w.name; if (n) { setCustomerName((cur) => cur || n); setSignInName(n); } setSignedEmail(w.email); },
         supportPhone: setSupportPhone,
-        saved: setSaved,
+        saved: (list) => { setSaved(list); setSavedLoaded(true); },   // P1-19: the box check waits for this
         offline: () => setStartFail(true),
       },
       signIns > 0,
@@ -223,6 +229,7 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   // The address flow (web App: saved, selectedId, pinMap, why, finding, settingUp). The saved rows live in memory only.
   // ponytail: no addresses table in native yet; the rows are gone when the app closes. Upgrade: web lib/addresses listAddresses and friends.
   const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(kept?.id ?? null);
   const [pinMap, setPinMap] = useState<{ center: Place; edit?: SavedAddress; fromAsk?: boolean } | null>(getInitialOnboardingStep() === "pin_map" ? { center: HUB } : null);
   const [why, setWhy] = useState<LocWhy | null>(null);   // why the last tap did not find the phone
@@ -394,12 +401,13 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const [whereAt, setWhereAt] = useState<Place | null>(null);
   const whereLooked = useRef(false);
   useEffect(() => {
-    if (whereLooked.current || !pin || onboardingStep !== "done" || currentScreen !== "home") return;
+    if (!mayLookWhere({ looked: whereLooked.current, pin, step: onboardingStep, screen: currentScreen, live: apiClient.live, loaded: savedLoaded })) return;
     whereLooked.current = true;
     const loc = address.location;
-    const heldPoint = loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && (loc.latitude !== 0 || loc.longitude !== 0) ? { lat: loc.latitude, lng: loc.longitude } : null;
+    const heldPoint = loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude) && (loc.latitude !== 0 || loc.longitude !== 0) ? { lat: loc.latitude, lng: loc.longitude }
+      : kept && kept.lat !== null && kept.lng !== null ? { lat: kept.lat, lng: kept.lng } : null;
     void quietPlace().then((at) => { if (!at) return; setHere(at); if (askWhere(at, saved, heldPoint, NEAR_M)) setWhereAt({ lat: at.lat, lng: at.lng }); });
-  }, [pin, onboardingStep, currentScreen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pin, onboardingStep, currentScreen, savedLoaded]);   // eslint-disable-line react-hooks/exhaustive-deps
   const mapStart = (): Place => {
     const r = saved.find((x) => x.id === selectedId);
     return r && r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : HUB;

@@ -32,6 +32,9 @@ class GoServeLoudAlertModule : Module() {
       true
     }
 
+    // P1-21: opening the app removes the kitchen's ringing cards; the screen's own ring goes on until Accept.
+    OnActivityEntersForeground { appContext.reactContext?.let { KitchenAlert.clear(it) } }
+
     OnDestroy {
       bell?.release()
       bell = null

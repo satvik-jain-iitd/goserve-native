@@ -40,3 +40,21 @@ export const firstTurnOn = async (turnOn: () => Promise<{ failed: boolean; st: s
     return !!r && r.failed && r.st === "on";
   } catch { return false; }
 };
+
+/** P1-15 (audit N1): web story 613 (App.tsx:454-466 at b841882c) saves the phone again at every start and after every sign
+ *  in, and never asks. Off by the app's own mark, or a phone that has not said yes: nothing. Never throws: a failed save must
+ *  not break the start. Gives the token that was sent, and whether the server saved it. */
+type PhoneDevice = { platform: "android" | "ios"; token: string };
+export async function resaveAlerts(d: {
+  off: boolean; state: () => Promise<string>; token: () => Promise<PhoneDevice | null>; save: (device: PhoneDevice) => Promise<boolean>;
+}): Promise<{ token: string; saved: boolean } | null> {
+  if (d.off) return null;
+  try {
+    if ((await d.state()) !== "on") return null;
+    const device = await d.token();
+    if (!device) return null;
+    return { token: device.token, saved: await d.save(device) };
+  } catch {
+    return null;
+  }
+}

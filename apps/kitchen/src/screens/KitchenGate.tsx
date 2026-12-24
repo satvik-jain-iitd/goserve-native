@@ -10,7 +10,8 @@ import {
 import { Palette, Radius, Spacing, FontFamilies } from "@goserve/design-system";
 import { InkButton, StaffE2ESignIn, StaffFoot, StaffLanding, StaffText, StaffWelcome } from "@goserve/ui-components";
 import Svg, { Path } from "react-native-svg";
-import { apiClient, googleWebClientId, liveAuth, liveStaff } from "@goserve/api-client";
+import { apiClient, googleWebClientId, liveAuth, livePush, liveStaff } from "@goserve/api-client";
+import { alertsState, deviceToken } from "@goserve/shared-utils";
 import { askGoogle } from "@goserve/native-google";
 
 export type KitchenGateState = {
@@ -87,7 +88,11 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
     let alive = true;
     liveStaff.kitchenDoor().then((d) => {
       if (!alive) return;
-      if (d.status === "staff") { setRow({ ...d.row, id: d.kitchenId, email: d.email }); setIsOpen(d.row.open); apiClient.useStaffScope({ column: "kitchen_id", value: d.kitchenId }); }
+      if (d.status === "staff") {
+        setRow({ ...d.row, id: d.kitchenId, email: d.email }); setIsOpen(d.row.open); apiClient.useStaffScope({ column: "kitchen_id", value: d.kitchenId });
+        // P1-23: alerts already on: save this phone's row again, so the ring follows the sign in. Never asks, never holds the door.
+        void alertsState().then((st) => (st === "on" ? deviceToken() : null)).then((t) => (t ? livePush.registerDevice(t, "kitchen") : false)).catch(() => {});
+      }
       else { setRow(null); apiClient.useStaffScope(null); }
       setHasPassword(d.status === "not_staff" && d.hasPassword);
       setStatus(d.status);
@@ -128,7 +133,8 @@ export const KitchenGate: React.FC<KitchenGateProps> = ({
   };
 
   const handleSignOut = async () => {
-    if (live) { try { await liveStaff.staffSignOut(); } catch { /* offline */ } apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); return; }
+    // P1-23: the row goes while the sign in is still there, so this phone stops ringing; forgetDevice gives up after 2 s.
+    if (live) { await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null); try { await liveStaff.staffSignOut(); } catch { /* offline */ } apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); return; }
     setStatus("signed_out");
   };
 
