@@ -28,16 +28,20 @@ export function askLayout(tokens: InkTokens, { height, top, bottom }: { height: 
   const page: ViewStyle = { flex: 1, backgroundColor: tokens.color.mdBackground };
   // The welcome's top is 40 + 32.7 % of the page (look.css 37): the page's own child, so no measuring is needed.
   const welcomeTop: ViewStyle = { ...topLook(tokens), position: "absolute", left: 0, right: 0, top: 0, bottom: "67.3%", marginBottom: -40 };
+  // Room over the title: 44, short 34, or 8 under a tall status bar (look.css 30, 96). The 14 under is taken back (card P 2.1).
   const head: ViewStyle = { paddingTop: Math.max(shortPage(height) ? 34 : 44, top + 8), paddingHorizontal: gutter, paddingBottom: 14, marginBottom: -14 };
   const title: TextStyle = { ...inkType("display", 800, 24, 28), color: "#ffffff", letterSpacing: -0.48 };   // look.css 32
-  const subBox: ViewStyle = { marginTop: 4, minHeight: 19 };
+  const subBox: ViewStyle = { marginTop: 4, minHeight: 19 };   // look.css 33
   const sub: TextStyle = { ...inkType("body", 400, 14, 19), color: "rgba(255, 255, 255, 0.9)" };   // look.css 33
-  // The link's box is real (48 tall) and takes its height back, so the line still counts 19.
-  const subRow: ViewStyle = { flexDirection: "row", alignItems: "center", height: 48, marginVertical: -14.5 };
-  const link: ViewStyle = { height: 48, justifyContent: "center", paddingHorizontal: 4, marginLeft: 10 };
-  const linkWord: TextStyle = { ...inkType("body", 700, 14, 19), color: tokens.color.warmYellow };   // look.css 34
-  const body: ViewStyle = { flex: 1, paddingHorizontal: gutter, paddingBottom: Math.max(20, bottom) };
-  return { page, welcomeTop, head, top: topGrow(tokens), title, subBox, sub, subRow, link, linkWord, body };
+  const subWelcome: TextStyle = inkType("body", 400, 15, 19);   // the welcome alone (web 2a02ee9 look.css 54)
+  // The row is as tall as its words: a long last line wraps and the link stays on the page.
+  const subRow: ViewStyle = { flexDirection: "row", alignItems: "center" };
+  const subWords: TextStyle = { flexShrink: 1 };
+  // The link's box is real (48 tall) and takes its height back, so a one-line row still counts 19 (look.css 34, 35).
+  const link: ViewStyle = { height: 48, marginVertical: -14.5, justifyContent: "center", paddingHorizontal: 4, marginLeft: 10 };
+  const linkWord: TextStyle = { ...inkType("body", 700, 14, 19), color: tokens.color.warmYellow, textDecorationLine: "underline" };   // look.css 34, ui.css 484
+  const body: ViewStyle = { flex: 1, paddingHorizontal: gutter, paddingBottom: Math.max(20, bottom) };   // foot: look.css 30
+  return { page, welcomeTop, head, top: topGrow(tokens), title, subBox, sub, subWelcome, subRow, subWords, link, linkWord, body };   // top at least 128: look.css 31
 }
 
 export type SubLink = { word: string; say?: string; onPress: () => void; testID?: string };
@@ -76,19 +80,22 @@ export const Ask: React.FC<{
   const { top, bottom } = useSafeAreaInsets();
   const l = askLayout(tokens, { height, top, bottom });
   const lines = sub === undefined ? [""] : ([] as string[]).concat(sub);
-  const line = (words: string, key?: number) => <Text key={key} style={l.sub} maxFontSizeMultiplier={LETTER_CAP}>{words}</Text>;
+  // QA: lines break as web's: the title greedily, the sub line balanced.
+  const line = (words: string, key?: number, row?: boolean) => (
+    <Text key={key} style={[l.sub, look === "welcome" ? l.subWelcome : null, row ? l.subWords : null]} textBreakStrategy="balanced" maxFontSizeMultiplier={LETTER_CAP}>{words}</Text>
+  );
   return (
     <View testID={testID} style={l.page} aria-label={label} aria-busy={busy}>
       <TopStatusBar />
       {look === "welcome" ? <View testID="ask-top" style={l.welcomeTop} aria-hidden importantForAccessibility="no-hide-descendants" /> : null}
       <View style={l.head}>
         {look === "welcome" ? null : <View testID="ask-top" style={l.top} aria-hidden importantForAccessibility="no-hide-descendants" />}
-        <Text style={l.title} accessibilityRole="header" textBreakStrategy="balanced" maxFontSizeMultiplier={LETTER_CAP}>{title}</Text>
+        <Text style={l.title} accessibilityRole="header" textBreakStrategy="simple" maxFontSizeMultiplier={LETTER_CAP}>{title}</Text>
         <View testID="ask-sub" style={l.subBox}>
-          {lines.slice(0, -1).map(line)}
+          {lines.slice(0, -1).map((w, i) => line(w, i))}
           {subLink ? (
             <View style={l.subRow}>
-              {line(lines[lines.length - 1])}
+              {line(lines[lines.length - 1], undefined, true)}
               <AskSubLink {...subLink} l={l} />
             </View>
           ) : line(lines[lines.length - 1])}

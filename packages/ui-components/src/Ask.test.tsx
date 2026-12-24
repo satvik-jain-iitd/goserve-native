@@ -7,7 +7,7 @@ import { join } from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ink } from "@goserve/design-system";
-import { Ask, AskSubLink, LETTER_CAP, askLayout, shortPage, topGrow, topHeight, topLook } from "./Ask";
+import { Ask, AskSubLink, LETTER_CAP, TopStatusBar, askLayout, shortPage, topGrow, topHeight, topLook } from "./Ask";
 
 const at = (theme: "day" | "night" = "day", o: Partial<{ height: number; top: number; bottom: number }> = {}) => askLayout(ink(theme), { height: 915, top: 0, bottom: 0, ...o });
 const draw = (el: React.ReactElement) => {
@@ -52,9 +52,10 @@ test("the words' type: title, sub line, link", () => {
   assert.deepEqual(l.title, { fontFamily: "BricolageGrotesque_800ExtraBold_24", fontSize: 24, lineHeight: 28, includeFontPadding: false, color: "#ffffff", letterSpacing: -0.48 });
   assert.deepEqual(l.sub, { fontFamily: "AnekLatin_400Regular", fontSize: 14, lineHeight: 19, includeFontPadding: false, color: "rgba(255, 255, 255, 0.9)" });
   assert.deepEqual(l.subBox, { marginTop: 4, minHeight: 19 });
-  assert.deepEqual([l.linkWord.fontFamily, l.linkWord.fontSize, l.linkWord.color], ["AnekLatin_600SemiBold", 14, "#ffde59"]);
-  assert.deepEqual(l.link, { height: 48, justifyContent: "center", paddingHorizontal: 4, marginLeft: 10 });
-  assert.deepEqual([l.subRow.height, l.subRow.marginVertical], [48, -14.5]);
+  assert.deepEqual([l.linkWord.fontFamily, l.linkWord.fontSize, l.linkWord.color, l.linkWord.textDecorationLine], ["AnekLatin_600SemiBold", 14, "#ffde59", "underline"]);
+  assert.deepEqual(l.link, { height: 48, marginVertical: -14.5, justifyContent: "center", paddingHorizontal: 4, marginLeft: 10 });
+  assert.deepEqual(l.subRow, { flexDirection: "row", alignItems: "center" });
+  assert.deepEqual(l.subWords, { flexShrink: 1 });
 });
 
 test("the words come in order; two strings give two lines; the title is a header; only the link is a control", () => {
@@ -77,6 +78,40 @@ test("with no sub line its box is still there; the link's name is its word; a pr
   assert.deepEqual([link.props.accessibilityLabel, link.props.accessibilityRole], ["Change", "button"]);
   link.props.onPress();
   assert.equal(presses, 1);
+});
+
+type El = React.ReactElement<{ children?: unknown; style?: unknown; testID?: string; "aria-hidden"?: boolean }>;
+/** The tree Ask draws, so that the test can see which part holds which. */
+const tree = (props: Parameters<typeof Ask>[0]) => {
+  let got: El | null = null;
+  const Grab = () => { got = Ask(props) as El; return got; };
+  const html = draw(<Grab />);
+  const [bar, welcomeTop, head] = (got! as El).props.children as El[];
+  return { html, bar, welcomeTop, head, inHead: (head.props.children as El[])[0] };
+};
+
+test("white status bar icons", () => {
+  assert.equal((TopStatusBar as unknown as () => El)().props["style" as "style"], "light");
+  assert.equal(tree({ title: "t", photo: null }).bar.type, TopStatusBar);
+});
+
+test("the coloured top: inside the head on a plain page, the page's own on the welcome, hidden, drawn before the title", () => {
+  const plain = tree({ title: "Title", photo: null });
+  assert.deepEqual([plain.welcomeTop, plain.inHead.props.testID, plain.inHead.props["aria-hidden"]], [null, "ask-top", true]);
+  const welcome = tree({ title: "Title", photo: null, look: "welcome" });
+  assert.deepEqual([welcome.inHead, welcome.welcomeTop.props.testID, welcome.welcomeTop.props["aria-hidden"]], [null, "ask-top", true]);
+  for (const t of [plain, welcome]) assert.ok(t.html.indexOf('data-testid="ask-top"') < t.html.indexOf(">Title<"), t.html);
+});
+
+test("a long last line with a link wraps and the link stays; the welcome's sub line is 15", () => {
+  const email = `${"a".repeat(30)}@example.com`;
+  const html = draw(<Ask title="t" sub={["For ", email]} subLink={{ word: "Change", onPress: () => {} }} photo={null} />);
+  assert.match(html, new RegExp(`style="[^"]*flex-shrink:1[^"]*"[^>]*>${email}<`));
+  assert.ok(!/style="[^"]*height:48px[^"]*"[^>]*><div[^>]*>a{30}/.test(html), "the row itself is not 48 tall");
+  assert.match(draw(<Ask title="t" sub="x" look="welcome" photo={null} />), /font-size:15px;line-height:19px[^"]*"[^>]*>x</);
+  assert.match(draw(<Ask title="t" sub="x" photo={null} />), /font-size:14px;line-height:19px[^"]*"[^>]*>x</);
+  const src = readFileSync(join(__dirname, "Ask.tsx"), "utf8");
+  assert.ok(src.includes('textBreakStrategy="balanced" maxFontSizeMultiplier={LETTER_CAP}>{words}') && src.includes('textBreakStrategy="simple" maxFontSizeMultiplier={LETTER_CAP}>{title}'));
 });
 
 test("the page measures nothing and takes no short prop", () => {
