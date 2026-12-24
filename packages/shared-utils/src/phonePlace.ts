@@ -142,8 +142,18 @@ export async function askAlerts(): Promise<AlertsState> {
   if ((globalThis as { navigator?: { product?: string } }).navigator?.product !== "ReactNative") return "ask";
   try { return alertsOf(await (await import("expo-notifications")).requestPermissionsAsync()); } catch { return "ask"; }
 }
-/** The phone's own push token (FCM on Android, APNs on an iPhone); null when the build has no push service (no Firebase file yet). */
-export async function deviceToken(): Promise<{ platform: "android" | "ios"; token: string } | null> {
+/** R4b: `read`'s answer, or null when it is slower than `ms` or fails. A slow read is left to finish on its own. */
+export const orNullAfter = <T>(read: Promise<T>, ms: number): Promise<T | null> =>
+  new Promise((done) => { const t = setTimeout(() => done(null), ms); read.then((v) => { clearTimeout(t); done(v); }, () => { clearTimeout(t); done(null); }); });
+/** The phone's own push token (FCM on Android, APNs on an iPhone); null when the build has no push service (no Firebase file yet).
+ *  R4b: a read for a forget ("forget") waits at most 2 s, then goes on with no token, so a sign out never hangs on the phone.
+ *  A read for saving a row keeps no limit (a first token may need the network). */
+// shortcut: a forget that gets no token in 2 s leaves the row, so this phone can still ring until the row is replaced. The
+// upgrade: keep the token from the last save (as the customer's pushToken does) and forget with that.
+export function deviceToken(why?: "forget"): Promise<{ platform: "android" | "ios"; token: string } | null> {
+  return why === "forget" ? orNullAfter(readToken(), 2000) : readToken();
+}
+async function readToken(): Promise<{ platform: "android" | "ios"; token: string } | null> {
   if ((globalThis as { navigator?: { product?: string } }).navigator?.product !== "ReactNative") return null;
   try {
     const t = await (await import("expo-notifications")).getDevicePushTokenAsync();

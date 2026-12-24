@@ -100,7 +100,7 @@ test("P1-23: a signed-in cook's phone is saved again, with no ask and no wait on
 });
 test("P1-23: sign out forgets this phone's row before the sign in goes", () => {
   const out = gate.slice(gate.indexOf("const handleSignOut"));
-  const f = out.indexOf("await livePush.forgetDevice((await deviceToken())?.token ?? null)"), s = out.indexOf("liveStaff.staffSignOut()");
+  const f = out.indexOf('await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null)'), s = out.indexOf("liveStaff.staffSignOut()");
   assert.ok(f > 0 && s > f, `${f} ${s}`);
 });
 

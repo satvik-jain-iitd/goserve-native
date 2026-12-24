@@ -153,8 +153,9 @@ export const RiderGate: React.FC<RiderGateProps> = ({
 
   const signOut = async () => {
     if (!live) { setStatus("signed_out"); return; }
-    // R4: the row goes while the sign in is still there, so this phone stops ringing for trips; forgetDevice gives up after 2 s.
-    await livePush.forgetDevice((await deviceToken())?.token ?? null);
+    // R4: the row goes while the sign in is still there, so this phone stops ringing for trips. R4b: the token read and the
+    // forget each give up after 2 s.
+    await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null);
     void liveStaff.staffSignOut().catch(() => {}).finally(() => { apiClient.useStaffScope(null); setStatus("loading"); setTries((n) => n + 1); });
   };
   const [busy, setBusy] = useState(false);

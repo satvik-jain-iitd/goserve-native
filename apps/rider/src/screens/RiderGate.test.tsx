@@ -88,7 +88,7 @@ test("R4: sign out forgets this phone's row first, then signs out; a sample buil
   const src = readFileSync(join(__dirname, "RiderGate.tsx"), "utf8");
   const body = src.slice(src.indexOf("const signOut = "), src.indexOf("const [busy, setBusy]"));
   const sample = body.indexOf('if (!live) { setStatus("signed_out"); return; }');
-  const forget = body.indexOf("await livePush.forgetDevice((await deviceToken())?.token ?? null);");
+  const forget = body.indexOf('await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null);');
   const out = body.indexOf("liveStaff.staffSignOut()");
   assert.ok(sample > 0 && forget > sample && out > forget, `${sample} ${forget} ${out}`);
 });
