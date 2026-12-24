@@ -14,7 +14,7 @@ test("past the set level the strip and the hint say why", () => {
   assert.deepEqual(zoomRule(15), ASK);
 });
 
-test("a city with no place yet opens at 12: Confirm sleeps from the start", () => {
+test("far out (12) sleeps", () => {
   assert.deepEqual(zoomRule(12), ASK);
 });
 

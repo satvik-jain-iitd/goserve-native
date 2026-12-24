@@ -7,6 +7,7 @@ const CLOSE_ENOUGH = 16;   // the lowest zoom at which one building can be told 
 /** null: the map is close enough. Nothing changes.
  *  Else nobody can point at a building from this far, and Confirm sleeps. `strip` stands alone: no other strip,
  *  no Try again, no invite. `hint` shows, even after the person moved the map.
- *  `zoom` counts as on the web map and Google Maps. The phone's map has fractions, and they count. */
+ *  `zoom` counts as on the web map and Google Maps. The phone's map has fractions, and they count.
+ *  Ask when the map rests, not while it moves. The rule is for the customer's pin only (web: `!kitchen`). */
 export const zoomRule = (zoom: number): { strip: Strip; hint: string } | null =>
   zoom < CLOSE_ENOUGH ? { strip: { kind: "warn", text: "Zoom in to set the pin on your building" }, hint: "Zoom in to set the pin" } : null;
