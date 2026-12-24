@@ -68,3 +68,14 @@ test("fonts: the locked drawings' display sizes have their own files", () => {
     assert.strictEqual(got.fontFamily, `BricolageGrotesque_${weight}${weight === 700 ? "Bold" : "ExtraBold"}_${size}`);
   }
 });
+
+// W1-17b: the width rule's two limits. A browser rounds widths a little differently from version to version.
+test("fonts: every made file is as wide as web's (gap under 0.05 % or under 0.1 px) with no solid pixel apart", () => {
+  for (const r of checked()) {
+    const web = Number(r.web_width_px), gap = Math.abs(web - Number(r.made_width_px));
+    const what = `${r.made_file}: ${gap.toFixed(3)} px on ${web}`;
+    assert.ok(gap < Math.max(0.1, 0.0005 * web), what);
+    assert.ok(Math.abs(Number(r.gap_pct) - (gap / web) * 100) < 0.001, `${what}: the percent column`);
+    assert.strictEqual(r.solid_pixels, "0", what);
+  }
+});

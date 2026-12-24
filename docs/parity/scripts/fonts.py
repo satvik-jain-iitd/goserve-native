@@ -180,10 +180,11 @@ def check(web, commit, plans, fs):
             diff = int((np.abs(ca[:n] - cb[:n]) > 24).sum())
             blur = lambda im: cv2.GaussianBlur(im.astype(np.float32), (0, 0), 2)
             solid = int((np.abs(blur(ca[:n]) - blur(cb[:n])) > 40).sum())   # what is left when letter edges are blurred away
-            close = r["ok"] and abs(r["web"] - r["made"]) < 0.1
+            gap = abs(r["web"] - r["made"])
+            close = r["ok"] and gap < max(0.1, 0.0005 * r["web"])   # QA, W1-17b: 0.05 % of the line, never under 0.1 px
             rows.append(dict(family=p["family"], asked_weight=p["asked"], size_px=f"{p['size']:g}", anchors=p["count"], example_state=p["example"], made_file=p["name"] + ".ttf",
                              drawn_weight=p["weight"], optical_size=f"{p['axes'].get('opsz', ''):g}" if "opsz" in p["axes"] else "", browser_fakes_bold="yes" if p["fake_bold"] else "",
-                             web_width_px=f"{r['web']:.3f}", made_width_px=f"{r['made']:.3f}", different_pixels=diff, solid_pixels=solid,
+                             web_width_px=f"{r['web']:.3f}", made_width_px=f"{r['made']:.3f}", gap_pct=f"{gap / r['web'] * 100:.4f}", different_pixels=diff, solid_pixels=solid,
                              width_if_one_file_for_all_sizes_px=f"{r['fixed']:.3f}" if "opsz" in p["axes"] else "",
                              result="same" if close and diff == 0 else "letter edges only" if close and solid == 0 else "differs"))
         version = browser.version
@@ -224,7 +225,7 @@ def main():
     ev_dir = os.path.join(LEDGER, "evidence", "fonts", commit[:7])
     os.makedirs(ev_dir, exist_ok=True)
     with open(os.path.join(ev_dir, "font-check.csv"), "w", newline="", encoding="utf-8") as f:
-        f.write(f"# web commit {commit}; drawn by Chromium {version}; sample text: {SAMPLE!r}; a pixel differs when its grey value differs by more than 24; solid pixels are those still different by more than 40 after a blur of 2 px; a made file is rounded to whole font units, the browser is not, so letter edges can differ by a part of a pixel\n")
+        f.write(f"# web commit {commit}; drawn by Chromium {version}; sample text: {SAMPLE!r}; a pixel differs when its grey value differs by more than 24; solid pixels are those still different by more than 40 after a blur of 2 px; a made file is rounded to whole font units, the browser is not, so letter edges can differ by a part of a pixel; the width gap must be under 0.05 % of web's width, or under 0.1 px\n")
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader(); w.writerows(rows)
 
