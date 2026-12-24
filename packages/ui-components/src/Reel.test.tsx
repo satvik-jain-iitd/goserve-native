@@ -61,7 +61,10 @@ test("still: one picture, photo 1 or from's, its two lines, four empty bars, hid
   assert.equal(count(html, "width:0px;background-color:rgba(255,222,89,1.00)"), 4, html);
   assert.match(html, /^<div[^>]*aria-hidden="true"/);
   assert.ok(!html.includes("tabindex") && !html.includes('role="button"'));
-  assert.ok(draw(<Reel slides={slides} from="dal" />).includes(">Dal, poured hot<"));
+  const dal = draw(<Reel slides={slides} from="dal" />);
+  assert.ok(dal.includes(">Dal, poured hot<"));
+  // web: the bars before the shown photo are full
+  assert.deepEqual([...dal.matchAll(/style="height:3px;[^"]*"/g)].map((m) => m[0].match(/width:([^;"]+)/)![1]), ["100%", "100%", "0px", "0px"]);
 });
 
 test("cap takes the lines' place and is read; mark on photo 1 only; one slide has no bars", () => {
@@ -73,3 +76,52 @@ test("cap takes the lines' place and is read; mark on photo 1 only; one slide ha
   const src = readFileSync(join(__dirname, "Reel.tsx"), "utf8");
   assert.ok(src.includes("fadeDuration={0}") && src.includes('resizeMode="cover"'));
 });
+
+test("drawn over the picture: bars, then the caption or cap, then the mark", () => {
+  for (const [el, over] of [[<Reel slides={slides} mark="Today" />, ">Tadka, the"], [<Reel slides={slides} mark="Today" cap={<b>Our words</b>} />, "<b>Our words"]] as const) {
+    const html = draw(el);
+    const order = ["position:absolute;left:0px;right:0px;top:0px;bottom:0px", "bottom:12px;flex-direction:row", over, ">Today<"].map((w) => html.indexOf(w));
+    assert.ok(order.every((n) => n >= 0), html);
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), html);
+  }
+});
+
+test("each style is drawn: the box, the cut, the fade, the words, the bars, the mark", () => {
+  const html = draw(<Reel slides={slides} mark="Today" />);
+  const bits = ["flex:1;margin-top:14px;margin-bottom:14px", "flex:1;border-top-left-radius:10px", "padding-top:48px", "linear-gradient(to top", "font-size:20px;line-height:24px",
+    "font-size:13px;line-height:17px", "bottom:12px;flex-direction:row;gap:6px", "height:3px;border-top-left-radius:2px", "position:absolute;left:12px;top:12px", "letter-spacing:0.72px"];
+  for (const bit of bits) assert.ok(html.includes(bit), `${bit} in ${html}`);
+  const banner = draw(<Reel slides={slides} banner />);
+  assert.ok(banner.includes("bottom:10px;flex-direction:row") && !banner.includes("box-shadow") && !banner.includes("margin-top:14px"), banner);
+  assert.ok(draw(<Reel slides={slides} cap={<b>x</b>} />).includes("flex:1;margin-top:14px"));
+});
+
+test("the banner's Night ground; the Day one stays; the mark's words take the token", () => {
+  assert.equal(reelLayout(ink("night"), { banner: true }).box.backgroundColor, "#5e6b88");
+  assert.equal(reelLayout(ink("day"), { banner: true }).box.backgroundColor, "#1b1a17");
+  assert.equal(reelLayout(ink("night")).box.backgroundColor, "#1b1a17");
+  assert.equal(reelLayout(ink("night")).markWords.color, ink("night").color.mdOnTertiary);
+});
+
+/** The reel's own box, as drawn. */
+const box = (props: Parameters<typeof Reel>[0]) => {
+  let got: React.ReactElement<{ importantForAccessibility: string; "aria-hidden"?: boolean; onLayout: (e: unknown) => void }> | null = null;
+  const Grab = () => { got = Reel(props) as never; return got; };
+  const html = draw(<Grab />);
+  return { html, props: got!.props };
+};
+
+test("style goes last and keeps the shadow; onLayout is handed on; the screen's words are read", () => {
+  const plain = box({ slides, style: { marginVertical: 0 } });
+  assert.ok(plain.html.includes("margin-top:0px") && !plain.html.includes("margin-top:14px") && plain.html.includes("box-shadow"), plain.html);
+  const got: unknown[] = [];
+  const e = { nativeEvent: { layout: { height: 400 } } };
+  box({ slides, onLayout: (x) => got.push(x) }).props.onLayout(e);
+  assert.deepEqual(got, [e]);
+  assert.deepEqual([box({ slides }).props.importantForAccessibility, box({ slides }).props["aria-hidden"]], ["no-hide-descendants", true]);
+  assert.deepEqual([box({ slides, cap: "x" }).props.importantForAccessibility, box({ slides, cap: "x" }).props["aria-hidden"]], ["auto", undefined]);
+  const src = readFileSync(join(__dirname, "Reel.tsx"), "utf8");
+  assert.equal(count(src, 'textBreakStrategy="balanced"'), 2);
+  assert.ok(src.includes("numberOfLines={1}"));
+});
+
