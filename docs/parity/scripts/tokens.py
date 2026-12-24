@@ -3,23 +3,25 @@
 
   python3 docs/parity/scripts/tokens.py <path to a clone of the web repo>
 
-Web is read only through git, at the commit the inventory names. Chromium loads web's own style files in web's own
+Web is read only through git, at TOKEN_COMMIT (ledger.py). Chromium loads web's own style files in web's own
 order and reports each custom property, so a value here is what the browser uses, not what a parser guessed.
 
 Writes
   evidence/web/<commit7>/tokens.json   web's tokens: kind, where declared, Day value, Night value, how often used
   05-tokens.csv                        one row per web token and per native-only token, with the comparison
-and sets the token rows of 02-trace.csv and the findings that follow (03-findings.csv). A second run adds nothing twice.
+and, only when TOKEN_COMMIT is the inventory's commit, sets the token rows of 02-trace.csv and the findings that follow
+(03-findings.csv). A second run adds nothing twice. GS_CHROMIUM may name the browser to use, when Playwright's own
+download is not on this machine.
 """
 import json, os, re, subprocess, sys, tempfile
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ledger import LEDGER, REPO, Ledger, export_tree, git, web_commit, write_csv  # noqa: E402
+from ledger import LEDGER, REPO, TOKEN_COMMIT, Ledger, export_tree, git, web_commit, write_csv  # noqa: E402
 from gen_ink import key as ink_key  # noqa: E402
 
 VIEW = (412, 915)
-CSS = ["app/src/styles/tokens.css", "app/src/styles/app.css", "app/src/ui/ui.css"]   # web's own order (main.tsx, then ui/index.tsx)
+CSS = ["app/src/styles/tokens.css", "app/src/styles/app.css", "app/src/ui/ui.css", "app/src/ui/look.css"]   # web's own order (main.tsx, then ui/all.css)
 DS = "packages/design-system/src"
 
 # web token -> native token. "-" means native has no token for it. Read as: color.x = Palette.day.x and Palette.night.x,
@@ -30,6 +32,8 @@ gs-text-muted color.textMuted | gs-sage color.sage | gs-action color.primary | g
 gs-deep-green alias.deepGreen | gs-lime color.accentLime | gs-lime-soft color.accentLimeSoft | gs-warm-yellow color.accentYellow
 gs-olive color.secondary | gs-gray - | gs-earth-deep color.earthDeep | gs-earth-mid color.earthMid | gs-earth-light color.earthLight
 gs-veg color.veg | gs-nonveg color.nonveg | gs-error color.error | gs-paper color.paper | gs-tint-khaki - | gs-zigzag color.zigzag
+gs-error-fill color.errorFill | md-error-fill color.errorFill | gs-error-fill-edge - | gs-top - | gs-edge - | gs-quiet -
+gs-busy - | gs-rest - | gs-rider - | gs-ice - | gs-ring-page - | gs-shadow-photo - | gs-shadow-card - | full-h -
 md-primary color.primary | md-on-primary color.onPrimary | md-secondary color.secondary | md-tertiary color.accentYellow
 md-on-tertiary - | md-on-tertiary-container - | md-on-secondary-container - | md-background color.background
 md-on-background color.ink | md-surface color.surface | md-on-surface color.ink | md-surface-variant color.surfaceVariant
@@ -74,9 +78,9 @@ def group_of(name, kind, results):
         return "status"
     if name.startswith("gs-glass-"):
         return "glass"
-    if name in ("bar-h", "gs-first-top", "gs-roll-row", "gs-way-w", "gs-field-line"):
+    if name in ("bar-h", "gs-first-top", "gs-roll-row", "gs-way-w", "gs-field-line", "gs-ring-page"):
         return "local"
-    if name.startswith(("gs-shadow", "gs-elev", "gs-ring")):
+    if name.startswith(("gs-shadow", "gs-elev", "gs-ring", "gs-error-fill-edge")):
         return "shadow"
     if name.startswith("gs-radius"):
         return "radius"
@@ -84,7 +88,7 @@ def group_of(name, kind, results):
         return "font-family"
     if re.match(r"gs-(text|display|mono|stamp|number)", name) and kind == "size":
         return "type-size"
-    if name.startswith(("gs-space", "gs-gutter", "gs-tap")):
+    if name.startswith(("gs-space", "gs-gutter", "gs-tap", "full-")):
         return "space"
     return "colour-missing"
 
@@ -118,10 +122,15 @@ def declarations(root):
 
 
 READ_JS = r"""
-(items) => items.map(([name, cls, pseudo]) => {
+(items) => items.map(([name, cls, pseudo, fallback]) => {
   let host = document.documentElement;
   if (cls) { host = document.createElement('div'); host.className = cls; document.body.appendChild(host); }
-  const raw = getComputedStyle(host, pseudo || null).getPropertyValue('--' + name).trim();
+  let raw = getComputedStyle(host, pseudo || null).getPropertyValue('--' + name).trim();
+  if (!raw && fallback) {   // not declared in this theme: web's own var() fallback is what the browser draws
+    host.style.setProperty('--gs-probe', fallback);
+    raw = getComputedStyle(host).getPropertyValue('--gs-probe').trim();
+    host.style.removeProperty('--gs-probe');
+  }
   const probe = document.createElement('div');
   probe.style.position = 'absolute';
   document.body.appendChild(probe);
@@ -168,22 +177,28 @@ def norm(kind, value):
 
 def read_web(web, commit):
     from playwright.sync_api import sync_playwright
-    root = export_tree(web, commit, ["app/src/styles", "app/src/ui/ui.css"])
+    root = export_tree(web, commit, CSS)
     decl = declarations(root)
     by_name = defaultdict(list)
     for d in decl:
         by_name[d["name"]].append(d)
+    css = "".join(open(os.path.join(root, c), encoding="utf-8").read() for c in CSS)
+    fallbacks = defaultdict(set)
+    for name, value in re.findall(r"var\(--([a-z0-9-]+)\s*,\s*((?:[^()]|\([^()]*\))*)\)", css):
+        fallbacks[name].add(value.strip())
     items = []
     for name, ds in sorted(by_name.items()):
-        rooty = [d for d in ds if re.search(r":root|\[data-theme|^html\b", d["selector"])]
+        # "on the root" means every part of the selector is the root itself; `[data-theme="night"] .ui-list` is not
+        rooty = [d for d in ds if all(re.fullmatch(r'(?::root|html|\[data-theme(?:="?\w+"?)?\])+', p.strip()) for p in d["selector"].split(","))]
+        fallback = next(iter(fallbacks[name])) if len(fallbacks[name]) == 1 else ""
         if rooty:
-            items.append([name, "", ""])
+            items.append([name, "", "", fallback])
         else:
             first = ds[0]["selector"].split(",")[0].strip()
-            m = re.fullmatch(r"\.([A-Za-z0-9_-]+)(::?[a-z-]+)?", first)
+            m = re.fullmatch(r'(?:\[data-theme="?\w+"?\]\s+)?\.([A-Za-z0-9_-]+)(::?[a-z-]+)?', first)
             if not m:
                 sys.exit(f"token --{name} is declared on a selector this script cannot build: {first}")
-            items.append([name, m.group(1), m.group(2) or ""])
+            items.append([name, m.group(1), m.group(2) or "", fallback])
     styles = []
     for c in CSS:   # inlined, in web's order: a file:// page may not read the rules of a linked sheet, so the load could not be checked
         with open(os.path.join(root, c), encoding="utf-8") as f:
@@ -192,7 +207,7 @@ def read_web(web, commit):
         f.write("<!doctype html><html><head><meta charset=\"utf-8\">" + "".join(styles) + "</head><body></body></html>")
     values = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.environ.get("GS_CHROMIUM"))
         version = browser.version
         for theme in ("day", "night"):
             page = browser.new_page(viewport={"width": VIEW[0], "height": VIEW[1]})
@@ -203,11 +218,14 @@ def read_web(web, commit):
             if len(sheets) != len(CSS) or min(sheets) < 1:
                 sys.exit(f"a style file did not load in the browser: {sheets}")
             values[theme] = {r["name"]: r for r in page.evaluate(READ_JS, items)}
+            empty = [n for n, r in values[theme].items() if not r["raw"]]
+            if empty:
+                sys.exit(f"no value in {theme} for: {', '.join(empty)}")
             page.close()
         browser.close()
     uses = Counter(re.findall(r"var\(--([a-z0-9-]+)", git(web, "grep", "-I", "-h", "-o", "-E", r"var\(--[a-z0-9-]+", commit, "--", "app/src")))
     tokens = {}
-    for name, cls, pseudo in items:
+    for name, cls, pseudo, _ in items:
         ds = by_name[name]
         d0 = min(ds, key=lambda d: (CSS.index(d["file"]), d["line"]))
         day, night = values["day"][name], values["night"][name]
@@ -266,7 +284,7 @@ def shadow_text(e):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    web, commit = sys.argv[1], web_commit()
+    web, commit = sys.argv[1], TOKEN_COMMIT
     data = read_web(web, commit)
     ev_dir = os.path.join(LEDGER, "evidence", "web", commit[:7])
     os.makedirs(ev_dir, exist_ok=True)
@@ -396,6 +414,9 @@ def main():
             "native_token", "native_day", "native_night", "result_day", "result_night", "native_uses", "group", "note"]
     native_head = git(REPO, "rev-parse", "--short", "HEAD").strip()
     write_csv("05-tokens.csv", cols, rows, f"web commit {commit}; web values resolved by {data['browser']} at {VIEW[0]}x{VIEW[1]}; native read at {native_head}")
+    if commit != web_commit():   # the trace and the findings belong to the inventory's commit: they are not made again here
+        print(f"web tokens {len(data['tokens'])}; tokens.json and 05-tokens.csv written; 02-trace.csv and 03-findings.csv left as they are")
+        return
 
     # Findings (one per root cause) and trace rows. Once ink.ts exists, a colour, size or shadow is judged by it; the old
     # hand-typed set stays in the table (native_* columns) and is tracked by one finding until no screen reads it.

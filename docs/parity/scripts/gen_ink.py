@@ -13,7 +13,7 @@ React Native's `boxShadow` takes, so a web shadow with two layers stays two laye
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ledger import LEDGER, REPO, web_commit  # noqa: E402
+from ledger import LEDGER, REPO, TOKEN_COMMIT  # noqa: E402
 
 OUT = "packages/design-system/src/ink.ts"
 
@@ -49,12 +49,12 @@ def ts_shadow(layers):
 
 
 def main():
-    commit = web_commit()
+    commit = TOKEN_COMMIT
     src = os.path.join(LEDGER, "evidence", "web", commit[:7], "tokens.json")
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
     if data["web_commit"] != commit:
-        sys.exit("tokens.json is not from the commit the inventory names: run tokens.py first")
+        sys.exit("tokens.json is not from TOKEN_COMMIT (ledger.py): run tokens.py first")
     tokens = data["tokens"]
     keys = {}
     for name in tokens:
@@ -68,6 +68,8 @@ def main():
     for name, t in sorted(tokens.items()):
         k = key(name)
         where[k] = f"--{name}  {t['file'].replace('app/src/', '')}:{t['line']}" + ("" if t["scope"] == "root" else f"  on {t['scope']}")
+        if re.search(r"\d[dsl]?v[hw]\b", t["day"]["raw"]):   # a share of the screen: the number holds only for the screen it was read on
+            where[k] += f"  ({t['day']['raw']} in web: not a fixed size, do not use the number)"
         if t["kind"] == "colour":
             for th in ("day", "night"):
                 colour[th][k] = t[th]["value"]

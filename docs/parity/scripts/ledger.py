@@ -9,6 +9,9 @@ FND_COLS = ["id", "where", "dimension", "expected", "web_ref", "observed", "nati
             "cause", "tier", "evidence", "level", "decision", "status", "first_seen", "last_checked", "note"]
 TRACE_COLS = ["id", "kind", "grain", "native_ref", "status", "stage", "findings", "decision", "evidence", "checked", "note"]
 TODAY = datetime.date.today().isoformat()
+# The web commit the design tokens are made from (tokens.py, gen_ink.py): the locked design, branch build/locked-design.
+# The inventory, the trace and the findings stay at web_commit().
+TOKEN_COMMIT = "b91fcdf14baa3f2cabe0b7f6344d4f5d84f94027"
 
 
 def git(repo, *args):

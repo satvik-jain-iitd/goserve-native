@@ -23,6 +23,7 @@ const get = (o: object, k: string): unknown => (o as Record<string, unknown>)[k]
 
 test("ink: made from the web commit the evidence file names", () => {
   assert.match(INK_WEB_COMMIT, /^[0-9a-f]{40}$/);
+  assert.ok(INK_WEB_COMMIT.startsWith("b91fcdf"), "the locked design (web build/locked-design, b91fcdf)");
   assert.strictEqual(web.web_commit, INK_WEB_COMMIT);
 });
 
@@ -49,12 +50,19 @@ test("ink: nothing here that web does not have", () => {
 });
 
 test("ink: values read from web's tokens.css by eye, so a wrong evidence file cannot pass", () => {
-  assert.strictEqual(inkColor.day.cream, "#e4e6d9");
+  assert.strictEqual(inkColor.day.cream, "#ffffff");           // CR-0054: the page is white in Day
   assert.strictEqual(inkColor.night.cream, "#0b1220");
   assert.strictEqual(inkColor.day.mdPrimary, "#45654e");
-  assert.strictEqual(inkColor.night.mdPrimary, "#c8d888");      // Night: the action colour is lime, with ink text on it
+  assert.strictEqual(inkColor.night.mdPrimary, "#ffde59");     // CR-0077: Night's colour is yellow, with ink text on it
   assert.strictEqual(inkColor.night.mdOnPrimary, "#263528");
-  assert.strictEqual(inkColor.day.mdSurface, "#f7f3ef");
+  assert.strictEqual(inkColor.day.mdSurface, "#ffffff");
+  assert.strictEqual(inkColor.day.textMuted, "#46524a");
+  assert.deepStrictEqual([inkColor.day.top, inkColor.night.top], ["#45654e", "#1c2740"]);       // CR-0079: the coloured top
+  assert.deepStrictEqual([inkColor.night.quiet, inkColor.night.edge], ["#e3e8f2", "#7c89a6"]);  // CR-0094: the other buttons
+  assert.strictEqual(inkColor.night.busy, "#2b3a5c");          // CR-0095: the Night button while it works
+  assert.deepStrictEqual([inkColor.day.rest, inkColor.night.rest], ["#667569", "#9aa5bd"]);
+  assert.deepStrictEqual([inkColor.day.rider, inkColor.night.rider], ["#c17d46", "#c17d46"]);   // declared once, holds in Night
+  assert.deepStrictEqual([inkColor.day.ringPage, inkColor.night.ringPage], ["#ffffff", "#1c2740"]);   // Day: web's var() fallback
   assert.strictEqual(inkColor.day.statusAccepted, "#6b7f2e");
   assert.strictEqual(inkColor.night.statusAccepted, "#a3bd5a");
   assert.strictEqual(inkColor.day.disabledBg, "#dcdfd6");
@@ -64,6 +72,8 @@ test("ink: values read from web's tokens.css by eye, so a wrong evidence file ca
   assert.strictEqual(inkSize.textXs, 13);
   assert.deepStrictEqual(inkShadow.day.shadowM, [{ offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: 0, color: "rgba(38, 53, 40, 0.12)" }]);
   assert.strictEqual(inkShadow.day.elev1.length, 2, "a web shadow with two layers stays two layers");
+  assert.deepStrictEqual(inkShadow.day.shadowPhoto, [{ offsetX: 0, offsetY: 10, blurRadius: 28, spreadDistance: 0, color: "rgba(38, 53, 40, 0.2)" }]);
+  assert.deepStrictEqual(inkShadow.night.shadowCard, [{ offsetX: 0, offsetY: 6, blurRadius: 14, spreadDistance: 0, color: "rgba(38, 53, 40, 0.12)" }]);
 });
 
 test("ink: one call gives the tokens of a theme", () => {
@@ -74,7 +84,7 @@ test("ink: one call gives the tokens of a theme", () => {
   assert.strictEqual(t.size.gutter, 20);
 });
 
-// CR-0026 (web b4f22419): walnut brown in place of the error red. The numbers are the ones web's commit names.
+// CR-0026: walnut brown in place of the error red. The values are web's tokens.css at b91fcdf.
 const lum = (hex: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -83,14 +93,14 @@ const contrast = (x: string, y: string): number => { const [a, b] = [lum(x), lum
 
 test("ink: CR-0026 walnut, error in Day and Night, a fill with white words, and the Night edge", () => {
   const d = inkColor.day, n = inkColor.night;
-  assert.deepStrictEqual([d.error, n.error, d.mdErrorFill, n.mdErrorFill, d.mdOnError, n.mdOnError], ["#7a3b20", "#e8a98a", "#7a3b20", "#7a3b20", "#ffffff", "#ffffff"]);
-  assert.strictEqual(contrast(d.mdError, d.mdBackground).toFixed(2), "6.72");     // the error line on the Day page
-  assert.strictEqual(contrast(n.mdError, n.mdBackground).toFixed(2), "9.34");     // light walnut on the Night page
+  assert.deepStrictEqual([d.error, n.error, d.mdErrorFill, n.mdErrorFill, d.mdOnError, n.mdOnError], ["#7a3b20", "#ffc4ac", "#7a3b20", "#7a3b20", "#ffffff", "#ffffff"]);
+  assert.strictEqual(contrast(d.mdError, d.mdBackground).toFixed(2), "8.49");     // the error line on the white Day page
+  assert.strictEqual(contrast(n.mdError, n.mdBackground).toFixed(2), "12.25");    // light walnut on the Night page
   assert.strictEqual(contrast(d.mdOnError, d.mdErrorFill).toFixed(2), "8.49");    // white words on the fill, both looks
   assert.strictEqual(contrast(n.mdOnError, n.mdErrorFill).toFixed(2), "8.49");
-  assert.strictEqual(contrast(n.error, n.raised).toFixed(2), "7.41");             // the Night edge against the sheet
-  assert.deepStrictEqual(inkShadow.night.errorFillEdge, [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1.5, color: "#e8a98a", inset: true }]);
-  assert.notStrictEqual(d.nonveg, d.error, "the non-veg mark keeps its own colour");
+  assert.strictEqual(contrast(n.error, n.raised).toFixed(2), "9.72");             // the Night edge against the sheet
+  assert.deepStrictEqual(inkShadow.night.errorFillEdge, [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1.5, color: "#ffc4ac", inset: true }]);
+  assert.deepStrictEqual([d.nonveg, n.nonveg], ["#7a3b20", "#d39a73"]);           // web: the non-veg mark is walnut in Day
 });
 
 test("ink: CR-0026, no old error red is typed anywhere in apps or packages", () => {
