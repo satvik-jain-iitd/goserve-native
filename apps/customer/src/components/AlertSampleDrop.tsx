@@ -1,169 +1,45 @@
-import React, { useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-  Platform,
-  StyleProp,
-  ViewStyle,
-} from "react-native";
-import { Palette, FontFamilies } from "@goserve/design-system";
+// The sample alert card on the alerts ask (S05-02): web's .ui-ask-alert at b91fcdf, as drawn in v3-007-d and mm-007f-n.
+// It only shows what an alert looks like, so it is not a control and the screen reader does not hear it.
+import React from "react";
+import { Text, View, type TextStyle, type ViewStyle } from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { inkType, useInk, type InkTokens } from "@goserve/ui-components";
 
-export interface AlertSampleDropProps {
-  style?: StyleProp<ViewStyle>;
-  delayMs?: number;
-  onDropComplete?: () => void;
+/** The card's numbers as plain values. A colour with no token is typed once, with its line in web's look.css. */
+export function alertSampleLayout(tokens: InkTokens) {
+  const night = tokens.theme === "night";
+  const card: ViewStyle = {
+    position: "absolute", left: 14, right: 14, top: 14, height: 72, paddingHorizontal: 14,
+    flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 10, backgroundColor: tokens.color.card,
+    boxShadow: [{ offsetX: 0, offsetY: 6, blurRadius: 18, spreadDistance: 0, color: "rgba(0, 0, 0, 0.32)" }],   // look.css 75
+    ...(night ? { borderWidth: 1, borderColor: "#3a4766" } : null),   // look.css 79
+  };
+  const tile: ViewStyle = { width: 44, height: 44, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: tokens.color.action };
+  const bell = { size: 24, color: tokens.color.onAction };
+  const line1: TextStyle = { ...inkType("body", 700, 17, 22), color: tokens.color.inkGreen };
+  const line2: TextStyle = { ...inkType("body", 400, 13, 16), color: night ? "#aeb8d0" : "#5b6b60" };   // look.css 81, 78
+  return { card, tile, bell, line1, line2 };
 }
 
-/**
- * Story S1.2b (XS): AlertSampleDrop Component
- * Reference: origin/main:app/src/screens/AlertsAsk.tsx:24 & .ui-alert-sample in ui.css:1014-1018
- * - Drops in once like a phone alert card under the bell
- * - Left icon chip: 28x28 deep green background with centered white bell icon (16x16)
- * - Right text stack:
- *     - Top line: "GOSERVE · now" (mono, 10px, letterSpacing: 0.4, muted charcoal)
- *     - Bottom line: "Your thali is at the door" (14px, font weight 600, forest ink)
- * - Motion: translateY: -20 -> 0, opacity: 0 -> 1 with cubic-bezier-like spring
- */
-export const AlertSampleDrop: React.FC<AlertSampleDropProps> = ({
-  style,
-  delayMs = 600,
-  onDropComplete,
-}) => {
-  const translateY = useRef(new Animated.Value(-16)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 400,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateY, {
-          toValue: 0,
-          tension: 60,
-          friction: 8,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        onDropComplete?.();
-      });
-    }, delayMs);
-
-    return () => clearTimeout(timer);
-  }, [delayMs, onDropComplete]);
-
+export const AlertSampleDrop: React.FC = () => {
+  const { tokens } = useInk();
+  const l = alertSampleLayout(tokens);
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        {
-          opacity,
-          transform: [{ translateY }],
-        },
-        style,
-      ]}
-      testID="alert-sample-drop"
-    >
-      {/* Left green icon chip with white bell */}
-      <View style={styles.iconChip}>
-        {Platform.OS === "web" ? (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-            <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
-          </svg>
-        ) : (
-          <View style={styles.bellIconFallback}>
-            <View style={styles.bellDome} />
-            <View style={styles.bellRim} />
-          </View>
-        )}
+    <View style={l.card} testID="alert-sample-drop" pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={l.tile}>
+        {/* Web's bell (icons.tsx). Wave 2 brings it to InkIcon; use that one then. */}
+        <Svg width={l.bell.size} height={l.bell.size} viewBox="0 0 24 24" fill="none" stroke={l.bell.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.600 1.800H4.400z" />
+          <Path d="M10 21a2.200 2.200 0 0 0 4 0" />
+          <Path d="M12 3v2" />
+        </Svg>
       </View>
-
-      {/* Right text stack */}
-      <View style={styles.textContainer}>
-        <Text style={styles.kickerText}>GOSERVE · now</Text>
-        <Text style={styles.messageText}>Your thali is at the door</Text>
+      <View>
+        <Text style={l.line1}>Your rider is at your door.</Text>
+        <Text style={l.line2}>GoServe · now</Text>
       </View>
-    </Animated.View>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E0E5DB",
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    shadowColor: "#263528",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
-    alignSelf: "center",
-    marginVertical: 10,
-  },
-  iconChip: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: Palette.forestGreen,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  textContainer: {
-    flexDirection: "column",
-    justifyContent: "center",
-  },
-  kickerText: {
-    fontFamily: FontFamilies.mono,
-    fontSize: 10,
-    letterSpacing: 0.4,
-    color: Palette.textMuted,
-    lineHeight: 13,
-  },
-  messageText: {
-    fontFamily: FontFamilies.bodyBold,
-    fontSize: 14,
-    fontWeight: "600",
-    color: Palette.ink,
-    lineHeight: 18,
-  },
-  bellIconFallback: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bellDome: {
-    width: 10,
-    height: 9,
-    borderWidth: 1.5,
-    borderColor: "#FFFFFF",
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-  },
-  bellRim: {
-    width: 13,
-    height: 1.5,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 1,
-    marginTop: -0.5,
-  },
-});
+export default AlertSampleDrop;
