@@ -89,9 +89,9 @@ test("P1-25: heard() changes nothing on no answer, and never draws while GoServe
   const f = body.indexOf("if (front) return@post"), s = body.indexOf("show(");
   assert.ok(f > 0 && s > f, `${f} ${s}`);
 });
-test("P1-25: the card's words are only the two fixed lines", () => {
+test("P1-25 + R6: the card's words are the push's or the two fixed lines, through one builder", () => {
   const k = KT("TripAlert.kt");
-  assert.ok(k.includes("setContentTitle(TITLE)") && k.includes("setContentText(TEXT)"));
+  assert.ok(k.includes("setContentTitle(head)") && k.includes("setContentText(line)"));
   assert.equal(k.split("setContentTitle(").length - 1, 1);
   assert.equal(k.split("setContentText(").length - 1, 1);
   assert.ok(k.includes(`Log.i("GoServeTrip", "ring")`) && k.split("Log.").length - 1 === 1, "one log line, no id");
@@ -182,10 +182,10 @@ test("L3: the ring's builder is the same but for the sign, the green and the two
     "val n = NotificationCompat.Builder(context, CHANNEL_ID)",
     ".setSmallIcon(R.drawable.goserve_rider_sign)",
     ".setColor(GREEN)",
-    ".setContentTitle(TITLE)",
-    ".setContentText(TEXT)",
-    `.setCustomContentView(card(context, TITLE, TEXT, ""))`,
-    `.setCustomBigContentView(card(context, TITLE, TEXT, ""))`,
+    ".setContentTitle(head)",   // R6: the push's words, or the two fixed lines
+    ".setContentText(line)",
+    `.setCustomContentView(card(context, head, line, big))`,
+    `.setCustomBigContentView(card(context, head, line, big))`,
     ".setStyle(NotificationCompat.DecoratedCustomViewStyle())",
     ".setContentIntent(openApp(context))",
     ".setPriority(NotificationCompat.PRIORITY_MAX)",
@@ -235,4 +235,56 @@ test("L5: the trip card's bigDigits takes the first run of digits anywhere, draw
   const lines = k.split("\n");
   for (const i of ["import android.text.SpannableString", "import android.text.style.RelativeSizeSpan"]) assert.ok(lines.includes(i), i);
   assert.equal(k.split("bigDigits(big)").length - 1, 1, "the card's big fact goes through the helper");
+});
+
+// R6 (group R): the server's trip push (kind rider_trip; status new or clear; order_id; title, body, big) draws the same card.
+// The trap of the design file (3.3): a process that a push starts has no screen, but the variable `front` starts true, so
+// fromPush asks Android, as KitchenAlert.inFront() does. The Kotlin runs only on the phone; these guards hold its shape.
+const FROM_PUSH = () => { const k = KT("TripAlert.kt"); return k.slice(k.indexOf("fun fromPush("), k.indexOf("private fun inFront(")); };
+const HEARD = () => { const k = KT("TripAlert.kt"); return k.slice(k.indexOf("fun heard("), k.indexOf("fun front(")); };
+const inOrder = (body: string, parts: string[]) => {
+  const at = parts.map((p) => body.indexOf(p));
+  assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), parts.map((p, i) => `${at[i]} ${p}`).join("\n"));
+};
+test("R6: fromPush takes only kind rider_trip; any other push goes back to Expo", () => {
+  const b = FROM_PUSH();
+  assert.match(b, /^fun fromPush\(context: Context, data: Map<String, String>\): Boolean \{\n\s*if \(data\["kind"\] != "rider_trip"\) return false\n/);
+  assert.ok(b.includes("\n    return true\n  }\n"), "a rider_trip push is ours, whatever its status");
+});
+test("R6: on the screen is asked from Android, never from the variable front (a process a push starts has no screen)", () => {
+  const k = KT("TripAlert.kt");
+  const at = k.indexOf("private fun inFront(): Boolean {");
+  assert.ok(at > 0, "no inFront");
+  assert.deepEqual(k.slice(at, k.indexOf("\n  }\n", at)).split("\n").map((l) => l.trim()), ["private fun inFront(): Boolean {",
+    "val info = ActivityManager.RunningAppProcessInfo()", "ActivityManager.getMyMemoryState(info)",
+    "return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND"]);
+  assert.ok(k.split("\n").includes("import android.app.ActivityManager"));
+  const b = FROM_PUSH();
+  assert.ok(b.includes("val shown = inFront()"));
+  assert.ok(!/\bfront\b/.test(b.replace(/\/\/.*$/gm, "")), "fromPush never reads the variable front");
+  assert.ok(k.includes("private var front = true"), "the variable stays, for the duty service's card");
+});
+test("R6: new remembers the trip and rings only off the screen, on the main thread; a trip rings once, from the push or the duty service", () => {
+  const b = FROM_PUSH();
+  inOrder(b, ["main.post {", '"new" -> {', "if (id in known) return@post", "known.add(id)", "pushed.add(id)", "if (shown) return@post", "rung.add(id)", "show(app, head, line, big)"]);
+  assert.ok(HEARD().includes("val fresh = open.filter { it !in known }"), "the duty service skips a trip the push rang for");
+});
+test("R6: a trip a push gave stays known until the server lists it, so the duty service neither takes its card away nor rings it again", () => {
+  // A rider may be named before Ready (batch mode); the duty service lists only Ready and On the way.
+  const h = HEARD();
+  inOrder(h, ["pushed.removeAll(open.toSet())", "val keep = open.toSet() + pushed", "known.retainAll(keep)", "rung.retainAll(keep)"]);
+  assert.ok(!h.includes("retainAll(open"), "no list without the trip drops it");
+  const k = KT("TripAlert.kt");
+  assert.ok(k.slice(k.indexOf("fun stop("), k.indexOf("fun fromPush(")).includes("known.clear(); rung.clear(); pushed.clear(); clear(app)"));
+});
+test("R6: clear forgets the trip and takes the card away when no other trip rang", () => {
+  assert.ok(FROM_PUSH().includes('"clear" -> { known.remove(id); pushed.remove(id); rung.remove(id); if (rung.isEmpty()) clear(app) }'));
+});
+test("R6: the card's words come from the push (title, body, big); the two fixed lines are the fallback; the duty service keeps them", () => {
+  const b = FROM_PUSH();
+  for (const s of ['val head = data["title"]?.takeIf { it.isNotEmpty() } ?: TITLE', 'val line = data["body"]?.takeIf { it.isNotEmpty() } ?: TEXT', 'val big = data["big"] ?: ""']) assert.ok(b.includes(s), s);
+  const k = KT("TripAlert.kt");
+  assert.ok(k.includes('private fun show(context: Context, head: String = TITLE, line: String = TEXT, big: String = "") {'));
+  assert.ok(HEARD().includes("show(app)"), "the duty service's card keeps the fixed lines");
+  assert.equal(k.split("show(app").length - 1, 2, "two callers: heard and fromPush");
 });
