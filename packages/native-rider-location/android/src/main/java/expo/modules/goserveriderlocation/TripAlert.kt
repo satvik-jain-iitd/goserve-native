@@ -99,6 +99,8 @@ object TripAlert {
 
   // L5 (section 17): the big fact's first run of digits at twice the size, as OrderCard.bigNumber does for "20 min", but
   // anywhere in the text ("3 items", "10 min", "Rs 45"). With no digit the text stays as it is.
+  // shortcut: only plain digits join the run, so "1,250" shows a big 1 and "2.5" a big 2. The server sends whole numbers
+  // only today ("3 items", "11 min"). When a money value comes, let a , or . between two digits join the run.
   private fun bigDigits(text: String): CharSequence {
     val start = text.indexOfFirst { it.isDigit() }
     if (start < 0) return text
