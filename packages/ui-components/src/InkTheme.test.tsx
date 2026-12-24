@@ -54,7 +54,7 @@ test("theme: with Night pinned every screen gets Night's tokens", () => {
 });
 
 test("theme: the phone's bars take the page colour, as web's theme-color does", () => {
-  assert.equal(barColor("day"), "#e4e6d9");
+  assert.equal(barColor("day"), "#ffffff");
   assert.equal(barColor("night"), "#0b1220");
 });
 

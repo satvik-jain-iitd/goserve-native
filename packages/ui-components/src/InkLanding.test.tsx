@@ -16,7 +16,7 @@ test("landing: the frame's numbers are web's", () => {
   assert.deepEqual([d.content.paddingHorizontal, d.kicker.marginTop, d.slip.borderWidth, d.slip.paddingTop, d.slip.paddingHorizontal, d.slip.paddingBottom], [20, 28, 1, 13, 18, 18]);
   assert.equal(d.kicker.fontFamily, "DMMono_400Regular");
   assert.deepEqual([d.title.fontFamily, d.title.fontSize, d.title.lineHeight, d.title.letterSpacing], ["BricolageGrotesque_800ExtraBold_24", 24, 24, -0.48]);
-  assert.deepEqual([d.page.backgroundColor, d.slip.backgroundColor, d.slip.borderColor, d.title.color, d.kicker.color], ["#e4e6d9", "#ffffff", "#bfcfb4", "#263528", "#46524a"]);
+  assert.deepEqual([d.page.backgroundColor, d.slip.backgroundColor, d.slip.borderColor, d.title.color, d.kicker.color], ["#ffffff", "#ffffff", "#e1e6dd", "#263528", "#46524a"]);
   assert.deepEqual([n.page.backgroundColor, n.slip.backgroundColor, n.slip.borderColor, n.title.color, n.kicker.color], ["#0b1220", "#1c2740", "#5e6b88", "#e8ecf5", "#a9b3c9"]);
 });
 
@@ -36,7 +36,7 @@ test("landing: the big button's numbers are web's, filled and ghost, Day and Nig
   assert.deepEqual([d.button.height, d.button.borderRadius], [56, 6]);
   assert.deepEqual([d.label.fontFamily, d.label.fontSize, d.label.lineHeight], ["AnekLatin_600SemiBold", 18, 26.1]);
   assert.deepEqual([d.primary.backgroundColor, d.primaryLabel.color, d.ghost.borderWidth, d.ghost.borderColor, d.ghostLabel.color], ["#45654e", "#ffffff", 1, "#45654e", "#45654e"]);
-  assert.deepEqual([n.primary.backgroundColor, n.primaryLabel.color, n.ghost.borderColor, n.ghostLabel.color], ["#c8d888", "#263528", "#c8d888", "#c8d888"]);
+  assert.deepEqual([n.primary.backgroundColor, n.primaryLabel.color, n.ghost.borderColor, n.ghostLabel.color], ["#ffde59", "#263528", "#7c89a6", "#ffde59"]);
   assert.deepEqual([d.disabled.backgroundColor, d.disabledLabel.color], ["#dcdfd6", "#4f5a50"]);   // web story 1170: a solid fill, readable words
   // N-04 (web CR-0012, CR-0025): a waiting button has a 1 px inner edge: Night --gs-gray, Day the disabled words at 55%
   assert.deepEqual([d.disabled.borderWidth, d.disabled.borderColor, n.disabled.borderWidth, n.disabled.borderColor], [1, "#4f5a508c", 1, "#9da6b8"]);
@@ -126,11 +126,11 @@ test("off edge: the waiting button's inner edge is the same in every place, Day 
 test("InkButton danger: CR-0026 walnut fill with white words; Night adds a 1.5 light walnut edge inside", () => {
   const d = landingLayout(ink("day")), n = landingLayout(ink("night"));
   assert.deepEqual([d.danger.backgroundColor, d.danger.borderWidth, d.dangerLabel.color], ["#7a3b20", 0, "#ffffff"]);
-  assert.deepEqual([n.danger.backgroundColor, n.danger.borderWidth, n.danger.borderColor, n.dangerLabel.color], ["#7a3b20", 1.5, "#e8a98a", "#ffffff"]);
-  assert.deepEqual([d.ghostDanger.borderColor, n.ghostDanger.borderColor], ["#7a3b20", "#e8a98a"]);   // the outline danger takes the line colour
+  assert.deepEqual([n.danger.backgroundColor, n.danger.borderWidth, n.danger.borderColor, n.dangerLabel.color], ["#7a3b20", 1.5, "#ffc4ac", "#ffffff"]);
+  assert.deepEqual([d.ghostDanger.borderColor, n.ghostDanger.borderColor], ["#7a3b20", "#ffc4ac"]);   // the outline danger takes the line colour
   const { pinLayout } = require("./InkPinMap");
   const pd = pinLayout(ink("day")).error, pn = pinLayout(ink("night")).error;   // the pin map's error strip, the same fill and edge
-  assert.deepEqual([pd.backgroundColor, pd.color, pd.borderWidth, pn.backgroundColor, pn.color, pn.borderWidth, pn.borderColor], ["#7a3b20", "#ffffff", 0, "#7a3b20", "#ffffff", 1.5, "#e8a98a"]);
+  assert.deepEqual([pd.backgroundColor, pd.color, pd.borderWidth, pn.backgroundColor, pn.color, pn.borderWidth, pn.borderColor], ["#7a3b20", "#ffffff", 0, "#7a3b20", "#ffffff", 1.5, "#ffc4ac"]);
 });
 
 test("N-08 (CR-0024): the landing page scrolls inside the shared scroll cue; nothing shows before it is measured", () => {
