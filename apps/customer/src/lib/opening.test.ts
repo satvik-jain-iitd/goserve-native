@@ -99,11 +99,14 @@ test("reduce motion: the logo, then a cross-fade; nothing grows or turns before 
   }
 });
 
-test("every part is a React Native style: numbers and lists, no CSS text", () => {
+const STYLE_KEYS = ["opacity", "display", "left", "top", "bottom", "width", "height", "borderRadius", "borderWidth", "borderColor", "boxSizing", "transform", "filter", "borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"];
+const PATH_KEYS = ["fill", "d"], NOT_STYLES = ["translateZ", "originX", "originY", "radiusX", "radiusY"];
+
+test("numbers and lists, no CSS text; only style keys, the path's two, and the five that are not styles", () => {
   for (const film of FILMS) for (const night of [false, true]) for (const t of steps(0, CUES[film].end)) {
     for (const [name, style] of Object.entries(at(film, t, night))) for (const [k, v] of Object.entries(style)) {
       const where = `${film} ${t} ${name}.${k}: ${JSON.stringify(v)}`;
-      assert.ok(k !== "visibility" && k !== "perspectiveOrigin", where);
+      assert.ok([...STYLE_KEYS, ...PATH_KEYS, ...NOT_STYLES].includes(k), where);
       if (k === "display") assert.ok(v === "flex" || v === "none", where);
       else if (k === "transform" || k === "filter") assert.ok(Array.isArray(v) && v.every((o) => Object.values(o).every((x) => (typeof x === "number" ? Number.isFinite(x) : x.endsWith("deg")))), where);
       else if (typeof v === "number") assert.ok(Number.isFinite(v), where);
@@ -157,7 +160,7 @@ test("pin film: web's numbers on the way, Day and Night", () => {
   near(at("pin", 1.9).photo, { width: 216.7805 });
   const c = at("pin", 2.3);
   near(c.top, { height: 551.5, radiusX: 144.6429, radiusY: 73.4486 });
-  near(c.photo, { left: 38, top: 195, width: 336, height: 450 });
+  near(c.photo, { left: 38, top: 195, width: 336, height: 450, borderRadius: 77.2528 });
   near(one(c.photoImg, "transform"), { scale: 1.06 });
   const d = at("pin", 2.5);
   near(d.film, { opacity: 0.512 });
@@ -183,4 +186,36 @@ test("both films end exactly on the screen under them", () => {
   assert.equal(pin.top.display, "flex");
   assert.equal(pin.pin.display, "none");
   near(pin.ring, { opacity: 0 });
+});
+
+// W1-07b (review findings 1 to 4): a part that must be seen is seen, each hand-over is on time, and three curves are web's.
+test("the parts of the box film and the pin film are shown when web shows them", () => {
+  const box = at("box", 3);
+  assert.deepEqual([box.scene.display, box.wallBack.display, box.lid.opacity, box.pin.display], ["flex", "flex", 1, "none"]);
+  assert.equal(at("box", 4.3).top.display, "flex");
+  assert.equal(at("pin", 1.9).top.display, "none");
+});
+
+test("the letters leave on a sine, and the logo's pin hands over to the moving pin with no gap and no double", () => {
+  for (const film of FILMS) {
+    const { let: leave, pin } = CUES[film];
+    near(at(film, (leave[0] + leave[1]) / 2).letters, { opacity: 0.5 });
+    near(at(film, leave[1]).letters, { opacity: 0 });
+    const before = at(film, pin[0] - 0.01), on = at(film, pin[0]);
+    assert.deepEqual([before.logoPin.opacity, on.logoPin.opacity, before.pin.display, on.pin.display], [1, 0, "none", "flex"], film);
+  }
+});
+
+test("the box's tilt and the lid's growth follow web's curves", () => {
+  near({ x: parseFloat(String(one(at("box", 2.9).box, "transform").rotateX)) }, { x: 6.7365 });
+  near(at("box", 2.75).box, { width: 215.2322, height: 197.3036 });
+});
+
+test("Night values of the box film, and the pin film's ring and photo on the way", () => {
+  near(at("box", 3, true).shadow, { opacity: 0.3 });
+  near(one(at("box", 3.8, true).lidIn, "filter"), { brightness: 1.1176 });
+  near(at("box", 3.8, true).steam0, { left: 136, top: 400.2789, opacity: 0.5491 });
+  near(at("box", 3.8, true).steam2, { left: 240, top: 441.0789, opacity: 0.2346 });
+  near(at("pin", 2.3).ring, { opacity: 0 });
+  near(at("pin", 1.3).photo, { top: 394.3402 });
 });

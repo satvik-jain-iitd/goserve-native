@@ -5,7 +5,9 @@
 // "pin", every later open, 2.7 s: the plate in the pin fills with food and opens; the pin's own colour becomes the top.
 // The film is drawn over the next screen, which is already there: at its end the top and the photo stand where that screen has them, and
 // only the words come in. Everything here is a plain function of the time, so a test can stop it anywhere.
-// Web writes CSS. Here every part is a React Native style with web's numbers: no "px" text, transforms and filters are lists.
+// Web writes CSS. Here the parts carry web's numbers: no "px" text, transforms and filters are lists. They are React Native
+// styles, but for five keys that are NOT styles: translateZ, originX, originY, radiusX, radiusY. The drawing draws those itself.
+// (fill and d are props of the drawn path.)
 import { inkColor } from "@goserve/design-system";
 
 export type Film = "box" | "pin";
