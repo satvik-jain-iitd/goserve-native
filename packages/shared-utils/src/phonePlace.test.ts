@@ -39,11 +39,13 @@ test("R4b: every token read for a forget says so; every read for a save keeps no
     ["apps/kitchen/src/App.tsx", 0, 1],
     ["apps/rider/src/screens/RiderGate.tsx", 1, 0],
     ["apps/rider/src/lib/dutyPlace.ts", 0, 1],
-    ["apps/customer/src/App.tsx", 3, 1],
+    // the alerts switch waits for the token: forgetDevice(null) is true, so a read that gave up would show "off" while the row stays
+    ["apps/customer/src/App.tsx", 2, 2],
   ];
   for (const [file, forget, save] of reads) {
     const s = src(file);
     assert.equal(s.split('deviceToken("forget")').length - 1, forget, `${file} forget`);
     assert.equal(s.split("deviceToken()").length - 1, save, `${file} save`);
   }
+  assert.ok(src("apps/customer/src/App.tsx").includes("if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("), "the switch's read has no limit");
 });

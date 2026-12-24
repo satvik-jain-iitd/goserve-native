@@ -130,7 +130,9 @@ const CustomerAppContent: React.FC<{ onBoot?: (busy: boolean) => void; startTry?
   const toggleAlerts = async () => {
     setAlertsError(null);
     if (alertsNow !== "on") { const r = await turnOnAlerts(); setAlertsError(turnOnLine(r.failed, r.st, alertsNow === "off")); return; }   // S10d: the tap is answered
-    if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken("forget"))?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
+    // R4b: the switch waits for the token (no 2 s limit): forgetDevice(null) is true, so a read that gave up would show "off"
+    // while the row stays. A switch may wait; a sign out may not.
+    if (apiClient.live && !(await livePush.forgetDevice(pushToken ?? (await deviceToken())?.token ?? null))) { setAlertsError("Could not turn off alerts. Try again."); return; }
     writeOff(true);   // FND-0171: "off" is kept on the phone (web writeOff)
     setAlertsNow("ask");
   };
