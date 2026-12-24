@@ -1,4 +1,5 @@
 // The code step's rules (CR-0066, CR-0149). Words as drawn: refs mm-004w, mm-004x, mm-003e, v3-004 (web b91fcdf).
+import "../../../../test-setup";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RESEND_S, afterRefusal, boxesWrong, codeWords, isWrong, keepCodeStep, loadCodeStep, sentStep, underBoxes, waitLeft, waysOff } from "./codeStep";
@@ -72,23 +73,36 @@ test("any other refusal keeps the server's own words", () => {
 test("the app restarts: the step comes back for ten minutes, with its number and its clock", () => {
   const store = memory(), s = sentStep(PHONE, true, T);
   keepCodeStep(s, store);
-  assert.deepEqual(loadCodeStep(store, T + 60_000), s);
-  assert.deepEqual(loadCodeStep(store, T + 599_999), s);
-  assert.equal(loadCodeStep(store, T + 600_000), null);
-  assert.equal(loadCodeStep(store, T - 1), null, "a clock set back");
+  assert.deepEqual(loadCodeStep(T + 60_000, store), s);
+  assert.deepEqual(loadCodeStep(T + 599_999, store), s);
+  assert.equal(loadCodeStep(T + 600_000, store), null);
+  assert.equal(loadCodeStep(T - 1, store), null, "a clock set back");
   keepCodeStep(null, store);
-  assert.equal(loadCodeStep(store, T), null);
+  assert.equal(loadCodeStep(T, store), null);
 });
 
-test("a damaged, blocked or missing store gives the welcome, never a crash", () => {
+test("a damaged or blocked store gives the welcome, never a crash", () => {
   const store = memory();
   for (const bad of ["{", "null", '{"phone":"12","at":1000000}', `{"phone":"${PHONE}"}`]) {
     store.setItem("gs-code-step", bad);
-    assert.equal(loadCodeStep(store, T), null, bad);
+    assert.equal(loadCodeStep(T, store), null, bad);
   }
   const no = () => { throw new Error("blocked"); };
   const blocked = { getItem: no, setItem: no, removeItem: no };
-  assert.equal(loadCodeStep(blocked, T), null);
-  assert.doesNotThrow(() => { keepCodeStep(sentStep(PHONE), blocked); keepCodeStep(null, blocked); keepCodeStep(sentStep(PHONE), null); });
-  assert.equal(loadCodeStep(null, T), null);
+  assert.equal(loadCodeStep(T, blocked), null);
+  assert.doesNotThrow(() => { keepCodeStep(sentStep(PHONE), blocked); keepCodeStep(null, blocked); });
+});
+
+// W1-08b (review finding 3): two rules that a broken function would have passed.
+test("every refusal but the network and a service that is down is walnut", () => {
+  assert.equal(isWrong("too_many_sends"), true);
+  assert.equal(isWrong("no_code"), true);
+});
+
+test("a kept step with no wait and no noSms loads with until 0 and noSms false", () => {
+  const store = memory();
+  store.setItem("gs-code-step", `{"phone":"${PHONE}","at":${T}}`);
+  assert.deepEqual(loadCodeStep(T, store), { phone: PHONE, until: 0, at: T, noSms: false });
+  store.setItem("gs-code-step", `{"phone":"${PHONE}","at":${T},"noSms":"yes"}`);
+  assert.equal(loadCodeStep(T, store)?.noSms, false);
 });
