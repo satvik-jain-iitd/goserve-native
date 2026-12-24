@@ -19,7 +19,7 @@ export interface WelcomeScreenProps {
   onOpenPhoneAuth?: () => void;
   onOpenEmail?: () => void;
   /** Web's two switches (settings rows email_login_on and otp_login_on). Both off (the default): only Google shows. */
-  ways?: WelcomeWays;
+  ways?: Partial<WelcomeWays>;
   /** The older name for ways.mobile. */
   otpLoginOn?: boolean;
   /** A sign-in that failed: one line over the buttons. */
@@ -38,7 +38,7 @@ export const lostNote = (billCount: number): string | null => (billCount > 0 ? L
 export type WelcomeWays = { email: boolean; mobile: boolean };
 export type WelcomeWay = "email" | "google" | "mobile";
 /** Web's order, and which button is the filled one: the last one shown (OtpSheet.tsx, step "ways"). */
-export const welcomeWays = (ways: WelcomeWays): { listed: WelcomeWay[]; last: WelcomeWay } => {
+export const welcomeWays = (ways: Partial<WelcomeWays>): { listed: WelcomeWay[]; last: WelcomeWay } => {
   const listed = [ways.email && "email", "google", ways.mobile && "mobile"].filter(Boolean) as WelcomeWay[];
   return { listed, last: listed[listed.length - 1] };
 };

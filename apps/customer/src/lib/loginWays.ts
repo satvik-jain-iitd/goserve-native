@@ -9,22 +9,37 @@ import type { WelcomeWay, WelcomeWays } from "../screens/WelcomeScreen";
 /** CR-0052 (web lib/otpGate.ts waysShown, b91fcdf). A way not given takes its default: mobile on, email off, Google off.
  *  mobile true means switched on and able to send a code (story 1959). Only the ways that are on show, in this order; with
  *  none ready Google shows, so no one is locked out. otherWays false: one way only, so no "Other ways to sign in".
+ *  `drawn` is the order on the page (OtpSheet.tsx:199): of two ways, Google comes first. The filled button is mobile.
+ *  A way the server has not answered for yet is left out by the hook, so "not read yet" means mobile alone.
  *  The hook below does not read Google's switch yet. */
-export function signInWays({ email = false, mobile = true, google = false }: Partial<Record<WelcomeWay, boolean>> = {}): { listed: WelcomeWay[]; otherWays: boolean } {
+export function signInWays({ email = false, mobile = true, google = false }: Partial<Record<WelcomeWay, boolean>> = {}): { listed: WelcomeWay[]; drawn: WelcomeWay[]; otherWays: boolean } {
   const on = { email, mobile, google };
   const listed: WelcomeWay[] = (["email", "mobile", "google"] as const).filter((k) => on[k]);
   if (!listed.length) listed.push("google");
-  return { listed, otherWays: listed.length > 1 };
+  const drawn: WelcomeWay[] = listed.length === 2 && listed.includes("google") ? ["google", listed.find((k) => k !== "google")!] : listed;
+  return { listed, drawn, otherWays: listed.length > 1 };
+}
+
+/** What the server has said so far. undefined: no answer yet, the key is left out. null: it could not be read
+ *  (then the last read, then off). `ready`: a code can reach a number; asked only when the mobile switch is on. */
+export function readWays(otp: boolean | null | undefined, email: boolean | null | undefined, ready: boolean | null | undefined): Partial<WelcomeWays> {
+  const ways: Partial<WelcomeWays> = {};
+  if (email !== undefined) ways.email = liveAuth.emailWayOn(email);
+  if (otp !== undefined) {
+    const gate = liveAuth.otpWayOn(otp);
+    if (!gate || ready !== undefined) ways.mobile = gate && ready === true;
+  }
+  return ways;
 }
 
 const front = () => AppState.currentState === "active";
 const onFront = (f: () => void) => { const sub = AppState.addEventListener("change", (s) => { if (s === "active") f(); }); return () => sub.remove(); };
 
 /** The ways, read live. `live` false: null, and the caller keeps its own. */
-export function useLoginWays(live: boolean): WelcomeWays | null {
+export function useLoginWays(live: boolean): Partial<WelcomeWays> | null {
   // otp: undefined = not read yet, null = could not be read (then the last read, then off). A slow network never holds the first screen.
   const [otp, setOtp] = useState<boolean | null | undefined>(undefined);
-  const [email, setEmail] = useState<boolean | null>(null);
+  const [email, setEmail] = useState<boolean | null | undefined>(undefined);
   const [ready, setReady] = useState<boolean | null | undefined>(undefined);
   useEffect(() => {
     if (!live) return;
@@ -56,5 +71,5 @@ export function useLoginWays(live: boolean): WelcomeWays | null {
     return () => { done = true; clearTimeout(giveUp); stop(); };
   }, [gate]);
   if (!live) return null;
-  return { email: liveAuth.emailWayOn(email), mobile: gate && ready === true };
+  return readWays(otp, email, ready);
 }
