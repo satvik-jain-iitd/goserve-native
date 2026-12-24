@@ -15,7 +15,9 @@ export const parityOrder = (url: string | null | undefined): ParityOrder | null 
   if (!url) return null;
   const m = /^[a-z][a-z0-9+.-]*:\/\/parity\/?\?(.*)$/i.exec(url.trim());
   if (!m) return null;
-  const q = new Map(m[1].split("&").map((kv) => kv.split("=").map(decodeURIComponent) as [string, string]));
+  let q: Map<string, string>;
+  try { q = new Map(m[1].split("&").map((kv) => kv.split("=").map(decodeURIComponent) as [string, string])); }
+  catch { return null; }   // a broken percent sign: not a parity link, never a crash
   const t = q.get("theme");
   const o: ParityOrder = t === "day" || t === "night" ? { theme: t } : t === "auto" ? { theme: null } : {};
   const screen = q.get("screen");
@@ -54,7 +56,7 @@ export const InkParityScreens: React.FC<{ screens: Record<string, () => React.Re
   useEffect(() => { if (enabled) LogBox.ignoreAllLogs(true); }, [enabled]);
   useParityLinks((o) => {
     if (o.moment) setName(Object.prototype.hasOwnProperty.call(screens, o.moment) ? o.moment : null);
-    else if (o.screen && screens[o.screen]) setName(o.screen);
+    else if (o.screen && Object.prototype.hasOwnProperty.call(screens, o.screen)) setName(o.screen);
   }, enabled);
   // Drawn as a component, so a moment may use hooks (QA's gate draws it the same way).
   return name ? React.createElement(screens[name], { key: name }) : <>{children}</>;
