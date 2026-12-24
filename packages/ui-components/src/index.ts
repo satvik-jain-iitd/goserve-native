@@ -42,3 +42,4 @@ export * from "./CodeBoxes";
 export * from "./Sheet";
 export * from "./Reel";
 export * from "./Go";
+export * from "./Pair";
