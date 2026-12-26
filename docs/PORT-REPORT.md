@@ -35,6 +35,23 @@ Branch: `native/port-locked-design` (from `build/locked-design` at `2b8d59a`)
 - Tests: `packages/native-staff-alert/src/index.test.ts` 16/16 pass (was 11/11); root `npm test` 3235/3243 pass (exact same 8 pre-existing failures); `npm run typecheck` 0 errors across all 12 workspaces.
 - Kitchen — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon) — `BUILD SUCCESSFUL in 2m 34s` (172 actionable tasks: 31 executed, 141 up-to-date).
 - Rider — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon) — `BUILD SUCCESSFUL in 1m 10s` (172 actionable tasks: 31 executed, 141 up-to-date).
+- Phone saving now needs a server that has device_save_v1 and device_forget_v1 (GoServe build/locked-design database).
+- `6101988` — `feat(push): use device_save_v1 in registerDevice with kept callback` — Replaced `/functions/v1/push/register` with `getClient().rpc("device_save_v1", { p: { app, kind, address, ...(app === "customer" ? {} : { version: "2" }) } })`; kept `Promise<boolean>` return type and added optional `kept?: (id: number, key: string) => void` called only when `ok === true` with both `id` and `key`.
+- `3246216` — `feat(push): use device_forget_v1 in forgetDevice with optional app` — Replaced `push_device_forget_mine_v2` with `getClient().rpc("device_forget_v1", { p_address: token, p_app: app })`, adding optional 3rd param `app: PushApp = "customer"` while preserving `Promise<boolean>` and `wait` timeout.
+- `4df7c1e` — `feat(push): pass kept keepPhone and app to kitchen and rider calls` — Wired `(id, key) => keepPhone(String(id), key)` into `registerDevice` in `apps/kitchen/src/App.tsx`, `apps/kitchen/src/screens/KitchenGate.tsx`, and `apps/rider/src/lib/dutyPlace.ts`, and passed `"kitchen"` / `"rider"` to `forgetDevice` in `KitchenGate.tsx` / `RiderGate.tsx`. Customer and admin untouched (`apps/admin-ops` has no `registerDevice` or `forgetDevice` calls).
+- `2ab3fb1` — `feat(push): call beatPhone once at kitchen and rider start` — Added `startAlerts()` in `apps/kitchen/src/App.tsx` and `apps/rider/src/App.tsx` calling `wireAlertServer()` then `beatPhone()` once when server config is present; unit tested in both `App.test.ts` files.
+- Changed test assertions (old -> new):
+  - `packages/api-client/src/livePush.test.ts:18-21`: `/functions/v1/push/register` `'{"platform":"android","token":"tok-1"}'` -> `/rest/v1/rpc/device_save_v1` `'{"p":{"app":"customer","kind":"android","address":"tok-1"}}'`
+  - `packages/api-client/src/livePush.test.ts:27-31`: `{ platform: "android", token: "tok-1", app: ... }` -> `{ p: { app: ..., kind: "android", address: "tok-1", version: "2" } }`
+  - `apps/kitchen/src/screens/KitchenGate.test.tsx:97`: `registerDevice(t, "kitchen")` -> `registerDevice(t, "kitchen", (id, key) => keepPhone(String(id), key))`
+  - `apps/kitchen/src/screens/KitchenGate.test.tsx:103`: `forgetDevice((await deviceToken("forget"))?.token ?? null)` -> `forgetDevice((await deviceToken("forget"))?.token ?? null, undefined, "kitchen")`
+  - `apps/kitchen/src/screens/KitchenGate.test.tsx:110`: `if (d) await livePush.registerDevice(d, "kitchen");` -> `if (d) await livePush.registerDevice(d, "kitchen", (id, key) => keepPhone(String(id), key));`
+  - `apps/kitchen/src/screens/KitchenGate.test.tsx:112-113`: regex `/registerDevice\([^)]*\)/g` and `.endsWith(', "kitchen")')` -> 2-level nested paren regex and `.endsWith(', "kitchen", (id, key) => keepPhone(String(id), key))')`
+  - `apps/rider/src/lib/dutyPlace.test.ts:190`: `registerDevice(t, "rider")` -> `registerDevice(t, "rider", (id, key) => keepPhone(String(id), key))`
+  - `apps/rider/src/screens/RiderGate.test.tsx:91`: `forgetDevice((await deviceToken("forget"))?.token ?? null)` -> `forgetDevice((await deviceToken("forget"))?.token ?? null, undefined, "rider")`
+- Tests: `packages/api-client` 62/62 (was 60/60); `packages/native-staff-alert` 16/16; kitchen & rider startup/gate/dutyPlace 37/37; root `npm test` 3239/3247 pass (exact same 8 pre-existing failures); `npm run typecheck` 0 errors across all 12 workspaces.
+- Kitchen — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon) — `BUILD SUCCESSFUL in 2m 43s` (172 actionable tasks: 28 executed, 144 up-to-date).
+- Rider — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon) — `BUILD SUCCESSFUL in 1m 9s` (172 actionable tasks: 28 executed, 144 up-to-date).
 
 ## Not done, and why
 - **Rider's place (`RiderLocationService`, `RiderPing`)**: already DONE; left completely untouched.
