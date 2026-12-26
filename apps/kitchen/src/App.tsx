@@ -5,6 +5,7 @@ import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkSt
 import { apiClient, liveCodes, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { configureAlertServer } from "@goserve/native-loud-alert";
+import { keepPhone } from "@goserve/native-staff-alert";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
@@ -78,7 +79,7 @@ export const App: React.FC = () => {
   const turnOn = async () => {
     const st = await askAlerts();
     setAlerts(st);
-    if (st === "on" && apiClient.live) { const d = await deviceToken(); if (d) await livePush.registerDevice(d, "kitchen"); }
+    if (st === "on" && apiClient.live) { const d = await deviceToken(); if (d) await livePush.registerDevice(d, "kitchen", (id, key) => keepPhone(String(id), key)); }
   };
   React.useEffect(() => {
     if (!apiClient.live) return;

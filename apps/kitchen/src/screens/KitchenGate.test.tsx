@@ -94,22 +94,22 @@ import { join } from "node:path";
 const gate = readFileSync(join(__dirname, "KitchenGate.tsx"), "utf8");
 test("P1-23: a signed-in cook's phone is saved again, with no ask and no wait on the door", () => {
   const staff = gate.slice(gate.indexOf(`if (d.status === "staff")`), gate.indexOf(`else { setRow(null)`));
-  assert.match(staff, /void alertsState\(\)\.then\(\(st\) => \(st === "on" \? deviceToken\(\) : null\)\)\.then\(\(t\) => \(t \? livePush\.registerDevice\(t, "kitchen"\) : false\)\)\.catch\(\(\) => \{\}\)/);
+  assert.match(staff, /void alertsState\(\)\.then\(\(st\) => \(st === "on" \? deviceToken\(\) : null\)\)\.then\(\(t\) => \(t \? livePush\.registerDevice\(t, "kitchen", \(id, key\) => keepPhone\(String\(id\), key\)\) : false\)\)\.catch\(\(\) => \{\}\)/);
   assert.ok(!staff.includes("await"), "the door never waits for the phone row");
   assert.ok(!/askAlerts/.test(gate), "the gate never asks for alerts");
 });
 test("P1-23: sign out forgets this phone's row before the sign in goes", () => {
   const out = gate.slice(gate.indexOf("const handleSignOut"));
-  const f = out.indexOf('await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null)'), s = out.indexOf("liveStaff.staffSignOut()");
+  const f = out.indexOf('await livePush.forgetDevice((await deviceToken("forget"))?.token ?? null, undefined, "kitchen")'), s = out.indexOf("liveStaff.staffSignOut()");
   assert.ok(f > 0 && s > f, `${f} ${s}`);
 });
 
 // T4 (section 16): every phone row the kitchen app saves says "kitchen", so the server can ring this app when it is closed.
 test("T4: both kitchen saves pass \"kitchen\" (the gate and Turn on alerts); none is left without it", () => {
   const app = readFileSync(join(__dirname, "..", "App.tsx"), "utf8");
-  assert.ok(app.includes(`if (d) await livePush.registerDevice(d, "kitchen");`), "Turn on alerts");
+  assert.ok(app.includes(`if (d) await livePush.registerDevice(d, "kitchen", (id, key) => keepPhone(String(id), key));`), "Turn on alerts");
   for (const [name, src] of [["KitchenGate.tsx", gate], ["App.tsx", app]] as const) {
-    const calls = src.match(/registerDevice\([^)]*\)/g) ?? [];
-    assert.ok(calls.length > 0 && calls.every((c) => c.endsWith(`, "kitchen")`)), `${name}: ${calls.join(" ")}`);
+    const calls = src.match(/registerDevice\((?:[^()]+|\((?:[^()]+|\([^()]*\))*\))*\)/g) ?? [];
+    assert.ok(calls.length > 0 && calls.every((c) => c.endsWith(`, "kitchen", (id, key) => keepPhone(String(id), key))`)), `${name}: ${calls.join(" ")}`);
   }
 });

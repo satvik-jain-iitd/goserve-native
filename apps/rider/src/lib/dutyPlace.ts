@@ -4,6 +4,7 @@
 // does it exactly as web's page does: the first place at once, then every 10 s, the last place again when no new one comes.
 import { livePush, liveStaff, server } from "@goserve/api-client";
 import { dutyServiceHere, startDutyService, setDutyToken, type DutyHeard, type DutyStart } from "@goserve/native-rider-location";
+import { keepPhone } from "@goserve/native-staff-alert";
 import { askAlerts, deviceToken, watchPlace, type PhoneSpot } from "@goserve/shared-utils";
 
 /** The words of the "online" notification (native only; web has no such notice). */
@@ -39,7 +40,7 @@ const PHONE: DutyDeps = {
   askPlace,
   askAlerts,
   // R3: this phone's row for the rider app (T3), so the server can ring a trip with the app closed.
-  saveRow: async () => { const t = await deviceToken(); return t ? livePush.registerDevice(t, "rider") : false; },
+  saveRow: async () => { const t = await deviceToken(); return t ? livePush.registerDevice(t, "rider", (id, key) => keepPhone(String(id), key)) : false; },
   token: (fresh) => liveStaff.riderToken(fresh),
   watchToken: (f) => liveStaff.watchRiderToken(f),
   server,

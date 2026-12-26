@@ -187,5 +187,5 @@ test("R3: alerts not on (a no, or an ask that throws): no row is saved", async (
 });
 test("R3: on the phone the row is the rider's: the phone's own token, then registerDevice with \"rider\"", () => {
   const src = readFileSync(join(__dirname, "dutyPlace.ts"), "utf8");
-  assert.equal(src.split(`saveRow: async () => { const t = await deviceToken(); return t ? livePush.registerDevice(t, "rider") : false; },`).length - 1, 1);
+  assert.equal(src.split(`saveRow: async () => { const t = await deviceToken(); return t ? livePush.registerDevice(t, "rider", (id, key) => keepPhone(String(id), key)) : false; },`).length - 1, 1);
 });
