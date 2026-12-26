@@ -376,12 +376,18 @@ test("RingService.kt rings on the alarm line as a mediaPlayback foreground servi
     `const val RING_MS = 60_000L`,
     `ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK`,
     `AudioAttributes.USAGE_ALARM`,
+    `Uri.parse("android.resource://\$packageName/raw/\${resources.getResourceEntryName(R.raw.goserve_kitchen_ring)}")`,
+    `setDataSource(this@RingService, ownSound)`,
+    `RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)`,
+    `isLooping = true`,
     `clock.postDelayed({ quiet() }, RING_MS)`,
     `if (tag == null || tag == ringing) quiet()`,
     `stopForeground(STOP_FOREGROUND_REMOVE)`,
     `stopSelf()`,
     `startForegroundService(i)`,
   ]) assert.ok(r.includes(snippet), snippet);
+  assert.ok(!r.includes("/${R.raw.goserve_kitchen_ring}"), "no address by number");
+  assert.ok(r.indexOf("setDataSource(this@RingService, ownSound)") < r.indexOf("RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)"));
   assert.ok(kt("StaffAlert.kt").includes("if (ring) RingService.start(context, tag)"));
   const xml = fromRoot(`${LOUD}/src/main/AndroidManifest.xml`);
   for (const perm of [

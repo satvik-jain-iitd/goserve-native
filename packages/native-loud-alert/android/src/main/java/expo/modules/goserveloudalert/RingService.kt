@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -54,11 +55,16 @@ class RingService : Service() {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
         )
-        setDataSource(
-          this@RingService,
-          RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        )
+        val ownSound = Uri.parse("android.resource://$packageName/raw/${resources.getResourceEntryName(R.raw.goserve_kitchen_ring)}")
+        try {
+          setDataSource(this@RingService, ownSound)
+        } catch (e: Exception) {
+          setDataSource(
+            this@RingService,
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+              ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+          )
+        }
         isLooping = true
         prepare()
         start()
