@@ -44,6 +44,17 @@ object OrderStage {
   /** Old news never covers new: a late message for a step before the last drawn one is dropped. The same step again is drawn: its minutes may be new. */
   fun isOld(lastDrawn: Int, status: String?): Boolean = known(status) && order(status) < lastDrawn
 
+  /** The words of the call button, or null for no button. No number, no button: never a made-up one. `call` says whose number it is. */
+  fun callWord(call: String?, status: String?, phone: String?): String? {
+    if (phone.isNullOrBlank() || order(status) == 6) return null
+    return when (call) {
+      "support" -> "Call support"
+      "rider" -> "Call the rider"
+      "kitchen" -> "Call the kitchen"
+      else -> if (callsRider(status)) "Call the rider" else "Call the kitchen"
+    }
+  }
+
   /** P1-17: a new step alerts again (the owner, 23 Dec: a sound on every new step). `before`: the status the card shows now, null when none. */
   fun alertsAgain(before: String?, now: String?): Boolean = before != now
 

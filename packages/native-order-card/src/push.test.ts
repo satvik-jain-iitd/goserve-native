@@ -64,8 +64,9 @@ test("order push: cardOf gives the push's pin to the card (FND-0173)", () => {
   const kt = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderPushService.kt`);
   const call = /return Card\(([^\n]*)\)\s*\n/.exec(kt)?.[1] ?? "";
   const args = call.split(/,\s*(?![^()]*\))/).map((a) => a.trim());
-  assert.equal(args.length, 9, `Card has nine arguments: ${call}`);
+  assert.equal(args.length, 10, `Card has ten arguments: ${call}`);
   assert.equal(args[5], 's("pin")');
+  assert.equal(args[9], 's("call")');
   const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
   assert.match(card, /data class Card\(val orderId: String, val status: String, val minutes: String\?, val kitchen: String\?, val line: String\?, val pin: String\?/);
 });
@@ -131,4 +132,24 @@ test("order card: goserve_card_steps drops older steps, persists after notify, c
   assert.ok(push.includes("if (OrderCard.isOld(this, card.orderId, card.status)) return"), "dropped step is handled, not forwarded to Expo");
   const onMsg = push.slice(push.indexOf("override fun onMessageReceived("));
   assert.ok(onMsg.indexOf("OrderCard.isOld(") < onMsg.indexOf("super.onMessageReceived("), "isOld checked before Expo fallback");
+});
+
+test("order push: call field is read and callWord matches the source wordings while keeping supportPhone fallback", () => {
+  const stage = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderStage.kt`);
+  const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
+  const push = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderPushService.kt`);
+  assert.ok(push.includes('s("call")'), "OrderPushService reads call");
+  for (const line of [
+    "fun callWord(call: String?, status: String?, phone: String?): String?",
+    "if (phone.isNullOrBlank() || order(status) == 6) return null",
+    '"support" -> "Call support"',
+    '"rider" -> "Call the rider"',
+    '"kitchen" -> "Call the kitchen"',
+    'else -> if (callsRider(status)) "Call the rider" else "Call the kitchen"',
+  ]) {
+    assert.ok(stage.includes(line), `missing callWord line: ${line}`);
+  }
+  assert.ok(card.includes("val supportPhone: String?, val call: String? = null"), "call defaults to null so JS bridge keeps working");
+  assert.ok(card.includes("?: c.supportPhone"), "JS bridge supportPhone fallback kept");
+  assert.ok(card.includes("callWord = OrderStage.callWord(c.call, c.status, phone)"), "OrderCard uses OrderStage.callWord");
 });

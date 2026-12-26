@@ -22,7 +22,7 @@ class OrderPushService : ExpoFirebaseMessagingService() {
       val s = { k: String -> data[k]?.takeIf { it.isNotEmpty() } }
       // Web: the minutes rounded up, and only when there are some.
       val minutes = s("eta_min")?.toDoubleOrNull()?.let { ceil(it).toInt() }?.takeIf { it > 0 }?.let { "$it min" }
-      return Card(s("order_id") ?: "", s("status") ?: "", minutes, s("kitchen"), s("line") ?: s("body"), s("pin"), s("rider_phone"), s("kitchen_phone"), null)
+      return Card(s("order_id") ?: "", s("status") ?: "", minutes, s("kitchen"), s("line") ?: s("body"), s("pin"), s("rider_phone"), s("kitchen_phone"), null, s("call"))
     }
   }
 }

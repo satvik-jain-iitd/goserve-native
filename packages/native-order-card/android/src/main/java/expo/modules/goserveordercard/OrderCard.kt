@@ -18,7 +18,7 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
-data class Card(val orderId: String, val status: String, val minutes: String?, val kitchen: String?, val line: String?, val pin: String?, val riderPhone: String?, val kitchenPhone: String?, val supportPhone: String?)
+data class Card(val orderId: String, val status: String, val minutes: String?, val kitchen: String?, val line: String?, val pin: String?, val riderPhone: String?, val kitchenPhone: String?, val supportPhone: String?, val call: String? = null)
 
 object OrderCard {
   const val CHANNEL_ID = "goserve_live_tracking"
@@ -97,8 +97,8 @@ object OrderCard {
     if (!done) {
       val fromReady = OrderStage.callsRider(c.status)
       val phone = (if (fromReady) c.riderPhone else c.kitchenPhone).takeUnless { it.isNullOrEmpty() } ?: c.supportPhone
-      if (!phone.isNullOrEmpty()) {
-        callWord = if (fromReady) "Call the rider" else "Call the kitchen"
+      callWord = OrderStage.callWord(c.call, c.status, phone)
+      if (callWord != null) {
         call = PendingIntent.getActivity(context, id + 100000, Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
       }
     } else if (delivered) {
