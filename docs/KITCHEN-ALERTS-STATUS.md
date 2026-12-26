@@ -14,7 +14,7 @@
 - A real order ringing (only the test ring was used).
 
 ## Open items
-- Native customer and rider apps: reading consent choices likely breaks after 20261226100000_order_words.sql. Check and fix.
+- Consent read: fixed on dev by 20261229100000_consent_own_read.sql (GoServe branch fix/consent-read, commit a89afa93). NOT pushed: the pre-push hook fails (disable-comments, design-tokens, tdd, secrets). Not checked in the customer or rider app. Production needs it with the order_words file.
 - Old saved phones are copied into the kitchen app's rows; a rider app on the same account may get kitchen rings. Not confirmed.
 - Set up this phone screen has no Night theme.
 - 8 old test failures.
