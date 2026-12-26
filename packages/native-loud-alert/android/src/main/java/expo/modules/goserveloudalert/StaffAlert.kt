@@ -87,9 +87,14 @@ object StaffAlert {
     channels(context)
     val send = d["send"] ?: "0"
     val tag = d["tag"] ?: send
+    val stop = isStop(d)
     val ring = shouldRing(d)
     val quiet = isQuiet(d)
     val nm = NotificationManagerCompat.from(context)
+
+    if (stop) RingService.stop(context, tag)
+    if (stop && d["title"].isNullOrEmpty()) { nm.cancel(idOf(tag)); return }   // answered on another phone: the card goes
+
     val url = d["url"]
 
     val b = NotificationCompat.Builder(context, if (ring) RING else if (quiet) QUIET else SOUND)
@@ -112,5 +117,11 @@ object StaffAlert {
       /* alerts are off for this app */
     }
     if (ring) RingService.start(context, tag)
+  }
+
+  /** A tap, or the app coming to the front for this alert: the bell stops and the card goes. */
+  @JvmStatic fun answered(context: Context, tag: String?) {
+    RingService.stop(context, tag)
+    if (tag != null) NotificationManagerCompat.from(context).cancel(idOf(tag))
   }
 }

@@ -393,3 +393,59 @@ test("RingService.kt rings on the alarm line as a mediaPlayback foreground servi
   assert.ok(xml.includes('android:name="expo.modules.goserveloudalert.RingService"'));
   assert.ok(xml.includes('android:foregroundServiceType="mediaPlayback"'));
 });
+
+function staffAction(d: Record<string, string>) {
+  const tag = d.tag ?? d.send ?? "0";
+  const stop = isStopAlert(d);
+  const ring = shouldRingAlert(d);
+  const quiet = isQuietAlert(d);
+  if (stop && !d.title) return { tag, stopBell: true, cancelCard: true, showChannel: null, startBell: false };
+  return {
+    tag,
+    stopBell: stop,
+    cancelCard: false,
+    showChannel: ring ? "goserve_ring_v1" : quiet ? "goserve_quiet_v1" : "goserve_sound_v1",
+    startBell: ring,
+  };
+}
+
+test("staff alert stop rule: stop removes the card when title is empty and always stops that tag's bell", () => {
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", stop: "true" }), {
+    tag: "order:7",
+    stopBell: true,
+    cancelCard: true,
+    showChannel: null,
+    startBell: false,
+  });
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", stop: "1", title: "Order taken" }), {
+    tag: "order:7",
+    stopBell: true,
+    cancelCard: false,
+    showChannel: "goserve_quiet_v1",
+    startBell: false,
+  });
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", title: "New order" }), {
+    tag: "order:7",
+    stopBell: false,
+    cancelCard: false,
+    showChannel: "goserve_ring_v1",
+    startBell: true,
+  });
+  assert.deepEqual(staffAction({ level: "sound", receipt: "r1", tag: "order:8", title: "Update" }), {
+    tag: "order:8",
+    stopBell: false,
+    cancelCard: false,
+    showChannel: "goserve_sound_v1",
+    startBell: false,
+  });
+});
+
+test("StaffAlert.kt stops the bell and removes the card on stop, and exposes answered()", () => {
+  const s = kt("StaffAlert.kt");
+  const body = s.slice(s.indexOf("fun show("));
+  const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
+  const cancelCall = body.indexOf(`if (stop && d["title"].isNullOrEmpty()) { nm.cancel(idOf(tag)); return }`);
+  const notifyCall = body.indexOf("nm.notify(idOf(tag), b.build())");
+  assert.ok(stopCall > 0 && cancelCall > stopCall && notifyCall > cancelCall, `${stopCall} ${cancelCall} ${notifyCall}`);
+  assert.ok(s.includes("fun answered(context: Context, tag: String?)"));
+});
