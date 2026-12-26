@@ -2,10 +2,14 @@
 // report notice_heard_v1. Null-safe in browsers, tests, and iPhone builds.
 import { Platform } from "react-native";
 
+export type SetupPart = "place" | "alerts" | "lock" | "battery" | "start" | "silent";
+
 type Native = {
   configureServer(url: string, anon: string): boolean;
   keepPhone(id: string, key: string): boolean;
   beatPhone(): boolean;
+  setupState(): string;
+  openSetupPart(part: string): boolean;
 };
 const native: Native | null = Platform.OS === "android"
   ? (require("expo-modules-core") as typeof import("expo-modules-core")).requireOptionalNativeModule<Native>("GoServeStaffAlert")
@@ -27,6 +31,18 @@ export function keepPhone(id: string, key: string, n: Native | null = native): b
 export function beatPhone(n: Native | null = native): boolean {
   if (!n) return false;
   try { return n.beatPhone() === true; } catch { return false; }
+}
+
+/** Read the phone's set-up state in GoServe's setupLine format ("place=1,alerts=0,..."; omits "hear=1"). */
+export function getSetupState(n: Native | null = native): string | null {
+  if (!n) return null;
+  try { return n.setupState(); } catch { return null; }
+}
+
+/** Open the Android system settings page for one set-up part, falling back to app details on error. */
+export function openSetupPart(part: SetupPart, n: Native | null = native): boolean {
+  if (!n) return false;
+  try { return n.openSetupPart(part) === true; } catch { return false; }
 }
 
 export type { Native as StaffAlertNative };

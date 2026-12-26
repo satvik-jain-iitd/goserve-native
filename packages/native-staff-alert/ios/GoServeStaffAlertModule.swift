@@ -13,5 +13,11 @@ public class GoServeStaffAlertModule: Module {
     Function("beatPhone") { () -> Bool in
       return false
     }
+    Function("setupState") { () -> String in
+      return ""
+    }
+    Function("openSetupPart") { (_ part: String) -> Bool in
+      return false
+    }
   }
 }

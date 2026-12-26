@@ -25,5 +25,15 @@ class GoServeStaffAlertModule : Module() {
       Phone.beat(context)
       true
     }
+
+    Function("setupState") {
+      val context = appContext.reactContext ?: return@Function ""
+      StaffSetup.setupLine(context)
+    }
+
+    Function("openSetupPart") { part: String ->
+      val context = appContext.reactContext ?: return@Function false
+      StaffSetup.openPart(context, part, appContext.currentActivity)
+    }
   }
 }

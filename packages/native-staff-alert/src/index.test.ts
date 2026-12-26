@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beatPhone, configureAlertServer, keepPhone, type StaffAlertNative } from "./index";
+import { beatPhone, configureAlertServer, getSetupState, keepPhone, openSetupPart, type StaffAlertNative } from "./index";
 
 const STAFF = "packages/native-staff-alert/android";
 const ROOT = join(__dirname, "..", "..", "..");
@@ -48,11 +48,11 @@ function staffAction(d: Record<string, string>) {
 
 test("configureAlertServer: passes url and anon key to native module, null-safe when missing or throwing", () => {
   const calls: Array<[string, string]> = [];
-  const n: StaffAlertNative = { configureServer: (u, k) => { calls.push([u, k]); return true; }, keepPhone: () => false, beatPhone: () => false };
+  const n: StaffAlertNative = { configureServer: (u, k) => { calls.push([u, k]); return true; }, keepPhone: () => false, beatPhone: () => false, setupState: () => "", openSetupPart: () => false };
   assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", n), true);
   assert.deepEqual(calls, [["https://example.supabase.co", "anon-key"]]);
   assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", null), false);
-  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", { configureServer: () => { throw new Error("gone"); }, keepPhone: () => false, beatPhone: () => false }), false);
+  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", { configureServer: () => { throw new Error("gone"); }, keepPhone: () => false, beatPhone: () => false, setupState: () => "", openSetupPart: () => false }), false);
 });
 
 test("staff alert read(): parses field m with all alert keys and merges over flat push data", () => {
@@ -325,6 +325,8 @@ test("keepPhone and beatPhone: forward to native module and stay null-safe", () 
     configureServer: () => true,
     keepPhone: (id, key) => { kept.push([id, key]); return true; },
     beatPhone: () => { beats += 1; return true; },
+    setupState: () => "place=1,alerts=0",
+    openSetupPart: () => true,
   };
   assert.equal(keepPhone("12", "k-1", null), false);
   assert.equal(beatPhone(null), false);
@@ -336,10 +338,48 @@ test("keepPhone and beatPhone: forward to native module and stay null-safe", () 
     configureServer: () => { throw new Error("no"); },
     keepPhone: () => { throw new Error("no"); },
     beatPhone: () => { throw new Error("no"); },
+    setupState: () => { throw new Error("no"); },
+    openSetupPart: () => { throw new Error("no"); },
   };
   assert.equal(keepPhone("12", "k-1", throwing), false);
   assert.equal(beatPhone(throwing), false);
   const mod = kt("GoServeStaffAlertModule.kt");
   assert.ok(mod.includes('Function("keepPhone")'));
   assert.ok(mod.includes('Function("beatPhone")'));
+});
+
+test("StaffSetup.kt matches source part names, API checks, autostart makers, and details fallback", () => {
+  const setup = kt("StaffSetup.kt");
+  for (const snippet of [
+    'private const val PREFS = "goserve_setup"',
+    'val PARTS = listOf("place", "alerts", "lock", "battery", "start", "silent")',
+    'listOf("xiaomi", "redmi", "poco", "realme", "vivo", "oppo", "oneplus")',
+    '"alerts" -> if (Build.VERSION.SDK_INT >= 24) notices.areNotificationsEnabled() else true',
+    '"lock" -> if (Build.VERSION.SDK_INT >= 34) notices.canUseFullScreenIntent() else true',
+    '"battery" -> if (Build.VERSION.SDK_INT >= 23) (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(context.packageName) else true',
+    '"silent" -> if (Build.VERSION.SDK_INT >= 23) notices.isNotificationPolicyAccessGranted else true',
+    'Settings.ACTION_APP_NOTIFICATION_SETTINGS',
+    'Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT',
+    'Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    'Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS',
+    'Settings.ACTION_APPLICATION_DETAILS_SETTINGS',
+    'PARTS.mapNotNull { p -> part(context, p)?.let { "$p=${if (it) 1 else 0}" } }.joinToString(",")',
+  ]) assert.ok(setup.includes(snippet), snippet);
+
+  const opened: string[] = [];
+  const mock: StaffAlertNative = {
+    configureServer: () => true,
+    keepPhone: () => true,
+    beatPhone: () => true,
+    setupState: () => "place=1,alerts=1,lock=0,battery=0,silent=1",
+    openSetupPart: (part) => { opened.push(part); return true; },
+  };
+  assert.equal(getSetupState(null), null);
+  assert.equal(getSetupState(mock), "place=1,alerts=1,lock=0,battery=0,silent=1");
+  assert.equal(openSetupPart("battery", null), false);
+  assert.equal(openSetupPart("battery", mock), true);
+  assert.deepEqual(opened, ["battery"]);
+  const mod = kt("GoServeStaffAlertModule.kt");
+  assert.ok(mod.includes('Function("setupState")'));
+  assert.ok(mod.includes('Function("openSetupPart")'));
 });
