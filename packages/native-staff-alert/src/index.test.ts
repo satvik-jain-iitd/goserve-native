@@ -279,3 +279,33 @@ test("staff alert buttons: reads up to 2 buttons from m, server acts broadcast, 
     `b.addAction(0, o.optString("words"), tap)`,
   ]) assert.ok(s.includes(snippet), snippet);
 });
+
+const BEAT_GAP_MS = 10 * 60_000;
+function shouldBeat(idStr: string | null | undefined, lastBeatMs: number, nowMs: number): boolean {
+  if (!idStr || !/^\d+$/.test(idStr)) return false;
+  return nowMs - lastBeatMs >= BEAT_GAP_MS;
+}
+
+test("Phone.kt ports keep() and beat() for device_beat_v1 with 10-minute cap and timestamp saved before call", () => {
+  assert.equal(shouldBeat(null, 0, BEAT_GAP_MS), false);
+  assert.equal(shouldBeat("", 0, BEAT_GAP_MS), false);
+  assert.equal(shouldBeat("abc", 0, BEAT_GAP_MS), false);
+  assert.equal(shouldBeat("42", 1000, 1000 + BEAT_GAP_MS - 1), false);
+  assert.equal(shouldBeat("42", 1000, 1000 + BEAT_GAP_MS), true);
+  assert.equal(shouldBeat("42", 0, BEAT_GAP_MS), true);
+
+  const phone = kt("Phone.kt");
+  for (const snippet of [
+    'private const val PREFS = "goserve_phone"',
+    'private const val BEAT_GAP_MS = 10 * 60_000L',
+    '.putString("id", id)',
+    '.putString("key", key)',
+    'val id = p.getString("id", null)?.toLongOrNull() ?: return',
+    'if (now - p.getLong("beat", 0) < BEAT_GAP_MS) return',
+    'p.edit().putLong("beat", now).apply()',
+    'Server.call(context, "device_beat_v1", Server.beatBody(id, p.getString("key", "")))',
+  ]) assert.ok(phone.includes(snippet), snippet);
+  const beatBody = phone.slice(phone.indexOf("fun beat("));
+  assert.ok(beatBody.indexOf('p.edit().putLong("beat", now).apply()') < beatBody.indexOf("Server.call("), "timestamp saved before call");
+  assert.ok(kt("Server.kt").includes('"""{"p_device":$device,"p_key":${q(key)}}"""'), "exact device_beat_v1 body");
+});
