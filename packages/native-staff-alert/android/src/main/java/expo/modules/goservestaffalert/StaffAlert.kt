@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class StaffAlertConfig(
@@ -30,6 +31,7 @@ object StaffAlert {
   const val SOUND = "goserve_sound_v1"
   const val QUIET = "goserve_quiet_v1"
   const val GREEN = 0xFF45654E.toInt()
+  val ACTS = setOf("ok", "ready", "coming", "on_it", "good", "not_good", "tell_open")   // what the server does for one tap; every other button opens the app
   private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
   /**
@@ -127,6 +129,30 @@ object StaffAlert {
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
     openApp(context, tag, url, 0)?.let { b.setContentIntent(it) }
     if (ring) openApp(context, tag, url, 1)?.let { b.setFullScreenIntent(it, true) }
+    try {
+      val buttons = JSONArray(d["buttons"] ?: "[]")
+      for (i in 0 until minOf(buttons.length(), 2)) {
+        val o = buttons.getJSONObject(i)
+        val act = o.optString("do")
+        val tap = if (act in ACTS) {
+          PendingIntent.getBroadcast(
+            context,
+            idOf(tag) + 10 + i,
+            Intent(context, NoticeActionReceiver::class.java)
+              .putExtra("send", send)
+              .putExtra("receipt", receipt)
+              .putExtra("do", act)
+              .putExtra("tag", tag),
+            FLAGS
+          )
+        } else {
+          openApp(context, tag, url, 10 + i)
+        }
+        if (tap != null) b.addAction(0, o.optString("words"), tap)
+      }
+    } catch (e: Exception) {
+      /* no buttons: a tap opens the app */
+    }
     try {
       nm.notify(idOf(tag), b.build())
     } catch (e: SecurityException) {

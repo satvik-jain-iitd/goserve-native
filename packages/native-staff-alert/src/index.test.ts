@@ -235,3 +235,47 @@ test("NoticeActionReceiver calls notice_act_v1 with p_send, p_receipt, p_do, sto
   assert.ok(receivers[0].includes('android:name="expo.modules.goservestaffalert.NoticeActionReceiver"'));
   assert.ok(receivers[0].includes('android:exported="false"'));
 });
+
+const SERVER_ACTS = new Set(["ok", "ready", "coming", "on_it", "good", "not_good", "tell_open"]);
+function readButtons(d: Record<string, string>) {
+  try {
+    const arr = JSON.parse(d.buttons ?? "[]");
+    if (!Array.isArray(arr)) return [];
+    return arr.slice(0, 2).map((o: { words?: string; do?: string }) => ({
+      words: o.words ?? "",
+      act: o.do ?? "",
+      kind: SERVER_ACTS.has(o.do ?? "") ? "broadcast" : "open_app",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+test("staff alert buttons: reads up to 2 buttons from m, server acts broadcast, others open app, none gives empty", () => {
+  assert.deepEqual(readButtons({}), []);
+  assert.deepEqual(readButtons({ buttons: "{bad" }), []);
+  assert.deepEqual(
+    readButtons({
+      buttons: JSON.stringify([
+        { words: "Ready", do: "ready" },
+        { words: "Open order", do: "view" },
+        { words: "Ignored third", do: "ok" },
+      ]),
+    }),
+    [
+      { words: "Ready", act: "ready", kind: "broadcast" },
+      { words: "Open order", act: "view", kind: "open_app" },
+    ]
+  );
+  const s = kt("StaffAlert.kt");
+  for (const snippet of [
+    `import org.json.JSONArray`,
+    `val ACTS = setOf("ok", "ready", "coming", "on_it", "good", "not_good", "tell_open")`,
+    `val buttons = JSONArray(d["buttons"] ?: "[]")`,
+    `for (i in 0 until minOf(buttons.length(), 2))`,
+    `if (act in ACTS)`,
+    `PendingIntent.getBroadcast(`,
+    `Intent(context, NoticeActionReceiver::class.java)`,
+    `b.addAction(0, o.optString("words"), tap)`,
+  ]) assert.ok(s.includes(snippet), snippet);
+});
