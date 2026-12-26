@@ -128,7 +128,8 @@ object StaffAlert {
       .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
       .setCategory(if (ring) NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_MESSAGE)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-    openApp(context, tag, url, 0)?.let { b.setContentIntent(it) }
+    if (ring) b.setContentIntent(RingActivity.intent(context, tag, url, d["title"], d["body"]))
+    else openApp(context, tag, url, 0)?.let { b.setContentIntent(it) }
     if (ring) b.setFullScreenIntent(RingActivity.intent(context, tag, url, d["title"], d["body"]), true)
     try {
       val buttons = JSONArray(d["buttons"] ?: "[]")
