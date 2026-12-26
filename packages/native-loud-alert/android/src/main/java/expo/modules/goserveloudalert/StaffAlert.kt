@@ -111,5 +111,6 @@ object StaffAlert {
     } catch (e: SecurityException) {
       /* alerts are off for this app */
     }
+    if (ring) RingService.start(context, tag)
   }
 }

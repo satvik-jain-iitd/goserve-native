@@ -367,3 +367,29 @@ test("StaffAlert.kt read() and KitchenPushService.kt match GoServe build/locked-
   assert.ok(p.includes("StaffAlert.read(remoteMessage.data)"));
   assert.ok(p.includes("StaffAlert.show(this, staff); return"));
 });
+
+test("RingService.kt rings on the alarm line as a mediaPlayback foreground service and stops after 60 s", () => {
+  const r = kt("RingService.kt");
+  for (const snippet of [
+    `const val STOP = "in.goserve.RING_STOP"`,
+    `const val FOREGROUND_ID = 4810`,
+    `const val RING_MS = 60_000L`,
+    `ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK`,
+    `AudioAttributes.USAGE_ALARM`,
+    `clock.postDelayed({ quiet() }, RING_MS)`,
+    `if (tag == null || tag == ringing) quiet()`,
+    `stopForeground(STOP_FOREGROUND_REMOVE)`,
+    `stopSelf()`,
+    `startForegroundService(i)`,
+  ]) assert.ok(r.includes(snippet), snippet);
+  assert.ok(kt("StaffAlert.kt").includes("if (ring) RingService.start(context, tag)"));
+  const xml = fromRoot(`${LOUD}/src/main/AndroidManifest.xml`);
+  for (const perm of [
+    "android.permission.USE_FULL_SCREEN_INTENT",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.WAKE_LOCK",
+  ]) assert.ok(xml.includes(`<uses-permission android:name="${perm}" />`), perm);
+  assert.ok(xml.includes('android:name="expo.modules.goserveloudalert.RingService"'));
+  assert.ok(xml.includes('android:foregroundServiceType="mediaPlayback"'));
+});
