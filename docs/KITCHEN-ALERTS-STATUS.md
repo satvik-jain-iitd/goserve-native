@@ -4,6 +4,7 @@
 - 20 SQL files applied, no drift. 15 server functions deployed. The old my_order_rating_v2(uuid) was dropped.
 
 ## Done, checked on emulator goserve_play34 (Android 14)
+- A real cash order rang the kitchen (sent and heard), was accepted and reached delivered.
 - The app saves the phone; a test ring arrives.
 - Ring screen over a PIN lock; Open unlocks into the app; sound stops.
 - Unlocked: a tap on the notification opens Open/Stop; Stop ends the sound.
@@ -11,7 +12,6 @@
 
 ## Not checked
 - A real phone: battery saver, auto-start, silent mode.
-- A real order ringing (only the test ring was used).
 
 ## Open items
 - Consent read: fixed on dev by 20261229100000_consent_own_read.sql (GoServe branch fix/consent-read, commit a89afa93). NOT pushed: the pre-push hook fails (disable-comments, design-tokens, tdd, secrets). Not checked in the customer or rider app. Production needs it with the order_words file.
