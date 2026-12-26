@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSessionIn, useServer, type KeyValue } from "./live";
-import { registerDevice } from "./livePush";
+import { forgetDevice, registerDevice } from "./livePush";
 
 const mem = (): KeyValue => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } }; };
 useServer("https://tmxyiz-test.example", "anon"); keepSessionIn(mem());
@@ -55,4 +55,33 @@ test("device_save_v1: calls kept(id, key) only when answer is ok with both id an
   nextAnswer = { body: { message: "down" }, status: 500 };
   assert.equal(await registerDevice(phone, "kitchen", (id, key) => got.push([id, key])), false);
   assert.deepEqual(got, [[7, "k-7"]]);
+});
+
+test("device_forget_v1: sends p_address and p_app (default customer), skips empty token, fails on error/refusal/timeout", async () => {
+  sent.length = 0;
+  assert.equal(await forgetDevice(null), true);
+  assert.equal(sent.length, 0);
+
+  nextAnswer = { body: { ok: true, left: 0 } };
+  assert.equal(await forgetDevice("tok-1"), true);
+  assert.equal(await forgetDevice("tok-1", 2000, "kitchen"), true);
+  assert.equal(await forgetDevice("tok-1", 2000, "rider"), true);
+  assert.deepEqual(sent, [
+    ["https://tmxyiz-test.example/rest/v1/rpc/device_forget_v1", '{"p_address":"tok-1","p_app":"customer"}'],
+    ["https://tmxyiz-test.example/rest/v1/rpc/device_forget_v1", '{"p_address":"tok-1","p_app":"kitchen"}'],
+    ["https://tmxyiz-test.example/rest/v1/rpc/device_forget_v1", '{"p_address":"tok-1","p_app":"rider"}'],
+  ]);
+
+  nextAnswer = { body: { ok: false } };
+  assert.equal(await forgetDevice("tok-1", 2000, "kitchen"), false);
+  nextAnswer = { body: { message: "down" }, status: 500 };
+  assert.equal(await forgetDevice("tok-1", 2000, "kitchen"), false);
+
+  const prev = globalThis.fetch;
+  globalThis.fetch = (() => new Promise(() => {})) as unknown as typeof fetch;
+  try {
+    assert.equal(await forgetDevice("tok-1", 20, "rider"), false);
+  } finally {
+    globalThis.fetch = prev;
+  }
 });

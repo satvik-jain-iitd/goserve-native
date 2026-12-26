@@ -26,8 +26,11 @@ export async function registerDevice(
   }
 }
 /** True when this phone's row is gone (or it never had a token). Never throws; gives up after `wait` ms. */
-export async function forgetDevice(token: string | null, wait = 2000): Promise<boolean> {
+export async function forgetDevice(token: string | null, wait = 2000, app: PushApp = "customer"): Promise<boolean> {
   if (!token) return true;
-  const forget = async () => { const { data, error } = await getClient().rpc("push_device_forget_mine_v2", { p_token: token }); return !error && (data as { ok?: boolean } | null)?.ok === true; };
+  const forget = async () => {
+    const { data, error } = await getClient().rpc("device_forget_v1", { p_address: token, p_app: app });
+    return !error && (data as Answer)?.ok === true;
+  };
   try { return await Promise.race([forget(), new Promise<boolean>((r) => setTimeout(() => r(false), wait))]); } catch { return false; }
 }
