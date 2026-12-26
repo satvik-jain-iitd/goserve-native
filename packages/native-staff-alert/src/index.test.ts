@@ -383,3 +383,17 @@ test("StaffSetup.kt matches source part names, API checks, autostart makers, and
   assert.ok(mod.includes('Function("setupState")'));
   assert.ok(mod.includes('Function("openSetupPart")'));
 });
+
+test("shared manifest has exactly the expected source permissions for RingService and setup checks", () => {
+  const xml = fromRoot(`${STAFF}/src/main/AndroidManifest.xml`);
+  const perms = [...xml.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/g)].map((m) => m[1]).sort();
+  assert.deepEqual(perms, [
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+    "android.permission.USE_FULL_SCREEN_INTENT",
+    "android.permission.VIBRATE",
+    "android.permission.WAKE_LOCK",
+  ]);
+});
