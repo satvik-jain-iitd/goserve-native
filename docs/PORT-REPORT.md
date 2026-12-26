@@ -20,15 +20,20 @@ Branch: `native/port-locked-design` (from `build/locked-design` at `2b8d59a`)
 - Tests: `native-staff-alert` 11/11 (was 9), `native-loud-alert` 26/26 (was 26), `native-rider-location` 35/35 (was 35), `nativeLinks` 8/8, root `npm test` 3227/3235 (8 pre-existing unrelated failures in `apps/customer` & `packages/shared-utils/src/formatting.test.ts`), `npm run typecheck` 0 errors across all 12 workspaces.
 - Kitchen — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon)
 - Rider — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon)
+- `370fdf7` — `docs(port): compare live order card and list failing tests` — Appended source-vs-target comparison table for `packages/native-order-card` and the 8 pre-existing failing root tests table to `docs/PORT-INVENTORY.md`.
+- `6989ebf` — `feat(card): drop older order steps using goserve_card_steps` — Added `OrderStage.order(status)` (0..6, `-1` unknown), `known()` delegating to `order(status) >= 0`, and `isOld(lastDrawn, status)`. Added `OrderCard.isOld(context, orderId, status)` and `goserve_card_steps` persistence (cap 50, cleared when `drawn.all.size > 50`, stored after `nm.notify`), preserving `keepDoor()`. `OrderPushService.onMessageReceived` drops older steps as handled without calling `super.onMessageReceived`.
+- `d216b45` — `feat(card): read push call field and use OrderStage.callWord` — Added `OrderStage.callWord(call, status, phone)`, added `val call: String? = null` as 10th `Card` field, updated `OrderCard.show` to call `OrderStage.callWord(c.call, c.status, phone)` while keeping the JS bridge `supportPhone` fallback, and passed `s("call")` from `OrderPushService.cardOf`. Updated `FND-0173` arg count assertion from 9 to 10 (still checks `args[5]` is `s("pin")`, now also checks `args[9]` is `s("call")`).
+- Tests: `packages/native-order-card/src/push.test.ts` 10/10 pass (was 7/7); root `npm test` 3230/3238 pass (exact same 8 pre-existing failures); `npm run typecheck` 0 errors across all 12 workspaces.
+- Customer — Kotlin compiled: YES (command: ./gradlew :app:compileDebugKotlin --no-daemon) — Gradle 9.4.1 local zip, JDK 17, `BUILD SUCCESSFUL in 2m 35s` (172 actionable tasks: 144 executed, 28 up-to-date).
 
 ## Not done, and why
 - **Rider's place (`RiderLocationService`, `RiderPing`)**: already DONE; left completely untouched.
-- **Customer's live order card and `device_beat_v1` (`Phone.beat`)**: not started yet (out of scope for this task).
+- **Customer's live order card — remaining intentional diffs (Option A scope)**: `alertsAgain()`/`setOnlyAlertOnce`, extras tap intent (not URI), single channel (no `twa_notification_channel`), missing-status handling (`""` -> Expo), `clear()`, collapsed view, XML/icons/colours/words, `onNewToken` override, and `device_beat_v1` (`Phone.beat`).
 - **Pre-existing root `npm test` failures (8/3235, untouched)**: `WelcomeScreen.test.tsx` (2), `AlertsAskScreen.test.tsx` (2), `AreaScreen.test.tsx` (1), `DeliverToScreen.test.tsx` (1), `NoKitchen.test.tsx` (1), `packages/shared-utils/src/formatting.test.ts` (1 — rupee signs in `apps/customer/src/lib/founderLetter.ts` & test).
 - **iPhone native code (Swift)**: never touched per `NATIVE-PROMPT.md`. On iOS, equivalent closed-app critical/time-sensitive ringing and `notice_heard_v1` handling need a Notification Service Extension / APNs `interruption-level: time-sensitive` or `critical`.
 
 ## Questions for the owner
-1. Ready to move on to the next Kotlin part (customer's live order card) whenever you say so.
+1. Ready for the next Kotlin part (`LocationAsk` / `PendingAsk` / `device_beat_v1`) or whichever item you pick next.
 
 ## Things I saw that look wrong but did not touch
 - `packages/native-loud-alert/src/index.test.ts` (`P1-22`) parses `<service>` tags with a regex that matches from the first `<service` opening tag to the next `</service>`, so any new `<service>` in `AndroidManifest.xml` must sit after `KitchenPushService`. I kept the test untouched and placed `RingService` after `KitchenPushService`.
