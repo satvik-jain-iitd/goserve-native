@@ -8,6 +8,9 @@ import expo.modules.notifications.service.ExpoFirebaseMessagingService
 
 class KitchenPushService : ExpoFirebaseMessagingService() {
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    // New alert format (field "m", GoServe build/locked-design StaffAlert.read) takes priority; flat "kind" stays supported.
+    val staff = StaffAlert.read(remoteMessage.data)
+    if (staff != null) { StaffAlert.show(this, staff); return }
     if (!KitchenAlert.show(this, remoteMessage.data)) super.onMessageReceived(remoteMessage)
   }
 }

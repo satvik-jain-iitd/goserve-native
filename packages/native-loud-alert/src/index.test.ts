@@ -273,3 +273,97 @@ test("L5: the kitchen card's bigDigits takes the first run of digits anywhere, d
   for (const i of ["import android.text.SpannableString", "import android.text.style.RelativeSizeSpan"]) assert.ok(lines.includes(i), i);
   assert.equal(k.split("bigDigits(big)").length - 1, 1, "the card's big fact goes through the helper");
 });
+
+// Port of GoServe build/locked-design StaffAlert.kt: read() parses JSON text field "m" into plain string fields.
+function readStaffAlert(data: Record<string, string>): Record<string, string> | null {
+  const m = data.m;
+  if (!m) return null;
+  try {
+    const o = JSON.parse(m) as Record<string, unknown>;
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    if (!Object.prototype.hasOwnProperty.call(o, "level") || !Object.prototype.hasOwnProperty.call(o, "receipt")) return null;
+    const out: Record<string, string> = { ...data };
+    for (const [k, v] of Object.entries(o)) {
+      if (v !== null && v !== undefined) out[k] = typeof v === "string" ? v : JSON.stringify(v);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+const isStopAlert = (d: Record<string, string>) => d.stop === "true" || d.stop === "1";
+const shouldRingAlert = (d: Record<string, string>) => d.level === "ring" && !isStopAlert(d);
+const isQuietAlert = (d: Record<string, string>) => d.level === "silent" || isStopAlert(d);
+function routeKitchenPush(data: Record<string, string>): "staff" | "legacy_kitchen" | "none" {
+  if (readStaffAlert(data) !== null) return "staff";
+  if (data.kind === "kitchen_alert") return "legacy_kitchen";
+  return "none";
+}
+
+test("staff alert read(): parses field m with all alert keys and merges over flat push data", () => {
+  const m = JSON.stringify({
+    title: "New order",
+    body: "2x Veg Thali",
+    level: "ring",
+    tag: "order:42",
+    send: 101,
+    receipt: "rcpt-abc",
+    buttons: [{ words: "Accept", do: "ok" }],
+    url: "/kitchen?order=42",
+    stop: false,
+  });
+  const parsed = readStaffAlert({ m, extra: "keep" });
+  assert.ok(parsed);
+  assert.equal(parsed.title, "New order");
+  assert.equal(parsed.body, "2x Veg Thali");
+  assert.equal(parsed.level, "ring");
+  assert.equal(parsed.tag, "order:42");
+  assert.equal(parsed.send, "101");
+  assert.equal(parsed.receipt, "rcpt-abc");
+  assert.equal(parsed.buttons, '[{"words":"Accept","do":"ok"}]');
+  assert.equal(parsed.url, "/kitchen?order=42");
+  assert.equal(parsed.stop, "false");
+  assert.equal(parsed.extra, "keep");
+});
+
+test("staff alert read(): rejects missing m, bad JSON, or missing level/receipt", () => {
+  assert.equal(readStaffAlert({}), null);
+  assert.equal(readStaffAlert({ m: "{bad" }), null);
+  assert.equal(readStaffAlert({ m: JSON.stringify({ level: "ring" }) }), null);
+  assert.equal(readStaffAlert({ m: JSON.stringify({ receipt: "r1" }) }), null);
+});
+
+test("staff alert routing: m takes priority, old flat kind still works, neither does nothing", () => {
+  assert.equal(routeKitchenPush({ m: JSON.stringify({ level: "ring", receipt: "r1" }) }), "staff");
+  assert.equal(routeKitchenPush({ kind: "kitchen_alert", order_id: "o1" }), "legacy_kitchen");
+  assert.equal(routeKitchenPush({ title: "Hello" }), "none");
+  assert.equal(routeKitchenPush({}), "none");
+});
+
+test("staff alert levels: only ring (without stop) rings; silent and stop are quiet", () => {
+  assert.equal(shouldRingAlert({ level: "ring", receipt: "r1" }), true);
+  assert.equal(shouldRingAlert({ level: "sound", receipt: "r1" }), false);
+  assert.equal(shouldRingAlert({ level: "silent", receipt: "r1" }), false);
+  assert.equal(shouldRingAlert({ level: "ring", receipt: "r1", stop: "true" }), false);
+  assert.equal(isQuietAlert({ level: "silent", receipt: "r1" }), true);
+  assert.equal(isQuietAlert({ level: "ring", receipt: "r1", stop: "1" }), true);
+  assert.equal(isQuietAlert({ level: "sound", receipt: "r1" }), false);
+});
+
+test("StaffAlert.kt read() and KitchenPushService.kt match GoServe build/locked-design contract", () => {
+  const s = kt("StaffAlert.kt");
+  for (const snippet of [
+    `const val RING = "goserve_ring_v1"`,
+    `const val SOUND = "goserve_sound_v1"`,
+    `const val QUIET = "goserve_quiet_v1"`,
+    `val m = data["m"] ?: return null`,
+    `if (!o.has("level") || !o.has("receipt")) return null`,
+    `for (k in o.keys()) if (!o.isNull(k)) out[k] = o.get(k).toString()`,
+    `fun isStop(d: Map<String, String>): Boolean = d["stop"] == "true" || d["stop"] == "1"`,
+    `fun shouldRing(d: Map<String, String>): Boolean = d["level"] == "ring" && !isStop(d)`,
+    `setFullScreenIntent`,
+  ]) assert.ok(s.includes(snippet), snippet);
+  const p = kt("KitchenPushService.kt");
+  assert.ok(p.includes("StaffAlert.read(remoteMessage.data)"));
+  assert.ok(p.includes("StaffAlert.show(this, staff); return"));
+});
