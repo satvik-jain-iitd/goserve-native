@@ -1,11 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- web ringOnce: navigator.vibrate([300, 150, 300]) with each ring -->
   <uses-permission android:name="android.permission.VIBRATE" />
-  <!-- GoServe build/locked-design RingService: alarm-line foreground bell over lock screen -->
-  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-  <uses-permission android:name="android.permission.WAKE_LOCK" />
   <application>
     <!-- P1-22: with the app closed, the kitchen push becomes the ringing card (KitchenPushService). Firebase gives a push to
          one service only, the one with the highest priority: Expo's own has -1, so this one (0) gets it, and hands Expo
@@ -17,9 +12,5 @@
         <action android:name="com.google.firebase.MESSAGING_EVENT" />
       </intent-filter>
     </service>
-    <service
-      android:name="expo.modules.goserveloudalert.RingService"
-      android:exported="false"
-      android:foregroundServiceType="mediaPlayback" />
   </application>
 </manifest>

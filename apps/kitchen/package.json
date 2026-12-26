@@ -15,6 +15,7 @@
     "@goserve/domain-models": "*",
     "@goserve/native-google": "*",
     "@goserve/native-loud-alert": "*",
+    "@goserve/native-staff-alert": "*",
     "@goserve/shared-utils": "*",
     "@goserve/ui-components": "*",
     "@goserve/validation": "*",

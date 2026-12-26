@@ -15,6 +15,8 @@ android {
 
 dependencies {
   implementation 'androidx.core:core-ktx:1.13.1'
+  // Shared staff alert helper (StaffAlert, RingService, Server); contains no FirebaseMessagingService.
+  implementation project(':goserve-native-staff-alert')
   // P1-22: the push service (KitchenPushService), copied unchanged from native-order-card: Firebase's messaging at the
   // version expo-notifications uses, and Expo's own service, which it extends.
   implementation 'com.google.firebase:firebase-messaging:25.0.1'

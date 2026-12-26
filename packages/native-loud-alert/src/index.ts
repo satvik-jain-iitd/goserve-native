@@ -4,7 +4,7 @@
 import { Platform } from "react-native";
 
 export const RING_EVERY_MS = 4000;   // web RING_EVERY_MS
-type Native = { start(everyMs: number): boolean; stop(): void; once(): boolean; configureServer?(url: string, anon: string): boolean };
+type Native = { start(everyMs: number): boolean; stop(): void; once(): boolean };
 const native: Native | null = Platform.OS === "android" || Platform.OS === "ios"
   ? (require("expo-modules-core") as typeof import("expo-modules-core")).requireOptionalNativeModule<Native>("GoServeLoudAlert")
   : null;
@@ -18,10 +18,6 @@ export function startRing(everyMs: number = RING_EVERY_MS, n: Native | null = na
   return () => { try { n.stop(); } catch { /* already quiet */ } };
 }
 
-/** Save public server URL and anon key so background alerts can call notice_heard_v1. */
-export function configureAlertServer(url: string, anon: string, n: Native | null = native): boolean {
-  if (!n?.configureServer) return false;
-  try { return n.configureServer(url, anon) === true; } catch { return false; }
-}
+export { configureAlertServer } from "@goserve/native-staff-alert";
 
 export type { Native as RingNative };
