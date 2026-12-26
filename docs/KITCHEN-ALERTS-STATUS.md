@@ -1,0 +1,22 @@
+# Kitchen alerts: status, 27 Dec 2026 (branch native/port-locked-design, code at 7f48c4b)
+
+## Done, on the dev (test) server
+- 20 SQL files applied, no drift. 15 server functions deployed. The old my_order_rating_v2(uuid) was dropped.
+
+## Done, checked on emulator goserve_play34 (Android 14)
+- The app saves the phone; a test ring arrives.
+- Ring screen over a PIN lock; Open unlocks into the app; sound stops.
+- Unlocked: a tap on the notification opens Open/Stop; Stop ends the sound.
+- Set up this phone screen: the permissions can be given from the app.
+
+## Not checked
+- A real phone: battery saver, auto-start, silent mode.
+- A real order ringing (only the test ring was used).
+
+## Open items
+- Native customer and rider apps: reading consent choices likely breaks after 20261226100000_order_words.sql. Check and fix.
+- Old saved phones are copied into the kitchen app's rows; a rider app on the same account may get kitchen rings. Not confirmed.
+- Set up this phone screen has no Night theme.
+- 8 old test failures.
+- Owner decision: rider app swiped away, and the 403 case.
+- Customer and rider APKs not built from this branch.
