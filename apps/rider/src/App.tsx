@@ -5,7 +5,7 @@ import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkSt
 import { apiClient, liveBrain, liveCodes, liveStaff } from "@goserve/api-client";
 import type { ConsentLine } from "@goserve/brain";
 import { Palette } from "@goserve/design-system";
-import { configureAlertServer } from "@goserve/native-staff-alert";
+import { beatPhone, configureAlertServer } from "@goserve/native-staff-alert";
 import { RiderGate } from "./screens/RiderGate";
 import { RIDER_PARITY } from "./parity";
 import { RiderScreen } from "./screens/RiderScreen";
@@ -51,11 +51,23 @@ export function wireAlertServer(
   return configure(url, anon);
 }
 
+/** Configure background alerts and send one device_beat_v1 at app start when server config is present. */
+export function startAlerts(
+  url: string = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
+  anon: string = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  configure: (u: string, k: string) => boolean = configureAlertServer,
+  beat: () => boolean = beatPhone
+): boolean {
+  const wired = wireAlertServer(url, anon, configure);
+  if (wired) beat();
+  return wired;
+}
+
 export const App: React.FC = () => {
   // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
   React.useState(() => apiClient.useStore(appStore()));
   // Let background alerts report notice_heard_v1 using the same public server env vars as packages/api-client/src/live.ts.
-  React.useEffect(() => { wireAlertServer(); }, []);
+  React.useEffect(() => { startAlerts(); }, []);
   // Live builds read the admin's code switch (web useCodeSwitch: at start and when the app comes back to the front); any failed read is off.
   const [codeOn, setCodeOn] = React.useState(codesOn);
   React.useEffect(() => {

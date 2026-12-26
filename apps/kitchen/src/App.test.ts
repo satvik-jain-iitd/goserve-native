@@ -1,7 +1,7 @@
 import "../../../test-setup";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { wireAlertServer } from "./App";
+import { startAlerts, wireAlertServer } from "./App";
 
 test("wireAlertServer: calls configureAlertServer only when both url and anon key are present", () => {
   const calls: Array<[string, string]> = [];
@@ -14,4 +14,16 @@ test("wireAlertServer: calls configureAlertServer only when both url and anon ke
 
   assert.equal(wireAlertServer("https://example.supabase.co", "public-anon-placeholder", rec), true);
   assert.deepEqual(calls, [["https://example.supabase.co", "public-anon-placeholder"]]);
+});
+
+test("startAlerts: calls beatPhone once after configureAlertServer succeeds, skips when unconfigured", () => {
+  const order: string[] = [];
+  const cfg = () => { order.push("configure"); return true; };
+  const beat = () => { order.push("beat"); return true; };
+
+  assert.equal(startAlerts("", "", cfg, beat), false);
+  assert.deepEqual(order, []);
+
+  assert.equal(startAlerts("https://example.supabase.co", "public-anon-placeholder", cfg, beat), true);
+  assert.deepEqual(order, ["configure", "beat"]);
 });
