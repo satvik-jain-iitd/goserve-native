@@ -7,5 +7,11 @@ public class GoServeStaffAlertModule: Module {
     Function("configureServer") { (_ url: String, _ anon: String) -> Bool in
       return false
     }
+    Function("keepPhone") { (_ id: String, _ key: String) -> Bool in
+      return false
+    }
+    Function("beatPhone") { () -> Bool in
+      return false
+    }
   }
 }

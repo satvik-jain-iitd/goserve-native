@@ -13,5 +13,17 @@ class GoServeStaffAlertModule : Module() {
       Server.configure(context, url, anon)
       true
     }
+
+    Function("keepPhone") { id: String, key: String ->
+      val context = appContext.reactContext ?: return@Function false
+      Phone.keep(context, id, key)
+      true
+    }
+
+    Function("beatPhone") {
+      val context = appContext.reactContext ?: return@Function false
+      Phone.beat(context)
+      true
+    }
   }
 }
