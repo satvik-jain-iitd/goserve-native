@@ -4,6 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { InkBlurRoot, InkMotionProvider, InkParityLinks, InkParityScreens, InkStatusBar, InkThemeProvider, PARITY_STILL, appStore } from "@goserve/ui-components";
 import { apiClient, liveCodes, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
+import { configureAlertServer } from "@goserve/native-loud-alert";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
@@ -54,9 +55,21 @@ const LiveKitchen: React.FC<KitchenScreenProps & { gate: KitchenGateState }> = (
   );
 };
 
+/** Pass the app's public server address and anon key to background alerts; skip when either is empty. */
+export function wireAlertServer(
+  url: string = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
+  anon: string = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  configure: (u: string, k: string) => boolean = configureAlertServer
+): boolean {
+  if (!url || !anon) return false;
+  return configure(url, anon);
+}
+
 export const App: React.FC = () => {
   // Live builds keep the sign-in in the app's saved values (the test server); picture builds draw the sample data.
   React.useState(() => apiClient.useStore(appStore()));
+  // Let background alerts report notice_heard_v1 using the same public server env vars as packages/api-client/src/live.ts.
+  React.useEffect(() => { wireAlertServer(); }, []);
   // Live builds read the admin's code switch (web useCodeSwitch: at start and when the app comes back to the front); any failed read is off.
   const [codeOn, setCodeOn] = React.useState(codesOn);
   // Order alerts (web story 554): the phone's own permission; in live builds the device token goes to the server.
