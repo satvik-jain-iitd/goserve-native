@@ -95,3 +95,40 @@ test("P1-18: keepDoor keeps At your door over a later out_for_delivery, and the 
   assert.ok(body.indexOf("val before") < body.indexOf("val c = given.copy"), "before is read first");
   assert.ok(body.indexOf("val c = given.copy") < body.indexOf("val delivered"), "everything after uses the kept status");
 });
+
+test("order stage: order() matches source and isOld drops older steps while allowing the same step", () => {
+  const stage = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderStage.kt`);
+  assert.ok(stage.includes("fun known(status: String?): Boolean = order(status) >= 0"), "known delegates to order");
+  for (const line of [
+    '"placed" -> 0',
+    '"accepted" -> 1',
+    '"preparing" -> 2',
+    '"ready" -> 3',
+    '"out_for_delivery" -> 4',
+    '"arriving" -> 5',
+    '"delivered", "cancelled" -> 6',
+    "else -> -1",
+  ]) {
+    assert.ok(stage.includes(line), `missing order() case: ${line}`);
+  }
+  assert.ok(
+    stage.includes("fun isOld(lastDrawn: Int, status: String?): Boolean = known(status) && order(status) < lastDrawn"),
+    "isOld uses strict < so the same step is allowed"
+  );
+});
+
+test("order card: goserve_card_steps drops older steps, persists after notify, clears above 50, and push handles dropped steps", () => {
+  const card = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderCard.kt`);
+  const push = read(`${MINE}/src/main/java/expo/modules/goserveordercard/OrderPushService.kt`);
+  assert.ok(card.includes('private const val STEPS_PREF = "goserve_card_steps"'), "exact SharedPreferences name");
+  assert.ok(card.includes("private const val MAX_STEPS = 50"), "cap is 50");
+  assert.ok(card.includes("if (OrderStage.isOld(drawn.getInt(given.orderId, -1), given.status)) return false"), "older step not drawn");
+  const showBody = card.slice(card.indexOf("fun show("));
+  const notifyAt = showBody.indexOf("nm.notify(id, b.build())");
+  const storeAt = showBody.indexOf("e.putInt(c.orderId, OrderStage.order(c.status)).apply()");
+  const clearAt = showBody.indexOf("if (drawn.all.size > MAX_STEPS) e.clear()");
+  assert.ok(notifyAt > 0 && clearAt > notifyAt && storeAt > clearAt, "clear above 50 and store after notify");
+  assert.ok(push.includes("if (OrderCard.isOld(this, card.orderId, card.status)) return"), "dropped step is handled, not forwarded to Expo");
+  const onMsg = push.slice(push.indexOf("override fun onMessageReceived("));
+  assert.ok(onMsg.indexOf("OrderCard.isOld(") < onMsg.indexOf("super.onMessageReceived("), "isOld checked before Expo fallback");
+});

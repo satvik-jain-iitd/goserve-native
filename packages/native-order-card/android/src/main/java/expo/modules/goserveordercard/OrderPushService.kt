@@ -10,7 +10,9 @@ import kotlin.math.ceil
 
 class OrderPushService : ExpoFirebaseMessagingService() {
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
-    if (!OrderCard.show(this, cardOf(remoteMessage.data))) super.onMessageReceived(remoteMessage)
+    val card = cardOf(remoteMessage.data)
+    if (OrderCard.isOld(this, card.orderId, card.status)) return
+    if (!OrderCard.show(this, card)) super.onMessageReceived(remoteMessage)
   }
 
   companion object {

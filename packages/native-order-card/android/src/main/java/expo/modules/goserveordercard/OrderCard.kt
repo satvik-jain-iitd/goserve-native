@@ -27,6 +27,8 @@ object OrderCard {
   private const val SUMMARY_ID = 4820
   private const val GROUP = "goserve_orders"
   private const val EXTRA_STATUS = "gs_status"   // P1-17: the status this card shows, read back to know a new step
+  private const val STEPS_PREF = "goserve_card_steps"
+  private const val MAX_STEPS = 50
   private const val CARD_TIMEOUT_MS = 8L * 60 * 60 * 1000
   private const val GREEN = 0xFF45654E.toInt()
   private const val SEG_OFF = 0xFFC9D3C5.toInt()
@@ -60,9 +62,15 @@ object OrderCard {
     return PendingIntent.getActivity(context, code, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
-  /** False when it was not drawn (a status this app does not know keeps the last card; no permission). */
+  /** True when the new step is older than the last drawn step for this order (source: goserve_card_steps). */
+  fun isOld(context: Context, orderId: String, status: String?): Boolean =
+    OrderStage.isOld(context.getSharedPreferences(STEPS_PREF, Context.MODE_PRIVATE).getInt(orderId, -1), status)
+
+  /** False when it was not drawn (a status this app does not know keeps the last card; an older step is dropped; no permission). */
   fun show(context: Context, given: Card): Boolean {
     if (!OrderStage.known(given.status)) return false
+    val drawn = context.getSharedPreferences(STEPS_PREF, Context.MODE_PRIVATE)
+    if (OrderStage.isOld(drawn.getInt(given.orderId, -1), given.status)) return false
     channel(context)
     val id = idFor(given.orderId)
     val before = context.getSystemService(NotificationManager::class.java)?.activeNotifications
@@ -133,6 +141,9 @@ object OrderCard {
     return try {
       val nm = NotificationManagerCompat.from(context)
       nm.notify(id, b.build())
+      val e = drawn.edit()
+      if (drawn.all.size > MAX_STEPS) e.clear()
+      e.putInt(c.orderId, OrderStage.order(c.status)).apply()
       summary(context, nm)
       true
     } catch (e: SecurityException) {
