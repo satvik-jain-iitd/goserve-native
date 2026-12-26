@@ -1,7 +1,7 @@
 // Port of GoServe ops/android/customer/app/src/main/java/in/goserve/customer/Server.kt (build/locked-design).
 // Calls one RPC rule of the server with the app closed (e.g. notice_heard_v1). Reads the public server URL and public
 // anon key saved via configure() (from the app's .env at runtime); returns 0 when unconfigured or offline.
-package expo.modules.goserveloudalert
+package expo.modules.goservestaffalert
 
 import android.content.Context
 import org.json.JSONObject

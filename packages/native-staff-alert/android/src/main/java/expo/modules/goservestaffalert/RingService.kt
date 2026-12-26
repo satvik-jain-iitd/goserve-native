@@ -2,7 +2,7 @@
 // The bell of a new order (CR-0175, 011). It sounds on the phone's alarm line, so a silent phone rings too, and keeps on
 // until it is answered or 60 seconds have passed (the server then sends the next ring). One bell at a time; the last tag
 // that asked owns it.
-package expo.modules.goserveloudalert
+package expo.modules.goservestaffalert
 
 import android.app.Service
 import android.content.Context
@@ -33,10 +33,12 @@ class RingService : Service() {
       return START_NOT_STICKY
     }
     ringing = intent?.getStringExtra("tag")
+    val iconRes = intent?.getIntExtra(EXTRA_ICON, 0)?.takeIf { it != 0 } ?: applicationInfo.icon
+    val soundRes = intent?.getIntExtra(EXTRA_SOUND, 0) ?: 0
     StaffAlert.channels(this)
     val appName = applicationInfo.loadLabel(packageManager)
     val card = NotificationCompat.Builder(this, StaffAlert.QUIET)
-      .setSmallIcon(R.drawable.goserve_kitchen_sign)
+      .setSmallIcon(iconRes)
       .setContentTitle(appName)
       .setContentText("Ringing")
       .setOngoing(true)
@@ -55,8 +57,9 @@ class RingService : Service() {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
         )
-        val ownSound = Uri.parse("android.resource://$packageName/raw/${resources.getResourceEntryName(R.raw.goserve_kitchen_ring)}")
         try {
+          if (soundRes == 0) error("no custom sound")
+          val ownSound = Uri.parse("android.resource://$packageName/raw/${resources.getResourceEntryName(soundRes)}")
           setDataSource(this@RingService, ownSound)
         } catch (e: Exception) {
           setDataSource(
@@ -100,11 +103,16 @@ class RingService : Service() {
     const val STOP = "in.goserve.RING_STOP"
     const val FOREGROUND_ID = 4810
     const val RING_MS = 60_000L
+    const val EXTRA_ICON = "icon_res"
+    const val EXTRA_SOUND = "sound_res"
     private val WAVEFORM = longArrayOf(0, 400, 150, 400, 150, 800, 1000)
     @Volatile private var ringing: String? = null
 
-    @JvmStatic fun start(context: Context, tag: String) {
-      val i = Intent(context, RingService::class.java).putExtra("tag", tag)
+    @JvmStatic fun start(context: Context, tag: String, iconRes: Int = 0, soundRes: Int = 0) {
+      val i = Intent(context, RingService::class.java)
+        .putExtra("tag", tag)
+        .putExtra(EXTRA_ICON, iconRes)
+        .putExtra(EXTRA_SOUND, soundRes)
       try {
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
       } catch (e: Exception) {

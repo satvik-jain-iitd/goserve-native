@@ -1,7 +1,7 @@
 // Port of GoServe ops/android/customer/app/src/main/java/in/goserve/customer/StaffAlert.kt (build/locked-design).
 // Reads the new alert JSON carried in push data field "m" (supabase/functions/_shared/fcm.ts, noticeData) and posts it
 // to the matching notification channel. Old flat "kind" messages stay handled by KitchenAlert.kt.
-package expo.modules.goserveloudalert
+package expo.modules.goservestaffalert
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +15,15 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import org.json.JSONObject
+
+data class StaffAlertConfig(
+  val iconRes: Int,
+  val soundRes: Int,
+  val color: Int = StaffAlert.GREEN,
+  val ringChannelName: String = "New orders and deliveries",
+  val soundChannelName: String = "Alerts",
+  val quietChannelName: String = "Quiet news",
+)
 
 object StaffAlert {
   const val RING = "goserve_ring_v1"
@@ -49,18 +58,23 @@ object StaffAlert {
 
   fun idOf(tag: String): Int = 6000 + (tag.hashCode() and 0xFFFF)
 
-  @JvmStatic fun channels(context: Context) {
+  @JvmStatic fun channels(
+    context: Context,
+    ringChannelName: String = "New orders and deliveries",
+    soundChannelName: String = "Alerts",
+    quietChannelName: String = "Quiet news",
+  ) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val m = context.getSystemService(NotificationManager::class.java) ?: return
     // The ring's own sound comes from RingService (the alarm line of the phone, so it sounds on silent too); its channel only lights the screen.
-    m.createNotificationChannel(NotificationChannel(RING, "New orders and deliveries", NotificationManager.IMPORTANCE_HIGH).apply {
+    m.createNotificationChannel(NotificationChannel(RING, ringChannelName, NotificationManager.IMPORTANCE_HIGH).apply {
       description = "Rings until you answer"
       setSound(null, null)
       enableVibration(false)
       lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
       setBypassDnd(true)
     })
-    m.createNotificationChannel(NotificationChannel(SOUND, "Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+    m.createNotificationChannel(NotificationChannel(SOUND, soundChannelName, NotificationManager.IMPORTANCE_HIGH).apply {
       setSound(
         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
@@ -68,7 +82,7 @@ object StaffAlert {
       enableVibration(true)
       lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
     })
-    m.createNotificationChannel(NotificationChannel(QUIET, "Quiet news", NotificationManager.IMPORTANCE_LOW))
+    m.createNotificationChannel(NotificationChannel(QUIET, quietChannelName, NotificationManager.IMPORTANCE_LOW))
   }
 
   private fun openApp(context: Context, tag: String, url: String?, code: Int): PendingIntent? {
@@ -83,8 +97,8 @@ object StaffAlert {
     return PendingIntent.getActivity(context, idOf(tag) + code, intent, FLAGS)
   }
 
-  @JvmStatic fun show(context: Context, d: Map<String, String>) {
-    channels(context)
+  @JvmStatic fun show(context: Context, d: Map<String, String>, config: StaffAlertConfig) {
+    channels(context, config.ringChannelName, config.soundChannelName, config.quietChannelName)
     val send = d["send"] ?: "0"
     val receipt = d["receipt"] ?: ""
     val tag = d["tag"] ?: send
@@ -100,8 +114,8 @@ object StaffAlert {
     val url = d["url"]
 
     val b = NotificationCompat.Builder(context, if (ring) RING else if (quiet) QUIET else SOUND)
-      .setSmallIcon(R.drawable.goserve_kitchen_sign)
-      .setColor(GREEN)
+      .setSmallIcon(config.iconRes)
+      .setColor(config.color)
       .setContentTitle(d["title"] ?: "")
       .setContentText(d["body"] ?: "")
       .setStyle(NotificationCompat.BigTextStyle().bigText(d["body"] ?: ""))
@@ -118,7 +132,7 @@ object StaffAlert {
     } catch (e: SecurityException) {
       /* alerts are off for this app */
     }
-    if (ring) RingService.start(context, tag)
+    if (ring) RingService.start(context, tag, config.iconRes, config.soundRes)
   }
 
   /** A tap, or the app coming to the front for this alert: the bell stops and the card goes. */

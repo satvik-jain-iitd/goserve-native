@@ -1,0 +1,217 @@
+import "../../../test-setup";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { configureAlertServer, type StaffAlertNative } from "./index";
+
+const STAFF = "packages/native-staff-alert/android";
+const ROOT = join(__dirname, "..", "..", "..");
+const fromRoot = (p: string) => readFileSync(join(ROOT, p), "utf8");
+const kt = (f: string) => readFileSync(join(__dirname, "..", "android", "src", "main", "java", "expo", "modules", "goservestaffalert", f), "utf8");
+
+// Port of GoServe build/locked-design StaffAlert.kt: read() parses JSON text field "m" into plain string fields.
+function readStaffAlert(data: Record<string, string>): Record<string, string> | null {
+  const m = data.m;
+  if (!m) return null;
+  try {
+    const o = JSON.parse(m) as Record<string, unknown>;
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    if (!Object.prototype.hasOwnProperty.call(o, "level") || !Object.prototype.hasOwnProperty.call(o, "receipt")) return null;
+    const out: Record<string, string> = { ...data };
+    for (const [k, v] of Object.entries(o)) {
+      if (v !== null && v !== undefined) out[k] = typeof v === "string" ? v : JSON.stringify(v);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+const isStopAlert = (d: Record<string, string>) => d.stop === "true" || d.stop === "1";
+const shouldRingAlert = (d: Record<string, string>) => d.level === "ring" && !isStopAlert(d);
+const isQuietAlert = (d: Record<string, string>) => d.level === "silent" || isStopAlert(d);
+
+function staffAction(d: Record<string, string>) {
+  const tag = d.tag ?? d.send ?? "0";
+  const stop = isStopAlert(d);
+  const ring = shouldRingAlert(d);
+  const quiet = isQuietAlert(d);
+  if (stop && !d.title) return { tag, stopBell: true, cancelCard: true, showChannel: null, startBell: false };
+  return {
+    tag,
+    stopBell: stop,
+    cancelCard: false,
+    showChannel: ring ? "goserve_ring_v1" : quiet ? "goserve_quiet_v1" : "goserve_sound_v1",
+    startBell: ring,
+  };
+}
+
+test("configureAlertServer: passes url and anon key to native module, null-safe when missing or throwing", () => {
+  const calls: Array<[string, string]> = [];
+  const n: StaffAlertNative = { configureServer: (u, k) => { calls.push([u, k]); return true; } };
+  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", n), true);
+  assert.deepEqual(calls, [["https://example.supabase.co", "anon-key"]]);
+  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", null), false);
+  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", { configureServer: () => { throw new Error("gone"); } }), false);
+});
+
+test("staff alert read(): parses field m with all alert keys and merges over flat push data", () => {
+  const m = JSON.stringify({
+    title: "New order",
+    body: "2x Veg Thali",
+    level: "ring",
+    tag: "order:42",
+    send: 101,
+    receipt: "rcpt-abc",
+    buttons: [{ words: "Accept", do: "ok" }],
+    url: "/kitchen?order=42",
+    stop: false,
+  });
+  const parsed = readStaffAlert({ m, extra: "keep" });
+  assert.ok(parsed);
+  assert.equal(parsed.title, "New order");
+  assert.equal(parsed.body, "2x Veg Thali");
+  assert.equal(parsed.level, "ring");
+  assert.equal(parsed.tag, "order:42");
+  assert.equal(parsed.send, "101");
+  assert.equal(parsed.receipt, "rcpt-abc");
+  assert.equal(parsed.buttons, '[{"words":"Accept","do":"ok"}]');
+  assert.equal(parsed.url, "/kitchen?order=42");
+  assert.equal(parsed.stop, "false");
+  assert.equal(parsed.extra, "keep");
+});
+
+test("staff alert read(): rejects missing m, bad JSON, or missing level/receipt", () => {
+  assert.equal(readStaffAlert({}), null);
+  assert.equal(readStaffAlert({ m: "{bad" }), null);
+  assert.equal(readStaffAlert({ m: JSON.stringify({ level: "ring" }) }), null);
+  assert.equal(readStaffAlert({ m: JSON.stringify({ receipt: "r1" }) }), null);
+});
+
+test("staff alert levels: only ring (without stop) rings; silent and stop are quiet", () => {
+  assert.equal(shouldRingAlert({ level: "ring", receipt: "r1" }), true);
+  assert.equal(shouldRingAlert({ level: "sound", receipt: "r1" }), false);
+  assert.equal(shouldRingAlert({ level: "silent", receipt: "r1" }), false);
+  assert.equal(shouldRingAlert({ level: "ring", receipt: "r1", stop: "true" }), false);
+  assert.equal(isQuietAlert({ level: "silent", receipt: "r1" }), true);
+  assert.equal(isQuietAlert({ level: "ring", receipt: "r1", stop: "1" }), true);
+  assert.equal(isQuietAlert({ level: "sound", receipt: "r1" }), false);
+});
+
+test("StaffAlert.kt read() matches GoServe build/locked-design contract and names no app resources", () => {
+  const s = kt("StaffAlert.kt");
+  for (const snippet of [
+    `const val RING = "goserve_ring_v1"`,
+    `const val SOUND = "goserve_sound_v1"`,
+    `const val QUIET = "goserve_quiet_v1"`,
+    `val m = data["m"] ?: return null`,
+    `if (!o.has("level") || !o.has("receipt")) return null`,
+    `for (k in o.keys()) if (!o.isNull(k)) out[k] = o.get(k).toString()`,
+    `fun isStop(d: Map<String, String>): Boolean = d["stop"] == "true" || d["stop"] == "1"`,
+    `fun shouldRing(d: Map<String, String>): Boolean = d["level"] == "ring" && !isStop(d)`,
+    `setSmallIcon(config.iconRes)`,
+    `setColor(config.color)`,
+    `setFullScreenIntent`,
+  ]) assert.ok(s.includes(snippet), snippet);
+  assert.ok(!s.includes("goserve_kitchen_sign") && !s.includes("goserve_kitchen_ring"));
+});
+
+test("RingService.kt rings on the alarm line as a mediaPlayback foreground service and stops after 60 s", () => {
+  const r = kt("RingService.kt");
+  for (const snippet of [
+    `const val STOP = "in.goserve.RING_STOP"`,
+    `const val FOREGROUND_ID = 4810`,
+    `const val RING_MS = 60_000L`,
+    `const val EXTRA_ICON = "icon_res"`,
+    `const val EXTRA_SOUND = "sound_res"`,
+    `ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK`,
+    `AudioAttributes.USAGE_ALARM`,
+    `resources.getResourceEntryName(soundRes)`,
+    `setDataSource(this@RingService, ownSound)`,
+    `RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)`,
+    `isLooping = true`,
+    `clock.postDelayed({ quiet() }, RING_MS)`,
+    `if (tag == null || tag == ringing) quiet()`,
+    `stopForeground(STOP_FOREGROUND_REMOVE)`,
+    `stopSelf()`,
+    `startForegroundService(i)`,
+  ]) assert.ok(r.includes(snippet), snippet);
+  assert.ok(!r.includes("goserve_kitchen_sign") && !r.includes("goserve_kitchen_ring"));
+  assert.ok(r.indexOf("setDataSource(this@RingService, ownSound)") < r.indexOf("RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)"));
+
+  const xml = fromRoot(`${STAFF}/src/main/AndroidManifest.xml`);
+  for (const perm of [
+    "android.permission.VIBRATE",
+    "android.permission.USE_FULL_SCREEN_INTENT",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.WAKE_LOCK",
+  ]) assert.ok(xml.includes(`<uses-permission android:name="${perm}" />`), perm);
+  assert.ok(xml.includes('android:name="expo.modules.goservestaffalert.RingService"'));
+  assert.ok(xml.includes('android:foregroundServiceType="mediaPlayback"'));
+  assert.ok(!xml.includes("MESSAGING_EVENT"), "shared package must declare NO FirebaseMessagingService");
+});
+
+test("staff alert stop rule: stop removes the card when title is empty and always stops that tag's bell", () => {
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", stop: "true" }), {
+    tag: "order:7",
+    stopBell: true,
+    cancelCard: true,
+    showChannel: null,
+    startBell: false,
+  });
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", stop: "1", title: "Order taken" }), {
+    tag: "order:7",
+    stopBell: true,
+    cancelCard: false,
+    showChannel: "goserve_quiet_v1",
+    startBell: false,
+  });
+  assert.deepEqual(staffAction({ level: "ring", receipt: "r1", tag: "order:7", title: "New order" }), {
+    tag: "order:7",
+    stopBell: false,
+    cancelCard: false,
+    showChannel: "goserve_ring_v1",
+    startBell: true,
+  });
+  assert.deepEqual(staffAction({ level: "sound", receipt: "r1", tag: "order:8", title: "Update" }), {
+    tag: "order:8",
+    stopBell: false,
+    cancelCard: false,
+    showChannel: "goserve_sound_v1",
+    startBell: false,
+  });
+});
+
+test("StaffAlert.kt stops the bell and removes the card on stop, and exposes answered()", () => {
+  const s = kt("StaffAlert.kt");
+  const body = s.slice(s.indexOf("fun show("));
+  const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
+  const cancelCall = body.indexOf(`if (stop && d["title"].isNullOrEmpty()) { nm.cancel(idOf(tag)); return }`);
+  const notifyCall = body.indexOf("nm.notify(idOf(tag), b.build())");
+  assert.ok(stopCall > 0 && cancelCall > stopCall && notifyCall > cancelCall, `${stopCall} ${cancelCall} ${notifyCall}`);
+  assert.ok(s.includes("fun answered(context: Context, tag: String?)"));
+});
+
+test("Server.kt calls POST /rest/v1/rpc/ safely with no hardcoded secrets, and StaffAlert reports notice_heard_v1", () => {
+  const srv = kt("Server.kt");
+  for (const snippet of [
+    `URL("$base/rest/v1/rpc/$rule")`,
+    `c.requestMethod = "POST"`,
+    `c.connectTimeout = TIMEOUT_MS`,
+    `c.readTimeout = TIMEOUT_MS`,
+    `c.setRequestProperty("apikey", anon)`,
+    `c.setRequestProperty("Authorization", "Bearer \${token ?: anon}")`,
+    `c.setRequestProperty("Content-Type", "application/json")`,
+    `"""{"p_send":\${send?.toLongOrNull() ?: 0},"p_receipt":\${q(receipt)}}"""`,
+    `JSONObject.quote(s)`,
+    `if (base.isEmpty() || anon.isEmpty()) { done?.invoke(0); return }`,
+  ]) assert.ok(srv.includes(snippet), snippet);
+  assert.doesNotMatch(srv, /https?:\/\//);
+  const s = kt("StaffAlert.kt");
+  const body = s.slice(s.indexOf("fun show("));
+  const heard = body.indexOf(`Server.call(context, "notice_heard_v1", Server.heardBody(send, receipt))`);
+  const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
+  assert.ok(heard > 0 && stopCall > heard, `${heard} ${stopCall}`);
+  assert.ok(kt("GoServeStaffAlertModule.kt").includes(`Function("configureServer")`));
+});
