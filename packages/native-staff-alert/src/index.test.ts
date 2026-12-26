@@ -388,6 +388,7 @@ test("shared manifest has exactly the expected source permissions for RingServic
   const xml = fromRoot(`${STAFF}/src/main/AndroidManifest.xml`);
   const perms = [...xml.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/g)].map((m) => m[1]).sort();
   assert.deepEqual(perms, [
+    "android.permission.ACCESS_NOTIFICATION_POLICY",
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "android.permission.POST_NOTIFICATIONS",

@@ -34,3 +34,10 @@ export async function forgetDevice(token: string | null, wait = 2000, app: PushA
   };
   try { return await Promise.race([forget(), new Promise<boolean>((r) => setTimeout(() => r(false), wait))]); } catch { return false; }
 }
+
+/** The test ring (our server, Google, this phone). Null when it was sent, else the line to show. */
+export async function ringTest(): Promise<string | null> {
+  const { data, error } = await getClient().rpc("ring_test_v1");
+  const a = data as { ok?: boolean; message?: string } | null;
+  return !error && a?.ok ? null : a?.message ?? "Could not ring. Tap Ring once again.";
+}

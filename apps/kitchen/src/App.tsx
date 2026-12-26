@@ -6,6 +6,7 @@ import { apiClient, liveCodes, livePush } from "@goserve/api-client";
 import { alertsState, askAlerts, deviceToken } from "@goserve/shared-utils";
 import { configureAlertServer } from "@goserve/native-loud-alert";
 import { beatPhone, keepPhone } from "@goserve/native-staff-alert";
+import { SetUpPhone } from "./screens/SetUpPhone";
 import { Palette } from "@goserve/design-system";
 import { KitchenGate } from "./screens/KitchenGate";
 import { KITCHEN_PARITY } from "./parity";
@@ -112,7 +113,7 @@ export const App: React.FC = () => {
         <InkStatusBar />
         <InkParityScreens screens={KITCHEN_PARITY}>
           <KitchenGate>
-            {(gate) => <LiveKitchen gate={gate} alerts={alerts} onTurnOnAlerts={() => void turnOn()} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />}
+            {(gate) => <><LiveKitchen gate={gate} alerts={alerts} onTurnOnAlerts={() => void turnOn()} pickupCodeOn={codeOn} onCheckCode={apiClient.live ? (o, code) => liveCodes.kitchenHandover(o.id, code) : undefined} />{apiClient.live ? <SetUpPhone store={appStore()} /> : null}</>}
           </KitchenGate>
         </InkParityScreens>
       </View>
