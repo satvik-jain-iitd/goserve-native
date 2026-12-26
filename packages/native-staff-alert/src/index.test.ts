@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { configureAlertServer, type StaffAlertNative } from "./index";
+import { beatPhone, configureAlertServer, keepPhone, type StaffAlertNative } from "./index";
 
 const STAFF = "packages/native-staff-alert/android";
 const ROOT = join(__dirname, "..", "..", "..");
@@ -48,11 +48,11 @@ function staffAction(d: Record<string, string>) {
 
 test("configureAlertServer: passes url and anon key to native module, null-safe when missing or throwing", () => {
   const calls: Array<[string, string]> = [];
-  const n: StaffAlertNative = { configureServer: (u, k) => { calls.push([u, k]); return true; } };
+  const n: StaffAlertNative = { configureServer: (u, k) => { calls.push([u, k]); return true; }, keepPhone: () => false, beatPhone: () => false };
   assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", n), true);
   assert.deepEqual(calls, [["https://example.supabase.co", "anon-key"]]);
   assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", null), false);
-  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", { configureServer: () => { throw new Error("gone"); } }), false);
+  assert.equal(configureAlertServer("https://example.supabase.co", "anon-key", { configureServer: () => { throw new Error("gone"); }, keepPhone: () => false, beatPhone: () => false }), false);
 });
 
 test("staff alert read(): parses field m with all alert keys and merges over flat push data", () => {
@@ -316,4 +316,30 @@ test("StaffAlert.show calls Phone.beat(context) right after notice_heard_v1", ()
   const beat = body.indexOf("Phone.beat(context)");
   const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
   assert.ok(heard > 0 && beat > heard && stopCall > beat, `${heard} ${beat} ${stopCall}`);
+});
+
+test("keepPhone and beatPhone: forward to native module and stay null-safe", () => {
+  const kept: Array<[string, string]> = [];
+  let beats = 0;
+  const mock: StaffAlertNative = {
+    configureServer: () => true,
+    keepPhone: (id, key) => { kept.push([id, key]); return true; },
+    beatPhone: () => { beats += 1; return true; },
+  };
+  assert.equal(keepPhone("12", "k-1", null), false);
+  assert.equal(beatPhone(null), false);
+  assert.equal(keepPhone("12", "k-1", mock), true);
+  assert.deepEqual(kept, [["12", "k-1"]]);
+  assert.equal(beatPhone(mock), true);
+  assert.equal(beats, 1);
+  const throwing: StaffAlertNative = {
+    configureServer: () => { throw new Error("no"); },
+    keepPhone: () => { throw new Error("no"); },
+    beatPhone: () => { throw new Error("no"); },
+  };
+  assert.equal(keepPhone("12", "k-1", throwing), false);
+  assert.equal(beatPhone(throwing), false);
+  const mod = kt("GoServeStaffAlertModule.kt");
+  assert.ok(mod.includes('Function("keepPhone")'));
+  assert.ok(mod.includes('Function("beatPhone")'));
 });
