@@ -1,0 +1,23 @@
+From a89afa93573f76d1bdae684d77b3d31db48b3979 Mon Sep 17 00:00:00 2001
+From: klickbae8yt-star <240283970+klickbae8yt-star@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:24:49 +0530
+Subject: [PATCH] fix(db): a signed-in user can read his own consent lines
+
+---
+ supabase/migrations/20261229100000_consent_own_read.sql | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 supabase/migrations/20261229100000_consent_own_read.sql
+
+diff --git a/supabase/migrations/20261229100000_consent_own_read.sql b/supabase/migrations/20261229100000_consent_own_read.sql
+new file mode 100644
+index 00000000..0db612f8
+--- /dev/null
++++ b/supabase/migrations/20261229100000_consent_own_read.sql
+@@ -0,0 +1,4 @@
++-- The native customer and rider apps read the person's own consent lines. 20261226100000 took that right away.
++-- Row security (policy consent_lines_own_read) already limits the read to his own rows. No write right is given.
++-- Undo: revoke select on consent_lines from authenticated;
++grant select on consent_lines to authenticated;
+-- 
+2.50.1 (Apple Git-155)
+
