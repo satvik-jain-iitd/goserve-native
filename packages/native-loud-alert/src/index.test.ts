@@ -449,3 +449,26 @@ test("StaffAlert.kt stops the bell and removes the card on stop, and exposes ans
   assert.ok(stopCall > 0 && cancelCall > stopCall && notifyCall > cancelCall, `${stopCall} ${cancelCall} ${notifyCall}`);
   assert.ok(s.includes("fun answered(context: Context, tag: String?)"));
 });
+
+test("Server.kt calls POST /rest/v1/rpc/ safely with no hardcoded secrets, and StaffAlert reports notice_heard_v1", () => {
+  const srv = kt("Server.kt");
+  for (const snippet of [
+    `URL("$base/rest/v1/rpc/$rule")`,
+    `c.requestMethod = "POST"`,
+    `c.connectTimeout = TIMEOUT_MS`,
+    `c.readTimeout = TIMEOUT_MS`,
+    `c.setRequestProperty("apikey", anon)`,
+    `c.setRequestProperty("Authorization", "Bearer \${token ?: anon}")`,
+    `c.setRequestProperty("Content-Type", "application/json")`,
+    `"""{"p_send":\${send?.toLongOrNull() ?: 0},"p_receipt":\${q(receipt)}}"""`,
+    `JSONObject.quote(s)`,
+    `if (base.isEmpty() || anon.isEmpty()) { done?.invoke(0); return }`,
+  ]) assert.ok(srv.includes(snippet), snippet);
+  assert.doesNotMatch(srv, /https?:\/\//);
+  const s = kt("StaffAlert.kt");
+  const body = s.slice(s.indexOf("fun show("));
+  const heard = body.indexOf(`Server.call(context, "notice_heard_v1", Server.heardBody(send, receipt))`);
+  const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
+  assert.ok(heard > 0 && stopCall > heard, `${heard} ${stopCall}`);
+  assert.ok(kt("GoServeLoudAlertModule.kt").includes(`Function("configureServer")`));
+});

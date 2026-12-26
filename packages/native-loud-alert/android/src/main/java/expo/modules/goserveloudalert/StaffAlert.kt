@@ -86,11 +86,13 @@ object StaffAlert {
   @JvmStatic fun show(context: Context, d: Map<String, String>) {
     channels(context)
     val send = d["send"] ?: "0"
+    val receipt = d["receipt"] ?: ""
     val tag = d["tag"] ?: send
     val stop = isStop(d)
     val ring = shouldRing(d)
     val quiet = isQuiet(d)
     val nm = NotificationManagerCompat.from(context)
+    Server.call(context, "notice_heard_v1", Server.heardBody(send, receipt))
 
     if (stop) RingService.stop(context, tag)
     if (stop && d["title"].isNullOrEmpty()) { nm.cancel(idOf(tag)); return }   // answered on another phone: the card goes

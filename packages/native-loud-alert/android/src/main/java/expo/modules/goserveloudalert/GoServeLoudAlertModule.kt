@@ -32,6 +32,12 @@ class GoServeLoudAlertModule : Module() {
       true
     }
 
+    Function("configureServer") { url: String, anon: String ->
+      val context = appContext.reactContext ?: return@Function false
+      Server.configure(context, url, anon)
+      true
+    }
+
     // P1-21: opening the app removes the kitchen's ringing cards; the screen's own ring goes on until Accept.
     OnActivityEntersForeground { appContext.reactContext?.let { KitchenAlert.clear(it) } }
 
