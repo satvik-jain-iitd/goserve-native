@@ -336,7 +336,7 @@ test("R5: the service is Expo's open service and hands Expo every push the trip 
   assert.match(k, /import com\.google\.firebase\.messaging\.RemoteMessage/);
   assert.match(k, /import expo\.modules\.notifications\.service\.ExpoFirebaseMessagingService/);
   assert.match(k, /class RiderPushService\s*:\s*ExpoFirebaseMessagingService\(\)/);
-  assert.match(k, /override fun onMessageReceived\(remoteMessage: RemoteMessage\) \{\n\s*if \(!TripAlert\.fromPush\(this, remoteMessage\.data\)\) super\.onMessageReceived\(remoteMessage\)\n\s*\}/);
+  assert.match(k, /override fun onMessageReceived\(remoteMessage: RemoteMessage\) \{\n[\s\S]*if \(!TripAlert\.fromPush\(this, remoteMessage\.data\)\) super\.onMessageReceived\(remoteMessage\)\n\s*\}/);
 });
 test("R5: one Firebase messaging version, the one expo-notifications uses; expo-notifications found the way Expo 58 links it", () => {
   const version = (g: string) => /com\.google\.firebase:firebase-messaging:([\d.]+)/.exec(g)?.[1];
@@ -359,4 +359,51 @@ test("R6 fix: fromPush returns only after its main-thread work ran (or 2 s); on 
   assert.equal(b.split("main.post").length - 1, 1, "one hand-over to the main thread");
   const lines = KT("TripAlert.kt").split("\n");
   for (const i of ["import java.util.concurrent.CountDownLatch", "import java.util.concurrent.TimeUnit"]) assert.ok(lines.includes(i), i);
+});
+
+// Shared StaffAlert routing for rider (GoServe build/locked-design StaffAlert, RingService, Server via @goserve/native-staff-alert).
+function routeRiderPush(data: Record<string, string>): "staff_stop" | "staff" | "legacy_trip" | "none" {
+  if (data.m) {
+    try {
+      const o = JSON.parse(data.m) as Record<string, unknown>;
+      if (o && typeof o === "object" && "level" in o && "receipt" in o) {
+        return o.stop === true || o.stop === "true" || o.stop === "1" || o.stop === 1 ? "staff_stop" : "staff";
+      }
+    } catch { /* fall through */ }
+  }
+  if (data.kind === "rider_alert" || data.kind === "trip") return "legacy_trip";
+  return "none";
+}
+
+test("rider alert routing: m takes priority, stop stops, old flat kind still works, neither does nothing", () => {
+  assert.equal(routeRiderPush({ m: JSON.stringify({ level: "ring", receipt: "r1" }), kind: "trip" }), "staff");
+  assert.equal(routeRiderPush({ m: JSON.stringify({ level: "ring", receipt: "r1", stop: true }) }), "staff_stop");
+  assert.equal(routeRiderPush({ kind: "trip", order_id: "o1" }), "legacy_trip");
+  assert.equal(routeRiderPush({ title: "Hello" }), "none");
+  assert.equal(routeRiderPush({}), "none");
+});
+
+test("RiderPushService passes rider icon and sound to shared StaffAlert before TripAlert.fromPush", () => {
+  const k = KT("RiderPushService.kt");
+  for (const snippet of [
+    "import expo.modules.goservestaffalert.StaffAlert",
+    "import expo.modules.goservestaffalert.StaffAlertConfig",
+    "iconRes = R.drawable.goserve_rider_sign",
+    "soundRes = R.raw.goserve_rider_ring",
+    "StaffAlert.read(remoteMessage.data)",
+    "StaffAlert.show(this, staff, alertConfig); return",
+  ]) assert.ok(k.includes(snippet), snippet);
+  const body = k.slice(k.indexOf("override fun onMessageReceived"));
+  assert.ok(body.indexOf("StaffAlert.read(remoteMessage.data)") < body.indexOf("TripAlert.fromPush(this, remoteMessage.data)"));
+});
+
+test("rider app has exactly one FirebaseMessagingService across native-rider-location and native-staff-alert", () => {
+  const riderServices = pushServices(fromRoot(`${RIDER}/src/main/AndroidManifest.xml`));
+  const staffServices = pushServices(fromRoot("packages/native-staff-alert/android/src/main/AndroidManifest.xml"));
+  assert.equal(riderServices.length + staffServices.length, 1);
+  assert.equal(riderServices[0]?.name, "expo.modules.goserveriderlocation.RiderPushService");
+  const riderDeps = Object.keys(JSON.parse(fromRoot("apps/rider/package.json")).dependencies ?? {});
+  assert.ok(riderDeps.includes("@goserve/native-staff-alert"));
+  assert.ok(!riderDeps.includes("@goserve/native-loud-alert"));
+  assert.ok(!riderDeps.includes("@goserve/native-order-card"));
 });

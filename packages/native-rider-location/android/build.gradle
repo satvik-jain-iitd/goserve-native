@@ -16,6 +16,8 @@ android {
 dependencies {
   implementation 'androidx.core:core-ktx:1.13.1'
   implementation 'com.google.android.gms:play-services-location:21.3.0'
+  // Shared staff alert helper (StaffAlert, RingService, Server); contains no FirebaseMessagingService.
+  implementation project(':goserve-native-staff-alert')
   // R5: the push service (RiderPushService), copied unchanged from native-loud-alert (P1-22): Firebase's messaging at the
   // version expo-notifications uses, and Expo's own service, which it extends.
   implementation 'com.google.firebase:firebase-messaging:25.0.1'
