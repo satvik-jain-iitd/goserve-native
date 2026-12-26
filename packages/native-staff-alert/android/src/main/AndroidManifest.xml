@@ -10,5 +10,8 @@
       android:name="expo.modules.goservestaffalert.RingService"
       android:exported="false"
       android:foregroundServiceType="mediaPlayback" />
+    <receiver
+      android:name="expo.modules.goservestaffalert.NoticeActionReceiver"
+      android:exported="false" />
   </application>
 </manifest>

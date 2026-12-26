@@ -215,3 +215,23 @@ test("Server.kt calls POST /rest/v1/rpc/ safely with no hardcoded secrets, and S
   assert.ok(heard > 0 && stopCall > heard, `${heard} ${stopCall}`);
   assert.ok(kt("GoServeStaffAlertModule.kt").includes(`Function("configureServer")`));
 });
+
+test("NoticeActionReceiver calls notice_act_v1 with p_send, p_receipt, p_do, stops bell/card on 2xx, matches failure path", () => {
+  const r = kt("NoticeActionReceiver.kt");
+  for (const snippet of [
+    `val pending = goAsync()`,
+    `"notice_act_v1"`,
+    `Server.actBody(intent.getStringExtra("send"), intent.getStringExtra("receipt"), intent.getStringExtra("do"))`,
+    `if (code in 200..299) StaffAlert.answered(context, tag)`,
+    `Toast.makeText(context, "Could not send it. Open the app.", Toast.LENGTH_LONG).show()`,
+    `RingService.stop(context, tag)`,
+    `pending.finish()`,
+  ]) assert.ok(r.includes(snippet), snippet);
+  assert.ok(kt("Server.kt").includes(`"""{"p_send":\${send?.toLongOrNull() ?: 0},"p_receipt":\${q(receipt)},"p_do":\${q(act)}}"""`));
+
+  const xml = fromRoot(`${STAFF}/src/main/AndroidManifest.xml`);
+  const receivers = [...xml.matchAll(/<receiver\b([^>]*)\/?>/g)].map((m) => m[1]);
+  assert.equal(receivers.length, 1, "exactly one receiver in shared manifest");
+  assert.ok(receivers[0].includes('android:name="expo.modules.goservestaffalert.NoticeActionReceiver"'));
+  assert.ok(receivers[0].includes('android:exported="false"'));
+});

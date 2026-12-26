@@ -29,6 +29,10 @@ object Server {
   @JvmStatic fun heardBody(send: String?, receipt: String?): String =
     """{"p_send":${send?.toLongOrNull() ?: 0},"p_receipt":${q(receipt)}}"""
 
+  /** Builds the exact notice_act_v1 JSON body. */
+  @JvmStatic fun actBody(send: String?, receipt: String?, act: String?): String =
+    """{"p_send":${send?.toLongOrNull() ?: 0},"p_receipt":${q(receipt)},"p_do":${q(act)}}"""
+
   /** Calls one rule of the server. `token` is optional; every alert receipt call carries its own receipt. Answers HTTP code, 0 when nothing came. */
   @JvmStatic fun call(context: Context, rule: String, json: String, token: String? = null, done: ((Int) -> Unit)? = null) {
     val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
