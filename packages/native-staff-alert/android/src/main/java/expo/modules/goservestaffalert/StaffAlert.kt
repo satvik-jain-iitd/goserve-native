@@ -109,6 +109,7 @@ object StaffAlert {
     val quiet = isQuiet(d)
     val nm = NotificationManagerCompat.from(context)
     Server.call(context, "notice_heard_v1", Server.heardBody(send, receipt))
+    Phone.beat(context)
 
     if (stop) RingService.stop(context, tag)
     if (stop && d["title"].isNullOrEmpty()) { nm.cancel(idOf(tag)); return }   // answered on another phone: the card goes

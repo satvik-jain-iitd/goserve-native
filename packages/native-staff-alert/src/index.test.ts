@@ -309,3 +309,11 @@ test("Phone.kt ports keep() and beat() for device_beat_v1 with 10-minute cap and
   assert.ok(beatBody.indexOf('p.edit().putLong("beat", now).apply()') < beatBody.indexOf("Server.call("), "timestamp saved before call");
   assert.ok(kt("Server.kt").includes('"""{"p_device":$device,"p_key":${q(key)}}"""'), "exact device_beat_v1 body");
 });
+
+test("StaffAlert.show calls Phone.beat(context) right after notice_heard_v1", () => {
+  const body = kt("StaffAlert.kt").slice(kt("StaffAlert.kt").indexOf("fun show("));
+  const heard = body.indexOf('Server.call(context, "notice_heard_v1", Server.heardBody(send, receipt))');
+  const beat = body.indexOf("Phone.beat(context)");
+  const stopCall = body.indexOf("if (stop) RingService.stop(context, tag)");
+  assert.ok(heard > 0 && beat > heard && stopCall > beat, `${heard} ${beat} ${stopCall}`);
+});
