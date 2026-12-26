@@ -8,6 +8,15 @@
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <application>
+    <activity
+      android:name="expo.modules.goservestaffalert.RingActivity"
+      android:exported="false"
+      android:showWhenLocked="true"
+      android:turnScreenOn="true"
+      android:excludeFromRecents="true"
+      android:taskAffinity=""
+      android:launchMode="singleInstance"
+      android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     <service
       android:name="expo.modules.goservestaffalert.RingService"
       android:exported="false"
