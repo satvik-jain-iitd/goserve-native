@@ -8,7 +8,7 @@ name: Phone builds (APK, test server)
 
 on:
   push:
-    branches: [parity/port]
+    branches: [parity/port, native/port-locked-design]
     paths:
       - "apps/**"
       - "packages/**"
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [customer, kitchen, rider, admin-ops]
+        app: ${{ fromJSON(github.ref_name == 'native/port-locked-design' && '["kitchen"]' || '["customer","kitchen","rider","admin-ops"]') }}
     env:
       APP: ${{ matrix.app }}
       EXPO_PUBLIC_PARITY: "0"   # live: the app reads the test server
