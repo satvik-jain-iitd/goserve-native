@@ -1,0 +1,22 @@
+From f9519fb6a1519b3a3c56db9ab1403deab600cc6b Mon Sep 17 00:00:00 2001
+From: klickbae8yt-star <240283970+klickbae8yt-star@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:31:21 +0530
+Subject: [PATCH] fix(db): the rider's new delivery alert repeats six times
+
+---
+ supabase/migrations/20261229110000_rider_delivery_rounds.sql | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 supabase/migrations/20261229110000_rider_delivery_rounds.sql
+
+diff --git a/supabase/migrations/20261229110000_rider_delivery_rounds.sql b/supabase/migrations/20261229110000_rider_delivery_rounds.sql
+new file mode 100644
+index 00000000..ff67d11e
+--- /dev/null
++++ b/supabase/migrations/20261229110000_rider_delivery_rounds.sql
+@@ -0,0 +1,3 @@
++-- The rider has 3 minutes to press OK, but the new-delivery alert stopped after about 1 minute.
++-- 6 rounds, 30 seconds apart. Undo: update notice_kinds set rounds = 3 where kind = 'delivery';
++update notice_kinds set rounds = 6 where kind = 'delivery';
+-- 
+2.50.1 (Apple Git-155)
+
