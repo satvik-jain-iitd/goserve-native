@@ -10,6 +10,7 @@ export type OrderRow = {
   id: string; session_id: string; status: string; address: string; items: OrderLine[]; total_paise: number; created_at: string; updated_at: string; paid_by?: string | null;
   bill?: Record<string, unknown> | null; payment_method?: string | null; customer_name?: string | null; customer_phone?: string | null; kitchen_id?: string; rider_id?: string | null;
   delivered_at?: string | null; promised_at?: string | null; cancel_reason?: string | null; cancelled_by?: string | null; instructions?: string | null; drop_lat?: number | null; drop_lng?: number | null;
+  rider_name?: string | null;
 };
 export type Scope = { column: "kitchen_id" | "session_id" | "rider_id"; value: string };
 
@@ -32,9 +33,24 @@ export function rowToOrder(r: OrderRow, before?: Order): Order {
     address, items: before?.items?.length ? before.items : items,
     pricing: before?.pricing ? { ...before.pricing, grandTotal: total } : { itemTotal, deliveryFee: Math.max(0, total - itemTotal), packagingFee: 0, platformFee: 0, gstAmount: 0, tipAmount: 0, discountAmount: 0, grandTotal: total },
     status: statusFromWeb(r.status), paymentMethod: r.payment_method && r.payment_method !== "cod" ? "upi_intent" : "cod", paymentStatus: r.paid_by ? "success" : "pending",
-    createdAt: r.created_at, estimatedDeliveryTime: before?.estimatedDeliveryTime ?? "", actualDeliveryTime: r.delivered_at ?? undefined, riderId: r.rider_id ?? undefined,
+    createdAt: r.created_at, estimatedDeliveryTime: before?.estimatedDeliveryTime ?? "", actualDeliveryTime: r.delivered_at ?? undefined, riderId: r.rider_id ?? undefined, riderName: r.rider_name ?? (before?.riderId === r.rider_id ? before?.riderName : undefined),
     kitchenNotes: r.instructions ?? undefined, cancellationReason: r.cancel_reason ?? undefined, cancelledBy: r.cancelled_by ?? undefined, kitchenId: r.kitchen_id ?? undefined,
   };
+}
+
+/** The kitchen sees who comes: the first name, or the full name when two riders share it. A failed read leaves the names out. */
+async function withRiderNames(rows: OrderRow[], c: SupabaseClient): Promise<OrderRow[]> {
+  const ids = [...new Set(rows.flatMap((r) => (r.rider_id ? [r.rider_id] : [])))];
+  if (!ids.length) return rows;
+  try {
+    const { data } = await c.from("riders").select("user_id, name").in("user_id", ids);
+    const all = ((data ?? []) as { user_id: string; name: string | null }[]).map((x) => ({ id: x.user_id, full: (x.name ?? "").trim() }));
+    const first = (n: string) => n.split(/\s+/)[0];
+    const names = new Map(all.map((x) => [x.id, all.filter((y) => first(y.full).toLowerCase() === first(x.full).toLowerCase()).length > 1 ? x.full : first(x.full)]));
+    return rows.map((r) => ({ ...r, rider_name: (r.rider_id && names.get(r.rider_id)) || null }));
+  } catch {
+    return rows;
+  }
 }
 
 const PAGE = 1000;   // the API's row cap (PostgREST max-rows): a longer list is read page by page
@@ -42,7 +58,8 @@ export async function fetchOrders(scope: Scope, c: SupabaseClient = getClient())
   if (scope.column !== "rider_id") {
     const { data, error } = await c.from("orders").select("*").eq(scope.column, scope.value).order("created_at", { ascending: false });
     if (error) throw error;
-    return (data ?? []) as OrderRow[];
+    const rows = (data ?? []) as OrderRow[];
+    return scope.column === "kitchen_id" ? withRiderNames(rows, c) : rows;
   }
   // Story 1496: the rider reads today, the admin's past days, every live job (any age) and every cash not yet handed over (any age).
   // A failed read of the number falls back to the largest range, never to a smaller one.
